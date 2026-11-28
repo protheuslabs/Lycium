@@ -22,10 +22,16 @@ const pass = runReport(["--check"], {
   LYCIUM_EXPORT_MAX_ARTIFACT_MB: "1",
   LYCIUM_EXPORT_MAX_COURSE_DATA_MB: "1",
   LYCIUM_EXPORT_MAX_CHUNK_KB: "1",
+  LYCIUM_EXPORT_MAX_GZIP_CHUNK_KB: "1",
 });
 assertStatus(pass, 0, "expected fixture export to pass budget");
 assertIncludes(pass.stdout, "route count: 2");
 assertIncludes(pass.stdout, "Web export budget check passed");
+
+writeFileSync(path.join(tempRoot, "apps/lycium-web/.next/static/chunks/compressible.js"), "a".repeat(2048));
+const rawFail = runReport(["--check"], { LYCIUM_EXPORT_MAX_CHUNK_KB: "1", LYCIUM_EXPORT_MAX_GZIP_CHUNK_KB: "1" });
+assertStatus(rawFail, 1, "expected raw chunk budget failure");
+assertIncludes(rawFail.stderr, "largest chunk");
 
 const fail = runReport(["--check"], { LYCIUM_EXPORT_MAX_ROUTES: "1" });
 assertStatus(fail, 1, "expected route budget failure");

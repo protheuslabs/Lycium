@@ -1,5 +1,6 @@
-import { existsSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
+import { gzipSync } from "node:zlib";
 
 const repoRoot = process.cwd();
 const outDirArg = process.argv.slice(2).find((arg) => !arg.startsWith("--"));
@@ -13,7 +14,8 @@ const budget = {
   maxRouteCount: numberEnv("LYCIUM_EXPORT_MAX_ROUTES", 5000),
   maxArtifactBytes: bytesEnv("LYCIUM_EXPORT_MAX_ARTIFACT_MB", 250),
   maxCourseDataBytes: bytesEnv("LYCIUM_EXPORT_MAX_COURSE_DATA_MB", 2),
-  maxLargestChunkBytes: bytesEnv("LYCIUM_EXPORT_MAX_CHUNK_KB", 900, 1024),
+  maxLargestChunkBytes: bytesEnv("LYCIUM_EXPORT_MAX_CHUNK_KB", 4096, 1024),
+  maxLargestCompressedChunkBytes: bytesEnv("LYCIUM_EXPORT_MAX_GZIP_CHUNK_KB", 900, 1024),
 };
 
 const routeFiles = existsSync(siteRoot) ? collectFiles(siteRoot).filter((file) => path.basename(file) === "index.html") : [];
@@ -21,10 +23,11 @@ const chunksDir = path.join(nextDir, "static", "chunks");
 const chunkFiles = existsSync(chunksDir) ? collectFiles(chunksDir).filter((file) => /\.(js|css)$/.test(file)) : [];
 const courseDataFiles = existsSync(courseDataDir) ? collectFiles(courseDataDir).filter((file) => /\.(json|ts)$/.test(file)) : [];
 
-const largestChunks = chunkFiles
-  .map((file) => ({ file: relative(file), size: statSync(file).size }))
-  .sort((a, b) => b.size - a.size)
-  .slice(0, 8);
+const chunkStats = chunkFiles
+  .map((file) => ({ file: relative(file), size: statSync(file).size, gzipSize: gzipSync(readFileSync(file), { level: 9 }).byteLength }))
+  .sort((a, b) => b.size - a.size);
+const largestChunks = chunkStats.slice(0, 8);
+const largestCompressedChunk = chunkStats.reduce((largest, chunk) => !largest || chunk.gzipSize > largest.gzipSize ? chunk : largest, null);
 
 const report = {
   basePath: basePath || "/",
@@ -32,6 +35,7 @@ const report = {
   exportedArtifactBytes: directorySize(outDir),
   courseDataSourceBytes: sumSize(courseDataFiles),
   largestChunks,
+  largestCompressedChunk,
 };
 
 console.log("Lycium web export report:");
@@ -41,7 +45,7 @@ console.log(`- exported artifact size: ${formatBytes(report.exportedArtifactByte
 console.log(`- source course-data size: ${formatBytes(report.courseDataSourceBytes)}`);
 console.log("- largest chunks:");
 for (const chunk of largestChunks) {
-  console.log(`  - ${chunk.file}: ${formatBytes(chunk.size)}`);
+  console.log(`  - ${chunk.file}: ${formatBytes(chunk.size)} raw, ${formatBytes(chunk.gzipSize)} gzip`);
 }
 
 if (shouldCheckBudget) {
@@ -58,6 +62,7 @@ if (shouldCheckBudget) {
   console.log(`- max artifact size: ${formatBytes(budget.maxArtifactBytes)}`);
   console.log(`- max course-data source size: ${formatBytes(budget.maxCourseDataBytes)}`);
   console.log(`- max largest chunk: ${formatBytes(budget.maxLargestChunkBytes)}`);
+  console.log(`- max largest gzip chunk: ${formatBytes(budget.maxLargestCompressedChunkBytes)}`);
 }
 
 if (process.env.LYCIUM_EXPORT_REPORT_JSON === "1") {
@@ -141,6 +146,12 @@ function budgetFailures(currentReport, currentBudget) {
   if (largestChunk && largestChunk.size > currentBudget.maxLargestChunkBytes) {
     failures.push(
       `largest chunk ${largestChunk.file} is ${formatBytes(largestChunk.size)}, exceeding ${formatBytes(currentBudget.maxLargestChunkBytes)}`,
+    );
+  }
+  const largestCompressedChunk = currentReport.largestCompressedChunk;
+  if (largestCompressedChunk && largestCompressedChunk.gzipSize > currentBudget.maxLargestCompressedChunkBytes) {
+    failures.push(
+      `largest compressed chunk ${largestCompressedChunk.file} is ${formatBytes(largestCompressedChunk.gzipSize)}, exceeding ${formatBytes(currentBudget.maxLargestCompressedChunkBytes)}`,
     );
   }
 

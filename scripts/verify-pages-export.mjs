@@ -5,6 +5,8 @@ const repoRoot = process.cwd();
 const outDir = path.resolve(repoRoot, process.argv[2] ?? "apps/lycium-web/out");
 const basePath = normalizeBasePath(process.env.NEXT_PUBLIC_LYCIUM_BASE_PATH ?? "/Lycium");
 const publicSchemaRoot = "https://protheuslabs.github.io/Lycium/schemas/";
+const toolsAppRoot = path.join(repoRoot, "apps/lycium-web/src/app/tools");
+const toolsDirectorySource = path.join(repoRoot, "apps/lycium-web/src/components/Tools/ToolsPage.tsx");
 const requiredSchemas = [
   "lycium-course.schema.json",
   "lycium-program.schema.json",
@@ -36,6 +38,7 @@ const routeRoot = matchingRoot ?? siteRoots[0] ?? outDir;
 const htmlRoutes = existsSync(routeRoot) ? collectHtmlRoutes(routeRoot) : [];
 const courseRoute = htmlRoutes.find(isCourseRoute);
 const unitRoute = htmlRoutes.find(isCourseUnitRoute);
+const expectedBuildSha = process.env.NEXT_PUBLIC_LYCIUM_BUILD_SHA?.trim();
 
 if (!courseRoute) {
   failures.push("No exported course route found under /courses/[courseSlug].");
@@ -43,6 +46,28 @@ if (!courseRoute) {
 
 if (!unitRoute) {
   failures.push("No exported course unit route found under /courses/[courseSlug]/units/[unitSlug].");
+}
+
+const toolRoutes = existsSync(toolsAppRoot) ? collectToolPageRoutes(toolsAppRoot) : [];
+for (const route of toolRoutes) {
+  if (!routeExists(routeRoot, route)) failures.push(`Tool route is missing from the static export: ${basePath}/${route}`);
+}
+
+if (!routeExists(routeRoot, "tools")) {
+  failures.push(`Tools directory is missing: ${basePath}/tools`);
+} else if (existsSync(toolsDirectorySource)) {
+  const toolsHtml = readRouteHtml(routeRoot, "tools");
+  const directoryRoutes = collectToolsDirectoryLinks(readFileSync(toolsDirectorySource, "utf8"));
+  for (const route of directoryRoutes) {
+    const expectedHref = `${basePath}/${route}/`;
+    if (!toolsHtml.includes(`href="${expectedHref}"`)) failures.push(`Tools directory does not link to exported route: ${expectedHref}`);
+    if (!routeExists(routeRoot, route)) failures.push(`Tools directory links to a missing export: ${expectedHref}`);
+  }
+}
+
+if (expectedBuildSha) {
+  const homeHtml = readRouteHtml(routeRoot, "");
+  if (!homeHtml.includes(`name="lycium-build-sha" content="${expectedBuildSha}"`)) failures.push(`Build identifier does not match expected commit SHA ${expectedBuildSha}.`);
 }
 
 for (const schemaFile of requiredSchemas) {
@@ -74,6 +99,8 @@ console.log("GitHub Pages export verification passed:");
 console.log(`- catalog: ${basePath}/catalog`);
 console.log(`- course: ${basePath}/${courseRoute}`);
 console.log(`- unit: ${basePath}/${unitRoute}`);
+for (const route of toolRoutes) console.log(`- tool: ${basePath}/${route}`);
+if (expectedBuildSha) console.log(`- build: ${expectedBuildSha}`);
 for (const schemaFile of requiredSchemas) {
   console.log(`- schema: ${basePath}/schemas/${schemaFile}`);
 }
@@ -87,6 +114,33 @@ function normalizeBasePath(value) {
 
 function routeExists(siteRoot, route) {
   return existsSync(path.join(siteRoot, route, "index.html")) || existsSync(path.join(siteRoot, `${route}.html`));
+}
+
+function readRouteHtml(siteRoot, route) {
+  const directoryIndex = path.join(siteRoot, route, "index.html");
+  const flatHtml = path.join(siteRoot, `${route}.html`);
+  return readFileSync(existsSync(directoryIndex) ? directoryIndex : flatHtml, "utf8");
+}
+
+function collectToolPageRoutes(root) {
+  const routes = [];
+  const stack = [root];
+  while (stack.length > 0) {
+    const current = stack.pop();
+    for (const entry of readdirSync(current, { withFileTypes: true })) {
+      const entryPath = path.join(current, entry.name);
+      if (entry.isDirectory()) stack.push(entryPath);
+      else if (entry.isFile() && entry.name === "page.tsx") {
+        const relativeDirectory = path.relative(root, current).split(path.sep).filter(Boolean);
+        routes.push(["tools", ...relativeDirectory].join("/"));
+      }
+    }
+  }
+  return routes.sort();
+}
+
+function collectToolsDirectoryLinks(source) {
+  return [...source.matchAll(/href=["']\/(tools\/[^"'#?]+)["']/g)].map(match => match[1].replace(/\/$/, "")).sort();
 }
 
 function collectHtmlRoutes(siteRoot) {

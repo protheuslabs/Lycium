@@ -49,16 +49,19 @@ const themeBootstrapScript = `
 })();
 `;
 
+const buildSha = process.env.NEXT_PUBLIC_LYCIUM_BUILD_SHA ?? "development";
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <meta name="lycium-build-sha" content={buildSha} />
         <script
           id="lycium-theme-bootstrap"
           dangerouslySetInnerHTML={{ __html: themeBootstrapScript }}
         />
       </head>
-      <body>
+      <body data-build-sha={buildSha}>
         {children}
       </body>
     </html>

@@ -17,11 +17,7 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
-  async redirects() {
-    if (staticExport) {
-      return [];
-    }
-
+  ...(!staticExport ? { async redirects() {
     return [
       ...(basePath
         ? [
@@ -52,7 +48,7 @@ const nextConfig = {
         basePath: false,
       },
     ];
-  },
+  } } : {}),
 };
 
 export default nextConfig;
