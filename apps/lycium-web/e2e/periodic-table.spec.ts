@@ -19,7 +19,7 @@ test("renders all elements and supports inspection, search, trends, and comparis
 
 test("uses the same periodic table as the Molecule Studio element picker", async ({ page }, testInfo) => {
   await page.goto("/Lycium/tools/molecule");
-  await page.getByRole("button", { name: /Periodic table/ }).click();
+  await page.getByRole("button", { name: "Periodic Table" }).click();
   const dialog = page.getByRole("dialog", { name: "Choose an element" });
   await expect(dialog).toBeVisible();
   await expect(dialog.locator(".periodic-element-cell")).toHaveCount(118);
@@ -27,7 +27,7 @@ test("uses the same periodic table as the Molecule Studio element picker", async
   await dialog.locator(".periodic-search-results").getByRole("button", { name: /Chlorine/ }).click();
   await expect(dialog).toBeHidden();
   if (testInfo.project.name === "chromium") {
-    await page.getByRole("button", { name: /Periodic table/ }).click();
+    await page.getByRole("button", { name: "Periodic Table" }).click();
     await page.screenshot({ path: "/private/tmp/lycium-element-picker.png", fullPage: true });
   }
 });

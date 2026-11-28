@@ -21,7 +21,7 @@
 .periodic-grid-wrap { display:grid; flex:1; min-height:0; place-items:center; overflow:auto; padding:.55rem 1rem .35rem; }
 .periodic-grid { display:grid; grid-template-columns:1.25rem repeat(18,var(--periodic-cell)); grid-template-rows:1rem repeat(7,var(--periodic-cell)) 1.35rem repeat(2,var(--periodic-cell)); gap:.2rem; width:max-content; min-width:850px; margin-inline:auto; }
 .periodic-group-label,.periodic-period-label { place-self:center; color:#8995a5; font-size:.62rem; }
-.periodic-element-cell { --family:#a7c7e7; position:relative; display:grid; place-items:center; width:var(--periodic-cell); height:var(--periodic-cell); min-width:0; padding:.22rem .28rem; border:1px solid color-mix(in srgb,var(--family),#6b7280 20%); border-radius:.25rem; background:var(--family); color:#172033; cursor:pointer; transition:transform .12s ease,box-shadow .12s ease,opacity .12s ease; }
+.periodic-element-cell { cursor:pointer;transition:transform .12s ease,box-shadow .12s ease,opacity .12s ease; }
 .periodic-element-cell:hover,.periodic-element-cell:focus-visible { z-index:3; transform:translateY(-2px) scale(1.04); outline:2px solid #1d4ed8; outline-offset:1px; box-shadow:0 7px 14px #11182724; }
 .periodic-element-cell[data-selected="true"] { outline:3px solid #1d4ed8; outline-offset:1px; box-shadow:0 0 0 1px #fff; }
 .periodic-element-cell[data-highlighted="true"]::after { content:""; position:absolute; inset:2px; border:2px dashed #111827; border-radius:.2rem; }
@@ -29,12 +29,6 @@
 .periodic-element-cell[data-family-dimmed="true"] { opacity:.18; filter:saturate(.35); }
 .periodic-element-cell[data-missing="true"] { background:repeating-linear-gradient(135deg,#e5e7eb 0 5px,#f8fafc 5px 10px); }
 .periodic-table:has(.periodic-trend-controls) .periodic-element-cell:not([data-missing="true"]) { background:color-mix(in srgb,#1d4ed8 calc(16% + var(--trend-ratio,0) * 74%),#eef5ff); color:color-mix(in srgb,#111827 calc(100% - var(--trend-ratio,0) * 78%),#fff); }
-.periodic-element-cell small { position:absolute; top:.22rem; left:.28rem; font-size:.72rem; font-weight:700; line-height:1; opacity:.75; }
-.periodic-element-cell strong { font-size:1.68rem; line-height:.95; }
-.periodic-element-cell span { position:absolute; right:.28rem; bottom:.2rem; left:.28rem; overflow:hidden; text-overflow:ellipsis; font-size:.69rem; font-weight:700; line-height:1; text-align:center; white-space:nowrap; opacity:.8; }
-[data-family="nonmetal"] { --family:#9bcfae; } [data-family="alkali-metal"] { --family:#e99c9c; } [data-family="alkaline-earth"] { --family:#efc78e; }
-[data-family="transition-metal"] { --family:#9fc4e5; } [data-family="post-transition-metal"] { --family:#bcc8d4; } [data-family="metalloid"] { --family:#c6d69a; }
-[data-family="halogen"] { --family:#82cec7; } [data-family="noble-gas"] { --family:#c4ace4; } [data-family="lanthanide"] { --family:#d5b6ca; } [data-family="actinide"] { --family:#c99fb6; }
 .periodic-series-label { align-self:center; color:var(--periodic-muted); font-size:.58rem; text-align:right; padding-right:.3rem; }
 .periodic-lanthanide-label { grid-column:1 / 4; grid-row:10; }.periodic-actinide-label { grid-column:1 / 4; grid-row:11; }
 .periodic-family-legend { display:flex; flex:0 0 auto; flex-wrap:wrap; justify-content:center; gap:.35rem .9rem; padding:.45rem 1rem .6rem; border-bottom:1px solid var(--periodic-border); color:#536174; font-size:1.3rem; }

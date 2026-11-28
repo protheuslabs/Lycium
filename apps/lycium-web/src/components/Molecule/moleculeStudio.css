@@ -54,9 +54,9 @@
 .molecule-side-panel section + section { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--lycium-color-border); }
 .molecule-side-panel h2, .molecule-panel-heading { margin: 0 0 .65rem; color: var(--lycium-color-text); font: 700 .78rem/1.2 var(--lycium-font-sans); letter-spacing: .055em; text-transform: uppercase; }
 .molecule-element-palette, .molecule-periodic-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .35rem; }
-.molecule-element-palette button, .molecule-periodic-grid button, .molecule-periodic-toggle { min-height: 2.2rem; border: 1px solid var(--lycium-color-border); border-radius: .38rem; color: var(--lycium-color-text); background: var(--lycium-color-control-surface); font: 650 .9rem/1 var(--lycium-font-sans); }
-.molecule-element-palette button { border-bottom:3px solid var(--element-color); background:color-mix(in srgb,var(--element-color) 12%,var(--lycium-color-control-surface)); }
-.molecule-element-palette button:hover, .molecule-element-palette button[data-active="true"], .molecule-periodic-grid button:hover { border-color: var(--lycium-color-accent); color: var(--lycium-color-accent); }
+.molecule-element-palette { justify-items:center; }
+.molecule-periodic-grid button, .molecule-periodic-toggle { min-height: 2.2rem; border: 1px solid var(--lycium-color-border); border-radius: .38rem; color: var(--lycium-color-text); background: var(--lycium-color-control-surface); font: 650 .9rem/1 var(--lycium-font-sans); }
+.molecule-periodic-grid button:hover { border-color: var(--lycium-color-accent); color: var(--lycium-color-accent); }
 .molecule-periodic-toggle { width: 100%; display: flex; align-items: center; justify-content: center; gap: .35rem; margin-top: .45rem; color: var(--lycium-color-accent); font-size: .75rem; }
 .molecule-periodic-grid { margin-top: .45rem; }
 .molecule-selected-summary { display:flex; align-items:center; gap:.55rem; margin-bottom:.55rem; }

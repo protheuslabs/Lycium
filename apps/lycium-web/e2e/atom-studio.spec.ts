@@ -6,6 +6,10 @@ test("constructs an atom, isotope, and ion with undo and redo",async({page})=>{
   await page.getByRole("button",{name:"proton",exact:true}).click();
   for(let index=0;index<6;index+=1)await canvas.click();
   await expect(page.getByText("Carbon",{exact:true})).toBeVisible();
+  const tile=page.locator(".atom-element-tile"),tileBox=await tile.boundingBox(),symbolBox=await tile.locator("strong").boundingBox(),detailsBox=await page.locator(".atom-identity>div").boundingBox();
+  if(!tileBox||!symbolBox||!detailsBox)throw new Error("Element identity layout is unavailable.");
+  expect(Math.abs(symbolBox.x+symbolBox.width/2-(tileBox.x+tileBox.width/2))).toBeLessThan(2);
+  expect(detailsBox.x).toBeGreaterThanOrEqual(tileBox.x+tileBox.width);
   for(let index=0;index<6;index+=1)await page.getByRole("button",{name:"Add neutron"}).click();
   const isotope=page.getByText("Isotope").locator("..").locator(".atomic-isotope");
   await expect(isotope.locator("sup")).toHaveText("12");

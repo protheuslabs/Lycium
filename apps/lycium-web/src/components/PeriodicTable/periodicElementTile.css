@@ -1,0 +1,32 @@
+.periodic-element-tile {
+  --family:#a7c7e7;
+  --tile-size:var(--periodic-cell,3.8rem);
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:var(--tile-size);
+  height:var(--tile-size);
+  min-width:var(--tile-size);
+  padding:.22rem .28rem;
+  overflow:hidden;
+  border:1px solid color-mix(in srgb,var(--family),#6b7280 20%);
+  border-radius:.25rem;
+  box-sizing:border-box;
+  color:#172033;
+  background:var(--family);
+}
+
+.periodic-element-tile small { position:absolute;top:.22rem;left:.28rem;font-size:.72rem;font-weight:700;line-height:1;opacity:.75; }
+.periodic-element-tile strong { font-size:1.68rem;line-height:.95; }
+.periodic-element-tile span { position:absolute;right:.28rem;bottom:.2rem;left:.28rem;overflow:hidden;text-overflow:ellipsis;font-size:.69rem;font-weight:700;line-height:1;text-align:center;white-space:nowrap;opacity:.8; }
+
+[data-family="nonmetal"] { --family:#9bcfae; }
+[data-family="alkali-metal"] { --family:#e99c9c; }
+[data-family="alkaline-earth"] { --family:#efc78e; }
+[data-family="transition-metal"] { --family:#9fc4e5; }
+[data-family="post-transition-metal"] { --family:#bcc8d4; }
+[data-family="metalloid"] { --family:#c6d69a; }
+[data-family="halogen"] { --family:#82cec7; }
+[data-family="noble-gas"] { --family:#c4ace4; }
+[data-family="lanthanide"] { --family:#d5b6ca; }
+[data-family="actinide"] { --family:#c99fb6; }

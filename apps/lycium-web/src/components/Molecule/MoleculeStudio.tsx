@@ -7,6 +7,7 @@ import { atomBondAvailability, canSetBondOrder, defaultLonePairs, molecularFormu
 import { cleanMoleculeLayout, EMPTY_MOLECULE, insertCarbonRing, MOLECULE_EXAMPLES, parseMoleculeDocument, resolveMoleculeAssistance, type MoleculeDocument, type MoleculeWorkspaceConfig } from "./moleculeModel";
 import { elements } from "../../chemistry-core";
 import ElementPickerDialog from "../PeriodicTable/ElementPickerDialog";
+import PeriodicElementTile from "../PeriodicTable/PeriodicElementTile";
 import { atomVisual, type MoleculeDisplayMode } from "./moleculeAppearance";
 import { useDocumentHistory } from "../Sandbox/useDocumentHistory";
 import { focusWorkspace, workspaceKeyHandler } from "../Sandbox/useWorkspaceKeyboard";
@@ -117,9 +118,8 @@ export function MoleculeWorkspace({ mode = "standalone", initialDocument = EMPTY
         <span className="molecule-canvas-hint">Place atoms · select a bond tool, then choose two atoms · click lone pairs or charges onto an atom</span>
       </div>
       <aside className="molecule-side-panel">
-        <section><h2>Elements</h2><div className="molecule-element-palette">{COMMON_ELEMENTS.filter(item => allowedElements.includes(item)).map(item =>
-          <button type="button" key={item} data-active={tool === "atom" && element === item} style={{ "--element-color": atomVisual(item, "model").color } as React.CSSProperties} onClick={() => selectElement(item)}>{item}</button>)}</div>
-          <button type="button" className="molecule-periodic-toggle" onClick={() => { setPickerTargetAtomId(null); setPeriodicOpen(true); }} aria-expanded={periodicOpen}>Periodic table <ChevronRight size={14} /></button>
+        <section><h2>Common Elements</h2><div className="molecule-element-palette">{COMMON_ELEMENTS.filter(item => allowedElements.includes(item)).map(symbol => {const commonElement=elements.find(item=>item.symbol===symbol)!;return <PeriodicElementTile type="button" key={symbol} element={commonElement} footer="none" interactive aria-label={symbol} data-selected={tool === "atom" && element === symbol} tileStyle={{"--tile-size":"2.75rem"} as React.CSSProperties} onClick={() => selectElement(symbol)}/>})}</div>
+          <button type="button" className="molecule-periodic-toggle" onClick={() => { setPickerTargetAtomId(null); setPeriodicOpen(true); }} aria-expanded={periodicOpen}>Periodic Table</button>
         </section>
         {!readonly && (selectedAtom || selectedBond) && <section className="molecule-selection-editor"><h2>Selected {selectedAtom ? "atom" : "bond"}</h2>
           {selectedAtom ? <><div className="molecule-selected-summary"><span style={{ "--element-color": atomVisual(selectedAtom.element, "model").color } as React.CSSProperties}>{selectedAtom.element}</span><div><strong>{selectedAtom.element}</strong><small>Charge {selectedAtom.formalCharge >= 0 ? "+" : ""}{selectedAtom.formalCharge} · {selectedAtom.lonePairs} lone pair{selectedAtom.lonePairs === 1 ? "" : "s"}{assistance.enforceValenceCapacity && selectedAtomBonds && selectedAtomBonds.total !== null ? ` · ${selectedAtomBonds.available} of ${selectedAtomBonds.total} bond units available` : ""}</small></div></div>

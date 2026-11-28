@@ -61,27 +61,27 @@
 
 @keyframes atom-ghost-pulse { to { opacity: .65; } }
 
-.atom-element-tile {
-  position: relative;
-  isolation: isolate;
-  display: grid !important;
-  grid-template-rows: .8rem 1fr .72rem;
-  place-items: center;
-  width: 3.6rem !important;
-  height: 3.9rem !important;
-  padding: .26rem;
+.atom-identity > .periodic-element-tile {
+  flex:0 0 var(--tile-size);
+  width:var(--tile-size);
+  height:var(--tile-size);
+  color:#172033;
+  background:var(--family);
+  border-radius:.25rem;
+  font-size:initial;
+  font-weight:initial;
 }
 
-.atom-element-tile > small {
-  position: absolute;
-  top: .3rem;
-  left: .38rem;
-  color: rgb(255 255 255 / .82);
-  font: 750 .62rem/1 var(--lycium-font-sans) !important;
+.atom-element-placeholder {
+  display:grid;
+  flex:0 0 3.8rem;
+  width:3.8rem !important;
+  height:3.8rem !important;
+  place-items:center;
 }
 
-.atom-element-tile > b { align-self:center;font-size:1.65rem;line-height:1; }
-.atom-element-tile > em { align-self:end;color:rgb(255 255 255 / .88);font:650 .52rem/1 var(--lycium-font-sans);font-style:normal; }
+.atom-identity > div { flex:1;min-width:0;overflow:hidden; }
+.atom-identity > div > strong,.atom-identity > div > small { overflow-wrap:anywhere; }
 
 .atom-inspector dt { font-size:.74rem !important;color:color-mix(in srgb,var(--lycium-color-text-muted) 86%,var(--lycium-color-text)) !important; }
 .atom-inspector dd { font-size:.86rem; }

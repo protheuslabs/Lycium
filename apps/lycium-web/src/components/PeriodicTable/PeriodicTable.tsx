@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Search } from "lucide-react";
+import PeriodicElementTile from "./PeriodicElementTile";
 import { elementProperty, elements, getElement, searchElements, type ChemicalElement, type ElementFamily, type ElementPropertyKey } from "../../chemistry-core";
 import "./periodicTable.css";
 
@@ -119,14 +120,12 @@ export default function PeriodicTable({ mode = "explore", selection = "single", 
       {elements.map(element => {
         const value = elementProperty(element, trend), ratio = value === null ? null : (value - trendMin) / Math.max(trendMax - trendMin, 1);
         const unavailable = Boolean(allowed && !allowed.has(element.symbol));
-        return <button type="button" role="gridcell" ref={node => { if (node) cells.current.set(element.atomicNumber, node); }} key={element.symbol}
-          className="periodic-element-cell" data-family={element.family} data-selected={selected.includes(element.symbol)} data-highlighted={highlighted.has(element.symbol)} data-unavailable={unavailable || disabled.has(element.symbol)} data-missing={tab === "trends" && value === null}
-          data-family-dimmed={activeFamily !== null && element.family !== activeFamily}
-          style={{ gridColumn: element.column + 1, gridRow: element.row + 1, ...(tab === "trends" && ratio !== null ? { "--trend-ratio": ratio } : {}) } as React.CSSProperties}
+        return <PeriodicElementTile type="button" role="gridcell" ref={node => { if (node) cells.current.set(element.atomicNumber, node); }} key={element.symbol} element={element} footer={mode === "presentation" ? "none" : "name"} interactive
+          data-selected={selected.includes(element.symbol)} data-highlighted={highlighted.has(element.symbol)} data-unavailable={unavailable || disabled.has(element.symbol)} data-missing={tab === "trends" && value === null} data-family-dimmed={activeFamily !== null && element.family !== activeFamily}
+          tileStyle={{ gridColumn: element.column + 1, gridRow: element.row + 1, ...(tab === "trends" && ratio !== null ? { "--trend-ratio": ratio } : {}) } as React.CSSProperties}
           aria-label={`${element.name}, atomic number ${element.atomicNumber}`} aria-pressed={selected.includes(element.symbol)} disabled={disabled.has(element.symbol)} onClick={() => choose(element)}
           onKeyDown={event => { const map = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" } as const; const direction = map[event.key as keyof typeof map]; if (direction) { event.preventDefault(); moveFocus(element, direction); } }}>
-          <small>{element.atomicNumber}</small><strong>{element.symbol}</strong><span>{mode === "presentation" ? "" : element.name}</span>
-        </button>;
+        </PeriodicElementTile>;
       })}
       <span className="periodic-series-label periodic-lanthanide-label">Lanthanides</span><span className="periodic-series-label periodic-actinide-label">Actinides</span>
     </div></div>
