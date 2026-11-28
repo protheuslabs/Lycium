@@ -37,6 +37,7 @@ test("assessment assistance is hidden and embedded workspaces are isolated",asyn
   await expect(studios).toHaveCount(2);
   await expect(studios.nth(1).getByLabel("Example")).toHaveCount(0);
   await expect(studios.nth(1).getByText("Configuration representations are hidden.")).toHaveCount(0);
+  await expect(studios.nth(1).locator(".atom-shell-label,.atom-shell-occupancy")).toHaveCount(0);
   await studios.nth(0).click();
   await page.keyboard.press("Control+z");
   await expect(studios.nth(1).getByText("Oxygen",{exact:true})).toHaveCount(0);
