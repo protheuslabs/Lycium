@@ -1,0 +1,8 @@
+import type { Metadata } from "next";
+import AtomStudio from "../../../components/Atom/AtomStudio";
+import ToolFrame from "../../../components/Tools/ToolFrame";
+import ToolWorkspaceHeader from "../../../components/Tools/ToolWorkspaceHeader";
+
+export const metadata: Metadata = { title:"Atom Studio | Atomic Structure & Electron Configuration | Lycium",description:"Construct atoms, isotopes, ions, electron configurations, and orbital box diagrams in an interactive scientific workspace." };
+
+export default function AtomStudioPage(){return <div className="atom-workspace"><a className="skip-link" href="#main-content">Skip to atomic workspace</a><ToolWorkspaceHeader title="Atom Studio"/><main id="main-content" tabIndex={-1} className="atom-workspace-main"><ToolFrame fill className="atom-tool-frame"><AtomStudio/></ToolFrame></main></div>}

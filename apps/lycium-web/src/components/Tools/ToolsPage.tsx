@@ -82,6 +82,9 @@ export default function ToolsPage() {
               <div className="tool-entry-content"><h3 id="periodic-table-title">Periodic Table</h3><p id="periodic-table-summary">Explore elements, electron configurations, physical properties, and periodic trends.</p><span className="tool-entry-action" aria-hidden="true">Open reference <ArrowRight size={16} /></span></div>
             </article>
           </Link>
+          <Link href="/tools/atom" className="tools-link" aria-labelledby="atom-studio-title" aria-describedby="atom-studio-summary">
+            <article className="tool-entry"><div className="tool-entry-preview tool-atom-preview" aria-hidden="true"><svg viewBox="0 0 300 160"><g transform="translate(150 80)"><ellipse rx="90" ry="32"/><ellipse rx="90" ry="32" transform="rotate(60)"/><ellipse rx="90" ry="32" transform="rotate(120)"/><circle className="tool-atom-nucleus" r="25"/><circle className="tool-atom-electron" cx="90" r="6"/><circle className="tool-atom-electron" cx="-45" cy="-78" r="6"/></g></svg></div><div className="tool-entry-content"><h3 id="atom-studio-title">Atom Studio</h3><p id="atom-studio-summary">Construct atoms, isotopes, ions, electron configurations, and orbital diagrams.</p><span className="tool-entry-action" aria-hidden="true">Open workspace <ArrowRight size={16}/></span></div></article>
+          </Link>
         </section>
       </main>
       <CatalogFooter />

@@ -5,6 +5,7 @@ import { cleanMoleculeLayout, connectedAtomIds, type BondOrder, type MoleculeAss
 import { atomVisual, lonePairPositions, type MoleculeDisplayMode } from "./moleculeAppearance";
 import { atomBondAvailability, canSetBondOrder, defaultLonePairs } from "./moleculeChemistry";
 import { snapBondPosition } from "./moleculeGeometry";
+import { screenToWorld } from "../Sandbox/sandboxViewport";
 
 export type MoleculeEditorTool = "select" | "pan" | "erase" | "atom" | "bond-1" | "bond-2" | "bond-3" | "lone-pair" | "charge-plus" | "charge-minus";
 type Props = {
@@ -35,7 +36,7 @@ export default function MoleculeCanvas({ document, tool, element, selectedAtomId
     const offsetX = (bounds.width - 800 * scale) / 2, offsetY = (bounds.height - 520 * scale) / 2;
     const svgX = (event.clientX - bounds.left - offsetX) / scale;
     const svgY = (event.clientY - bounds.top - offsetY) / scale;
-    return { x: (svgX - 400 - pan.x) / zoom, y: (svgY - 260 - pan.y) / zoom };
+    return screenToWorld({ x: svgX, y: svgY }, { zoom, panX: pan.x, panY: pan.y }, { width: 800, height: 520 });
   };
   const mutateAtom = (id: string, update: (atom: MoleculeDocument["atoms"][number]) => MoleculeDocument["atoms"][number]) =>
     onChange({ ...document, atoms: document.atoms.map(atom => atom.id === id ? update(atom) : atom) });

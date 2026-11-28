@@ -1,0 +1,40 @@
+import { expect, test } from "@playwright/test";
+
+test("constructs an atom, isotope, and ion with undo and redo",async({page})=>{
+  await page.goto("/Lycium/tools/atom");
+  const canvas=page.getByRole("application",{name:"Atomic construction canvas"});
+  await page.getByRole("button",{name:"proton",exact:true}).click();
+  for(let index=0;index<6;index+=1)await canvas.click();
+  await expect(page.getByText("Carbon",{exact:true})).toBeVisible();
+  for(let index=0;index<6;index+=1)await page.getByRole("button",{name:"Add neutron"}).click();
+  await expect(page.getByText("^12_6C",{exact:true})).toBeVisible();
+  await page.getByRole("button",{name:"electron",exact:true}).click();
+  for(let index=0;index<6;index+=1)await canvas.click();
+  await page.getByRole("button",{name:"Remove electron"}).click();
+  const ionNotation=page.getByText("Ion notation").locator("..");
+  await expect(ionNotation.getByText("C+",{exact:true})).toBeVisible();
+  await page.getByRole("button",{name:"Undo"}).click();
+  await expect(ionNotation.getByText("C",{exact:true})).toBeVisible();
+  await page.getByRole("button",{name:"Redo"}).click();
+  await expect(ionNotation.getByText("C+",{exact:true})).toBeVisible();
+});
+
+test("constructs and synchronizes an orbital diagram",async({page})=>{
+  await page.goto("/Lycium/tools/atom");
+  await page.getByLabel("Example").selectOption("oxygen18");
+  await page.getByRole("button",{name:"Electron Configuration"}).click();
+  await expect(page.getByText("1s2 2s2 2p4",{exact:true})).toBeVisible();
+  await page.getByRole("button",{name:"2p orbital 1"}).click();
+  await expect(page.getByText("Total electrons").locator("..").getByText("6",{exact:true})).toBeVisible();
+});
+
+test("assessment assistance is hidden and embedded workspaces are isolated",async({page})=>{
+  await page.goto("/Lycium/tools/atom/embed");
+  const studios=page.locator(".atom-studio");
+  await expect(studios).toHaveCount(2);
+  await expect(studios.nth(1).getByLabel("Example")).toHaveCount(0);
+  await expect(studios.nth(1).getByText("Configuration representations are hidden.")).toHaveCount(0);
+  await studios.nth(0).click();
+  await page.keyboard.press("Control+z");
+  await expect(studios.nth(1).getByText("Oxygen",{exact:true})).toHaveCount(0);
+});

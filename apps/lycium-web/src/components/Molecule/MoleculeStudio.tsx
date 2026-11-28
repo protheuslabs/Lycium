@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useMemo, useRef, useState } from "react";
 import { ChevronDown, ChevronRight, Download, Eraser, Focus, Hand, Minus, MousePointer2, Plus, Redo2, Sparkles, Trash2, Undo2, Upload } from "lucide-react";
 import MoleculeCanvas, { type MoleculeEditorTool } from "./MoleculeCanvas";
 import { atomBondAvailability, canSetBondOrder, defaultLonePairs, molecularFormula, molarMass, moleculeWarnings } from "./moleculeChemistry";
@@ -8,10 +8,12 @@ import { cleanMoleculeLayout, EMPTY_MOLECULE, insertCarbonRing, MOLECULE_EXAMPLE
 import { elements } from "../../chemistry-core";
 import ElementPickerDialog from "../PeriodicTable/ElementPickerDialog";
 import { atomVisual, type MoleculeDisplayMode } from "./moleculeAppearance";
+import { useDocumentHistory } from "../Sandbox/useDocumentHistory";
+import { focusWorkspace, workspaceKeyHandler } from "../Sandbox/useWorkspaceKeyboard";
+import { fitViewport } from "../Sandbox/sandboxViewport";
 import "./moleculeStudio.css";
 
 type Props = MoleculeWorkspaceConfig & { onChange?: (document: MoleculeDocument) => void };
-type History = { past: MoleculeDocument[]; present: MoleculeDocument; future: MoleculeDocument[] };
 const COMMON_ELEMENTS = ["H", "C", "N", "O", "F", "S", "P", "Cl", "Br"];
 const PERIODIC_ELEMENTS = elements.map(item => item.symbol);
 const clone = (document: MoleculeDocument): MoleculeDocument => JSON.parse(JSON.stringify(document)) as MoleculeDocument;
@@ -20,7 +22,7 @@ export function MoleculeWorkspace({ mode = "standalone", initialDocument = EMPTY
   allowedBondOrders = [1, 2, 3], allowCharges = true, allowLonePairs = true, allowImportExport = mode === "standalone",
   allowTemplates = mode !== "assessment" && mode !== "readonly", showProperties = mode !== "assessment", assistance: assistanceOption, onChange }: Props) {
   const assistance = resolveMoleculeAssistance(mode, assistanceOption);
-  const [history, setHistory] = useState<History>(() => ({ past: [], present: clone(initialDocument), future: [] }));
+  const history = useDocumentHistory(clone(initialDocument), { onChange });
   const [tool, setTool] = useState<MoleculeEditorTool>(mode === "readonly" ? "pan" : "select");
   const [element, setElement] = useState(allowedElements.includes("C") ? "C" : allowedElements[0] ?? "H");
   const [selectedAtomId, setSelectedAtomId] = useState<string | null>(null);
@@ -35,32 +37,18 @@ export function MoleculeWorkspace({ mode = "standalone", initialDocument = EMPTY
   const fileRef = useRef<HTMLInputElement>(null);
   const workspaceRef = useRef<HTMLElement>(null);
   const readonly = mode === "readonly";
-  const document = history.present;
+  const document = history.document;
   const selectedAtom = document.atoms.find(atom => atom.id === selectedAtomId) ?? null;
   const selectedBond = document.bonds.find(bond => bond.id === selectedBondId) ?? null;
   const selectedAtomBonds = selectedAtom ? atomBondAvailability(document, selectedAtom) : null;
-  const commit = (next: MoleculeDocument) => {
-    setHistory(current => ({ past: [...current.past, current.present].slice(-100), present: next, future: [] }));
-    onChange?.(next);
-  };
-  const undo = () => {
-    if (!history.past.length) return;
-    const next = { past: history.past.slice(0, -1), present: history.past.at(-1)!, future: [history.present, ...history.future] };
-    setHistory(next); onChange?.(next.present);
-  };
-  const redo = () => {
-    if (!history.future.length) return;
-    const next = { past: [...history.past, history.present], present: history.future[0], future: history.future.slice(1) };
-    setHistory(next); onChange?.(next.present);
-  };
+  const commit = history.commit, undo = history.undo, redo = history.redo;
   const resetView = () => { setZoom(1); setPan({ x: 0, y: 0 }); };
   const fitView = () => {
     if (!document.atoms.length) { resetView(); return; }
     const xs = document.atoms.map(atom => atom.x), ys = document.atoms.map(atom => atom.y);
-    const width = Math.max(80, Math.max(...xs) - Math.min(...xs)), height = Math.max(80, Math.max(...ys) - Math.min(...ys));
-    const nextZoom = Math.min(2.5, 620 / width, 360 / height);
-    setZoom(nextZoom);
-    setPan({ x: -((Math.min(...xs) + Math.max(...xs)) / 2) * nextZoom, y: -((Math.min(...ys) + Math.max(...ys)) / 2) * nextZoom });
+    const next = fitViewport({ minX:Math.min(...xs),minY:Math.min(...ys),maxX:Math.max(...xs),maxY:Math.max(...ys) },{width:800,height:520},80,{min:.4,max:2.5});
+    setZoom(next.zoom);
+    setPan({ x: next.panX, y: next.panY });
   };
   const selectElement = (next: string) => { setElement(next); setTool("atom"); setPeriodicOpen(false); };
   const removeSelected = () => {
@@ -70,12 +58,7 @@ export function MoleculeWorkspace({ mode = "standalone", initialDocument = EMPTY
     }
     if (selectedBondId) { commit({ ...document, bonds: document.bonds.filter(bond => bond.id !== selectedBondId) }); setSelectedBondId(null); }
   };
-  const handleWorkspaceKey = (event: ReactKeyboardEvent<HTMLElement>) => {
-    const target = event.target as HTMLElement;
-    if (target.matches("input, textarea, select, math-field")) return;
-    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "z") { event.preventDefault(); event.shiftKey ? redo() : undo(); }
-    else if ((event.key === "Delete" || event.key === "Backspace") && (selectedAtomId || selectedBondId) && !readonly) { event.preventDefault(); removeSelected(); }
-  };
+  const handleWorkspaceKey = workspaceKeyHandler({ undo, redo, remove: !readonly && (selectedAtomId || selectedBondId) ? removeSelected : undefined, cancel: () => { setSelectedAtomId(null); setSelectedBondId(null); } });
   const formula = useMemo(() => molecularFormula(document), [document]);
   const mass = useMemo(() => molarMass(document), [document]);
   const warnings = useMemo(() => moleculeWarnings(document), [document]);
@@ -91,11 +74,11 @@ export function MoleculeWorkspace({ mode = "standalone", initialDocument = EMPTY
   };
   const toolButton = (value: MoleculeEditorTool, label: string, content: React.ReactNode, disabled = false) =>
     <button type="button" className="molecule-tool-button" data-active={tool === value} aria-pressed={tool === value} aria-label={label} title={label} disabled={disabled || (readonly && value !== "pan")} onClick={() => setTool(value)}>{content}</button>;
-  return <section ref={workspaceRef} className="molecule-studio" data-mode={mode} tabIndex={-1} onKeyDown={handleWorkspaceKey} onPointerDown={() => workspaceRef.current?.focus({ preventScroll: true })}>
+  return <section ref={workspaceRef} className="molecule-studio" data-mode={mode} tabIndex={-1} onKeyDown={handleWorkspaceKey} onPointerDown={() => focusWorkspace(workspaceRef)}>
     <div className="molecule-command-bar">
       <div className="molecule-command-group">
-        <button type="button" aria-label="Undo" title="Undo" disabled={!history.past.length || readonly} onClick={undo}><Undo2 size={17} /></button>
-        <button type="button" aria-label="Redo" title="Redo" disabled={!history.future.length || readonly} onClick={redo}><Redo2 size={17} /></button>
+        <button type="button" aria-label="Undo" title="Undo" disabled={!history.canUndo || readonly} onClick={undo}><Undo2 size={17} /></button>
+        <button type="button" aria-label="Redo" title="Redo" disabled={!history.canRedo || readonly} onClick={redo}><Redo2 size={17} /></button>
         <button type="button" aria-label="Clear molecule" title="Clear molecule" disabled={!document.atoms.length || readonly} onClick={() => { commit(clone(EMPTY_MOLECULE)); setSelectedAtomId(null); setSelectedBondId(null); }}><Trash2 size={17} /></button>
       </div>
       <label className="molecule-display-picker">Display <select value={displayMode} onChange={event => setDisplayMode(event.target.value as MoleculeDisplayMode)}><option value="model">Educational model</option><option value="lewis">Lewis notation</option></select></label>
