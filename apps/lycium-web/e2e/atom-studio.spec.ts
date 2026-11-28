@@ -7,7 +7,10 @@ test("constructs an atom, isotope, and ion with undo and redo",async({page})=>{
   for(let index=0;index<6;index+=1)await canvas.click();
   await expect(page.getByText("Carbon",{exact:true})).toBeVisible();
   for(let index=0;index<6;index+=1)await page.getByRole("button",{name:"Add neutron"}).click();
-  await expect(page.getByText("^12_6C",{exact:true})).toBeVisible();
+  const isotope=page.getByText("Isotope").locator("..").locator(".atomic-isotope");
+  await expect(isotope.locator("sup")).toHaveText("12");
+  await expect(isotope.locator("sub")).toHaveText("6");
+  await expect(isotope.locator("span")).toHaveText("C");
   await page.getByRole("button",{name:"electron",exact:true}).click();
   for(let index=0;index<6;index+=1)await canvas.click();
   await page.getByRole("button",{name:"Remove electron"}).click();

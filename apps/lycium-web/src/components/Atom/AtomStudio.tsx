@@ -12,6 +12,7 @@ import { focusWorkspace, workspaceKeyHandler } from "../Sandbox/useWorkspaceKeyb
 import { DEFAULT_SANDBOX_VIEWPORT } from "../Sandbox/sandboxViewport";
 import "./atomStudio.css";
 import "./atomSelection.css";
+import "./atomPolish.css";
 
 export type AtomStudioProps = {
   mode?: AtomWorkspaceMode;

@@ -6,6 +6,7 @@ import { atomVisual, lonePairPositions, type MoleculeDisplayMode } from "./molec
 import { atomBondAvailability, canSetBondOrder, defaultLonePairs } from "./moleculeChemistry";
 import { snapBondPosition } from "./moleculeGeometry";
 import { screenToWorld } from "../Sandbox/sandboxViewport";
+import ScientificParticleShading from "../Sandbox/ScientificParticleShading";
 
 export type MoleculeEditorTool = "select" | "pan" | "erase" | "atom" | "bond-1" | "bond-2" | "bond-3" | "lone-pair" | "charge-plus" | "charge-minus";
 type Props = {
@@ -213,6 +214,7 @@ export default function MoleculeCanvas({ document, tool, element, selectedAtomId
           onPointerDown={event => handleAtomDown(event, atom.id)}>
           <circle r={Math.max(27, visual.radius)} className="molecule-atom-hit" />
           <circle r={visual.radius} className="molecule-atom-body" />
+          <ScientificParticleShading radius={visual.radius}/>
           <text className="molecule-atom-label" textAnchor="middle" dominantBaseline="central">{atom.element}</text>
           {charge && <text className="molecule-atom-charge" x={visual.radius * .72} y={-visual.radius * .68}>{charge}</text>}
           {pairPositions.map(({ x, y, angle }, index) => <g key={index} className="molecule-lone-pair" transform={`translate(${x} ${y}) rotate(${angle * 180 / Math.PI + 90})`}><circle cx="-3" r="2" /><circle cx="3" r="2" /></g>)}
@@ -220,7 +222,7 @@ export default function MoleculeCanvas({ document, tool, element, selectedAtomId
         </g>;
       })}
       {tool === "atom" && placementPreview && <g className="molecule-placement-preview" transform={`translate(${placementPreview.x} ${placementPreview.y})`} aria-hidden="true">
-        <circle r={atomVisual(element, displayMode).radius} /><text textAnchor="middle" dominantBaseline="central">{element}</text>
+        <circle r={atomVisual(element, displayMode).radius}/><ScientificParticleShading radius={atomVisual(element, displayMode).radius}/><text textAnchor="middle" dominantBaseline="central">{element}</text>
       </g>}
     </g>
     {!document.atoms.length && <text x="400" y="260" className="molecule-empty-label" textAnchor="middle">Choose an element, then click to place one atom</text>}

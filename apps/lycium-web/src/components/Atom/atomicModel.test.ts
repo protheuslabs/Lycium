@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { atomicProperties, createAtomicDocument, fullConfiguration, groundStateOrbitals, nobleGasConfiguration, orbitalElectronCount, parseAtomicDocument, type OrbitalOccupancy } from "./atomicModel";
+import { adjustManualElectronCount, atomicProperties, createAtomicDocument, fullConfiguration, groundStateOrbitals, nobleGasConfiguration, orbitalElectronCount, parseAtomicDocument, type AtomicDocument, type OrbitalOccupancy } from "./atomicModel";
 import { gradeAtomicDocument, validateOrbitals } from "./atomicValidation";
 import { resolveAtomAssistance } from "./atomConfig";
 
@@ -41,6 +41,36 @@ describe("atomic documents", () => {
     expect(validateOrbitals(pauli).issues.join(" ")).toContain("Pauli");
     const hund: OrbitalOccupancy[] = [{subshell:"2p",orbitals:[["up","down"],[],[]]}];
     expect(validateOrbitals(hund).issues.join(" ")).toContain("Hund");
+  });
+
+  it("treats explicitly empty subshells as absent during ground-state validation", () => {
+    const oxygen = groundStateOrbitals(8,8).orbitals;
+    const withEmptyHigherSubshell: OrbitalOccupancy[] = [...oxygen,{subshell:"3s",orbitals:[[]]}];
+    expect(validateOrbitals(withEmptyHigherSubshell,{groundStateFor:{protons:8,electrons:8}}).status).toBe("valid");
+  });
+
+  it("preserves manual occupancy while synchronizing particle electron changes", () => {
+    const carbon = groundStateOrbitals(6,6).orbitals;
+    const added = adjustManualElectronCount(carbon,1);
+    expect(orbitalElectronCount(added)).toBe(7);
+    expect(fullConfiguration(adjustManualElectronCount(added,-1))).toBe(fullConfiguration(carbon));
+  });
+
+  it("only uses noble-gas shorthand when the core is actually complete", () => {
+    const incompleteNeCore: OrbitalOccupancy[] = [
+      {subshell:"1s",orbitals:[["up","down"]]},
+      {subshell:"2s",orbitals:[["up","down"]]},
+      {subshell:"2p",orbitals:[["up","down"],["up","down"],["up"]]},
+      {subshell:"3s",orbitals:[["up","down"]]},
+    ];
+    expect(nobleGasConfiguration(incompleteNeCore)).toBe("[He] 2s2 2p5 3s2");
+  });
+
+  it("grades Pauli and Hund criteria independently", () => {
+    const violatesHund: AtomicDocument = { ...createAtomicDocument(7,7,7),orbitals:[{subshell:"2p",orbitals:[["up","down"],["up"],[]]}],orbitalSource:"manual" };
+    const grade = gradeAtomicDocument(violatesHund,{requirePauli:true,requireHund:true});
+    expect(grade.criteria.find(item => item.id === "Pauli principle")?.correct).toBe(true);
+    expect(grade.criteria.find(item => item.id === "Hund's rule")?.correct).toBe(false);
   });
 
   it("serializes valid documents while separating integrity from correctness", () => {

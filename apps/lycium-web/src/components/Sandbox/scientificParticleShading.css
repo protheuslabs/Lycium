@@ -1,0 +1,20 @@
+.scientific-particle-shading {
+  pointer-events: none;
+}
+
+.scientific-particle-sphere {
+  filter: drop-shadow(0 1.4px 1.6px rgb(2 6 23 / .35));
+}
+
+.scientific-particle-specular {
+  fill: rgb(255 255 255 / .7);
+  filter: blur(.45px);
+}
+
+.molecule-canvas[data-display-mode="lewis"] .scientific-particle-shading {
+  display: none;
+}
+
+@media (prefers-contrast: more) {
+  .scientific-particle-specular { fill: rgb(255 255 255 / .82); }
+}

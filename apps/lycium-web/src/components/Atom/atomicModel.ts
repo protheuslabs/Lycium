@@ -14,13 +14,13 @@ export type AtomicDocument = {
 
 export const EMPTY_ATOM: AtomicDocument = { version: 1, protons: 0, neutrons: 0, electrons: 0, orbitals: [], orbitalSource: "generated" };
 
-const SUBSHELLS: { label: SubshellLabel; n: number; l: number; orbitals: number }[] = [
+export const SUBSHELL_DEFINITIONS: { label: SubshellLabel; n: number; l: number; orbitals: number }[] = [
   ["1s",1,0,1],["2s",2,0,1],["2p",2,1,3],["3s",3,0,1],["3p",3,1,3],["4s",4,0,1],["3d",3,2,5],["4p",4,1,3],
   ["5s",5,0,1],["4d",4,2,5],["5p",5,1,3],["6s",6,0,1],["4f",4,3,7],["5d",5,2,5],["6p",6,1,3],["7s",7,0,1],["5f",5,3,7],["6d",6,2,5],["7p",7,1,3],
 ].map(([label,n,l,orbitals]) => ({ label: label as SubshellLabel, n: n as number, l: l as number, orbitals: orbitals as number }));
-const UNVERIFIED_EXCEPTION_ELEMENTS = new Set([41,42,44,45,46,47,78,79]);
+const UNVERIFIED_EXCEPTION_ELEMENTS = new Set([41,42,44,45,46,47,57,58,64,78,79,89,90,91,92,93,96,103]);
 
-export function subshellDefinition(label: SubshellLabel) { return SUBSHELLS.find(item => item.label === label) ?? null; }
+export function subshellDefinition(label: SubshellLabel) { return SUBSHELL_DEFINITIONS.find(item => item.label === label) ?? null; }
 export function orbitalElectronCount(orbitals: OrbitalOccupancy[]) { return orbitals.reduce((sum, subshell) => sum + subshell.orbitals.reduce((count, orbital) => count + orbital.length, 0), 0); }
 
 function occupancy(label: SubshellLabel, count: number): OrbitalOccupancy {
@@ -34,7 +34,7 @@ function occupancy(label: SubshellLabel, count: number): OrbitalOccupancy {
 function countsFromAufbau(electrons: number) {
   let remaining = electrons;
   const counts = new Map<SubshellLabel, number>();
-  for (const item of SUBSHELLS) {
+  for (const item of SUBSHELL_DEFINITIONS) {
     const count = Math.min(remaining, item.orbitals * 2);
     if (count) counts.set(item.label, count);
     remaining -= count;
@@ -66,7 +66,42 @@ export function groundStateOrbitals(protons: number, electrons = protons): { sta
     if (extra.remaining) return { status: "unsupported", orbitals: [], message: "Ion configuration is outside the supported range." };
     neutral.counts.clear(); extra.counts.forEach((count, label) => neutral.counts.set(label, count));
   }
-  return { status: "supported", orbitals: SUBSHELLS.flatMap(item => neutral.counts.get(item.label) ? [occupancy(item.label, neutral.counts.get(item.label)!)] : []) };
+  return { status: "supported", orbitals: SUBSHELL_DEFINITIONS.flatMap(item => neutral.counts.get(item.label) ? [occupancy(item.label, neutral.counts.get(item.label)!)] : []) };
+}
+
+export function adjustManualElectronCount(orbitals: OrbitalOccupancy[], delta: number) {
+  const byLabel = new Map(orbitals.map(item => [item.subshell, { ...item, orbitals: item.orbitals.map(box => [...box]) }]));
+  const ensure = (label: SubshellLabel) => {
+    const existing = byLabel.get(label);
+    if (existing) return existing;
+    const definition = subshellDefinition(label)!;
+    const created: OrbitalOccupancy = { subshell: label, orbitals: Array.from({ length: definition.orbitals }, () => []) };
+    byLabel.set(label, created);
+    return created;
+  };
+  if (delta > 0) {
+    for (let step = 0; step < delta; step += 1) {
+      const target = SUBSHELL_DEFINITIONS.map(item => ensure(item.label)).find(item => item.orbitals.some(box => box.length < 2));
+      if (!target) break;
+      const empty = target.orbitals.find(box => box.length === 0);
+      if (empty) empty.push("up");
+      else {
+        const single = target.orbitals.find(box => box.length === 1)!;
+        single.push(single[0] === "up" ? "down" : "up");
+      }
+    }
+  } else {
+    for (let step = 0; step < Math.abs(delta); step += 1) {
+      const target = [...SUBSHELL_DEFINITIONS].reverse().map(item => byLabel.get(item.label)).find(item => item?.orbitals.some(box => box.length));
+      if (!target) break;
+      const occupied = [...target.orbitals].reverse().find(box => box.length)!;
+      occupied.pop();
+    }
+  }
+  return SUBSHELL_DEFINITIONS.flatMap(item => {
+    const value = byLabel.get(item.label);
+    return value && value.orbitals.some(box => box.length) ? [value] : [];
+  });
 }
 
 export function createAtomicDocument(protons: number, neutrons: number, electrons = protons): AtomicDocument {
@@ -104,7 +139,12 @@ export function fullConfiguration(orbitals: OrbitalOccupancy[]) {
 const NOBLE_GASES = [{ electrons: 86, symbol: "Rn" }, { electrons: 54, symbol: "Xe" }, { electrons: 36, symbol: "Kr" }, { electrons: 18, symbol: "Ar" }, { electrons: 10, symbol: "Ne" }, { electrons: 2, symbol: "He" }];
 export function nobleGasConfiguration(orbitals: OrbitalOccupancy[]) {
   const total = orbitalElectronCount(orbitals);
-  const core = NOBLE_GASES.find(item => item.electrons < total);
+  const actualCounts = new Map(orbitals.map(item => [item.subshell, item.orbitals.reduce((sum, orbital) => sum + orbital.length, 0)]));
+  const core = NOBLE_GASES.find(item => {
+    if (item.electrons >= total) return false;
+    const expected = groundStateOrbitals(item.electrons, item.electrons);
+    return expected.status === "supported" && expected.orbitals.every(entry => actualCounts.get(entry.subshell) === entry.orbitals.reduce((sum, orbital) => sum + orbital.length, 0));
+  });
   if (!core) return fullConfiguration(orbitals);
   const coreOrbitals = groundStateOrbitals(core.electrons, core.electrons).orbitals;
   const coreCounts = new Map(coreOrbitals.map(item => [item.subshell, item.orbitals.reduce((sum, orbital) => sum + orbital.length, 0)]));

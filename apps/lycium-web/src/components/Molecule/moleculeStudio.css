@@ -35,7 +35,7 @@
 .molecule-canvas[data-snap-animating="true"] .molecule-atom { transition: transform .2s cubic-bezier(.2,.75,.25,1); }
 .molecule-atom:active { cursor:grabbing; }
 .molecule-atom-hit { fill:transparent; stroke:transparent; stroke-width:3; }
-.molecule-atom-body { fill:color-mix(in srgb,var(--atom-color) 28%,var(--lycium-color-surface-raised)); stroke:var(--atom-color); stroke-width:2.2; transition:filter .14s ease,stroke-width .14s ease; }
+.molecule-atom-body { fill:color-mix(in srgb,var(--atom-color) 76%,var(--lycium-color-surface-raised)); stroke:color-mix(in srgb,var(--atom-color) 72%,#111827); stroke-width:1.8; transition:filter .14s ease,stroke-width .14s ease; }
 .molecule-atom:hover .molecule-atom-body { filter:brightness(1.08); stroke-width:3; }
 .molecule-atom[data-selected="true"] .molecule-atom-body { stroke:var(--lycium-color-accent); stroke-width:3.5; filter:drop-shadow(0 0 5px color-mix(in srgb,var(--lycium-color-accent) 45%,transparent)); }
 .molecule-canvas[data-display-mode="lewis"] .molecule-atom-body { fill:var(--lycium-color-surface-raised); stroke:transparent; }
