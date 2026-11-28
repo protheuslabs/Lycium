@@ -6,8 +6,9 @@ import ElementPickerDialog from "../PeriodicTable/ElementPickerDialog";
 import { getElement } from "../../chemistry-core";
 import type { AtomAssistance } from "./atomConfig";
 import { adjustManualElectronCount, atomicProperties, createAtomicDocument, groundStateOrbitals, orbitalElectronCount, shellTotals, type AtomicDocument } from "./atomicModel";
-import { zoomAtPoint, type SandboxViewport } from "../Sandbox/sandboxViewport";
+import { clientDeltaToCanvas, zoomViewportFromWheel, type SandboxViewport } from "../Sandbox/sandboxViewport";
 import ScientificParticleShading from "../Sandbox/ScientificParticleShading";
+import SandboxCanvasBackground from "../Sandbox/SandboxCanvasBackground";
 
 export type AtomicParticle = "proton" | "neutron" | "electron";
 type Props = { document: AtomicDocument; assistance: AtomAssistance; readonly?: boolean; viewport: SandboxViewport; onViewportChange: (viewport: SandboxViewport) => void; onChange: (document: AtomicDocument) => void };
@@ -78,8 +79,8 @@ export default function AtomicConstruction({ document, assistance, readonly = fa
   const electronCount = orbitalElectronCount(document.orbitals);
   const particleClick = (event: React.MouseEvent, particle: AtomicParticle, id: string) => { if (tool === "remove") { event.stopPropagation(); change(particle,-1); } else if (tool === "select") { event.stopPropagation(); setSelectedParticle(id); } };
   const pointerDown = (event: PointerEvent<SVGSVGElement>) => { if (tool !== "pan") return; panRef.current={x:event.clientX,y:event.clientY,panX:viewport.panX,panY:viewport.panY};event.currentTarget.setPointerCapture(event.pointerId); };
-  const pointerMove = (event: PointerEvent<SVGSVGElement>) => { if (!panRef.current) return; const bounds=event.currentTarget.getBoundingClientRect();onViewportChange({...viewport,panX:panRef.current.panX+(event.clientX-panRef.current.x)*760/bounds.width,panY:panRef.current.panY+(event.clientY-panRef.current.y)*520/bounds.height}); };
-  const wheel = (event: WheelEvent<SVGSVGElement>) => { event.preventDefault(); const bounds=event.currentTarget.getBoundingClientRect(),anchor={x:(event.clientX-bounds.left)*760/bounds.width,y:(event.clientY-bounds.top)*520/bounds.height};onViewportChange(zoomAtPoint(viewport,viewport.zoom*(event.deltaY>0?.9:1.1),anchor,{width:760,height:520})); };
+  const pointerMove = (event: PointerEvent<SVGSVGElement>) => { if (!panRef.current) return; const delta=clientDeltaToCanvas({x:event.clientX-panRef.current.x,y:event.clientY-panRef.current.y},event.currentTarget.getBoundingClientRect(),{width:760,height:520});onViewportChange({...viewport,panX:panRef.current.panX+delta.x,panY:panRef.current.panY+delta.y}); };
+  const wheel = (event: WheelEvent<SVGSVGElement>) => { event.preventDefault();onViewportChange(zoomViewportFromWheel(viewport,event.deltaY,{x:event.clientX,y:event.clientY},event.currentTarget.getBoundingClientRect(),{width:760,height:520})); };
   return <div className="atom-construction-layout">
     <nav className="atom-particle-tools" aria-label="Atomic construction tools">
       <button type="button" data-active={tool === "select"} onClick={() => setTool("select")}><MousePointer2 size={15}/>Select</button>
@@ -89,7 +90,8 @@ export default function AtomicConstruction({ document, assistance, readonly = fa
     </nav>
     <div className="atom-canvas-wrap">
       <svg className="atom-canvas" viewBox="0 0 760 520" role="application" aria-label="Atomic construction canvas" onPointerEnter={() => setCanvasHovered(true)} onPointerLeave={() => setCanvasHovered(false)} onDragOver={event => event.preventDefault()} onDrop={drop} onWheel={wheel} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={() => {panRef.current=null}} onPointerCancel={() => {panRef.current=null}} onClick={() => (tool === "proton" || tool === "neutron" || tool === "electron") && change(tool, 1)}>
-        <g transform={`translate(${380+viewport.panX} ${260+viewport.panY}) scale(${viewport.zoom*fitScale})`}>
+        <SandboxCanvasBackground width={760} height={520}/>
+        <g transform={`translate(${380+viewport.panX} ${260+viewport.panY}) scale(${viewport.zoom})`}><g transform={`scale(${fitScale})`}>
           {shells.map((count,index) => <g key={index} className="atom-shell-group"><circle className="atom-shell" r={92 + index * 54}/><text className="atom-shell-label" x={92 + index * 54 - 5} y="-8">Shell {index+1}</text><text className="atom-shell-occupancy" x={92 + index * 54 - 5} y="9">{count} e⁻</text></g>)}
           {shellElectrons.map(electron => <g key={electron.id} className="atom-particle-entry atom-position" style={{"--atom-x":`${electron.x}px`,"--atom-y":`${electron.y}px`} as CSSProperties}><circle data-selected={selectedParticle===electron.id} className="atom-particle atom-electron" r="7" onClick={event => particleClick(event,"electron",electron.id)} /><ScientificParticleShading radius={7}/></g>)}
           <circle className="atom-nucleus-field" r={nucleus.boundaryRadius}/>
@@ -97,7 +99,7 @@ export default function AtomicConstruction({ document, assistance, readonly = fa
           {document.protons + document.neutrons > visibleNucleons.length && <text className="atom-overflow-count" y="6">+{document.protons + document.neutrons - visibleNucleons.length}</text>}
           {canvasHovered && (tool === "proton" || tool === "neutron") && previewNucleus && <circle className={`atom-placement-ghost atom-${tool}`} cx={previewNucleus.x} cy={previewNucleus.y} r={nucleusLayout(nucleons.length+1).particleRadius}/>}
           {canvasHovered && tool === "electron" && previewElectron && <circle className="atom-placement-ghost atom-electron" cx={previewElectron.x} cy={previewElectron.y} r="7"/>}
-        </g>
+        </g></g>
       </svg>
       <p>Educational shell diagram. Electron positions indicate occupancy, not literal circular trajectories.</p>
     </div>

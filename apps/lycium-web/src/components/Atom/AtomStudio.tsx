@@ -9,7 +9,7 @@ import { resolveAtomAssistance, type AtomAssistance, type AtomAssistancePreset, 
 import { SandboxCommandBar, SandboxCommandGroup, SandboxStatus } from "../Sandbox/SandboxUI";
 import { useDocumentHistory } from "../Sandbox/useDocumentHistory";
 import { focusWorkspace, workspaceKeyHandler } from "../Sandbox/useWorkspaceKeyboard";
-import { DEFAULT_SANDBOX_VIEWPORT } from "../Sandbox/sandboxViewport";
+import { DEFAULT_SANDBOX_VIEWPORT, zoomViewportBy } from "../Sandbox/sandboxViewport";
 import "./atomStudio.css";
 import "./atomSelection.css";
 import "./atomPolish.css";
@@ -40,7 +40,7 @@ export default function AtomStudio({ mode = "standalone", initialDocument = EMPT
       <nav className="atom-view-tabs" aria-label="Atom Studio views"><button data-active={view === "construction"} onClick={() => setView("construction")}>Atomic Construction</button><button data-active={view === "configuration"} onClick={() => setView("configuration")}>Electron Configuration</button></nav>
       {assistance.allowExamples && <label className="atom-example-picker">Example <select value="" onChange={event => { if (event.target.value) history.commit(structuredClone(ATOM_EXAMPLES[event.target.value])); }}><option value="">Choose…</option><option value="hydrogen">Hydrogen</option><option value="carbon12">Carbon-12</option><option value="oxygen18">Oxygen-18</option><option value="sodiumIon">Na⁺</option><option value="chloride">Cl⁻</option></select></label>}
       {assistance.allowImportExport && <div className="atom-file-actions"><input hidden ref={fileRef} type="file" accept="application/json,.json" onChange={event => { const file=event.target.files?.[0];if(file)void importDocument(file);event.target.value="";}}/><button onClick={() => fileRef.current?.click()}><Upload size={15}/>Import</button><button onClick={exportDocument}><Download size={15}/>Export</button></div>}
-      {view === "construction" && <SandboxCommandGroup><button aria-label="Zoom out" onClick={()=>setViewport(current=>({...current,zoom:Math.max(.2,current.zoom-.15)}))}><Minus size={16}/></button><button aria-label="Zoom in" onClick={()=>setViewport(current=>({...current,zoom:Math.min(5,current.zoom+.15)}))}><Plus size={16}/></button><button aria-label="Fit atom" title="Fit atom" onClick={()=>setViewport(DEFAULT_SANDBOX_VIEWPORT)}><Focus size={16}/></button></SandboxCommandGroup>}
+      {view === "construction" && <SandboxCommandGroup><button aria-label="Zoom out" onClick={()=>setViewport(current=>zoomViewportBy(current,1/1.18,{width:760,height:520}))}><Minus size={16}/></button><button aria-label="Zoom in" onClick={()=>setViewport(current=>zoomViewportBy(current,1.18,{width:760,height:520}))}><Plus size={16}/></button><button aria-label="Fit atom" title="Fit atom" onClick={()=>setViewport(DEFAULT_SANDBOX_VIEWPORT)}><Focus size={16}/></button></SandboxCommandGroup>}
     </SandboxCommandBar>
     <main className="atom-studio-main">{view === "construction" ? <AtomicConstruction document={history.document} assistance={assistance} readonly={readonly} viewport={viewport} onViewportChange={setViewport} onChange={history.commit}/> : <ElectronConfiguration document={history.document} assistance={assistance} readonly={readonly} onChange={history.commit}/>}</main>
     <SandboxStatus>{status}</SandboxStatus>

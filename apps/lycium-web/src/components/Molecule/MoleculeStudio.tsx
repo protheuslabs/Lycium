@@ -10,7 +10,7 @@ import ElementPickerDialog from "../PeriodicTable/ElementPickerDialog";
 import { atomVisual, type MoleculeDisplayMode } from "./moleculeAppearance";
 import { useDocumentHistory } from "../Sandbox/useDocumentHistory";
 import { focusWorkspace, workspaceKeyHandler } from "../Sandbox/useWorkspaceKeyboard";
-import { fitViewport } from "../Sandbox/sandboxViewport";
+import { fitViewport,zoomViewportBy } from "../Sandbox/sandboxViewport";
 import "./moleculeStudio.css";
 
 type Props = MoleculeWorkspaceConfig & { onChange?: (document: MoleculeDocument) => void };
@@ -43,6 +43,7 @@ export function MoleculeWorkspace({ mode = "standalone", initialDocument = EMPTY
   const selectedAtomBonds = selectedAtom ? atomBondAvailability(document, selectedAtom) : null;
   const commit = history.commit, undo = history.undo, redo = history.redo;
   const resetView = () => { setZoom(1); setPan({ x: 0, y: 0 }); };
+  const zoomBy=(factor:number)=>{const next=zoomViewportBy({zoom,panX:pan.x,panY:pan.y},factor,{width:800,height:520});setZoom(next.zoom);setPan({x:next.panX,y:next.panY});};
   const fitView = () => {
     if (!document.atoms.length) { resetView(); return; }
     const xs = document.atoms.map(atom => atom.x), ys = document.atoms.map(atom => atom.y);
@@ -83,8 +84,8 @@ export function MoleculeWorkspace({ mode = "standalone", initialDocument = EMPTY
       </div>
       <label className="molecule-display-picker">Display <select value={displayMode} onChange={event => setDisplayMode(event.target.value as MoleculeDisplayMode)}><option value="model">Educational model</option><option value="lewis">Lewis notation</option></select></label>
       <div className="molecule-command-group">
-        <button type="button" aria-label="Zoom out" onClick={() => setZoom(value => Math.max(.4, value - .15))}><Minus size={17} /></button>
-        <button type="button" aria-label="Zoom in" onClick={() => setZoom(value => Math.min(2.5, value + .15))}><Plus size={17} /></button>
+        <button type="button" aria-label="Zoom out" onClick={() => zoomBy(1/1.18)}><Minus size={17} /></button>
+        <button type="button" aria-label="Zoom in" onClick={() => zoomBy(1.18)}><Plus size={17} /></button>
         <button type="button" aria-label="Fit molecule to canvas" onClick={fitView}><Focus size={17} /></button>
         {!readonly && <button type="button" aria-label="Clean up molecule layout" title="Clean up molecule layout" disabled={document.atoms.length < 2 || !document.bonds.length} onClick={() => commit(cleanMoleculeLayout(document))}><Sparkles size={17} /></button>}
       </div>
@@ -112,7 +113,7 @@ export function MoleculeWorkspace({ mode = "standalone", initialDocument = EMPTY
       <div className="molecule-canvas-wrap">
         <MoleculeCanvas document={document} tool={tool} element={element} selectedAtomId={selectedAtomId} selectedBondId={selectedBondId} zoom={zoom} pan={pan} displayMode={displayMode} readonly={readonly}
           directBondOrder={allowedBondOrders[0] ?? null} assistance={assistance}
-          onChange={commit} onSelectAtom={setSelectedAtomId} onSelectBond={setSelectedBondId} onPanChange={setPan} onToolChange={setTool} onValidationMessage={setMessage} />
+          onChange={commit} onSelectAtom={setSelectedAtomId} onSelectBond={setSelectedBondId} onPanChange={setPan} onZoomChange={setZoom} onToolChange={setTool} onValidationMessage={setMessage} />
         <span className="molecule-canvas-hint">Place atoms · select a bond tool, then choose two atoms · click lone pairs or charges onto an atom</span>
       </div>
       <aside className="molecule-side-panel">

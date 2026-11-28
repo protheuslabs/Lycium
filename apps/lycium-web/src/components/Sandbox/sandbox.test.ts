@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fitViewport, screenToWorld, worldToScreen, zoomAtPoint } from "./sandboxViewport";
+import { clientPointToCanvas, fitViewport, screenToWorld, worldToScreen, zoomAtPoint, zoomViewportFromWheel } from "./sandboxViewport";
 import { commitHistory, createHistory, redoHistory, undoHistory } from "./documentHistory";
 import { workspaceKeyHandler } from "./useWorkspaceKeyboard";
 
@@ -17,6 +17,16 @@ describe("sandbox viewport", () => {
     const viewport = fitViewport({ minX: -100, minY: -50, maxX: 100, maxY: 50 }, { width: 600, height: 400 }, 50);
     expect(viewport.zoom).toBeCloseTo(2.5);
     expect(viewport.panX).toBeCloseTo(0);
+  });
+  it("maps pointer coordinates through letterboxed canvas space",()=>{
+    expect(clientPointToCanvas({x:400,y:300},{left:0,top:0,width:800,height:600},{width:800,height:520})).toEqual({x:400,y:260});
+  });
+  it("keeps the cursor world point fixed during smooth wheel zoom",()=>{
+    const viewport={zoom:1,panX:0,panY:0},size={width:800,height:520},bounds={left:10,top:20,width:800,height:600};
+    const client={x:310,y:240},anchor=clientPointToCanvas(client,bounds,size),world=screenToWorld(anchor,viewport,size);
+    const next=zoomViewportFromWheel(viewport,-80,client,bounds,size);
+    expect(worldToScreen(world,next,size).x).toBeCloseTo(anchor.x);
+    expect(worldToScreen(world,next,size).y).toBeCloseTo(anchor.y);
   });
 });
 

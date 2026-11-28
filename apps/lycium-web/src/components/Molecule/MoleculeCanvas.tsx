@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type WheelEvent } from "react";
 import { cleanMoleculeLayout, connectedAtomIds, type BondOrder, type MoleculeAssistanceConfig, type MoleculeDocument } from "./moleculeModel";
 import { atomVisual, lonePairPositions, type MoleculeDisplayMode } from "./moleculeAppearance";
 import { atomBondAvailability, canSetBondOrder, defaultLonePairs } from "./moleculeChemistry";
 import { snapBondPosition } from "./moleculeGeometry";
-import { screenToWorld } from "../Sandbox/sandboxViewport";
+import { screenToWorld, zoomViewportFromWheel } from "../Sandbox/sandboxViewport";
 import ScientificParticleShading from "../Sandbox/ScientificParticleShading";
+import SandboxCanvasBackground from "../Sandbox/SandboxCanvasBackground";
 
 export type MoleculeEditorTool = "select" | "pan" | "erase" | "atom" | "bond-1" | "bond-2" | "bond-3" | "lone-pair" | "charge-plus" | "charge-minus";
 type Props = {
@@ -14,13 +15,13 @@ type Props = {
   zoom: number; pan: { x: number; y: number }; displayMode: MoleculeDisplayMode; readonly?: boolean; directBondOrder: BondOrder | null;
   assistance: MoleculeAssistanceConfig;
   onChange: (document: MoleculeDocument) => void; onSelectAtom: (id: string | null) => void; onSelectBond: (id: string | null) => void;
-  onPanChange: (pan: { x: number; y: number }) => void; onToolChange: (tool: MoleculeEditorTool) => void; onValidationMessage: (message: string) => void;
+  onPanChange: (pan: { x: number; y: number }) => void; onZoomChange:(zoom:number)=>void; onToolChange: (tool: MoleculeEditorTool) => void; onValidationMessage: (message: string) => void;
 };
 
 const nextId = (prefix: string, values: string[]) => `${prefix}${values.reduce((max, value) => Math.max(max, Number(value.replace(/\D/g, "")) || 0), 0) + 1}`;
 const bondOffsets = (order: BondOrder) => order === 1 ? [0] : order === 2 ? [-4, 4] : [-7, 0, 7];
 
-export default function MoleculeCanvas({ document, tool, element, selectedAtomId, selectedBondId, zoom, pan, displayMode, readonly = false, directBondOrder, assistance, onChange, onSelectAtom, onSelectBond, onPanChange, onToolChange, onValidationMessage }: Props) {
+export default function MoleculeCanvas({ document, tool, element, selectedAtomId, selectedBondId, zoom, pan, displayMode, readonly = false, directBondOrder, assistance, onChange, onSelectAtom, onSelectBond, onPanChange, onZoomChange, onToolChange, onValidationMessage }: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
   const [bondStart, setBondStart] = useState<string | null>(null);
   const [placementPreview, setPlacementPreview] = useState<{ x: number; y: number } | null>(null);
@@ -187,10 +188,10 @@ export default function MoleculeCanvas({ document, tool, element, selectedAtomId
     setDragOffset(null);
   };
   const position = (atom: MoleculeDocument["atoms"][number]) => dragOffset?.atomIds.includes(atom.id) ? { x: atom.x + dragOffset.dx, y: atom.y + dragOffset.dy } : atom;
+  const wheel=(event:WheelEvent<SVGSVGElement>)=>{event.preventDefault();const next=zoomViewportFromWheel({zoom,panX:pan.x,panY:pan.y},event.deltaY,{x:event.clientX,y:event.clientY},event.currentTarget.getBoundingClientRect(),{width:800,height:520});onZoomChange(next.zoom);onPanChange({x:next.panX,y:next.panY});};
   return <svg ref={svgRef} className="molecule-canvas" data-display-mode={displayMode} data-snap-animating={snapAnimating} viewBox="0 0 800 520" role="application" aria-label="Molecule construction canvas"
-    onPointerDown={handleBackgroundDown} onPointerMove={handleMove} onPointerUp={event => finishDrag(event)} onPointerCancel={event => finishDrag(event, true)}>
-    <defs><pattern id="molecule-grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" /></pattern></defs>
-    <rect width="800" height="520" className="molecule-grid" />
+    onWheel={wheel} onPointerDown={handleBackgroundDown} onPointerMove={handleMove} onPointerUp={event => finishDrag(event)} onPointerCancel={event => finishDrag(event, true)}>
+    <SandboxCanvasBackground width={800} height={520}/>
     <g transform={`translate(${400 + pan.x} ${260 + pan.y}) scale(${zoom})`}>
       {document.bonds.map(bond => {
         const sourceAtom = document.atoms.find(atom => atom.id === bond.source), targetAtom = document.atoms.find(atom => atom.id === bond.target);

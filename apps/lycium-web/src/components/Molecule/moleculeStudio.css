@@ -23,8 +23,6 @@
 .molecule-pair-icon { font-family: serif; font-size: 1.05rem; letter-spacing: .08em; }
 .molecule-canvas-wrap { position: relative; min-width: 0; min-height: 28rem; overflow: hidden; border: 1px solid var(--lycium-color-border); border-radius: .55rem; background: var(--lycium-color-surface-raised); }
 .molecule-canvas { display: block; width: 100%; height: 100%; min-height: 28rem; touch-action: none; user-select: none; }
-.molecule-grid { fill: url(#molecule-grid); color: var(--lycium-color-border); opacity: .6; }
-#molecule-grid circle { fill: var(--lycium-color-border); }
 .molecule-bond line { stroke: var(--lycium-color-text); stroke-width: 2.5; stroke-linecap: round; }
 .molecule-canvas[data-snap-animating="true"] .molecule-bond line { transition: x1 .2s cubic-bezier(.2,.75,.25,1), y1 .2s cubic-bezier(.2,.75,.25,1), x2 .2s cubic-bezier(.2,.75,.25,1), y2 .2s cubic-bezier(.2,.75,.25,1); }
 .molecule-bond { cursor:pointer; }

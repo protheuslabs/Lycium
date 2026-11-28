@@ -1,0 +1,10 @@
+.sandbox-canvas-background {
+  opacity: .62;
+  pointer-events: none;
+}
+
+.sandbox-canvas-dot { fill: var(--lycium-color-border); }
+
+@media (prefers-color-scheme: dark) {
+  .sandbox-canvas-background { opacity: .48; }
+}
