@@ -1,0 +1,42 @@
+import { Minus, Plus, X } from "lucide-react";
+import type { ChemicalPhase, ReactionDocument, ReactionSide, ReactionSpecies } from "./reactionModel";
+
+const PHASE_LABELS: Record<ChemicalPhase, string> = { solid: "s", liquid: "l", gas: "g", aqueous: "aq", unspecified: "" };
+
+export function Formula({ formula }: { formula: string }) {
+  const parts = formula.split(/(\d+)/);
+  return <span className="reaction-formula" aria-label={formula}>{parts.map((part, index) => /^\d+$/.test(part) ? <sub key={index}>{part}</sub> : part)}</span>;
+}
+
+export function SpeciesNotation({ species, showCoefficient = true }: { species: ReactionSpecies; showCoefficient?: boolean }) {
+  return <span className="reaction-species-notation">{showCoefficient && species.coefficient !== 1 && <b className="reaction-coefficient">{species.coefficient}</b>}<Formula formula={species.formula}/>{species.charge !== 0 && <sup>{Math.abs(species.charge) === 1 ? "" : Math.abs(species.charge)}{species.charge > 0 ? "+" : "−"}</sup>}{species.phase !== "unspecified" && <span className="reaction-phase">({PHASE_LABELS[species.phase]})</span>}</span>;
+}
+
+type Props = { document: ReactionDocument; readonly: boolean; onChange: (next: ReactionDocument) => void };
+
+export default function ReactionEquation({ document, readonly, onChange }: Props) {
+  const update = (side: ReactionSide, id: string, patch: Partial<ReactionSpecies>) => onChange({ ...document, [side === "reactant" ? "reactants" : "products"]: document[side === "reactant" ? "reactants" : "products"].map(entry => entry.id === id ? { ...entry, ...patch } : entry), quantityInputs: [], particleQuantities: document.particleQuantities });
+  const remove = (side: ReactionSide, id: string) => onChange({ ...document, [side === "reactant" ? "reactants" : "products"]: document[side === "reactant" ? "reactants" : "products"].filter(entry => entry.id !== id), quantityInputs: document.quantityInputs.filter(input => input.speciesId !== id) });
+  const add = (side: ReactionSide) => {
+    const key = side === "reactant" ? "reactants" : "products";
+    const id = `${side === "reactant" ? "r" : "p"}-${crypto.randomUUID()}`;
+    onChange({ ...document, [key]: [...document[key], { id, formula: "H2", coefficient: 1, charge: 0, phase: "unspecified" }] });
+  };
+  const renderSide = (side: ReactionSide) => {
+    const entries = document[side === "reactant" ? "reactants" : "products"];
+    return <div className="reaction-equation-side" data-side={side}>{entries.map((entry, index) => <div className="reaction-species-editor" key={entry.id}>
+      {index > 0 && <span className="reaction-plus" aria-hidden="true">+</span>}
+      <div className="reaction-coefficient-stepper"><button disabled={readonly || entry.coefficient <= 1} aria-label={`Decrease ${entry.formula} coefficient`} onClick={() => update(side, entry.id, { coefficient: entry.coefficient - 1 })}><Minus size={12}/></button><input aria-label={`${entry.formula} coefficient`} type="number" min="1" max="9999" value={entry.coefficient} readOnly={readonly} onChange={event => update(side, entry.id, { coefficient: Math.max(1, Number(event.target.value) || 1) })}/><button disabled={readonly} aria-label={`Increase ${entry.formula} coefficient`} onClick={() => update(side, entry.id, { coefficient: entry.coefficient + 1 })}><Plus size={12}/></button></div>
+      <input className="reaction-formula-input" aria-label={`${side} formula`} value={entry.formula} readOnly={readonly} onChange={event => update(side, entry.id, { formula: event.target.value })}/>
+      <select aria-label={`${entry.formula} physical state`} value={entry.phase} disabled={readonly} onChange={event => update(side, entry.id, { phase: event.target.value as ChemicalPhase })}><option value="unspecified">Phase</option><option value="solid">s</option><option value="liquid">l</option><option value="gas">g</option><option value="aqueous">aq</option></select>
+      <label className="reaction-charge-input">charge<input type="number" min="-8" max="8" value={entry.charge} readOnly={readonly} onChange={event => update(side, entry.id, { charge: Math.max(-8, Math.min(8, Number(event.target.value) || 0)) })}/></label>
+      {!readonly && <button className="reaction-remove-species" aria-label={`Remove ${entry.formula}`} onClick={() => remove(side, entry.id)}><X size={15}/></button>}
+    </div>)}{!readonly && <button className="reaction-add-species" onClick={() => add(side)}><Plus size={15}/> Add {side}</button>}</div>;
+  };
+  return <div className="reaction-equation-editor">{renderSide("reactant")}<div className="reaction-arrow" aria-label="yields">→</div>{renderSide("product")}</div>;
+}
+
+export function DisplayEquation({ document }: { document: ReactionDocument }) {
+  const side = (entries: ReactionSpecies[]) => entries.map((entry, index) => <span key={entry.id}>{index > 0 && <span className="reaction-display-plus"> + </span>}<SpeciesNotation species={entry}/></span>);
+  return <div className="reaction-display-equation">{side(document.reactants)}<span className="reaction-display-arrow">→</span>{side(document.products)}</div>;
+}

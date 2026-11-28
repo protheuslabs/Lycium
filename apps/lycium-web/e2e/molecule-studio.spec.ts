@@ -5,6 +5,8 @@ const moleculePath = "/Lycium/tools/molecule";
 test("builds, edits, and restores a Lewis structure", async ({ page }) => {
   await page.goto(moleculePath);
   await expect(page.getByRole("heading", { name: "Molecule Studio" })).toBeVisible();
+  await expect(page.locator(".molecule-atom")).toHaveCount(1);
+  await expect(page.locator(".molecule-properties dd").filter({hasText:/^H$/})).toBeVisible();
   await page.getByLabel("Example").selectOption("water");
   await expect(page.getByText("H2O", { exact: true })).toBeVisible();
   await expect(page.getByText("18.015 g/mol", { exact: true })).toBeVisible();
@@ -19,6 +21,7 @@ test("builds, edits, and restores a Lewis structure", async ({ page }) => {
 
 test("places an explicit atom and exposes the educational editing tools", async ({ page }) => {
   await page.goto(moleculePath);
+  await page.getByRole("button",{name:"Clear molecule"}).click();
   await page.getByRole("button", { name: "O", exact: true }).first().click();
   const canvas = page.getByRole("application", { name: "Molecule construction canvas" });
   const box = await canvas.boundingBox();
@@ -47,6 +50,7 @@ test("selects and deletes one bond without deleting its atoms", async ({ page })
 
 test("drags from an atom to create one bonded atom", async ({ page }) => {
   await page.goto(moleculePath);
+  await page.getByRole("button",{name:"Clear molecule"}).click();
   await page.getByRole("button", { name: "C", exact: true }).first().click();
   const canvas = page.getByRole("application", { name: "Molecule construction canvas" });
   const canvasBox = await canvas.boundingBox();
@@ -68,6 +72,7 @@ test("drags from an atom to create one bonded atom", async ({ page }) => {
 
 test("connects existing atoms directly from selection handles", async ({ page }) => {
   await page.goto(moleculePath);
+  await page.getByRole("button",{name:"Clear molecule"}).click();
   const canvas = page.getByRole("application", { name: "Molecule construction canvas" });
   const canvasBox = await canvas.boundingBox();
   if (!canvasBox) throw new Error("Molecule canvas is unavailable.");

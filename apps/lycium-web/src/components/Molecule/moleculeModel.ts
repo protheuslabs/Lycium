@@ -38,6 +38,7 @@ export function resolveMoleculeAssistance(mode: MoleculeWorkspaceMode, assistanc
 }
 
 export const EMPTY_MOLECULE: MoleculeDocument = { version: 1, atoms: [], bonds: [] };
+export const STARTER_MOLECULE: MoleculeDocument = { version:1,atoms:[{id:"a1",element:"H",formalCharge:0,lonePairs:0,x:0,y:0}],bonds:[] };
 
 const atom = (id: string, element: string, x: number, y: number, formalCharge = 0, lonePairs = 0): MoleculeAtom =>
   ({ id, element, x, y, formalCharge, lonePairs });

@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { ChevronDown, ChevronRight, Download, Eraser, Focus, Hand, Minus, MousePointer2, Plus, Redo2, Sparkles, Trash2, Undo2, Upload } from "lucide-react";
 import MoleculeCanvas, { type MoleculeEditorTool } from "./MoleculeCanvas";
 import { atomBondAvailability, canSetBondOrder, defaultLonePairs, molecularFormula, molarMass, moleculeWarnings } from "./moleculeChemistry";
-import { cleanMoleculeLayout, EMPTY_MOLECULE, insertCarbonRing, MOLECULE_EXAMPLES, parseMoleculeDocument, resolveMoleculeAssistance, type MoleculeDocument, type MoleculeWorkspaceConfig } from "./moleculeModel";
+import { cleanMoleculeLayout, EMPTY_MOLECULE, insertCarbonRing, MOLECULE_EXAMPLES, parseMoleculeDocument, resolveMoleculeAssistance, STARTER_MOLECULE, type MoleculeDocument, type MoleculeWorkspaceConfig } from "./moleculeModel";
 import { elements } from "../../chemistry-core";
 import ElementPickerDialog from "../PeriodicTable/ElementPickerDialog";
 import PeriodicElementTile from "../PeriodicTable/PeriodicElementTile";
@@ -19,13 +19,13 @@ const COMMON_ELEMENTS = ["H", "C", "N", "O", "F", "S", "P", "Cl", "Br"];
 const PERIODIC_ELEMENTS = elements.map(item => item.symbol);
 const clone = (document: MoleculeDocument): MoleculeDocument => JSON.parse(JSON.stringify(document)) as MoleculeDocument;
 
-export function MoleculeWorkspace({ mode = "standalone", initialDocument = EMPTY_MOLECULE, allowedElements = PERIODIC_ELEMENTS,
+export function MoleculeWorkspace({ mode = "standalone", initialDocument, allowedElements = PERIODIC_ELEMENTS,
   allowedBondOrders = [1, 2, 3], allowCharges = true, allowLonePairs = true, allowImportExport = mode === "standalone",
   allowTemplates = mode !== "assessment" && mode !== "readonly", showProperties = mode !== "assessment", assistance: assistanceOption, onChange }: Props) {
   const assistance = resolveMoleculeAssistance(mode, assistanceOption);
-  const history = useDocumentHistory(clone(initialDocument), { onChange });
+  const history = useDocumentHistory(clone(initialDocument ?? (mode === "standalone" ? STARTER_MOLECULE : EMPTY_MOLECULE)), { onChange });
   const [tool, setTool] = useState<MoleculeEditorTool>(mode === "readonly" ? "pan" : "select");
-  const [element, setElement] = useState(allowedElements.includes("C") ? "C" : allowedElements[0] ?? "H");
+  const [element, setElement] = useState(allowedElements.includes("H") ? "H" : allowedElements[0] ?? "H");
   const [selectedAtomId, setSelectedAtomId] = useState<string | null>(null);
   const [selectedBondId, setSelectedBondId] = useState<string | null>(null);
   const [zoom, setZoom] = useState(1);
@@ -139,4 +139,4 @@ export function MoleculeWorkspace({ mode = "standalone", initialDocument = EMPTY
   </section>;
 }
 
-export default function MoleculeStudio() { return <MoleculeWorkspace />; }
+export default function MoleculeStudio(props:Props) { return <MoleculeWorkspace {...props}/>; }
