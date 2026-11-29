@@ -36,6 +36,14 @@ describe("reaction domain", () => {
     expect(particleOutcome(scaled)).toMatchObject({ batches: 1, limiting: ["h2", "o2"], exactProportions: true, products: { h2o: 2 } });
     const excess = structuredClone(REACTION_EXAMPLES.water.document); excess.particleQuantities = { h2: 5, o2: 2 };
     expect(particleOutcome(excess)).toMatchObject({ limiting: ["o2"], exactProportions: false });
+    const duplicates = structuredClone(REACTION_EXAMPLES.water.document);
+    duplicates.reactants = [
+      { ...duplicates.reactants[0], id: "h2-a", coefficient: 1 },
+      { ...duplicates.reactants[0], id: "h2-b", coefficient: 1 },
+      duplicates.reactants[1],
+    ];
+    duplicates.particleQuantities = { "h2-a": 2, "h2-b": 3, o2: 2 };
+    expect(particleOutcome(duplicates)).toMatchObject({ batches: 2, limiting: ["o2"], remaining: { "h2-a": 1, o2: 0 }, products: { h2o: 4 } });
   });
 
   it("calculates limiting reactants and theoretical products in moles", () => {

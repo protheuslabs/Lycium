@@ -37,6 +37,9 @@ test("builds, balances, and preserves a reaction across views", async ({ page })
   await page.getByLabel("O2 initial amount", { exact: true }).fill("3");
   await expect(page.getByText("0.6 mol", { exact: true })).toBeVisible();
   await expect(page.getByText("O2", { exact: true }).last()).toBeVisible();
+  await page.getByLabel("C3H8 initial amount", { exact: true }).fill("");
+  await page.getByLabel("O2 initial amount", { exact: true }).fill("");
+  await expect(page.getByText("Enter at least one reactant quantity.")).toBeVisible();
 });
 
 test("keeps all Reaction Studio views reachable on a phone viewport", async ({ page }) => {

@@ -132,18 +132,30 @@ function rref(input: Fraction[][]) {
 export function particleOutcome(document: ReactionDocument) {
   const conservation = reactionConservation(document);
   if (!conservation.balanced) return { batches: 0, limiting: [] as string[], exactProportions: false, remaining: {}, products: {}, valid: false };
-  const coefficientDivisor = [...document.reactants, ...document.products].reduce((current, item) => Number(gcd(BigInt(current), BigInt(item.coefficient))), 0) || 1;
-  const reactantCoefficients = document.reactants.map(item => item.coefficient / coefficientDivisor);
-  const productCoefficients = document.products.map(item => item.coefficient / coefficientDivisor);
-  const available = document.reactants.map(item => Math.max(0, Math.floor(document.particleQuantities[item.id] ?? 0)));
+  const reactants = aggregateParticleSpecies(document.reactants, document.particleQuantities), products = aggregateParticleSpecies(document.products);
+  const coefficientDivisor = [...reactants, ...products].reduce((current, item) => Number(gcd(BigInt(current), BigInt(item.species.coefficient))), 0) || 1;
+  const reactantCoefficients = reactants.map(item => item.species.coefficient / coefficientDivisor);
+  const productCoefficients = products.map(item => item.species.coefficient / coefficientDivisor);
+  const available = reactants.map(item => item.quantity);
   const capacities = reactantCoefficients.map((coefficient, index) => available[index] / coefficient);
   const minimumCapacity = Math.min(...capacities);
   const batches = Math.floor(minimumCapacity);
-  const limiting = document.reactants.filter((_, index) => Math.abs(capacities[index] - minimumCapacity) < 1e-10).map(item => item.id);
+  const limiting = reactants.filter((_, index) => Math.abs(capacities[index] - minimumCapacity) < 1e-10).map(item => item.species.id);
   const exactProportions = capacities.every(capacity => Math.abs(capacity - minimumCapacity) < 1e-10);
-  const remaining = Object.fromEntries(document.reactants.map((item, index) => [item.id, available[index] - batches * reactantCoefficients[index]]));
-  const products = Object.fromEntries(document.products.map((item, index) => [item.id, batches * productCoefficients[index]]));
-  return { batches, limiting, exactProportions, remaining, products, valid: true };
+  const remaining = Object.fromEntries(reactants.map((item, index) => [item.species.id, available[index] - batches * reactantCoefficients[index]]));
+  const formed = Object.fromEntries(products.map((item, index) => [item.species.id, batches * productCoefficients[index]]));
+  return { batches, limiting, exactProportions, remaining, products: formed, valid: true };
+}
+
+const particleIdentity = (entry: ReactionSpecies) => `${entry.formula.replace(/\s/g, "")}|${entry.charge}|${entry.phase}`;
+export function aggregateParticleSpecies(entries: ReactionSpecies[], quantities: Record<string, number> = {}) {
+  const groups = new Map<string, { species: ReactionSpecies; memberIds: string[]; quantity: number }>();
+  entries.forEach(entry => {
+    const identity = particleIdentity(entry), existing = groups.get(identity), quantity = Math.max(0, Math.floor(quantities[entry.id] ?? 0));
+    if (existing) { existing.species.coefficient += entry.coefficient; existing.memberIds.push(entry.id); existing.quantity += quantity; }
+    else groups.set(identity, { species: { ...entry }, memberIds: [entry.id], quantity });
+  });
+  return [...groups.values()];
 }
 
 export function stoichiometricOutcome(document: ReactionDocument) {
