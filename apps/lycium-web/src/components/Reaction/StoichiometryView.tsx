@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Calculator, FlaskConical } from "lucide-react";
 import { percentYield, reactionConservation, speciesComposition, stoichiometricOutcome, type ReactionDocument, type ReactionQuantityInput } from "./reactionModel";
 import { DisplayEquation, Formula } from "./ReactionEquation";
@@ -22,7 +23,7 @@ export default function StoichiometryView({ document, readonly, showCalculations
   const setActual = (amount: number) => onChange({ ...document, quantityInputs: [...document.quantityInputs.filter(input => input.role !== "actual-yield"), { speciesId: productRow?.species.id ?? yieldProductId, amount, unit: "g", role: "actual-yield" }] });
   const balanced = (() => { try { return reactionConservation(document).balanced; } catch { return false; } })();
   return <div className="reaction-stoich-view"><header className="reaction-stoich-header"><div><span>Stoichiometry</span><h2>Connect particle ratios to measurable quantities</h2></div><DisplayEquation document={document}/></header>
-    {!balanced && <p className="reaction-warning-panel">Balance the equation before calculating stoichiometric quantities.</p>}
+    {showCalculations && !balanced && <p className="reaction-warning-panel">Balance the equation before calculating stoichiometric quantities.</p>}
     <div className="reaction-table-wrap"><table className="reaction-quantity-table"><thead><tr><th>Property</th>{[...document.reactants, ...document.products].map(item => <th key={item.id}><Formula formula={item.formula}/></th>)}</tr></thead><tbody>
       <tr><th>Coefficient</th>{[...document.reactants, ...document.products].map(item => <td key={item.id}>{item.coefficient}</td>)}</tr>
       {showCalculations && <tr><th>Molar mass (g/mol)</th>{[...document.reactants, ...document.products].map(item => <td key={item.id}>{(() => { try { return format(speciesComposition(item).molarMass); } catch { return "—"; } })()}</td>)}</tr>}
@@ -38,4 +39,3 @@ export default function StoichiometryView({ document, readonly, showCalculations
     <p className="reaction-model-note">Assumes complete stoichiometric conversion. This workspace does not predict feasibility, equilibrium, kinetics, or thermodynamics.</p>
   </div>;
 }
-import { useState } from "react";

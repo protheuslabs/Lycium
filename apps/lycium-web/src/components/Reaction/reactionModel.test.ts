@@ -72,6 +72,15 @@ describe("reaction domain", () => {
 
   it("rejects malformed serialized documents", () => {
     expect(() => parseReactionDocument({ version: 1, reactants: [{ id: "r", formula: "Nope", coefficient: 1, charge: 0, phase: "gas" }], products: [] })).toThrow();
+    expect(() => parseReactionDocument({ version: 1, reactants: [{ id: "r", formula: "H", coefficient: 1, charge: 1.5, phase: "aqueous" }], products: [] })).toThrow();
+    expect(() => parseReactionDocument({ version: 1, reactants: [{ id: "r", formula: "H", coefficient: 10000, charge: 0, phase: "gas" }], products: [] })).toThrow();
+  });
+
+  it("enforces coefficient and ionic charge bounds in pasted equations", () => {
+    expect(() => parseReactionText("0 H2 + O2 -> H2O")).toThrow(/whole numbers/);
+    expect(() => parseReactionText("1.5 H2 + O2 -> H2O")).toThrow(/whole numbers/);
+    expect(() => parseReactionText("10000 H2 + O2 -> H2O")).toThrow(/whole numbers/);
+    expect(() => parseReactionText("H^9+ + OH^- -> H2O")).toThrow(/Ionic charges/);
   });
 
   it("grades scientific criteria separately", () => {
@@ -86,5 +95,15 @@ describe("reaction domain", () => {
     expect(gradeReaction(reordered, expected).criteria.coefficientRatio).toBe(true);
     const wrong = structuredClone(expected); wrong.reactants[0].coefficient = 1;
     expect(gradeReaction(wrong, expected).criteria.coefficientRatio).toBe(false);
+    const splitDuplicate = structuredClone(expected);
+    splitDuplicate.reactants = [
+      { ...splitDuplicate.reactants[0], id: "h2-a", coefficient: 1 },
+      { ...splitDuplicate.reactants[0], id: "h2-b", coefficient: 1 },
+      splitDuplicate.reactants[1],
+    ];
+    expect(gradeReaction(splitDuplicate, expected).criteria).toMatchObject({ reactants: true, coefficientRatio: true });
+    const wrongSide = structuredClone(expected);
+    wrongSide.products.push({ ...wrongSide.reactants[1], id: "product-o2" });
+    expect(gradeReaction(wrongSide, expected).criteria).toMatchObject({ products: false, coefficientRatio: false });
   });
 });

@@ -32,6 +32,8 @@ export type BalanceResult =
   | { status: "invalid" | "impossible" | "ambiguous"; message: string };
 
 export const EMPTY_REACTION: ReactionDocument = { version: 1, reactants: [], products: [], particleQuantities: {}, quantityInputs: [] };
+export const MAX_REACTION_COEFFICIENT = 9999;
+export const MAX_IONIC_CHARGE = 8;
 
 const species = (id: string, formula: string, coefficient: number, phase: ChemicalPhase = "unspecified", charge = 0): ReactionSpecies => ({ id, formula, coefficient, phase, charge });
 
@@ -109,7 +111,7 @@ export function balanceReaction(document: ReactionDocument): BalanceResult {
     if (integers.some(value => value <= 0n)) return { status: "impossible", message: "No positive balancing solution exists for these species." };
     const divisor = integers.reduce((current, value) => gcd(current, abs(value)), 0n) || 1n;
     const coefficients = integers.map(value => Number(value / divisor));
-    if (coefficients.some(value => !Number.isSafeInteger(value) || value > 9999)) return { status: "invalid", message: "Balanced coefficients exceed the supported range." };
+    if (coefficients.some(value => !Number.isSafeInteger(value) || value > MAX_REACTION_COEFFICIENT)) return { status: "invalid", message: "Balanced coefficients exceed the supported range." };
     return { status: "balanced", coefficients };
   } catch (error) { return { status: "invalid", message: error instanceof Error ? error.message : "Invalid chemical formula." }; }
 }
@@ -176,14 +178,17 @@ export function parseReactionText(value: string): ReactionDocument {
   if (sides.length !== 2) throw new Error("Use an arrow between reactants and products.");
   let next = 1;
   const parseSide = (text: string, prefix: string) => text.split(/\s*\+\s*(?=[A-Z\d])/).map(token => token.trim()).filter(Boolean).map(token => {
-    const coefficient = Number(token.match(/^\d+/)?.[0] ?? 1);
-    let formula = token.replace(/^\d+\s*/, "").trim();
+    const coefficientToken = token.match(/^(\d+(?:\.\d+)?)\s*/)?.[1];
+    const coefficient = coefficientToken === undefined ? 1 : Number(coefficientToken);
+    if (!Number.isInteger(coefficient) || coefficient < 1 || coefficient > MAX_REACTION_COEFFICIENT) throw new Error(`Coefficients must be whole numbers from 1 to ${MAX_REACTION_COEFFICIENT}.`);
+    let formula = coefficientToken === undefined ? token : token.slice(coefficientToken.length).trim();
     let phase: ChemicalPhase = "unspecified";
     const phaseMatch = formula.match(/\((s|l|g|aq)\)$/i);
     if (phaseMatch) { phase = ({ s: "solid", l: "liquid", g: "gas", aq: "aqueous" } as const)[phaseMatch[1].toLowerCase() as "s" | "l" | "g" | "aq"]; formula = formula.slice(0, phaseMatch.index).trim(); }
     let charge = 0;
     const parsedCharge = parseFormulaCharge(formula);
     charge = parsedCharge.charge; formula = parsedCharge.formula;
+    if (!Number.isInteger(charge) || Math.abs(charge) > MAX_IONIC_CHARGE) throw new Error(`Ionic charges must be whole numbers from -${MAX_IONIC_CHARGE} to ${MAX_IONIC_CHARGE}.`);
     parseFormula(formula);
     return species(`${prefix}${next++}`, formula, coefficient, phase, charge);
   });
@@ -197,7 +202,7 @@ export function parseReactionDocument(value: unknown): ReactionDocument {
   const candidate = value as Partial<ReactionDocument>;
   if (!Array.isArray(candidate.reactants) || !Array.isArray(candidate.products)) throw new Error("Reaction sides must be arrays.");
   const validate = (entries: ReactionSpecies[]) => entries.map(entry => {
-    if (!entry || typeof entry.id !== "string" || typeof entry.formula !== "string" || !Number.isInteger(entry.coefficient) || entry.coefficient < 1 || entry.coefficient > 9999 || !Number.isInteger(entry.charge) || !["solid", "liquid", "gas", "aqueous", "unspecified"].includes(entry.phase)) throw new Error("Invalid reaction species.");
+    if (!entry || typeof entry.id !== "string" || typeof entry.formula !== "string" || !Number.isInteger(entry.coefficient) || entry.coefficient < 1 || entry.coefficient > MAX_REACTION_COEFFICIENT || !Number.isInteger(entry.charge) || Math.abs(entry.charge) > MAX_IONIC_CHARGE || !["solid", "liquid", "gas", "aqueous", "unspecified"].includes(entry.phase)) throw new Error("Invalid reaction species.");
     parseFormula(entry.formula); return { ...entry };
   });
   const reactants = validate(candidate.reactants), products = validate(candidate.products);
@@ -210,16 +215,26 @@ export function parseReactionDocument(value: unknown): ReactionDocument {
 
 export function gradeReaction(actual: ReactionDocument, expected: ReactionDocument) {
   const key = (entry: ReactionSpecies) => `${entry.formula}|${entry.charge}|${entry.phase}`;
-  const sideMatches = (left: ReactionSpecies[], right: ReactionSpecies[]) => left.length === right.length && left.every(entry => right.some(candidate => key(candidate) === key(entry)));
-  const normalizedBySpecies = (document: ReactionDocument) => {
-    const entries = [...document.reactants, ...document.products];
-    const divisor = entries.reduce((current, entry) => Number(gcd(BigInt(current), BigInt(entry.coefficient))), 0) || 1;
-    return new Map(entries.map(entry => [key(entry), entry.coefficient / divisor]));
+  const aggregate = (entries: ReactionSpecies[]) => {
+    const values = new Map<string, number>();
+    entries.forEach(entry => values.set(key(entry), (values.get(key(entry)) ?? 0) + entry.coefficient));
+    return values;
   };
-  const actualCoefficients = normalizedBySpecies(actual), expectedCoefficients = normalizedBySpecies(expected);
+  const sameKeys = (left: Map<string, number>, right: Map<string, number>) => left.size === right.size && [...left.keys()].every(speciesKey => right.has(speciesKey));
+  const actualReactants = aggregate(actual.reactants), actualProducts = aggregate(actual.products);
+  const expectedReactants = aggregate(expected.reactants), expectedProducts = aggregate(expected.products);
+  const normalizedBySpecies = (reactants: Map<string, number>, products: Map<string, number>) => {
+    const entries: Array<[string, number]> = [
+      ...[...reactants.entries()].map(([speciesKey, coefficient]): [string, number] => [`reactant:${speciesKey}`, coefficient]),
+      ...[...products.entries()].map(([speciesKey, coefficient]): [string, number] => [`product:${speciesKey}`, coefficient]),
+    ];
+    const divisor = entries.reduce((current, [, coefficient]) => Number(gcd(BigInt(current), BigInt(coefficient))), 0) || 1;
+    return new Map(entries.map(([speciesKey, coefficient]) => [speciesKey, coefficient / divisor]));
+  };
+  const actualCoefficients = normalizedBySpecies(actualReactants, actualProducts), expectedCoefficients = normalizedBySpecies(expectedReactants, expectedProducts);
   const ratioCorrect = actualCoefficients.size === expectedCoefficients.size && [...expectedCoefficients].every(([speciesKey, coefficient]) => actualCoefficients.get(speciesKey) === coefficient);
   const conservation = reactionConservation(actual);
-  const criteria = { reactants: sideMatches(actual.reactants, expected.reactants), products: sideMatches(actual.products, expected.products), atomConservation: conservation.rows.length > 0 && conservation.rows.every(row => row.difference === 0), chargeConservation: conservation.reactantCharge === conservation.productCharge, coefficientRatio: ratioCorrect };
+  const criteria = { reactants: sameKeys(actualReactants, expectedReactants), products: sameKeys(actualProducts, expectedProducts), atomConservation: conservation.rows.length > 0 && conservation.rows.every(row => row.difference === 0), chargeConservation: conservation.reactantCharge === conservation.productCharge, coefficientRatio: ratioCorrect };
   return { criteria, score: Object.values(criteria).filter(Boolean).length / Object.keys(criteria).length };
 }
 

@@ -15,4 +15,7 @@ export const VERIFIED_COMPOUNDS: Record<string, VerifiedCompound> = {
   CO2: { formula: "CO2", name: "Carbon dioxide", representation: "discrete-molecule", structure: MOLECULE_EXAMPLES.carbonDioxide },
 };
 
-export function verifiedCompound(formula: string) { return VERIFIED_COMPOUNDS[formula.replace(/\s/g, "")] ?? null; }
+export function verifiedCompound(species: { formula: string; charge?: number }) {
+  if ((species.charge ?? 0) !== 0) return null;
+  return VERIFIED_COMPOUNDS[species.formula.replace(/\s/g, "")] ?? null;
+}
