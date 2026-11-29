@@ -24,10 +24,18 @@ describe("reaction domain", () => {
     const parsed = parseReactionText("H^+ + OH^- -> H2O");
     expect(parsed.reactants.map(item => item.charge)).toEqual([1, -1]);
     expect(reactionConservation(parsed).balanced).toBe(true);
+    expect(parseReactionText("Fe3+ + 3 OH- -> Fe(OH)3").reactants.map(item => item.charge)).toEqual([3, -1]);
+    expect(parseReactionText("NH4+ + OH- -> NH3 + H2O").reactants[0]).toMatchObject({ formula: "NH4", charge: 1 });
   });
 
   it("calculates complete particle batches and leftovers", () => {
     expect(particleOutcome(REACTION_EXAMPLES.water.document)).toMatchObject({ batches: 2, remaining: { h2: 1, o2: 0 }, products: { h2o: 4 }, valid: true });
+    const scaled = structuredClone(REACTION_EXAMPLES.water.document);
+    [...scaled.reactants, ...scaled.products].forEach(item => { item.coefficient *= 2; });
+    scaled.particleQuantities = { h2: 2, o2: 1 };
+    expect(particleOutcome(scaled)).toMatchObject({ batches: 1, limiting: ["h2", "o2"], exactProportions: true, products: { h2o: 2 } });
+    const excess = structuredClone(REACTION_EXAMPLES.water.document); excess.particleQuantities = { h2: 5, o2: 2 };
+    expect(particleOutcome(excess)).toMatchObject({ limiting: ["o2"], exactProportions: false });
   });
 
   it("calculates limiting reactants and theoretical products in moles", () => {
@@ -54,6 +62,14 @@ describe("reaction domain", () => {
     expect(percentYield(8, 10)).toBe(80);
   });
 
+  it("distinguishes conversion assumptions from limiting-reactant calculations", () => {
+    const document = structuredClone(REACTION_EXAMPLES.methane.document);
+    document.quantityInputs = [{ speciesId: "ch4", amount: 2, unit: "mol", role: "initial" }];
+    const result = stoichiometricOutcome(document);
+    expect(result.valid).toBe(true);
+    if (result.valid) expect(result).toMatchObject({ mode: "conversion", excessReactantIds: ["o2"] });
+  });
+
   it("rejects malformed serialized documents", () => {
     expect(() => parseReactionDocument({ version: 1, reactants: [{ id: "r", formula: "Nope", coefficient: 1, charge: 0, phase: "gas" }], products: [] })).toThrow();
   });
@@ -65,5 +81,10 @@ describe("reaction domain", () => {
     expect(grade.criteria.reactants).toBe(true);
     expect(grade.criteria.atomConservation).toBe(false);
     expect(grade.score).toBeLessThan(1);
+    const reordered = structuredClone(expected);
+    reordered.reactants.reverse();
+    expect(gradeReaction(reordered, expected).criteria.coefficientRatio).toBe(true);
+    const wrong = structuredClone(expected); wrong.reactants[0].coefficient = 1;
+    expect(gradeReaction(wrong, expected).criteria.coefficientRatio).toBe(false);
   });
 });

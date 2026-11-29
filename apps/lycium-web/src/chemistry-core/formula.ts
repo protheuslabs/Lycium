@@ -21,6 +21,7 @@ class FormulaParser {
       if (token === "(" || token === "[") {
         this.index += 1;
         const nested = this.parseSequence(token === "(" ? ")" : "]");
+        if (nested.size === 0) throw new Error("Formula groups cannot be empty.");
         this.merge(counts, nested, this.readNumber());
         continue;
       }
@@ -37,7 +38,10 @@ class FormulaParser {
   private readNumber() {
     const start = this.index;
     while (/\d/.test(this.input[this.index] ?? "")) this.index += 1;
-    return start === this.index ? 1 : Number(this.input.slice(start, this.index));
+    if (start === this.index) return 1;
+    const value = Number(this.input.slice(start, this.index));
+    if (!Number.isSafeInteger(value) || value < 1) throw new Error("Atom counts must be positive integers.");
+    return value;
   }
 
   private merge(target: Map<string, number>, source: Map<string, number>, multiplier: number) {
@@ -54,6 +58,7 @@ export function parseFormula(formula: string): FormulaComposition {
     const match = section.match(/^(\d+)(.*)$/);
     const multiplier = match ? Number(match[1]) : 1;
     const body = match ? match[2] : section;
+    if (!Number.isSafeInteger(multiplier) || multiplier < 1 || !body) throw new Error("Hydrate multipliers must be positive integers followed by a formula.");
     const parsed = new FormulaParser(body).parse();
     parsed.forEach((count, symbol) => total.set(symbol, (total.get(symbol) ?? 0) + count * multiplier));
   }

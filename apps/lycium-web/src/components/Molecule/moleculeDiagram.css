@@ -1,0 +1,4 @@
+.molecule-diagram { display:block; width:100%; height:100%; overflow:visible; }
+.molecule-diagram-bond line { stroke:var(--lycium-color-text); stroke-width:3; stroke-linecap:round; }
+.molecule-diagram-body { fill:color-mix(in srgb,var(--atom-color) 76%,var(--lycium-color-surface-raised)); stroke:color-mix(in srgb,var(--atom-color) 72%,#111827); stroke-width:1.5; }
+.molecule-diagram-atom text { fill:var(--atom-label-color); font:650 22px/1 var(--lycium-font-sans); pointer-events:none; }

@@ -129,13 +129,19 @@ function rref(input: Fraction[][]) {
 
 export function particleOutcome(document: ReactionDocument) {
   const conservation = reactionConservation(document);
-  if (!conservation.balanced) return { batches: 0, limiting: [] as string[], remaining: {}, products: {}, valid: false };
+  if (!conservation.balanced) return { batches: 0, limiting: [] as string[], exactProportions: false, remaining: {}, products: {}, valid: false };
+  const coefficientDivisor = [...document.reactants, ...document.products].reduce((current, item) => Number(gcd(BigInt(current), BigInt(item.coefficient))), 0) || 1;
+  const reactantCoefficients = document.reactants.map(item => item.coefficient / coefficientDivisor);
+  const productCoefficients = document.products.map(item => item.coefficient / coefficientDivisor);
   const available = document.reactants.map(item => Math.max(0, Math.floor(document.particleQuantities[item.id] ?? 0)));
-  const batches = Math.min(...document.reactants.map((item, index) => Math.floor(available[index] / item.coefficient)));
-  const limiting = document.reactants.filter((item, index) => Math.floor(available[index] / item.coefficient) === batches).map(item => item.id);
-  const remaining = Object.fromEntries(document.reactants.map((item, index) => [item.id, available[index] - batches * item.coefficient]));
-  const products = Object.fromEntries(document.products.map(item => [item.id, batches * item.coefficient]));
-  return { batches, limiting, remaining, products, valid: true };
+  const capacities = reactantCoefficients.map((coefficient, index) => available[index] / coefficient);
+  const minimumCapacity = Math.min(...capacities);
+  const batches = Math.floor(minimumCapacity);
+  const limiting = document.reactants.filter((_, index) => Math.abs(capacities[index] - minimumCapacity) < 1e-10).map(item => item.id);
+  const exactProportions = capacities.every(capacity => Math.abs(capacity - minimumCapacity) < 1e-10);
+  const remaining = Object.fromEntries(document.reactants.map((item, index) => [item.id, available[index] - batches * reactantCoefficients[index]]));
+  const products = Object.fromEntries(document.products.map((item, index) => [item.id, batches * productCoefficients[index]]));
+  return { batches, limiting, exactProportions, remaining, products, valid: true };
 }
 
 export function stoichiometricOutcome(document: ReactionDocument) {
@@ -150,6 +156,7 @@ export function stoichiometricOutcome(document: ReactionDocument) {
   }
   const specifiedReactants = document.reactants.filter(item => initial.has(item.id));
   if (!specifiedReactants.length) return { valid: false as const, reason: "Enter at least one reactant quantity." };
+  const mode = specifiedReactants.length === document.reactants.length ? "limiting" as const : "conversion" as const;
   const extent = Math.min(...specifiedReactants.map(item => initial.get(item.id)! / item.coefficient));
   const limiting = specifiedReactants.filter(item => Math.abs(initial.get(item.id)! / item.coefficient - extent) < 1e-10).map(item => item.id);
   const rows = [...document.reactants, ...document.products].map(item => {
@@ -159,7 +166,7 @@ export function stoichiometricOutcome(document: ReactionDocument) {
     const final = starting === null ? null : Math.max(0, starting + change);
     return { species: item, side, molarMass: speciesComposition(item).molarMass, initialMoles: starting, changeMoles: change, finalMoles: final, producedMoles: side === "product" ? change : 0 };
   });
-  return { valid: true as const, extent, limiting, rows };
+  return { valid: true as const, mode, excessReactantIds: mode === "conversion" ? document.reactants.filter(item => !initial.has(item.id)).map(item => item.id) : [], extent, limiting, rows };
 }
 
 export function percentYield(actual: number, theoretical: number) { return theoretical > 0 && actual >= 0 ? actual / theoretical * 100 : null; }
@@ -175,8 +182,8 @@ export function parseReactionText(value: string): ReactionDocument {
     const phaseMatch = formula.match(/\((s|l|g|aq)\)$/i);
     if (phaseMatch) { phase = ({ s: "solid", l: "liquid", g: "gas", aq: "aqueous" } as const)[phaseMatch[1].toLowerCase() as "s" | "l" | "g" | "aq"]; formula = formula.slice(0, phaseMatch.index).trim(); }
     let charge = 0;
-    const chargeMatch = formula.match(/\^(\d*)([+-])$/);
-    if (chargeMatch) { charge = (Number(chargeMatch[1]) || 1) * (chargeMatch[2] === "+" ? 1 : -1); formula = formula.slice(0, chargeMatch.index); }
+    const parsedCharge = parseFormulaCharge(formula);
+    charge = parsedCharge.charge; formula = parsedCharge.formula;
     parseFormula(formula);
     return species(`${prefix}${next++}`, formula, coefficient, phase, charge);
   });
@@ -204,8 +211,27 @@ export function parseReactionDocument(value: unknown): ReactionDocument {
 export function gradeReaction(actual: ReactionDocument, expected: ReactionDocument) {
   const key = (entry: ReactionSpecies) => `${entry.formula}|${entry.charge}|${entry.phase}`;
   const sideMatches = (left: ReactionSpecies[], right: ReactionSpecies[]) => left.length === right.length && left.every(entry => right.some(candidate => key(candidate) === key(entry)));
-  const actualBalance = balanceReaction(actual), expectedBalance = balanceReaction(expected);
-  const ratioCorrect = actualBalance.status === "balanced" && expectedBalance.status === "balanced" && actualBalance.coefficients.length === expectedBalance.coefficients.length && actualBalance.coefficients.every((value, index) => value === expectedBalance.coefficients[index]);
-  const criteria = { reactants: sideMatches(actual.reactants, expected.reactants), products: sideMatches(actual.products, expected.products), atomConservation: reactionConservation(actual).rows.every(row => row.difference === 0), chargeConservation: reactionConservation(actual).reactantCharge === reactionConservation(actual).productCharge, coefficientRatio: ratioCorrect };
+  const normalizedBySpecies = (document: ReactionDocument) => {
+    const entries = [...document.reactants, ...document.products];
+    const divisor = entries.reduce((current, entry) => Number(gcd(BigInt(current), BigInt(entry.coefficient))), 0) || 1;
+    return new Map(entries.map(entry => [key(entry), entry.coefficient / divisor]));
+  };
+  const actualCoefficients = normalizedBySpecies(actual), expectedCoefficients = normalizedBySpecies(expected);
+  const ratioCorrect = actualCoefficients.size === expectedCoefficients.size && [...expectedCoefficients].every(([speciesKey, coefficient]) => actualCoefficients.get(speciesKey) === coefficient);
+  const conservation = reactionConservation(actual);
+  const criteria = { reactants: sideMatches(actual.reactants, expected.reactants), products: sideMatches(actual.products, expected.products), atomConservation: conservation.rows.length > 0 && conservation.rows.every(row => row.difference === 0), chargeConservation: conservation.reactantCharge === conservation.productCharge, coefficientRatio: ratioCorrect };
   return { criteria, score: Object.values(criteria).filter(Boolean).length / Object.keys(criteria).length };
+}
+
+function parseFormulaCharge(value: string) {
+  const superscripts: Record<string, string> = { "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9", "⁺": "+", "⁻": "-" };
+  const normalized = value.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]/g, character => superscripts[character]);
+  const caret = normalized.match(/\^(\d*)([+-])$/);
+  if (caret) return { formula: normalized.slice(0, caret.index), charge: (Number(caret[1]) || 1) * (caret[2] === "+" ? 1 : -1) };
+  const bracketed = normalized.match(/^(.*(?:\]|\)))(\d*)([+-])$/);
+  if (bracketed) return { formula: bracketed[1], charge: (Number(bracketed[2]) || 1) * (bracketed[3] === "+" ? 1 : -1) };
+  const monatomic = normalized.match(/^([A-Z][a-z]?)(\d*)([+-])$/);
+  if (monatomic) return { formula: monatomic[1], charge: (Number(monatomic[2]) || 1) * (monatomic[3] === "+" ? 1 : -1) };
+  if (/[+-]$/.test(normalized)) return { formula: normalized.slice(0, -1), charge: normalized.endsWith("+") ? 1 : -1 };
+  return { formula: normalized, charge: 0 };
 }

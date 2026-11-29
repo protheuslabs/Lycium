@@ -28,4 +28,10 @@ describe("chemistry core", () => {
     expect(Object.fromEntries(parseFormula("CuSO4·5H2O").counts)).toEqual({ Cu: 1, S: 1, O: 9, H: 10 });
     expect(parseFormula("H2O").molarMass).toBeCloseTo(18.015, 2);
   });
+
+  it("rejects zero counts and empty formula groups", () => {
+    expect(() => parseFormula("H0O")).toThrow("positive integers");
+    expect(() => parseFormula("Ca()2")).toThrow("cannot be empty");
+    expect(() => parseFormula("0H2O")).toThrow("positive integers");
+  });
 });

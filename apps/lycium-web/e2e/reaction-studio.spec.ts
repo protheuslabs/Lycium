@@ -13,12 +13,15 @@ test("builds, balances, and preserves a reaction across views", async ({ page })
   await page.getByRole("button", { name: "Particle View" }).click();
   await expect(page.getByRole("heading", { name: "See ratios, products, and leftovers" })).toBeVisible();
   await expect(page.getByText("C3H8").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "React", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "React", exact: true }).click();
+  await expect(page.getByText(/complete reaction batches/)).toBeVisible();
 
   await page.getByRole("button", { name: "Stoichiometry" }).click();
   await expect(page.getByRole("heading", { name: "Connect particle ratios to measurable quantities" })).toBeVisible();
   await page.getByLabel("C3H8 initial amount", { exact: true }).fill("2");
   await page.getByLabel("O2 initial amount", { exact: true }).fill("3");
-  await expect(page.getByText("0.6 mol")).toBeVisible();
+  await expect(page.getByText("0.6 mol", { exact: true })).toBeVisible();
   await expect(page.getByText("O2", { exact: true }).last()).toBeVisible();
 });
 

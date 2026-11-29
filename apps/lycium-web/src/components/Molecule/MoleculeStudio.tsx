@@ -75,7 +75,7 @@ export function MoleculeWorkspace({ mode = "standalone", initialDocument, allowe
     catch { setMessage("That file is not a valid Lycium molecule document."); }
   };
   const toolButton = (value: MoleculeEditorTool, label: string, content: React.ReactNode, disabled = false) =>
-    <button type="button" className="molecule-tool-button" data-active={tool === value} aria-pressed={tool === value} aria-label={label} title={label} disabled={disabled || (readonly && value !== "pan")} onClick={() => setTool(value)}>{content}</button>;
+    <button key={value} type="button" className="molecule-tool-button" data-active={tool === value} aria-pressed={tool === value} aria-label={label} title={label} disabled={disabled || (readonly && value !== "pan")} onClick={() => setTool(value)}>{content}</button>;
   return <section ref={workspaceRef} className="molecule-studio" data-mode={mode} tabIndex={-1} onKeyDown={handleWorkspaceKey} onPointerDown={() => focusWorkspace(workspaceRef)}>
     <div className="molecule-command-bar">
       <div className="molecule-command-group">
