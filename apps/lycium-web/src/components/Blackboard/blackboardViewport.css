@@ -1,0 +1,42 @@
+.blackboard-workspace {
+  min-height: 100dvh;
+  height: auto;
+}
+
+.blackboard-workspace-main,
+.blackboard-tool-frame,
+.blackboard {
+  min-height: 0;
+}
+
+.blackboard-workspace-main {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.blackboard-tool-frame,
+.blackboard {
+  height: 100%;
+}
+
+.blackboard-resize-handle {
+  fill: #fff;
+  stroke: #2563eb;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  cursor: nwse-resize;
+}
+
+@media (max-width: 860px) {
+  .blackboard-commandbar label:not(.blackboard-snap),
+  .blackboard-commandbar .blackboard-snapshot-select {
+    display: flex;
+    flex: 0 0 auto;
+  }
+}
+
+@media (max-width: 560px) {
+  .blackboard-commandbar .blackboard-command-group:first-of-type button:nth-child(-n+3) {
+    display: grid;
+  }
+}

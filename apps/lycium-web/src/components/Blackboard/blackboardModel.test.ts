@@ -1,0 +1,55 @@
+import { describe, expect, it } from "vitest";
+import { addObject, arrange, createBlackboardDocument, createObject, detectOverlaps, executeBatch, getBounds, groupObjects, parseBlackboard, serializeBlackboard, ungroupObjects, updateObject } from "./blackboardModel";
+import { createInstrumentSnapshot } from "./instrumentSnapshots";
+
+describe("Blackboard document model",()=>{
+  it("round-trips versioned documents with stable object identifiers",()=>{
+    const object=createObject("rectangle",{x:12,y:24,width:180,height:90,rounded:true});
+    const document=addObject(createBlackboardDocument("Lesson diagram"),object);
+    const restored=parseBlackboard(JSON.parse(serializeBlackboard(document)));
+    expect(restored).toEqual(document);
+    expect(restored.objects[0].id).toBe(object.id);
+  });
+
+  it("computes bounds and deterministic alignment",()=>{
+    let document=createBlackboardDocument();
+    const first=createObject("rectangle",{x:20,y:40,width:100,height:80});
+    const second=createObject("ellipse",{x:240,y:120,width:60,height:50});
+    document=addObject(addObject(document,first),second);
+    expect(getBounds(document)).toEqual({x:20,y:40,width:280,height:130});
+    document=arrange(document,[first.id,second.id],"align-top");
+    expect(document.objects.map(item=>item.y)).toEqual([40,40]);
+  });
+
+  it("groups, ungroups, updates, and detects overlaps",()=>{
+    let document=createBlackboardDocument();
+    const first=createObject("rectangle",{x:0,y:0,width:100,height:100});
+    const second=createObject("ellipse",{x:70,y:70,width:100,height:100});
+    document=addObject(addObject(document,first),second);
+    expect(detectOverlaps(document)).toEqual([[first.id,second.id]]);
+    document=groupObjects(document,[first.id,second.id]);
+    expect(new Set(document.objects.map(item=>item.groupId)).size).toBe(1);
+    document=ungroupObjects(document,[first.id]);
+    expect(document.objects.every(item=>item.groupId===undefined)).toBe(true);
+    document=updateObject(document,first.id,{rotation:45});
+    expect(document.objects[0].rotation).toBe(45);
+  });
+
+  it("executes an atomic command batch and rejects duplicate ids",()=>{
+    const initial=createBlackboardDocument();
+    const object=createObject("text",{x:0,y:0,text:"Mass is conserved"});
+    const result=executeBatch(initial,[{operation:"createObject",object},{operation:"updateObject",id:object.id,patch:{x:80}}]);
+    expect(result.ok).toBe(true);
+    if(result.ok)expect(result.document.objects[0].x).toBe(80);
+    const failed=executeBatch(initial,[{operation:"createObject",object},{operation:"createObject",object}]);
+    expect(failed.ok).toBe(false);
+    expect(failed.document).toEqual(initial);
+  });
+
+  it("keeps instrument source metadata and self-contained SVG assets",()=>{
+    const snapshot=createInstrumentSnapshot("molecule");
+    expect(snapshot.asset.dataUrl).toMatch(/^data:image\/svg\+xml/);
+    expect(snapshot.object.toolType).toBe("molecule");
+    expect(snapshot.object.sourceDocument).toEqual({kind:"molecule-example",version:1});
+  });
+});

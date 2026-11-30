@@ -1,4 +1,4 @@
-import { ArrowRight, Atom, Layers3 } from "lucide-react";
+import { ArrowRight, Atom, Layers3, PenTool } from "lucide-react";
 import Link from "next/link";
 import CatalogFooter from "../CatalogFooter/CatalogFooter";
 
@@ -87,6 +87,9 @@ export default function ToolsPage() {
           </Link>
           <Link href="/tools/reaction" className="tools-link" aria-labelledby="reaction-studio-title" aria-describedby="reaction-studio-summary">
             <article className="tool-entry"><div className="tool-entry-preview tool-reaction-preview" aria-hidden="true"><svg viewBox="0 0 300 160"><g className="tool-reaction-molecules"><g transform="translate(46 50)"><circle className="oxygen" r="18"/><circle className="hydrogen" cx="-24" cy="20" r="12"/><circle className="hydrogen" cx="24" cy="20" r="12"/></g><g transform="translate(126 50)"><circle className="oxygen" cx="-13" r="17"/><circle className="oxygen" cx="13" r="17"/></g><path d="M164 50h45m-12-10 12 10-12 10"/><g transform="translate(246 50)"><circle className="oxygen" r="18"/><circle className="hydrogen" cx="-24" cy="20" r="12"/><circle className="hydrogen" cx="24" cy="20" r="12"/></g></g><g className="tool-reaction-bars"><rect x="40" y="112" width="48" height="9" rx="4"/><rect x="40" y="127" width="72" height="9" rx="4"/><rect x="188" y="112" width="48" height="9" rx="4"/><rect x="188" y="127" width="72" height="9" rx="4"/></g></svg></div><div className="tool-entry-content"><h3 id="reaction-studio-title">Reaction Studio</h3><p id="reaction-studio-summary">Build and balance chemical equations, explore limiting reactants, and calculate stoichiometric quantities.</p><span className="tool-entry-action" aria-hidden="true">Open workspace <ArrowRight size={16}/></span></div></article>
+          </Link>
+          <Link href="/tools/blackboard" className="tools-link" aria-labelledby="blackboard-title" aria-describedby="blackboard-summary">
+            <article className="tool-entry"><div className="tool-entry-preview tool-blackboard-preview" aria-hidden="true"><svg viewBox="0 0 300 160"><path className="tool-blackboard-grid" d="M20 40H280M20 80H280M20 120H280M60 20V140M120 20V140M180 20V140M240 20V140"/><path className="tool-blackboard-curve" d="M38 116C72 48 101 42 132 91S193 132 260 40"/><rect x="170" y="48" width="70" height="50" rx="8"/><path className="tool-blackboard-arrow" d="M98 62h54m-12-10 12 10-12 10"/></svg><PenTool className="tool-blackboard-pen" size={30}/></div><div className="tool-entry-content"><h3 id="blackboard-title">Blackboard</h3><p id="blackboard-summary">Draw, compose equations, and arrange scientific illustrations on an infinite educational canvas.</p><span className="tool-entry-action" aria-hidden="true">Open canvas <ArrowRight size={16}/></span></div></article>
           </Link>
         </section>
       </main>
