@@ -55,6 +55,13 @@
 
 .tool-workspace-back:hover { color: #fff; }
 
+.tool-workspace-header-actions { position: relative; z-index: 1; display: flex; align-items: center; gap: .4rem; margin-left: auto; }
+.tool-workspace-header-actions:empty { display: none; }
+.tool-workspace-header .sandbox-file-actions { margin-left: 0; }
+.tool-workspace-header .sandbox-file-menu > summary { color: #f7faf9; }
+.tool-workspace-header .sandbox-file-menu > summary:hover,
+.tool-workspace-header .sandbox-file-menu[open] > summary { border-color: #42494f; background: #2a3035; }
+
 @media (max-width: 799px) {
   .tool-workspace-header { gap: .75rem; }
   .tool-workspace-header h1 { font-size: 1.35rem; }
@@ -69,3 +76,5 @@
 @media (max-width: 499px) {
   .tool-workspace-header { gap: .25rem; }
 }
+.tool-workspace-header .sandbox-file-menu-popover { color: var(--lycium-color-text); }
+.tool-workspace-header-actions .fc-header-actions { margin-left: 0; }

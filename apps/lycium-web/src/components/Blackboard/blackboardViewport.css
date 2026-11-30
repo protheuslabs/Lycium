@@ -112,3 +112,22 @@
 .blackboard[data-tool="eraser"] .blackboard-canvas{cursor:var(--blackboard-eraser-cursor,crosshair)}
 .blackboard[data-tool="line"] .blackboard-canvas,.blackboard[data-tool="arrow"] .blackboard-canvas{cursor:crosshair}
 .blackboard[data-tool="text"] .blackboard-canvas,.blackboard[data-tool="equation"] .blackboard-canvas{cursor:text}
+
+/* Keep the drawing rail in its intended centered, horizontal canvas position. */
+.blackboard .blackboard-toolbar {
+  position: absolute;
+  top: 4.1rem;
+  left: 50%;
+  display: flex;
+  width: auto;
+  max-width: calc(100% - 2rem);
+  flex-direction: row;
+  justify-content: center;
+  transform: translateX(-50%);
+}
+@media (max-width: 900px) {
+  .blackboard .blackboard-toolbar { top: 4rem; }
+}
+@media (max-width: 560px) {
+  .blackboard .blackboard-toolbar { top: 3.9rem; max-width: calc(100% - .7rem); }
+}

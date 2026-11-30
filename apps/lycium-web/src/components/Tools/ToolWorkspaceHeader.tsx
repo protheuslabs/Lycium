@@ -9,6 +9,6 @@ export default function ToolWorkspaceHeader({ title, backHref = "/tools", backLa
     <Link href={backHref} className="tool-workspace-back"><ArrowLeft size={16} aria-hidden="true" />{backLabel}</Link>
     <h1>{title}</h1>
     {description}
-    {actions}
+    <div className="tool-workspace-header-actions" data-tool-workspace-actions>{actions}</div>
   </header>;
 }
