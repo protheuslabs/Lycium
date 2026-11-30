@@ -28,7 +28,14 @@ export function createObject(type:BlackboardObject["type"],spec:CreateObjectSpec
   if(type==="instrument")return{...common,type,assetId:spec.assetId??"",toolType:spec.toolType??"molecule",documentVersion:spec.documentVersion??1,sourceDocument:spec.sourceDocument??{},renderOptions:spec.renderOptions??{}};
   return{...common,type,rounded:spec.rounded};
 }
-export function objectBounds(object:BlackboardObject):BlackboardBounds{return{x:object.x,y:object.y,width:Math.max(1,object.width),height:Math.max(1,object.height)}}
+export function objectBounds(object:BlackboardObject):BlackboardBounds{
+  const width=Math.max(1,Math.abs(object.width)),height=Math.max(1,Math.abs(object.height));
+  if(!object.rotation)return{x:object.x,y:object.y,width,height};
+  const radians=object.rotation*Math.PI/180,cx=object.x+width/2,cy=object.y+height/2;
+  const corners=[[object.x,object.y],[object.x+width,object.y],[object.x+width,object.y+height],[object.x,object.y+height]].map(([x,y])=>({x:cx+(x-cx)*Math.cos(radians)-(y-cy)*Math.sin(radians),y:cy+(x-cx)*Math.sin(radians)+(y-cy)*Math.cos(radians)}));
+  const x=Math.min(...corners.map(point=>point.x)),y=Math.min(...corners.map(point=>point.y)),right=Math.max(...corners.map(point=>point.x)),bottom=Math.max(...corners.map(point=>point.y));
+  return{x,y,width:right-x,height:bottom-y};
+}
 export function getBounds(document:BlackboardDocument,ids?:string[]):BlackboardBounds|null{const objects=ids?document.objects.filter(item=>ids.includes(item.id)):document.objects;if(!objects.length)return null;const bounds=objects.map(objectBounds),x=Math.min(...bounds.map(b=>b.x)),y=Math.min(...bounds.map(b=>b.y)),right=Math.max(...bounds.map(b=>b.x+b.width)),bottom=Math.max(...bounds.map(b=>b.y+b.height));return{x,y,width:right-x,height:bottom-y};}
 export function addObject(document:BlackboardDocument,object:BlackboardObject){return{...document,objects:[...document.objects,{...object,layer:document.objects.reduce((max,item)=>Math.max(max,item.layer),-1)+1}]};}
 export function updateObject(document:BlackboardDocument,id:string,patch:Partial<BlackboardObject>){return{...document,objects:document.objects.map(item=>item.id===id?{...item,...patch,style:patch.style?{...item.style,...patch.style}:item.style} as BlackboardObject:item)};}

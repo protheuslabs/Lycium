@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addObject, arrange, createBlackboardDocument, createObject, detectOverlaps, executeBatch, getBounds, groupObjects, parseBlackboard, serializeBlackboard, ungroupObjects, updateObject } from "./blackboardModel";
+import { addObject, arrange, createBlackboardDocument, createObject, detectOverlaps, executeBatch, getBounds, groupObjects, objectBounds, parseBlackboard, serializeBlackboard, ungroupObjects, updateObject } from "./blackboardModel";
 import { createInstrumentSnapshot } from "./instrumentSnapshots";
 
 describe("Blackboard document model",()=>{
@@ -33,6 +33,15 @@ describe("Blackboard document model",()=>{
     expect(document.objects.every(item=>item.groupId===undefined)).toBe(true);
     document=updateObject(document,first.id,{rotation:45});
     expect(document.objects[0].rotation).toBe(45);
+  });
+
+  it("includes rotation in selection and export bounds",()=>{
+    const object=createObject("rectangle",{x:0,y:0,width:100,height:40,rotation:90});
+    const bounds=objectBounds(object);
+    expect(bounds.width).toBeCloseTo(40);
+    expect(bounds.height).toBeCloseTo(100);
+    expect(bounds.x).toBeCloseTo(30);
+    expect(bounds.y).toBeCloseTo(-30);
   });
 
   it("executes an atomic command batch and rejects duplicate ids",()=>{

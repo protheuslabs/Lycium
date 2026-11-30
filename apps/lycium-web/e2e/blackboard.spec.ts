@@ -35,3 +35,22 @@ test("supports canvas and viewport controls",async({page})=>{
   await page.getByRole("button",{name:"Reset viewport"}).click();
   await expect(page.locator(".blackboard-zoom")).toContainText("100%");
 });
+
+test("supports inline text, reverse-direction lines, marquee selection, and transforms",async({page})=>{
+  await page.goto(blackboardPath);
+  const canvas=page.locator(".blackboard-canvas"),box=await canvas.boundingBox();
+  if(!box)throw new Error("Blackboard canvas is unavailable.");
+  await page.getByRole("button",{name:"Text"}).click();
+  await page.mouse.click(box.x+box.width*.5,box.y+box.height*.32);
+  await page.getByLabel("Canvas text").fill("Energy is conserved");
+  await page.getByRole("button",{name:"Done"}).click();
+  await expect(page.locator(".blackboard-object")).toHaveCount(1);
+  await page.getByRole("button",{name:"Line"}).click();
+  await page.mouse.move(box.x+box.width*.7,box.y+box.height*.62);await page.mouse.down();await page.mouse.move(box.x+box.width*.54,box.y+box.height*.46,{steps:5});await page.mouse.up();
+  await expect(page.locator(".blackboard-object")).toHaveCount(2);
+  await page.getByRole("button",{name:"Select"}).click();
+  await page.mouse.move(box.x+box.width*.18,box.y+box.height*.18);await page.mouse.down();await page.mouse.move(box.x+box.width*.88,box.y+box.height*.78,{steps:5});await page.mouse.up();
+  await expect(page.locator(".canvas-selection-bounds")).toHaveCount(2);
+  await expect(page.locator(".canvas-resize-handle")).toHaveCount(1);
+  await expect(page.locator(".canvas-rotate-handle")).toHaveCount(1);
+});
