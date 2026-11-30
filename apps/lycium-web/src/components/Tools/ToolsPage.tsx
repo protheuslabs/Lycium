@@ -1,4 +1,4 @@
-import { ArrowRight, Atom, Layers3 } from "lucide-react";
+import { ArrowRight, Atom, Layers3, Presentation } from "lucide-react";
 import Link from "next/link";
 import CatalogFooter from "../CatalogFooter/CatalogFooter";
 
@@ -90,6 +90,9 @@ export default function ToolsPage() {
           </Link>
           <Link href="/tools/blackboard" className="tools-link" aria-labelledby="blackboard-title" aria-describedby="blackboard-summary">
             <article className="tool-entry"><div className="tool-entry-preview tool-blackboard-preview" aria-hidden="true"><svg viewBox="0 0 300 160"><g className="tool-blackboard-dots">{Array.from({length:55},(_,index)=><circle key={index} cx={30+(index%11)*24} cy={20+Math.floor(index/11)*28} r="1.3"/>)}</g><rect className="tool-blackboard-note" x="45" y="35" width="92" height="70" rx="8"/><text className="tool-blackboard-equation" x="91" y="76">E = mc²</text><path className="tool-blackboard-arrow" d="M145 70h42m-10-9 10 9-10 9"/><g className="tool-blackboard-molecule"><path d="M222 69l-27 22M238 69l27 22"/><circle className="oxygen" cx="230" cy="60" r="21"/><circle className="hydrogen" cx="191" cy="96" r="14"/><circle className="hydrogen" cx="269" cy="96" r="14"/></g><g className="tool-blackboard-toolbar-mini"><rect x="75" y="124" width="150" height="19" rx="9.5"/><circle cx="94" cy="133.5" r="4"/><path d="M116 137l9-9m-6 0 6 6"/><rect x="145" y="129" width="9" height="9" rx="1"/><path d="M174 138h12M180 128v12"/><circle cx="207" cy="133.5" r="5"/></g></svg></div><div className="tool-entry-content"><h3 id="blackboard-title">Blackboard</h3><p id="blackboard-summary">Draw, compose equations, and arrange scientific illustrations on an infinite educational canvas.</p><span className="tool-entry-action" aria-hidden="true">Open canvas <ArrowRight size={16}/></span></div></article>
+          </Link>
+          <Link href="/tools/slideshow" className="tools-link" aria-labelledby="slideshow-title" aria-describedby="slideshow-summary">
+            <article className="tool-entry"><div className="tool-entry-preview tool-slideshow-preview" aria-hidden="true"><div className="slideshow-preview-slide"><Presentation size={30}/><span/><span/><span/></div><div className="slideshow-preview-thumbs"><i/><i/><i/></div></div><div className="tool-entry-content"><h3 id="slideshow-title">Slideshow</h3><p id="slideshow-summary">Build presentations with editable slides and scientific instrument illustrations.</p><span className="tool-entry-action" aria-hidden="true">Open presentation editor <ArrowRight size={16}/></span></div></article>
           </Link>
         </section>
       </main>

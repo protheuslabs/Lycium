@@ -55,7 +55,7 @@
 
 .tool-workspace-back:hover { color: #fff; }
 
-.tool-workspace-header-actions { position: relative; z-index: 1; display: flex; align-items: center; gap: .4rem; margin-left: auto; }
+.tool-workspace-header-actions { position: relative; z-index: 50; display: flex; align-items: center; gap: .4rem; margin-left: auto; }
 .tool-workspace-header-actions:empty { display: none; }
 .tool-workspace-header .sandbox-file-actions { margin-left: 0; }
 .tool-workspace-header .sandbox-file-menu > summary { color: #f7faf9; }

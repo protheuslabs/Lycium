@@ -1,0 +1,92 @@
+import { arrange, createObject, detectOverlaps, parseBlackboard, type BlackboardAsset, type BlackboardObject, type CreateObjectSpec } from "../Blackboard/blackboardModel";
+import { captureInstrumentDocument, type SnapshotTool } from "../Blackboard/instrumentSnapshots";
+import { convertLatexToMathMl } from "mathlive/ssr";
+import { createSlide, duplicateSlide, parseSlideshow, SLIDE_SIZE, type SlideshowDocument, type SlideshowObject, type SlideLayout } from "./slideshowModel";
+
+export type SlideDiagnostic = { code: "outside-slide" | "text-overflow-risk" | "overlap" | "missing-asset" | "invalid-instrument"; severity: "warning" | "error"; message: string; objectIds: string[] };
+export type SlideshowCommand =
+  | { operation: "createSlide"; layout?: SlideLayout; title?: string; afterSlideId?: string }
+  | { operation: "duplicateSlide"; slideId: string }
+  | { operation: "moveSlide"; slideId: string; index: number }
+  | { operation: "deleteSlide"; slideId: string }
+  | { operation: "setLayout"; slideId: string; layout: SlideLayout }
+  | { operation: "addObject"; slideId: string; object: BlackboardObject | CreateObjectSpec & { type: BlackboardObject["type"] } }
+  | { operation: "updateObject"; slideId: string; objectId: string; patch: Partial<BlackboardObject> }
+  | { operation: "deleteObject"; slideId: string; objectId: string }
+  | { operation: "insertInstrument"; slideId: string; tool: SnapshotTool; sourceDocument: unknown; x?: number; y?: number }
+  | { operation: "alignObjects"; slideId: string; objectIds: string[]; layout: Parameters<typeof arrange>[2] }
+  | { operation: "setSpeakerNotes"; slideId: string; notes: string };
+
+const id = (prefix: string) => `${prefix}-${crypto.randomUUID()}`;
+function checked(document: SlideshowDocument) { return parseSlideshow(document); }
+
+export function validateSlide(document: SlideshowDocument, slideId: string): SlideDiagnostic[] {
+  const slide = document.slides.find(item => item.id === slideId);
+  if (!slide) return [{ code: "invalid-instrument", severity: "error", message: `Slide ${slideId} does not exist.`, objectIds: [] }];
+  const diagnostics: SlideDiagnostic[] = [], assets = new Set(document.assets.map(asset => asset.id));
+  const board = parseBlackboard({ version: 1, id: document.id, title: document.title, objects: slide.objects, assets: document.assets, settings: { background: "plain", snapToGrid: false, shapeRecognition: false, gridSize: 24 } });
+  for (const object of slide.objects) {
+    const right = object.x + object.width, bottom = object.y + object.height;
+    if (object.x < 0 || object.y < 0 || right > SLIDE_SIZE.width || bottom > SLIDE_SIZE.height) diagnostics.push({ code: "outside-slide", severity: "warning", message: `${object.type} extends beyond the slide edge.`, objectIds: [object.id] });
+    if (object.type === "text" && object.text.length > Math.max(40, object.width / Math.max(5, object.style.fontSize * .48) * Math.max(1, object.height / (object.style.fontSize * 1.35)))) diagnostics.push({ code: "text-overflow-risk", severity: "warning", message: "Text may overflow its box at the current font size.", objectIds: [object.id] });
+    if ((object.type === "image" || object.type === "instrument") && !assets.has(object.assetId)) diagnostics.push({ code: "missing-asset", severity: "error", message: "This object refers to an unavailable asset.", objectIds: [object.id] });
+    if (object.type === "instrument" && !object.sourceDocument) diagnostics.push({ code: "invalid-instrument", severity: "error", message: "Scientific illustration is missing its editable source document.", objectIds: [object.id] });
+  }
+  for (const [a, b] of detectOverlaps(board as never)) diagnostics.push({ code: "overlap", severity: "warning", message: "Objects overlap. Check that this is intentional.", objectIds: [a, b] });
+  return diagnostics;
+}
+
+export function slideshowSlideSvg(document: SlideshowDocument, slideId: string): string {
+  const slide = document.slides.find(item => item.id === slideId);
+  if (!slide) throw new Error("Slide was not found.");
+  const escape = (value: string) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
+  const defs = `<defs><marker id="arrowhead" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0L8 3L0 6Z" fill="context-stroke"/></marker><marker id="arrowhead-start" markerWidth="10" markerHeight="10" refX="0" refY="3" orient="auto-start-reverse"><path d="M8 0L0 3L8 6Z" fill="context-stroke"/></marker></defs>`;
+  const rendered = slide.objects.slice().sort((a, b) => a.layer - b.layer).map(object => {
+    const s = object.style, transform = `translate(${object.x} ${object.y}) rotate(${object.rotation} ${object.width / 2} ${object.height / 2})`, common = `stroke="${escape(s.stroke)}" stroke-width="${s.strokeWidth}" opacity="${s.opacity}"${s.dash === "dashed" ? ' stroke-dasharray="10 7"' : ""}`;
+    if (object.type === "stroke") return `<path transform="${transform}" d="${object.points.map((point, i) => `${i ? "L" : "M"}${point.x} ${point.y}`).join(" ")}" fill="none" ${common} stroke-linecap="round" stroke-linejoin="round"/>`;
+    if (object.type === "line" || object.type === "arrow") return `<line transform="${transform}" x1="${object.points[0].x}" y1="${object.points[0].y}" x2="${object.points[1].x}" y2="${object.points[1].y}" fill="none" ${common}${object.type === "arrow" ? ' marker-end="url(#arrowhead)"' : ""}${object.doubleHeaded ? ' marker-start="url(#arrowhead-start)"' : ""}/>`;
+    if (object.type === "rectangle") return `<rect transform="${transform}" width="${object.width}" height="${object.height}" rx="${object.rounded ? 16 : 0}" fill="${escape(s.fill)}" ${common}/>`;
+    if (object.type === "ellipse") return `<ellipse transform="${transform}" cx="${object.width / 2}" cy="${object.height / 2}" rx="${object.width / 2}" ry="${object.height / 2}" fill="${escape(s.fill)}" ${common}/>`;
+    if (object.type === "text") return `<foreignObject transform="${transform}" width="${object.width}" height="${object.height}" opacity="${s.opacity}"><div xmlns="http://www.w3.org/1999/xhtml" style="box-sizing:border-box;width:100%;height:100%;padding:2px 4px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.25;color:${escape(s.stroke)};font-family:${s.fontFamily === "serif" ? "Georgia,serif" : "Arial,sans-serif"};font-size:${s.fontSize}px;font-weight:${s.fontWeight}">${escape(object.text)}</div></foreignObject>`;
+    if (object.type === "equation") return `<foreignObject transform="${transform}" width="${object.width}" height="${object.height}" opacity="${s.opacity}"><div xmlns="http://www.w3.org/1999/xhtml" style="display:flex;width:100%;height:100%;align-items:center;color:${escape(s.stroke)};font-size:${s.fontSize}px"><math xmlns="http://www.w3.org/1998/Math/MathML">${convertLatexToMathMl(object.latex)}</math></div></foreignObject>`;
+    const asset = "assetId" in object ? document.assets.find(item => item.id === object.assetId) : undefined;
+    return asset ? `<image transform="${transform}" href="${escape(asset.dataUrl)}" width="${object.width}" height="${object.height}" preserveAspectRatio="xMidYMid meet"/>` : "";
+  }).join("");
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="${SLIDE_SIZE.width}" height="${SLIDE_SIZE.height}" viewBox="0 0 ${SLIDE_SIZE.width} ${SLIDE_SIZE.height}">${defs}<rect width="100%" height="100%" fill="${escape(slide.background)}"/>${rendered}</svg>`;
+}
+
+export class SlideshowApi {
+  private document: SlideshowDocument;
+  private readonly onChange?: (document: SlideshowDocument) => void;
+  constructor(document: SlideshowDocument, onChange?: (document: SlideshowDocument) => void) { this.document = checked(document); this.onChange = onChange; }
+  getDocument() { return structuredClone(this.document); }
+  validateSlide(slideId: string) { return validateSlide(this.document, slideId); }
+  renderPreview(slideId: string) { return slideshowSlideSvg(this.document, slideId); }
+  execute(command: SlideshowCommand): { ok: true; document: SlideshowDocument; ids: string[] } | { ok: false; document: SlideshowDocument; error: string } {
+    try { const next = this.apply(this.document, command); this.document = checked(next.document); this.onChange?.(this.getDocument()); return { ok: true, document: this.getDocument(), ids: next.ids }; }
+    catch (error) { return { ok: false, document: this.getDocument(), error: error instanceof Error ? error.message : "Slideshow command failed." }; }
+  }
+  executeBatch(commands: SlideshowCommand[]) {
+    let next = this.getDocument(), ids: string[] = [];
+    try { for (const command of commands) { const result = this.apply(next, command); next = checked(result.document); ids.push(...result.ids); } this.document = next; this.onChange?.(this.getDocument()); return { ok: true as const, document: this.getDocument(), ids }; }
+    catch (error) { return { ok: false as const, document: this.getDocument(), error: error instanceof Error ? error.message : "Batch was rejected; no changes were applied." }; }
+  }
+  private apply(document: SlideshowDocument, command: SlideshowCommand): { document: SlideshowDocument; ids: string[] } {
+    const slideIndex = (slideId: string) => { const index = document.slides.findIndex(slide => slide.id === slideId); if (index < 0) throw new Error(`Slide ${slideId} was not found.`); return index; };
+    if (command.operation === "createSlide") { const slide = createSlide(command.layout ?? "blank", command.title ?? `Slide ${document.slides.length + 1}`), slides = [...document.slides]; const at = command.afterSlideId ? slideIndex(command.afterSlideId) + 1 : slides.length; slides.splice(at, 0, slide); return { document: { ...document, slides }, ids: [slide.id] }; }
+    if (command.operation === "duplicateSlide") { const slide = duplicateSlide(document.slides[slideIndex(command.slideId)]!); const slides = [...document.slides]; slides.splice(slideIndex(command.slideId) + 1, 0, slide); return { document: { ...document, slides }, ids: [slide.id] }; }
+    if (command.operation === "moveSlide") { const slides = [...document.slides], [slide] = slides.splice(slideIndex(command.slideId), 1); if (!Number.isInteger(command.index) || command.index < 0 || command.index > slides.length) throw new Error("Slide position is outside the presentation."); slides.splice(command.index, 0, slide!); return { document: { ...document, slides }, ids: [slide!.id] }; }
+    if (command.operation === "deleteSlide") { if (document.slides.length <= 1) throw new Error("A presentation must contain at least one slide."); const slides = document.slides.filter(slide => slide.id !== command.slideId); if (slides.length === document.slides.length) throw new Error(`Slide ${command.slideId} was not found.`); return { document: { ...document, slides }, ids: [] }; }
+    const index = slideIndex(command.slideId), slides = [...document.slides], slide = slides[index]!;
+    if (command.operation === "setLayout") { slides[index] = { ...slide, layout: command.layout }; return { document: { ...document, slides }, ids: [slide.id] }; }
+    if (command.operation === "setSpeakerNotes") { slides[index] = { ...slide, notes: command.notes }; return { document: { ...document, slides }, ids: [slide.id] }; }
+    if (command.operation === "insertInstrument") {
+      const capture = captureInstrumentDocument(command.tool, command.sourceDocument as never), assetId = id("asset"), asset: BlackboardAsset = { id: assetId, mimeType: "image/svg+xml", dataUrl: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(capture.svg)}`, width: capture.width, height: capture.height }, object = createObject("instrument", { x: command.x ?? 670, y: command.y ?? 190, width: 500, height: 288, assetId, toolType: command.tool, documentVersion: 1, sourceDocument: capture.sourceDocument, renderOptions: capture.renderOptions }) as SlideshowObject;
+      object.instanceId = id("instance"); object.lineageId = id("lineage"); slides[index] = { ...slide, objects: [...slide.objects, object] }; return { document: { ...document, slides, assets: [...document.assets, asset] }, ids: [object.id] };
+    }
+    if (command.operation === "addObject") { const raw = "type" in command.object && "style" in command.object && "id" in command.object ? command.object as BlackboardObject : createObject(command.object.type, command.object as CreateObjectSpec); const object = { ...structuredClone(raw), instanceId: "instanceId" in raw ? raw.instanceId : id("instance"), lineageId: "lineageId" in raw ? raw.lineageId : id("lineage") } as SlideshowObject; slides[index] = { ...slide, objects: [...slide.objects, object] }; return { document: { ...document, slides }, ids: [object.id] }; }
+    if (command.operation === "updateObject") { let found = false; slides[index] = { ...slide, objects: slide.objects.map(object => { if (object.id !== command.objectId) return object; found = true; return { ...object, ...command.patch, style: command.patch.style ? { ...object.style, ...command.patch.style } : object.style } as SlideshowObject; }) }; if (!found) throw new Error(`Object ${command.objectId} was not found.`); return { document: { ...document, slides }, ids: [command.objectId] }; }
+    if (command.operation === "deleteObject") { slides[index] = { ...slide, objects: slide.objects.filter(object => object.id !== command.objectId) }; return { document: { ...document, slides }, ids: [] }; }
+    const board = parseBlackboard({ version: 1, id: document.id, title: document.title, objects: slide.objects, assets: document.assets, settings: { background: "plain", snapToGrid: false, shapeRecognition: false, gridSize: 24 } }), arranged = arrange(board, command.objectIds, command.layout); slides[index] = { ...slide, objects: arranged.objects as SlideshowObject[] }; return { document: { ...document, slides }, ids: command.objectIds };
+  }
+}
