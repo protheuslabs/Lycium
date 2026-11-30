@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
-import { BookOpen, Download, Ellipsis, HelpCircle, Library, Palette, Pencil, Plus, Search, Trash2, Upload } from "lucide-react";
+import { BookOpen, Ellipsis, HelpCircle, Library, Palette, Pencil, Plus, Search, Trash2, Upload } from "lucide-react";
 import dynamic from "next/dynamic";
 import ToolFrame from "../Tools/ToolFrame";
 import ToolWorkspaceHeader from "../Tools/ToolWorkspaceHeader";
@@ -13,6 +13,7 @@ import FlashcardEditor from "./FlashcardEditor";
 import FlashcardDeckPicker from "./FlashcardDeckPicker";
 import FlashcardImportDialog from "./FlashcardImportDialog";
 import FlashcardBackupActions from "./FlashcardBackupActions";
+import SandboxFileActions from "../Sandbox/SandboxFileActions";
 import "./flashcards.css";
 
 const SpacedReviewPanel = dynamic(() => import("./SpacedReviewPanel"), { loading: () => <p role="status">Opening daily review…</p> });
@@ -72,14 +73,7 @@ export default function FlashcardsApp() {
     <div className={"flashcards-app" + (focused ? " fc-focused" : "")} style={{ "--fc-deck-color": deck?.color ?? DECK_COLORS[0].value } as CSSProperties} onClick={(event) => { for (const menu of event.currentTarget.querySelectorAll<HTMLDetailsElement>("details[open]")) { if (!menu.contains(event.target as Node)) menu.open = false; } }} onKeyDown={(event) => { if (event.key === "Escape" && !importing) { setFocused(false); for (const menu of event.currentTarget.querySelectorAll<HTMLDetailsElement>("details[open]")) menu.open = false; } }}>
       <a className="skip-link" href="#fc-main">Skip to flashcards</a>
       <ToolWorkspaceHeader title="Flashcards" className="flashcards-header" actions={<div className="fc-header-actions">
-          <details className="fc-file-menu"><summary className="fc-header-icon" aria-label="Import flashcards" title="Import flashcards"><Download size={17} /></summary><div className="fc-popover">
-            <button disabled={!snapshot} onClick={() => setImporting(true)}><Download size={16} /> Import cards…</button>
-          </div></details>
-          <details className="fc-file-menu"><summary className="fc-header-icon" aria-label="Export flashcards" title="Export flashcards"><Upload size={17} /></summary><div className="fc-popover">
-            <button disabled={!deck} onClick={() => exportSelected("json")}><Upload size={16} /> Export deck JSON</button>
-            <button disabled={!deck || !deck.cards.length} onClick={() => exportSelected("csv")}><Upload size={16} /> Export cards CSV</button>
-            <FlashcardBackupActions store={store} announce={setMessage} onRestore={(restored) => { commit(restored); setSelectedId(restored.decks[0]?.id ?? null); setMode("study"); setFocused(false); }} />
-          </div></details>
+          <SandboxFileActions importOptions={store?[{label:"Import cards or notes",onSelect:()=>setImporting(true)}]:[]} importExtras={store?<FlashcardBackupActions variant="restore" store={store} announce={setMessage} onRestore={(restored)=>{commit(restored);setSelectedId(restored.decks[0]?.id??null);setMode("study");setFocused(false)}}/>:null} exportOptions={deck?[{label:"Export deck JSON",onSelect:()=>exportSelected("json")},...(deck.cards.length?[{label:"Export cards CSV",onSelect:()=>exportSelected("csv")}]:[])]:[]} exportExtras={store?<FlashcardBackupActions variant="backup" store={store} announce={setMessage} onRestore={(restored)=>{commit(restored);setSelectedId(restored.decks[0]?.id??null);setMode("study");setFocused(false)}}/>:null}/>
           <details className="fc-help-menu"><summary className="fc-header-icon" aria-label="Flashcard help" title="Flashcard help"><HelpCircle size={18} /></summary><div className="fc-popover fc-help-popover"><h2>Using Flashcards</h2><p>Create a deck, add questions and answers, then select a card to study. Flip cards by clicking or pressing Space. Daily review uses your recall ratings to schedule practice.</p><p>Use the file menu to import notes or export a deck. Your library is saved in this browser.</p></div></details>
         </div>} />
 

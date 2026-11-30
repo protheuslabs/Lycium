@@ -2,8 +2,9 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import { Calculator, Cog, Download, PanelLeftClose, PanelLeftOpen, Plus, RotateCcw, Upload, X, Plus as ZoomIn, Minus as ZoomOut } from "lucide-react";
+import { Calculator, Cog, PanelLeftClose, PanelLeftOpen, Plus, RotateCcw, X, Plus as ZoomIn, Minus as ZoomOut } from "lucide-react";
 import GraphCanvas, { type GraphCanvasHandle } from "./GraphCanvas";
+import SandboxFileActions from "../Sandbox/SandboxFileActions";
 import type { GraphExpression } from "./graphExpressions";
 import { useGraphAnalysis } from "./useGraphAnalysis";
 import { parseGraphDomain } from "./graphDomain";
@@ -112,8 +113,6 @@ export default function GraphingStudio({ workspace = false, initialDocument }: {
   const settingsRef = useRef<HTMLDetailsElement>(null);
   const analysisRef = useRef<HTMLDetailsElement>(null);
   const helpRef = useRef<HTMLDetailsElement>(null);
-  const importMenuRef = useRef<HTMLDetailsElement>(null);
-  const exportMenuRef = useRef<HTMLDetailsElement>(null);
   const addMenuRef = useRef<HTMLDetailsElement>(null);
   const [expressionsVisible, setExpressionsVisible] = useState(true);
   const graphRef = useRef<GraphCanvasHandle>(null);
@@ -130,13 +129,13 @@ export default function GraphingStudio({ workspace = false, initialDocument }: {
 
   useEffect(() => {
     const dismissOutside = (event: PointerEvent) => {
-      for (const menu of [settingsRef.current, analysisRef.current, helpRef.current, importMenuRef.current, exportMenuRef.current, addMenuRef.current]) {
+      for (const menu of [settingsRef.current, analysisRef.current, helpRef.current, addMenuRef.current]) {
         if (menu === analysisRef.current && event.target instanceof Element && event.target.closest(".graph-area-bound")) continue;
         if (menu?.open && event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
       }
     };
     const dismissEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") for (const menu of [settingsRef.current, analysisRef.current, helpRef.current, importMenuRef.current, exportMenuRef.current, addMenuRef.current]) if (menu) menu.open = false;
+      if (event.key === "Escape") for (const menu of [settingsRef.current, analysisRef.current, helpRef.current, addMenuRef.current]) if (menu) menu.open = false;
     };
     document.addEventListener("pointerdown", dismissOutside);
     document.addEventListener("keydown", dismissEscape);
@@ -245,32 +244,8 @@ export default function GraphingStudio({ workspace = false, initialDocument }: {
   };
 
   const workspaceActions = <div className="graph-workspace-actions">
-    <details ref={importMenuRef} className="graph-workspace-menu"><summary className="graph-workspace-icon-button" aria-label="Import graph" title="Import graph"><Download size={17} aria-hidden="true" /></summary><div className="graph-workspace-menu-popover">
-            <button type="button" onClick={() => fileRef.current?.click()}>Import JSON</button>
-          </div></details>
-            <input ref={fileRef} type="file" accept=".json,application/json" className="sr-only" tabIndex={-1} aria-label="Choose graph JSON" onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; if (file) void importDocument(file); }} />
-    <details ref={exportMenuRef} className="graph-workspace-menu"><summary className="graph-workspace-icon-button" aria-label="Export graph" title="Export graph"><Upload size={17} aria-hidden="true" /></summary><div className="graph-workspace-menu-popover"><button type="button" onClick={() => {
-              try {
-                if (Object.values(invalidDrafts).some(Boolean)) throw new Error("Finish or discard incomplete math input before exporting.");
-                const blob = new Blob([JSON.stringify(buildDocument(), null, 2)], { type: "application/json" });
-                const url = URL.createObjectURL(blob);
-                const link = document.createElement("a");
-                link.href = url; link.download = "lycium-graph.json"; link.click();
-                window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-                setDocumentError(null);
-              } catch (error) { setDocumentError(error instanceof Error ? error.message : "Could not export graph."); }
-            }}>Export JSON</button>
-            <button type="button" onClick={async () => {
-              try {
-                const shareUrl = `${window.location.origin}${window.location.pathname}#graph=${encodeGraphDocument(buildDocument())}`;
-                await navigator.clipboard.writeText(shareUrl);
-                setDocumentError(null);
-              } catch (error) { setDocumentError(error instanceof Error ? error.message : "Could not copy the share link."); }
-            }}>Copy editable link</button>
-            {(["svg", "png"] as const).map((format) => <button key={format} type="button" onClick={() => {
-              void graphRef.current?.exportImage(format).then(() => setDocumentError(null)).catch((error: unknown) => { setDocumentError(error instanceof Error ? error.message : "Could not export image."); });
-            }}>Export {format.toUpperCase()}</button>)}
-          </div></details>
+    <input ref={fileRef} type="file" accept=".json,application/json" className="sr-only" tabIndex={-1} aria-label="Choose graph JSON" onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; if (file) void importDocument(file); }} />
+    <SandboxFileActions importOptions={[{label:"Import graph JSON",onSelect:()=>fileRef.current?.click()}]} exportOptions={expressions.length||points.length||datasets.length?[{label:"Export graph JSON",onSelect:()=>{try{if(Object.values(invalidDrafts).some(Boolean))throw new Error("Finish or discard incomplete math input before exporting.");const blob=new Blob([JSON.stringify(buildDocument(),null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download="lycium-graph.json";link.click();window.setTimeout(()=>URL.revokeObjectURL(url),1000);setDocumentError(null);}catch(error){setDocumentError(error instanceof Error?error.message:"Could not export graph.")}}},{label:"Copy editable link",onSelect:async()=>{try{const shareUrl=`${window.location.origin}${window.location.pathname}#graph=${encodeGraphDocument(buildDocument())}`;await navigator.clipboard.writeText(shareUrl);setDocumentError(null);}catch(error){setDocumentError(error instanceof Error?error.message:"Could not copy the share link.")}}},{label:"Export SVG",onSelect:()=>{void graphRef.current?.exportImage("svg").then(()=>setDocumentError(null)).catch((error:unknown)=>setDocumentError(error instanceof Error?error.message:"Could not export image."))}},{label:"Export PNG",onSelect:()=>{void graphRef.current?.exportImage("png").then(()=>setDocumentError(null)).catch((error:unknown)=>setDocumentError(error instanceof Error?error.message:"Could not export image."))}}]:[]}/>
     <OrvaneGuide helpRef={helpRef} id={id} />
   </div>;
 

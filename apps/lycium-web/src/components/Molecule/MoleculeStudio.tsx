@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, ChevronRight, Download, Eraser, Focus, Hand, Minus, MousePointer2, Plus, Redo2, Sparkles, Trash2, Undo2, Upload } from "lucide-react";
+import { ChevronDown, ChevronRight, Eraser, Focus, Hand, Minus, MousePointer2, Plus, Redo2, Sparkles, Trash2, Undo2 } from "lucide-react";
 import MoleculeCanvas, { type MoleculeEditorTool } from "./MoleculeCanvas";
 import { atomBondAvailability, canSetBondOrder, defaultLonePairs, molecularFormula, molarMass, moleculeWarnings } from "./moleculeChemistry";
 import { cleanMoleculeLayout, EMPTY_MOLECULE, insertCarbonRing, MOLECULE_EXAMPLES, parseMoleculeDocument, resolveMoleculeAssistance, STARTER_MOLECULE, type MoleculeDocument, type MoleculeWorkspaceConfig } from "./moleculeModel";
@@ -13,6 +13,7 @@ import { useDocumentHistory } from "../Sandbox/useDocumentHistory";
 import { focusWorkspace, workspaceKeyHandler } from "../Sandbox/useWorkspaceKeyboard";
 import { fitViewport,zoomViewportBy } from "../Sandbox/sandboxViewport";
 import { consumeStagedInstrumentDocument, publishInstrumentDocument } from "../Sandbox/instrumentWorkspace";
+import SandboxFileActions from "../Sandbox/SandboxFileActions";
 import "./moleculeStudio.css";
 
 type Props = MoleculeWorkspaceConfig & { onChange?: (document: MoleculeDocument) => void };
@@ -96,11 +97,7 @@ export function MoleculeWorkspace({ mode = "standalone", initialDocument, allowe
         <option value="">Choose…</option><option value="water">Water</option><option value="carbonDioxide">Carbon dioxide</option><option value="methane">Methane</option><option value="ammonia">Ammonia</option><option value="ammonium">Ammonium</option><option value="methanol">Methanol</option><option value="ethene">Ethene</option>
       </select></label>}
       {allowTemplates && allowedElements.includes("C") && allowedBondOrders.includes(1) && <label className="molecule-ring-picker">Insert <select value="" onChange={event => { if (!event.target.value) return; const alternating = event.target.value === "alternating", size = Number(alternating ? 6 : event.target.value) as 3 | 4 | 5 | 6; const result = insertCarbonRing(document, size, alternating); commit(result.document); setSelectedAtomId(result.addedAtomIds[0] ?? null); setSelectedBondId(null); event.target.value = ""; }}><option value="">Ring…</option><option value="3">3-member ring</option><option value="4">4-member ring</option><option value="5">5-member ring</option><option value="6">6-member ring</option>{allowedBondOrders.includes(2) && <option value="alternating">Alternating carbon ring</option>}</select></label>}
-      {allowImportExport && <div className="molecule-file-actions">
-        <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={event => { const file = event.target.files?.[0]; if (file) void importDocument(file); event.target.value = ""; }} />
-        <button type="button" onClick={() => fileRef.current?.click()}><Upload size={15} /> Import</button>
-        <button type="button" onClick={exportDocument}><Download size={15} /> Export</button>
-      </div>}
+      {allowImportExport && <><input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={event => { const file = event.target.files?.[0]; if (file) void importDocument(file); event.target.value = ""; }} /><SandboxFileActions importOptions={[{label:"Import molecule JSON",onSelect:()=>fileRef.current?.click()}]} exportOptions={document.atoms.length?[{label:"Export molecule JSON",onSelect:exportDocument}]:[]}/></>}
     </div>
     <div className="molecule-editor-layout">
       <nav className="molecule-editing-rail" aria-label="Molecule editing tools">

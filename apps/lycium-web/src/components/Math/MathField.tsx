@@ -87,10 +87,11 @@ export default function MathField({ value, label, onChange, format = "latex", va
     const field = fieldRef.current;
     if (!field) return;
     const dismissKeyboard = (event: PointerEvent) => {
-      if (event.target instanceof Node && !hostRef.current?.contains(event.target)) {
-        const keyboard = window.mathVirtualKeyboard;
-        if (keyboard?.visible) keyboard.hide();
-      }
+      if (!(event.target instanceof Node) || hostRef.current?.contains(event.target)) return;
+      const keyboard = window.mathVirtualKeyboard;
+      const bounds = keyboard?.visible ? keyboard.boundingRect : null;
+      const clickedKeyboard = Boolean(bounds && event.clientX >= bounds.left && event.clientX <= bounds.right && event.clientY >= bounds.top && event.clientY <= bounds.bottom);
+      if (keyboard?.visible && !clickedKeyboard) keyboard.hide();
     };
     document.addEventListener("pointerdown", dismissKeyboard, true);
     return () => document.removeEventListener("pointerdown", dismissKeyboard, true);

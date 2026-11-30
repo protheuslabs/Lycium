@@ -4,9 +4,9 @@ import type { FlashcardStore } from "./flashcardDomain";
 import { exportLibraryBackup, MAX_BACKUP_BYTES, parseLibraryBackup } from "./flashcardBackup";
 import { downloadText } from "./flashcardImport";
 
-type Props = { store: FlashcardStore | undefined; onRestore: (store: FlashcardStore) => void; announce: (message: string) => void };
+type Props = { store: FlashcardStore | undefined; onRestore: (store: FlashcardStore) => void; announce: (message: string) => void; variant?: "both" | "backup" | "restore" };
 
-export default function FlashcardBackupActions({ store, onRestore, announce }: Props) {
+export default function FlashcardBackupActions({ store, onRestore, announce, variant="both" }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   async function restore(file: File) {
@@ -21,9 +21,7 @@ export default function FlashcardBackupActions({ store, onRestore, announce }: P
     finally { setBusy(false); }
   }
   return <>
-    <button disabled={!store} onClick={() => { if (store) downloadText(exportLibraryBackup(store), "lycium-flashcards-library-" + new Date().toISOString().slice(0, 10) + ".json", "application/json"); }}><Download size={16} /> Back up library</button>
-    <button disabled={!store || busy} onClick={() => input.current?.click()}><History size={16} />{busy ? "Reading backup…" : "Restore library…"}</button>
-    <input ref={input} hidden type="file" accept=".json,application/json" aria-label="Restore library backup" onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; if (file) void restore(file); }} />
-    <p>Library backups include all decks and personal review history. Deck exports contain only card content.</p>
+    {variant!=="restore"&&<><button disabled={!store} onClick={() => { if (store) downloadText(exportLibraryBackup(store), "lycium-flashcards-library-" + new Date().toISOString().slice(0, 10) + ".json", "application/json"); }}><Download size={16} /> Back up library</button><p>Library backups include all decks and personal review history.</p></>}
+    {variant!=="backup"&&<><button disabled={!store || busy} onClick={() => input.current?.click()}><History size={16} />{busy ? "Reading backup…" : "Restore library…"}</button><input ref={input} hidden type="file" accept=".json,application/json" aria-label="Restore library backup" onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; if (file) void restore(file); }} /></>}
   </>;
 }
