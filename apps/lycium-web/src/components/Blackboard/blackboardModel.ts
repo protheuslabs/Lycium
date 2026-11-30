@@ -1,6 +1,6 @@
 export type BlackboardBackground = "plain" | "dots" | "grid" | "blackboard" | "whiteboard";
 export type BlackboardPoint = { x:number; y:number };
-export type BlackboardStyle = { stroke:string; fill:string; strokeWidth:number; opacity:number; dash:"solid"|"dashed"; fontSize:number; fontWeight:400|600|700; textAlign:"left"|"center"|"right" };
+export type BlackboardStyle = { stroke:string; fill:string; strokeWidth:number; opacity:number; dash:"solid"|"dashed"; fontSize:number; fontWeight:400|600|700; fontFamily:"sans-serif"|"serif"; textAlign:"left"|"center"|"right" };
 type BaseObject = { id:string; x:number; y:number; width:number; height:number; rotation:number; layer:number; locked:boolean; groupId?:string; style:BlackboardStyle };
 export type StrokeObject = BaseObject & { type:"stroke"; points:BlackboardPoint[]; highlighter?:boolean };
 export type LineObject = BaseObject & { type:"line"|"arrow"; points:[BlackboardPoint,BlackboardPoint]; doubleHeaded?:boolean };
@@ -14,7 +14,7 @@ export type BlackboardAsset = { id:string; mimeType:"image/png"|"image/jpeg"|"im
 export type BlackboardDocument = { version:1; id:string; title:string; objects:BlackboardObject[]; assets:BlackboardAsset[]; settings:{ background:BlackboardBackground; snapToGrid:boolean; shapeRecognition:boolean; gridSize:number } };
 export type BlackboardBounds = { x:number; y:number; width:number; height:number };
 
-export const DEFAULT_STYLE:BlackboardStyle={stroke:"#1d4ed8",fill:"transparent",strokeWidth:3,opacity:1,dash:"solid",fontSize:24,fontWeight:600,textAlign:"left"};
+export const DEFAULT_STYLE:BlackboardStyle={stroke:"#1d4ed8",fill:"transparent",strokeWidth:3,opacity:1,dash:"solid",fontSize:24,fontWeight:600,fontFamily:"sans-serif",textAlign:"left"};
 const uid=(prefix="bb")=>`${prefix}-${crypto.randomUUID()}`;
 export function createBlackboardDocument(title="Untitled board"):BlackboardDocument{return{version:1,id:uid("board"),title,objects:[],assets:[],settings:{background:"dots",snapToGrid:false,shapeRecognition:true,gridSize:24}};}
 export type CreateObjectSpec=Pick<BaseObject,"x"|"y">&Partial<Omit<BaseObject,"x"|"y"|"style">>&{style?:Partial<BlackboardStyle>;points?:BlackboardPoint[];highlighter?:boolean;doubleHeaded?:boolean;rounded?:boolean;text?:string;latex?:string;assetId?:string;alt?:string;toolType?:InstrumentSnapshotObject["toolType"];documentVersion?:number;sourceDocument?:unknown;renderOptions?:Record<string,unknown>};
@@ -35,6 +35,10 @@ export function objectBounds(object:BlackboardObject):BlackboardBounds{
   const corners=[[object.x,object.y],[object.x+width,object.y],[object.x+width,object.y+height],[object.x,object.y+height]].map(([x,y])=>({x:cx+(x-cx)*Math.cos(radians)-(y-cy)*Math.sin(radians),y:cy+(x-cx)*Math.sin(radians)+(y-cy)*Math.cos(radians)}));
   const x=Math.min(...corners.map(point=>point.x)),y=Math.min(...corners.map(point=>point.y)),right=Math.max(...corners.map(point=>point.x)),bottom=Math.max(...corners.map(point=>point.y));
   return{x,y,width:right-x,height:bottom-y};
+}
+export function inscribedTextBounds(shape:ShapeObject,padding=Math.max(8,shape.style.strokeWidth+4)):{x:number;y:number;width:number;height:number;rotation:number}{
+  const innerWidth=Math.max(1,shape.width-2*padding),innerHeight=Math.max(1,shape.height-2*padding),width=shape.type==="ellipse"?innerWidth/Math.SQRT2:innerWidth,height=shape.type==="ellipse"?innerHeight/Math.SQRT2:innerHeight;
+  return{x:shape.x+(shape.width-width)/2,y:shape.y+(shape.height-height)/2,width,height,rotation:shape.rotation};
 }
 export function getBounds(document:BlackboardDocument,ids?:string[]):BlackboardBounds|null{const objects=ids?document.objects.filter(item=>ids.includes(item.id)):document.objects;if(!objects.length)return null;const bounds=objects.map(objectBounds),x=Math.min(...bounds.map(b=>b.x)),y=Math.min(...bounds.map(b=>b.y)),right=Math.max(...bounds.map(b=>b.x+b.width)),bottom=Math.max(...bounds.map(b=>b.y+b.height));return{x,y,width:right-x,height:bottom-y};}
 export function addObject(document:BlackboardDocument,object:BlackboardObject){return{...document,objects:[...document.objects,{...object,layer:document.objects.reduce((max,item)=>Math.max(max,item.layer),-1)+1}]};}

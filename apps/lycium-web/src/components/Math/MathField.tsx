@@ -4,19 +4,20 @@ import { useEffect, useRef, useState } from "react";
 import type { MathfieldElement } from "mathlive";
 import { convertAsciiMathToLatex } from "mathlive/ssr";
 import "mathlive/fonts.css";
+import "mathlive/static.css";
 import "./mathField.css";
 
 type ValueFormat = "latex" | "ascii-math";
 type Props = {
   value: string; label: string; onChange: (value: string) => void;
-  format?: ValueFormat; variant?: "graph" | "practice"; disabled?: boolean; invalid?: boolean;
-  describedBy?: string; placeholder?: string; onValidityChange?: (invalid: boolean) => void;
+  format?: ValueFormat; variant?: "graph" | "practice" | "blackboard-equation"; disabled?: boolean; invalid?: boolean;
+  describedBy?: string; placeholder?: string; onValidityChange?: (invalid: boolean) => void; readOnly?: boolean; autoFocus?: boolean;
 };
 
 const toLatex = (value: string, format: ValueFormat) => format === "ascii-math" ? convertAsciiMathToLatex(value) : value;
 
 export default function MathField({ value, label, onChange, format = "latex", variant = "practice", disabled = false,
-  invalid = false, describedBy, placeholder, onValidityChange }: Props) {
+  invalid = false, describedBy, placeholder, onValidityChange, readOnly = false, autoFocus = false }: Props) {
   const [fallback, setFallback] = useState(false);
   const [error, setError] = useState("");
   const hostRef = useRef<HTMLSpanElement>(null);
@@ -37,10 +38,12 @@ export default function MathField({ value, label, onChange, format = "latex", va
     void import("mathlive").then(({ MathfieldElement: Mathfield }) => {
       if (disposed || !hostRef.current) return;
       field = new Mathfield();
-      field.mathVirtualKeyboardPolicy = "manual";
+      field.mathVirtualKeyboardPolicy = readOnly ? "manual" : "auto";
       field.setAttribute("aria-label", label);
       field.setValue(toLatex(valueRef.current, formatRef.current));
       field.disabled = disabled;
+      field.readOnly = readOnly;
+      field.style.setProperty("--caret-color", "var(--lycium-color-text)");
       handleInput = () => {
         if (!field) return;
         if (field.errors.length) {
@@ -62,8 +65,10 @@ export default function MathField({ value, label, onChange, format = "latex", va
         onChangeRef.current(next);
       };
       field.addEventListener("input", handleInput);
+      field.addEventListener("focusin", () => { if (!readOnly) window.mathVirtualKeyboard?.show({ animate: true }); });
       fieldRef.current = field;
       hostRef.current.replaceChildren(field);
+      if (autoFocus && !readOnly) field.focus();
     }).catch(() => {
       if (!disposed) {
         setFallback(true);
@@ -81,14 +86,30 @@ export default function MathField({ value, label, onChange, format = "latex", va
   useEffect(() => {
     const field = fieldRef.current;
     if (!field) return;
+    const dismissKeyboard = (event: PointerEvent) => {
+      if (event.target instanceof Node && !hostRef.current?.contains(event.target)) {
+        const keyboard = window.mathVirtualKeyboard;
+        if (keyboard?.visible) keyboard.hide();
+      }
+    };
+    document.addEventListener("pointerdown", dismissKeyboard, true);
+    return () => document.removeEventListener("pointerdown", dismissKeyboard, true);
+  }, []);
+
+  useEffect(() => {
+    const field = fieldRef.current;
+    if (!field) return;
     field.disabled = disabled;
+    field.readOnly = readOnly;
+    field.mathVirtualKeyboardPolicy = readOnly ? "manual" : "auto";
+    field.style.setProperty("--caret-color", "var(--lycium-color-text)");
     field.setAttribute("aria-label", label);
     field.setAttribute("aria-invalid", String(invalid || Boolean(error)));
     if (describedBy) field.setAttribute("aria-describedby", describedBy);
     else field.removeAttribute("aria-describedby");
     const next = toLatex(value, format);
     if (field.getValue("latex") !== next) field.setValue(next);
-  }, [describedBy, disabled, error, format, invalid, label, value]);
+  }, [describedBy, disabled, error, format, invalid, label, readOnly, value]);
 
   return <span className={`lycium-math-field lycium-math-field--${variant}`}>
     {fallback

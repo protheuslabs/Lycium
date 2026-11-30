@@ -1,6 +1,6 @@
-import { convertLatexToMathMl } from "mathlive/ssr";
 import type { BlackboardAsset, BlackboardObject } from "./blackboardModel";
 import { strokePath } from "../Canvas/canvasGeometry";
+import MathField from "../Math/MathField";
 
 type Props={object:BlackboardObject;asset?:BlackboardAsset};
 
@@ -10,11 +10,10 @@ export default function BlackboardObjectView({object,asset}:Props){
   if(object.type==="line"||object.type==="arrow")return <line x1={object.points[0].x} y1={object.points[0].y} x2={object.points[1].x} y2={object.points[1].y} {...common} fill="none" markerEnd={object.type==="arrow"?"url(#bb-arrow)":undefined} markerStart={object.doubleHeaded?"url(#bb-arrow-start)":undefined}/>;
   if(object.type==="rectangle")return <rect width={object.width} height={object.height} rx={object.rounded?16:0} {...common}/>;
   if(object.type==="ellipse")return <ellipse cx={object.width/2} cy={object.height/2} rx={object.width/2} ry={object.height/2} {...common}/>;
-  if(object.type==="text")return <g><rect width={object.width} height={object.height} fill="transparent" pointerEvents="all"/><text pointerEvents="none" x={style.textAlign==="center"?object.width/2:style.textAlign==="right"?object.width:0} y={style.fontSize} textAnchor={style.textAlign==="center"?"middle":style.textAlign==="right"?"end":"start"} fill={style.stroke} opacity={style.opacity} fontFamily="Manrope, Arial, sans-serif" fontSize={style.fontSize} fontWeight={style.fontWeight}>{object.text}</text></g>;
+  if(object.type==="text")return <g><rect width={object.width} height={object.height} fill="transparent" pointerEvents="all"/><foreignObject width={object.width} height={object.height} opacity={style.opacity}><div className="blackboard-text-render" style={{color:style.stroke,fontFamily:style.fontFamily==="serif"?"Georgia, 'Times New Roman', serif":"Manrope, Arial, sans-serif",fontSize:style.fontSize,fontWeight:style.fontWeight,fontSynthesis:"none",textAlign:"left"}}>{object.text}</div></foreignObject></g>;
   if(object.type==="equation"){
-    const mathMl=convertLatexToMathMl(object.latex);
     return <foreignObject width={object.width} height={object.height} opacity={style.opacity}>
-      <div className="blackboard-equation-render" style={{color:style.stroke,fontSize:style.fontSize}} dangerouslySetInnerHTML={{__html:`<math display="block" xmlns="http://www.w3.org/1998/Math/MathML">${mathMl}</math>`}}/>
+      <div className="blackboard-equation-render" style={{color:style.stroke,fontSize:style.fontSize,fontFamily:style.fontFamily==="serif"?"Georgia, 'Times New Roman', serif":"Manrope, Arial, sans-serif"}}><MathField value={object.latex} label="Equation" onChange={()=>{}} variant="blackboard-equation" readOnly/></div>
     </foreignObject>;
   }
   return asset?<image href={asset.dataUrl} width={object.width} height={object.height} preserveAspectRatio="xMidYMid meet"/>:<rect width={object.width} height={object.height} fill="#e2e8f0"/>;
