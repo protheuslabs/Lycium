@@ -1,20 +1,42 @@
 import type { PointerEvent as ReactPointerEvent } from "react";
-import type { BlackboardAsset } from "../Blackboard/blackboardModel";
-import type { SlideshowObject } from "./slideshowModel";
+import type { BlackboardAsset, BlackboardObject } from "../Blackboard/blackboardModel";
+import BlackboardObjectView from "../Blackboard/BlackboardObjectView";
+import CanvasSelectionOverlay from "../Canvas/CanvasSelectionOverlay";
 import MathField from "../Math/MathField";
+import type { SlideshowObject } from "./slideshowModel";
 
-type Props = { object: SlideshowObject; asset?: BlackboardAsset; selected?: boolean; onPointerDown?: (event: ReactPointerEvent<SVGGElement>) => void; thumbnail?: boolean };
+type Props = {
+  object: SlideshowObject;
+  asset?: BlackboardAsset;
+  selected?: boolean;
+  primary?: boolean;
+  onPointerDown?: (event: ReactPointerEvent<SVGGElement>) => void;
+  onResize?: (event: ReactPointerEvent<SVGCircleElement>) => void;
+  onRotate?: (event: ReactPointerEvent<SVGCircleElement>) => void;
+  thumbnail?: boolean;
+  editing?: boolean;
+  onTextChange?: (value: string) => void;
+  onEquationChange?: (value: string) => void;
+  onStartEditing?: () => void;
+  onFinishEditing?: () => void;
+};
 
-export default function SlideObjectView({ object, asset, selected = false, onPointerDown, thumbnail = false }: Props) {
-  const style = object.style, common = { stroke: style.stroke, strokeWidth: style.strokeWidth, opacity: style.opacity, strokeDasharray: style.dash === "dashed" ? "10 7" : undefined, fill: style.fill } as const;
-  return <g data-object-id={object.id} transform={`translate(${object.x} ${object.y}) rotate(${object.rotation} ${object.width / 2} ${object.height / 2})`} onPointerDown={onPointerDown} style={{ cursor: thumbnail ? "default" : "move" }}>
-    {object.type === "stroke" && <path d={object.points.map((point, index) => `${index ? "L" : "M"}${point.x} ${point.y}`).join(" ")} fill="none" stroke={style.stroke} strokeWidth={style.strokeWidth} opacity={style.opacity} strokeLinecap="round" strokeLinejoin="round"/>}
-    {(object.type === "line" || object.type === "arrow") && <line x1={object.points[0].x} y1={object.points[0].y} x2={object.points[1].x} y2={object.points[1].y} {...common} fill="none" markerEnd={object.type === "arrow" ? "url(#slide-arrow)" : undefined}/>}
-    {object.type === "rectangle" && <rect width={object.width} height={object.height} rx={object.rounded ? 16 : 0} {...common}/>}
-    {object.type === "ellipse" && <ellipse cx={object.width / 2} cy={object.height / 2} rx={object.width / 2} ry={object.height / 2} {...common}/>}
-    {object.type === "text" && <g><rect width={object.width} height={object.height} fill="transparent" pointerEvents="all"/><foreignObject width={object.width} height={object.height} opacity={style.opacity}><div className="slideshow-text-render" style={{ color: style.stroke, fontFamily: style.fontFamily === "serif" ? "Georgia, 'Times New Roman', serif" : "Manrope, Arial, sans-serif", fontSize: style.fontSize, fontWeight: style.fontWeight }}>{object.text}</div></foreignObject></g>}
-    {object.type === "equation" && <foreignObject width={object.width} height={object.height} opacity={style.opacity}><div className="slideshow-equation-render" style={{ color: style.stroke, fontSize: style.fontSize }}><MathField value={object.latex} label="Slide equation" onChange={() => {}} variant="blackboard-equation" readOnly/></div></foreignObject>}
-    {(object.type === "image" || object.type === "instrument" || object.type === "slide-instrument") && asset && <image href={asset.dataUrl} width={object.width} height={object.height} preserveAspectRatio="xMidYMid meet"/>}
-    {selected && !thumbnail && <rect className="slideshow-selection" width={object.width} height={object.height} pointerEvents="none"/>}
+export default function SlideObjectView({ object, asset, selected = false, primary = false, onPointerDown, onResize, onRotate, thumbnail = false, editing = false, onTextChange, onEquationChange, onStartEditing, onFinishEditing }: Props) {
+  const transform = `translate(${object.x} ${object.y}) rotate(${object.rotation} ${object.width / 2} ${object.height / 2})`;
+  if (object.type !== "text" && object.type !== "equation" && object.type !== "slide-instrument") {
+    return <g data-object-id={object.id} transform={transform} onPointerDown={onPointerDown} style={{ cursor: thumbnail ? "default" : "move" }}>
+      <BlackboardObjectView object={{ ...object, x: 0, y: 0 } as BlackboardObject} asset={asset}/>
+      {selected && !thumbnail && <CanvasSelectionOverlay width={object.width} height={object.height} locked={object.locked} primary={primary} onResize={onResize} onRotate={onRotate}/>}
+    </g>;
+  }
+  const style = object.style;
+  return <g data-object-id={object.id} transform={transform} onPointerDown={onPointerDown} onDoubleClick={event => { if (object.type === "text" || object.type === "equation") { event.stopPropagation(); if (!thumbnail) onStartEditing?.(); } }} style={{ cursor: thumbnail ? "default" : "move" }}>
+    {object.type === "text" && <g>
+      <rect width={object.width} height={object.height} fill="transparent" pointerEvents="all"/>
+      {editing ? <foreignObject width={object.width} height={object.height}><textarea className="slideshow-inline-editor" autoFocus value={object.text} style={{ color: style.stroke, fontFamily: style.fontFamily === "serif" ? "Georgia, 'Times New Roman', serif" : "Manrope, Arial, sans-serif", fontSize: style.fontSize, fontWeight: style.fontWeight, textAlign: style.textAlign, fontSynthesis: "none" }} onChange={event => onTextChange?.(event.target.value)} onBlur={onFinishEditing} onKeyDown={event => { if (event.key === "Escape") { event.preventDefault(); onFinishEditing?.(); } }} /></foreignObject> : <foreignObject width={object.width} height={object.height} opacity={style.opacity}><div className="slideshow-text-render" style={{ color: style.stroke, fontFamily: style.fontFamily === "serif" ? "Georgia, 'Times New Roman', serif" : "Manrope, Arial, sans-serif", fontSize: style.fontSize, fontWeight: style.fontWeight, textAlign: style.textAlign }}>{object.text}</div></foreignObject>}
+    </g>}
+    {object.type === "equation" && (editing ? <foreignObject width={object.width} height={object.height}><div className="slideshow-equation-render"><MathField value={object.latex} label="Edit slide equation" onChange={value => onEquationChange?.(value)} variant="blackboard-equation" autoFocus/></div></foreignObject> : <foreignObject width={object.width} height={object.height} opacity={style.opacity}><div className="slideshow-equation-render" style={{ color: style.stroke, fontSize: style.fontSize }}><MathField value={object.latex} label="Slide equation" onChange={() => {}} variant="blackboard-equation" readOnly/></div></foreignObject>)}
+    {object.type === "slide-instrument" && asset && <image href={asset.dataUrl} width={object.width} height={object.height} preserveAspectRatio="xMidYMid meet"/>}
+    {selected && !thumbnail && !editing && <CanvasSelectionOverlay width={object.width} height={object.height} locked={object.locked} primary={primary} onResize={onResize} onRotate={onRotate}/>}
   </g>;
 }

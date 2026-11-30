@@ -31,17 +31,25 @@ export function createSlideshowDocument(title = "Untitled presentation"): Slides
 export function parseSlideshow(value: unknown): SlideshowDocument {
   if (!value || typeof value !== "object") throw new Error("Invalid Slideshow document.");
   const doc = value as Partial<SlideshowDocument>;
-  if (doc.version !== 1 || typeof doc.id !== "string" || typeof doc.title !== "string" || !Array.isArray(doc.slides) || !Array.isArray(doc.assets) || !doc.courseAssociation) throw new Error("Unsupported Slideshow document.");
-  if (doc.slides.length > 500 || doc.assets.length > 250) throw new Error("Presentation exceeds supported limits.");
+  if (doc.version !== 1 || typeof doc.id !== "string" || typeof doc.title !== "string" || !["scientific-blue", "midnight", "paper"].includes(doc.theme as string) || !Array.isArray(doc.slides) || !Array.isArray(doc.assets) || !doc.courseAssociation) throw new Error("Unsupported Slideshow document.");
+  if (doc.title.length > 200 || doc.slides.length > 500 || doc.assets.length > 250 || typeof doc.courseAssociation.courseId !== "string" || typeof doc.courseAssociation.lessonId !== "string" || !Array.isArray(doc.courseAssociation.resourceIds) || doc.courseAssociation.resourceIds.length > 500) throw new Error("Presentation exceeds supported limits or has invalid course links.");
   const slideIds = new Set<string>();
+  const objectIds = new Set<string>(), instanceIds = new Set<string>();
   for (const slide of doc.slides) {
-    if (!slide || typeof slide.id !== "string" || slideIds.has(slide.id) || !Array.isArray(slide.objects) || typeof slide.notes !== "string" || !["title", "title-content", "two-column", "blank"].includes(slide.layout)) throw new Error("Presentation contains an invalid slide.");
+    if (!slide || typeof slide.id !== "string" || slideIds.has(slide.id) || typeof slide.title !== "string" || slide.title.length > 300 || typeof slide.background !== "string" || !/^(#[\da-f]{3,8}|transparent|none|[a-z]{1,20}|rgba?\([\d.,%\s]+\))$/i.test(slide.background) || typeof slide.notes !== "string" || slide.notes.length > 100_000 || !Array.isArray(slide.learningObjectives) || slide.learningObjectives.length > 100 || slide.learningObjectives.some(value => typeof value !== "string" || value.length > 500) || !Array.isArray(slide.objects) || slide.objects.length > 2000 || !["title", "title-content", "two-column", "blank"].includes(slide.layout)) throw new Error("Presentation contains an invalid slide.");
     slideIds.add(slide.id);
+    for (const object of slide.objects) {
+      if (!object || !["stroke", "line", "arrow", "rectangle", "ellipse", "text", "equation", "image", "instrument", "slide-instrument"].includes(object.type) || typeof object.id !== "string" || objectIds.has(object.id) || typeof object.instanceId !== "string" || instanceIds.has(object.instanceId) || typeof object.lineageId !== "string" || !object.style || typeof object.style.stroke !== "string" || typeof object.style.fill !== "string" || !/^(#[\da-f]{3,8}|transparent|none|[a-z]{1,20}|rgba?\([\d.,%\s]+\))$/i.test(object.style.stroke) || !/^(#[\da-f]{3,8}|transparent|none|[a-z]{1,20}|rgba?\([\d.,%\s]+\))$/i.test(object.style.fill) || !["sans-serif", "serif"].includes(object.style.fontFamily) || !["left", "center", "right"].includes(object.style.textAlign) || !["solid", "dashed"].includes(object.style.dash) || ![400, 600, 700].includes(object.style.fontWeight) || ![object.x, object.y, object.width, object.height, object.rotation, object.layer, object.style.strokeWidth, object.style.fontSize, object.style.opacity].every(Number.isFinite) || Math.abs(object.x) > 100_000 || Math.abs(object.y) > 100_000 || object.width < 0 || object.height < 0 || object.width > 20_000 || object.height > 20_000 || object.style.strokeWidth < 0 || object.style.fontSize < 1 || object.style.fontSize > 512 || object.style.opacity < 0 || object.style.opacity > 1) throw new Error("Presentation contains an invalid object.");
+      objectIds.add(object.id); instanceIds.add(object.instanceId);
+      if (object.type === "text" && (typeof object.text !== "string" || object.text.length > 100_000)) throw new Error("Presentation contains invalid text.");
+      if (object.type === "equation" && (typeof object.latex !== "string" || object.latex.length > 20_000)) throw new Error("Presentation contains an invalid equation.");
+      if ((object.type === "stroke" || object.type === "line" || object.type === "arrow") && (!Array.isArray(object.points) || object.points.length < 2 || object.points.length > 20_000 || object.points.some(point => !Number.isFinite(point.x) || !Number.isFinite(point.y) || Math.abs(point.x) > 20_000 || Math.abs(point.y) > 20_000))) throw new Error("Presentation contains invalid drawing coordinates.");
+      if (object.type === "slide-instrument" && (!doc.assets.some(asset => asset.id === object.assetId) || !["periodic-table", "blackboard"].includes(object.sourceTool))) throw new Error("Presentation contains an invalid scientific instrument.");
+      if ((object.type === "image" || object.type === "instrument") && !doc.assets.some(asset => asset.id === object.assetId)) throw new Error("Presentation refers to a missing visual asset.");
+    }
     const board = createBlackboardDocument();
     const ordinary = slide.objects.filter(object => object.type !== "slide-instrument");
     parseBlackboard({ ...board, id: slide.id, title: slide.title, objects: ordinary, assets: doc.assets, settings: board.settings });
-    for (const object of slide.objects) if (object.type === "slide-instrument" && (!doc.assets.some(asset => asset.id === object.assetId) || !["periodic-table", "blackboard"].includes(object.sourceTool))) throw new Error("Presentation contains an invalid scientific instrument.");
-    for (const object of slide.objects) if (typeof object.instanceId !== "string" || typeof object.lineageId !== "string") throw new Error("Presentation objects need stable instance and lineage identifiers.");
   }
   return structuredClone(doc as SlideshowDocument);
 }
