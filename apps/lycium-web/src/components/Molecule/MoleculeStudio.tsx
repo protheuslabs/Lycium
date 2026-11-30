@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, ChevronRight, Download, Eraser, Focus, Hand, Minus, MousePointer2, Plus, Redo2, Sparkles, Trash2, Undo2, Upload } from "lucide-react";
 import MoleculeCanvas, { type MoleculeEditorTool } from "./MoleculeCanvas";
 import { atomBondAvailability, canSetBondOrder, defaultLonePairs, molecularFormula, molarMass, moleculeWarnings } from "./moleculeChemistry";
@@ -12,6 +12,7 @@ import { atomVisual, type MoleculeDisplayMode } from "./moleculeAppearance";
 import { useDocumentHistory } from "../Sandbox/useDocumentHistory";
 import { focusWorkspace, workspaceKeyHandler } from "../Sandbox/useWorkspaceKeyboard";
 import { fitViewport,zoomViewportBy } from "../Sandbox/sandboxViewport";
+import { consumeStagedInstrumentDocument, publishInstrumentDocument } from "../Sandbox/instrumentWorkspace";
 import "./moleculeStudio.css";
 
 type Props = MoleculeWorkspaceConfig & { onChange?: (document: MoleculeDocument) => void };
@@ -23,7 +24,7 @@ export function MoleculeWorkspace({ mode = "standalone", initialDocument, allowe
   allowedBondOrders = [1, 2, 3], allowCharges = true, allowLonePairs = true, allowImportExport = mode === "standalone",
   allowTemplates = mode !== "assessment" && mode !== "readonly", showProperties = mode !== "assessment", assistance: assistanceOption, onChange }: Props) {
   const assistance = resolveMoleculeAssistance(mode, assistanceOption);
-  const history = useDocumentHistory(clone(initialDocument ?? (mode === "standalone" ? STARTER_MOLECULE : EMPTY_MOLECULE)), { onChange });
+  const history = useDocumentHistory(clone(initialDocument ?? (mode === "standalone" ? (consumeStagedInstrumentDocument("molecule") as MoleculeDocument|null)??STARTER_MOLECULE : EMPTY_MOLECULE)), { onChange });
   const [tool, setTool] = useState<MoleculeEditorTool>(mode === "readonly" ? "pan" : "select");
   const [element, setElement] = useState(allowedElements.includes("H") ? "H" : allowedElements[0] ?? "H");
   const [selectedAtomId, setSelectedAtomId] = useState<string | null>(null);
@@ -39,6 +40,7 @@ export function MoleculeWorkspace({ mode = "standalone", initialDocument, allowe
   const workspaceRef = useRef<HTMLElement>(null);
   const readonly = mode === "readonly";
   const document = history.document;
+  useEffect(()=>{if(mode==="standalone")publishInstrumentDocument("molecule",document)},[document,mode]);
   const selectedAtom = document.atoms.find(atom => atom.id === selectedAtomId) ?? null;
   const selectedBond = document.bonds.find(bond => bond.id === selectedBondId) ?? null;
   const selectedAtomBonds = selectedAtom ? atomBondAvailability(document, selectedAtom) : null;

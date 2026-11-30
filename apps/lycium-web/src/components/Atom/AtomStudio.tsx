@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Download, Focus, Minus, Plus, Redo2, Trash2, Undo2, Upload } from "lucide-react";
 import AtomicConstruction from "./AtomicConstruction";
 import ElectronConfiguration from "./ElectronConfiguration";
@@ -10,6 +10,7 @@ import { SandboxCommandBar, SandboxCommandGroup, SandboxStatus } from "../Sandbo
 import { useDocumentHistory } from "../Sandbox/useDocumentHistory";
 import { focusWorkspace, workspaceKeyHandler } from "../Sandbox/useWorkspaceKeyboard";
 import { DEFAULT_SANDBOX_VIEWPORT, zoomViewportBy } from "../Sandbox/sandboxViewport";
+import { consumeStagedInstrumentDocument, publishInstrumentDocument } from "../Sandbox/instrumentWorkspace";
 import "./atomStudio.css";
 import "./atomSelection.css";
 import "./atomPolish.css";
@@ -22,14 +23,15 @@ export type AtomStudioProps = {
   onChange?: (document: AtomicDocument) => void;
 };
 
-export default function AtomStudio({ mode = "standalone", initialDocument = EMPTY_ATOM, initialView = "construction", assistance: assistanceOption, onChange }: AtomStudioProps) {
+export default function AtomStudio({ mode = "standalone", initialDocument, initialView = "construction", assistance: assistanceOption, onChange }: AtomStudioProps) {
   const readonly = mode === "readonly";
   const assistance = resolveAtomAssistance(mode, assistanceOption);
-  const history = useDocumentHistory(initialDocument, { onChange });
+  const history = useDocumentHistory(initialDocument??(mode==="standalone"?(consumeStagedInstrumentDocument("atom") as AtomicDocument|null)??EMPTY_ATOM:EMPTY_ATOM), { onChange });
   const [view, setView] = useState(initialView);
   const [status, setStatus] = useState("");
   const [viewport,setViewport]=useState(DEFAULT_SANDBOX_VIEWPORT);
   const workspaceRef = useRef<HTMLElement>(null), fileRef = useRef<HTMLInputElement>(null);
+  useEffect(()=>{if(mode==="standalone")publishInstrumentDocument("atom",history.document)},[history.document,mode]);
   const clear = () => !readonly && history.commit(EMPTY_ATOM);
   const keyDown = workspaceKeyHandler({ undo: readonly ? undefined : history.undo, redo: readonly ? undefined : history.redo, cancel: () => setStatus("") });
   const exportDocument = () => { const blob = new Blob([JSON.stringify(history.document,null,2)],{type:"application/json"}), url=URL.createObjectURL(blob), anchor=window.document.createElement("a"); anchor.href=url;anchor.download="atom.lycium-atom.json";anchor.click();URL.revokeObjectURL(url); };

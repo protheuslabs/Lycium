@@ -43,7 +43,7 @@ test("supports inline text, reverse-direction lines, marquee selection, and tran
   await page.getByRole("button",{name:"Text"}).click();
   await page.mouse.click(box.x+box.width*.5,box.y+box.height*.32);
   await page.getByLabel("Canvas text").fill("Energy is conserved");
-  await page.getByRole("button",{name:"Done"}).click();
+  await page.mouse.click(box.x+box.width*.8,box.y+box.height*.25);
   await expect(page.locator(".blackboard-object")).toHaveCount(1);
   await page.getByRole("button",{name:"Line"}).click();
   await page.mouse.move(box.x+box.width*.7,box.y+box.height*.62);await page.mouse.down();await page.mouse.move(box.x+box.width*.54,box.y+box.height*.46,{steps:5});await page.mouse.up();
@@ -53,4 +53,24 @@ test("supports inline text, reverse-direction lines, marquee selection, and tran
   await expect(page.locator(".canvas-selection-bounds")).toHaveCount(2);
   await expect(page.locator(".canvas-resize-handle")).toHaveCount(1);
   await expect(page.locator(".canvas-rotate-handle")).toHaveCount(1);
+});
+
+test("uses theme-aware drawing defaults and dismisses inline editors on the canvas",async({page})=>{
+  await page.emulateMedia({colorScheme:"dark"});
+  await page.goto(blackboardPath);
+  await expect(page.locator(".blackboard")).toHaveAttribute("data-background","blackboard");
+  await expect(page.getByRole("button",{name:"Pen"})).toHaveAttribute("data-active","true");
+  const canvas=page.locator(".blackboard-canvas"),box=await canvas.boundingBox();
+  if(!box)throw new Error("Blackboard canvas is unavailable.");
+  await page.mouse.move(box.x+box.width*.35,box.y+box.height*.4);await page.mouse.down();await page.mouse.move(box.x+box.width*.48,box.y+box.height*.48,{steps:5});await page.mouse.up();
+  await expect(page.locator(".blackboard-object")).toHaveCount(1);
+  await expect(page.locator(".canvas-selection-bounds")).toHaveCount(0);
+  await expect(page.getByRole("button",{name:"Pen"})).toHaveAttribute("data-active","true");
+  await page.getByRole("button",{name:"Equation"}).click();
+  await page.mouse.click(box.x+box.width*.55,box.y+box.height*.3);
+  await expect(page.locator(".blackboard-inline-equation")).toBeVisible();
+  await page.mouse.click(box.x+box.width*.8,box.y+box.height*.7);
+  await expect(page.locator(".blackboard-inline-equation")).toHaveCount(0);
+  await expect(page.locator(".blackboard-object")).toHaveCount(1);
+  await expect(page.getByRole("button",{name:"Select"})).toHaveAttribute("data-active","true");
 });

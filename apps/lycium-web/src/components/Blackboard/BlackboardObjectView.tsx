@@ -10,7 +10,7 @@ export default function BlackboardObjectView({object,asset}:Props){
   if(object.type==="line"||object.type==="arrow")return <line x1={object.points[0].x} y1={object.points[0].y} x2={object.points[1].x} y2={object.points[1].y} {...common} fill="none" markerEnd={object.type==="arrow"?"url(#bb-arrow)":undefined} markerStart={object.doubleHeaded?"url(#bb-arrow-start)":undefined}/>;
   if(object.type==="rectangle")return <rect width={object.width} height={object.height} rx={object.rounded?16:0} {...common}/>;
   if(object.type==="ellipse")return <ellipse cx={object.width/2} cy={object.height/2} rx={object.width/2} ry={object.height/2} {...common}/>;
-  if(object.type==="text")return <text x={style.textAlign==="center"?object.width/2:style.textAlign==="right"?object.width:0} y={style.fontSize} textAnchor={style.textAlign==="center"?"middle":style.textAlign==="right"?"end":"start"} fill={style.stroke} opacity={style.opacity} fontFamily="Manrope, Arial, sans-serif" fontSize={style.fontSize} fontWeight={style.fontWeight}>{object.text}</text>;
+  if(object.type==="text")return <g><rect width={object.width} height={object.height} fill="transparent" pointerEvents="all"/><text pointerEvents="none" x={style.textAlign==="center"?object.width/2:style.textAlign==="right"?object.width:0} y={style.fontSize} textAnchor={style.textAlign==="center"?"middle":style.textAlign==="right"?"end":"start"} fill={style.stroke} opacity={style.opacity} fontFamily="Manrope, Arial, sans-serif" fontSize={style.fontSize} fontWeight={style.fontWeight}>{object.text}</text></g>;
   if(object.type==="equation"){
     const mathMl=convertLatexToMathMl(object.latex);
     return <foreignObject width={object.width} height={object.height} opacity={style.opacity}>
