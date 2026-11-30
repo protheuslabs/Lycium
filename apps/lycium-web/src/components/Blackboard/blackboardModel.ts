@@ -39,6 +39,12 @@ export function objectBounds(object:BlackboardObject):BlackboardBounds{
 export function getBounds(document:BlackboardDocument,ids?:string[]):BlackboardBounds|null{const objects=ids?document.objects.filter(item=>ids.includes(item.id)):document.objects;if(!objects.length)return null;const bounds=objects.map(objectBounds),x=Math.min(...bounds.map(b=>b.x)),y=Math.min(...bounds.map(b=>b.y)),right=Math.max(...bounds.map(b=>b.x+b.width)),bottom=Math.max(...bounds.map(b=>b.y+b.height));return{x,y,width:right-x,height:bottom-y};}
 export function addObject(document:BlackboardDocument,object:BlackboardObject){return{...document,objects:[...document.objects,{...object,layer:document.objects.reduce((max,item)=>Math.max(max,item.layer),-1)+1}]};}
 export function updateObject(document:BlackboardDocument,id:string,patch:Partial<BlackboardObject>){return{...document,objects:document.objects.map(item=>item.id===id?{...item,...patch,style:patch.style?{...item.style,...patch.style}:item.style} as BlackboardObject:item)};}
+export function resizeObject(object:BlackboardObject,width:number,height:number):BlackboardObject{
+  const nextWidth=Math.max(1,width),nextHeight=Math.max(1,height),scaleX=nextWidth/Math.max(1,Math.abs(object.width)),scaleY=nextHeight/Math.max(1,Math.abs(object.height));
+  if(object.type==="stroke"||object.type==="line"||object.type==="arrow")return{...object,width:nextWidth,height:nextHeight,points:object.points.map(point=>({x:point.x*scaleX,y:point.y*scaleY}))} as BlackboardObject;
+  if(object.type==="text"||object.type==="equation")return{...object,width:nextWidth,height:nextHeight,style:{...object.style,fontSize:Math.max(8,object.style.fontSize*Math.min(scaleX,scaleY))}};
+  return{...object,width:nextWidth,height:nextHeight};
+}
 export function deleteObjects(document:BlackboardDocument,ids:string[]){const removed=new Set(ids);return{...document,objects:document.objects.filter(item=>!removed.has(item.id))};}
 export function duplicateObjects(document:BlackboardDocument,ids:string[]){const copies=document.objects.filter(item=>ids.includes(item.id)).map(item=>({...item,id:uid(item.type),x:item.x+24,y:item.y+24,groupId:undefined,layer:document.objects.length+item.layer}));return{document:{...document,objects:[...document.objects,...copies]},ids:copies.map(item=>item.id)};}
 export function groupObjects(document:BlackboardDocument,ids:string[]){if(ids.length<2)return document;const groupId=uid("group");return{...document,objects:document.objects.map(item=>ids.includes(item.id)?{...item,groupId}:item)};}

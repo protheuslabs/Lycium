@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { addObject, arrange, createBlackboardDocument, createObject, detectOverlaps, executeBatch, getBounds, groupObjects, objectBounds, parseBlackboard, serializeBlackboard, ungroupObjects, updateObject } from "./blackboardModel";
+import { addObject, arrange, createBlackboardDocument, createObject, detectOverlaps, executeBatch, getBounds, groupObjects, objectBounds, parseBlackboard, resizeObject, serializeBlackboard, ungroupObjects, updateObject } from "./blackboardModel";
 import { createInstrumentSnapshot } from "./instrumentSnapshots";
+import { MOLECULE_EXAMPLES } from "../Molecule/moleculeModel";
 
 describe("Blackboard document model",()=>{
   it("round-trips versioned documents with stable object identifiers",()=>{
@@ -59,6 +60,16 @@ describe("Blackboard document model",()=>{
     const snapshot=createInstrumentSnapshot("molecule");
     expect(snapshot.asset.dataUrl).toMatch(/^data:image\/svg\+xml/);
     expect(snapshot.object.toolType).toBe("molecule");
-    expect(snapshot.object.sourceDocument).toEqual({kind:"molecule-example",version:1});
+    expect(snapshot.object.sourceDocument).toEqual(MOLECULE_EXAMPLES.water);
+    expect(decodeURIComponent(snapshot.asset.dataUrl)).toContain(">O</text>");
+  });
+
+  it("resizes vector content rather than only its selection box",()=>{
+    const line=createObject("line",{x:0,y:0,width:100,height:50,points:[{x:0,y:0},{x:100,y:50}]});
+    const resized=resizeObject(line,200,100);
+    expect(resized.type).toBe("line");
+    if(resized.type==="line")expect(resized.points[1]).toEqual({x:200,y:100});
+    const text=createObject("text",{x:0,y:0,width:100,height:40,text:"Matter"});
+    expect(resizeObject(text,200,80).style.fontSize).toBe(text.style.fontSize*2);
   });
 });
