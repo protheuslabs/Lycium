@@ -1,4 +1,4 @@
-import { createBlackboardDocument, createObject, parseBlackboard, type BlackboardAsset, type BlackboardObject, type BlackboardStyle } from "../Blackboard/blackboardModel";
+import { createBlackboardDocument, createObject, parseBlackboard, resizeObject, type BlackboardAsset, type BlackboardObject, type BlackboardStyle, type TextStyleRun } from "../Blackboard/blackboardModel";
 
 export type SlideLayout = "title" | "title-content" | "two-column" | "blank";
 export type SlideInstrumentObject = { id: string; type: "slide-instrument"; x: number; y: number; width: number; height: number; rotation: number; layer: number; locked: boolean; groupId?: string; style: BlackboardStyle; assetId: string; sourceTool: "periodic-table" | "blackboard"; sourceDocument: unknown; renderOptions: Record<string, unknown>; instanceId: string; lineageId: string };
@@ -6,8 +6,47 @@ export type SlideshowObject = (BlackboardObject | SlideInstrumentObject) & { ins
 export type SlideshowSlide = { id: string; title: string; layout: SlideLayout; background: string; notes: string; learningObjectives: string[]; objects: SlideshowObject[] };
 export type SlideshowDocument = { version: 1; id: string; title: string; theme: "scientific-blue" | "midnight" | "paper"; slides: SlideshowSlide[]; assets: BlackboardAsset[]; courseAssociation: { courseId: string; lessonId: string; resourceIds: string[] } };
 export type SlideshowBounds = { x: number; y: number; width: number; height: number };
+export type SlideshowClipboard = { objects: SlideshowObject[]; assets: BlackboardAsset[] };
 export const SLIDE_SIZE = { width: 1280, height: 720 } as const;
 const uid = (prefix: string) => `${prefix}-${crypto.randomUUID()}`;
+
+export function reconcileTextRuns(oldText: string, nextText: string, runs?: TextStyleRun[]): TextStyleRun[] | undefined {
+  if (oldText === nextText) return runs;
+  const slice = (from: number, to: number) => {
+    const source = runs?.length ? runs : [{ text: oldText }], result: TextStyleRun[] = []; let offset = 0;
+    for (const run of source) { const start = Math.max(0, from - offset), end = Math.min(run.text.length, to - offset); if (end > start) result.push({ ...run, text: run.text.slice(start, end) }); offset += run.text.length; }
+    return result;
+  };
+  let prefix = 0; while (prefix < oldText.length && prefix < nextText.length && oldText[prefix] === nextText[prefix]) prefix++;
+  let suffix = 0; while (suffix < oldText.length - prefix && suffix < nextText.length - prefix && oldText[oldText.length - 1 - suffix] === nextText[nextText.length - 1 - suffix]) suffix++;
+  const inserted = nextText.slice(prefix, nextText.length - suffix);
+  const result = [...slice(0, prefix), ...(inserted ? [{ text: inserted }] : []), ...slice(oldText.length - suffix, oldText.length)];
+  return result.length ? result : undefined;
+}
+
+export function captureSlideshowClipboard(objects: SlideshowObject[], assets: BlackboardAsset[]): SlideshowClipboard {
+  const copied = structuredClone(objects), used = new Set(copied.flatMap(object => "assetId" in object ? [object.assetId] : []));
+  return { objects: copied, assets: structuredClone(assets.filter(asset => used.has(asset.id))) };
+}
+
+export function pasteSlideshowClipboard(packet: SlideshowClipboard, offset = 24): SlideshowClipboard {
+  const assetIds = new Map(packet.assets.map(asset => [asset.id, uid("asset")])), groupIds = new Map<string, string>();
+  const objects = packet.objects.map(object => ({ ...structuredClone(object), id: uid(object.type), instanceId: uid("instance"), x: object.x + offset, y: object.y + offset,
+    ...(object.groupId ? { groupId: groupIds.get(object.groupId) ?? (groupIds.set(object.groupId, uid("group")), groupIds.get(object.groupId)) } : {}),
+    ...( "assetId" in object ? { assetId: assetIds.get(object.assetId) ?? object.assetId } : {})
+  } as SlideshowObject));
+  return { objects, assets: packet.assets.map(asset => ({ ...structuredClone(asset), id: assetIds.get(asset.id)! })) };
+}
+
+export function resizeSlideshowObjectFromHandle(object: SlideshowObject, width: number, height: number, handle: string): SlideshowObject {
+  const nextWidth = Math.max(24, width), nextHeight = Math.max(24, height), oldCenter = { x: object.width / 2, y: object.height / 2 }, newCenter = { x: nextWidth / 2, y: nextHeight / 2 };
+  const anchor = (w: number, h: number) => ({ x: handle.includes("w") ? w : handle.includes("e") ? 0 : w / 2, y: handle.includes("n") ? h : handle.includes("s") ? 0 : h / 2 });
+  const oldAnchor = anchor(object.width, object.height), newAnchor = anchor(nextWidth, nextHeight), radians = object.rotation * Math.PI / 180;
+  const dx = (oldAnchor.x - oldCenter.x) - (newAnchor.x - newCenter.x), dy = (oldAnchor.y - oldCenter.y) - (newAnchor.y - newCenter.y);
+  const x = object.x + oldCenter.x - newCenter.x + dx * Math.cos(radians) - dy * Math.sin(radians);
+  const y = object.y + oldCenter.y - newCenter.y + dx * Math.sin(radians) + dy * Math.cos(radians);
+  return object.type === "slide-instrument" ? { ...object, x, y, width: nextWidth, height: nextHeight } : resizeObject({ ...object, x, y } as BlackboardObject, nextWidth, nextHeight) as SlideshowObject;
+}
 const defaultStyle: Partial<BlackboardStyle> = { stroke: "#18345a", fill: "transparent", strokeWidth: 0, opacity: 1, dash: "solid", fontSize: 36, fontWeight: 600, fontFamily: "sans-serif", textAlign: "left" };
 
 export function createSlide(layout: SlideLayout = "title-content", title = "Untitled slide"): SlideshowSlide {
