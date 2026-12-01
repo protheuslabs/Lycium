@@ -32,4 +32,18 @@ describe("Slideshow agent lock enforcement", () => {
     expect(deletion.ok).toBe(false);
     expect(deletion.document.slides[0]!.objects).toHaveLength(1);
   });
+
+  it("allows agents to explicitly unlock a background before editing it", () => {
+    const document = createSlideshowDocument(), slide = createSlide("blank");
+    const background = { ...createObject("image", { x: 0, y: 0, width: 1280, height: 720, assetId: "pdf-page", locked: true }), id: "locked-page", instanceId: "locked-instance", lineageId: "locked-lineage" };
+    slide.objects = [background as typeof slide.objects[number]];
+    document.slides = [slide]; document.assets = [{ id: "pdf-page", mimeType: "image/jpeg", dataUrl: "data:image/jpeg;base64,AA==", width: 1, height: 1 }];
+    const api = new SlideshowApi(document);
+    const unlocked = api.execute({ operation: "unlockObject", slideId: slide.id, objectId: background.id });
+    expect(unlocked.ok).toBe(true);
+    expect(unlocked.document.slides[0]!.objects[0]!.locked).toBe(false);
+    const updated = api.execute({ operation: "updateObject", slideId: slide.id, objectId: background.id, patch: { x: 200 } });
+    expect(updated.ok).toBe(true);
+    expect(updated.document.slides[0]!.objects[0]!.x).toBe(200);
+  });
 });

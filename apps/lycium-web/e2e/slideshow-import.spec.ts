@@ -52,8 +52,16 @@ test("imports PDF pages as locked backgrounds and provides an editable slide", a
   await expect(page.locator(".slideshow-slide")).toBeVisible({ timeout: 20_000 });
   await expect(page.locator(".slideshow-slide [data-object-id] image")).toHaveCount(1);
   await expect(page.getByText("PDF pages are imported as locked background images.")).toBeVisible();
+  await page.getByRole("button", { name: "Draw text box" }).click();
+  const slide = page.locator(".slideshow-slide"), bounds = await slide.boundingBox();
+  if (!bounds) throw new Error("Slide canvas is not visible.");
+  await page.mouse.move(bounds.x + bounds.width * 0.3, bounds.y + bounds.height * 0.3);
+  await page.mouse.down();
+  await page.mouse.move(bounds.x + bounds.width * 0.65, bounds.y + bounds.height * 0.5);
+  await page.mouse.up();
+  await expect(slide.locator("[data-object-id]")).toHaveCount(2);
   const background = page.locator(".slideshow-slide [data-object-id]").first();
-  await background.click();
+  await background.click({ position: { x: 10, y: 10 } });
   await expect(page.getByText("This object is locked. Unlock it to edit or remove it.")).toBeVisible();
   await page.getByRole("button", { name: "Unlock object" }).click();
   await expect(page.getByRole("button", { name: "Delete object" })).toBeVisible();

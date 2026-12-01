@@ -12,6 +12,7 @@ export type SlideshowCommand =
   | { operation: "setLayout"; slideId: string; layout: SlideLayout }
   | { operation: "addObject"; slideId: string; object: BlackboardObject | CreateObjectSpec & { type: BlackboardObject["type"] } }
   | { operation: "updateObject"; slideId: string; objectId: string; patch: Partial<BlackboardObject> }
+  | { operation: "unlockObject"; slideId: string; objectId: string }
   | { operation: "deleteObject"; slideId: string; objectId: string }
   | { operation: "insertInstrument"; slideId: string; tool: SnapshotTool; sourceDocument: unknown; x?: number; y?: number }
   | { operation: "alignObjects"; slideId: string; objectIds: string[]; layout: Parameters<typeof arrange>[2] }
@@ -86,6 +87,7 @@ export class SlideshowApi {
     }
     if (command.operation === "addObject") { const raw = "type" in command.object && "style" in command.object && "id" in command.object ? command.object as BlackboardObject : createObject(command.object.type, command.object as CreateObjectSpec); const object = { ...structuredClone(raw), instanceId: "instanceId" in raw ? raw.instanceId : id("instance"), lineageId: "lineageId" in raw ? raw.lineageId : id("lineage") } as SlideshowObject; slides[index] = { ...slide, objects: [...slide.objects, object] }; return { document: { ...document, slides }, ids: [object.id] }; }
     if (command.operation === "updateObject") { if (["id", "type", "instanceId", "lineageId"].some(key => key in command.patch)) throw new Error("Object identity and type cannot be changed by an update command."); let found = false; slides[index] = { ...slide, objects: slide.objects.map(object => { if (object.id !== command.objectId) return object; found = true; if (object.locked) throw new Error("Locked objects cannot be edited. Unlock the object first."); return { ...object, ...command.patch, style: command.patch.style ? { ...object.style, ...command.patch.style } : object.style } as SlideshowObject; }) }; if (!found) throw new Error(`Object ${command.objectId} was not found.`); return { document: { ...document, slides }, ids: [command.objectId] }; }
+    if (command.operation === "unlockObject") { let found = false; slides[index] = { ...slide, objects: slide.objects.map(object => { if (object.id !== command.objectId) return object; found = true; return { ...object, locked: false } as SlideshowObject; }) }; if (!found) throw new Error(`Object ${command.objectId} was not found.`); return { document: { ...document, slides }, ids: [command.objectId] }; }
     if (command.operation === "deleteObject") { const target = slide.objects.find(object => object.id === command.objectId); if (!target) throw new Error(`Object ${command.objectId} was not found.`); if (target.locked) throw new Error("Locked objects cannot be deleted. Unlock the object first."); slides[index] = { ...slide, objects: slide.objects.filter(object => object.id !== command.objectId) }; return { document: { ...document, slides }, ids: [] }; }
     const objectIds = command.objectIds.filter(objectId => !slide.objects.find(object => object.id === objectId)?.locked);
     const board = parseBlackboard({ version: 1, id: document.id, title: document.title, objects: slide.objects, assets: document.assets, settings: { background: "plain", snapToGrid: false, shapeRecognition: false, gridSize: 24 } }), arranged = arrange(board, objectIds, command.layout); slides[index] = { ...slide, objects: arranged.objects as SlideshowObject[] }; return { document: { ...document, slides }, ids: objectIds };
@@ -94,7 +96,7 @@ export class SlideshowApi {
 
 function validateCommand(value: unknown): asserts value is SlideshowCommand {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Command must be a JSON object.");
-  const command = value as Record<string, unknown>, operations = ["createSlide", "duplicateSlide", "moveSlide", "deleteSlide", "setLayout", "addObject", "updateObject", "deleteObject", "insertInstrument", "alignObjects", "setSpeakerNotes"];
+  const command = value as Record<string, unknown>, operations = ["createSlide", "duplicateSlide", "moveSlide", "deleteSlide", "setLayout", "addObject", "updateObject", "unlockObject", "deleteObject", "insertInstrument", "alignObjects", "setSpeakerNotes"];
   if (typeof command.operation !== "string" || !operations.includes(command.operation)) throw new Error("Command has an unsupported operation.");
   if (JSON.stringify(command).length > 500_000) throw new Error("A command exceeds the 500 KB input limit.");
   for (const key of ["slideId", "objectId"] as const) if (key in command && (typeof command[key] !== "string" || command[key].length > 200)) throw new Error(`Command ${key} must be a short string.`);
