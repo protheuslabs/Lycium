@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import MoleculeStudio from "../../../components/Molecule/MoleculeStudio";
 import ToolFrame from "../../../components/Tools/ToolFrame";
 import ToolWorkspaceHeader from "../../../components/Tools/ToolWorkspaceHeader";
-import { STARTER_MOLECULE } from "../../../components/Molecule/moleculeModel";
+import InstrumentReturnButton from "../../../components/Sandbox/InstrumentReturnButton";
 
 export const metadata: Metadata = {
   title: "Molecule Studio | 2D Lewis Structure Builder | Lycium",
@@ -12,9 +12,9 @@ export const metadata: Metadata = {
 export default function MoleculePage() {
   return <div className="molecule-workspace">
     <a className="skip-link" href="#main-content">Skip to molecular workspace</a>
-    <ToolWorkspaceHeader title="Molecule Studio" />
+    <ToolWorkspaceHeader title="Molecule Studio" /><InstrumentReturnButton tool="molecule"/>
     <main id="main-content" tabIndex={-1} className="molecule-workspace-main">
-      <ToolFrame fill className="molecule-tool-frame"><MoleculeStudio initialDocument={STARTER_MOLECULE} /></ToolFrame>
+      <ToolFrame fill className="molecule-tool-frame"><MoleculeStudio /></ToolFrame>
     </main>
   </div>;
 }

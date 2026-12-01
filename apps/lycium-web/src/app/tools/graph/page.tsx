@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import GraphingStudio from "../../../components/Tools/GraphingStudio";
 import ToolFrame from "../../../components/Tools/ToolFrame";
 import ToolWorkspaceHeader from "../../../components/Tools/ToolWorkspaceHeader";
+import InstrumentReturnButton from "../../../components/Sandbox/InstrumentReturnButton";
 
 const siteRoot = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://protheuslabs.github.io/Lycium").replace(/\/$/, "");
 const basePath = (process.env.NEXT_PUBLIC_LYCIUM_BASE_PATH ?? "/Lycium").replace(/\/$/, "");
@@ -38,7 +39,7 @@ export default function GraphPage() {
   return (
     <div className="graphing-workspace">
       <a className="skip-link" href="#main-content">Skip to graphing workspace</a>
-      <ToolWorkspaceHeader title="Orvane" className="graphing-workspace-header" description={<p className="graphing-workspace-description">An interactive online graphing calculator for functions, datasets, and regression.</p>} actions={<div id="graphing-workspace-actions" />} />
+      <InstrumentReturnButton tool="graph"/><ToolWorkspaceHeader title="Orvane" className="graphing-workspace-header" description={<p className="graphing-workspace-description">An interactive online graphing calculator for functions, datasets, and regression.</p>} actions={<div id="graphing-workspace-actions" />} />
       <main id="main-content" tabIndex={-1} className="graphing-workspace-main">
         <p className="sr-only">Orvane is a free online graphing calculator for plotting functions, exploring sliders and intersections, and visualizing data with regression models.</p>
         <ToolFrame fill className="graphing-tool-frame">

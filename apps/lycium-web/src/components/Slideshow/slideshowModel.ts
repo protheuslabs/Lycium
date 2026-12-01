@@ -9,6 +9,7 @@ export type SlideshowBounds = { x: number; y: number; width: number; height: num
 export type SlideshowClipboard = { objects: SlideshowObject[]; assets: BlackboardAsset[] };
 export const SLIDE_SIZE = { width: 1280, height: 720 } as const;
 const uid = (prefix: string) => `${prefix}-${crypto.randomUUID()}`;
+export const orderSlideshowObjects = (objects: SlideshowObject[]) => objects.slice().sort((a, b) => a.layer - b.layer);
 
 export function reconcileTextRuns(oldText: string, nextText: string, runs?: TextStyleRun[]): TextStyleRun[] | undefined {
   if (oldText === nextText) return runs;
@@ -22,6 +23,23 @@ export function reconcileTextRuns(oldText: string, nextText: string, runs?: Text
   const inserted = nextText.slice(prefix, nextText.length - suffix);
   const result = [...slice(0, prefix), ...(inserted ? [{ text: inserted }] : []), ...slice(oldText.length - suffix, oldText.length)];
   return result.length ? result : undefined;
+}
+
+export function addBulletsToText(text: string, runs?: TextStyleRun[]): { text: string; runs?: TextStyleRun[] } {
+  const slice = (from: number, to: number) => {
+    const source = runs?.length ? runs : [{ text }], result: TextStyleRun[] = []; let offset = 0;
+    for (const run of source) { const start = Math.max(0, from - offset), end = Math.min(run.text.length, to - offset); if (end > start) result.push({ ...run, text: run.text.slice(start, end) }); offset += run.text.length; }
+    return result;
+  };
+  const result: TextStyleRun[] = []; let offset = 0;
+  for (const line of text.split("\n")) {
+    if (line.startsWith("• ")) result.push(...slice(offset, offset + line.length));
+    else { result.push({ text: "• " }, ...slice(offset, offset + line.length)); }
+    offset += line.length;
+    if (offset < text.length) { result.push(...slice(offset, offset + 1)); offset++; }
+  }
+  const nextText = text.split("\n").map(line => line.startsWith("• ") ? line : `• ${line}`).join("\n");
+  return { text: nextText, runs: result.length ? result : undefined };
 }
 
 export function captureSlideshowClipboard(objects: SlideshowObject[], assets: BlackboardAsset[]): SlideshowClipboard {

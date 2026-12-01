@@ -1,12 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { createObject, type BlackboardAsset } from "../Blackboard/blackboardModel";
-import { captureSlideshowClipboard, pasteSlideshowClipboard, reconcileTextRuns, resizeSlideshowObjectFromHandle, type SlideshowObject } from "./slideshowModel";
+import { addBulletsToText, captureSlideshowClipboard, orderSlideshowObjects, pasteSlideshowClipboard, reconcileTextRuns, resizeSlideshowObjectFromHandle, type SlideshowObject } from "./slideshowModel";
 
 describe("Slideshow editing model", () => {
   it("keeps unaffected rich text runs and gives inserted text default formatting", () => {
     expect(reconcileTextRuns("bold plain", "bold new plain", [{ text: "bold", bold: true }, { text: " plain" }])).toEqual([
       { text: "bold", bold: true }, { text: " " }, { text: "new " }, { text: "plain" },
     ]);
+  });
+
+  it("adds bullets without discarding existing formatting runs", () => {
+    const result = addBulletsToText("First\nSecond", [{ text: "First", bold: true }, { text: "\nSecond", italic: true }]);
+    expect(result.text).toBe("• First\n• Second");
+    expect(result.runs?.map(run => run.text).join("")).toBe(result.text);
+    expect(result.runs).toContainEqual({ text: "First", bold: true });
+    expect(result.runs).toContainEqual({ text: "Second", italic: true });
   });
 
   it("copies referenced assets and remaps their IDs on paste", () => {
@@ -28,5 +36,11 @@ describe("Slideshow editing model", () => {
     };
     expect(point(resized, 0, 0).x).toBeCloseTo(point(object, 0, 0).x, 8);
     expect(point(resized, 0, 0).y).toBeCloseTo(point(object, 0, 0).y, 8);
+  });
+
+  it("renders lower layers before higher layers", () => {
+    const low = { ...createObject("rectangle", { x: 0, y: 0 }), id: "low", instanceId: "i-low", lineageId: "l-low", layer: 2 } as SlideshowObject;
+    const high = { ...createObject("ellipse", { x: 0, y: 0 }), id: "high", instanceId: "i-high", lineageId: "l-high", layer: 9 } as SlideshowObject;
+    expect(orderSlideshowObjects([high, low]).map(object => object.id)).toEqual(["low", "high"]);
   });
 });
