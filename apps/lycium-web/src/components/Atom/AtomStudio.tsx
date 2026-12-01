@@ -11,7 +11,7 @@ import SandboxFileActions from "../Sandbox/SandboxFileActions";
 import { useDocumentHistory } from "../Sandbox/useDocumentHistory";
 import { focusWorkspace, workspaceKeyHandler } from "../Sandbox/useWorkspaceKeyboard";
 import { DEFAULT_SANDBOX_VIEWPORT, zoomViewportBy } from "../Sandbox/sandboxViewport";
-import { consumeStagedInstrumentDocument, publishInstrumentDocument } from "../Sandbox/instrumentWorkspace";
+import { consumeStagedInstrumentDocument, publishInstrumentDocument, registerInstrumentDocumentProvider } from "../Sandbox/instrumentWorkspace";
 import "./atomStudio.css";
 import "./atomSelection.css";
 import "./atomPolish.css";
@@ -32,6 +32,8 @@ export default function AtomStudio({ mode = "standalone", initialDocument, initi
   const [status, setStatus] = useState("");
   const [viewport,setViewport]=useState(DEFAULT_SANDBOX_VIEWPORT);
   const workspaceRef = useRef<HTMLElement>(null), fileRef = useRef<HTMLInputElement>(null);
+  const documentProviderRef = useRef(history.document); documentProviderRef.current = history.document;
+  useEffect(()=>registerInstrumentDocumentProvider("atom",()=>documentProviderRef.current),[]);
   useEffect(()=>{if(mode==="standalone")publishInstrumentDocument("atom",history.document)},[history.document,mode]);
   const clear = () => !readonly && history.commit(EMPTY_ATOM);
   const keyDown = workspaceKeyHandler({ undo: readonly ? undefined : history.undo, redo: readonly ? undefined : history.redo, cancel: () => setStatus("") });

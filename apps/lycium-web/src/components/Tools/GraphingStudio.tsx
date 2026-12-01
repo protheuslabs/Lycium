@@ -19,7 +19,7 @@ import { PARAMETER_NAMES, type GraphParameter } from "./graphParameters";
 import type { CoordinatePrecision } from "./graphCoordinates";
 import { parseGraphDocument, type GraphDocument, type GraphLabels, type GraphPoint } from "./graphDocument";
 import { decodeGraphDocument, encodeGraphDocument } from "./graphAgent";
-import { consumeStagedInstrumentDocument, publishInstrumentDocument } from "../Sandbox/instrumentWorkspace";
+import { consumeStagedInstrumentDocument, publishInstrumentDocument, registerInstrumentDocumentProvider } from "../Sandbox/instrumentWorkspace";
 import "./graphingStudio.css";
 
 const COLORS = ["#176b55", "#2563eb", "#c2410c", "#9333ea", "#be185d", "#0e7490"];
@@ -216,6 +216,8 @@ export default function GraphingStudio({ workspace = false, initialDocument }: {
     settings: { grid, precision, snapToGrid },
     presentation: { interactiveParameters: interactiveParameters.filter((name) => parameters.some((parameter) => parameter.name === name)) },
   });
+  const documentProviderRef = useRef(buildDocument); documentProviderRef.current = buildDocument;
+  useEffect(()=>registerInstrumentDocumentProvider("graph",()=>documentProviderRef.current()),[]);
   useEffect(()=>{const timer=window.setTimeout(()=>{try{publishInstrumentDocument("graph",buildDocument())}catch{}},250);return()=>window.clearTimeout(timer)},[expressions,points,datasets,labels,parameters,rowOrder,grid,precision,snapToGrid,interactiveParameters,initialViewport]);
 
   const importDocument = async (file: File) => {

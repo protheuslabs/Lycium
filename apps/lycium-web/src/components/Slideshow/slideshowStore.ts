@@ -14,7 +14,16 @@ function openDatabase(): Promise<IDBDatabase> {
 
 async function access<T>(mode: IDBTransactionMode, action: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
   const db = await openDatabase();
-  try { return await new Promise<T>((resolve, reject) => { const request = action(db.transaction(STORE, mode).objectStore(STORE)); request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); }); }
+  try { return await new Promise<T>((resolve, reject) => {
+    const transaction = db.transaction(STORE, mode);
+    const request = action(transaction.objectStore(STORE));
+    let result: T;
+    request.onsuccess = () => { result = request.result; };
+    request.onerror = () => reject(request.error ?? new Error("The presentation library request failed."));
+    transaction.oncomplete = () => resolve(result!);
+    transaction.onerror = () => reject(transaction.error ?? new Error("The presentation library transaction failed."));
+    transaction.onabort = () => reject(transaction.error ?? new Error("The presentation library transaction was aborted."));
+  }); }
   finally { db.close(); }
 }
 

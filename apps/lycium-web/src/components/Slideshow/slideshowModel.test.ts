@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createObject, type BlackboardAsset } from "../Blackboard/blackboardModel";
 import { addBulletsToText, captureSlideshowClipboard, orderSlideshowObjects, pasteSlideshowClipboard, reconcileTextRuns, resizeSlideshowObjectFromHandle, type SlideshowObject } from "./slideshowModel";
+import { commitHistory, createHistory, undoHistory } from "../Sandbox/documentHistory";
 
 describe("Slideshow editing model", () => {
   it("keeps unaffected rich text runs and gives inserted text default formatting", () => {
@@ -42,5 +43,13 @@ describe("Slideshow editing model", () => {
     const low = { ...createObject("rectangle", { x: 0, y: 0 }), id: "low", instanceId: "i-low", lineageId: "l-low", layer: 2 } as SlideshowObject;
     const high = { ...createObject("ellipse", { x: 0, y: 0 }), id: "high", instanceId: "i-high", lineageId: "l-high", layer: 9 } as SlideshowObject;
     expect(orderSlideshowObjects([high, low]).map(object => object.id)).toEqual(["low", "high"]);
+  });
+
+  it("keeps a scientific illustration replacement as one undoable edit", () => {
+    const original = { illustration: "before", placement: { x: 120, y: 80 } };
+    const replacement = { illustration: "after", placement: original.placement };
+    const history = commitHistory(createHistory(original), replacement);
+    expect(history.present).toEqual(replacement);
+    expect(undoHistory(history).present).toEqual(original);
   });
 });

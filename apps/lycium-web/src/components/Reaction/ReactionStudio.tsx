@@ -6,7 +6,7 @@ import { SandboxCommandBar, SandboxCommandGroup, SandboxStatus } from "../Sandbo
 import SandboxFileActions from "../Sandbox/SandboxFileActions";
 import { useDocumentHistory } from "../Sandbox/useDocumentHistory";
 import { focusWorkspace, workspaceKeyHandler } from "../Sandbox/useWorkspaceKeyboard";
-import { consumeStagedInstrumentDocument, publishInstrumentDocument } from "../Sandbox/instrumentWorkspace";
+import { consumeStagedInstrumentDocument, publishInstrumentDocument, registerInstrumentDocumentProvider } from "../Sandbox/instrumentWorkspace";
 import EquationBuilder from "./EquationBuilder";
 import ParticleView from "./ParticleView";
 import StoichiometryView from "./StoichiometryView";
@@ -24,6 +24,8 @@ export default function ReactionStudio({ mode = "standalone", initialDocument, i
   const history = useDocumentHistory(structuredClone(startingDocument), { onChange });
   const [view, setView] = useState<ReactionView>(initialView), [status, setStatus] = useState(""), [pasteValue, setPasteValue] = useState("");
   const workspaceRef = useRef<HTMLElement>(null), fileRef = useRef<HTMLInputElement>(null);
+  const documentProviderRef = useRef(history.document); documentProviderRef.current = history.document;
+  useEffect(()=>registerInstrumentDocumentProvider("reaction",()=>documentProviderRef.current),[]);
   useEffect(()=>{if(mode==="standalone")publishInstrumentDocument("reaction",history.document)},[history.document,mode]);
   const keyDown = workspaceKeyHandler({ undo: readonly ? undefined : history.undo, redo: readonly ? undefined : history.redo, cancel: () => setStatus("") });
   const commit = (next: ReactionDocument) => { const allowed = enforceReactionCapabilities(history.document, next, assistance); if (allowed !== history.document) history.commit(allowed); };

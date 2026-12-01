@@ -12,7 +12,7 @@ import { atomVisual, type MoleculeDisplayMode } from "./moleculeAppearance";
 import { useDocumentHistory } from "../Sandbox/useDocumentHistory";
 import { focusWorkspace, workspaceKeyHandler } from "../Sandbox/useWorkspaceKeyboard";
 import { fitViewport,zoomViewportBy } from "../Sandbox/sandboxViewport";
-import { consumeStagedInstrumentDocument, publishInstrumentDocument } from "../Sandbox/instrumentWorkspace";
+import { consumeStagedInstrumentDocument, publishInstrumentDocument, registerInstrumentDocumentProvider } from "../Sandbox/instrumentWorkspace";
 import SandboxFileActions from "../Sandbox/SandboxFileActions";
 import "./moleculeStudio.css";
 
@@ -41,6 +41,8 @@ export function MoleculeWorkspace({ mode = "standalone", initialDocument, allowe
   const workspaceRef = useRef<HTMLElement>(null);
   const readonly = mode === "readonly";
   const document = history.document;
+  const documentProviderRef = useRef(document); documentProviderRef.current = document;
+  useEffect(()=>registerInstrumentDocumentProvider("molecule",()=>documentProviderRef.current),[]);
   useEffect(()=>{if(mode==="standalone")publishInstrumentDocument("molecule",document)},[document,mode]);
   const selectedAtom = document.atoms.find(atom => atom.id === selectedAtomId) ?? null;
   const selectedBond = document.bonds.find(bond => bond.id === selectedBondId) ?? null;
