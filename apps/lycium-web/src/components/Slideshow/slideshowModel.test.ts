@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createObject, type BlackboardAsset } from "../Blackboard/blackboardModel";
-import { addBulletsToText, captureSlideshowClipboard, orderSlideshowObjects, pasteSlideshowClipboard, reconcileTextRuns, resizeSlideshowObjectFromHandle, type SlideshowObject } from "./slideshowModel";
+import { addBulletsToText, captureSlideshowClipboard, createSlide, orderSlideshowObjects, pasteSlideshowClipboard, preserveLockedSlideshowObjects, reconcileTextRuns, resizeSlideshowObjectFromHandle, type SlideshowObject } from "./slideshowModel";
 import { commitHistory, createHistory, undoHistory } from "../Sandbox/documentHistory";
 
 describe("Slideshow editing model", () => {
@@ -43,6 +43,17 @@ describe("Slideshow editing model", () => {
     const low = { ...createObject("rectangle", { x: 0, y: 0 }), id: "low", instanceId: "i-low", lineageId: "l-low", layer: 2 } as SlideshowObject;
     const high = { ...createObject("ellipse", { x: 0, y: 0 }), id: "high", instanceId: "i-high", lineageId: "l-high", layer: 9 } as SlideshowObject;
     expect(orderSlideshowObjects([high, low]).map(object => object.id)).toEqual(["low", "high"]);
+  });
+
+  it("preserves locked objects against edits and deletion until explicitly unlocked", () => {
+    const slide = createSlide("blank");
+    const locked = { ...createObject("image", { x: 0, y: 0, assetId: "pdf-background", locked: true }), id: "pdf-bg", instanceId: "instance", lineageId: "lineage" } as SlideshowObject;
+    const editable = { ...createObject("text", { x: 20, y: 20, text: "Caption" }), id: "caption", instanceId: "caption-instance", lineageId: "caption-lineage" } as SlideshowObject;
+    const previous = { ...slide, objects: [locked, editable] };
+    const attemptedEdit = { ...previous, objects: [{ ...locked, x: 90 }, editable] };
+    expect(preserveLockedSlideshowObjects(previous, attemptedEdit).objects[0]).toEqual(locked);
+    expect(preserveLockedSlideshowObjects(previous, { ...previous, objects: [editable] }).objects[0]).toEqual(locked);
+    expect(preserveLockedSlideshowObjects(previous, { ...previous, objects: [editable] }, [locked.id]).objects).toEqual([editable]);
   });
 
   it("keeps a scientific illustration replacement as one undoable edit", () => {

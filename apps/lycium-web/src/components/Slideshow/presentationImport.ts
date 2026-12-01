@@ -18,9 +18,9 @@ function parseXml(source: string, label: string): XMLDocument {
 }
 const local = (node: ParentNode, name: string) => Array.from(node.childNodes).filter((child): child is Element => child.nodeType === 1 && (child as Element).localName === name);
 const descendants = (node: ParentNode, name: string) => Array.from((node as Document | Element).getElementsByTagNameNS("*", name));
-const first = (node: ParentNode, name: string) => descendants(node, name)[0] ?? null;
+const first = (node: ParentNode | null | undefined, name: string) => node ? descendants(node, name)[0] ?? null : null;
 const attr = (element: Element | null, name: string, fallback = "") => element?.getAttribute(name) ?? fallback;
-const relationshipId = (element: Element | null) => element?.getAttributeNS(NS.r, "id") ?? element?.getAttribute("r:id") ?? "";
+const relationshipId = (element: Element | null) => element?.getAttributeNS(NS.r, "id") ?? element?.getAttributeNS(NS.r, "embed") ?? element?.getAttribute("r:id") ?? element?.getAttribute("r:embed") ?? "";
 function normalizePackagePath(path: string) { const stack: string[] = []; for (const segment of path.split("/")) { if (!segment || segment === ".") continue; if (segment === "..") stack.pop(); else stack.push(segment); } return stack.join("/"); }
 function resolveRelationshipPath(sourcePath: string, target: string) { return normalizePackagePath(target.startsWith("/") ? target.slice(1) : `${sourcePath.slice(0, sourcePath.lastIndexOf("/"))}/${target}`); }
 function relationshipMap(entries: Record<string, Uint8Array>, path: string) {
@@ -41,8 +41,14 @@ function boxFor(node: Element, scaleX: number, scaleY: number, offsetX: number, 
   const transform = first(node, "xfrm"), off = transform && first(transform, "off"), ext = transform && first(transform, "ext");
   if (!off || !ext) return null;
   const x = Number(attr(off, "x")), y = Number(attr(off, "y")), cx = Number(attr(ext, "cx")), cy = Number(attr(ext, "cy"));
-  if (![x, y, cx, cy].every(Number.isFinite) || cx <= 0 || cy <= 0) return null;
+  if (![x, y, cx, cy].every(Number.isFinite) || cx < 0 || cy < 0 || (cx === 0 && cy === 0)) return null;
   return { x: x * scaleX + offsetX, y: y * scaleY + offsetY, width: cx * scaleX, height: cy * scaleY, rotation: (Number(attr(transform, "rot")) || 0) / 60000 };
+}
+function placeholderKey(shape: Element) {
+  const placeholder = first(shape, "ph");
+  if (!placeholder) return [];
+  const idx = attr(placeholder, "idx"), type = attr(placeholder, "type");
+  return [...(idx ? [`idx:${idx}`] : []), ...(type ? [`type:${type}`] : [])];
 }
 function paragraphRuns(body: Element) {
   const paragraphs = descendants(body, "p"), runs: Array<{ text: string; bold?: boolean; italic?: boolean; underline?: boolean }> = [];
@@ -77,7 +83,7 @@ function parsePptx(bytes: Uint8Array, fileName: string): PresentationImport {
     if (file.name.startsWith("ppt/notesSlides/")) unsupportedArchiveFeatures.add("Speaker notes are not imported.");
     if (file.name.startsWith("ppt/charts/") || file.name.startsWith("ppt/diagrams/")) unsupportedArchiveFeatures.add("Charts and SmartArt are not converted.");
     if (file.name.startsWith("ppt/media/") && /\.(mp4|mov|wmv|mp3|wav)$/i.test(file.name)) unsupportedArchiveFeatures.add("Embedded audio and video are not imported.");
-    return file.name === "ppt/presentation.xml" || file.name === "ppt/_rels/presentation.xml.rels" || /^ppt\/(slides\/|slides\/_rels\/|media\/)/.test(file.name);
+    return file.name === "ppt/presentation.xml" || file.name === "ppt/_rels/presentation.xml.rels" || /^ppt\/(slides\/|slides\/_rels\/|slideLayouts\/|media\/)/.test(file.name);
   } });
   const presentationBytes = entries["ppt/presentation.xml"];
   if (!presentationBytes) throw new Error("This file is not a readable PowerPoint presentation.");
@@ -97,12 +103,18 @@ function parsePptx(bytes: Uint8Array, fileName: string): PresentationImport {
     const slide = createSlide("blank", `Slide ${slideIndex + 1}`); slide.objects = [];
     if (first(slideXml, "timing") || first(slideXml, "transition")) warnings.add("PowerPoint animations and slide transitions are not imported.");
     const bg = first(first(slideXml, "bg"), "solidFill"); if (bg) slide.background = directColor(bg, "#ffffff");
+    const layoutPath = [...rels.values()].find(relation => relation.type.endsWith("/slideLayout"))?.target;
+    const layoutXml = layoutPath && entries[layoutPath] ? parseXml(strFromU8(entries[layoutPath]), `Slide ${slideIndex + 1} layout`) : null;
+    const layoutPlaceholders = new Map<string, { shape: Element; box: NonNullable<ReturnType<typeof boxFor>> }>();
+    if (layoutXml) for (const layoutShape of descendants(layoutXml, "sp")) { const layoutBox = boxFor(layoutShape, scaleX, scaleY, offsetX, offsetY); if (layoutBox) for (const key of placeholderKey(layoutShape)) layoutPlaceholders.set(key, { shape: layoutShape, box: layoutBox }); }
+    if (spTree && first(spTree, "grpSp")) warnings.add("Grouped PowerPoint objects are omitted; their components cannot be edited independently.");
     const shapes = spTree ? Array.from(spTree.children).filter(child => child.localName === "sp" || child.localName === "pic") : [];
     let title = "";
     for (const shape of shapes) {
-      let grouped = false; for (let parent = shape.parentElement; parent && parent !== spTree; parent = parent.parentElement) if (parent.localName === "grpSp") grouped = true;
-      if (grouped) { warnings.add("Grouped PowerPoint objects are not converted; their ungrouped components may be omitted."); continue; }
-      const picture = shape.localName === "pic", box = boxFor(shape, scaleX, scaleY, offsetX, offsetY);
+      const picture = shape.localName === "pic", preset = attr(first(shape, "prstGeom"), "prst"), shapeType = preset === "ellipse" ? "ellipse" : preset === "line" || preset === "lineInv" ? "line" : preset === "rect" || preset === "roundRect" ? "rectangle" : null;
+      const inherited = placeholderKey(shape).map(key => layoutPlaceholders.get(key)).find(Boolean);
+      const rawBox = boxFor(shape, scaleX, scaleY, offsetX, offsetY) ?? inherited?.box;
+      const box = rawBox && shapeType !== "line" ? { ...rawBox, width: Math.max(1, rawBox.width), height: Math.max(1, rawBox.height) } : rawBox;
       if (!box) { warnings.add("Some PowerPoint objects without explicit placement were omitted."); continue; }
       if (picture) {
         const blip = first(shape, "blip"), rel = rels.get(relationshipId(blip)), data = rel && entries[rel.target];
@@ -116,8 +128,8 @@ function parsePptx(bytes: Uint8Array, fileName: string): PresentationImport {
       }
       const body = first(shape, "txBody"), rawRuns = body ? paragraphRuns(body) : [], rawText = rawRuns.map(run => run.text).join(""), text = rawText.trim(), leading = rawText.length - rawText.trimStart().length;
       let runOffset = 0; const textRuns = rawRuns.flatMap(run => { const start = Math.max(0, leading - runOffset), end = Math.min(run.text.length, leading + text.length - runOffset); runOffset += run.text.length; return end > start ? [{ ...run, text: run.text.slice(start, end) }] : []; });
-      const geometry = first(shape, "prstGeom"), preset = attr(geometry, "prst"), fillNode = first(first(shape, "spPr"), "solidFill"), line = first(shape, "ln"), lineColor = directColor(first(line, "solidFill"), "#334155"), fillColor = fillNode ? directColor(fillNode, "#dbeafe") : "transparent";
-      const phType = attr(first(shape, "ph"), "type"), shapeType = preset === "ellipse" ? "ellipse" : preset === "line" || preset === "lineInv" ? "line" : preset === "rect" || preset === "roundRect" ? "rectangle" : null;
+      const fillNode = first(first(shape, "spPr"), "solidFill"), line = first(shape, "ln"), lineColor = directColor(first(line, "solidFill"), "#334155"), fillColor = fillNode ? directColor(fillNode, "#dbeafe") : "transparent";
+      const phType = attr(first(shape, "ph"), "type"), shapeBody = first(shape, "txBody") ?? first(inherited?.shape ?? null, "txBody");
       if (shapeType) {
         const shapeStyle = { stroke: line ? lineColor : "#334155", fill: fillColor, strokeWidth: Math.max(0, Number(attr(line, "w")) * scaleX), opacity: 1, dash: "solid" as const, fontSize: 18, fontWeight: 400 as const, fontFamily: "sans-serif" as const, textAlign: "left" as const };
         if (shapeType === "line") { const obj = createObject("line", { ...box, points: [{ x: 0, y: 0 }, { x: box.width, y: box.height }], style: shapeStyle }); slide.objects.push({ ...obj, instanceId: uid(), lineageId: uid() } as SlideshowObject); }
@@ -127,7 +139,7 @@ function parsePptx(bytes: Uint8Array, fileName: string): PresentationImport {
       if (text) {
         const id = `pptx-text-${uid()}`, groupId = shapeType && shapeType !== "line" ? `pptx-group-${uid()}` : undefined;
         if (groupId) { const target = slide.objects.at(-1); if (target) target.groupId = groupId; }
-        const props = body ? paragraphStyle(body, scaleX, "#18345a") : {};
+        const props = shapeBody ? paragraphStyle(shapeBody, scaleX, "#18345a") : {};
         const obj = createObject("text", { ...box, id, text, groupId, style: { ...props, ...(textRuns.some(run => run.bold || run.italic || run.underline) ? {} : {}) } });
         if (textRuns.some(run => run.bold || run.italic || run.underline)) (obj as Extract<BlackboardObject, { type: "text" }>).runs = textRuns;
         slide.objects.push({ ...obj, instanceId: uid(), lineageId: uid() } as SlideshowObject);

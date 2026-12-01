@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createObject } from "../Blackboard/blackboardModel";
 import { createSlideshowDocument, createSlide } from "./slideshowModel";
 import { slideshowSlideSvg } from "./slideshowApi";
+import { SlideshowApi } from "./slideshowApi";
 
 describe("Slideshow SVG export", () => {
   it("renders rich text marks and escapes run contents", () => {
@@ -14,5 +15,21 @@ describe("Slideshow SVG export", () => {
     expect(svg).toContain("font-weight:700");
     expect(svg).toContain("font-style:italic;text-decoration:underline;");
     expect(svg).toContain("&amp;B");
+  });
+});
+
+describe("Slideshow agent lock enforcement", () => {
+  it("rejects updates and deletion of locked slide backgrounds", () => {
+    const document = createSlideshowDocument(), slide = createSlide("blank");
+    const background = { ...createObject("image", { x: 0, y: 0, width: 1280, height: 720, assetId: "pdf-page", locked: true }), id: "locked-page", instanceId: "locked-instance", lineageId: "locked-lineage" };
+    slide.objects = [background as typeof slide.objects[number]];
+    document.slides = [slide]; document.assets = [{ id: "pdf-page", mimeType: "image/jpeg", dataUrl: "data:image/jpeg;base64,AA==", width: 1, height: 1 }];
+    const api = new SlideshowApi(document);
+    const update = api.execute({ operation: "updateObject", slideId: slide.id, objectId: background.id, patch: { x: 200 } });
+    expect(update.ok).toBe(false);
+    expect(update.document.slides[0]!.objects[0]!.x).toBe(0);
+    const deletion = api.execute({ operation: "deleteObject", slideId: slide.id, objectId: background.id });
+    expect(deletion.ok).toBe(false);
+    expect(deletion.document.slides[0]!.objects).toHaveLength(1);
   });
 });

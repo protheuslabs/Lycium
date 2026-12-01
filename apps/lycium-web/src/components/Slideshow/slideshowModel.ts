@@ -65,6 +65,26 @@ export function resizeSlideshowObjectFromHandle(object: SlideshowObject, width: 
   const y = object.y + oldCenter.y - newCenter.y + dx * Math.sin(radians) + dy * Math.cos(radians);
   return object.type === "slide-instrument" ? { ...object, x, y, width: nextWidth, height: nextHeight } : resizeObject({ ...object, x, y } as BlackboardObject, nextWidth, nextHeight) as SlideshowObject;
 }
+
+export function preserveLockedSlideshowObjects(previous: SlideshowSlide, next: SlideshowSlide, unlockIds: string[] = []): SlideshowSlide {
+  const allowed = new Set(unlockIds), previousById = new Map(previous.objects.map(object => [object.id, object]));
+  const incomingIds = new Set(next.objects.map(object => object.id));
+  const objects = next.objects.map(object => {
+    const old = previousById.get(object.id);
+    return old?.locked && !allowed.has(old.id) ? old : object;
+  });
+  for (const [index, old] of previous.objects.entries()) {
+    if (!old.locked || allowed.has(old.id) || incomingIds.has(old.id)) continue;
+    const laterId = previous.objects.slice(index + 1).find(item => incomingIds.has(item.id))?.id;
+    const laterIndex = laterId ? objects.findIndex(item => item.id === laterId) : -1;
+    const earlierId = previous.objects.slice(0, index).reverse().find(item => incomingIds.has(item.id))?.id;
+    const earlierIndex = earlierId ? objects.findIndex(item => item.id === earlierId) : -1;
+    const insertAt = laterIndex >= 0 ? laterIndex : earlierIndex >= 0 ? earlierIndex + 1 : objects.length;
+    objects.splice(insertAt, 0, old);
+  }
+  return { ...next, objects };
+}
+
 const defaultStyle: Partial<BlackboardStyle> = { stroke: "#18345a", fill: "transparent", strokeWidth: 0, opacity: 1, dash: "solid", fontSize: 36, fontWeight: 600, fontFamily: "sans-serif", textAlign: "left" };
 
 export function createSlide(layout: SlideLayout = "title-content", title = "Untitled slide"): SlideshowSlide {
