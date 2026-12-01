@@ -1,7 +1,7 @@
 import { arrange, createObject, detectOverlaps, parseBlackboard, type BlackboardAsset, type BlackboardObject, type CreateObjectSpec } from "../Blackboard/blackboardModel";
 import { captureInstrumentDocument, type SnapshotTool } from "../Blackboard/instrumentSnapshots";
 import { convertLatexToMathMl } from "mathlive/ssr";
-import { createSlide, duplicateSlide, parseSlideshow, SLIDE_SIZE, type SlideshowDocument, type SlideshowObject, type SlideLayout } from "./slideshowModel";
+import { applySlideLayout, createSlide, duplicateSlide, parseSlideshow, SLIDE_SIZE, type SlideshowDocument, type SlideshowObject, type SlideLayout } from "./slideshowModel";
 
 export type SlideDiagnostic = { code: "outside-slide" | "text-overflow-risk" | "overlap" | "missing-asset" | "invalid-instrument"; severity: "warning" | "error"; message: string; objectIds: string[] };
 export type SlideshowCommand =
@@ -40,11 +40,11 @@ export function slideshowSlideSvg(document: SlideshowDocument, slideId: string):
   const slide = document.slides.find(item => item.id === slideId);
   if (!slide) throw new Error("Slide was not found.");
   const escape = (value: string) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
-  const defs = `<defs><marker id="arrowhead" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0L8 3L0 6Z" fill="context-stroke"/></marker><marker id="arrowhead-start" markerWidth="10" markerHeight="10" refX="0" refY="3" orient="auto-start-reverse"><path d="M8 0L0 3L8 6Z" fill="context-stroke"/></marker></defs>`;
+  const defs = `<defs><marker id="bb-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0L8 3L0 6Z" fill="context-stroke"/></marker><marker id="bb-arrow-start" markerWidth="10" markerHeight="10" refX="0" refY="3" orient="auto-start-reverse"><path d="M8 0L0 3L8 6Z" fill="context-stroke"/></marker></defs>`;
   const rendered = slide.objects.slice().sort((a, b) => a.layer - b.layer).map(object => {
     const s = object.style, transform = `translate(${object.x} ${object.y}) rotate(${object.rotation} ${object.width / 2} ${object.height / 2})`, common = `stroke="${escape(s.stroke)}" stroke-width="${s.strokeWidth}" opacity="${s.opacity}"${s.dash === "dashed" ? ' stroke-dasharray="10 7"' : ""}`;
     if (object.type === "stroke") return `<path transform="${transform}" d="${object.points.map((point, i) => `${i ? "L" : "M"}${point.x} ${point.y}`).join(" ")}" fill="none" ${common} stroke-linecap="round" stroke-linejoin="round"/>`;
-    if (object.type === "line" || object.type === "arrow") return `<line transform="${transform}" x1="${object.points[0].x}" y1="${object.points[0].y}" x2="${object.points[1].x}" y2="${object.points[1].y}" fill="none" ${common}${object.type === "arrow" ? ' marker-end="url(#arrowhead)"' : ""}${object.doubleHeaded ? ' marker-start="url(#arrowhead-start)"' : ""}/>`;
+    if (object.type === "line" || object.type === "arrow") return `<line transform="${transform}" x1="${object.points[0].x}" y1="${object.points[0].y}" x2="${object.points[1].x}" y2="${object.points[1].y}" fill="none" ${common}${object.type === "arrow" ? ' marker-end="url(#bb-arrow)"' : ""}${object.doubleHeaded ? ' marker-start="url(#bb-arrow-start)"' : ""}/>`;
     if (object.type === "rectangle") return `<rect transform="${transform}" width="${object.width}" height="${object.height}" rx="${object.rounded ? 16 : 0}" fill="${escape(s.fill)}" ${common}/>`;
     if (object.type === "ellipse") return `<ellipse transform="${transform}" cx="${object.width / 2}" cy="${object.height / 2}" rx="${object.width / 2}" ry="${object.height / 2}" fill="${escape(s.fill)}" ${common}/>`;
     if (object.type === "text") return `<foreignObject transform="${transform}" width="${object.width}" height="${object.height}" opacity="${s.opacity}"><div xmlns="http://www.w3.org/1999/xhtml" style="box-sizing:border-box;width:100%;height:100%;padding:2px 4px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.25;color:${escape(s.stroke)};font-family:${s.fontFamily === "serif" ? "Georgia,serif" : "Arial,sans-serif"};font-size:${s.fontSize}px;font-weight:${s.fontWeight};text-align:${s.textAlign}">${escape(object.text)}</div></foreignObject>`;
@@ -78,7 +78,7 @@ export class SlideshowApi {
     if (command.operation === "moveSlide") { const slides = [...document.slides], [slide] = slides.splice(slideIndex(command.slideId), 1); if (!Number.isInteger(command.index) || command.index < 0 || command.index > slides.length) throw new Error("Slide position is outside the presentation."); slides.splice(command.index, 0, slide!); return { document: { ...document, slides }, ids: [slide!.id] }; }
     if (command.operation === "deleteSlide") { if (document.slides.length <= 1) throw new Error("A presentation must contain at least one slide."); const slides = document.slides.filter(slide => slide.id !== command.slideId); if (slides.length === document.slides.length) throw new Error(`Slide ${command.slideId} was not found.`); return { document: { ...document, slides }, ids: [] }; }
     const index = slideIndex(command.slideId), slides = [...document.slides], slide = slides[index]!;
-    if (command.operation === "setLayout") { slides[index] = { ...slide, layout: command.layout }; return { document: { ...document, slides }, ids: [slide.id] }; }
+    if (command.operation === "setLayout") { slides[index] = applySlideLayout(slide, command.layout); return { document: { ...document, slides }, ids: [slide.id] }; }
     if (command.operation === "setSpeakerNotes") { slides[index] = { ...slide, notes: command.notes }; return { document: { ...document, slides }, ids: [slide.id] }; }
     if (command.operation === "insertInstrument") {
       const capture = captureInstrumentDocument(command.tool, command.sourceDocument as never), assetId = id("asset"), asset: BlackboardAsset = { id: assetId, mimeType: "image/svg+xml", dataUrl: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(capture.svg)}`, width: capture.width, height: capture.height }, object = createObject("instrument", { x: command.x ?? 670, y: command.y ?? 190, width: 500, height: 288, assetId, toolType: command.tool, documentVersion: 1, sourceDocument: capture.sourceDocument, renderOptions: capture.renderOptions }) as SlideshowObject;

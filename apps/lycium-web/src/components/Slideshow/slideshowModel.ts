@@ -23,6 +23,18 @@ export function createSlide(layout: SlideLayout = "title-content", title = "Unti
   return { id: uid("slide"), title, layout, background: "#ffffff", notes: "", learningObjectives: [], objects };
 }
 
+export function applySlideLayout(slide: SlideshowSlide, layout: SlideLayout): SlideshowSlide {
+  const template = createSlide(layout, slide.title), slots = template.objects.filter((object): object is Extract<SlideshowObject, { type: "text" }> => object.type === "text");
+  let slotIndex = 0;
+  const objects = slide.objects.map(object => {
+    if (object.type !== "text") return object;
+    const slot = slots[slotIndex++];
+    return slot ? { ...object, x: slot.x, y: slot.y, width: slot.width, height: slot.height, style: { ...object.style, fontSize: slot.style.fontSize, fontWeight: slot.style.fontWeight } } : object;
+  });
+  if (!objects.some(object => object.type === "text") && slots.length) objects.push(...slots.map(object => ({ ...object, instanceId: uid("instance"), lineageId: uid("lineage") })));
+  return { ...slide, layout, objects };
+}
+
 export function createSlideshowDocument(title = "Untitled presentation"): SlideshowDocument {
   const slide = createSlide("title", title);
   return { version: 1, id: uid("presentation"), title, theme: "scientific-blue", slides: [slide], assets: [], courseAssociation: { courseId: "", lessonId: "", resourceIds: [] } };
