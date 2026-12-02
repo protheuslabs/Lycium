@@ -3,6 +3,7 @@ import type { CourseEntry, CourseSection } from "../courseTypes";
 import {
   COURSE_CATALOG_PATH,
   LYCIUM_SITE_ROOT,
+  LIBRARY_PATH,
   MY_LEARNING_PATH,
   SETTINGS_PATH,
   getCoursePath,
@@ -55,6 +56,8 @@ describe("course routing helpers", () => {
     expect(parseCourseRoute("/Lycium/my-learning")).toEqual({ kind: "learning", courseSlug: null, unitSlug: null });
     expect(parseCourseRoute("/Lycium/catalog")).toEqual({ kind: "home", courseSlug: null, unitSlug: null });
     expect(parseCourseRoute(COURSE_CATALOG_PATH)).toEqual({ kind: "home", courseSlug: null, unitSlug: null });
+    expect(LIBRARY_PATH).toBe("/library");
+    expect(parseCourseRoute("/Lycium/library")).toEqual({ kind: "library", courseSlug: null, unitSlug: null });
     expect(parseCourseRoute("/settings")).toEqual({ kind: "settings", courseSlug: null, unitSlug: null });
     expect(parseCourseRoute(SETTINGS_PATH)).toEqual({ kind: "settings", courseSlug: null, unitSlug: null });
     expect(parseCourseRoute("/courses/routing-urls-local-routing")).toEqual({

@@ -20,6 +20,11 @@ import type {
   LyciumQuizProgressRecord,
   LyciumVideoProgressRecord,
   LyciumThemeMode,
+  LibraryCitation,
+  LibraryContentNode,
+  LibraryEdition,
+  LibraryPassage,
+  LibraryPublication,
 } from "@lycium/contracts";
 
 export const DEFAULT_LYCIUM_API_BASE = "http://127.0.0.1:8000";
@@ -58,6 +63,21 @@ export type LyciumRepositorySet = {
   courses: CourseRepository;
   progress: ProgressRepository;
   generation?: GenerationRepository;
+};
+
+export type LibrarySearchFilters = { subject?: string; publicationId?: string; editionId?: string };
+export type LibrarySearchHit = { publication: LibraryPublication; edition: LibraryEdition; node: LibraryContentNode; score: number; matchedTerms: string[] };
+export type LibraryRepository = {
+  listPublications(filters?: LibrarySearchFilters): Promise<LibraryPublication[]>;
+  getPublication(publicationId: string): Promise<LibraryPublication | null>;
+  listEditions(publicationId: string): Promise<LibraryEdition[]>;
+  getTableOfContents(editionId: string): Promise<LibraryContentNode[]>;
+  getSection(sectionId: string): Promise<LibraryContentNode | null>;
+  getPassage(passageId: string): Promise<LibraryPassage | null>;
+  searchLibrary(query: string, filters?: LibrarySearchFilters, limit?: number): Promise<LibrarySearchHit[]>;
+  searchPublication(editionId: string, query: string, limit?: number): Promise<LibrarySearchHit[]>;
+  getRelatedAssets(contentNodeId: string): Promise<LibraryEdition["assets"]>;
+  resolveCitation(nodeId: string, passageId?: string): Promise<LibraryCitation | null>;
 };
 
 export type LyciumRuntimeConfig = {

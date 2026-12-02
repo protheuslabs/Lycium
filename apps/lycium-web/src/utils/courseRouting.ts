@@ -20,6 +20,7 @@ export const PRACTICE_PATH = buildLyciumPath("practice");
 export const ASSESSMENTS_PATH = buildLyciumPath("assessments");
 export const STUDIO_PATH = buildLyciumPath("studio");
 export const COURSE_CATALOG_PATH = buildLyciumPath("catalog");
+export const LIBRARY_PATH = buildLyciumPath("library");
 export const COURSE_CATALOG_PROGRAMS_PATH = buildLyciumPath("catalog", "programs");
 export const COURSE_CATALOG_COURSES_PATH = buildLyciumPath("catalog", "courses");
 export const SETTINGS_PATH = buildLyciumPath("settings");
@@ -187,6 +188,10 @@ export function parseCourseRoute(pathname: string): RouteInfo {
 
   if (pathWithoutQuery === MY_LEARNING_PATH) {
     return { kind: "learning", courseSlug: null, unitSlug: null };
+  }
+
+  if (pathWithoutQuery === LIBRARY_PATH) {
+    return { kind: "library", courseSlug: null, unitSlug: null };
   }
 
   if (pathWithoutQuery === TOOLS_PATH) {

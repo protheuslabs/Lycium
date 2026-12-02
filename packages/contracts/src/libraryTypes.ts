@@ -1,0 +1,83 @@
+export const LYCIUM_LIBRARY_CONTRACT_VERSION = "library-v1" as const;
+
+export type LibraryLicense = {
+  identifier: string;
+  name: string;
+  url?: string;
+  attribution: string;
+  exceptions?: Array<{ scope: string; license?: string; note: string }>;
+};
+
+export type LibraryContentBlock =
+  | { id: string; type: "paragraph" | "heading" | "list" | "equation" | "definition" | "worked-example" | "exercise" | "solution" | "learning-objectives" | "generic"; text?: string; html?: string; level?: number; items?: string[]; attribution?: string }
+  | { id: string; type: "figure"; assetId: string; caption?: string; alt?: string; attribution?: string }
+  | { id: string; type: "table"; caption?: string; headers?: string[]; rows: string[][]; attribution?: string };
+
+export type LibraryContentNode = {
+  id: string;
+  stableAnchor: string;
+  title: string;
+  kind: "part" | "chapter" | "section" | "subsection" | "front-matter" | "back-matter";
+  sourceUrl?: string;
+  attribution?: string;
+  license?: LibraryLicense;
+  children?: LibraryContentNode[];
+  blocks?: LibraryContentBlock[];
+};
+
+export type LibraryAsset = {
+  id: string;
+  contentNodeId?: string;
+  path: string;
+  mediaType: string;
+  sha256: string;
+  alt?: string;
+  caption?: string;
+  attribution: string;
+  license: LibraryLicense;
+};
+
+export type LibraryPassage = { id: string; contentNodeId: string; stableAnchor: string; text: string; sourceUrl: string; attribution: string; license: LibraryLicense };
+
+export type LibraryEdition = {
+  id: string;
+  publicationId: string;
+  version: string;
+  publishedAt?: string;
+  importedAt?: string;
+  sourceUrl: string;
+  sourceArtifactSha256?: string;
+  language: string;
+  academicLevel?: string;
+  content: LibraryContentNode[];
+  passages?: LibraryPassage[];
+  assets: LibraryAsset[];
+  importReport: { status: "complete" | "partial" | "needs-review"; nodeCount: number; passageCount: number; assetCount: number; warnings: string[] };
+};
+
+export type LibraryPublication = {
+  id: string;
+  title: string;
+  subtitle?: string;
+  authors: string[];
+  editors?: string[];
+  publisher: string;
+  publishedAt?: string;
+  subjects: string[];
+  tags?: string[];
+  language: string;
+  academicLevel?: string;
+  sourceUrl: string;
+  coverAssetId?: string;
+  license: LibraryLicense;
+  editionIds: string[];
+  isbn?: string;
+};
+
+export type LibraryCitation = { publicationId: string; editionId: string; nodeId: string; passageId?: string; sourceUrl: string; attribution: string; license: LibraryLicense };
+
+export type LibraryCatalogManifest = {
+  contractVersion: typeof LYCIUM_LIBRARY_CONTRACT_VERSION;
+  publications: LibraryPublication[];
+  editions: LibraryEdition[];
+};

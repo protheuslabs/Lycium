@@ -1,12 +1,12 @@
 "use client";
 
 import { useState, type MouseEvent } from "react";
-import { ClipboardCheck, Library, Menu, NotebookPen, NotebookTabs, Search, Wrench } from "lucide-react";
+import { BookOpen, ClipboardCheck, Library, Menu, NotebookPen, NotebookTabs, Search, Wrench } from "lucide-react";
 import Link from "next/link";
 import Modal from "../Modal/Modal";
 import SiteSearch from "./SiteSearch";
 import SiteOptions from "./SiteOptions";
-import { ASSESSMENTS_PATH, COURSE_CATALOG_PATH, LYCIUM_ROUTE_ROOT, MY_LEARNING_PATH, PRACTICE_PATH, TOOLS_PATH } from "../../utils/courseRouting";
+import { ASSESSMENTS_PATH, COURSE_CATALOG_PATH, LIBRARY_PATH, LYCIUM_ROUTE_ROOT, MY_LEARNING_PATH, PRACTICE_PATH, TOOLS_PATH } from "../../utils/courseRouting";
 import type { RouteInfo } from "../../courseTypes";
 
 type TopBarProps = {
@@ -20,6 +20,7 @@ export default function TopBar({ onOpenCatalog, onOpenSettings, currentPage }: T
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const navigation = [
     { label: "Courses", ariaLabel: "Courses", href: COURSE_CATALOG_PATH, active: currentPage === "home", icon: Library },
+    { label: "Library", ariaLabel: "Library", href: LIBRARY_PATH, active: currentPage === "library", icon: BookOpen },
     { label: "Practice", ariaLabel: "Practice", href: PRACTICE_PATH, active: currentPage === "practice", icon: NotebookPen },
     { label: "Assessments", ariaLabel: "Assessments", href: ASSESSMENTS_PATH, active: currentPage === "assessments", icon: ClipboardCheck },
     { label: "Tools", ariaLabel: "Tools", href: TOOLS_PATH, active: currentPage === "tools", icon: Wrench },

@@ -35,6 +35,8 @@ if (!matchingRoot) {
 }
 
 const routeRoot = matchingRoot ?? siteRoots[0] ?? outDir;
+if (!routeExists(routeRoot, "library")) failures.push(`Library route is missing: ${basePath}/library`);
+else if (!readRouteHtml(routeRoot, "library").includes(`href="${basePath}/library/"`)) failures.push(`Primary navigation does not link to the exported Library route: ${basePath}/library/`);
 const htmlRoutes = existsSync(routeRoot) ? collectHtmlRoutes(routeRoot) : [];
 const courseRoute = htmlRoutes.find(isCourseRoute);
 const unitRoute = htmlRoutes.find(isCourseUnitRoute);
@@ -97,6 +99,7 @@ if (failures.length > 0) {
 
 console.log("GitHub Pages export verification passed:");
 console.log(`- catalog: ${basePath}/catalog`);
+console.log(`- library: ${basePath}/library`);
 console.log(`- course: ${basePath}/${courseRoute}`);
 console.log(`- unit: ${basePath}/${unitRoute}`);
 for (const route of toolRoutes) console.log(`- tool: ${basePath}/${route}`);

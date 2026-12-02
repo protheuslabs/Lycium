@@ -1,0 +1,21 @@
+{
+  "contractVersion": "library-source-register-v1",
+  "description": "Candidate publications for later Library intake. These are not catalog entries; verify exact-edition licensing, component assets, source availability, and attribution before ingestion.",
+  "candidates": [
+    {
+      "id": "georgia-southern-comprehensive-general-chemistry",
+      "title": "Comprehensive General Chemistry",
+      "publisher": "Georgia Southern University",
+      "sourceUrl": "https://digitalcommons.georgiasouthern.edu/oer/1/",
+      "status": "license-and-structured-source-review-required"
+    },
+    {
+      "id": "openstax-chemistry-atoms-first-historical-bundle",
+      "title": "Chemistry: Atoms First 2e",
+      "publisher": "OpenStax",
+      "sourceUrl": "https://github.com/openstax/osbooks-chemistry-bundle/tree/32c719622fbb7a0ca729cd645c1df4cf4e7d5b3a",
+      "status": "historical-commit-candidate-license-review-required",
+      "sourceRevision": "32c719622fbb7a0ca729cd645c1df4cf4e7d5b3a"
+    }
+  ]
+}
