@@ -278,7 +278,9 @@ function apiHeaders() {
 async function apiRequest(endpoint, init = {}) {
   const response = await fetch(`${apiRoot}${endpoint}`, { ...init, headers: { ...apiHeaders(), ...init.headers } });
   if (!response.ok) throw new Error(`${init.method ?? "GET"} ${endpoint} failed (${response.status}): ${(await response.text()).slice(0, 500)}`);
-  return response.status === 204 ? null : response.json();
+  if (response.status === 204) return null;
+  const body = await response.text();
+  return body ? JSON.parse(body) : null;
 }
 async function apiGetAll(endpoint) {
   const rows = [];
