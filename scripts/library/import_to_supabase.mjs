@@ -313,8 +313,13 @@ async function verifyRows(table, rows) {
   if (expected.size) throw new Error(`Post-import verification failed for ${table}: ${expected.size} expected row(s) are missing.`);
 }
 async function upsert(table, rows) {
-  for (let start = 0; start < rows.length; start += BATCH_SIZE) {
-    const batch = rows.slice(start, start + BATCH_SIZE);
+  // PostgREST requires every object in a bulk insert/upsert payload to expose
+  // the same keys. Different source record kinds populate different optional
+  // columns, so normalize rows across the whole table before batching.
+  const columns = [...new Set(rows.flatMap(row => Object.keys(row)))];
+  const normalizedRows = rows.map(row => Object.fromEntries(columns.map(column => [column, row[column] ?? null])));
+  for (let start = 0; start < normalizedRows.length; start += BATCH_SIZE) {
+    const batch = normalizedRows.slice(start, start + BATCH_SIZE);
     await apiRequest(`/rest/v1/${table}?on_conflict=id`, { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(batch) });
     console.log(`Upserted ${table}: ${Math.min(start + batch.length, rows.length)}/${rows.length}`);
   }
