@@ -1,0 +1,68 @@
+name: Import Library to Supabase
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_import:
+        description: Type IMPORT to seed the hosted Library
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: library-supabase-import
+  cancel-in-progress: false
+
+jobs:
+  import-and-verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require explicit import confirmation
+        env:
+          CONFIRM_IMPORT: ${{ inputs.confirm_import }}
+        run: |
+          if [ "$CONFIRM_IMPORT" != "IMPORT" ]; then
+            echo "Type IMPORT in the workflow input to run the hosted import."
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate complete import manifest
+        run: pnpm library:import:dry-run
+
+      - name: Import Library publications and assets
+        env:
+          SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: pnpm library:import
+
+      - name: Repeat import and verify idempotency
+        env:
+          SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: pnpm library:import
+
+      - name: Verify hosted Library search, navigation, and asset delivery
+        env:
+          NEXT_PUBLIC_LYCIUM_BASE_PATH: /Lycium
+          NEXT_PUBLIC_LYCIUM_LIBRARY_SOURCE: supabase
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+        run: pnpm --filter @lycium/web exec playwright test e2e/library-supabase-live.spec.ts --project=chromium
