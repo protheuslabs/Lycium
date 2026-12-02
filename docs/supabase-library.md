@@ -58,7 +58,7 @@ corepack pnpm library:import:dry-run
 corepack pnpm library:import
 ```
 
-The dry run is read-only and validates publication/edition identity, content references, licenses, asset hashes and source-page references. `--apply` uploads assets and idempotently upserts rows by stable ID; rerunning it is safe. Because object storage and Postgres do not share a transaction, an interrupted run may leave unreferenced content-addressed objects; rerunning completes the import, while orphan cleanup is a separate maintenance operation. Current-edition flags are cleared before the new current record is upserted, avoiding uniqueness conflicts during edition promotion. Use `LYCIUM_LIBRARY_SOURCE_ARTIFACT_DIR` to provide the named original acquisition files. A missing source artifact is reported; it does not block importing normalized content. The importer does not download anything from the source URLs.
+The dry run is read-only and validates publication/edition identity, content references, licenses, asset hashes and source-page references. `--apply` uploads assets and idempotently upserts rows by stable ID; rerunning it is safe. Edition promotion runs through a database function that locks the publication and changes its current edition in one transaction, after content and asset verification. An interrupted import therefore leaves the last successfully promoted edition selected. Because object storage and Postgres do not share a transaction, a failed run may leave newly uploaded, unreferenced objects; rerunning completes the import. On reimport, previously public content-addressed objects that no longer have a published, licensed database reference are removed through the Storage API. A deletion cannot recall copies already downloaded or cached by external clients. Use `LYCIUM_LIBRARY_SOURCE_ARTIFACT_DIR` to provide the named original acquisition files. A missing source artifact is reported; it does not block importing normalized content. The importer does not download anything from the source URLs.
 
 Public assets are accepted only with recognizable redistribution-compatible licenses and attribution. Unclear or restricted content is omitted from the public record set or stored only in the private bucket, with a warning. Original PDFs are published only when an edition explicitly opts into `originalDocumentRedistributable`. Verify the relevant rights before changing that flag.
 
@@ -80,7 +80,7 @@ Only a publishable key belongs in `NEXT_PUBLIC_*`. All exposed tables have row-l
 
 ## Hosted deployment (explicit operator step)
 
-No hosted project is linked by this repository by default. For a project that an operator has selected and authorized:
+The repository does not store or hardcode a hosted project link. For an authorized hosted project:
 
 1. Confirm its project reference and database environment.
 2. Set `SUPABASE_ACCESS_TOKEN` and run `corepack pnpm exec supabase link --project-ref <confirmed-ref>`.

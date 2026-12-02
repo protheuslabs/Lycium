@@ -51,6 +51,7 @@ create table public.academic_departments (
   department_code text,
   source_record_id text references public.source_records(id) on delete set null,
   status public.library_record_status not null default 'draft',
+  unique (institution_id, id),
   foreign key (institution_id, campus_id) references public.academic_campuses(institution_id, id) on delete set null (campus_id)
 );
 
@@ -114,13 +115,27 @@ create table public.library_publications (
   isbn text,
   external_identifiers jsonb not null default '[]'::jsonb check (jsonb_typeof(external_identifiers) = 'array'),
   status public.library_record_status not null default 'draft',
-  search_document tsvector generated always as (
-    setweight(to_tsvector('english'::regconfig, coalesce(title, '') || ' ' || coalesce(subtitle, '') || ' ' || coalesce(description, '') || ' ' || coalesce(publisher, '') || ' ' || array_to_string(authors, ' ') || ' ' || array_to_string(editors, ' ')), 'A') ||
-    setweight(to_tsvector('simple'::regconfig, coalesce(title, '') || ' ' || coalesce(subtitle, '') || ' ' || coalesce(description, '') || ' ' || array_to_string(subjects, ' ') || ' ' || array_to_string(tags, ' ')), 'B')
-  ) stored,
+  search_document tsvector not null default ''::tsvector,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+create function public.set_library_publication_search_document()
+returns trigger
+language plpgsql
+set search_path = pg_catalog, public
+as $$
+begin
+  new.search_document :=
+    setweight(to_tsvector('english'::regconfig, coalesce(new.title, '') || ' ' || coalesce(new.subtitle, '') || ' ' || coalesce(new.description, '') || ' ' || coalesce(new.publisher, '') || ' ' || array_to_string(new.authors, ' ') || ' ' || array_to_string(new.editors, ' ')), 'A') ||
+    setweight(to_tsvector('simple'::regconfig, coalesce(new.title, '') || ' ' || coalesce(new.subtitle, '') || ' ' || coalesce(new.description, '') || ' ' || array_to_string(new.subjects, ' ') || ' ' || array_to_string(new.tags, ' ')), 'B');
+  return new;
+end;
+$$;
+create trigger library_publications_search_document_update
+before insert or update of title, subtitle, description, publisher, authors, editors, subjects, tags
+on public.library_publications
+for each row execute function public.set_library_publication_search_document();
 
 create table public.library_editions (
   id text primary key,

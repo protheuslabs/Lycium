@@ -19,6 +19,8 @@ const publicBucket = process.env.SUPABASE_LIBRARY_PUBLIC_BUCKET ?? "library-publ
 const privateBucket = process.env.SUPABASE_LIBRARY_PRIVATE_BUCKET ?? "library-private";
 const sourceArtifactRoot = path.resolve(process.env.LYCIUM_LIBRARY_SOURCE_ARTIFACT_DIR ?? path.join(ROOT, "scripts/library/source-artifacts"));
 const BATCH_SIZE = 250;
+const STORAGE_DELETE_BATCH_SIZE = 1000;
+const REST_PAGE_SIZE = 500;
 const errors = [];
 const warnings = [];
 const publications = [];
@@ -32,6 +34,7 @@ const localAssetById = new Map();
 const allNodeIds = new Set();
 const allPassageIds = new Set();
 const allAssetIds = new Set();
+const selectedPublicAssetsBeforeImport = [];
 
 function fail(message) { errors.push(message); }
 function requireString(value, label) {
@@ -101,7 +104,6 @@ async function validateAndBuild() {
 
     const associated = manifest.editions.filter(edition => edition.publicationId === id);
     if (!associated.length) fail(`${label}: no editions are linked from the manifest.`);
-    const currentId = publication.editionIds?.[0] ?? associated[0]?.id;
     for (const edition of associated) {
       const editionLabel = `edition ${edition.id ?? "(missing id)"}`;
       const editionId = requireString(edition.id, `${editionLabel} id`);
@@ -260,7 +262,7 @@ async function validateAndBuild() {
         extraction_revision: Number(edition.extractionRevision ?? (String(edition.id).match(/-r(\d+)$/)?.[1] ?? 1)),
         language: edition.language ?? publication.language ?? "en", academic_level: edition.academicLevel ?? publication.academicLevel ?? null,
         page_count: edition.importReport?.sourcePageCount ?? null, import_report: edition.importReport,
-        is_current: editionId === currentId, status: editionStatusValue,
+        status: editionStatusValue,
       });
       if (publication.coverAssetId && !localAssetById.has(publication.coverAssetId)) fail(`${label}: cover asset ${publication.coverAssetId} is not present in an imported edition.`);
       if (edition.importReport?.warnings?.length) warnings.push(`${editionLabel}: ${edition.importReport.warnings.length} extraction warning(s) recorded.`);
@@ -277,6 +279,28 @@ async function apiRequest(endpoint, init = {}) {
   const response = await fetch(`${apiRoot}${endpoint}`, { ...init, headers: { ...apiHeaders(), ...init.headers } });
   if (!response.ok) throw new Error(`${init.method ?? "GET"} ${endpoint} failed (${response.status}): ${(await response.text()).slice(0, 500)}`);
   return response.status === 204 ? null : response.json();
+}
+async function apiGetAll(endpoint) {
+  const rows = [];
+  let start = 0;
+  while (true) {
+    const response = await fetch(`${apiRoot}${endpoint}`, {
+      headers: { ...apiHeaders(), "Range-Unit": "items", Range: `${start}-${start + REST_PAGE_SIZE - 1}` },
+    });
+    if (!response.ok) throw new Error(`GET ${endpoint} failed (${response.status}): ${(await response.text()).slice(0, 500)}`);
+    const page = await response.json();
+    rows.push(...page);
+    if (page.length === 0) break;
+    const match = response.headers.get("Content-Range")?.match(/^(\d+)-(\d+)\/(\d+|\*)$/);
+    if (match) {
+      start = Number(match[2]) + 1;
+      if (match[3] !== "*" && start >= Number(match[3])) break;
+    } else {
+      if (page.length < REST_PAGE_SIZE) break;
+      start += page.length;
+    }
+  }
+  return rows;
 }
 async function verifyRows(table, rows) {
   const expected = new Set(rows.map(row => row.id));
@@ -307,13 +331,62 @@ async function uploadAssets() {
   }
   console.log(`Uploaded or refreshed ${uploadedAssets.length} idempotent Storage object(s).`);
 }
-async function clearCurrentEditions(manifest) {
+async function rememberExistingPublicAssets(manifest) {
+  const selected = manifest.publications.filter(item => !publicationFilter || item.id === publicationFilter);
+  const selectedEditionIds = manifest.editions.filter(edition => selected.some(publication => publication.id === edition.publicationId)).map(edition => edition.id);
+  for (let start = 0; start < selectedEditionIds.length; start += 100) {
+    const ids = selectedEditionIds.slice(start, start + 100);
+    const query = new URLSearchParams({ select: "id,edition_id,storage_bucket,storage_path", edition_id: `in.(${ids.join(",")})`, storage_bucket: `eq.${publicBucket}`, access_level: "eq.public" });
+    selectedPublicAssetsBeforeImport.push(...await apiGetAll(`/rest/v1/library_assets?${query}`));
+  }
+}
+async function promoteCurrentEditions(manifest) {
   const selected = manifest.publications.filter(item => !publicationFilter || item.id === publicationFilter);
   for (const publication of selected) {
-    await apiRequest(`/rest/v1/library_editions?publication_id=eq.${encodeURIComponent(publication.id)}&is_current=eq.true`, {
-      method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ is_current: false }),
+    const associated = manifest.editions.filter(edition => edition.publicationId === publication.id);
+    const currentId = publication.editionIds?.[0] ?? associated[0]?.id;
+    const current = associated.find(edition => edition.id === currentId);
+    const editionId = current && statusOf(current.status, statusOf(publication.status)) === "published" ? currentId : null;
+    await apiRequest("/rest/v1/rpc/promote_library_edition", {
+      method: "POST", headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({ p_publication_id: publication.id, p_edition_id: editionId }),
     });
   }
+}
+async function removeOrphanedPublicAssets() {
+  const candidates = [...new Set(selectedPublicAssetsBeforeImport
+    .filter(row => row.storage_bucket === publicBucket && typeof row.storage_path === "string")
+    .map(row => row.storage_path))];
+  const retained = new Set();
+  for (let start = 0; start < candidates.length; start += 100) {
+    const paths = candidates.slice(start, start + 100);
+    const query = new URLSearchParams({
+      select: "storage_path,edition:library_editions!inner(status,publication_id)",
+      storage_bucket: `eq.${publicBucket}`, storage_path: `in.(${paths.join(",")})`,
+      access_level: "eq.public", status: "eq.published",
+      "edition.status": "eq.published",
+    });
+    const references = await apiGetAll(`/rest/v1/library_assets?${query}`);
+    const publicationIds = [...new Set(references
+      .map(reference => reference.edition?.publication_id)
+      .filter(value => typeof value === "string"))];
+    const publishedIds = new Set();
+    for (let publicationStart = 0; publicationStart < publicationIds.length; publicationStart += 100) {
+      const ids = publicationIds.slice(publicationStart, publicationStart + 100);
+      const publicationQuery = new URLSearchParams({ select: "id", id: `in.(${ids.join(",")})`, status: "eq.published" });
+      for (const publication of await apiGetAll(`/rest/v1/library_publications?${publicationQuery}`)) publishedIds.add(publication.id);
+    }
+    for (const reference of references) {
+      if (typeof reference.storage_path === "string" && publishedIds.has(reference.edition?.publication_id)) retained.add(reference.storage_path);
+    }
+  }
+  const orphaned = candidates.filter(storagePath => !retained.has(storagePath));
+  for (let start = 0; start < orphaned.length; start += STORAGE_DELETE_BATCH_SIZE) {
+    await apiRequest(`/storage/v1/object/${encodeURIComponent(publicBucket)}`, {
+      method: "DELETE", body: JSON.stringify({ prefixes: orphaned.slice(start, start + STORAGE_DELETE_BATCH_SIZE) }),
+    });
+  }
+  if (orphaned.length) console.log(`Removed ${orphaned.length} previously public Storage object(s) with no published references.`);
 }
 async function updatePublicationCovers(manifest) {
   for (const publication of manifest.publications.filter(item => !publicationFilter || item.id === publicationFilter)) {
@@ -340,9 +413,9 @@ try {
     } else {
       if (!apiRoot || !/^https?:\/\//i.test(apiRoot)) throw new Error("Set SUPABASE_URL to an authorized Supabase project URL before applying.");
       if (!adminKey) throw new Error("Set SUPABASE_SECRET_KEY (or legacy SUPABASE_SERVICE_ROLE_KEY) before applying. Never use this key in frontend configuration.");
+      await rememberExistingPublicAssets(manifest);
       await upsert("source_records", sources);
       await upsert("library_publications", publications);
-      await clearCurrentEditions(manifest);
       await upsert("library_editions", editions);
       await upsert("library_content_nodes", nodes);
       await upsert("library_passages", passages);
@@ -350,6 +423,8 @@ try {
       await upsert("library_assets", assets);
       await updatePublicationCovers(manifest);
       for (const [table, rows] of [["source_records", sources], ["library_publications", publications], ["library_editions", editions], ["library_content_nodes", nodes], ["library_passages", passages], ["library_assets", assets]]) await verifyRows(table, rows);
+      await promoteCurrentEditions(manifest);
+      await removeOrphanedPublicAssets();
       console.log("Import complete. Re-running with the same manifest is safe; each table and storage path is upserted by stable ID.");
     }
   }

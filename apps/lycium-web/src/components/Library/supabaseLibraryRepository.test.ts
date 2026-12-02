@@ -45,6 +45,33 @@ describe("Supabase Library repository", () => {
     expect(calls[0]?.url.searchParams.get("publication_id")).toBe("in.(pub-1,pub-2)");
   });
 
+  it("paginates large REST reads and batches long publication filters", async () => {
+    const publications = Array.from({ length: 501 }, (_, index) => ({ ...publication, id: `pub-${index.toString().padStart(3, "0")}` }));
+    const calls: Array<{ url: URL; init?: RequestInit }> = [];
+    const fetcher: typeof fetch = vi.fn(async (input, init) => {
+      const url = new URL(String(input));
+      calls.push({ url, init });
+      const table = url.pathname.split("/").at(-1);
+      if (table === "library_publications") {
+        const range = new Headers(init?.headers).get("Range") ?? "0-499";
+        const [start, end] = range.split("-").map(Number);
+        const page = publications.slice(start, end + 1);
+        const last = page.length ? start + page.length - 1 : "*";
+        return Response.json(page, { headers: { "Content-Range": `${page.length ? start : "*"}-${last}/${publications.length}` } });
+      }
+      return Response.json([], { headers: { "Content-Range": "*/0" } });
+    });
+    const repository = createSupabaseLibraryRepository({ url: "https://project.supabase.co", publishableKey: "sb_publishable_test", fetcher });
+
+    const listed = await repository.listPublications();
+    const publicationCalls = calls.filter(call => call.url.pathname.endsWith("/library_publications"));
+    const editionCalls = calls.filter(call => call.url.pathname.endsWith("/library_editions"));
+    expect(listed).toHaveLength(501);
+    expect(publicationCalls.map(call => new Headers(call.init?.headers).get("Range"))).toEqual(["0-499", "500-999"]);
+    expect(editionCalls).toHaveLength(6);
+    expect(editionCalls.every(call => (call.url.searchParams.get("publication_id")?.match(/pub-/g) ?? []).length <= 100)).toBe(true);
+  });
+
   it("uses the indexed RPC, carries source page data, and supports offset pagination", async () => {
     const { repository, calls } = makeRepository();
     const hits = await repository.searchLibrary("atomic content", { offset: 25 }, 10);

@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(21);
+select plan(24);
 
 insert into public.source_records (id, source_kind, source_url, status)
 values
@@ -15,6 +15,7 @@ values
 insert into public.library_editions (id, publication_id, version, source_url, source_record_id, status, is_current)
 values
   ('test-public-edition', 'test-public-book', '1', 'https://example.test/public', 'test-source-public', 'published', true),
+  ('test-next-edition', 'test-public-book', '2', 'https://example.test/public-v2', 'test-source-public', 'published', false),
   ('test-draft-edition', 'test-draft-book', '1', 'https://example.test/draft', 'test-source-draft', 'draft', true);
 
 insert into public.library_content_nodes (id, edition_id, parent_node_id, stable_anchor, title, kind, sort_order, source_url, blocks)
@@ -64,6 +65,9 @@ select throws_ok(
   $$insert into public.library_editions (id, publication_id, version, source_url) values ('bad-edition', 'missing-publication', '1', 'https://example.test')$$,
   '23503', null, 'editions require a valid publication relationship'
 );
+select lives_ok($$select public.promote_library_edition('test-public-book', 'test-next-edition')$$, 'edition promotion succeeds');
+select is((select count(*) from public.library_editions where publication_id = 'test-public-book' and is_current), 1::bigint, 'promotion leaves exactly one current edition');
+select is((select id from public.library_editions where publication_id = 'test-public-book' and is_current), 'test-next-edition', 'promotion atomically selects the requested edition');
 select is((select count(*) from public.academic_catalog_courses), 0::bigint, 'institution catalog records remain distinct from Lycium courses');
 
 select * from finish();

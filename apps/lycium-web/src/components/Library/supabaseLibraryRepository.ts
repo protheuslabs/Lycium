@@ -3,6 +3,8 @@ import type { LibraryRepository, LibrarySearchFilters, LibrarySearchHit } from "
 
 type Row = Record<string, unknown>;
 type Fetcher = typeof fetch;
+const REST_PAGE_SIZE = 500;
+const FILTER_BATCH_SIZE = 100;
 
 export type SupabaseLibraryConfig = {
   url: string;
@@ -107,16 +109,54 @@ export function createSupabaseLibraryRepository(config: SupabaseLibraryConfig): 
     return response.json() as Promise<T>;
   }
 
-  const get = (table: string, query: Record<string, string>) => request<Row[]>(`${table}?${new URLSearchParams(query)}`);
+  async function get(table: string, query: Record<string, string>): Promise<Row[]> {
+    const rows: Row[] = [];
+    let start = 0;
+    while (true) {
+      const response = await fetcher(`${root}/rest/v1/${table}?${new URLSearchParams(query)}`, {
+        headers: {
+          apikey: config.publishableKey,
+          Authorization: `Bearer ${config.publishableKey}`,
+          Accept: "application/json",
+          "Range-Unit": "items",
+          Range: `${start}-${start + REST_PAGE_SIZE - 1}`,
+        },
+      });
+      if (!response.ok) throw new Error(`Supabase Library request failed (${response.status}).`);
+      const page = await response.json() as Row[];
+      rows.push(...page);
+      if (page.length === 0) break;
+
+      const contentRange = response.headers.get("Content-Range");
+      const rangeMatch = contentRange?.match(/^(\d+)-(\d+)\/(\d+|\*)$/);
+      if (rangeMatch) {
+        const next = Number(rangeMatch[2]) + 1;
+        const total = rangeMatch[3] === "*" ? undefined : Number(rangeMatch[3]);
+        if (total !== undefined && next >= total) break;
+        start = next;
+      } else {
+        if (page.length < REST_PAGE_SIZE) break;
+        start += page.length;
+      }
+    }
+    return rows;
+  }
+  const chunks = <T,>(items: T[], size: number) => Array.from({ length: Math.ceil(items.length / size) }, (_, index) => items.slice(index * size, (index + 1) * size));
+  const getByIds = async (table: string, query: Record<string, string>, key: string, ids: string[]) => {
+    if (!ids.length) return [] as Row[];
+    const pages = await Promise.all(chunks(ids, FILTER_BATCH_SIZE).map(batch => get(table, { ...query, [key]: `in.(${batch.join(",")})` })));
+    return pages.flat();
+  };
   const getEditions = (query: Record<string, string>) => get("library_editions", { select: editionColumns, status: "eq.published", order: "is_current.desc,version.desc,id.asc", ...query });
-  const getNodes = (editionIds: string[], includeBlocks: boolean) => editionIds.length ? get("library_content_nodes", {
+  const getNodes = (editionIds: string[], includeBlocks: boolean) => getByIds("library_content_nodes", {
     select: includeBlocks ? nodeColumns : "id,edition_id,parent_node_id,stable_anchor,title,kind,sort_order,source_url,content_path,attribution,license",
-    edition_id: `in.(${editionIds.join(",")})`, order: "edition_id.asc,sort_order.asc,id.asc",
-  }) : Promise.resolve([]);
-  const getAssets = (editionIds: string[]) => editionIds.length ? get("library_assets", { select: assetColumns, edition_id: `in.(${editionIds.join(",")})`, access_level: "eq.public", order: "edition_id.asc,id.asc" }) : Promise.resolve([]);
+    order: "edition_id.asc,sort_order.asc,id.asc",
+  }, "edition_id", editionIds);
+  const getAssets = (editionIds: string[]) => getByIds("library_assets", { select: assetColumns, access_level: "eq.public", order: "edition_id.asc,id.asc" }, "edition_id", editionIds);
   const listEditionRecordsForPublications = async (publicationIds: string[]) => {
     if (!publicationIds.length) return {};
-    const editionRows = await getEditions({ publication_id: `in.(${publicationIds.join(",")})` });
+    const editionPages = await Promise.all(chunks(publicationIds, FILTER_BATCH_SIZE).map(batch => getEditions({ publication_id: `in.(${batch.join(",")})` })));
+    const editionRows = editionPages.flat();
     const ids = editionRows.map(row => string(row, "id"));
     const [nodeRows, assetRows] = await Promise.all([getNodes(ids, false), getAssets(ids)]);
     return Object.fromEntries(publicationIds.map(publicationId => [publicationId, editionRows.filter(row => row.publication_id === publicationId).map(row => mapEdition(row, nodeRows.filter(node => node.edition_id === row.id), assetRows.filter(asset => asset.edition_id === row.id)))]));
@@ -127,7 +167,8 @@ export function createSupabaseLibraryRepository(config: SupabaseLibraryConfig): 
     async listPublications(filters = {}) {
       const rows = await get("library_publications", { select: publicationColumns, status: "eq.published", order: "title.asc,id.asc" });
       const ids = rows.map(row => string(row, "id"));
-      const editions = ids.length ? await get("library_editions", { select: "id,publication_id,is_current,status", publication_id: `in.(${ids.join(",")})`, status: "eq.published", order: "is_current.desc,id.asc" }) : [];
+      const editionPages = await Promise.all(chunks(ids, FILTER_BATCH_SIZE).map(batch => get("library_editions", { select: "id,publication_id,is_current,status", publication_id: `in.(${batch.join(",")})`, status: "eq.published", order: "is_current.desc,id.asc" })));
+      const editions = editionPages.flat();
       return rows.filter(row => !filters.subject || strings(row, "subjects").some(subject => subject.toLowerCase() === filters.subject!.toLowerCase()))
         .map(row => mapPublication(row, editions.filter(edition => edition.publication_id === row.id).map(edition => string(edition, "id"))));
     },
