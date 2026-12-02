@@ -113,6 +113,17 @@ export default function Slideshow() {
     })();
     return () => { mounted = false; };
   }, []);
+  useEffect(() => {
+    const closeMenusOutsideTarget = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      editorRef.current?.querySelectorAll<HTMLDetailsElement>("details.slideshow-menu[open]").forEach(menu => {
+        if (!menu.contains(target)) menu.open = false;
+      });
+    };
+    document.addEventListener("pointerdown", closeMenusOutsideTarget);
+    return () => document.removeEventListener("pointerdown", closeMenusOutsideTarget);
+  }, []);
   useEffect(() => { if (!ready || isHome) return; setSaveState("saving"); const timer = window.setTimeout(() => { const saving = savePresentation(doc).then(() => { setSaveState("saved"); void refreshLibrary(); }).catch(() => { setSaveState("error"); setMessage("Autosave failed. Download a JSON backup from the toolbar."); }).finally(() => { if (pendingSaveRef.current === saving) pendingSaveRef.current = null; }); pendingSaveRef.current = saving; }, 350); return () => clearTimeout(timer); }, [doc, ready, isHome]);
   useEffect(() => { if (isHome || !ready) return; const node = stageRef.current; if (!node) return; let frame = 0; const observer = new ResizeObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(fitSlide); }); observer.observe(node); frame = requestAnimationFrame(fitSlide); return () => { observer.disconnect(); cancelAnimationFrame(frame); }; }, [isHome, ready, showInspector]);
   useEffect(() => { (window as Window & { lyciumSlideshow?: SlideshowApi }).lyciumSlideshow = api; return () => { delete (window as Window & { lyciumSlideshow?: SlideshowApi }).lyciumSlideshow; }; }, [api]);
