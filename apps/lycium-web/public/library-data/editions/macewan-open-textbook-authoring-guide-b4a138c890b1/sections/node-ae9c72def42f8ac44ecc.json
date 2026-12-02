@@ -1,0 +1,147 @@
+{
+  "contentNodeId": "node-ae9c72def42f8ac44ecc",
+  "editionId": "macewan-open-textbook-authoring-guide-b4a138c890b1",
+  "sourceArtifactSha256": "b4a138c890b1965e92738fb136301cedffb974deb515e6d2cabe234b3227e9bb",
+  "blocks": [
+    {
+      "id": "block-51ceb8224af4efd8f98c",
+      "type": "paragraph",
+      "text": "",
+      "html": ""
+    },
+    {
+      "id": "block-296e45a127b8ea784b9c",
+      "type": "heading",
+      "text": "Formulas",
+      "html": "Formulas",
+      "level": 1
+    },
+    {
+      "id": "block-09c26dfb31b559da8160",
+      "type": "paragraph",
+      "text": "In this section, we review how to add accessible formulas to your content, including math equations or science formulas using LaTex or MathType.",
+      "html": "In this section, we review how to add accessible formulas to your content, including m<span>ath equations or science formulas using </span>LaTex or MathType."
+    },
+    {
+      "id": "block-08763d2c4eb1166d1efb",
+      "type": "heading",
+      "text": "What Do You Need To Do?",
+      "html": "What Do You Need To Do?",
+      "level": 2
+    },
+    {
+      "id": "block-b64d54a1c8c1bad20c11",
+      "type": "paragraph",
+      "text": "There are several ways to handle equations, from images with ALT tags to MathML. Having access to an equation editor such as MathType or MathMagic can streamline the processing and conversion of equations considerably. These tools are similar to equation editors found in the ANGEL HTML Editor and Microsoft Office.",
+      "html": "There are several ways to handle equations, from images with ALT tags to MathML. Having access to an equation editor such as MathType or MathMagic can streamline the processing and conversion of equations considerably. These tools are similar to equation editors found in the ANGEL HTML Editor and Microsoft Office."
+    },
+    {
+      "id": "block-391f059ddbb6f739a1ab",
+      "type": "heading",
+      "text": "MathML",
+      "html": "MathML",
+      "level": 3
+    },
+    {
+      "id": "block-d34747001ae10d77be93",
+      "type": "paragraph",
+      "text": "Math ML is a text-based XML markup language designed for math equations. Browsers that support MathML are able to translate the XML into a formatted equation. Since MathML with MathJax can be rendered in many systems, including HTML, it is considered the best choice for accessibility.",
+      "html": "<a href=\"https://accessibility.psu.edu/math/mathml\">Math ML</a> is a text-based XML markup language designed for math equations. Browsers that support MathML are able to translate the XML into a formatted equation. Since MathML with MathJax can be rendered in many systems, including HTML, it is considered the best choice for accessibility."
+    },
+    {
+      "id": "block-2f537d71bae5ccd8135f",
+      "type": "paragraph",
+      "text": "MathML may vary from system to system and the content can change rapidly.",
+      "html": "MathML may vary from system to system and the content can change rapidly."
+    },
+    {
+      "id": "block-0c5423880c522b071520",
+      "type": "heading",
+      "text": "Image with ALT tag",
+      "html": "Image with ALT tag",
+      "level": 3
+    },
+    {
+      "id": "block-31da8e7d064f964f1400",
+      "type": "paragraph",
+      "text": "Another option is to create an image of an equation (or export it from an equation editor) and then insert the image into a document with an ALT tag (See Add Captions to Images). However, complex equations may require alt text descriptions longer than the recommended 125 characters. For complex equations, consider using MathML.",
+      "html": "Another option is to create an image of an equation (or export it from an equation editor) and then insert the image into a document with an ALT tag (See <a href=\"chapter-012-adding-and-editing-images.xhtml#AddCaptions\">Add Captions to Images</a>). However, complex equations may require alt text descriptions longer than the recommended 125 characters. For complex equations, consider using MathML."
+    },
+    {
+      "id": "block-87681575970b50d03be3",
+      "type": "paragraph",
+      "text": "Note: ALT tags can be written in Nemeth MathSpeak for students who have learned that system.",
+      "html": "<strong>Note:</strong> ALT tags can be written in Nemeth MathSpeak for students who have learned that system."
+    },
+    {
+      "id": "block-bb8eac0784ad228dee19",
+      "type": "paragraph",
+      "text": "Example 1– an equation in HTML:",
+      "html": "<strong>Example 1– an equation in HTML:  </strong>"
+    },
+    {
+      "id": "block-443a0fa6720a8d385530",
+      "type": "figure",
+      "caption": "Figure 6.7.1 Equation example",
+      "note": "Caption retained from the EPUB. Its image was omitted because asset-level reuse rights were not verified."
+    },
+    {
+      "id": "block-954542c7c9f192899adf",
+      "type": "paragraph",
+      "text": "The equivalent ALT tag:",
+      "html": "The equivalent ALT tag:"
+    },
+    {
+      "id": "block-f919cd88b6378773584c",
+      "type": "paragraph",
+      "text": "ALT= “m equals begin fraction m sub 0 over begin square root 1 minus begin fraction v sup 2 over c sup 2 end fraction end square root end fraction”",
+      "html": "ALT= “m equals begin fraction m sub 0 over begin square root 1 minus begin fraction v sup 2 over c sup 2 end fraction end square root end fraction”"
+    },
+    {
+      "id": "block-aa27e2451e04ed093046",
+      "type": "heading",
+      "text": "LaTeX",
+      "html": "<a></a>LaTeX",
+      "level": 3
+    },
+    {
+      "id": "block-507bd826fa6e38155b50",
+      "type": "paragraph",
+      "text": "LaTeX is a math markup language familiar to many in the science and math community. It is not currently supported by screen reader technology. However, it is fairly simple to convert LaTeX to an image or MathML in most equation editors.",
+      "html": "LaTeX is a math markup language familiar to many in the science and math community. It is not currently supported by screen reader technology<b>. </b>However, it is fairly simple to convert LaTeX to an image or MathML in most equation editors."
+    },
+    {
+      "id": "block-a99ab04d2dafda3413e3",
+      "type": "paragraph",
+      "text": "To import LaTeX, follow these steps in MathMagic and MathType:",
+      "html": "To import LaTeX, follow these steps in MathMagic and MathType:"
+    },
+    {
+      "id": "block-02be1e46b685a3aec24b",
+      "type": "list",
+      "items": [
+        "Copy a piece of LaTeX code such as m &= \\frac{m_0}{\\sqrt{1-\\frac{v^2}{c^2}}} into an equation editor’s main editing window.",
+        "The equation should appear fully formatted. Make minor adjustments as needed."
+      ],
+      "ordered": true
+    },
+    {
+      "id": "block-b2c9927ab85cc4943001",
+      "type": "paragraph",
+      "text": "During user testing at BCcampus, students indicated that it would helpful to have an audio file of the formula or equation. The audio file would be placed beside the formula or equation and would allow the user to hear exactly how the formula or equation is interpreted.",
+      "html": "During user testing at BCcampus, students indicated that it would helpful to have an audio file of the formula or equation. The audio file would be placed beside the formula or equation and would allow the user to hear exactly how the formula or equation is interpreted.<span></span>"
+    },
+    {
+      "id": "block-ecc0605d776c059d9993",
+      "type": "paragraph",
+      "text": "",
+      "html": ""
+    },
+    {
+      "id": "block-f577713ed920464c5ff6",
+      "type": "paragraph",
+      "text": "",
+      "html": ""
+    }
+  ]
+}

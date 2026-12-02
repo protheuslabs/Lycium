@@ -1,0 +1,110 @@
+{
+  "contentNodeId": "node-3751bf6a10f17a4ee8d3",
+  "editionId": "macewan-open-textbook-authoring-guide-b4a138c890b1",
+  "sourceArtifactSha256": "b4a138c890b1965e92738fb136301cedffb974deb515e6d2cabe234b3227e9bb",
+  "blocks": [
+    {
+      "id": "block-0b867662339d0d6513aa",
+      "type": "paragraph",
+      "text": "",
+      "html": ""
+    },
+    {
+      "id": "block-b0084710d9b82a07fbc5",
+      "type": "heading",
+      "text": "Adding Audio",
+      "html": "Adding Audio",
+      "level": 1
+    },
+    {
+      "id": "block-7ed162e807830ecfd608",
+      "type": "paragraph",
+      "text": "Find Openly Licensed Audio",
+      "html": "Find Openly Licensed Audio"
+    },
+    {
+      "id": "block-a5913a29e7a0c8ef404b",
+      "type": "paragraph",
+      "text": "Below are some good places to find openly licensed audio. Check license terms for individual audio as they vary.",
+      "html": "Below are some good places to find openly licensed audio. Check license terms for individual audio as they vary."
+    },
+    {
+      "id": "block-1777d81d653fe93fbea8",
+      "type": "list",
+      "items": [
+        "CCMixter: Locate samples and mixes under Creative Commons licenses.",
+        "Digital History: Provides a variety of songs believed to be copyright free for non-profit and educational use.",
+        "Internet Archive: Search and limit to Audio. Be sure to check the License and/or Copyright Notice appearing alongside individual works.",
+        "Musopen: Search for and download music in the public domain."
+      ],
+      "ordered": false
+    },
+    {
+      "id": "block-30775d8260cf190088fb",
+      "type": "heading",
+      "text": "Uploading an Audio File",
+      "html": "Uploading an Audio File",
+      "level": 2
+    },
+    {
+      "id": "block-1970f3dd79eada33b065",
+      "type": "paragraph",
+      "text": "Audio should be in MP3 format.",
+      "html": "Audio should be in <strong>MP3</strong> format."
+    },
+    {
+      "id": "block-7737c89e81357e7f0b9e",
+      "type": "paragraph",
+      "text": "To upload an audio file, log in and select Media from the administrator side bar to the left.",
+      "html": "To upload an audio file, log in and select <strong>Media</strong> from the administrator side bar to the left."
+    },
+    {
+      "id": "block-8f0772e837799efe76f5",
+      "type": "paragraph",
+      "text": "Select Add New and upload your file. It will appear below.",
+      "html": "Select <strong>Add New </strong>and upload your file. It will appear below."
+    },
+    {
+      "id": "block-5f422536f4dff0c73c6a",
+      "type": "paragraph",
+      "text": "Go to the section of the chapter where you would like your audio to appear and select Add Media.",
+      "html": "Go to the section of the chapter where you would like your audio to appear and select <strong>Add Media</strong>."
+    },
+    {
+      "id": "block-3c7aaeb27f23cf55088a",
+      "type": "paragraph",
+      "text": "Select the audio file and select Insert into chapter and Save.",
+      "html": "Select the audio file and select <strong>Insert into chapter </strong>and <strong>Save</strong>."
+    },
+    {
+      "id": "block-b01585c6461e51360d5e",
+      "type": "paragraph",
+      "text": "Here is an example of how audio will appear:",
+      "html": "Here is an example of how audio will appear:"
+    },
+    {
+      "id": "block-204c8f96ff031535b881",
+      "type": "paragraph",
+      "text": "",
+      "html": " "
+    },
+    {
+      "id": "block-88c03ff594d0c58c6186",
+      "type": "paragraph",
+      "text": "https://openbooks.macewan.ca/authorsguide/wp-content/uploads/sites/4/2019/11/felix_blume_animals_toads_frogs_night_pond_village_light_distant_chatter_in_bg.mp3",
+      "html": ""
+    },
+    {
+      "id": "block-7d89ec46d09b3927393f",
+      "type": "paragraph",
+      "text": "Toads and frogs in pond, village, light distant chatter from villagers by Felix Blume licensed under CC0 1.0 Universal License",
+      "html": "<a href=\"https://www.zapsplat.com/music/toads-and-frogs-in-pond-village-light-distant-chatter-from-villagers\">Toads and frogs in pond, village, light distant chatter from villagers</a> by <a href=\"https://www.zapsplat.com/author/felix-blume\">Felix Blume</a> licensed under <a href=\"https://creativecommons.org/publicdomain/zero/1.0\">CC0 1.0 Universal License</a>"
+    },
+    {
+      "id": "block-86eda178e350225db92c",
+      "type": "paragraph",
+      "text": "We recommend adding any applicable attributions centered beneath the audio, as shown above, or in a Media Attributions section at the end of the chapter or section.",
+      "html": "We recommend adding any applicable attributions centered beneath the audio, as shown above, or in a <em>Media Attributions</em> section at the end of the chapter or section."
+    }
+  ]
+}

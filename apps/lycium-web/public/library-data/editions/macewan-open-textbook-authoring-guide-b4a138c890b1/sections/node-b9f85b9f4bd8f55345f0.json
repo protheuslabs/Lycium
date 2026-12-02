@@ -1,0 +1,57 @@
+{
+  "contentNodeId": "node-b9f85b9f4bd8f55345f0",
+  "editionId": "macewan-open-textbook-authoring-guide-b4a138c890b1",
+  "sourceArtifactSha256": "b4a138c890b1965e92738fb136301cedffb974deb515e6d2cabe234b3227e9bb",
+  "blocks": [
+    {
+      "id": "block-047de7db54517c07d47c",
+      "type": "paragraph",
+      "text": "2",
+      "html": "2"
+    },
+    {
+      "id": "block-e1c4333abc2582b4029f",
+      "type": "heading",
+      "text": "Open Textbooks at MacEwan",
+      "html": "Open Textbooks at MacEwan",
+      "level": 1
+    },
+    {
+      "id": "block-53ca36ee1be083c638c6",
+      "type": "paragraph",
+      "text": "MacEwan University is committed to providing affordable, accessible and relevant teaching materials to its students. With this in mind, MacEwan Open Books was launched as a pilot project in 2019 with support from MacEwan University Library, the Students’ Association of MacEwan University (SAMU), and the Office of the Provost.",
+      "html": "MacEwan University is committed to providing affordable, accessible and relevant teaching materials to its students. With this in mind, <a href=\"https://openbooks.macewan.ca\">MacEwan Open Books</a> was launched as a pilot project in 2019 with support from MacEwan University Library, the Students’ Association of MacEwan University (SAMU), and the Office of the Provost."
+    },
+    {
+      "id": "block-d00d86f85b79bf44de0e",
+      "type": "paragraph",
+      "text": "The service opened to all MacEwan faculty and staff members interested in open textbook creation in June of 2022.",
+      "html": "The service opened to all MacEwan faculty and staff members interested in open textbook creation in June of 2022."
+    },
+    {
+      "id": "block-5998d8c9388b9e34dc10",
+      "type": "paragraph",
+      "text": "Works hosted by MacEwan Open Books are done so in accordance with the service’s Terms of Use.",
+      "html": "Works hosted by MacEwan Open Books are done so in accordance with the service’s <a href=\"https://openbooks.macewan.ca/terms-of-use\">Terms of Use</a>."
+    },
+    {
+      "id": "block-6ec7f7e4f85d767efdfe",
+      "type": "heading",
+      "text": "Why Are Open Textbooks Important For MacEwan University?",
+      "html": "Why Are Open Textbooks Important For MacEwan University?",
+      "level": 2
+    },
+    {
+      "id": "block-f4861db2b10b7d45fc24",
+      "type": "paragraph",
+      "text": "Open textbooks reduce barriers to education by providing students with low or no-cost learning materials in a variety of online, accessible formats.",
+      "html": "Open textbooks reduce barriers to education by providing students with low or no-cost learning materials in a variety of online, accessible formats."
+    },
+    {
+      "id": "block-e1a0374e94f8a6f5b809",
+      "type": "paragraph",
+      "text": "They also benefit instructors by providing opportunities to easily create new content, and adapt, refine and enhance existing materials to meet learners’ needs.",
+      "html": "They also benefit instructors by providing opportunities to easily create new content, and adapt, refine and enhance existing materials to meet learners’ needs."
+    }
+  ]
+}

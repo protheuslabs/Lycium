@@ -1,0 +1,106 @@
+{
+  "contentNodeId": "node-d5a87d96b575b85442ab",
+  "editionId": "macewan-open-textbook-authoring-guide-b4a138c890b1",
+  "sourceArtifactSha256": "b4a138c890b1965e92738fb136301cedffb974deb515e6d2cabe234b3227e9bb",
+  "blocks": [
+    {
+      "id": "block-abee824d4f176b14f497",
+      "type": "paragraph",
+      "text": "",
+      "html": ""
+    },
+    {
+      "id": "block-ac295d3563fb9f7c3543",
+      "type": "heading",
+      "text": "Adding H5P Interactive Content",
+      "html": "Adding H5P Interactive Content",
+      "level": 1
+    },
+    {
+      "id": "block-be32c86e01fd1b9ebbdc",
+      "type": "heading",
+      "text": "Instructions for Adding H5P Elements to Your Book",
+      "html": "Instructions for Adding H5P Elements to Your Book",
+      "level": 2
+    },
+    {
+      "id": "block-57d70a5776f2925cce8d",
+      "type": "list",
+      "items": [
+        "Navigate to the H5P Content menu and select Add New.",
+        "Select a content type from the dropdown menu.",
+        "If not already installed, click Get and follow the steps indicated (if necessary).",
+        "Enter the information for your quiz/activity, etc.",
+        "Click on Create when you’re done!"
+      ],
+      "ordered": true
+    },
+    {
+      "id": "block-c006dc7224ab890854c2",
+      "type": "paragraph",
+      "text": "Now that you’ve created your element, you can add it to your chapter. To do so:",
+      "html": "Now that you’ve created your element, you can add it to your chapter. To do so:"
+    },
+    {
+      "id": "block-e35d6180b982ca270ae7",
+      "type": "list",
+      "items": [
+        "Copy the shortcode displayed in the top right of the screen.",
+        "Navigate to the chapter where you would like to add the element.",
+        "Paste the shortcode into place (you can do this in the visual editor, no need to switch to text).",
+        "Save your chapter.",
+        "View the web version to see the element in action.",
+        "Export other desired formats to see the fallback message (e.g., how the H5P appears in a PDF, which is typically a link to the content online)."
+      ],
+      "ordered": true
+    },
+    {
+      "id": "block-ea194f568cbdd7b68a08",
+      "type": "paragraph",
+      "text": "Here’s an example of creating a simple multiple-choice question:",
+      "html": "Here’s an example of creating a simple multiple-choice question:"
+    },
+    {
+      "id": "block-3cbf0d0027116a3c8ea8",
+      "type": "figure",
+      "caption": "Figure 3.11.1 Find the “Add New” option under the H5P Content menu.",
+      "note": "Caption retained from the EPUB. Its image was omitted because asset-level reuse rights were not verified."
+    },
+    {
+      "id": "block-f2fa48a18c46f3291a09",
+      "type": "figure",
+      "caption": "Figure 3.11.2 Click on “Get” and follow steps to install content type. Figure 3.11.2 Click on “Get” and follow steps to install content type.",
+      "note": "Caption retained from the EPUB. Its image was omitted because asset-level reuse rights were not verified."
+    },
+    {
+      "id": "block-dc0ac220709b7f073cec",
+      "type": "figure",
+      "caption": "Figure 3.11.3 Enter your questions, answers and other info to create your quiz.",
+      "note": "Caption retained from the EPUB. Its image was omitted because asset-level reuse rights were not verified."
+    },
+    {
+      "id": "block-04c66b384ff5dffb9e96",
+      "type": "figure",
+      "caption": "Figure 3.11.4 Once you’ve created your quiz, copy the shortcode indicated in the top right. Figure 3.11.4 Once you’ve created your quiz, copy the shortcode indicated in the top right.",
+      "note": "Caption retained from the EPUB. Its image was omitted because asset-level reuse rights were not verified."
+    },
+    {
+      "id": "block-bc627b5525db3f79a58c",
+      "type": "figure",
+      "caption": "Figure 3.11.5 Paste the shortcode into your chapter where you want your quiz to appear.",
+      "note": "Caption retained from the EPUB. Its image was omitted because asset-level reuse rights were not verified."
+    },
+    {
+      "id": "block-a556fb93d09770d3b401",
+      "type": "figure",
+      "caption": "Figure 3.11.6 Save and view in the webbook. Figure 3.11.6 Save and view in the webbook.",
+      "note": "Caption retained from the EPUB. Its image was omitted because asset-level reuse rights were not verified."
+    },
+    {
+      "id": "block-237e7f25048d2d183f82",
+      "type": "figure",
+      "caption": "Figure 3.11.7 Display in PDF Figure 3.11.8 Display in epub",
+      "note": "Caption retained from the EPUB. Its image was omitted because asset-level reuse rights were not verified."
+    }
+  ]
+}

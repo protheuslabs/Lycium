@@ -1,0 +1,211 @@
+{
+  "contentNodeId": "node-119601812cbecc4527e1",
+  "editionId": "macewan-open-textbook-authoring-guide-b4a138c890b1",
+  "sourceArtifactSha256": "b4a138c890b1965e92738fb136301cedffb974deb515e6d2cabe234b3227e9bb",
+  "blocks": [
+    {
+      "id": "block-b82811963a3bd9667cc4",
+      "type": "paragraph",
+      "text": "",
+      "html": ""
+    },
+    {
+      "id": "block-3d5acc3c20fdae54783b",
+      "type": "heading",
+      "text": "Working with Authors",
+      "html": "Working with Authors",
+      "level": 1
+    },
+    {
+      "id": "block-57ece64cc5f87c5c6741",
+      "type": "paragraph",
+      "text": "To assist textbooks authors through the writing process, provide them with a set of guidelines and a chapter template to use when writing. Comprehensive guidelines and clear expectations will help ensure that each author composes their chapter in a standardized format, reducing the need for major structural edits and giving the book a unified look and feel.",
+      "html": "To assist textbooks authors through the writing process, provide them with a set of guidelines and a chapter template to use when writing. Comprehensive guidelines and clear expectations will help ensure that each author composes their chapter in a standardized format, reducing the need for major structural edits and giving the book a unified look and feel."
+    },
+    {
+      "id": "block-d80208f7e6e2425e8eea",
+      "type": "paragraph",
+      "text": "Your authors should have access to a project summary document that provides an overview of the project. You can also ask authors to sign a contributor agreement or memoranda of understanding that sets out expectations, clarifies their role, and gives them a clear sense of the process of editing and revision.",
+      "html": "Your authors should have access to a <a href=\"https://press.rebus.community/the-rebus-guide-to-publishing-open-textbooks/chapter/project-summary-template\">project summary document</a> that provides an overview of the project. You can also ask authors to sign a <a href=\"https://press.rebus.community/the-rebus-guide-to-publishing-open-textbooks/chapter/contributor-mou-template\">contributor agreement or memoranda of understanding</a> that sets out expectations, clarifies their role, and gives them a clear sense of the process of editing and revision."
+    },
+    {
+      "id": "block-71156e92987ef40ff475",
+      "type": "paragraph",
+      "text": "Finally, you can provide them with a style guide and chapter prototype. Comprehensive guidelines and clear expectations will help ensure that each author composes their chapter in a standardized format, reducing the need for major structural edits and giving the book a unified look and feel.",
+      "html": "Finally, you can provide them with a <a href=\"chapter-019-style-guide.xhtml\">style guide</a> and <a href=\"chapter-020-chapter-prototype.xhtml\">chapter prototype</a>. Comprehensive guidelines and clear expectations will help ensure that each author composes their chapter in a standardized format, reducing the need for major structural edits and giving the book a unified look and feel."
+    },
+    {
+      "id": "block-d94b548d27ab8a588a0f",
+      "type": "heading",
+      "text": "Define an Audience and Reading Level",
+      "html": "Define an Audience and Reading Level",
+      "level": 2
+    },
+    {
+      "id": "block-30fc58b254b45f5b2488",
+      "type": "paragraph",
+      "text": "Referring to your project summary, clarify the ideal length for each chapter, the reading level, tone, and intended audience including the regional focus.",
+      "html": "Referring to your project summary, clarify the ideal length for each chapter, the reading level, tone, and intended audience including the regional focus."
+    },
+    {
+      "id": "block-f5e8bc66f567e5fc58a5",
+      "type": "paragraph",
+      "text": "Define the reading level for the chapter – set a specific grade level (or equivalent reading level) and, if possible, provide an example text written at that level. Provide a link to some form of reading level checker and ask authors to check their text as they write. The WebFX Readability Test Tool is one example of an online reading level checker. This LEXILE Framework for Reading Map [pdf] provides examples of well-known books at each reading level.",
+      "html": "Define the <strong>reading level</strong> for the chapter – set a specific grade level (or equivalent reading level) and, if possible, provide an example text written at that level. Provide a link to some form of reading level checker and ask authors to check their text as they write. The <a href=\"https://www.webfx.com/tools/read-able\">WebFX Readability Test Tool</a> is one example of an online reading level checker. This <a href=\"https://lexile.com/wp-content/uploads/2018/06/Accessible-11x17-Lexile-Map.pdf\">LEXILE Framework for Reading Map [pdf]</a> provides examples of well-known books at each reading level."
+    },
+    {
+      "id": "block-1bcbbc628328f6e568d7",
+      "type": "paragraph",
+      "text": "Set a tone for your book – Would you like authors to use a more conversational style of writing or a formal style? Should they write the book in the second person or third person? Will readers be familiar with the terminology associated with the topic, or should specialized and technical language be either avoided or defined within the text?",
+      "html": "Set a <strong>tone</strong> for your book – Would you like authors to use a more conversational style of writing or a formal style? Should they write the book in the second person or third person? Will readers be familiar with the terminology associated with the topic, or should specialized and technical language be either avoided or defined within the text?"
+    },
+    {
+      "id": "block-5a0604ed5daf90f05b43",
+      "type": "paragraph",
+      "text": "What is the audience for your book? Does your book have a regional focus? For example, are you aiming to produce a global edition, with diverse examples from around the world, or are you aiming to produce a local edition, with examples limited to a particular country or region?",
+      "html": "What is the <strong>audience</strong> for your book? Does your book have a <strong>regional focus</strong>? For example, are you aiming to produce a global edition, with diverse examples from around the world, or are you aiming to produce a local edition, with examples limited to a particular country or region?"
+    },
+    {
+      "id": "block-e65ddcb6f5e7f1bfaa46",
+      "type": "heading",
+      "text": "Links",
+      "html": "Links",
+      "level": 2
+    },
+    {
+      "id": "block-d2e6d4d968a67e8bfc76",
+      "type": "paragraph",
+      "text": "Provide authors with examples of how and when to include links within the text. For example, you can set expectations for how much authors should link out to content rather than include the content within the book. When linking out, ensure authors choose links to sites that are accessible, work on multiple browsers, and don’t require plugins.",
+      "html": "Provide authors with examples of how and when to include links within the text. For example, you can set expectations for how much authors should <strong>link out</strong> to content rather than include the content within the book. When linking out, ensure authors choose links to sites that are accessible, work on multiple browsers, and don’t require plugins."
+    },
+    {
+      "id": "block-fced606ac8f611616889",
+      "type": "paragraph",
+      "text": "Ask that authors use links that can be opened regardless of geographic region—for example, not linking to videos or other media that can only be accessed from a particular country. Wherever possible, ask authors to use permalinks to reduce the amount of effort that needs to be spent replacing expired links.",
+      "html": "Ask that authors use links that can be opened regardless of <strong>geographic region</strong>—for example, not linking to videos or other media that can only be accessed from a particular country. Wherever possible, ask authors to use <strong>permalinks</strong> to reduce the amount of effort that needs to be spent replacing expired links."
+    },
+    {
+      "id": "block-1745a7b2f152586c47d7",
+      "type": "paragraph",
+      "text": "Ask authors to keep links accessible to screen readers by using clear and meaningful link text and avoiding links that are plain URLs or that say “Read More” or “Click Here.” To learn more, visit our chapter on accessible weblinks.",
+      "html": "Ask authors to keep links <strong>accessible</strong> to screen readers by using clear and meaningful link text and avoiding links that are plain URLs or that say “Read More” or “Click Here.” To learn more, visit our <a href=\"chapter-036-weblinks.xhtml\">chapter on accessible weblinks</a>."
+    },
+    {
+      "id": "block-517fa10e9371269a8b61",
+      "type": "heading",
+      "text": "Citations",
+      "html": "Citations",
+      "level": 2
+    },
+    {
+      "id": "block-0590ab7195169bd259f9",
+      "type": "paragraph",
+      "text": "Let authors know how they should handle in-text citations as well as reference lists. Rebus Community has developed this boilerplate for their author guidelines:",
+      "html": "Let authors know how they should handle <strong>in-text citations</strong> as well as <strong>reference lists.</strong> Rebus Community has developed this boilerplate for their <a href=\"https://press.rebus.community/the-rebus-guide-to-publishing-open-textbooks/chapter/author-guide-template\">author guidelines</a>:"
+    },
+    {
+      "id": "block-4dadcf9dd79fa2f94c18",
+      "type": "paragraph",
+      "text": "“Citations should follow the [MLA/APA/Chicago etc.] style. References to historical figures should include the dates of birth and death in parentheses, such as Karl Marx (1813-1883). The text as a whole will be edited in accordance with the [Chicago Manual of Style].”",
+      "html": "“Citations should follow the [MLA/APA/Chicago etc.] style. References to historical figures should include the dates of birth and death in parentheses, such as Karl Marx (1813-1883). The text as a whole will be edited in accordance with the [Chicago Manual of Style].”"
+    },
+    {
+      "id": "block-bc068cf9964dd907df0f",
+      "type": "heading",
+      "text": "Visual Resources and Media",
+      "html": "Visual Resources and Media",
+      "level": 2
+    },
+    {
+      "id": "block-9fc48047673df4689bb3",
+      "type": "paragraph",
+      "text": "Provide authors with any standards you have for image size (minimum pixel width or height), orientation (landscape or portrait), and resolution (DPI or dots per inch). For example, “images must be no more than 500px wide, landscape orientation, and at least 72 DPI.”",
+      "html": "Provide authors with any standards you have for <strong>image size</strong> (minimum pixel width or height), <strong>orientation</strong> (landscape or portrait), and <strong>resolution</strong> (DPI or dots per inch). For example, “images must be no more than 500px wide, landscape orientation, and at least 72 DPI.”"
+    },
+    {
+      "id": "block-5aca11ad5e14257f261a",
+      "type": "paragraph",
+      "text": "For each image, ask authors to provide a full citation, including licensing information and URL if available, a caption, and alternate text for the image for accessibility. Let authors know if you expect all media to carry a specific license, for example (CC-BY, CC-BY-SA, or CC0).",
+      "html": "For each image, ask authors to provide a full citation, including licensing information and URL if available, a caption, and <a href=\"chapter-034-images.xhtml\">alternate text for the image</a> for accessibility. Let authors know if you expect all media to carry a <strong>specific license</strong>, for example (CC-BY, CC-BY-SA, or CC0)."
+    },
+    {
+      "id": "block-df558aa3f3e412dbab9a",
+      "type": "paragraph",
+      "text": "If using Google Docs to share drafts, make sure to create a file folder for images to be used in each chapter, along with a naming structure for files.",
+      "html": "If using Google Docs to share drafts, make sure to create a file folder for images to be used in each chapter, along with a naming structure for files."
+    },
+    {
+      "id": "block-9ee492cb86d8ba8a703b",
+      "type": "heading",
+      "text": "Using Pressbooks",
+      "html": "Using Pressbooks",
+      "level": 2
+    },
+    {
+      "id": "block-b52ba5382b96c4ec8383",
+      "type": "paragraph",
+      "text": "Pressbooks includes a set of features that can be inserted into your chapter. If you would like to use any of them, make note of this in your chapter prototype. This will help authors know what type of content they must include and help editors keep the chapters standardized.",
+      "html": "Pressbooks includes a set of features that can be inserted into your chapter. If you would like to use any of them, make note of this in your <a href=\"chapter-020-chapter-prototype.xhtml\">chapter prototype</a>. This will help authors know what type of content they must include and help editors keep the chapters standardized."
+    },
+    {
+      "id": "block-09232641f99ce1bcf85d",
+      "type": "paragraph",
+      "text": "When editing a chapter in Pressbooks, you will see options like these for formatting the text:",
+      "html": "When editing a chapter in Pressbooks, you will see options like these for formatting the text:"
+    },
+    {
+      "id": "block-1af1841d4b866a022ec5",
+      "type": "paragraph",
+      "text": "",
+      "html": ""
+    },
+    {
+      "id": "block-452c66738b8fa28e2f84",
+      "type": "paragraph",
+      "text": "Your chapter prototype should set out rules for the use of any of the Pressbooks features that appear in the image above that you intend to use:",
+      "html": "Your chapter prototype should set out rules for the use of any of the Pressbooks features that appear in the image above that you intend to use:"
+    },
+    {
+      "id": "block-630f1a42124103fb2c19",
+      "type": "list",
+      "items": [
+        "Headings",
+        "Bold / Italics / Underline",
+        "Bullets / Numbers",
+        "Blockquotes",
+        "Text alignment and justification",
+        "Links",
+        "Textboxes and sidebars",
+        "Special characters",
+        "Tables",
+        "Anchor links",
+        "Superscripts and Subscripts",
+        "Footnotes",
+        "Glossary Terms"
+      ],
+      "ordered": true
+    },
+    {
+      "id": "block-43166695efa740c9aeb3",
+      "type": "paragraph",
+      "text": "Pressbooks provides a set of pre-made textbox features that you can use to structure your chapters:",
+      "html": "Pressbooks provides a set of pre-made textbox features that you can use to structure your chapters:"
+    },
+    {
+      "id": "block-9a726469e558f9fe462f",
+      "type": "list",
+      "items": [
+        "Learning Objectives (LO)",
+        "Key Takeaways (KT)",
+        "Exercises (EX)"
+      ],
+      "ordered": true
+    },
+    {
+      "id": "block-3c8c1f96f7528f07d7f3",
+      "type": "paragraph",
+      "text": "Your prototype should include a template for how these features should be used (for example, providing formatting guidelines and length expectations) as well as indicate to authors how many of each feature should be included.",
+      "html": "Your prototype should include a template for how these features should be used (for example, providing formatting guidelines and length expectations) as well as indicate to authors how many of each feature should be included."
+    }
+  ]
+}

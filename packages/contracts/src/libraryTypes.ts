@@ -9,8 +9,11 @@ export type LibraryLicense = {
 };
 
 type LibraryContentBlockMeta = { id: string; sourcePage?: number; note?: string };
+export type LibraryStructuredListItem = { text: string; children?: LibraryStructuredListItem[]; childrenOrdered?: boolean };
+export type LibraryExerciseQuestion = { label: string; text: string; children?: LibraryExerciseQuestion[] };
 export type LibraryContentBlock =
-  | (LibraryContentBlockMeta & { type: "paragraph" | "heading" | "list" | "equation" | "definition" | "worked-example" | "exercise" | "solution" | "learning-objectives" | "generic"; text?: string; html?: string; level?: number; items?: string[]; ordered?: boolean; attribution?: string })
+  | (LibraryContentBlockMeta & { type: "paragraph" | "heading" | "list" | "equation" | "definition" | "worked-example" | "solution" | "learning-objectives" | "generic"; text?: string; html?: string; level?: number; items?: string[]; structuredItems?: LibraryStructuredListItem[]; ordered?: boolean; attribution?: string })
+  | (LibraryContentBlockMeta & { type: "exercise"; text?: string; label?: string; questions?: LibraryExerciseQuestion[] })
   | (LibraryContentBlockMeta & { type: "figure"; assetId?: string; caption?: string; alt?: string; attribution?: string })
   | (LibraryContentBlockMeta & { type: "table"; caption?: string; headers?: string[]; rows: string[][]; sourceText?: string; attribution?: string });
 
@@ -78,6 +81,7 @@ export type LibraryPublication = {
   license: LibraryLicense;
   editionIds: string[];
   isbn?: string;
+  externalIdentifiers?: Array<{ scheme: string; value: string }>;
 };
 
 export type LibraryCitation = { publicationId: string; editionId: string; nodeId: string; passageId?: string; sourceUrl: string; attribution: string; license: LibraryLicense };

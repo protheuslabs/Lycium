@@ -1,0 +1,87 @@
+{
+  "contentNodeId": "node-48f4d7bbadb10c73830d",
+  "editionId": "macewan-open-textbook-authoring-guide-b4a138c890b1",
+  "sourceArtifactSha256": "b4a138c890b1965e92738fb136301cedffb974deb515e6d2cabe234b3227e9bb",
+  "blocks": [
+    {
+      "id": "block-3c272892abfc3d2ff3c3",
+      "type": "paragraph",
+      "text": "",
+      "html": ""
+    },
+    {
+      "id": "block-a385a198a2ce58b6dc11",
+      "type": "heading",
+      "text": "Book Structure: Parts and Chapters",
+      "html": "Book Structure: Parts and Chapters",
+      "level": 1
+    },
+    {
+      "id": "block-a0caa246e22caf5d33d2",
+      "type": "paragraph",
+      "text": "To structure your book in Pressbooks, log in as an administrator and select Organize. If you are starting a book from scratch you will see an empty book structure that looks something like this:",
+      "html": "To structure your book in Pressbooks, log in as an administrator and select <strong>Organize</strong>. If you are starting a book from scratch you will see an empty book structure that looks something like this:"
+    },
+    {
+      "id": "block-b6dab46b869abce407e4",
+      "type": "figure",
+      "caption": "Figure 3.3.1 Pressbooks Organize options",
+      "note": "Caption retained from the EPUB. Its image was omitted because asset-level reuse rights were not verified."
+    },
+    {
+      "id": "block-632397830732ec3eee71",
+      "type": "paragraph",
+      "text": "Pressbooks has four different types of content that you can use to structure your book.",
+      "html": "Pressbooks has four different types of content that you can use to structure your book."
+    },
+    {
+      "id": "block-2e3bd698b521ec3394df",
+      "type": "list",
+      "items": [
+        "Front Matter: Includes pages such as Acknowledgements, Dedication or Foreword",
+        "Back Matter: Includes content such as Appendix, Afterword, or Credits",
+        "Parts: Organizational blocks that hold Chapters",
+        "Chapters: The building blocks of your book"
+      ],
+      "ordered": false
+    },
+    {
+      "id": "block-3478f6bea17d1152bf2c",
+      "type": "heading",
+      "text": "Parts and Chapters",
+      "html": "Parts and Chapters",
+      "level": 2
+    },
+    {
+      "id": "block-9f0891e97d81d51c5053",
+      "type": "paragraph",
+      "text": "Pressbooks is limited in how deeply you can nest your content. There are two levels: Parts and Chapters. You can use Parts and Chapters to break up your content into manageable and meaningful chunks. In fact, for some books you may find that your chapters are very long and may instead want to think of a Pressbooks “Part” as your chapter, and Pressbooks “Chapters” as topics within that chapter.",
+      "html": "Pressbooks is limited in how deeply you can nest your content. There are two levels: Parts and Chapters. You can use Parts and Chapters to break up your content into manageable and meaningful chunks. In fact, for some books you may find that your chapters are very long and may instead want to think of a Pressbooks “Part” as your chapter, and Pressbooks “Chapters” as topics within that chapter."
+    },
+    {
+      "id": "block-8ab74d3de427c77a3df1",
+      "type": "paragraph",
+      "text": "Note: Do not add any content to a Part (text or images) as this will disrupt some of the functionality of your textbook.",
+      "html": "<strong>Note: </strong>Do not add any content to a Part (text or images) as this will disrupt some of the functionality of your textbook."
+    },
+    {
+      "id": "block-5540f1b48d35b65db8b7",
+      "type": "heading",
+      "text": "Reordering Chapters",
+      "html": "Reordering Chapters",
+      "level": 2
+    },
+    {
+      "id": "block-8b27abb2ec3e2d4d834e",
+      "type": "paragraph",
+      "text": "To reorder chapters, go to Organize. Select the Move Up or Move Down link that appears when hovering over the chapter, or drag and drop the chapter to where you want it.",
+      "html": "To reorder chapters, go to <strong>Organize</strong>. Select the <strong>Move Up</strong> or <strong>Move Down</strong> link that appears when hovering over the chapter, or drag and drop the chapter to where you want it."
+    },
+    {
+      "id": "block-21b3c9ed30c4138d55c5",
+      "type": "paragraph",
+      "text": "To reorder Parts, go to edit each Part and change the numbering of each to the order you would like.",
+      "html": "To reorder Parts, go to edit each Part and change the numbering of each to the order you would like."
+    }
+  ]
+}

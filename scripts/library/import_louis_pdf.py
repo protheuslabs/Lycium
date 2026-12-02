@@ -18,12 +18,13 @@ import unicodedata
 from pathlib import Path
 
 from pypdf import PdfReader
-from library_ingest import copy_source_document, merge_manifest, passage_from_block, repair_single_letter_spacing, write_json
+from library_ingest import copy_source_document, group_exercise_parts, merge_manifest, normalize_pdf_lines, passage_from_block, remove_adjacent_duplicate_headings, remove_repeated_marginalia, repair_prose_artifacts, repair_single_letter_spacing, repeated_page_marginalia, versioned_edition_id, write_json
 
 SOURCE_CONFIG = json.loads((Path(__file__).parent / "source-configs" / "louis-general-chemistry-2022.json").read_text("utf-8"))
 BOOK_URL = SOURCE_CONFIG["sourceUrl"]
 PUBLICATION_ID = SOURCE_CONFIG["publicationId"]
-EDITION_ID = SOURCE_CONFIG["editionId"]
+EDITION_ID_PREFIX = SOURCE_CONFIG["editionId"]
+INGEST_REVISION = SOURCE_CONFIG.get("ingestRevision", 1)
 ID_PREFIX = SOURCE_CONFIG["idPrefix"]
 ATTRIBUTION = SOURCE_CONFIG["attribution"]
 LICENSE = SOURCE_CONFIG["license"]
@@ -42,11 +43,11 @@ def stable_id(value: str) -> str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()[:20]
 
 
-def normalized_lines(text: str) -> list[str]:
+def normalized_lines(text: str, repeated_marginalia: set[str] | None = None) -> list[str]:
     text = unicodedata.normalize("NFC", text).replace("\x00", "")
     lines = []
-    for raw in text.splitlines():
-        line = repair_single_letter_spacing(re.sub(r"\s+", " ", raw).strip())
+    for raw in normalize_pdf_lines(text.splitlines()):
+        line = repair_prose_artifacts(repair_single_letter_spacing(re.sub(r"\s+", " ", raw).strip()))
         if not line:
             if lines and lines[-1] != "":
                 lines.append("")
@@ -60,6 +61,8 @@ def normalized_lines(text: str) -> list[str]:
         if re.match(r"^This page titled .+ is shared under a .+ license", line, re.I):
             continue
         lines.append(line)
+    if repeated_marginalia:
+        lines = remove_repeated_marginalia(lines, repeated_marginalia)
     while lines and lines[-1] == "":
         lines.pop()
     return lines
@@ -103,8 +106,13 @@ def classify_block(text: str, page_number: int, node_id: str, index: int) -> dic
         return {"id": block_id, "type": "exercise", "text": clean, "sourcePage": page_number}
     if re.match(r"^by the end of this (?:section|module), you will be able to:?", clean, re.I):
         return {"id": block_id, "type": "learning-objectives", "text": clean, "sourcePage": page_number}
-    if re.match(r"^\d+\.\s+", clean):
-        return {"id": block_id, "type": "exercise", "text": clean, "sourcePage": page_number}
+    numbered_question = re.match(r"^(\d{1,3})[.)]\s+(.*)$", clean)
+    exercise_prompt = re.match(r"^(?:what|how|why|calculate|determine|find|write|explain|describe|predict|balance|identify|list|compare|classify|using|for each|consider|if|given|based on|refer to|show|construct|estimate|state|draw|name|select|compute|evaluate)\b", numbered_question.group(2), re.I) if numbered_question else None
+    if numbered_question and (numbered_question.group(2).rstrip().endswith("?") or exercise_prompt):
+        return {"id": block_id, "type": "exercise", "label": numbered_question.group(1), "text": numbered_question.group(2), "questions": [], "sourcePage": page_number}
+    subquestion = re.match(r"^\(?([a-z]|[ivxlcdm]+)[.)]\s+(.*)$", clean, re.I)
+    if subquestion:
+        return {"id": block_id, "type": "exercise-part", "label": subquestion.group(1), "text": subquestion.group(2), "sourcePage": page_number}
     bullet = re.match(r"^[•▪◦-]\s*(.+)$", clean)
     if bullet:
         return {"id": block_id, "type": "list", "text": clean, "items": [bullet.group(1)], "sourcePage": page_number}
@@ -178,7 +186,7 @@ def page_paragraphs(lines: list[str]) -> list[str]:
             current = [line]
             in_figure_caption = True
             continue
-        is_label = bool(is_figure_or_table or re.match(r"^(?:[•▪◦-]|\d+\.)\s", line) or (len(line) < 120 and (re.match(r"^(?:Example|Solution|Answer|Answers|Check Your Learning|Learning Objectives|Chapter Outline|By the end of this)\b", line, re.I) or (len(re.sub(r"[^A-Za-z]", "", line)) >= 5 and re.sub(r"[^A-Za-z]", "", line).isupper()))))
+        is_label = bool(is_figure_or_table or re.match(r"^(?:[•▪◦-]|\d{1,3}[.)]|\(?[a-z][.)])\s", line, re.I) or (len(line) < 120 and (re.match(r"^(?:Example|Solution|Answer|Answers|Check Your Learning|Learning Objectives|Chapter Outline|By the end of this)\b", line, re.I) or (len(re.sub(r"[^A-Za-z]", "", line)) >= 5 and re.sub(r"[^A-Za-z]", "", line).isupper()))))
         if is_label and current:
             paragraphs.append(" ".join(current))
             current = []
@@ -199,6 +207,11 @@ def import_pdf(pdf_path: Path, output: Path) -> dict:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
             artifact_sha.update(chunk)
     artifact_hash = artifact_sha.hexdigest()
+    edition_id = versioned_edition_id(EDITION_ID_PREFIX, artifact_hash, INGEST_REVISION)
+    ID_PREFIX = f"{SOURCE_CONFIG['idPrefix']}-{artifact_hash}-r{INGEST_REVISION}"
+    FRONT_MATTER_ID = f"{ID_PREFIX}-front-matter"
+    BACK_MATTER_ID = f"{ID_PREFIX}-back-matter"
+    APPENDICES_ID = f"{ID_PREFIX}-appendices"
     reader = PdfReader(str(pdf_path), strict=False)
     if reader.is_encrypted:
         raise ValueError("Encrypted source PDFs are not supported.")
@@ -210,24 +223,24 @@ def import_pdf(pdf_path: Path, output: Path) -> dict:
         children = []
         for code, section_title in sections:
             node_id = f"{ID_PREFIX}-section-{code.replace('.', '-') }"
-            node = {"id": node_id, "stableAnchor": node_id, "title": f"{code} {section_title}", "kind": "section", "sourceUrl": BOOK_URL, "license": LICENSE, "contentPath": f"editions/{EDITION_ID}/sections/{node_id}.json", "children": []}
+            node = {"id": node_id, "stableAnchor": node_id, "title": f"{code} {section_title}", "kind": "section", "sourceUrl": BOOK_URL, "license": LICENSE, "contentPath": f"editions/{edition_id}/sections/{node_id}.json", "children": []}
             section_nodes[code] = {"node": node, "blocks": []}
             children.append(node)
         intro_id = f"{ID_PREFIX}-chapter-{number}-intro"
-        intro = {"id": intro_id, "stableAnchor": intro_id, "title": f"Chapter {number} introduction and chapter resources", "kind": "subsection", "sourceUrl": BOOK_URL, "license": LICENSE, "contentPath": f"editions/{EDITION_ID}/sections/{intro_id}.json", "children": []}
+        intro = {"id": intro_id, "stableAnchor": intro_id, "title": f"Chapter {number} introduction and chapter resources", "kind": "subsection", "sourceUrl": BOOK_URL, "license": LICENSE, "contentPath": f"editions/{edition_id}/sections/{intro_id}.json", "children": []}
         chapter = {"id": chapter_id, "stableAnchor": chapter_id, "title": f"Chapter {number}: {title}", "kind": "chapter", "sourceUrl": BOOK_URL, "license": LICENSE, "children": [intro, *children]}
         chapter_nodes[number] = {"node": chapter, "intro": {"node": intro, "blocks": []}}
 
-    front = {"id": FRONT_MATTER_ID, "stableAnchor": FRONT_MATTER_ID, "title": "Front matter", "kind": "front-matter", "sourceUrl": BOOK_URL, "license": LICENSE, "contentPath": f"editions/{EDITION_ID}/sections/{FRONT_MATTER_ID}.json", "children": []}
+    front = {"id": FRONT_MATTER_ID, "stableAnchor": FRONT_MATTER_ID, "title": "Front matter", "kind": "front-matter", "sourceUrl": BOOK_URL, "license": LICENSE, "contentPath": f"editions/{edition_id}/sections/{FRONT_MATTER_ID}.json", "children": []}
     front_blocks = []
     appendix_nodes = []
     appendix_by_letter = {}
     for letter, title in zip("ABCDEFGHIJKLM", APPENDICES):
         node_id = f"{ID_PREFIX}-appendix-{letter.lower()}"
-        node = {"id": node_id, "stableAnchor": node_id, "title": f"Appendix {letter}: {title}", "kind": "back-matter", "sourceUrl": BOOK_URL, "license": LICENSE, "contentPath": f"editions/{EDITION_ID}/sections/{node_id}.json", "children": []}
+        node = {"id": node_id, "stableAnchor": node_id, "title": f"Appendix {letter}: {title}", "kind": "back-matter", "sourceUrl": BOOK_URL, "license": LICENSE, "contentPath": f"editions/{edition_id}/sections/{node_id}.json", "children": []}
         appendix_nodes.append(node)
         appendix_by_letter[letter] = {"node": node, "blocks": []}
-    misc_node = {"id": BACK_MATTER_ID, "stableAnchor": BACK_MATTER_ID, "title": "Acknowledgments and back matter", "kind": "back-matter", "sourceUrl": BOOK_URL, "license": LICENSE, "contentPath": f"editions/{EDITION_ID}/sections/{BACK_MATTER_ID}.json", "children": []}
+    misc_node = {"id": BACK_MATTER_ID, "stableAnchor": BACK_MATTER_ID, "title": "Acknowledgments and back matter", "kind": "back-matter", "sourceUrl": BOOK_URL, "license": LICENSE, "contentPath": f"editions/{edition_id}/sections/{BACK_MATTER_ID}.json", "children": []}
     misc_blocks = []
 
     current_bucket = ("front", None)
@@ -237,14 +250,30 @@ def import_pdf(pdf_path: Path, output: Path) -> dict:
     figure_captions = 0
     assets = []
     asset_bytes = {}
+    raw_pages: list[str | None] = []
+    extraction_warnings: list[int] = []
+    for page_number, page in enumerate(reader.pages, start=1):
+        try:
+            raw_pages.append(page.extract_text() or "")
+        except Exception:
+            raw_pages.append(None)
+            extraction_warnings.append(page_number)
+    page_line_sets = [(raw or "").splitlines() for raw in raw_pages if raw is not None]
+    repeated_marginalia = repeated_page_marginalia(page_line_sets)
+    warnings = ["PDF text extraction cannot reliably preserve bold, italic, underlined styling, or exact mathematical layout; review the corresponding source page where these affect meaning."]
+    if repeated_marginalia:
+        warnings.append(f"Removed {len(repeated_marginalia)} exact repeated page-edge header/footer strings using the shared PDF normalizer.")
+    if extraction_warnings:
+        warnings.append(f"Could not extract text from PDF pages: {', '.join(map(str, extraction_warnings[:30]))}{'…' if len(extraction_warnings) > 30 else ''}.")
     for page_index, page in enumerate(reader.pages):
         page_number = page_index + 1
-        try:
-            raw = page.extract_text() or ""
-        except Exception as exc:  # A corrupt page must not silently erase the rest of the book.
+        raw = raw_pages[page_index]
+        if raw is None:  # A corrupt page must not silently erase the rest of the book.
             empty_pages.append(page_number)
             continue
-        lines = normalized_lines(raw)
+        if "\ufffd" in raw or re.search(r"\b(?:cid|glyph)\s*\d+", raw, re.I):
+            warnings.append(f"Possible character or mathematical-glyph extraction loss on PDF page {page_number}; source-page review is recommended.")
+        lines = normalized_lines(raw, repeated_marginalia)
         if not lines:
             empty_pages.append(page_number)
             continue
@@ -312,7 +341,7 @@ def import_pdf(pdf_path: Path, output: Path) -> dict:
                         image = page_images[0]
                         extension = image.image.format.lower()
                         asset_id = f"{ID_PREFIX}-figure-{stable_id(f'{page_number}:{caption}')[:12]}"
-                        relative_path = f"editions/{EDITION_ID}/assets/{asset_id}.{extension}"
+                        relative_path = f"editions/{edition_id}/assets/{asset_id}.{extension}"
                         image_data = image.data
                         image_hash = hashlib.sha256(image_data).hexdigest()
                         media_type = "image/jpeg" if extension in {"jpg", "jpeg"} else f"image/{extension}"
@@ -325,9 +354,12 @@ def import_pdf(pdf_path: Path, output: Path) -> dict:
                     print(f"Skipping explicitly marked image on PDF page {page_number}: {exc}", file=sys.stderr)
             target.append(block)
 
-    edition_root = output / "editions" / EDITION_ID
+    edition_root = output / "editions" / edition_id
     original_document_path = EDITION_METADATA.get("originalDocumentPath")
     if original_document_path:
+        if EDITION_METADATA.get("originalDocumentRedistributionApproved") is not True:
+            raise ValueError("Original PDF storage requires explicit redistribution approval in the reviewed source profile.")
+        original_document_path = original_document_path.replace("{editionId}", edition_id)
         copy_source_document(pdf_path, output, original_document_path)
     section_dir = edition_root / "sections"
     section_dir.mkdir(parents=True, exist_ok=True)
@@ -349,6 +381,18 @@ def import_pdf(pdf_path: Path, output: Path) -> dict:
     shard_map.update({data["node"]["id"]: data["blocks"] for data in section_nodes.values()})
     shard_map.update({data["node"]["id"]: data["blocks"] for data in (chapter_nodes[n]["intro"] for n, _, _ in CHAPTERS)})
     shard_map.update({data["node"]["id"]: data["blocks"] for data in appendix_by_letter.values()})
+    duplicate_headings = 0
+    attached_subquestions = 0
+    for node_id, blocks in list(shard_map.items()):
+        blocks, removed = remove_adjacent_duplicate_headings(blocks)
+        blocks, attached = group_exercise_parts(blocks)
+        shard_map[node_id] = blocks
+        duplicate_headings += removed
+        attached_subquestions += attached
+    if duplicate_headings:
+        warnings.append(f"Removed {duplicate_headings} exact adjacent duplicate headings from extracted content.")
+    if attached_subquestions:
+        warnings.append(f"Structured {attached_subquestions} lettered or roman subquestions under numbered exercises where the source extraction preserved their labels.")
     passages = []
     content_nodes = [front, *(chapter_nodes[n]["intro"]["node"] for n, _, _ in CHAPTERS if chapter_nodes[n]["intro"]["blocks"]), *(data["node"] for data in section_nodes.values()), *(data["node"] for data in appendix_by_letter.values()), misc_node]
     expected_section_files = {f"{node['id']}.json" for node in content_nodes}
@@ -358,10 +402,10 @@ def import_pdf(pdf_path: Path, output: Path) -> dict:
     for node in content_nodes:
         blocks = shard_map[node["id"]]
         path = section_dir / f"{node['id']}.json"
-        payload = {"contentNodeId": node["id"], "editionId": EDITION_ID, "sourceArtifactSha256": artifact_hash, "blocks": blocks}
+        payload = {"contentNodeId": node["id"], "editionId": edition_id, "sourceArtifactSha256": artifact_hash, "blocks": blocks}
         write_json(path, payload, indent=None)
         for block in blocks:
-            passage = passage_from_block(edition_id=EDITION_ID, node_id=node["id"], block=block, source_url=BOOK_URL, attribution=ATTRIBUTION, license_data=LICENSE, source_page=block.get("sourcePage"))
+            passage = passage_from_block(edition_id=edition_id, node_id=node["id"], block=block, source_url=BOOK_URL, attribution=ATTRIBUTION, license_data=LICENSE, source_page=block.get("sourcePage"))
             if passage:
                 passages.append(passage)
     nested_content = [front, *(chapter_nodes[number]["node"] for number, _, _ in CHAPTERS), {"id": APPENDICES_ID, "stableAnchor": APPENDICES_ID, "title": "Appendices", "kind": "part", "sourceUrl": BOOK_URL, "license": LICENSE, "children": appendix_nodes}, misc_node]
@@ -371,13 +415,13 @@ def import_pdf(pdf_path: Path, output: Path) -> dict:
             nodes.append(item)
             flatten(item.get("children", []))
     flatten(nested_content)
-    warnings = ["Figure images without a verified permissive asset-level license were omitted; some source figures are CC BY-NC-SA.", "Tables preserve extracted source text; cell boundaries, complex page layout, and some mathematical typography may need editorial review."]
+    warnings.extend(["Figure images without a verified permissive asset-level license were omitted; some source figures are CC BY-NC-SA.", "Tables preserve extracted source text; cell boundaries, complex page layout, and some mathematical typography may need editorial review."])
     if empty_pages:
         warnings.append(f"No extractable text found on {len(empty_pages)} pages: {', '.join(map(str, empty_pages[:30]))}{'…' if len(empty_pages) > 30 else ''}.")
-    edition = {"id": EDITION_ID, "publicationId": PUBLICATION_ID, **EDITION_METADATA, "sourceUrl": BOOK_URL, "sourceArtifactSha256": artifact_hash, "sourceArtifactName": pdf_path.name, "content": nested_content, "assets": assets, "searchIndexPath": f"editions/{EDITION_ID}/search-index.json", "importReport": {"status": "partial", "nodeCount": len(nodes), "passageCount": len(passages), "assetCount": len(assets), "sourcePageCount": len(reader.pages), "textPageCount": scanned_pages, "excludedContentsPageCount": contents_pages, "figureCaptionCount": figure_captions, "warnings": warnings}}
-    publication = {"id": PUBLICATION_ID, **PUBLICATION_METADATA, "sourceUrl": BOOK_URL, "license": LICENSE, "editionIds": [EDITION_ID]}
+    edition = {"id": edition_id, "publicationId": PUBLICATION_ID, **{**EDITION_METADATA, **({"originalDocumentPath": original_document_path} if original_document_path else {})}, "sourceUrl": BOOK_URL, "sourceArtifactSha256": artifact_hash, "sourceArtifactName": pdf_path.name, "content": nested_content, "assets": assets, "searchIndexPath": f"editions/{edition_id}/search-index.json", "importReport": {"status": "partial", "nodeCount": len(nodes), "passageCount": len(passages), "assetCount": len(assets), "sourcePageCount": len(reader.pages), "textPageCount": scanned_pages, "excludedContentsPageCount": contents_pages, "figureCaptionCount": figure_captions, "warnings": warnings}}
+    publication = {"id": PUBLICATION_ID, **PUBLICATION_METADATA, "sourceUrl": BOOK_URL, "license": LICENSE, "editionIds": [edition_id]}
     write_json(edition_root / "edition.json", edition)
-    write_json(edition_root / "search-index.json", {"editionId": EDITION_ID, "passages": passages}, indent=None)
+    write_json(edition_root / "search-index.json", {"editionId": edition_id, "passages": passages}, indent=None)
     merge_manifest(output, publication, edition)
     return edition["importReport"]
 

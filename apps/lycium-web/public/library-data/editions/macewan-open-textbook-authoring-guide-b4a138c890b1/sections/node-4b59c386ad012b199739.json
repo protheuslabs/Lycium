@@ -1,0 +1,70 @@
+{
+  "contentNodeId": "node-4b59c386ad012b199739",
+  "editionId": "macewan-open-textbook-authoring-guide-b4a138c890b1",
+  "sourceArtifactSha256": "b4a138c890b1965e92738fb136301cedffb974deb515e6d2cabe234b3227e9bb",
+  "blocks": [
+    {
+      "id": "block-4ad9ed3ff7fa9736b4e9",
+      "type": "paragraph",
+      "text": "",
+      "html": ""
+    },
+    {
+      "id": "block-fdd4f1da8c22afb735d9",
+      "type": "heading",
+      "text": "Government Websites and Publications",
+      "html": "Government Websites and Publications",
+      "level": 1
+    },
+    {
+      "id": "block-e74aaac3ac6af2c74c9d",
+      "type": "paragraph",
+      "text": "Government websites and publications can often be a good source for content for an open textbook because it is often distributed under an open license. However, licensing varies, so you should always check before including government content in your work.",
+      "html": "Government websites and publications can often be a good source for content for an open textbook because it is often distributed under an open license. However, licensing varies, so you should always check before including government content in your work."
+    },
+    {
+      "id": "block-7dc1161b4c7cf16e47b1",
+      "type": "heading",
+      "text": "Canadian Government Websites",
+      "html": "Canadian Government Websites",
+      "level": 2
+    },
+    {
+      "id": "block-c15fbc81a15c829dd111",
+      "type": "paragraph",
+      "text": "Most Government of Canada websites and publications are covered by an Open Government Licence. Here is an example of acknowledging a source under Statistics Canada’s data licence:",
+      "html": "<a></a>Most Government of Canada websites and publications are covered by an <a href=\"http://open.canada.ca/en/open-government-licence-canada\">Open Government Licence</a>. Here is an example of acknowledging a source under Statistics Canada’s data licence:"
+    },
+    {
+      "id": "block-16c1606ed07da6c1dee7",
+      "type": "paragraph",
+      "text": "Source: Statistics Canada, name of product, reference date. Reproduced and distributed on an “as is” basis with the permission of Statistics Canada.",
+      "html": "Source: Statistics Canada, name of product, reference date. Reproduced and distributed on an “as is” basis with the permission of Statistics Canada. "
+    },
+    {
+      "id": "block-556c7675892636f81e08",
+      "type": "paragraph",
+      "text": "However, when using a resource from a Canadian government website or publication, always check the Terms of Use, Copyright or similar page for details. Some Canadian government departments do require you request permission to reuse website materials.",
+      "html": "However, when using a resource from a Canadian government website or publication, always check the Terms of Use, Copyright or similar page for details. Some Canadian government departments do require you request permission to reuse website materials."
+    },
+    {
+      "id": "block-836a6ba40a651ad07177",
+      "type": "paragraph",
+      "text": "Often, Canadian government websites stipulate that the reused image or resource not be used for commercial purposes. If this is the case, then add this line to your attribution: “This image cannot be used for commercial purposes.”",
+      "html": "Often, Canadian government websites stipulate that the reused image or resource not be used for commercial purposes. If this is the case, then add this line to your attribution: “This image cannot be used for commercial purposes.”"
+    },
+    {
+      "id": "block-5ddf3f401814fa29a2fa",
+      "type": "heading",
+      "text": "United States Government Websites",
+      "html": "United States Government Websites",
+      "level": 2
+    },
+    {
+      "id": "block-fcfb3e7c4a14bfa21a42",
+      "type": "paragraph",
+      "text": "Often the information and images found on United States government websites are in the public domain. However, when using a resource from a U.S. government website, always check the Terms of Use, Copyright or similar page for details.",
+      "html": "Often the information and images found on United States government websites are in the public domain. However, when using a resource from a U.S. government website, always check the Terms of Use, Copyright or similar page for details."
+    }
+  ]
+}

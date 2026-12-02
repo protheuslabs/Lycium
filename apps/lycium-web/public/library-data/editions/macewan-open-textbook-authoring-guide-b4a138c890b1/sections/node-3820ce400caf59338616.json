@@ -1,0 +1,258 @@
+{
+  "contentNodeId": "node-3820ce400caf59338616",
+  "editionId": "macewan-open-textbook-authoring-guide-b4a138c890b1",
+  "sourceArtifactSha256": "b4a138c890b1965e92738fb136301cedffb974deb515e6d2cabe234b3227e9bb",
+  "blocks": [
+    {
+      "id": "block-9c0411a210cdb86d5298",
+      "type": "paragraph",
+      "text": "",
+      "html": ""
+    },
+    {
+      "id": "block-4116dc6cf2a92573a905",
+      "type": "heading",
+      "text": "Colour Contrast",
+      "html": "Colour Contrast",
+      "level": 1
+    },
+    {
+      "id": "block-6881a6ea598101255f1d",
+      "type": "paragraph",
+      "text": "In this section, we provide guidelines and recommendations about colour contrast in your textbook materials.",
+      "html": "In this section, we provide guidelines and recommendations about colour contrast in your textbook materials."
+    },
+    {
+      "id": "block-95199a86c03ca14defd5",
+      "type": "heading",
+      "text": "Before You Begin",
+      "html": "Before You Begin",
+      "level": 2
+    },
+    {
+      "id": "block-7aa3cb58518af207353f",
+      "type": "heading",
+      "text": "What Role Does Colour Play in the Delivery of Your Content?",
+      "html": "What Role Does Colour Play in the Delivery of Your Content?",
+      "level": 3
+    },
+    {
+      "id": "block-fd7d06aaf35d76f1e410",
+      "type": "paragraph",
+      "text": "When documents or web pages do not provide enough contrast between foreground elements (e.g., text, images) and background elements (e.g., colour, watermark images), some students will have difficulty reading the content. Consider the following questions:",
+      "html": "When documents or web pages do not provide enough contrast between foreground elements (e.g., text, images) and background elements (e.g., colour, watermark images), some students will have difficulty reading the content. Consider the following questions:"
+    },
+    {
+      "id": "block-3481c1472fd93c548fdf",
+      "type": "paragraph",
+      "text": "1. Have you presented text- or image-based content on a coloured or textured background? If so, you should:",
+      "html": "1. Have you presented text- or image-based content on a coloured or textured background? If so, you should:"
+    },
+    {
+      "id": "block-45d7ce177d12f3abcfe8",
+      "type": "list",
+      "items": [
+        "Confirm that there is sufficient contrast between your foreground content and the chosen background colour or texture."
+      ],
+      "ordered": false
+    },
+    {
+      "id": "block-0abe84008ae50a2d46a4",
+      "type": "paragraph",
+      "text": "2. Have you included links in your content? If so, you should:",
+      "html": "2. Have you included links in your content? If so, you should:"
+    },
+    {
+      "id": "block-3425d865bc9181b90100",
+      "type": "list",
+      "items": [
+        "Confirm that the colour of your web links is distinct from both your background colour and the colour of the surrounding text."
+      ],
+      "ordered": false
+    },
+    {
+      "id": "block-a54774b28bc08b1270db",
+      "type": "paragraph",
+      "text": "3. Have you used colour to convey concepts or information? If so, you should:",
+      "html": "3. Have you used colour to convey concepts or information? If so, you should:"
+    },
+    {
+      "id": "block-1d17b7fa2774aac2d6a2",
+      "type": "list",
+      "items": [
+        "Confirm that you are not using colour alone to convey this information."
+      ],
+      "ordered": false
+    },
+    {
+      "id": "block-61f64b30fa8741582c2e",
+      "type": "heading",
+      "text": "What Do You Need To Do?",
+      "html": "What Do You Need To Do?",
+      "level": 2
+    },
+    {
+      "id": "block-f89ecb485c81a86d5002",
+      "type": "heading",
+      "text": "Contrast",
+      "html": "<a></a>Contrast",
+      "level": 3
+    },
+    {
+      "id": "block-f93130794e4f48f08a0a",
+      "type": "paragraph",
+      "text": "Students with low vision and/or a form of colour blindness may have difficulty reading text that does not contrast enough with the background colour you have selected. If the colour palette you have adopted is too subtle (e.g., white text on a pastel background; medium-grey text on a light-grey background), the contrast between your foreground and background is probably insufficient for some students.",
+      "html": "Students with low vision and/or a form of colour blindness may have difficulty reading text that does not contrast enough with the background colour you have selected. If the colour palette you have adopted is too subtle (e.g., white text on a pastel background; medium-grey text on a light-grey background), the contrast between your foreground and background is probably insufficient for some students."
+    },
+    {
+      "id": "block-8636000655c9565815f8",
+      "type": "paragraph",
+      "text": "Web Content Accessibility Guidelines (WCAG 2.0) require that “the visual presentation of text and images of text has a contrast ratio of at least 7:1” (W3C, 2016). The image below presents four different foreground/background colour-contrast examples to illustrate insufficient and sufficient colour contrast ratios.",
+      "html": "Web Content Accessibility Guidelines (WCAG 2.0) require that “the visual presentation of text and images of text has a contrast ratio of at least 7:1” (W3C, 2016). The image below presents four different foreground/background colour-contrast examples to illustrate insufficient and sufficient colour contrast ratios."
+    },
+    {
+      "id": "block-ba45718bd04ef032db21",
+      "type": "figure",
+      "caption": "Figure 6.8.1 Image displays four examples of foreground (text) colour against background colours; only the example on the far right presents combinations with sufficient colour contrast.",
+      "note": "Caption retained from the EPUB. Its image was omitted because asset-level reuse rights were not verified."
+    },
+    {
+      "id": "block-756b9587158e3af0053d",
+      "type": "heading",
+      "text": "Not sure how to test your materials for colour contrast ratios?",
+      "html": "Not sure how to test your materials for colour contrast ratios?",
+      "level": 4
+    },
+    {
+      "id": "block-cb9d1299f92ae383b99a",
+      "type": "paragraph",
+      "text": "There are many online and downloadable tools available to help you evaluate colour contrast ratios. Here are a few we have tried and like:",
+      "html": "There are many online and downloadable tools available to help you evaluate colour contrast ratios. Here are a few we have tried and like:"
+    },
+    {
+      "id": "block-2ddf79a69721b7aa4344",
+      "type": "list",
+      "items": [
+        "WebAIM’s Color Contrast Checker: This web-based tool allows you to select or enter colour values to test and provides you with a “pass” or “fail” on your contrast ratio.",
+        "ACART’s Contrast Checker: This is a straightforward, web-based tool you can use to both check colour contrast and view your selections in grey scale. This tool also allows you to keep a history of the colour combinations you have tested."
+      ],
+      "ordered": false
+    },
+    {
+      "id": "block-48ddacb0c3dffe8b58dd",
+      "type": "heading",
+      "text": "Weblink Colours",
+      "html": "<a></a>Weblink Colours",
+      "level": 3
+    },
+    {
+      "id": "block-974e3575abe5ad03d170",
+      "type": "paragraph",
+      "text": "Links must be visually distinct from both the surrounding, non-linked text and from the background colour. If you do not underline your links (or provide some other non-colour cue), you must ensure that you provide both sufficient contrast between the link and background colours and between the link colour and that of the surrounding text.",
+      "html": "Links must be visually distinct from both the surrounding, non-linked text and from the background colour. If you do not underline your links (or provide some other non-colour cue), you must ensure that you provide both sufficient contrast between the link and background colours <em>and</em> between the link colour and that of the surrounding text."
+    },
+    {
+      "id": "block-07299225a957a1a0d2df",
+      "type": "paragraph",
+      "text": "Web Content Accessibility Guidelines (WebAIM, 2015) require a:",
+      "html": "Web Content Accessibility Guidelines (WebAIM, 2015) require a:"
+    },
+    {
+      "id": "block-c6d6275bd8b0b29660c5",
+      "type": "list",
+      "items": [
+        "4.5:1 contrast between the link text color and the background, and",
+        "3:1 contrast between the link text color and the surrounding non-link text color."
+      ],
+      "ordered": false
+    },
+    {
+      "id": "block-d00eece899de744485e1",
+      "type": "heading",
+      "text": "High-Contrast Mode",
+      "html": "High-Contrast Mode",
+      "level": 3
+    },
+    {
+      "id": "block-82648f5f2198c8441b90",
+      "type": "paragraph",
+      "text": "Some students need to see light text on a dark background for it to be readable, while others require dark text on a light background. Students with low vision must be able to see content when it is displayed in high-contrast mode. This can be a subjective experience, based on individual student needs. We recommend that you try testing your text and image-based content as you go by using high-contrast mode on your own computer and making adjustments as needed.",
+      "html": "Some students need to see light text on a dark background for it to be readable, while others require dark text on a light background. Students with low vision must be able to see content when it is displayed in high-contrast mode. This can be a subjective experience, based on individual student needs. We recommend that you try testing your text and image-based content as you go by using high-contrast mode on your own computer and making adjustments as needed."
+    },
+    {
+      "id": "block-437616a0efee05299d64",
+      "type": "paragraph",
+      "text": "All content items such as text, images, bullets, and table borders must be visible in both regular and high-contrast modes.",
+      "html": "All content items such as text, images, bullets, and table borders must be visible in both regular and high-contrast modes."
+    },
+    {
+      "id": "block-29640bd14cbf22f2c85b",
+      "type": "heading",
+      "text": "Not sure how to test your content in high-contrast mode?",
+      "html": "Not sure how to test your content in high-contrast mode?",
+      "level": 4
+    },
+    {
+      "id": "block-c3ee7141673a68191c20",
+      "type": "paragraph",
+      "text": "To test the visibility of your content in this mode, turn on high contrast by simultaneously pressing the following keys on your (PC) keyboard:",
+      "html": "To test the visibility of your content in this mode, turn on high contrast by simultaneously pressing the following keys on your (PC) keyboard:"
+    },
+    {
+      "id": "block-9c66de7c7dc873fd8cd2",
+      "type": "paragraph",
+      "text": "Left ALT + Left SHIFT + Print Screen.",
+      "html": "<strong>Left ALT + Left SHIFT + Print Screen</strong>."
+    },
+    {
+      "id": "block-ff677d8309619dd291c3",
+      "type": "paragraph",
+      "text": "To turn off high contrast mode, repeat this step.",
+      "html": "To turn off high contrast mode, repeat this step."
+    },
+    {
+      "id": "block-23e42afb2a540463a1a7",
+      "type": "heading",
+      "text": "Use of Colour*",
+      "html": "<a></a>Use of Colour*",
+      "level": 3
+    },
+    {
+      "id": "block-93b94abebe6d597a8a32",
+      "type": "paragraph",
+      "text": "You should not rely on colour as the sole means of conveying information. If the point you are making depends on colour to be understood, you will need to edit your materials so that concepts presented in the visuals are not lost to those who are colour blind or who require high contrast between colours (W3C, 2008).",
+      "html": "You should not rely on colour as the sole means of conveying information. If the point you are making depends on colour to be understood, you will need to edit your materials so that concepts presented in the visuals are not lost to those who are colour blind or who require high contrast between colours (W3C, 2008)."
+    },
+    {
+      "id": "block-226ba9b149321146840b",
+      "type": "paragraph",
+      "text": "*This topic is also addressed in the Images section of the Chapter.",
+      "html": "<em> *This topic is also addressed in the <a href=\"chapter-034-images.xhtml\">Images</a> section of the Chapter.</em>"
+    },
+    {
+      "id": "block-710e0572927530cc134a",
+      "type": "heading",
+      "text": "References",
+      "html": "References",
+      "level": 3
+    },
+    {
+      "id": "block-b04d74080002b560bcea",
+      "type": "paragraph",
+      "text": "W3C. (2016). Web content accessibility guidelines (WCAG) 2.0, guideline 1.4.6 contrast (enhanced). http://www.w3.org/TR/UNDERSTANDING-WCAG20/visual-audio-contrast7.html",
+      "html": "W3C. (2016). <em>Web content accessibility guidelines (WCAG) 2.0, guideline 1.4.6 contrast (enhanced).</em> <a href=\"http://www.w3.org/TR/UNDERSTANDING-WCAG20/visual-audio-contrast7.html\">http://www.w3.org/TR/UNDERSTANDING-WCAG20/visual-audio-contrast7.html</a>"
+    },
+    {
+      "id": "block-6d4b9027c9e8032a4220",
+      "type": "paragraph",
+      "text": "W3C. (2008). Web content accessibility guidelines (WCAG) 2.0. http://www.w3.org/TR/WCAG20",
+      "html": "W3C. (2008). <em>Web content accessibility guidelines (WCAG) 2.0</em>. <a href=\"http://www.w3.org/TR/WCAG20\">http://www.w3.org/TR/WCAG20</a>"
+    },
+    {
+      "id": "block-bf492545120c53df5574",
+      "type": "paragraph",
+      "text": "WebAIM (2015), WCAG 2.0 and link colors. http://webaim.org/blog/wcag-2-0-and-link-colors",
+      "html": "WebAIM (2015), WCAG 2.0 and link colors. <a href=\"http://webaim.org/blog/wcag-2-0-and-link-colors\">http://webaim.org/blog/wcag-2-0-and-link-colors</a>"
+    }
+  ]
+}

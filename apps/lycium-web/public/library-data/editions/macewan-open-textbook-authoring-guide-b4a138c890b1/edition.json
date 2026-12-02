@@ -11,8 +11,8 @@
   "academicLevel": "Higher education",
   "content": [
     {
-      "id": "node-23771164aaa7e33b04d1",
-      "stableAnchor": "node-23771164aaa7e33b04d1",
+      "id": "node-53f264796133615b2203",
+      "stableAnchor": "node-53f264796133615b2203",
       "title": "Cover",
       "kind": "front-matter",
       "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -32,8 +32,8 @@
       "children": []
     },
     {
-      "id": "node-5d35dee75f3e7ac85e7d",
-      "stableAnchor": "node-5d35dee75f3e7ac85e7d",
+      "id": "node-0e15d3485bf723f601e8",
+      "stableAnchor": "node-0e15d3485bf723f601e8",
       "title": "Title Page",
       "kind": "front-matter",
       "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -51,11 +51,11 @@
         "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
       },
       "children": [],
-      "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-5d35dee75f3e7ac85e7d.json"
+      "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-0e15d3485bf723f601e8.json"
     },
     {
-      "id": "node-9dd76e0d918060250abd",
-      "stableAnchor": "node-9dd76e0d918060250abd",
+      "id": "node-3ac4a465bf0635fae4b1",
+      "stableAnchor": "node-3ac4a465bf0635fae4b1",
       "title": "Copyright",
       "kind": "front-matter",
       "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -73,11 +73,11 @@
         "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
       },
       "children": [],
-      "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-9dd76e0d918060250abd.json"
+      "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-3ac4a465bf0635fae4b1.json"
     },
     {
-      "id": "node-ccde5aa1ec11fc52ff7a",
-      "stableAnchor": "node-ccde5aa1ec11fc52ff7a",
+      "id": "node-746cf2612764d36d3a5a",
+      "stableAnchor": "node-746cf2612764d36d3a5a",
       "title": "Table Of Contents",
       "kind": "front-matter",
       "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -95,11 +95,11 @@
         "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
       },
       "children": [],
-      "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-ccde5aa1ec11fc52ff7a.json"
+      "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-746cf2612764d36d3a5a.json"
     },
     {
-      "id": "node-5808346b7e308baaf014",
-      "stableAnchor": "node-5808346b7e308baaf014",
+      "id": "node-4af51370d042a23f307d",
+      "stableAnchor": "node-4af51370d042a23f307d",
       "title": "About this Guide",
       "kind": "front-matter",
       "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -117,11 +117,11 @@
         "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
       },
       "children": [],
-      "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-5808346b7e308baaf014.json"
+      "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-4af51370d042a23f307d.json"
     },
     {
-      "id": "node-48df96ef5f5a5301b314",
-      "stableAnchor": "node-48df96ef5f5a5301b314",
+      "id": "node-b9f85b9f4bd8f55345f0",
+      "stableAnchor": "node-b9f85b9f4bd8f55345f0",
       "title": "Open Textbooks at MacEwan",
       "kind": "chapter",
       "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -139,11 +139,11 @@
         "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
       },
       "children": [],
-      "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-48df96ef5f5a5301b314.json"
+      "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-b9f85b9f4bd8f55345f0.json"
     },
     {
-      "id": "node-6144480ce2292714aa65",
-      "stableAnchor": "node-6144480ce2292714aa65",
+      "id": "node-657b5af30276a20a4686",
+      "stableAnchor": "node-657b5af30276a20a4686",
       "title": "Chapter 1: Introduction",
       "kind": "chapter",
       "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -162,8 +162,8 @@
       },
       "children": [
         {
-          "id": "node-1483e29ee4b40613a8d2",
-          "stableAnchor": "node-1483e29ee4b40613a8d2",
+          "id": "node-696e2f274ffc85f0ca0b",
+          "stableAnchor": "node-696e2f274ffc85f0ca0b",
           "title": "What are Open Textbooks?",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -181,11 +181,11 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-1483e29ee4b40613a8d2.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-696e2f274ffc85f0ca0b.json"
         },
         {
-          "id": "node-0477208b40b98df53878",
-          "stableAnchor": "node-0477208b40b98df53878",
+          "id": "node-08ecd4f17f6461408bad",
+          "stableAnchor": "node-08ecd4f17f6461408bad",
           "title": "What is Pressbooks?",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -203,14 +203,14 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-0477208b40b98df53878.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-08ecd4f17f6461408bad.json"
         }
       ],
-      "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-6144480ce2292714aa65.json"
+      "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-657b5af30276a20a4686.json"
     },
     {
-      "id": "node-3c7e9e2ecf8b03a4b6a7",
-      "stableAnchor": "node-3c7e9e2ecf8b03a4b6a7",
+      "id": "node-1754aa9bc0ebd89fa55c",
+      "stableAnchor": "node-1754aa9bc0ebd89fa55c",
       "title": "Chapter 2: Getting Started with Pressbooks",
       "kind": "chapter",
       "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -229,8 +229,8 @@
       },
       "children": [
         {
-          "id": "node-e8c518a9ebb631044d66",
-          "stableAnchor": "node-e8c518a9ebb631044d66",
+          "id": "node-b7cc9dcfb83c3dec0e50",
+          "stableAnchor": "node-b7cc9dcfb83c3dec0e50",
           "title": "Creating an Open Textbook",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -248,11 +248,11 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-e8c518a9ebb631044d66.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-b7cc9dcfb83c3dec0e50.json"
         },
         {
-          "id": "node-e26e581153905b39d2e0",
-          "stableAnchor": "node-e26e581153905b39d2e0",
+          "id": "node-ba1493c4c10d5c62cc50",
+          "stableAnchor": "node-ba1493c4c10d5c62cc50",
           "title": "Adapting an Existing Open Textbook",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -270,11 +270,11 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-e26e581153905b39d2e0.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-ba1493c4c10d5c62cc50.json"
         },
         {
-          "id": "node-0f7e76f829745c816435",
-          "stableAnchor": "node-0f7e76f829745c816435",
+          "id": "node-5e902649a54ae01fbf66",
+          "stableAnchor": "node-5e902649a54ae01fbf66",
           "title": "Pressbooks Training Checklist",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -292,14 +292,14 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-0f7e76f829745c816435.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-5e902649a54ae01fbf66.json"
         }
       ],
-      "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-3c7e9e2ecf8b03a4b6a7.json"
+      "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-1754aa9bc0ebd89fa55c.json"
     },
     {
-      "id": "node-6ed087f1aa833c53ae37",
-      "stableAnchor": "node-6ed087f1aa833c53ae37",
+      "id": "node-0be7756a76c935782cbb",
+      "stableAnchor": "node-0be7756a76c935782cbb",
       "title": "Chapter 3: Developing Content in Pressbooks",
       "kind": "chapter",
       "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -318,8 +318,8 @@
       },
       "children": [
         {
-          "id": "node-064a65ec4b6bfc16b800",
-          "stableAnchor": "node-064a65ec4b6bfc16b800",
+          "id": "node-1ca81e345100705c544d",
+          "stableAnchor": "node-1ca81e345100705c544d",
           "title": "Logging In",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -337,11 +337,11 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-064a65ec4b6bfc16b800.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-1ca81e345100705c544d.json"
         },
         {
-          "id": "node-2a027af17eb87fcfda72",
-          "stableAnchor": "node-2a027af17eb87fcfda72",
+          "id": "node-282b55e0c79e3e9510d2",
+          "stableAnchor": "node-282b55e0c79e3e9510d2",
           "title": "Adding Users",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -359,11 +359,11 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-2a027af17eb87fcfda72.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-282b55e0c79e3e9510d2.json"
         },
         {
-          "id": "node-ac930b3afbe29412c66a",
-          "stableAnchor": "node-ac930b3afbe29412c66a",
+          "id": "node-48f4d7bbadb10c73830d",
+          "stableAnchor": "node-48f4d7bbadb10c73830d",
           "title": "Book Structure: Parts and Chapters",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -381,11 +381,11 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-ac930b3afbe29412c66a.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-48f4d7bbadb10c73830d.json"
         },
         {
-          "id": "node-eee7088a301cb84af896",
-          "stableAnchor": "node-eee7088a301cb84af896",
+          "id": "node-d20bd3b5840d4a0c6763",
+          "stableAnchor": "node-d20bd3b5840d4a0c6763",
           "title": "How to Remove Automatic Chapter Numbering",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -403,11 +403,11 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-eee7088a301cb84af896.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-d20bd3b5840d4a0c6763.json"
         },
         {
-          "id": "node-d0c43cd325cd25ee8b82",
-          "stableAnchor": "node-d0c43cd325cd25ee8b82",
+          "id": "node-4fa07eda7b1a839d85fb",
+          "stableAnchor": "node-4fa07eda7b1a839d85fb",
           "title": "How to Import Content from Microsoft Word",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -425,11 +425,11 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-d0c43cd325cd25ee8b82.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-4fa07eda7b1a839d85fb.json"
         },
         {
-          "id": "node-f79402af5baa07af8822",
-          "stableAnchor": "node-f79402af5baa07af8822",
+          "id": "node-df042e985249e72c62a0",
+          "stableAnchor": "node-df042e985249e72c62a0",
           "title": "Linking Material",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -447,11 +447,11 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-f79402af5baa07af8822.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-df042e985249e72c62a0.json"
         },
         {
-          "id": "node-22d699c7b8b504d0fff8",
-          "stableAnchor": "node-22d699c7b8b504d0fff8",
+          "id": "node-bdb9ae9310f997d3d604",
+          "stableAnchor": "node-bdb9ae9310f997d3d604",
           "title": "Adding Images",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -469,11 +469,11 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-22d699c7b8b504d0fff8.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-bdb9ae9310f997d3d604.json"
         },
         {
-          "id": "node-99ae1ab7b39405238351",
-          "stableAnchor": "node-99ae1ab7b39405238351",
+          "id": "node-5ad3c5c894b240986bca",
+          "stableAnchor": "node-5ad3c5c894b240986bca",
           "title": "Adding Video",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -491,11 +491,11 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-99ae1ab7b39405238351.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-5ad3c5c894b240986bca.json"
         },
         {
-          "id": "node-8950e0e6b8c9f1718fd0",
-          "stableAnchor": "node-8950e0e6b8c9f1718fd0",
+          "id": "node-3751bf6a10f17a4ee8d3",
+          "stableAnchor": "node-3751bf6a10f17a4ee8d3",
           "title": "Adding Audio",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -513,11 +513,11 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-8950e0e6b8c9f1718fd0.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-3751bf6a10f17a4ee8d3.json"
         },
         {
-          "id": "node-8bc0024daf7cd590474d",
-          "stableAnchor": "node-8bc0024daf7cd590474d",
+          "id": "node-d5a87d96b575b85442ab",
+          "stableAnchor": "node-d5a87d96b575b85442ab",
           "title": "Adding H5P Interactive Content",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -535,11 +535,11 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-8bc0024daf7cd590474d.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-d5a87d96b575b85442ab.json"
         },
         {
-          "id": "node-27be1757521e354102b0",
-          "stableAnchor": "node-27be1757521e354102b0",
+          "id": "node-6427db426367383dc61d",
+          "stableAnchor": "node-6427db426367383dc61d",
           "title": "Math and Science Formulas Using LaTeX",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -557,11 +557,11 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-27be1757521e354102b0.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-6427db426367383dc61d.json"
         },
         {
-          "id": "node-e71bd31797c08328466c",
-          "stableAnchor": "node-e71bd31797c08328466c",
+          "id": "node-067f4faf9c5c5304329c",
+          "stableAnchor": "node-067f4faf9c5c5304329c",
           "title": "Creating and Uploading a Book Cover",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -579,11 +579,11 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-e71bd31797c08328466c.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-067f4faf9c5c5304329c.json"
         },
         {
-          "id": "node-2aee6dd0ac6f7ea526d5",
-          "stableAnchor": "node-2aee6dd0ac6f7ea526d5",
+          "id": "node-d5572083b3c2a4dcd220",
+          "stableAnchor": "node-d5572083b3c2a4dcd220",
           "title": "Updating Book Info Metadata",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -601,14 +601,14 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-2aee6dd0ac6f7ea526d5.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-d5572083b3c2a4dcd220.json"
         }
       ],
-      "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-6ed087f1aa833c53ae37.json"
+      "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-0be7756a76c935782cbb.json"
     },
     {
-      "id": "node-d1b1126be6a901f88b4f",
-      "stableAnchor": "node-d1b1126be6a901f88b4f",
+      "id": "node-2471b21263a6ea8b409b",
+      "stableAnchor": "node-2471b21263a6ea8b409b",
       "title": "Chapter 4: Writing and Editing",
       "kind": "chapter",
       "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -627,8 +627,8 @@
       },
       "children": [
         {
-          "id": "node-210a8f629e412ae72956",
-          "stableAnchor": "node-210a8f629e412ae72956",
+          "id": "node-dc42fa5fa613280c95fc",
+          "stableAnchor": "node-dc42fa5fa613280c95fc",
           "title": "Style Guide",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -646,11 +646,11 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-210a8f629e412ae72956.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-dc42fa5fa613280c95fc.json"
         },
         {
-          "id": "node-9ab7057fa32a5e0f5add",
-          "stableAnchor": "node-9ab7057fa32a5e0f5add",
+          "id": "node-54e81049fdef7c737058",
+          "stableAnchor": "node-54e81049fdef7c737058",
           "title": "Chapter Prototype",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -668,11 +668,11 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-9ab7057fa32a5e0f5add.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-54e81049fdef7c737058.json"
         },
         {
-          "id": "node-164da41ba934ed954020",
-          "stableAnchor": "node-164da41ba934ed954020",
+          "id": "node-1bf91d002edb4a244ed9",
+          "stableAnchor": "node-1bf91d002edb4a244ed9",
           "title": "Canadian Spellings",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -690,11 +690,11 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-164da41ba934ed954020.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-1bf91d002edb4a244ed9.json"
         },
         {
-          "id": "node-3b43a6a392202d8522ab",
-          "stableAnchor": "node-3b43a6a392202d8522ab",
+          "id": "node-862d6495218626d620ce",
+          "stableAnchor": "node-862d6495218626d620ce",
           "title": "Generative Artificial Intelligence",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -712,11 +712,11 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-3b43a6a392202d8522ab.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-862d6495218626d620ce.json"
         },
         {
-          "id": "node-284f8580ac54e16e80b1",
-          "stableAnchor": "node-284f8580ac54e16e80b1",
+          "id": "node-119601812cbecc4527e1",
+          "stableAnchor": "node-119601812cbecc4527e1",
           "title": "Working with Authors",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -734,11 +734,11 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-284f8580ac54e16e80b1.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-119601812cbecc4527e1.json"
         },
         {
-          "id": "node-ab467258b135b27ef518",
-          "stableAnchor": "node-ab467258b135b27ef518",
+          "id": "node-54e7462f91e0e90fd620",
+          "stableAnchor": "node-54e7462f91e0e90fd620",
           "title": "Peer Review",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -756,11 +756,11 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-ab467258b135b27ef518.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-54e7462f91e0e90fd620.json"
         },
         {
-          "id": "node-c4f043ed60e5b1691e92",
-          "stableAnchor": "node-c4f043ed60e5b1691e92",
+          "id": "node-a2fbcb5d17a97b06a033",
+          "stableAnchor": "node-a2fbcb5d17a97b06a033",
           "title": "Working with Copy Editors",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -778,14 +778,14 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-c4f043ed60e5b1691e92.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-a2fbcb5d17a97b06a033.json"
         }
       ],
-      "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-d1b1126be6a901f88b4f.json"
+      "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-2471b21263a6ea8b409b.json"
     },
     {
-      "id": "node-5a729f5c61ad66ebd903",
-      "stableAnchor": "node-5a729f5c61ad66ebd903",
+      "id": "node-2d1918f10ba832d195ad",
+      "stableAnchor": "node-2d1918f10ba832d195ad",
       "title": "Chapter 5: Copyright Considerations",
       "kind": "chapter",
       "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -804,8 +804,8 @@
       },
       "children": [
         {
-          "id": "node-0e9a6d9a1ee0e0792680",
-          "stableAnchor": "node-0e9a6d9a1ee0e0792680",
+          "id": "node-01faf14e0da9fe94ca8a",
+          "stableAnchor": "node-01faf14e0da9fe94ca8a",
           "title": "Using Copyrighted Material",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -823,11 +823,11 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-0e9a6d9a1ee0e0792680.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-01faf14e0da9fe94ca8a.json"
         },
         {
-          "id": "node-c9d6d0add1b155ebc9fa",
-          "stableAnchor": "node-c9d6d0add1b155ebc9fa",
+          "id": "node-44141a693470d9b8edc8",
+          "stableAnchor": "node-44141a693470d9b8edc8",
           "title": "Licensing Your Open Textbook",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -845,11 +845,11 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-c9d6d0add1b155ebc9fa.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-44141a693470d9b8edc8.json"
         },
         {
-          "id": "node-5dff7939e7791be6c408",
-          "stableAnchor": "node-5dff7939e7791be6c408",
+          "id": "node-2c7b2b826a1ab34d2d43",
+          "stableAnchor": "node-2c7b2b826a1ab34d2d43",
           "title": "Attribution Statements",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -867,11 +867,11 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-5dff7939e7791be6c408.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-2c7b2b826a1ab34d2d43.json"
         },
         {
-          "id": "node-3bfe417b1269aef4c1a1",
-          "stableAnchor": "node-3bfe417b1269aef4c1a1",
+          "id": "node-8951f750f86f2a3f36c1",
+          "stableAnchor": "node-8951f750f86f2a3f36c1",
           "title": "Screenshots of Software",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -889,11 +889,11 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-3bfe417b1269aef4c1a1.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-8951f750f86f2a3f36c1.json"
         },
         {
-          "id": "node-f119b613cb55b23530aa",
-          "stableAnchor": "node-f119b613cb55b23530aa",
+          "id": "node-4b59c386ad012b199739",
+          "stableAnchor": "node-4b59c386ad012b199739",
           "title": "Government Websites and Publications",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -911,11 +911,11 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-f119b613cb55b23530aa.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-4b59c386ad012b199739.json"
         },
         {
-          "id": "node-22b14982eb571202c7e1",
-          "stableAnchor": "node-22b14982eb571202c7e1",
+          "id": "node-64c8526abfb266001ade",
+          "stableAnchor": "node-64c8526abfb266001ade",
           "title": "Waivers or Release Forms",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -933,14 +933,14 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-22b14982eb571202c7e1.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-64c8526abfb266001ade.json"
         }
       ],
-      "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-5a729f5c61ad66ebd903.json"
+      "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-2d1918f10ba832d195ad.json"
     },
     {
-      "id": "node-ac4fb1ae6810c10336f5",
-      "stableAnchor": "node-ac4fb1ae6810c10336f5",
+      "id": "node-3d7e1ad2e2ba4c0c336c",
+      "stableAnchor": "node-3d7e1ad2e2ba4c0c336c",
       "title": "Chapter 6: Making Your Open Textbook Accessible",
       "kind": "chapter",
       "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -959,8 +959,8 @@
       },
       "children": [
         {
-          "id": "node-363cc051604bc9666580",
-          "stableAnchor": "node-363cc051604bc9666580",
+          "id": "node-ba0bf5dc98cfc997cba2",
+          "stableAnchor": "node-ba0bf5dc98cfc997cba2",
           "title": "Accessibility Considerations",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -978,11 +978,11 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-363cc051604bc9666580.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-ba0bf5dc98cfc997cba2.json"
         },
         {
-          "id": "node-e138ec31310dc1113f5d",
-          "stableAnchor": "node-e138ec31310dc1113f5d",
+          "id": "node-f18a84a9ecb31328fcbe",
+          "stableAnchor": "node-f18a84a9ecb31328fcbe",
           "title": "Organizing Content",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -1000,11 +1000,11 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-e138ec31310dc1113f5d.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-f18a84a9ecb31328fcbe.json"
         },
         {
-          "id": "node-dab8ca7bd4f1b4e299d6",
-          "stableAnchor": "node-dab8ca7bd4f1b4e299d6",
+          "id": "node-57f1b08111104bd553a6",
+          "stableAnchor": "node-57f1b08111104bd553a6",
           "title": "Images",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -1022,11 +1022,11 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-dab8ca7bd4f1b4e299d6.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-57f1b08111104bd553a6.json"
         },
         {
-          "id": "node-8afc90edfc55fa940696",
-          "stableAnchor": "node-8afc90edfc55fa940696",
+          "id": "node-0f263d487bf4b4f0b616",
+          "stableAnchor": "node-0f263d487bf4b4f0b616",
           "title": "Tables",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -1044,11 +1044,11 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-8afc90edfc55fa940696.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-0f263d487bf4b4f0b616.json"
         },
         {
-          "id": "node-e73478f68b2dbc531c1d",
-          "stableAnchor": "node-e73478f68b2dbc531c1d",
+          "id": "node-4f0ef326107f247fece1",
+          "stableAnchor": "node-4f0ef326107f247fece1",
           "title": "Weblinks",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -1066,11 +1066,11 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-e73478f68b2dbc531c1d.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-4f0ef326107f247fece1.json"
         },
         {
-          "id": "node-68519dd49ba795d3e4ea",
-          "stableAnchor": "node-68519dd49ba795d3e4ea",
+          "id": "node-b2f30a858542bc9777fc",
+          "stableAnchor": "node-b2f30a858542bc9777fc",
           "title": "Multimedia",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -1088,11 +1088,11 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-68519dd49ba795d3e4ea.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-b2f30a858542bc9777fc.json"
         },
         {
-          "id": "node-de463e58f4db42f4171c",
-          "stableAnchor": "node-de463e58f4db42f4171c",
+          "id": "node-ae9c72def42f8ac44ecc",
+          "stableAnchor": "node-ae9c72def42f8ac44ecc",
           "title": "Formulas",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -1110,11 +1110,11 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-de463e58f4db42f4171c.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-ae9c72def42f8ac44ecc.json"
         },
         {
-          "id": "node-209ef7d5c5ea6fb88b2b",
-          "stableAnchor": "node-209ef7d5c5ea6fb88b2b",
+          "id": "node-3820ce400caf59338616",
+          "stableAnchor": "node-3820ce400caf59338616",
           "title": "Colour Contrast",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -1132,11 +1132,11 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-209ef7d5c5ea6fb88b2b.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-3820ce400caf59338616.json"
         },
         {
-          "id": "node-ce2432f8803796952a0e",
-          "stableAnchor": "node-ce2432f8803796952a0e",
+          "id": "node-ceede97bd66604794754",
+          "stableAnchor": "node-ceede97bd66604794754",
           "title": "Accessibility Checklist",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -1154,14 +1154,14 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-ce2432f8803796952a0e.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-ceede97bd66604794754.json"
         }
       ],
-      "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-ac4fb1ae6810c10336f5.json"
+      "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-3d7e1ad2e2ba4c0c336c.json"
     },
     {
-      "id": "node-5c1fac94df08a70052ae",
-      "stableAnchor": "node-5c1fac94df08a70052ae",
+      "id": "node-9e028d6ec07d782bfd5b",
+      "stableAnchor": "node-9e028d6ec07d782bfd5b",
       "title": "Chapter 7: Publishing and Distribution",
       "kind": "chapter",
       "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -1180,8 +1180,8 @@
       },
       "children": [
         {
-          "id": "node-4060b00c65f7ac2b3d92",
-          "stableAnchor": "node-4060b00c65f7ac2b3d92",
+          "id": "node-1a5fe7e4e71e750926e4",
+          "stableAnchor": "node-1a5fe7e4e71e750926e4",
           "title": "Publish and Distribute",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -1199,11 +1199,11 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-4060b00c65f7ac2b3d92.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-1a5fe7e4e71e750926e4.json"
         },
         {
-          "id": "node-6b911358112eb042881e",
-          "stableAnchor": "node-6b911358112eb042881e",
+          "id": "node-57e7a27bef2ace5fc722",
+          "stableAnchor": "node-57e7a27bef2ace5fc722",
           "title": "Supplementary Resources",
           "kind": "section",
           "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -1221,14 +1221,14 @@
             "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
           },
           "children": [],
-          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-6b911358112eb042881e.json"
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-57e7a27bef2ace5fc722.json"
         }
       ],
-      "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-5c1fac94df08a70052ae.json"
+      "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-9e028d6ec07d782bfd5b.json"
     },
     {
-      "id": "node-c435b20dfe2fab13d04a",
-      "stableAnchor": "node-c435b20dfe2fab13d04a",
+      "id": "node-a50ba5b265168c7faeea",
+      "stableAnchor": "node-a50ba5b265168c7faeea",
       "title": "Appendix A: Video Transcript Example",
       "kind": "back-matter",
       "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -1246,11 +1246,11 @@
         "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
       },
       "children": [],
-      "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-c435b20dfe2fab13d04a.json"
+      "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-a50ba5b265168c7faeea.json"
     },
     {
-      "id": "node-361dc0b4ed9ad4448336",
-      "stableAnchor": "node-361dc0b4ed9ad4448336",
+      "id": "node-febd633765bf310ecaf6",
+      "stableAnchor": "node-febd633765bf310ecaf6",
       "title": "Other Versions of this Authoring Guide",
       "kind": "chapter",
       "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -1268,11 +1268,11 @@
         "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
       },
       "children": [],
-      "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-361dc0b4ed9ad4448336.json"
+      "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-febd633765bf310ecaf6.json"
     },
     {
-      "id": "node-41a78bfcd992004c229a",
-      "stableAnchor": "node-41a78bfcd992004c229a",
+      "id": "node-0180ec33086e79b3f307",
+      "stableAnchor": "node-0180ec33086e79b3f307",
       "title": "Versioning History",
       "kind": "chapter",
       "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
@@ -1290,7 +1290,7 @@
         "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
       },
       "children": [],
-      "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-41a78bfcd992004c229a.json"
+      "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-0180ec33086e79b3f307.json"
     }
   ],
   "assets": [],

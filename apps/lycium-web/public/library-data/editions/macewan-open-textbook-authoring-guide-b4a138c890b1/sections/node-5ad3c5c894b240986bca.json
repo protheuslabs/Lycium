@@ -1,0 +1,232 @@
+{
+  "contentNodeId": "node-5ad3c5c894b240986bca",
+  "editionId": "macewan-open-textbook-authoring-guide-b4a138c890b1",
+  "sourceArtifactSha256": "b4a138c890b1965e92738fb136301cedffb974deb515e6d2cabe234b3227e9bb",
+  "blocks": [
+    {
+      "id": "block-ccfe01655e3c400d47d3",
+      "type": "paragraph",
+      "text": "",
+      "html": ""
+    },
+    {
+      "id": "block-3f7fdfba09e46cd62d42",
+      "type": "heading",
+      "text": "Adding Video",
+      "html": "Adding Video",
+      "level": 1
+    },
+    {
+      "id": "block-7af64b3106ee3254f9ac",
+      "type": "paragraph",
+      "text": "Find Openly Licensed Video",
+      "html": "Find Openly Licensed Video"
+    },
+    {
+      "id": "block-82e1f0e6ede10599acf8",
+      "type": "paragraph",
+      "text": "Below are some good places to find openly licensed videos online for reuse. Check license terms for individual videos as they vary.",
+      "html": "Below are some good places to find openly licensed videos online for reuse. Check license terms for individual videos as they vary."
+    },
+    {
+      "id": "block-b8a3a1bb850a4c3e54b1",
+      "type": "list",
+      "items": [
+        "Internet Archive: Search and limit to Movies. Be sure to check the License and/or Copyright Notice appearing alongside individual works.",
+        "YouTube: After doing a search, select FILTER >> Creative Commons (under FEATURES)",
+        "Vimeo: After doing a search, select More Filters from the side menu to filter results by Creative Commons (CC) license types."
+      ],
+      "ordered": false
+    },
+    {
+      "id": "block-4d0da09c0a17d8c92dd9",
+      "type": "paragraph",
+      "text": "The following instructions apply only to users of the MacEwan Open Books service wishing to add videos to their books. Directions for users of other Pressbooks installations may vary.",
+      "html": "The following instructions apply only to users of the MacEwan Open Books service wishing to add videos to their books. Directions for users of other Pressbooks installations may vary."
+    },
+    {
+      "id": "block-4797a04c3ea11e8aa1af",
+      "type": "heading",
+      "text": "Uploading a Video File",
+      "html": "<b>Uploading a Video File</b>",
+      "level": 2
+    },
+    {
+      "id": "block-ea7b28ea53ea46ff5b1c",
+      "type": "paragraph",
+      "text": "First email digitalscholarship@macewan.ca to request access to the Pressbooks Media channel in MacEwan’s streaming service.",
+      "html": "First email <a href=\"mailto:digitalscholarship@macewan.ca\">digitalscholarship@macewan.ca</a> to request access to the Pressbooks Media channel in MacEwan’s streaming service."
+    },
+    {
+      "id": "block-5f84f583f168bd105426",
+      "type": "paragraph",
+      "text": "Once given access, go to https://streaming.macewan.ca and select Guest in the top right to log in.",
+      "html": "Once given access, go to <a href=\"https://streaming.macewan.ca\">https://streaming.macewan.ca</a> and select <strong>Guest</strong> in the top right to log in."
+    },
+    {
+      "id": "block-4d4eb7ba0b7dd3e068d2",
+      "type": "paragraph",
+      "text": "Your name should now appear in the top right corner. Select your name and then My Channels. Go to the channel titled Pressbooks Media. Select + Add to Channel and then ADD NEW>> Media Upload.",
+      "html": "Your name should now appear in the top right corner. Select your name and then <strong>My Channels</strong>. Go to the channel titled <strong>Pressbooks Media</strong>.  Select <strong>+ Add to Channel</strong> and then <strong>ADD</strong> <b>NEW&gt;&gt; Media Upload</b>."
+    },
+    {
+      "id": "block-f29347855cac29ff08de",
+      "type": "paragraph",
+      "text": "Agree to the Copyright Notice. Remember that you can only use videos in your work that you own copyright to, or that are openly licensed.",
+      "html": "Agree to the <strong>Copyright Notice</strong>. Remember that you can only use videos in your work that you own copyright to, or that are openly licensed."
+    },
+    {
+      "id": "block-66542ce6acac2921e9cc",
+      "type": "paragraph",
+      "text": "Upload your file.",
+      "html": "Upload your file."
+    },
+    {
+      "id": "block-e9755f51017440027cb6",
+      "type": "paragraph",
+      "text": "Once your upload is complete, enter a Name (required) and Description (optional) for the video. (This information will not be visible to users in your Pressbook.)",
+      "html": "Once your upload is complete, enter a <strong>Name</strong> (required) and <strong>Description</strong> (optional) for the video. (This information will not be visible to users in your Pressbook.)"
+    },
+    {
+      "id": "block-a8cb2fdd93e6b8ea4415",
+      "type": "paragraph",
+      "text": "Select Save.",
+      "html": "Select <strong>Save</strong>."
+    },
+    {
+      "id": "block-0bf85d1d88ca65f0a4e2",
+      "type": "paragraph",
+      "text": "Once your video is uploaded, select Share and copy the link under Link to Media Page.",
+      "html": "Once your video is uploaded, select <strong>Share </strong>and copy the link under <strong>Link to Media Page</strong>."
+    },
+    {
+      "id": "block-935539a8ad5ac8d3c0ad",
+      "type": "paragraph",
+      "text": "Paste the link to the video where you would like it to appear in your Pressbook and select Save. Your video should now appear.",
+      "html": "Paste the link to the video where you would like it to appear in your Pressbook and select <strong>Save</strong>. Your video should now appear."
+    },
+    {
+      "id": "block-03b66216b48762d4be4f",
+      "type": "paragraph",
+      "text": "Here is an example. Note that we do not recommend using cell phone videos captured in portrait mode, however, cat videos are always encouraged.",
+      "html": "Here is an example. Note that we do not recommend using cell phone videos captured in portrait mode, however, cat videos are always encouraged."
+    },
+    {
+      "id": "block-83534b94873d015829fc",
+      "type": "paragraph",
+      "text": "One or more interactive elements has been excluded from this version of the text. You can view them online here: https://openbooks.macewan.ca/authorsguide/?p=76#oembed-1",
+      "html": "One or more interactive elements has been excluded from this version of the text. You can view them online here: <a href=\"https://openbooks.macewan.ca/authorsguide/?p=76#oembed-1\">https://openbooks.macewan.ca/authorsguide/?p=76#oembed-1</a> "
+    },
+    {
+      "id": "block-63018ba7835d5dcb76ac",
+      "type": "heading",
+      "text": "Uploading an Interactive Video",
+      "html": "<b>Uploading an Interactive Video </b>",
+      "level": 2
+    },
+    {
+      "id": "block-25fb49b82352cedc6f0e",
+      "type": "paragraph",
+      "text": "The H5P plugin in Pressbooks allows you to upload videos and add interactive elements throughout that users can engage with, including true/false and multiple choice questions.",
+      "html": "The H5P plugin in Pressbooks allows you to upload videos and add interactive elements throughout that users can engage with, including true/false and multiple choice questions."
+    },
+    {
+      "id": "block-4173e008c8b2e5bb81c7",
+      "type": "paragraph",
+      "text": "To add an interactive video, select H5P Content from the Pressbooks administrator side bar and select Add New. If it is your first time using H5P you may need to agree to terms of use.",
+      "html": "To add an interactive video, select <strong>H5P Content</strong> from the Pressbooks administrator side bar and select <strong>Add New</strong>. If it is your first time using H5P you may need to agree to terms of use."
+    },
+    {
+      "id": "block-aed15e62d44699acd9fd",
+      "type": "paragraph",
+      "text": "Find Interactive Video in the list of content types. Select Get >> Install >> Use. (In subsequent uses, you will need to click Details >> Use.)",
+      "html": "Find <strong>Interactive Video</strong> in the list of content types. Select <strong>Get</strong> &gt;&gt; <strong>Install </strong>&gt;&gt; <strong>Use. </strong>(In subsequent uses, you will need to click <strong>Details </strong>&gt;&gt; <strong>Use.</strong>)"
+    },
+    {
+      "id": "block-5a5520eba7f83f4d6271",
+      "type": "paragraph",
+      "text": "Upload the video file you want to add interactive elements to under Step 1.",
+      "html": "Upload the video file you want to add interactive elements to under <em>Step 1</em>."
+    },
+    {
+      "id": "block-896017cddadbd9fc2c85",
+      "type": "paragraph",
+      "text": "Once complete, select Step 2 Add Interactions. Drag and drop elements from the toolbar above the video and follow the instructions provided.",
+      "html": "Once complete, select <em>Step 2 </em><strong>Add Interactions. </strong>Drag and drop elements from the toolbar above the video and follow the instructions provided."
+    },
+    {
+      "id": "block-30e049ccd8a998c9618c",
+      "type": "paragraph",
+      "text": "Optionally, add Summary Tasks to the end of your video.",
+      "html": "Optionally, add Summary Tasks to the end of your video."
+    },
+    {
+      "id": "block-2328706a8fc1b3250e94",
+      "type": "paragraph",
+      "text": "When complete, select Create. Copy the shortcode in the top right of the screen appearing between square brackets, and paste it wherever you want your interactive video to appear in your Pressbook. Select Save.",
+      "html": "When complete, select <strong>Create. </strong>Copy the shortcode in the top right of the screen appearing between square brackets, and paste it wherever you want your interactive video to appear in your Pressbook. Select <strong>Save</strong>."
+    },
+    {
+      "id": "block-bfedeb809bdfbdd841f8",
+      "type": "paragraph",
+      "text": "To edit your video, select H5P Content from the side menu and select Edit beside the interactive video you have created. Here you can also view Results from people who have interacted with this content.",
+      "html": "To edit your video, select <strong>H5P Content </strong>from the side menu and select <strong>Edit </strong>beside the interactive video you have created. Here you can also view Results from people who have interacted with this content."
+    },
+    {
+      "id": "block-b18648ab8040407883d0",
+      "type": "heading",
+      "text": "Embedding Streaming Videos (YouTube, Vimeo)",
+      "html": "Embedding Streaming Videos (YouTube, Vimeo)",
+      "level": 2
+    },
+    {
+      "id": "block-cfd2a7bfb5f23969ed79",
+      "type": "paragraph",
+      "text": "To embed openly licensed videos from streaming services like YouTube or Vimeo, simply paste a link to the video where you would like it to appear in your Pressbook and select Save. Your video should now appear. Here is an example:",
+      "html": "To embed openly licensed videos from streaming services like YouTube or Vimeo, simply paste a link to the video where you would like it to appear in your Pressbook and select <strong>Save</strong>. Your video should now appear. Here is an example:"
+    },
+    {
+      "id": "block-ef0a09c5ec6fcafb2a86",
+      "type": "paragraph",
+      "text": "",
+      "html": " "
+    },
+    {
+      "id": "block-b900e15c9d21effd46bd",
+      "type": "paragraph",
+      "text": "One or more interactive elements has been excluded from this version of the text. You can view them online here: https://openbooks.macewan.ca/authorsguide/?p=76#oembed-2",
+      "html": "One or more interactive elements has been excluded from this version of the text. You can view them online here: <a href=\"https://openbooks.macewan.ca/authorsguide/?p=76#oembed-2\">https://openbooks.macewan.ca/authorsguide/?p=76#oembed-2</a> "
+    },
+    {
+      "id": "block-48197a39b22bd5cc8982",
+      "type": "paragraph",
+      "text": "We recommend adding any applicable attributions centered beneath the video, or at the end of the page in a Media Attributions section (see below).",
+      "html": "We recommend adding any applicable attributions centered beneath the video, or at the end of the page in a Media Attributions section (see below)."
+    },
+    {
+      "id": "block-2e78286de7708fbd2600",
+      "type": "paragraph",
+      "text": "Note: Remember that any videos you embed from streaming sites like YouTube and Vimeo may become unavailable in the future so it is recommended that you check on this regularly following the publication of your book and remove any content that is no longer available on these sites.",
+      "html": "<strong>Note: </strong>Remember that any videos you embed from streaming sites like YouTube and Vimeo may become unavailable in the future so it is recommended that you check on this regularly following the publication of your book and remove any content that is no longer available on these sites."
+    },
+    {
+      "id": "block-308c686f93bc1a3cf7e2",
+      "type": "paragraph",
+      "text": "If the work is openly licensed, we may be able to download a copy and upload it to MacEwan’s streaming service to help ensure long-term access. Email digitalscholarship@macewan.ca for assistance.",
+      "html": "If the work is openly licensed, we may be able to download a copy and upload it to MacEwan’s streaming service to help ensure long-term access. Email <a href=\"mailto:digitalscholarship@macewan.ca\">digitalscholarship@macewan.ca</a> for assistance."
+    },
+    {
+      "id": "block-277d95a0b14dc267e066",
+      "type": "heading",
+      "text": "Media Attributions",
+      "html": "Media Attributions",
+      "level": 3
+    },
+    {
+      "id": "block-275ee6634de0b32dfdba",
+      "type": "paragraph",
+      "text": "How to Create Inclusive and Accessible OER by CARL-ABRC is licensed under CC BY",
+      "html": "<a href=\"https://www.youtube.com/watch?v=YTQ_H2W9kQc\">How to Create Inclusive and Accessible OER</a> by <a href=\"https://www.youtube.com/channel/UCK59-sdDLfQgUUoAuiOVQeQ\">CARL-ABRC</a> is licensed under <a href=\"https://creativecommons.org/licenses/by/4.0\">CC BY</a>"
+    }
+  ]
+}

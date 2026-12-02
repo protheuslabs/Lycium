@@ -1,0 +1,63 @@
+{
+  "contentNodeId": "node-64c8526abfb266001ade",
+  "editionId": "macewan-open-textbook-authoring-guide-b4a138c890b1",
+  "sourceArtifactSha256": "b4a138c890b1965e92738fb136301cedffb974deb515e6d2cabe234b3227e9bb",
+  "blocks": [
+    {
+      "id": "block-62c60a9900bb88f89a09",
+      "type": "paragraph",
+      "text": "",
+      "html": ""
+    },
+    {
+      "id": "block-f6816abc940e9d339c0f",
+      "type": "heading",
+      "text": "Waivers or Release Forms",
+      "html": "Waivers or Release Forms",
+      "level": 1
+    },
+    {
+      "id": "block-638800fe5090b1f829c1",
+      "type": "paragraph",
+      "text": "MacEwan University does not hold copyright or intellectual property (IP) rights to any material in the Pressbooks open textbooks site that it administers.",
+      "html": "MacEwan University does not hold copyright or intellectual property (IP) rights to any material in the Pressbooks open textbooks site that it administers."
+    },
+    {
+      "id": "block-ecf08211a55225cfbee5",
+      "type": "paragraph",
+      "text": "If you are including interviews, profiles or photographs of individuals in your textbook, please follow procedures at MacEwan University on how to handle the waiver or release of rights in connection with personal information or images. Make sure that the waivers are customized to cover the Creative Commons license that you are applying to your work and that participants are made aware that the material is being licensed under a Creative Commons license.",
+      "html": "If you are including interviews, profiles or photographs of individuals in your textbook, please follow procedures at MacEwan University on how to handle the waiver or release of rights in connection with personal information or images. Make sure that the waivers are customized to cover the Creative Commons license that you are applying to your work and that participants are made aware that the material is being licensed under a Creative Commons license."
+    },
+    {
+      "id": "block-c966af08504de57870f2",
+      "type": "paragraph",
+      "text": "For help with release forms please contact copyright@macewan.ca",
+      "html": "For help with release forms please contact <a href=\"mailto:copyright@macewan.ca\">copyright@macewan.ca</a>"
+    },
+    {
+      "id": "block-4c73614aff52c4db3087",
+      "type": "heading",
+      "text": "Taking Photographs and Video in Public Spaces",
+      "html": "Taking Photographs and Video in Public Spaces",
+      "level": 2
+    },
+    {
+      "id": "block-f7ee1b506f230c8c6828",
+      "type": "paragraph",
+      "text": "Note that if you are taking photographs in a public space that includes members of the public you should try to take images that do not identify individuals or get a model release form signed if possible.",
+      "html": "Note that if you are taking photographs in a public space that includes members of the public you should try to take images that do not identify individuals or get a model release form signed if possible."
+    },
+    {
+      "id": "block-a939101d45378011dcba",
+      "type": "paragraph",
+      "text": "Note that a minor may not be able to consent to a use of their image, so you will need parental or guardian consent.",
+      "html": "Note that a minor may not be able to consent to a use of their image, so you will need parental or guardian consent."
+    },
+    {
+      "id": "block-f5bb1a3ae0d90078321d",
+      "type": "paragraph",
+      "text": "If you are doing a film shoot in a public space it can be helpful to post a sign that lets a member of the public know that you are currently filming and that if they enter into the shot their image might be used, so they can choose to not participate and avoid being filmed.",
+      "html": "If you are doing a film shoot in a public space it can be helpful to post a sign that lets a member of the public know that you are currently filming and that if they enter into the shot their image might be used, so they can choose to not participate and avoid being filmed."
+    }
+  ]
+}

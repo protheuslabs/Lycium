@@ -1,0 +1,369 @@
+{
+  "contentNodeId": "node-bdb9ae9310f997d3d604",
+  "editionId": "macewan-open-textbook-authoring-guide-b4a138c890b1",
+  "sourceArtifactSha256": "b4a138c890b1965e92738fb136301cedffb974deb515e6d2cabe234b3227e9bb",
+  "blocks": [
+    {
+      "id": "block-bb5e086f7be4ee9c3d16",
+      "type": "paragraph",
+      "text": "",
+      "html": ""
+    },
+    {
+      "id": "block-8013c6888784b3718f62",
+      "type": "heading",
+      "text": "Adding Images",
+      "html": "Adding Images",
+      "level": 1
+    },
+    {
+      "id": "block-0c766a9b1a37da73cd2a",
+      "type": "paragraph",
+      "text": "Find Openly Licensed Images",
+      "html": "Find Openly Licensed Images"
+    },
+    {
+      "id": "block-3bd8031749dc2c75f8f6",
+      "type": "paragraph",
+      "text": "Ensure you have permission to use images in your open textbook. Below are some good places to find free-to-use images. Check license terms for individual images as they vary.",
+      "html": "Ensure you have permission to use images in your open textbook. Below are some good places to find free-to-use images. Check license terms for individual images as they vary."
+    },
+    {
+      "id": "block-54ec1c50cb4d6ca2a5f0",
+      "type": "table",
+      "headers": [],
+      "rows": [
+        [
+          "Flickr: Creative Commons National Gallery of Art Public Domain NYPL Digital Collections",
+          "Openverse Pexels Pixabay Unsplash"
+        ]
+      ]
+    },
+    {
+      "id": "block-0d8e330ffbb8b4d1b869",
+      "type": "paragraph",
+      "text": "When adding an image to your book, always attribute who took the image, where it came from, and any licensing terms. Visit Add Captions to Images and Add Image Attribution Statements below to learn more.",
+      "html": "When adding an image to your book, always attribute who took the image, where it came from, and any licensing terms. Visit <a href=\"#AddCaptions\">Add Captions to Images</a> and <a href=\"#AddAttributions\">Add Image Attribution Statements</a> below to learn more."
+    },
+    {
+      "id": "block-9c396cac8ccdfefb5534",
+      "type": "heading",
+      "text": "How to Add an Image",
+      "html": "How to Add an Image",
+      "level": 2
+    },
+    {
+      "id": "block-51d3c709ebe7db8db1b1",
+      "type": "paragraph",
+      "text": "To add an image to your textbook, open the page where you want to place the image. Select the spot where the image will go with your cursor. Then click the Add Media button (see Figure 3.7.1).",
+      "html": "To add an image to your textbook, open the page where you want to place the image. Select the spot where the image will go with your cursor. Then click the <strong>Add Media</strong> button (see Figure 3.7.1)."
+    },
+    {
+      "id": "block-a6361d11e449dddc2211",
+      "type": "figure",
+      "caption": "Figure 3.7.1 Select where image should appear and select Add Media",
+      "note": "Caption retained from the EPUB. Its image was omitted because asset-level reuse rights were not verified."
+    },
+    {
+      "id": "block-130fe7216e61b9e2b453",
+      "type": "paragraph",
+      "text": "You will be taken to an Insert Media screen where you can choose a previously uploaded image or you can upload a new image. To upload a new image, click on the Upload Files tab in the upper left corner and then on Select Files in the middle of that page. This will allow you to search for image files to add from your computer (Figure 3.7.2).",
+      "html": "You will be taken to an <strong>Insert Media</strong> screen where you can choose a previously uploaded image or you can upload a new image.  To upload a new image, click on the <strong>Upload Files</strong> tab in the upper left corner and then on <strong>Select Files</strong> in the middle of that page. This will allow you to search for image files to add from your computer (Figure 3.7.2)."
+    },
+    {
+      "id": "block-3bfbd675e4807204ec29",
+      "type": "paragraph",
+      "text": "",
+      "html": " "
+    },
+    {
+      "id": "block-7cc0772195d6227f5d5b",
+      "type": "figure",
+      "caption": "Figure 3.7.2 Upload file",
+      "note": "Caption retained from the EPUB. Its image was omitted because asset-level reuse rights were not verified."
+    },
+    {
+      "id": "block-a87e7c0ba749a4235e8d",
+      "type": "paragraph",
+      "text": "If you already have image files in your Media Library, simply select that tab and the image you want to add or insert. The selected item will be encircled by a blue border and have a blue/white check mark in the top right corner.",
+      "html": "If you already have image files in your Media Library, simply select that tab and the image you want to add or insert. The selected item will be encircled by a blue border and have a blue/white check mark in the top right corner."
+    },
+    {
+      "id": "block-0cb6cce913d13e728db4",
+      "type": "figure",
+      "caption": "Figure 3.7.3 Select uploaded image from Media Library",
+      "note": "Caption retained from the EPUB. Its image was omitted because asset-level reuse rights were not verified."
+    },
+    {
+      "id": "block-ebd29b38c9c2ec8a43ad",
+      "type": "paragraph",
+      "text": "Complete this task by clicking on the Insert into chapter button in the bottom right corner.",
+      "html": "Complete this task by clicking on the <strong>Insert into chapter</strong> button in the bottom right corner."
+    },
+    {
+      "id": "block-1adc02ad68d808f74d80",
+      "type": "figure",
+      "caption": "Figure 3.7.4 Insert image into chapter",
+      "note": "Caption retained from the EPUB. Its image was omitted because asset-level reuse rights were not verified."
+    },
+    {
+      "id": "block-e10cdfa5c152241f7ace",
+      "type": "paragraph",
+      "text": "Finally, make sure that your image is centred correctly and the right size. We strongly recommend that:",
+      "html": "Finally, make sure that your image is centred correctly and the right size. We strongly recommend that:"
+    },
+    {
+      "id": "block-9cdb19e6dfe46020ca07",
+      "type": "list",
+      "items": [
+        "All images are centred",
+        "The width does not exceed 500 pixels",
+        "The length does not exceed 500 pixels"
+      ],
+      "ordered": true
+    },
+    {
+      "id": "block-31d56c3007e2dba1bf0c",
+      "type": "paragraph",
+      "text": "See “Editing an Image” below for details on how to adjust an image.",
+      "html": "See “Editing an Image” below for details on how to adjust an image."
+    },
+    {
+      "id": "block-7321924b0ac43b1184ba",
+      "type": "paragraph",
+      "text": "Images that do not follow the above guidelines often produce PDFs that are less readable. A PDF file is one of the many formats offered for most textbooks in our collection. It is also used to create print-on-demand copies.",
+      "html": "Images that do not follow the above guidelines often produce PDFs that are less readable. A PDF file is one of the many formats offered for most textbooks in our collection. It is also used to create print-on-demand copies."
+    },
+    {
+      "id": "block-ecd33e33ac33a9e45e17",
+      "type": "paragraph",
+      "text": "How to Edit an Image",
+      "html": "<a></a><span>How to Edit an Image</span>"
+    },
+    {
+      "id": "block-1bff44061544079fa91b",
+      "type": "paragraph",
+      "text": "To change the placement or size of an image that has already been added to a page, simply click anywhere on the image. You will see a menu of options appear above the image. Use the pencil to edit the image and the X to delete the image.",
+      "html": "To change the placement or size of an image that has already been added to a page, simply click anywhere on the image. You will see a menu of options appear above the image. Use the pencil to edit the image and the X to delete the image."
+    },
+    {
+      "id": "block-97cb426e1efddd88c65c",
+      "type": "figure",
+      "caption": "Figure 3.7.5 Edit image",
+      "note": "Caption retained from the EPUB. Its image was omitted because asset-level reuse rights were not verified."
+    },
+    {
+      "id": "block-1debedfb1fcdc10506c3",
+      "type": "paragraph",
+      "text": "After you click on the pencil icon, the Image Details box will appear. Here you can:",
+      "html": "After you click on the pencil icon, the <strong>Image Details</strong> box will appear. Here you can:"
+    },
+    {
+      "id": "block-e48e249d99599597d270",
+      "type": "list",
+      "items": [
+        "Add text for the image’s caption. (See Add Captions to Images and Add Image Attribution Statements for details.)",
+        "Under DISPLAY SETTINGS, select “Center”. We recommend that you centre images.",
+        "Using the “Size” dropdown list, determine if any of the sizes are the correct size for your image. If not, then select “Custom Size”…"
+      ],
+      "ordered": true
+    },
+    {
+      "id": "block-b5b1dec4971b5e79558f",
+      "type": "figure",
+      "caption": "Figure 3.7.6 Size and placement of image",
+      "note": "Caption retained from the EPUB. Its image was omitted because asset-level reuse rights were not verified."
+    },
+    {
+      "id": "block-255c31e7208c80072a59",
+      "type": "paragraph",
+      "text": "3. Using the Width OR Height boxes, enter the correct number of pixels. Note that changing one of these parameters, e.g. Width, will automatically adjust the other, e.g. Height.",
+      "html": "3. Using the Width OR Height boxes, enter the correct number of pixels. Note that changing one of these parameters, e.g. Width, will automatically adjust the other, e.g. Height."
+    },
+    {
+      "id": "block-e8cf56a6d73e269eda6d",
+      "type": "paragraph",
+      "text": "4. Ensure that either “None” or “Media File” is selected by the “Link To” drop-down list, which enables a reader to open up the image separate from the chapter.",
+      "html": "4. Ensure that  either “None” or “Media File” is selected by the “Link To” drop-down list, which enables a reader to open up the image separate from the chapter."
+    },
+    {
+      "id": "block-5cb5052b116b359da631",
+      "type": "figure",
+      "caption": "Figure 3.7.7 Customize the size (we recommend maximum width 500px) and make sure the image is linked to its media file or “None”",
+      "note": "Caption retained from the EPUB. Its image was omitted because asset-level reuse rights were not verified."
+    },
+    {
+      "id": "block-8cc4d714e23306e28df8",
+      "type": "paragraph",
+      "text": "5. Save changes by clicking the Update button in the lower right corner of the page, and then Save.",
+      "html": "5. Save changes by clicking the <strong>Update</strong> button in the lower right corner of the page, and then <strong>Save</strong>."
+    },
+    {
+      "id": "block-2a879d6fa57b05d7ff01",
+      "type": "figure",
+      "caption": "Figure 3.7.8 Save by clicking the Update button",
+      "note": "Caption retained from the EPUB. Its image was omitted because asset-level reuse rights were not verified."
+    },
+    {
+      "id": "block-200b74092f5e5bb8726e",
+      "type": "heading",
+      "text": "Add Captions to Images",
+      "html": "<a></a>Add Captions to Images",
+      "level": 2
+    },
+    {
+      "id": "block-8f51c357b23f6a26b226",
+      "type": "paragraph",
+      "text": "Caption descriptions should be added beneath images to provide the reader with details and context.",
+      "html": "<em>Caption descriptions</em> should be added beneath images to provide the reader with details and context."
+    },
+    {
+      "id": "block-2562b272447f8c1bd25c",
+      "type": "paragraph",
+      "text": "Add caption descriptions beneath images using the Pressbooks caption button:",
+      "html": "Add caption descriptions beneath images using the Pressbooks caption button:"
+    },
+    {
+      "id": "block-9daa2ceaf0e9890367cd",
+      "type": "list",
+      "items": [
+        "Click anywhere on an image you have added.",
+        "Locate and click on the pencil icon that appears in the upper left corner of the image.",
+        "Enter description in the Caption field. Add a clear description of the image in the Alternative (Alt) Text field for accessibility. See “Alternative Text Descriptions.”",
+        "Click on “Update” and then Save the page."
+      ],
+      "ordered": false
+    },
+    {
+      "id": "block-7eccc39b62cbf05aeb76",
+      "type": "heading",
+      "text": "What to Include in a Caption",
+      "html": "What to Include in a Caption",
+      "level": 3
+    },
+    {
+      "id": "block-8ca178243d99f19d02b3",
+      "type": "paragraph",
+      "text": "When adding the caption description, be sure to use a numbering system that incorporates the chapter number and image sequence within the chapter section.",
+      "html": "<a></a>When adding the caption description, be sure to use a numbering system that incorporates the chapter number and image sequence within the chapter section."
+    },
+    {
+      "id": "block-1072a54d363b4d0fe23b",
+      "type": "paragraph",
+      "text": "After numbering the figure or table, provide a description:",
+      "html": "After numbering the figure or table, provide a description:"
+    },
+    {
+      "id": "block-8d272785ab272ca141c9",
+      "type": "figure",
+      "caption": "Figure 3.8.1 Green turtle in its natural environment in Indonesia.",
+      "note": "Caption retained from the EPUB. Its image was omitted because asset-level reuse rights were not verified."
+    },
+    {
+      "id": "block-8d3e2c6f0d9af19801ea",
+      "type": "heading",
+      "text": "Add Image Attribution Statements",
+      "html": "<a></a>Add Image Attribution Statements",
+      "level": 2
+    },
+    {
+      "id": "block-fc57b3e5fbddcb5ee8e7",
+      "type": "paragraph",
+      "text": "Attribution statements are used to credit the author/creator of an image, provide its source, and detail any copyright terms.",
+      "html": "Attribution statements are used to credit the author/creator of an image, provide its source, and detail any copyright terms."
+    },
+    {
+      "id": "block-395b08cb5dbb9ae92ea2",
+      "type": "paragraph",
+      "text": "Visit Attribution Statements for guidance on how to create an attribution statement.",
+      "html": "Visit <a href=\"chapter-028-attribution-statements.xhtml\">Attribution Statements</a> for guidance on how to create an attribution statement."
+    },
+    {
+      "id": "block-8e14b44d9074e7145e12",
+      "type": "paragraph",
+      "text": "Image attributions can either be included in the caption area beneath an image or in an Attributions section at the end of a chapter or section.",
+      "html": "Image attributions can either be included in the caption area beneath an image or in an Attributions section at the end of a chapter or section."
+    },
+    {
+      "id": "block-f16f17ac8377a7253225",
+      "type": "heading",
+      "text": "Who Gets Attribution for an Image?",
+      "html": "Who Gets Attribution for an Image?",
+      "level": 3
+    },
+    {
+      "id": "block-40650d3e631b20176297",
+      "type": "paragraph",
+      "text": "It is important to understand WHO to give credit to for an image. Frequently, especially for a work in the public domain, it is not the artist who created the original work. Instead, you must attribute the individual who created the version of the work that you are using in your book or educational resource. In other words, you are giving attribution to, for example, a photographer of an original painting.",
+      "html": "It is important to understand WHO to give credit to for an image. Frequently, especially for a work in the public domain, it is not the artist who created the original work. Instead, you must attribute the individual who created the version of the work that you are using in your book or educational resource. In other words, you are giving attribution to, for example, a photographer of an original painting."
+    },
+    {
+      "id": "block-6d0a633aa1e0eaa7a6a3",
+      "type": "paragraph",
+      "text": "Below is a photograph of the famous painting, The Night Watch, by Rembrandt. In the attribution statement, credit is given to the photographer, not Rembrandt (see Figure 3.8.2).",
+      "html": "Below is a photograph of the famous painting, The Night Watch, by Rembrandt. In the attribution statement, credit is given to the photographer, not Rembrandt (see Figure 3.8.2)."
+    },
+    {
+      "id": "block-b026bdef2f52f1204618",
+      "type": "figure",
+      "caption": "Figure 3.8.2 Rembrandt’s The Night Watch. Image of painting held at Rijksmuseum, Amsterdam by Garrett Ziegler licensed under CC BY-NC-ND.",
+      "note": "Caption retained from the EPUB. Its image was omitted because asset-level reuse rights were not verified."
+    },
+    {
+      "id": "block-dd49f214e03785070372",
+      "type": "heading",
+      "text": "Attributing Creative Commons Licensed Images",
+      "html": "Attributing Creative Commons Licensed Images",
+      "level": 3
+    },
+    {
+      "id": "block-85d77e67d7bc7b8cffd1",
+      "type": "paragraph",
+      "text": "Attributions for images under a Creative Commons license should include this license information (see Figure 3.8.3).",
+      "html": "<span>Attributions for images under a <a href=\"https://creativecommons.org/licenses\">Creative Commons</a> license should include this license information (see Figure 3.8.3). </span>"
+    },
+    {
+      "id": "block-0eca036ac927bb63563f",
+      "type": "figure",
+      "caption": "Figure 3.8.3 Golden retriever. Dog by David Locke licensed under a CC-BY 2.0.",
+      "note": "Caption retained from the EPUB. Its image was omitted because asset-level reuse rights were not verified."
+    },
+    {
+      "id": "block-3656560d7e8421a3ca4c",
+      "type": "paragraph",
+      "text": "If you have modified an image under a Creative Commons license in some way, indicate this in your attribution statement (see Figure 3.8.4).",
+      "html": "<span>If you have modified an image under a Creative Commons license in some way, indicate this in your attribution statement (see Figure 3.8.4).</span>"
+    },
+    {
+      "id": "block-1eba0cbd822f459fa48a",
+      "type": "figure",
+      "caption": "Figure 3.8.4 Golden retriever. Dog by David Locke licensed under a CC-BY 2.0. Modifications to this photo include cropping.",
+      "note": "Caption retained from the EPUB. Its image was omitted because asset-level reuse rights were not verified."
+    },
+    {
+      "id": "block-3ca9bb7af1779ba4d922",
+      "type": "paragraph",
+      "text": "Note: If an image includes “ND” (no derivatives) as part of a Creative Commons license, the image cannot be changed. This includes cropping.",
+      "html": "<span><strong>Note:</strong> If an image includes “ND” (no derivatives) as part of a Creative Commons license, the image cannot be changed. This includes cropping. </span>"
+    },
+    {
+      "id": "block-d44a8c1d1bb98cf169a2",
+      "type": "heading",
+      "text": "Including an Image Source Statement",
+      "html": "Including an Image Source Statement",
+      "level": 3
+    },
+    {
+      "id": "block-fe7b64a22032039f712a",
+      "type": "paragraph",
+      "text": "Sometimes it is significant to the textbook subject matter that the physical location of something pictured, like a painting in a museum collection, be noted as part of the attribution statement. If required and available, a source statement can be included (see Figure 3.8.5)",
+      "html": "Sometimes it is significant to the textbook subject matter that the physical location of something pictured, like a painting in a museum collection, be noted as part of the attribution statement. If required and available, a source statement can be included (see Figure 3.8.5)"
+    },
+    {
+      "id": "block-c811c8a9d163e4f59251",
+      "type": "figure",
+      "caption": "Figure 3.8.5 Painting of the Toronto Rolling Mills, an iron rails factory founded in 1857 by a group of businessmen led by railway magnate Sir Casimir Gzowski. Toronto Rolling Mills is in the public domain and available from the Toronto Public Library (reference number JRR 1059).",
+      "note": "Caption retained from the EPUB. Its image was omitted because asset-level reuse rights were not verified."
+    }
+  ]
+}

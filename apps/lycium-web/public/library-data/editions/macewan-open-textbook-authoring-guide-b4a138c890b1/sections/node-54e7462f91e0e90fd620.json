@@ -1,0 +1,141 @@
+{
+  "contentNodeId": "node-54e7462f91e0e90fd620",
+  "editionId": "macewan-open-textbook-authoring-guide-b4a138c890b1",
+  "sourceArtifactSha256": "b4a138c890b1965e92738fb136301cedffb974deb515e6d2cabe234b3227e9bb",
+  "blocks": [
+    {
+      "id": "block-7fc7ee4e05c17966d256",
+      "type": "paragraph",
+      "text": "",
+      "html": ""
+    },
+    {
+      "id": "block-2e867ab18ee41b5b0d87",
+      "type": "heading",
+      "text": "Peer Review",
+      "html": "Peer Review",
+      "level": 1
+    },
+    {
+      "id": "block-5dce7aefad2ca9756a72",
+      "type": "paragraph",
+      "text": "Project leads should have two subject matter experts provide a peer review of new works created and hosted on MacEwan University Library’s Pressbooks platform. (Exceptions apply for minor adaptations of existing works.)",
+      "html": "Project leads should have <strong>two subject matter experts</strong> provide a peer review of new works created and hosted on MacEwan University Library’s Pressbooks platform. (Exceptions apply for minor adaptations of existing works.)"
+    },
+    {
+      "id": "block-dc63a1f90ed02050a440",
+      "type": "paragraph",
+      "text": "We recommend having works peer reviewed and revised prior to any copy editing of the work.",
+      "html": "We recommend having works peer reviewed and revised prior to any copy editing of the work."
+    },
+    {
+      "id": "block-52e6625661b68a30a5f1",
+      "type": "paragraph",
+      "text": "Authors are encouraged to use an open peer review process whereby the author and reviewers can directly discuss changes and adjustments to benefit student learning, and the reviewers can receive recognition for their contributions in the book information metadata (instructions below).",
+      "html": "Authors are encouraged to use an <em>open peer review</em> process whereby the author and reviewers can directly discuss changes and adjustments to benefit student learning, and the reviewers can receive recognition for their contributions in the book information metadata (instructions below)."
+    },
+    {
+      "id": "block-87f787c3f0f46da41324",
+      "type": "heading",
+      "text": "The Peer Review Process",
+      "html": "The Peer Review Process",
+      "level": 2
+    },
+    {
+      "id": "block-e1b49ed1b69991fe6e43",
+      "type": "heading",
+      "text": "Sharing Unpublished Works with Reviewers",
+      "html": "Sharing Unpublished Works with Reviewers",
+      "level": 3
+    },
+    {
+      "id": "block-e2a10f9f5195ed7c9cde",
+      "type": "paragraph",
+      "text": "Once someone has agreed to complete a peer review, give them access to your unpublished work using one of the following methods:",
+      "html": "Once someone has agreed to complete a peer review, give them access to your unpublished work using one of the following methods:"
+    },
+    {
+      "id": "block-69e40b5b60f3fd89674f",
+      "type": "heading",
+      "text": "Option 1: Add Peer Reviewer as a Contributor to View the Work",
+      "html": "Option 1: Add Peer Reviewer as a Contributor to View the Work",
+      "level": 4
+    },
+    {
+      "id": "block-c7d11aa4870204eedc16",
+      "type": "list",
+      "items": [
+        "Add the peer reviewer as a “Contributor” to your work in the Pressbooks software (see: Adding Users). Ensure each chapter is set to “Show in Web” from the Organize page in the left side menu of the book’s dashboard so that they can see it. Once this is complete, the peer reviewer will be able to log in and view the work from the Organize page."
+      ],
+      "ordered": false
+    },
+    {
+      "id": "block-88398c51abdee3c16f00",
+      "type": "heading",
+      "text": "Option 2: Send the Peer Reviewer a PDF Copy",
+      "html": "Option 2: Send the Peer Reviewer a PDF Copy",
+      "level": 4
+    },
+    {
+      "id": "block-ec8579f981a6925c4604",
+      "type": "list",
+      "items": [
+        "Log into your book administrator dashboard and ensure each chapter is set to “Show in Exports” on the Organize page.",
+        "Go to Export and export a PDF copy of your work in its entirety to email to the peer reviewer."
+      ],
+      "ordered": false
+    },
+    {
+      "id": "block-f2a470bdd76b81941fa6",
+      "type": "heading",
+      "text": "Review Criteria",
+      "html": "Review Criteria",
+      "level": 3
+    },
+    {
+      "id": "block-666b242bf95d8cb0118f",
+      "type": "paragraph",
+      "text": "Send reviewers the following open textbook review criteria to help guide their feedback. Feel free to modify this criteria as needed to ensure useful input on your specific work.",
+      "html": "Send reviewers the following open textbook review criteria to help guide their feedback. Feel free to modify this criteria as needed to ensure useful input on your specific work."
+    },
+    {
+      "id": "block-91f4acbf22ba6f68cc7f",
+      "type": "list",
+      "items": [
+        "Comprehensiveness: Does the text adequately cover the topic(s) addressed?",
+        "Content Accuracy: Is content error-free and unbiased?",
+        "Relevance: Is content up to date, but not in a way that will quickly make the text obsolete within a short period of time? Is the text written and/or arranged in such a way that necessary updates will be relatively easy and straightforward to implement?",
+        "Clarity: Given the primary audience (see above), is the text written in lucid, accessible prose, and does it provide adequate context for any jargon/technical terminology used?",
+        "Organization/Structure/Flow: Are the topics in the text presented in a logical, clear, and consistent fashion?",
+        "Additional feedback (optional):"
+      ],
+      "ordered": true
+    },
+    {
+      "id": "block-9138a4ec6c3418870948",
+      "type": "paragraph",
+      "text": "Remember to include a review deadline (at least 3 weeks) and brief overview of the work and its intended audience.",
+      "html": "Remember to include a review deadline (at least 3 weeks) and brief overview of the work and its intended audience."
+    },
+    {
+      "id": "block-38697b24088e86ad9b74",
+      "type": "heading",
+      "text": "Additional Feedback",
+      "html": "Additional Feedback",
+      "level": 3
+    },
+    {
+      "id": "block-d2ad5e6818a34eebe8a1",
+      "type": "heading",
+      "text": "Crediting Reviewers in Book Metadata",
+      "html": "Crediting Reviewers in Book Metadata",
+      "level": 2
+    },
+    {
+      "id": "block-5734c3675d02da72e954",
+      "type": "paragraph",
+      "text": "To give public credit to your reviews, log into Pressbooks and go to Book Info in the left-hand menu. Add reviewers to the section under Reviewer(s).",
+      "html": "To give public credit to your reviews, log into Pressbooks and go to <strong>Book Info</strong> in the left-hand menu. Add reviewers to the section under <strong>Reviewer(s)</strong>."
+    }
+  ]
+}

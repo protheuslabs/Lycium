@@ -1,0 +1,459 @@
+{
+  "contentNodeId": "node-ba1493c4c10d5c62cc50",
+  "editionId": "macewan-open-textbook-authoring-guide-b4a138c890b1",
+  "sourceArtifactSha256": "b4a138c890b1965e92738fb136301cedffb974deb515e6d2cabe234b3227e9bb",
+  "blocks": [
+    {
+      "id": "block-8ac51968f2a4f0a8dcac",
+      "type": "paragraph",
+      "text": "",
+      "html": ""
+    },
+    {
+      "id": "block-7b16480c3f7df18c8d00",
+      "type": "heading",
+      "text": "Adapting an Existing Open Textbook",
+      "html": "Adapting an Existing Open Textbook",
+      "level": 1
+    },
+    {
+      "id": "block-54b7ee02a72eb0a9db2e",
+      "type": "paragraph",
+      "text": "Pressbooks makes it easy to adapt and redistribute an existing open textbook.",
+      "html": "Pressbooks makes it easy to adapt and redistribute an existing open textbook."
+    },
+    {
+      "id": "block-317270482b84bf9ab411",
+      "type": "paragraph",
+      "text": "When customizing an open textbook, keep it simple, especially if you are approaching a remix project for the first time. While it may be tempting to make a number of major changes to a textbook before releasing it to your students, think of the textbook as a living resource that you can improve incrementally over time.",
+      "html": "When customizing an open textbook, keep it simple, <em>especially</em> if you are approaching a remix project for the first time. While it may be tempting to make a number of major changes to a textbook before releasing it to your students, think of the textbook as a living resource that you can improve incrementally over time."
+    },
+    {
+      "id": "block-42d16f0897d6f900e9c2",
+      "type": "heading",
+      "text": "Getting Started",
+      "html": "Getting Started",
+      "level": 2
+    },
+    {
+      "id": "block-6186f9d4cc6bb57132cc",
+      "type": "heading",
+      "text": "Step 1: Find an Open Textbook to Adapt",
+      "html": "Step 1: Find an Open Textbook to Adapt",
+      "level": 3
+    },
+    {
+      "id": "block-0a52431dfafa3237f129",
+      "type": "paragraph",
+      "text": "Recommended sources for finding open textbooks include:",
+      "html": "Recommended sources for finding open textbooks include:"
+    },
+    {
+      "id": "block-6b811a98b82d6fe37f80",
+      "type": "list",
+      "items": [
+        "Pressbooks Directory",
+        "BCCampus – Open Textbook Collection",
+        "eCampus Ontario – Open Library",
+        "Open Education Alberta",
+        "Open Textbook Library (University of Minnesota)"
+      ],
+      "ordered": false
+    },
+    {
+      "id": "block-5c9e21d49c54f1cc132f",
+      "type": "paragraph",
+      "text": "Other ways to find open textbooks:",
+      "html": "<span>Other ways to find open textbooks:</span>"
+    },
+    {
+      "id": "block-fda28f14de3d6bc0bf8a",
+      "type": "list",
+      "items": [
+        "Connect with your subject librarian or request assistance through the Library’s Textbook Alternative Service.",
+        "Ask your colleagues if they use open textbooks",
+        "Ask your students to find open resources as part of a class activity."
+      ],
+      "ordered": true
+    },
+    {
+      "id": "block-b5332c1e137fa2b69771",
+      "type": "heading",
+      "text": "Step 2: Check the license and file format",
+      "html": "Step 2: Check the license and file format",
+      "level": 3
+    },
+    {
+      "id": "block-b9aa2579c7410ae7f1da",
+      "type": "paragraph",
+      "text": "Once you have found an existing open textbook you would like to adapt, check the license to make sure you have permission to modify the content. As long as the Creative Commons license does not have a No Derivative (ND) attribute, you will be able to change the contents of the book.",
+      "html": "Once you have found an existing open textbook you would like to adapt, check the license to make sure you have permission to modify the content. As long as the <a href=\"https://creativecommons.org/licenses\">Creative Commons license</a> does not have a <a href=\"https://creativecommons.org/licenses/by-nd/4.0/legalcode\">No Derivative (ND)</a> attribute, you will be able to change the contents of the book."
+    },
+    {
+      "id": "block-ad262f039f67174b6008",
+      "type": "paragraph",
+      "text": "If you want to adapt an open textbook using Pressbooks, you will need it to be in one of the following editable file types:",
+      "html": "If you want to adapt an open textbook using Pressbooks, you will need it to be in one of the following editable file types:"
+    },
+    {
+      "id": "block-bf1fc17062bdff75d169",
+      "type": "list",
+      "items": [
+        "Pressbooks or WordPress files (.xml or .wxr)",
+        "HTML files (.html)",
+        "Word document (.docx) or OpenDocument Text (.odt)",
+        "Simple text files (.txt)",
+        "EPUB",
+        "LaTeX files (if the original book includes math or science formulas and equations)"
+      ],
+      "ordered": false
+    },
+    {
+      "id": "block-4832fdcbf80ffaaab789",
+      "type": "paragraph",
+      "text": "Avoid PDFs",
+      "html": "<strong>Avoid PDFs</strong>"
+    },
+    {
+      "id": "block-82b2f2423600ffbcba45",
+      "type": "paragraph",
+      "text": "Many open textbooks are only available as PDF documents, which are not editable. If you want to adapt an open textbook that is only available in PDF format, you will need to convert the PDF document to one of the editable formats listed above.",
+      "html": "Many open textbooks are only available as PDF documents, which are not editable. If you want to adapt an open textbook that is only available in PDF format, you will need to convert the PDF document to one of the editable formats listed above."
+    },
+    {
+      "id": "block-e6db9e60b225ffdd9016",
+      "type": "paragraph",
+      "text": "Converting a PDF document to an editable format is a difficult, time consuming, and imprecise process. Before taking the time to do this, consider contacting the author and asking for a copy of the textbook’s source files.",
+      "html": "Converting a PDF document to an editable format is a difficult, time consuming, and imprecise process. Before taking the time to do this, consider contacting the author and asking for a copy of the textbook’s source files."
+    },
+    {
+      "id": "block-634e12620227c87eb525",
+      "type": "heading",
+      "text": "Step 3: Contact Us",
+      "html": "Step 3: Contact Us",
+      "level": 3
+    },
+    {
+      "id": "block-3d028f423114a65cbfe0",
+      "type": "paragraph",
+      "text": "Once you have an editable file, review the MacEwan Open Books Terms of Use and fill out a Request Form to request an account, or contact digitalscholarship@macewan.ca to discuss whether MacEwan University Library’s Pressbooks platform is the best fit for your project.",
+      "html": "Once you have an editable file, review the MacEwan Open Books <a href=\"https://openbooks.macewan.ca/terms-of-use\">Terms of Use</a> and fill out a <a href=\"https://macewan.libwizard.com/f/openbooks\">Request Form</a> to request an account, or contact <a href=\"mailto:digitalscholarship@macewan.ca\">digitalscholarship@macewan.ca</a> to discuss whether MacEwan University Library’s Pressbooks platform is the best fit for your project."
+    },
+    {
+      "id": "block-d993450914936d826bc5",
+      "type": "paragraph",
+      "text": "Upon receiving a request for a MacEwan Open Books account, the librarian overseeing the service will be in touch to set up a session with you and any collaborators to discuss your project in more detail and provide an introduction to Pressbooks functionality and features (see: Pressbooks Training Checklist).",
+      "html": "Upon receiving a request for a MacEwan Open Books account, the librarian overseeing the service will be in touch to set up a session with you and any collaborators to discuss your project in more detail and provide an introduction to Pressbooks functionality and features (see: <a href=\"chapter-005-pressbooks-training-checklist.xhtml\">Pressbooks Training Checklist</a>)."
+    },
+    {
+      "id": "block-8e75acd344194b8a6a1f",
+      "type": "paragraph",
+      "text": "For more information about using Pressbooks, see the What is Pressbooks section of this book.",
+      "html": "For more information about using Pressbooks, see the <a href=\"https://openbooks.macewan.ca/authorsguide/chapter/what-is-pressbooks\">What is Pressbooks</a> section of this book."
+    },
+    {
+      "id": "block-c11d26ff2c70e5925be1",
+      "type": "heading",
+      "text": "Planning Your Adapted Open Textbook",
+      "html": "Planning Your Adapted Open Textbook",
+      "level": 2
+    },
+    {
+      "id": "block-a662c7fb851f4ee95731",
+      "type": "paragraph",
+      "text": "Before adapting an existing open textbook, it’s important to consider the layout and style of the work, and the changes that you would like to make. Whether your customization is small or large, this step is important to ensure a cohesive and consistent final product.",
+      "html": "Before adapting an existing open textbook, it’s important to consider the layout and style of the work, and the changes that you would like to make. Whether your customization is small or large, this step is important to ensure a cohesive and consistent final product."
+    },
+    {
+      "id": "block-6e6232813f64009cd01e",
+      "type": "paragraph",
+      "text": "Here are some tips to help you with style, consistency, and making changes.",
+      "html": "Here are some tips to help you with style, consistency, and making changes."
+    },
+    {
+      "id": "block-0de77857cb96eba95bde",
+      "type": "heading",
+      "text": "Style",
+      "html": "Style",
+      "level": 3
+    },
+    {
+      "id": "block-cde0969367ee2531c302",
+      "type": "paragraph",
+      "text": "To begin, you may want to explore the Style Guide section of this authoring guide. Consider creating a Style Sheet that identifies the idiosyncrasies of your adaptation in terms of style, such as citation, spellings, and layout. If you are creating a Canadian edition of a textbook, remember to adjust the text to use Canadian spellings.",
+      "html": "To begin, you may want to explore the <a href=\"chapter-019-style-guide.xhtml\">Style Guide</a> section of this authoring guide. Consider creating a <a href=\"chapter-019-style-guide.xhtml#stylesheet\">Style Sheet</a> that identifies the idiosyncrasies of your adaptation in terms of style, such as citation, spellings, and layout. If you are creating a Canadian edition of a textbook, remember to adjust the text to use <a href=\"chapter-021-canadian-spellings.xhtml\">Canadian spellings</a>."
+    },
+    {
+      "id": "block-a31fc5b028858a6070f6",
+      "type": "heading",
+      "text": "Consistency",
+      "html": "Consistency",
+      "level": 3
+    },
+    {
+      "id": "block-6e6af1f602acb87545fb",
+      "type": "paragraph",
+      "text": "One of the challenges of adapting an open textbook is to create a final product that is consistent throughout. It is highly recommended you assess the original textbook before you begin. Once this has been done, attempt to match all revised and new text, resources, layout, and citations to that of the original work.",
+      "html": "One of the challenges of adapting an open textbook is to create a final product that is consistent throughout. It is highly recommended you assess the original textbook before you begin. Once this has been done, attempt to match all revised and new text, resources, layout, and citations to that of the original work."
+    },
+    {
+      "id": "block-39c9640c59e511b4b3d1",
+      "type": "heading",
+      "text": "Assess language and tone",
+      "html": "Assess language and tone",
+      "level": 3
+    },
+    {
+      "id": "block-528b0d1d12839222257d",
+      "type": "paragraph",
+      "text": "Begin by assessing the style and tone of the original text. Here are some elements to keep in mind:",
+      "html": "Begin by assessing the style and tone of the original text. Here are some elements to keep in mind:"
+    },
+    {
+      "id": "block-0a720fab081243cbb273",
+      "type": "list",
+      "items": [
+        "Is the tone of the language formal, or friendly and conversational?",
+        "How does the author address the reader? Does the author address the reader from a distance, or include the reader with phrases such as “we will learn” and “you will see”?",
+        "How is punctuation used? For example, are serial commas used, i.e. a comma before “and” when listing three or more things: “the cat, the dog, and the horse” OR “the cat, the dog and the horse”.",
+        "How long is the typical sentence? How long is the average paragraph?",
+        "Pay attention to the word count for existing chapters. Try to maintain this approximate length for both new and revised chapters."
+      ],
+      "ordered": false
+    },
+    {
+      "id": "block-bad05075d033fcfb6a5b",
+      "type": "heading",
+      "text": "What is the layout?",
+      "html": "What is the layout?",
+      "level": 3
+    },
+    {
+      "id": "block-610af5cf2d52aa45e12e",
+      "type": "paragraph",
+      "text": "As you review the textbook, take note of the following:",
+      "html": "As you review the textbook, take note of the following:"
+    },
+    {
+      "id": "block-6c84c254bfac56b29ffd",
+      "type": "list",
+      "items": [
+        "Does each chapter contain specific pedagogical features such as Learning Objectives, Exercises, Summary, Suggested Readings, or highlighted points of interest?",
+        "Does the author use lists? If so, have they used bullets, numbers, or something else?",
+        "How are headings used? Are sub-headings used? What is the highest and lowest heading level used?",
+        "How long are sections under a heading or sub-heading?"
+      ],
+      "ordered": false
+    },
+    {
+      "id": "block-43476246d6a771c59e76",
+      "type": "heading",
+      "text": "How are resources used?",
+      "html": "How are resources used?",
+      "level": 3
+    },
+    {
+      "id": "block-548a99864f0f9e9741dd",
+      "type": "paragraph",
+      "text": "Resources refer to all items other than text, such as photos, graphs, diagrams and multimedia content (video or audio). Pay attention to what types of resources the original author used, how often they are inserted, and how they are labeled.",
+      "html": "Resources refer to all items other than text, such as photos, graphs, diagrams and multimedia content (video or audio). Pay attention to what types of resources the original author used, how often they are inserted, and how they are labeled."
+    },
+    {
+      "id": "block-e88697892649a1de574c",
+      "type": "list",
+      "items": [
+        "Resources should have some form of description, like a caption or transcript (e.g., Figure 1 + description). See Alternative Text Description for Images and Audio Descriptions and Transcripts for instructions on how to create the proper descriptive information for your resources.",
+        "Differentiate between figures and tables (e.g., Figure 1.2 or Table 1.2).",
+        "For adaptations, use the numbering system employed by the original author.",
+        "For new additions, use a numbering system that incorporates the chapter number and image sequence. For example, the first figure in Chapter 1 would be labeled Figure 1.1.",
+        "New resources can be added to the adaptation, however, keep the overall textbook in mind. When adding a new resource, ensure that it enhances the flow of the book.",
+        "Attributions should be based on the Creative Commons Best Practices for Attribution Guidelines."
+      ],
+      "ordered": false
+    },
+    {
+      "id": "block-45d9ec7e78c27b2a7c87",
+      "type": "heading",
+      "text": "References and citation style",
+      "html": "References and citation style",
+      "level": 3
+    },
+    {
+      "id": "block-796cd673601fe23b93c3",
+      "type": "paragraph",
+      "text": "When reviewing the textbook, identify both the citation style, and how and where references are listed in the book (e.g., at the end of each chapter, at the end of the book, or as footnotes). Note how in-text citations are used, including punctuation. Consider using the same citation style.",
+      "html": "When reviewing the textbook, identify both the citation style, and how and where references are listed in the book (e.g., at the end of each chapter, at the end of the book, or as footnotes). Note how in-text citations are used, including punctuation. Consider using the same citation style."
+    },
+    {
+      "id": "block-b8dcd9e569b1faf1f8aa",
+      "type": "heading",
+      "text": "What Will You Change?",
+      "html": "What Will You Change?",
+      "level": 2
+    },
+    {
+      "id": "block-4b2f22c1e2394a29dab0",
+      "type": "paragraph",
+      "text": "Adapting an existing open textbook doesn’t need to be onerous. The changes you make can be as simple as:",
+      "html": "Adapting an existing open textbook doesn’t need to be onerous. The changes you make can be as simple as:"
+    },
+    {
+      "id": "block-1bb96fb0bebd28ffe25e",
+      "type": "list",
+      "items": [
+        "Changing the title of the book, or the titles of its chapters or chapter sections.",
+        "Adding one or two new images.",
+        "Removing a chapter that isn’t pertinent to your course.",
+        "Extracting a chapter to be used in your course and leaving the rest of the book behind."
+      ],
+      "ordered": false
+    },
+    {
+      "id": "block-53ed26e4ec8d3730feff",
+      "type": "paragraph",
+      "text": "Sometimes, an adaptation might require more than a few simple changes. For example:",
+      "html": "Sometimes, an adaptation might require more than a few simple changes. For example:"
+    },
+    {
+      "id": "block-e36a32022b84716c945d",
+      "type": "list",
+      "items": [
+        "A significant number of chapters might be removed, leaving behind just the ones that fit the curriculum.",
+        "Chapters might be reordered to more accurately match the sequence in which material is presented in a course.",
+        "The entire work might be adapted as a new Canadian edition with new content and examples added throughout."
+      ],
+      "ordered": false
+    },
+    {
+      "id": "block-4b068251d95945815ac2",
+      "type": "paragraph",
+      "text": "It might be necessary to add material from other open textbooks or open educational resources to the open textbook you are adapting.",
+      "html": "It might be necessary to add material from other open textbooks or open educational resources to the open textbook you are adapting."
+    },
+    {
+      "id": "block-8e70bd3395961d54b7e6",
+      "type": "paragraph",
+      "text": "Maybe you will decide to write new material to fill in the gaps of an existing textbook such as adding new examples or exercises.",
+      "html": "Maybe you will decide to write new material to fill in the gaps of an existing textbook such as adding new examples or exercises."
+    },
+    {
+      "id": "block-8f3de4409ecb8ad8a6a5",
+      "type": "heading",
+      "text": "Will It Be Difficult?",
+      "html": "Will It Be Difficult?",
+      "level": 2
+    },
+    {
+      "id": "block-823d9007616ec591ffea",
+      "type": "paragraph",
+      "text": "How easy or difficult this will be depends on a number of factors, including;",
+      "html": "How easy or difficult this will be depends on a number of factors, including;"
+    },
+    {
+      "id": "block-2fe31388c75dbfd92e1e",
+      "type": "list",
+      "items": [
+        "How much content you wish to change. Do you want to remove chapters, or rewrite entire chapters of content?",
+        "The format of the original textbook. A Word document is much easier to modify than a PDF document.",
+        "The type of license the content is released under. Does it have a Creative Commons license that allows for modification or adaptation of the content?",
+        "How comfortable you are with using technology and creating content."
+      ],
+      "ordered": false
+    },
+    {
+      "id": "block-665e7d01f6c1f552d208",
+      "type": "heading",
+      "text": "Keep a Record of All Changes and Additions",
+      "html": "Keep a Record of All Changes and Additions",
+      "level": 2
+    },
+    {
+      "id": "block-c3e66badce3837e29fe0",
+      "type": "paragraph",
+      "text": "As the author, you retain copyright of all new material you create. This means that even if the new material you create is released under an open license, as the author, you will receive attribution for your contribution.",
+      "html": "As the author, you retain copyright of all new material you create. This means that even if the new material you create is released under an open license, as the author, you will receive attribution for your contribution."
+    },
+    {
+      "id": "block-c20f12a1ddc3e0f457b8",
+      "type": "paragraph",
+      "text": "As you edit and make changes (text and images) and/or add new material, such as a chapter or section within a chapter, keep a list of these additions/changes and summarize them in your work upon publication. Your list of changes can be included in a number of locations:",
+      "html": "As you edit and make changes (text and images) and/or add new material, such as a chapter or section within a chapter, keep a list of these additions/changes and summarize them in your work upon publication. Your list of changes can be included in a number of locations:"
+    },
+    {
+      "id": "block-a9ace1262c7d9a4d695d",
+      "type": "list",
+      "items": [
+        "On an About page added at the start of the book",
+        "In the Book Description metadata describing the book (see: Updating Book Info Metadata).",
+        "In a short summary at the end of a chapter or section."
+      ],
+      "ordered": false
+    },
+    {
+      "id": "block-5743a93eb81d2285adf0",
+      "type": "paragraph",
+      "text": "Minor changes, such as fixing grammatical or spelling mistakes, don’t need to be documented.",
+      "html": "Minor changes, such as fixing grammatical or spelling mistakes, don’t need to be documented."
+    },
+    {
+      "id": "block-86aafb8a4008083b5269",
+      "type": "paragraph",
+      "text": "If you add material from another openly licensed work to your adaptation, record the source and where it is used in your adapted version. This information is needed for the wording and placement of each attribution statement required for each Creative Commons licensed work you use. For more information, see Attribution Statements.",
+      "html": "If you add material from another openly licensed work to your adaptation, record the source and where it is used in your adapted version. This information is needed for the wording and placement of each <strong>attribution statement</strong> required for each Creative Commons licensed work you use. For more information, see <a href=\"chapter-028-attribution-statements.xhtml\">Attribution Statements</a>."
+    },
+    {
+      "id": "block-abe1feb4f006bb0a2282",
+      "type": "heading",
+      "text": "Changing Images: Add New Ones or Remove Old Ones",
+      "html": "Changing Images: Add New Ones or Remove Old Ones",
+      "level": 2
+    },
+    {
+      "id": "block-20f72325c540922f5fb1",
+      "type": "paragraph",
+      "text": "With an openly licensed resource, you are welcome to remove images that don’t fit your needs or you can add new ones. You are also permitted to edit existing images, as long as their license allows modification.",
+      "html": "With an openly licensed resource, you are welcome to remove images that don’t fit your needs or you can add new ones. You are also permitted to edit existing images, as long as their license allows modification."
+    },
+    {
+      "id": "block-74a30d881893514c549f",
+      "type": "paragraph",
+      "text": "For more information see:",
+      "html": "For more information see:"
+    },
+    {
+      "id": "block-121123adea2def4aa3c4",
+      "type": "list",
+      "items": [
+        "Adding and Editing Images",
+        "Adding Captions and Attributions to Images",
+        "Attribution Statements and Copyright Notices"
+      ],
+      "ordered": false
+    },
+    {
+      "id": "block-423503d06242782fc2cf",
+      "type": "heading",
+      "text": "Use a Subject Matter Expert and Copy Editor",
+      "html": "Use a Subject Matter Expert and Copy Editor",
+      "level": 2
+    },
+    {
+      "id": "block-c30e7051b55bbb0a5183",
+      "type": "paragraph",
+      "text": "In accordance with the MacEwan Open Books Terms of Use, peer review by two subject matter experts — presumably colleagues or other individuals who are experts on the topic you’re writing about — is expected when creating an original open textbook, and when making substantial changes to an existing open textbook.",
+      "html": "In accordance with the MacEwan Open Books <a href=\"https://openbooks.macewan.ca/terms-of-use\">Terms of Use</a>, peer review by two subject matter experts — presumably colleagues or other individuals who are experts on the topic you’re writing about — is expected when creating an original open textbook, and when making substantial changes to an existing open textbook."
+    },
+    {
+      "id": "block-8aa05742383b3954b896",
+      "type": "paragraph",
+      "text": "Visit the section of this guide on Peer Review for more information.",
+      "html": "Visit the section of this guide on <a href=\"chapter-024-open-textbook-review-criteria.xhtml\">Peer Review</a> for more information."
+    },
+    {
+      "id": "block-dabc09856d9010ee8dcd",
+      "type": "paragraph",
+      "text": "We also recommend using a copy editor following peer review and making any necessary revisions. Even the best author benefits from the keen eyes of a copy editor to provide feedback on grammar, spelling, readability, clarity, and consistency (see Working with Copy Editors).",
+      "html": "We also recommend using a copy editor following peer review and making any necessary revisions. Even the best author benefits from the keen eyes of a copy editor to provide feedback on grammar, spelling, readability, clarity, and consistency (see <a href=\"chapter-025-guideline-for-copy-editors.xhtml\">Working with Copy Editors</a>)."
+    }
+  ]
+}

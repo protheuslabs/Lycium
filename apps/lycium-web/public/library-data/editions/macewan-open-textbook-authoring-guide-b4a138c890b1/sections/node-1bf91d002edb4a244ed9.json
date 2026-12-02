@@ -1,0 +1,377 @@
+{
+  "contentNodeId": "node-1bf91d002edb4a244ed9",
+  "editionId": "macewan-open-textbook-authoring-guide-b4a138c890b1",
+  "sourceArtifactSha256": "b4a138c890b1965e92738fb136301cedffb974deb515e6d2cabe234b3227e9bb",
+  "blocks": [
+    {
+      "id": "block-2b521eb2938afe5a2414",
+      "type": "paragraph",
+      "text": "",
+      "html": ""
+    },
+    {
+      "id": "block-b81a88d9fe56d152c813",
+      "type": "heading",
+      "text": "Canadian Spellings",
+      "html": "Canadian Spellings",
+      "level": 1
+    },
+    {
+      "id": "block-798af81ad8da0e1d26d2",
+      "type": "paragraph",
+      "text": "When writing a textbook for the Canadian market, it’s best to use Canadian spellings. Consult this list for first-choice spelling preferences for Canadian and other words and terms.",
+      "html": "<a></a><br/> When writing a textbook for the Canadian market, it’s best to <span>use Canadian spellings. Consult this list for first-choice spelling preferences for Canadian and other words and terms.<br/> </span>"
+    },
+    {
+      "id": "block-7f4cd8a76e4ec3d262ab",
+      "type": "paragraph",
+      "text": "A B C D E F G H I J K L M N O P Q R S T U V W X Y Z",
+      "html": "<a href=\"#lettera\">A</a> <a href=\"#letterb\">B</a> <a href=\"#letterc\">C</a> <a href=\"#letterd\">D</a> <a href=\"#lettere\">E</a> <a href=\"#letterf\">F</a> <a href=\"#letterg\">G</a> <a href=\"#letterh\">H</a> <a href=\"#letteri\">I</a> <a href=\"#letterj\">J</a> <a href=\"#letterk\">K</a> <a href=\"#letterl\">L</a> <a href=\"#letterm\">M</a> <a href=\"#lettern\">N</a> <a href=\"#lettero\">O</a> <a href=\"#letterp\">P</a> <a href=\"#letterq\">Q</a> <a href=\"#letterr\">R</a> <a href=\"#letters\">S</a> <a href=\"#lettert\">T</a> <a href=\"#letteru\">U</a> <a href=\"#letterv\">V</a> <a href=\"#letterw\">W</a> <a href=\"#letterx\">X</a> <a href=\"#lettery\">Y</a> <a href=\"#letterz\">Z</a>"
+    },
+    {
+      "id": "block-a8a8499e345f463b0eb2",
+      "type": "heading",
+      "text": "A",
+      "html": "A",
+      "level": 3
+    },
+    {
+      "id": "block-294aa3199229e3ee64a4",
+      "type": "paragraph",
+      "text": "a.m./p.m. AB (Alberta) Aboriginal (preferred to “Indian” and “Native”) acknowledgment (no “e”) Act (of Parliament; u.c., roman) AD/BC (small caps, no periods; AD 5, 12 BC) [Note, however, that in most current texts CE and BCE are preferred style.) advisor (not -er) aging AIDS (no need to spell out) Alzheimer’s disease analgesics analogue analyze anti (close compound except when word begins with an i or capital letter, or if word may be unclear or looks awkward) anti-anxiety anti-inflammatory attention deficit disorder, ADD attention deficit hyperactivity disorder, ADHD attorney general (no hyphen; u.c. when used as title) audioconferencing axe",
+      "html": "a.m./p.m.<br/> AB (Alberta)<br/> Aboriginal (preferred to “Indian” and “Native”)<br/> acknowledgment (no “e”)<br/> Act (of Parliament; u.c., roman)<br/> AD/BC (small caps, no periods; AD 5, 12 BC) [Note, however, that in most current texts CE and BCE are preferred style.)<br/> advisor (not -er)<br/> aging<br/> AIDS (no need to spell out)<br/> Alzheimer’s disease<br/> analgesics<br/> analogue<br/> analyze<br/> anti (close compound except when word begins with an i or capital letter, or if word may be unclear or looks awkward)<br/> anti-anxiety<br/> anti-inflammatory<br/> attention deficit disorder, ADD<br/> attention deficit hyperactivity disorder, ADHD<br/> attorney general (no hyphen; u.c. when used as title)<br/> audioconferencing<br/> axe"
+    },
+    {
+      "id": "block-759c94d88ce3f00d90d3",
+      "type": "heading",
+      "text": "B",
+      "html": "B",
+      "level": 3
+    },
+    {
+      "id": "block-bbe128921ab85562190f",
+      "type": "paragraph",
+      "text": "baby boomers barbecue backup (n. and adj.) BC (British Columbia) behaviour benefited benzodiazepine best-seller list Bill (u.c. when referring to legislation) breastfeeding, breastfed breast milk burnout (n.) bylaw bypass by-product",
+      "html": "baby boomers<br/> barbecue<br/> backup (n. and adj.)<br/> BC (British Columbia)<br/> behaviour<br/> benefited<br/> benzodiazepine<br/> best-seller list<br/> Bill (u.c. when referring to legislation)<br/> breastfeeding, breastfed<br/> breast milk<br/> burnout (n.)<br/> bylaw<br/> bypass<br/> by-product"
+    },
+    {
+      "id": "block-5ee2e4acc1a70a4ce69c",
+      "type": "heading",
+      "text": "C",
+      "html": "C",
+      "level": 3
+    },
+    {
+      "id": "block-0a52f3f4b5a450220a9a",
+      "type": "paragraph",
+      "text": "cabinet (l.c.) café calibre caregiver, caretaker catalogue CD-ROM cellphone centre chair (not chairman or chairperson) checkup (n.), check up (v.) cheque, chequebook child care childbearing cigarette clawback cleanup (adj., n.) clear-cut (adj.) co-author co-chair co-director coexisting co-founder cognitive-behavioral therapy, CBT co-infection colour co-management common sense (n.), commonsense (adj.) cooperate coordinate co-payment cost-effective, cost-effectiveness counselling, counsellor co-worker Criminal Code cross-examine cutoff (adj.)",
+      "html": "cabinet (l.c.)<br/> café<br/> calibre<br/> caregiver, caretaker<br/> catalogue<br/> CD-ROM<br/> cellphone<br/> centre<br/> chair (not chairman or chairperson)<br/> checkup (n.), check up (v.)<br/> cheque, chequebook<br/> child care<br/> childbearing<br/> cigarette<br/> clawback<br/> cleanup (adj., n.)<br/> clear-cut (adj.)<br/> co-author<br/> co-chair<br/> co-director<br/> coexisting<br/> co-founder<br/> cognitive-behavioral therapy, CBT<br/> co-infection<br/> colour<br/> co-management<br/> common sense (n.), commonsense (adj.)<br/> cooperate<br/> coordinate<br/> co-payment<br/> cost-effective, cost-effectiveness<br/> counselling, counsellor<br/> co-worker<br/> Criminal Code<br/> cross-examine<br/> cutoff (adj.)"
+    },
+    {
+      "id": "block-b45b1cf9e88b9fdfe21e",
+      "type": "heading",
+      "text": "D",
+      "html": "D",
+      "level": 3
+    },
+    {
+      "id": "block-8ebaee72b2fb5cd69b90",
+      "type": "paragraph",
+      "text": "data (may be plural or singular, but be consistent) database data set day care (n.), day-care (adj.) decision-maker (n.) decision making (n. phrase) decision-making (adj.) de facto (no italics) defence (n.) dependant (n.) dependent (adj.) desktop diarrhea dietitian dos and don’ts dropout (n.)",
+      "html": "data (may be plural or singular, but be consistent)<br/> database<br/> data set<br/> day care (n.), day-care (adj.)<br/> decision-maker (n.)<br/> decision making (n. phrase)<br/> decision-making (adj.)<br/> de facto (no italics)<br/> defence (n.)<br/> dependant (n.)<br/> dependent (adj.)<br/> desktop<br/> diarrhea<br/> dietitian<br/> dos and don’ts<br/> dropout (n.)"
+    },
+    {
+      "id": "block-fc512d766ab7c03f6db1",
+      "type": "heading",
+      "text": "E",
+      "html": "E",
+      "level": 3
+    },
+    {
+      "id": "block-757bd4248e41b5b60ef5",
+      "type": "paragraph",
+      "text": "e.g. (follow with comma) e-learning email emphasize endeavour endpoint end-stage (adj.) end-user enroll, enrolled, enrolling, enrollment",
+      "html": "e.g. (follow with comma)<br/> e-learning<br/> email<br/> emphasize<br/> endeavour<br/> endpoint<br/> end-stage (adj.)<br/> end-user<br/> enroll, enrolled, enrolling, enrollment"
+    },
+    {
+      "id": "block-4796028d709f320be41b",
+      "type": "heading",
+      "text": "F",
+      "html": "F",
+      "level": 3
+    },
+    {
+      "id": "block-04495cb4480427e96870",
+      "type": "paragraph",
+      "text": "favour fetus fibre optic field test fieldwork first aid supplies First Nations firsthand flare-up (n.), flare up (v.) focused, focusing …fold (close compound and spell out number used, “twofold,” “twelvefold”) follow-up (n., adj.), follow up (v.) front-line (preceding adj.) fuelled fulfill full-time fundraising",
+      "html": "favour<br/> fetus<br/> fibre optic<br/> field test<br/> fieldwork<br/> first aid supplies<br/> First Nations<br/> firsthand<br/> flare-up (n.), flare up (v.)<br/> focused, focusing<br/> …fold (close compound and spell out number used, “twofold,” “twelvefold”)<br/> follow-up (n., adj.), follow up (v.)<br/> front-line (preceding adj.)<br/> fuelled<br/> fulfill<br/> full-time<br/> fundraising"
+    },
+    {
+      "id": "block-44304af49ae920e8652a",
+      "type": "heading",
+      "text": "G",
+      "html": "G",
+      "level": 3
+    },
+    {
+      "id": "block-a5fe912f2cee66e195b7",
+      "type": "paragraph",
+      "text": "glamour governor general (no hyphen; u.c. as title) Grade (1, 2, etc.) grey",
+      "html": "glamour<br/> governor general (no hyphen; u.c. as title)<br/> Grade (1, 2, etc.)<br/> grey"
+    },
+    {
+      "id": "block-02a0b965fd00384e3472",
+      "type": "heading",
+      "text": "H",
+      "html": "H",
+      "level": 3
+    },
+    {
+      "id": "block-26cbdd0dc4cc15a8bc38",
+      "type": "paragraph",
+      "text": "halfway hand washing (v.), hand-washing (adj.) hands-on (adj.) health care (n. or adj., open) HIV (human immunodeficiency virus; never HIV virus) HIV/AIDS (no need to spell out) HIV-positive honorary honour hotline",
+      "html": "halfway<br/> hand washing (v.), hand-washing (adj.)<br/> hands-on (adj.)<br/> health care (n. or adj., open)<br/> HIV (human immunodeficiency virus; never HIV virus)<br/> HIV/AIDS (no need to spell out)<br/> HIV-positive<br/> honorary<br/> honour<br/> hotline"
+    },
+    {
+      "id": "block-a5084f5c7df99f9b89be",
+      "type": "heading",
+      "text": "I",
+      "html": "I",
+      "level": 3
+    },
+    {
+      "id": "block-37beef8c7a0c12fa7cdc",
+      "type": "paragraph",
+      "text": "i.e. (follow with comma) Indian (see “Aboriginal” “Non-Status” and Status”) Indo-Canadian inpatient in-service instalment Internet intra (close compound except when word begins with a or when word may be unclear or looks awkward) intranet",
+      "html": "i.e. (follow with comma)<br/> Indian (see “Aboriginal” “Non-Status” and Status”)<br/> Indo-Canadian<br/> inpatient<br/> in-service<br/> instalment<br/> Internet<br/> intra (close compound except when word begins with a or when word may be unclear or looks awkward)<br/> intranet"
+    },
+    {
+      "id": "block-c5e3293d5a0dbd4421de",
+      "type": "heading",
+      "text": "J",
+      "html": "J",
+      "level": 3
+    },
+    {
+      "id": "block-e2b1a88c3ce6051c4786",
+      "type": "paragraph",
+      "text": "judgment",
+      "html": "judgment"
+    },
+    {
+      "id": "block-6cf5f43cb8b134139ef7",
+      "type": "heading",
+      "text": "K",
+      "html": "K",
+      "level": 3
+    },
+    {
+      "id": "block-805b825d51c956e98dd1",
+      "type": "paragraph",
+      "text": "kg (sing. and pl.), but use only with measurements; otherwise spell out as kilograms",
+      "html": "kg (sing. and pl.), but use only with measurements; otherwise spell out as kilograms"
+    },
+    {
+      "id": "block-bdf0afb8f06f5674a5d2",
+      "type": "heading",
+      "text": "L",
+      "html": "L",
+      "level": 3
+    },
+    {
+      "id": "block-d5e57b87361f95386ad2",
+      "type": "paragraph",
+      "text": "labelled, labelling labour layperson legislature (but Legislative Assembly of Ontario) licence (n.), license (v.), BUT: when referring to a formal open license agreement note the use of “s” lieutenant governor (u.c. when used as title) life cycle lifelong lifesaving life stage lifestyle lineup (n.), line up (v.) litre login (n.), log in (v.) long-lasting long-standing long-term, longer-term (adj.)",
+      "html": "labelled, labelling<br/> labour<br/> layperson<br/> legislature (but Legislative Assembly of Ontario)<br/> licence (n.), license (v.), BUT: when referring to a formal open license agreement note the use of “s”<br/> lieutenant governor (u.c. when used as title)<br/> life cycle<br/> lifelong<br/> lifesaving<br/> life stage<br/> lifestyle<br/> lineup (n.), line up (v.)<br/> litre<br/> login (n.), log in (v.)<br/> long-lasting<br/> long-standing<br/> long-term, longer-term (adj.)"
+    },
+    {
+      "id": "block-417e8327ccb752d50c75",
+      "type": "heading",
+      "text": "M",
+      "html": "M",
+      "level": 3
+    },
+    {
+      "id": "block-b921a9f2c21de2917481",
+      "type": "paragraph",
+      "text": "makeup (n.) manoeuvre MB (Manitoba) medallists mental health (n. or adj., open) meta-analysis Métis metre mg (sing. and pl.), but use only with measurements; otherwise spell out as milligrams midlife Ministry of Health, MOH (not “MoH”) modelling mL (sing. and pl.), but use only with measurements; otherwise spell out as millilitres multi (close compound when word begins with consonant, “multidisciplinary,” “multispecialty”; hyphenate with vowel, “multi-authored”)",
+      "html": "makeup (n.)<br/> manoeuvre<br/> MB (Manitoba)<br/> medallists<br/> mental health (n. or adj., open)<br/> meta-analysis<br/> Métis<br/> metre<br/> mg (sing. and pl.), but use only with measurements; otherwise spell out as milligrams<br/> midlife<br/> Ministry of Health, MOH (not “MoH”)<br/> modelling<br/> mL (sing. and pl.), but use only with measurements; otherwise spell out as millilitres<br/> multi (close compound when word begins with consonant, “multidisciplinary,” “multispecialty”; hyphenate with vowel, “multi-authored”)"
+    },
+    {
+      "id": "block-e94076433a60535fc20f",
+      "type": "heading",
+      "text": "N",
+      "html": "N",
+      "level": 3
+    },
+    {
+      "id": "block-e0d641b93e86886dab0c",
+      "type": "paragraph",
+      "text": "nationwide Native people (“Aboriginal” and “First Nations” preferred) NB (New Brunswick) neighbour neonatal NL (Newfoundland and Labrador) non (close compound except when word may be unclear or looks awkward) non-Aboriginal nonprofit nonresidents nonsmoker NS (Nova Scotia) NT (Northwest Territories) NU (Nunavut)",
+      "html": "nationwide<br/> Native people (“Aboriginal” and “First Nations” preferred)<br/> NB (New Brunswick)<br/> neighbour<br/> neonatal<br/> NL (Newfoundland and Labrador)<br/> non (close compound except when word may be unclear or looks awkward)<br/> non-Aboriginal<br/> nonprofit<br/> nonresidents<br/> nonsmoker<br/> NS (Nova Scotia)<br/> NT (Northwest Territories)<br/> NU (Nunavut)"
+    },
+    {
+      "id": "block-32d8f47959534437353b",
+      "type": "heading",
+      "text": "O",
+      "html": "O",
+      "level": 3
+    },
+    {
+      "id": "block-6c30871c52ca451adcb6",
+      "type": "paragraph",
+      "text": "offence (n.) ON (Ontario) ongoing online on-site (adj.) oriented (not “orientated”) outpatient overeating overprotective overrepresented overuse, overused",
+      "html": "offence (n.)<br/> ON (Ontario)<br/> ongoing<br/> online<br/> on-site (adj.)<br/> oriented (not “orientated”)<br/> outpatient<br/> overeating<br/> overprotective<br/> overrepresented<br/> overuse, overused"
+    },
+    {
+      "id": "block-8abdde4da83ccd18e5b6",
+      "type": "heading",
+      "text": "P",
+      "html": "P",
+      "level": 3
+    },
+    {
+      "id": "block-dab594d5b1c2d3bf9582",
+      "type": "paragraph",
+      "text": "Parliament payoff PE (Prince Edward Island) per se (not ital.) percent policymaker post (close compound except when word may be unclear or looks awkward) Post-it Notes postgraduate postsecondary post-traumatic PowerPoint practice (n.), practise (v.) pre (close compound except when word begins with e or if word may be unclear or looks awkward) predeceased pre-existing preventive (not “preventative”) prioritize (not “priorize”) program, programmed, programming province-wide publicly (not “publically”)",
+      "html": "Parliament<br/> payoff<br/> PE (Prince Edward Island)<br/> per se (not ital.)<br/> percent<br/> policymaker<br/> post (close compound except when word may be unclear or looks awkward)<br/> Post-it Notes<br/> postgraduate<br/> postsecondary<br/> post-traumatic<br/> PowerPoint<br/> practice (n.), practise (v.)<br/> pre (close compound except when word begins with e or if word may be unclear or looks awkward)<br/> predeceased<br/> pre-existing<br/> preventive (not “preventative”)<br/> prioritize (not “priorize”)<br/> program, programmed, programming<br/> province-wide<br/> publicly (not “publically”)"
+    },
+    {
+      "id": "block-d334d84df5d46393e5f3",
+      "type": "heading",
+      "text": "Q",
+      "html": "Q",
+      "level": 3
+    },
+    {
+      "id": "block-e7dd3df308a1f477dd81",
+      "type": "paragraph",
+      "text": "quasi- (hyphenate compound except in rare cases—“quasicrystal”)",
+      "html": "quasi- (hyphenate compound except in rare cases—“quasicrystal”)"
+    },
+    {
+      "id": "block-0316c2a67cafd55a2bb8",
+      "type": "heading",
+      "text": "R",
+      "html": "R",
+      "level": 3
+    },
+    {
+      "id": "block-91fb7e6b5fdf70f6139a",
+      "type": "paragraph",
+      "text": "raison d’être (no ital.) randomized controlled trial, RCT re (close compound except when word may be unclear or looks awkward; re-emerge, reissue) reassessment real-time (adj., no quotation marks) rebuild re-create (as in “create anew”) re-evaluate reinstate risk-benefit ratio",
+      "html": "raison d’être (no ital.)<br/> randomized controlled trial, RCT<br/> re (close compound except when word may be unclear or looks awkward; re-emerge, reissue)<br/> reassessment<br/> real-time (adj., no quotation marks)<br/> rebuild<br/> re-create (as in “create anew”)<br/> re-evaluate<br/> reinstate<br/> risk-benefit ratio"
+    },
+    {
+      "id": "block-643194215b212b924602",
+      "type": "heading",
+      "text": "Q",
+      "html": "Q",
+      "level": 3
+    },
+    {
+      "id": "block-8bf973791a2b62d2f4d1",
+      "type": "paragraph",
+      "text": "QC (Québec)",
+      "html": "QC (Québec)"
+    },
+    {
+      "id": "block-1a61ff698e7a5d9ddaf2",
+      "type": "heading",
+      "text": "S",
+      "html": "S",
+      "level": 3
+    },
+    {
+      "id": "block-55eca13bd3ede39737d1",
+      "type": "paragraph",
+      "text": "seatbelt secondhand Section (of legislation) sexually transmitted infection, STI (preferred to “sexually transmitted disease, STD”) shock wave shortcut shortsighted side effect (always open) sizable SK (Saskatchewan) skeptical skillful smart phone sociocultural socioeconomic specialized spinoff (n.) Status Indian sub-Arctic sub-Saharan Africa subspecialties subtypes sulphur",
+      "html": "seatbelt<br/> secondhand<br/> Section (of legislation)<br/> sexually transmitted infection, STI (preferred to “sexually transmitted disease, STD”)<br/> shock wave<br/> shortcut<br/> shortsighted<br/> side effect (always open)<br/> sizable<br/> SK (Saskatchewan)<br/> skeptical<br/> skillful<br/> smart phone<br/> sociocultural<br/> socioeconomic<br/> specialized<br/> spinoff (n.)<br/> Status Indian<br/> sub-Arctic<br/> sub-Saharan Africa<br/> subspecialties<br/> subtypes<br/> sulphur"
+    },
+    {
+      "id": "block-62fb7973503e37ada9e1",
+      "type": "heading",
+      "text": "T",
+      "html": "T",
+      "level": 3
+    },
+    {
+      "id": "block-5f279ec5a09a3c2ea74c",
+      "type": "paragraph",
+      "text": "telehealth, telemedicine time frame toward (not “towards”) travelled, travelling T-shirt tumour TV type 1 and 2 diabetes",
+      "html": "telehealth, telemedicine<br/> time frame<br/> toward (not “towards”)<br/> travelled, travelling<br/> T-shirt<br/> tumour<br/> TV<br/> type 1 and 2 diabetes"
+    },
+    {
+      "id": "block-aa74396d656eb1cfef87",
+      "type": "heading",
+      "text": "U",
+      "html": "U",
+      "level": 3
+    },
+    {
+      "id": "block-e104e8b0637f84d277fb",
+      "type": "paragraph",
+      "text": "under way (adv., two words; adj., one word) underfunded under-represented underserviced up-to-date (adj.) U.S. (when used as an adj. or in a table/figure; otherwise spell out) usable user name",
+      "html": "under way (adv., two words; adj., one word)<br/> underfunded<br/> under-represented<br/> underserviced<br/> up-to-date (adj.)<br/> U.S. (when used as an adj. or in a table/figure; otherwise spell out)<br/> usable<br/> user name"
+    },
+    {
+      "id": "block-297cb41f655e6a66c8f8",
+      "type": "heading",
+      "text": "V",
+      "html": "V",
+      "level": 3
+    },
+    {
+      "id": "block-2f405d0b501e5d210f61",
+      "type": "paragraph",
+      "text": "videoconferencing video-imaging (n.) vis-à-vis vitamin C voicemail",
+      "html": "videoconferencing<br/> video-imaging (n.)<br/> vis-à-vis<br/> vitamin C<br/> voicemail"
+    },
+    {
+      "id": "block-acf00c8d5297a4510829",
+      "type": "heading",
+      "text": "W",
+      "html": "W",
+      "level": 3
+    },
+    {
+      "id": "block-c8517e63c518d63ecbd6",
+      "type": "paragraph",
+      "text": "wait list (n.), wait-list (v. and adj.) walk-in clinic wavelength web, the website well-being West Nile Virus, WNV Western society, Western world, Western Canada widespread Wi-Fi workday workforce workload workout workplace workup World War I, II World Wide Web worldwide",
+      "html": "wait list (n.), wait-list (v. and adj.)<br/> walk-in clinic<br/> wavelength<br/> web, the<br/> website<br/> well-being<br/> West Nile Virus, WNV<br/> Western society, Western world, Western Canada<br/> widespread<br/> Wi-Fi<br/> workday<br/> workforce<br/> workload<br/> workout<br/> workplace<br/> workup<br/> World War I, II<br/> World Wide Web<br/> worldwide"
+    },
+    {
+      "id": "block-3c622fce9eb84a18ff5b",
+      "type": "heading",
+      "text": "X",
+      "html": "X",
+      "level": 3
+    },
+    {
+      "id": "block-cfb6aeb13986d88c2a05",
+      "type": "paragraph",
+      "text": "X-ray",
+      "html": "X-ray"
+    },
+    {
+      "id": "block-af278ce3b99e83d15b6e",
+      "type": "heading",
+      "text": "Y",
+      "html": "Y",
+      "level": 3
+    },
+    {
+      "id": "block-c3c2a838539a479f94a2",
+      "type": "paragraph",
+      "text": "YT (Yukon)",
+      "html": "YT (Yukon)"
+    },
+    {
+      "id": "block-b38462c4f494cb289856",
+      "type": "heading",
+      "text": "Z",
+      "html": "Z",
+      "level": 3
+    }
+  ]
+}

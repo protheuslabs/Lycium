@@ -1,0 +1,239 @@
+{
+  "contentNodeId": "node-ceede97bd66604794754",
+  "editionId": "macewan-open-textbook-authoring-guide-b4a138c890b1",
+  "sourceArtifactSha256": "b4a138c890b1965e92738fb136301cedffb974deb515e6d2cabe234b3227e9bb",
+  "blocks": [
+    {
+      "id": "block-67ed79a173bc49b0e7ac",
+      "type": "paragraph",
+      "text": "",
+      "html": ""
+    },
+    {
+      "id": "block-efacb8f4cfeceb440f45",
+      "type": "heading",
+      "text": "Accessibility Checklist",
+      "html": "Accessibility Checklist",
+      "level": 1
+    },
+    {
+      "id": "block-f72db8324a5af7ec47e6",
+      "type": "heading",
+      "text": "Organizing content",
+      "html": "Organizing content",
+      "level": 1
+    },
+    {
+      "id": "block-44e8378f096c1ced7c70",
+      "type": "paragraph",
+      "text": "☐ Content is organized under headings and subheadings.",
+      "html": "☐ Content is organized under headings and subheadings."
+    },
+    {
+      "id": "block-dd0a67a825146bdd2c96",
+      "type": "paragraph",
+      "text": "☐ Headings and subheadings are used sequentially (e.g., Heading 1, Heading 2).",
+      "html": "☐ Headings and subheadings are used sequentially (e.g., Heading 1, Heading 2)."
+    },
+    {
+      "id": "block-0d967bef647d84c3229f",
+      "type": "paragraph",
+      "text": "For information on how to add headings in Pressbooks, visit Organizing Content.",
+      "html": "For information on how to add headings in Pressbooks, visit <a href=\"chapter-033-organizing-content.xhtml\">Organizing Content</a>."
+    },
+    {
+      "id": "block-bcd8aad5d658e735e742",
+      "type": "heading",
+      "text": "Images",
+      "html": "Images",
+      "level": 1
+    },
+    {
+      "id": "block-b76fc18042beb3956927",
+      "type": "paragraph",
+      "text": "☐ Images that convey information include short alternative text (alt text) descriptions of the image’s content or function (less than 125 characters).",
+      "html": "☐ Images that convey information include short alternative text (alt text) descriptions of the image’s content or function (less than 125 characters)."
+    },
+    {
+      "id": "block-1614dc999c7fb63cc8f0",
+      "type": "paragraph",
+      "text": "☐ Images that are purely decorative do not have alt text descriptions.",
+      "html": "☐ Images that are purely decorative do not have alt text descriptions."
+    },
+    {
+      "id": "block-e7b83bea0768bc4dcd2b",
+      "type": "paragraph",
+      "text": "☐ Graphs, charts, and maps requiring longer descriptions also include contextual or supporting details in the text surrounding the image.",
+      "html": "☐ Graphs, charts, and maps requiring longer descriptions also include contextual or supporting details in the text surrounding the image."
+    },
+    {
+      "id": "block-681b868c31dc2cd4cc4d",
+      "type": "paragraph",
+      "text": "☐ Images do not rely on colour to convey information.",
+      "html": "☐ Images do not rely on colour to convey information."
+    },
+    {
+      "id": "block-c3e2c81c7673ab622feb",
+      "type": "paragraph",
+      "text": "To learn more about adding alternative text descriptions to images, visit the chapter on accessibility considerations for Images.",
+      "html": "To learn more about adding alternative text descriptions to images, visit the chapter on <a href=\"chapter-034-images.xhtml\">accessibility considerations for Images</a>."
+    },
+    {
+      "id": "block-14d078d608ffb41b6b14",
+      "type": "heading",
+      "text": "Links",
+      "html": "Links",
+      "level": 1
+    },
+    {
+      "id": "block-eb690caadc87b373225e",
+      "type": "paragraph",
+      "text": "☐ The link is meaningful in context and does not use generic text such as “click here” or “read more.”",
+      "html": "☐ The link is meaningful in context and does not use generic text such as “click here” or “read more.”"
+    },
+    {
+      "id": "block-7c44b0f6b6947544ca1c",
+      "type": "paragraph",
+      "text": "☐ Links to content do not open in new windows or tabs. Note: Links to external content may open in a new window or tab but should include a textual reference in the link information (e.g., Pressbooks User Guide [New Tab]).",
+      "html": "☐ Links to content do not open in new windows or tabs. Note: Links to external content may open in a new window or tab but should include a textual reference in the link information (e.g., <a href=\"https://guide.pressbooks.com\">Pressbooks User Guide</a> [New Tab])."
+    },
+    {
+      "id": "block-f07f73a1da72a1855c1d",
+      "type": "paragraph",
+      "text": "Visit Linking Material to learn more about adding links.",
+      "html": "Visit <a href=\"chapter-011-linking-material.xhtml\">Linking Material</a> to learn more about adding links."
+    },
+    {
+      "id": "block-8292ebb4b777f2622e20",
+      "type": "heading",
+      "text": "Tables",
+      "html": "Tables",
+      "level": 1
+    },
+    {
+      "id": "block-a4d592afc15af13d2008",
+      "type": "paragraph",
+      "text": "☐ Tables include row and column headers.",
+      "html": "☐ Tables include row and column headers."
+    },
+    {
+      "id": "block-a92e68ca7d0db131eb8e",
+      "type": "paragraph",
+      "text": "☐ Tables include a caption explaining their content.",
+      "html": "☐ Tables include a caption explaining their content."
+    },
+    {
+      "id": "block-0c5f7b4bc4a0db1482a2",
+      "type": "paragraph",
+      "text": "☐ Tables avoid merged or split cells.",
+      "html": "☐ Tables avoid merged or split cells."
+    },
+    {
+      "id": "block-6ea9b3e0052ddc503652",
+      "type": "paragraph",
+      "text": "☐ Tables have adequate cell padding.",
+      "html": "☐ Tables have adequate cell padding.<strong><br/> </strong>"
+    },
+    {
+      "id": "block-914c2a8c520efb0713d6",
+      "type": "paragraph",
+      "text": "Visit the chapter on Tables to learn more.",
+      "html": "Visit the <a href=\"chapter-035-tables.xhtml\">chapter on Tables</a> to learn more."
+    },
+    {
+      "id": "block-6d88e0641afe8359d6ef",
+      "type": "heading",
+      "text": "Multimedia",
+      "html": "Multimedia<strong><br/> </strong>",
+      "level": 1
+    },
+    {
+      "id": "block-280f2c2cb43586cf7c03",
+      "type": "paragraph",
+      "text": "☐ Wherever possible, captions of all speech content and relevant non-speech content are included in the multimedia resource.",
+      "html": "☐ Wherever possible, captions of all speech content and relevant non-speech content are included in the multimedia resource."
+    },
+    {
+      "id": "block-098c5da10a72aad32dd1",
+      "type": "paragraph",
+      "text": "☐ Also recommended: A transcript is available for each multimedia resource including relevant non-speech content.",
+      "html": "☐ Also recommended: A transcript is available for each multimedia resource including relevant non-speech content."
+    },
+    {
+      "id": "block-dbb085993cfe7c9ab38f",
+      "type": "list",
+      "items": [
+        "Transcript includes: speaker’s name all speech content relevant descriptions of speech descriptions of relevant non-speech audio headings and subheadings"
+      ],
+      "ordered": false
+    },
+    {
+      "id": "block-7612dc611a44b309099e",
+      "type": "paragraph",
+      "text": "Visit the chapter on Multimedia and the chapter on Adding Video to learn more.",
+      "html": "Visit the <a href=\"chapter-037-multimedia.xhtml\">chapter on Multimedia</a> and the chapter on <a href=\"chapter-013-adding-video.xhtml\">Adding Video</a> to learn more."
+    },
+    {
+      "id": "block-b207f9b33a16f9afdbd5",
+      "type": "heading",
+      "text": "Formulas",
+      "html": "Formulas<strong><br/> </strong>",
+      "level": 1
+    },
+    {
+      "id": "block-6afa70ea16e7ccd1508b",
+      "type": "paragraph",
+      "text": "☐ Formulas have been created using MathJax. Note: If using images instead, include alternative text descriptions.",
+      "html": "☐ Formulas have been created using <a href=\"chapter-016-math-and-science-formulas-using-latex.xhtml\">MathJax.</a> Note: If using images instead, include alternative text descriptions."
+    },
+    {
+      "id": "block-e00e1027ade54b8b248c",
+      "type": "paragraph",
+      "text": "Visit the chapter on Formulas to learn more.",
+      "html": "Visit the <a href=\"chapter-038-formulas.xhtml\">chapter on Formulas</a> to learn more."
+    },
+    {
+      "id": "block-23f65db00abeffb103fe",
+      "type": "heading",
+      "text": "Font size",
+      "html": "Font size",
+      "level": 1
+    },
+    {
+      "id": "block-bd128e7d6b5aa341a17a",
+      "type": "paragraph",
+      "text": "☐ Font size is 12 point for body text.",
+      "html": "☐ Font size is 12 point for body text."
+    },
+    {
+      "id": "block-d677ff25a437215160e3",
+      "type": "paragraph",
+      "text": "☐ Font size is 9 point for footnotes or endnotes.",
+      "html": "☐ Font size is 9 point for footnotes or endnotes."
+    },
+    {
+      "id": "block-192a255a0c7fb9243671",
+      "type": "paragraph",
+      "text": "☐ Font size can be zoomed to 200%.",
+      "html": "☐ Font size can be zoomed to 200%."
+    },
+    {
+      "id": "block-5debaf06c695724321dd",
+      "type": "paragraph",
+      "text": "Note: Fonts in the web version of Pressbooks are set by default. Fonts in PDF versions can be modified by going to the Pressbooks dashboard and selecting Appearance >> Theme Options >> PDF Options.",
+      "html": "Note: Fonts in the web version of Pressbooks are set by default. Fonts in PDF versions can be modified by going to the Pressbooks dashboard and selecting <em>Appearance &gt;&gt; Theme Options &gt;&gt; PDF Options.</em>"
+    },
+    {
+      "id": "block-1f1a4753059ec9a70ed7",
+      "type": "paragraph",
+      "text": "",
+      "html": " "
+    },
+    {
+      "id": "block-a0f2e2a48a327cfc311a",
+      "type": "paragraph",
+      "text": "",
+      "html": " "
+    }
+  ]
+}

@@ -71,7 +71,9 @@ export function createStaticLibraryRepository(fetcher: Fetcher = fetch): Library
     async getPublication(publicationId) { return (await getManifest()).publications.find(item => item.id === publicationId) ?? null; },
     async listEditions(publicationId) {
       const manifest = await getManifest();
-      const ids = manifest.editions.filter(item => item.publicationId === publicationId).map(item => item.id);
+      const publication = manifest.publications.find(item => item.id === publicationId);
+      const availableIds = new Set(manifest.editions.filter(item => item.publicationId === publicationId).map(item => item.id));
+      const ids = [...new Set([...(publication?.editionIds ?? []), ...availableIds])].filter(id => availableIds.has(id));
       return (await Promise.all(ids.map(getEdition))).filter((item): item is LibraryEdition => item !== null);
     },
     async getTableOfContents(editionId) { return (await getEdition(editionId))?.content ?? []; },

@@ -19,12 +19,24 @@ _SEPARABLE_COMMON_WORDS = {"bythe": "by the", "ofthe": "of the", "tothe": "to th
 _REPAIRABLE_A_WORDS = {"about", "above", "across", "again", "agree", "almost", "alone", "along", "already", "also", "although", "always", "among", "amount", "another", "anyone", "anyway", "appear", "around", "away"}
 _COMMON_FRAGMENT_WORDS = {"am", "an", "and", "all", "are", "as", "at", "be", "by", "can", "do", "each", "end", "even", "ever", "he", "had", "has", "if", "in", "is", "it", "me", "my", "no", "not", "of", "oil", "on", "one", "or", "our", "out", "own", "so", "the", "to", "up", "us", "use", "was", "we"}
 _COMMON_CONTINUATIONS = {"a", "an", "and", "are", "as", "at", "be", "by", "can", "for", "from", "had", "has", "have", "he", "in", "into", "is", "it", "may", "must", "of", "on", "or", "should", "the", "to", "was", "were", "will", "with", "would"}
+_KNOWN_FRAGMENT_REPAIRS = {"lower", "life", "specific", "different", "energy", "matter", "number", "system", "chapter", "section", "between", "important", "example", "because", "through", "without", "another", "product", "process", "property", "chemical", "physical", "solution", "temperature", "pressure", "volume", "electron", "proton", "neutron", "element", "compound", "molecule", "reaction", "equation", "structure", "measurement", "concentration", "calculate", "determine", "consider", "according", "provided", "therefore", "although", "however", "including", "increases", "decreases"}
+_KNOWN_JOINED_WORDS = {"international", "different", "number", "chapter", "section", "between", "important", "example", "because", "through", "without", "another", "product", "process", "property", "chemical", "physical", "solution", "temperature", "pressure", "volume", "electron", "proton", "neutron", "element", "compound", "molecule", "reaction", "equation", "structure", "measurement", "concentration", "calculate", "determine", "consider", "provided", "therefore", "although", "however", "including", "increases", "decreases"}
+_JOINABLE_LINE_WRAP_WORDS = {"international", "different", "important", "another", "product", "process", "property", "chemical", "physical", "solution", "temperature", "pressure", "volume", "electron", "proton", "neutron", "element", "compound", "molecule", "reaction", "equation", "structure", "measurement", "concentration", "calculate", "determine", "consider", "provided", "therefore", "although", "however", "including", "increases", "decreases"}
 
 
 def stable_id(prefix: str, source_key: str, length: int = 20) -> str:
     """Return a deterministic identifier from an importer-owned stable key."""
     digest = hashlib.sha256(source_key.encode("utf-8")).hexdigest()[:length]
     return f"{prefix}-{digest}"
+
+
+def versioned_edition_id(prefix: str, artifact_sha256: str, ingest_revision: int = 1) -> str:
+    """Identify an immutable source artifact plus the importer schema revision."""
+    if not re.fullmatch(r"[a-f0-9]{64}", artifact_sha256):
+        raise ValueError("Edition identity requires a lowercase SHA-256 digest.")
+    if not isinstance(ingest_revision, int) or ingest_revision < 1:
+        raise ValueError("Ingest revision must be a positive integer.")
+    return f"{prefix}-{artifact_sha256}-r{ingest_revision}"
 
 
 def normalize_text(value: str) -> str:
@@ -67,10 +79,129 @@ def repair_single_letter_spacing(value: str) -> str:
     return " ".join(result)
 
 
+def normalize_pdf_lines(lines: list[str]) -> list[str]:
+    """Apply conservative, reusable repairs to line-level PDF text."""
+    normalized = [normalize_text(line) for line in lines]
+    output: list[str] = []
+    for line in normalized:
+        first, separator, remainder = line.partition(" ")
+        if output and output[-1].endswith("-") and first[:1].islower():
+            left = output[-1][:-1]
+            joined = f"{left}{first}"
+            if left.isalpha() and first.isalpha() and joined.casefold() in _JOINABLE_LINE_WRAP_WORDS:
+                output[-1] = f"{joined}{separator}{remainder}".rstrip()
+                continue
+        output.append(line)
+    return output
+
+
+def repeated_page_marginalia(pages: list[list[str]], minimum_count: int = 3) -> set[str]:
+    """Find exact lines repeated in the top or bottom two lines of PDF pages."""
+    if len(pages) < minimum_count:
+        return set()
+    counts: dict[str, int] = {}
+    for lines in pages:
+        edges = {line.strip().casefold() for line in (*lines[:2], *lines[-2:]) if line.strip() and len(line.strip()) > 3}
+        for line in edges:
+            counts[line] = counts.get(line, 0) + 1
+    threshold = max(minimum_count, round(len(pages) * 0.15))
+    return {line for line, count in counts.items() if count >= threshold}
+
+
+def remove_repeated_marginalia(lines: list[str], marginalia: set[str]) -> list[str]:
+    """Remove known repeated edge text wherever it occurs on a page."""
+    return [line for line in lines if line.strip().casefold() not in marginalia]
+
+
+def repair_prose_artifacts(value: str) -> str:
+    """Repair high-confidence generic prose artifacts, leaving scientific notation alone."""
+    text = normalize_text(value)
+    if re.search(r"[=+×÷∫√^_<>≤≥≈→⇌⇄±]", text) or re.search(r"\b[A-Z][a-z]?\d|\d(?:\.\d+)?\s*(?:mol|g|kg|mL|L|K|°C|kPa|atm|J|kJ)\b", text):
+        return text
+    words = text.split(" ")
+    merged: list[str] = []
+    index = 0
+    while index < len(words):
+        if index + 1 < len(words) and words[index].islower() and words[index + 1].islower():
+            candidate = words[index] + words[index + 1]
+            if candidate in _KNOWN_FRAGMENT_REPAIRS:
+                merged.append(candidate)
+                index += 2
+                continue
+        token = words[index]
+        if token.islower() and token.isalpha() and len(token) >= 7:
+            split = next((size for size in (2, 3, 4) if token[:size] in {"the", "and", "for", "with", "from", "this", "that", "into", "over", "under"} and token[size:] in _KNOWN_JOINED_WORDS), None)
+            if split:
+                merged.extend((token[:split], token[split:]))
+                index += 1
+                continue
+        merged.append(token)
+        index += 1
+    return " ".join(merged)
+
+
+def remove_adjacent_duplicate_headings(blocks: list[dict]) -> tuple[list[dict], int]:
+    """Drop only exact, adjacent duplicate headings from extraction output."""
+    result: list[dict] = []
+    removed = 0
+    for block in blocks:
+        if block.get("type") == "heading" and result and result[-1].get("type") == "heading" and normalize_text(block.get("text", "")).casefold() == normalize_text(result[-1].get("text", "")).casefold():
+            removed += 1
+            continue
+        result.append(block)
+    return result, removed
+
+
+def group_exercise_parts(blocks: list[dict]) -> tuple[list[dict], int]:
+    """Attach lettered/roman subquestions to the preceding numbered exercise."""
+    result: list[dict] = []
+    active: dict | None = None
+    attached = 0
+    for index, block in enumerate(blocks):
+        if block.get("type") == "exercise" and block.get("label"):
+            if not block.get("text") and index + 1 < len(blocks) and blocks[index + 1].get("type") == "paragraph":
+                block["text"] = blocks[index + 1].get("text", "")
+                attached += 1
+            block.setdefault("questions", [])
+            result.append(block)
+            active = block
+        elif block.get("type") == "exercise-part":
+            if active is None:
+                block["type"] = "exercise"
+                block["note"] = "A labeled question part was detected without its numbered parent in the extracted text."
+                block["questions"] = []
+                result.append(block)
+            else:
+                label = str(block.get("label", ""))
+                question = {"label": label, "text": block.get("text", "")}
+                if re.fullmatch(r"[ivxlcdm]+", label, re.I) and active["questions"]:
+                    parent = active["questions"][-1]
+                    parent.setdefault("children", []).append(question)
+                else:
+                    active["questions"].append(question)
+                attached += 1
+        else:
+            result.append(block)
+            if block.get("type") not in {"paragraph", "equation"}:
+                active = None
+    return result, attached
+
+
 def searchable_block_text(block: dict) -> str:
     """Build the text indexed for a normalized content block."""
     parts = [block.get("text", ""), block.get("caption", ""), block.get("sourceText", ""), block.get("attribution", "")]
     parts.extend(block.get("items", []))
+    def nested_text(items):
+        result = []
+        for item in items or []:
+            if isinstance(item, dict):
+                result.append(item.get("text", ""))
+                result.extend(nested_text(item.get("children", [])))
+            else:
+                result.append(str(item))
+        return result
+    parts.extend(nested_text(block.get("structuredItems", [])))
+    parts.extend(nested_text(block.get("questions", [])))
     parts.extend(block.get("headers", []))
     parts.extend(" ".join(row) for row in block.get("rows", []))
     return normalize_text("\n".join(str(part) for part in parts if part))
@@ -124,8 +255,11 @@ def merge_manifest(output_dir: Path, publication: dict, edition: dict) -> dict:
     manifest = json.loads(path.read_text("utf-8")) if path.exists() else {"contractVersion": "library-v1", "publications": [], "editions": []}
     previous = next((item for item in manifest["publications"] if item.get("id") == publication["id"]), None)
     if previous:
-        publication["editionIds"] = list(dict.fromkeys([*previous.get("editionIds", []), edition["id"]]))
+        publication["editionIds"] = list(dict.fromkeys([edition["id"], *previous.get("editionIds", [])]))
     manifest["publications"] = [item for item in manifest["publications"] if item.get("id") != publication["id"]] + [publication]
-    manifest["editions"] = [item for item in manifest["editions"] if item.get("id") != edition["id"]] + [edition]
+    previous_editions = [item for item in manifest["editions"] if item.get("id") != edition["id"]]
+    same_publication = [item for item in previous_editions if item.get("publicationId") == publication["id"]]
+    other_publications = [item for item in previous_editions if item.get("publicationId") != publication["id"]]
+    manifest["editions"] = [edition, *same_publication, *other_publications]
     write_json(path, manifest)
     return manifest

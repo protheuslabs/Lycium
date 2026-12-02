@@ -1,0 +1,192 @@
+{
+  "contentNodeId": "node-067f4faf9c5c5304329c",
+  "editionId": "macewan-open-textbook-authoring-guide-b4a138c890b1",
+  "sourceArtifactSha256": "b4a138c890b1965e92738fb136301cedffb974deb515e6d2cabe234b3227e9bb",
+  "blocks": [
+    {
+      "id": "block-d8a68c81445851173582",
+      "type": "paragraph",
+      "text": "",
+      "html": ""
+    },
+    {
+      "id": "block-ba27b5dd41d92b30c3db",
+      "type": "heading",
+      "text": "Creating and Uploading a Book Cover",
+      "html": "Creating and Uploading a Book Cover",
+      "level": 1
+    },
+    {
+      "id": "block-b78ff4f42c25b73816ae",
+      "type": "paragraph",
+      "text": "It is easy to generate a basic book cover directly in Pressbooks, and relatively easy to create a more sophisticated cover image for your open textbook using photo editing software.",
+      "html": "It is easy to generate a basic book cover directly in Pressbooks, and relatively easy to create a more sophisticated cover image for your open textbook using photo editing software."
+    },
+    {
+      "id": "block-cb8223204da96e174d8b",
+      "type": "paragraph",
+      "text": "Want some help designing a book cover image? Email digitalscholarship@macewan.ca.",
+      "html": "Want some help designing a book cover image? Email <a href=\"mailto:digitalscholarship@macewan.ca\">digitalscholarship@macewan.ca</a>."
+    },
+    {
+      "id": "block-be00eba8e43ee3409f63",
+      "type": "heading",
+      "text": "Easy Option: Create a Cover Using the Pressbooks Cover Generator",
+      "html": "Easy Option: Create a Cover Using the Pressbooks Cover Generator",
+      "level": 2
+    },
+    {
+      "id": "block-905e8698318879788146",
+      "type": "paragraph",
+      "text": "1. Log in and go to Export >> Cover Generator in the side menu.",
+      "html": "1. Log in and go to <strong>Export </strong>&gt;&gt; <strong>Cover Generator</strong> in the side menu."
+    },
+    {
+      "id": "block-5551da7e7519e1ffdf22",
+      "type": "figure",
+      "caption": "3.13.1 Cover generator",
+      "note": "Caption retained from the EPUB. Its image was omitted because asset-level reuse rights were not verified."
+    },
+    {
+      "id": "block-cb490109da26cddfb578",
+      "type": "paragraph",
+      "text": "2. Next, adjust your book information. This is automatically imported from what you have entered under Book Info, but what you enter here will not override the text you have entered on the Book Info page.",
+      "html": "2. Next, adjust your book information. This is automatically imported from what you have entered under Book Info, but what you enter here will not override the text you have entered on the Book Info page."
+    },
+    {
+      "id": "block-005175c11315d1363e2d",
+      "type": "figure",
+      "caption": "Figure 3.13.2 Cover overview options",
+      "note": "Caption retained from the EPUB. Its image was omitted because asset-level reuse rights were not verified."
+    },
+    {
+      "id": "block-03fe7409909448d3f0fa",
+      "type": "paragraph",
+      "text": "3. Check the page count. Pressbooks will automatically fill this field with the page count of your most recent PDF export (which you can do under the Export option in the left side menu). If you change it manually once, it will no longer be automatically updated, so you will have to be very careful to check the page count here before exporting your final cover file.",
+      "html": "3. Check the page count. Pressbooks will automatically fill this field with the page count of your most recent PDF export (which you can do under the Export option in the left side menu). If you change it manually once, <strong>it will no longer be automatically updated</strong>, so you will have to be very careful to check the page count here before exporting your final cover file."
+    },
+    {
+      "id": "block-7170fa04101f55ccd1b9",
+      "type": "paragraph",
+      "text": "4. Set the colours for your cover’s background and text",
+      "html": "4. Set the colours for your cover’s background and text"
+    },
+    {
+      "id": "block-e2a3320856b25d721c1b",
+      "type": "figure",
+      "caption": "Figure 3.13.3 Text and colour settings",
+      "note": "Caption retained from the EPUB. Its image was omitted because asset-level reuse rights were not verified."
+    },
+    {
+      "id": "block-22333157425c18de2a73",
+      "type": "paragraph",
+      "text": "5. Click on Make PDF Cover and Make Ebook Cover to generate print and ebook cover files. A progress bar will appear to track your cover files as they export. When complete, the cover files will appear underneath the Download heading.",
+      "html": "5. Click on <strong>Make PDF Cover </strong>and <strong>Make Ebook Cover </strong>to generate print and ebook cover files. A progress bar will appear to track your cover files as they export. When complete, the cover files will appear underneath the <strong>Download </strong>heading."
+    },
+    {
+      "id": "block-c060f03c02c78f6478ae",
+      "type": "figure",
+      "caption": "Figure 3.13.4 Make your cover",
+      "note": "Caption retained from the EPUB. Its image was omitted because asset-level reuse rights were not verified."
+    },
+    {
+      "id": "block-42b6d963900f5c12e20a",
+      "type": "heading",
+      "text": "Advanced Option: Create and Upload a Book Cover Image",
+      "html": "Advanced Option: Create and Upload a Book Cover Image",
+      "level": 2
+    },
+    {
+      "id": "block-36354dc7722975062ab9",
+      "type": "paragraph",
+      "text": "1. Using photo editing software, create an image for your book cover that is 900px (width) × 1200px (height), 300 dpi (recommended) and a maximum size of 2MB.",
+      "html": "1. Using photo editing software, create an image for your book cover that is <strong>900px (width) × 1200px (height)</strong>, <strong>300 dpi</strong> (recommended) and a maximum size of <strong>2MB</strong>."
+    },
+    {
+      "id": "block-5955d771c68ed0fc5644",
+      "type": "paragraph",
+      "text": "Remember to only include images that you have copyright permission to use. For help finding openly licensed images, go to the chapter on Adding Images.",
+      "html": "Remember to only include images that you have copyright permission to use. For help finding openly licensed images, go to the chapter on <a href=\"chapter-012-adding-and-editing-images.xhtml\">Adding Images</a>."
+    },
+    {
+      "id": "block-6c64532580f13c02ab9e",
+      "type": "paragraph",
+      "text": "On the cover, be sure to include:",
+      "html": "On the cover, be sure to include:"
+    },
+    {
+      "id": "block-2f49efd9950d81449e20",
+      "type": "list",
+      "items": [
+        "The title of your work",
+        "The names of any authors and editors",
+        "Optionally, include one of the following MacEwan University logos in the top left corner MacEwan logo (light background) MacEwan logo (dark background)"
+      ],
+      "ordered": false
+    },
+    {
+      "id": "block-2a90d1419d214f55639d",
+      "type": "paragraph",
+      "text": "Save your completed cover image file as a JPG.",
+      "html": "Save your completed cover image file as a <strong>JPG</strong>."
+    },
+    {
+      "id": "block-e8d54acf582ec1514a8d",
+      "type": "paragraph",
+      "text": "2. To upload the Ebook cover for your open textbook, log in and go to Book Info in the side menu to the left.",
+      "html": "2. To upload the Ebook cover for your open textbook, log in and go to <strong>Book Info</strong> in the side menu to the left."
+    },
+    {
+      "id": "block-065ea2b1b05ec79eb291",
+      "type": "paragraph",
+      "text": "Scroll down to Cover Image and select Choose file to upload your cover. Scroll up and select Save.",
+      "html": "Scroll down to <strong>Cover Image </strong>and select <strong>Choose file </strong>to upload your cover. Scroll up and select <strong>Save</strong>."
+    },
+    {
+      "id": "block-07149bfee9b675d68d0d",
+      "type": "paragraph",
+      "text": "Your eBook cover will now appear on the main book information page for your open textbook.",
+      "html": "Your eBook cover will now appear on the main book information page for your open textbook."
+    },
+    {
+      "id": "block-107fdf344330f51efbbc",
+      "type": "heading",
+      "text": "Generating a Printable Book Cover",
+      "html": "Generating a Printable Book Cover",
+      "level": 2
+    },
+    {
+      "id": "block-2bcb894a539bbd95bade",
+      "type": "paragraph",
+      "text": "If you are planning to have your open textbook made available in print, you will need to generate a separate cover that includes a spine and back information.",
+      "html": "If you are planning to have your open textbook made available in print, you will need to generate a separate cover that includes a spine and back information."
+    },
+    {
+      "id": "block-24b4417e303eadaf6c0c",
+      "type": "paragraph",
+      "text": "To generate a basic cover follow the instructions detailed at the beginning of this chapter.",
+      "html": "To generate a basic cover follow the instructions detailed at the beginning of this chapter."
+    },
+    {
+      "id": "block-218e2a5a5176c8f4e9a0",
+      "type": "paragraph",
+      "text": "To use the same eBook cover image that you have created:",
+      "html": "To use the same eBook cover image that you have created:"
+    },
+    {
+      "id": "block-5d7abfe052cd678f087b",
+      "type": "list",
+      "items": [
+        "Log in and go to Export >> Cover Generator in the side menu.",
+        "Delete the title and author information, except for those labelled “Spine” In the empty fields, enter &nbsp; (this will stop the generator pulling in the information from your Book Info again)",
+        "Fill in the “About” section that will appear on your back cover",
+        "Change your theme if desired",
+        "Upload your ebook cover as the Front Cover Background Image",
+        "Complete the page count and paper size as normal",
+        "Choose your background and font colors for the spine and back cover",
+        "Select Make PDF Cover"
+      ],
+      "ordered": false
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "contentNodeId": "node-4fa07eda7b1a839d85fb",
+  "editionId": "macewan-open-textbook-authoring-guide-b4a138c890b1",
+  "sourceArtifactSha256": "b4a138c890b1965e92738fb136301cedffb974deb515e6d2cabe234b3227e9bb",
+  "blocks": [
+    {
+      "id": "block-14de8c2c8895ee3bd34e",
+      "type": "paragraph",
+      "text": "",
+      "html": ""
+    },
+    {
+      "id": "block-a9da47c2503ca23345b1",
+      "type": "heading",
+      "text": "How to Import Content from Microsoft Word",
+      "html": "How to Import Content from Microsoft Word",
+      "level": 1
+    },
+    {
+      "id": "block-db86e6ba13ce60ea50db",
+      "type": "paragraph",
+      "text": "Let us help! If you have drafted content for an open textbook in Microsoft Word, contact us at digitalscholarship@macewan.ca. Our staff can help reformat the text in the Text editor in Pressbooks to avoid formatting issues that can arise when importing a Word document into Pressbooks (as described below) or cutting and pasting content directly into Pressbook’s default Visual editor.",
+      "html": "<strong>Let us help! </strong>If you have drafted content for an open textbook in Microsoft Word, contact us at <a href=\"mailto:digitalscholarship@macewan.ca\">digitalscholarship@macewan.ca</a>. Our staff can help reformat the text in the Text editor in Pressbooks to avoid formatting issues that can arise when importing a Word document into Pressbooks (as described below) or cutting and pasting content directly into Pressbook’s default Visual editor."
+    },
+    {
+      "id": "block-e10cf06593839cbf7d94",
+      "type": "heading",
+      "text": "MS Word Import Instructions",
+      "html": "MS Word Import Instructions",
+      "level": 2
+    },
+    {
+      "id": "block-3a3ed6a3ac09ab708a80",
+      "type": "paragraph",
+      "text": "Pressbooks includes a feature that allows authors to import content from MS Word into Pressbooks, however, it is not a precise import and chances are there will have to be work done in Pressbooks to fix formatting issues, especially if the Word document was heavily formatted.",
+      "html": "Pressbooks includes a feature that allows authors to import content from MS Word into Pressbooks, however, it is not a precise import and chances are there will have to be work done in Pressbooks to fix formatting issues, especially if the Word document was heavily formatted."
+    },
+    {
+      "id": "block-d83b6067d817407b102b",
+      "type": "heading",
+      "text": "Step 1. Prepare your .docx file",
+      "html": "Step 1. Prepare your .docx file",
+      "level": 3
+    },
+    {
+      "id": "block-f16a89147be457642821",
+      "type": "paragraph",
+      "text": "Note: Chapter headings in your docx **MUST** be tagged as **Heading1** (otherwise chapters won’t be recognized)",
+      "html": "<em>Note: Chapter headings in your docx **MUST** be tagged as **Heading1** (otherwise chapters won’t be recognized)</em>"
+    },
+    {
+      "id": "block-a1afac9fdea1855d8fc1",
+      "type": "figure",
+      "caption": "Figure 3.5.1 Step 1",
+      "note": "Caption retained from the EPUB. Its image was omitted because asset-level reuse rights were not verified."
+    },
+    {
+      "id": "block-95c4130585d40fef0533",
+      "type": "heading",
+      "text": "Step 2. In Pressbooks, go to: Left Menu/Tools—> Import",
+      "html": "Step 2. In Pressbooks, go to: Left Menu/Tools—&gt; Import",
+      "level": 3
+    },
+    {
+      "id": "block-9a2b3c18ec70bbd7e638",
+      "type": "figure",
+      "caption": "Figure 3.5.2 Step 2",
+      "note": "Caption retained from the EPUB. Its image was omitted because asset-level reuse rights were not verified."
+    },
+    {
+      "id": "block-cdba5c0d3e83491a169a",
+      "type": "paragraph",
+      "text": "",
+      "html": " "
+    },
+    {
+      "id": "block-ce49104ed327cd2655f0",
+      "type": "heading",
+      "text": "Steps 3, 4 & 5: Select your file type, choose file and upload",
+      "html": "Steps 3, 4 &amp; 5: Select your file type, choose file and upload",
+      "level": 3
+    },
+    {
+      "id": "block-009bac00713f3f6290fe",
+      "type": "figure",
+      "caption": "Figure 3.5.3 Steps 3, 4 and 5",
+      "note": "Caption retained from the EPUB. Its image was omitted because asset-level reuse rights were not verified."
+    },
+    {
+      "id": "block-420b9b57e0cb25357d6c",
+      "type": "heading",
+      "text": "Steps 6, 7, 8: Select your content, decide what it is, and import",
+      "html": "Steps 6, 7, 8: Select your content, decide what it is, and import",
+      "level": 3
+    },
+    {
+      "id": "block-a99069446e45ac943a2b",
+      "type": "figure",
+      "caption": "Figure 3.5.4 Steps 6, 7, and 8",
+      "note": "Caption retained from the EPUB. Its image was omitted because asset-level reuse rights were not verified."
+    },
+    {
+      "id": "block-2310b914beeb5cb39f34",
+      "type": "paragraph",
+      "text": "Select which chapters to import, what kind of content they are, and then click the Start button!",
+      "html": "Select which chapters to import, what kind of content they are, and then click the Start button!"
+    },
+    {
+      "id": "block-6752b641fb8f240bed03",
+      "type": "heading",
+      "text": "Steps 9 & 10: Rearrange your chapters (if necessary) and check them",
+      "html": "Steps 9 &amp; 10: Rearrange your chapters (if necessary) and check them",
+      "level": 3
+    },
+    {
+      "id": "block-7ae15b50d70306945394",
+      "type": "figure",
+      "caption": "Figure 3.5.5 Steps 9 and 10",
+      "note": "Caption retained from the EPUB. Its image was omitted because asset-level reuse rights were not verified."
+    },
+    {
+      "id": "block-c17b402f96281e47b478",
+      "type": "paragraph",
+      "text": "Notes:",
+      "html": "Notes:"
+    },
+    {
+      "id": "block-50f69100d47bcad3970d",
+      "type": "list",
+      "items": [
+        "Everything other than basic styling is stripped out by design… so fancy fonts and such won’t get imported. Italics, bold, etc. should.",
+        "All chapters are imported as DRAFTs. A quick way to get this listed as published is: mark all the chapters Private, then revert to Public. This will make them “published”.",
+        "All chapters assign a Chapter Author by default (usually, your username). You’ll have to edit each chapter and delete the Chapter Author in the Chapter Metadata section."
+      ],
+      "ordered": false
+    }
+  ]
+}

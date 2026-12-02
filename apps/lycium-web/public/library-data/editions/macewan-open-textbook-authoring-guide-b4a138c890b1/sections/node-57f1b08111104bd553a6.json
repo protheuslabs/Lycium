@@ -1,0 +1,274 @@
+{
+  "contentNodeId": "node-57f1b08111104bd553a6",
+  "editionId": "macewan-open-textbook-authoring-guide-b4a138c890b1",
+  "sourceArtifactSha256": "b4a138c890b1965e92738fb136301cedffb974deb515e6d2cabe234b3227e9bb",
+  "blocks": [
+    {
+      "id": "block-3194e228b37860598a73",
+      "type": "paragraph",
+      "text": "",
+      "html": ""
+    },
+    {
+      "id": "block-eaeba36838277ec15e63",
+      "type": "heading",
+      "text": "Images",
+      "html": "Images",
+      "level": 1
+    },
+    {
+      "id": "block-2898a8e5243ba87d0303",
+      "type": "paragraph",
+      "text": "In this section, we provide recommendations to guide your inclusion of accessible, image-based content, including photographs, diagrams, pictures, charts, graphs, and maps in the following file types: .gif, .jpg, .png.",
+      "html": "In this section, we provide recommendations to guide your inclusion of accessible, image-based content, including <span>photographs, diagrams, pictures, charts, graphs, and maps in the following file types: </span>.gif, .jpg, .png."
+    },
+    {
+      "id": "block-0e742ec5df9f1b8cc7d9",
+      "type": "heading",
+      "text": "Before You Begin",
+      "html": "Before You Begin",
+      "level": 2
+    },
+    {
+      "id": "block-0923d7c2026194fd06d2",
+      "type": "heading",
+      "text": "Why Are You Including the Images You Have Selected?",
+      "html": "Why Are You Including the Images You Have Selected?",
+      "level": 3
+    },
+    {
+      "id": "block-e315a4450bf02e5706be",
+      "type": "paragraph",
+      "text": "Before you can determine what you need to do to make an image accessible, you first need to identify its purpose or value to your textbook. Consider the following questions:",
+      "html": "Before you can determine what you need to do to make an image accessible, you first need to identify its <strong>purpose </strong>or <strong>value </strong>to your textbook. Consider the following questions:"
+    },
+    {
+      "id": "block-9e44c03be5d5093e9efb",
+      "type": "paragraph",
+      "text": "1. Does your image serve a functional purpose? In other words, is it conveying important non-textual content to students? If so, you should:",
+      "html": "1. Does your image serve a <a href=\"#Functional\"><strong>functional purpose</strong></a>? In other words, is it conveying important non-textual content to students? If so, you should:"
+    },
+    {
+      "id": "block-636221a3998ea48e526b",
+      "type": "list",
+      "items": [
+        "Provide an alternative text description (alt text) that explains the content that the image is conveying for students who are blind or have low vision.",
+        "Not use colour as the only visual means of conveying information (W3C, 2008) for students who are, for instance, colour blind or have contrast sensitivity issues."
+      ],
+      "ordered": false
+    },
+    {
+      "id": "block-0146bfc130b9895fd061",
+      "type": "paragraph",
+      "text": "2. Does your image serve more of a decorative purpose? In other words, is it primarily a design element that does not convey content? If so, you should:",
+      "html": "2. Does your image serve more of a <a href=\"#Decorative\"><strong>decorative purpose</strong></a>? In other words, is it primarily a design element that does not convey content? If so, you should:"
+    },
+    {
+      "id": "block-98ca78ad0bf3e62e9c8f",
+      "type": "list",
+      "items": [
+        "Avoid unnecessary alternative text descriptions."
+      ],
+      "ordered": false
+    },
+    {
+      "id": "block-4e87beca7affea1587e1",
+      "type": "heading",
+      "text": "What Do You Need To Do?",
+      "html": "What Do You Need To Do?",
+      "level": 2
+    },
+    {
+      "id": "block-87704857fe44a5bc92b8",
+      "type": "heading",
+      "text": "Functional Images and Alternative Text Descriptions",
+      "html": "<a></a>Functional Images and <a></a>Alternative Text Descriptions",
+      "level": 3
+    },
+    {
+      "id": "block-5013a4194604c82d0050",
+      "type": "paragraph",
+      "text": "Consider what your content would look like if the images didn’t load. Now try writing alternative text descriptions for each image that serve as a replacement and provide the same information as the image.",
+      "html": "Consider what your content would look like if the images didn’t load. Now try writing alternative text descriptions for each image that serve as a replacement and provide the same information as the image."
+    },
+    {
+      "id": "block-7ef35dacea67e39efc08",
+      "type": "paragraph",
+      "text": "As you work on developing your alternative text descriptions, keep the following recommendations and guidelines in mind:",
+      "html": "<a></a>As you work on developing your alternative text descriptions, keep the following recommendations and guidelines in mind:"
+    },
+    {
+      "id": "block-b80a02ece2bb84891a5f",
+      "type": "list",
+      "items": [
+        "Alternative text should convey the content of the image and its purpose (WebAIM, 2014).",
+        "Leave out any unnecessary information. For example, you do not need to include information like “image of…” or “photo of…”; assistive technologies will automatically identify the material as an image, so including that detail in your alternative description is superfluous.",
+        "Avoid redundancy of content in your alternative description. Don’t repeat the same information that already appears in text adjacent to the image.",
+        "Aim to create a brief description (one or two short sentences — less than 125 characters) that is an accurate and concise equivalent to the information in the image.",
+        "For more complex images requiring longer descriptions (e.g., detailed charts, graphs, maps), you can either provide the details in the text surrounding the image or provide a link to a longer text description on a separate page in the appendix. You should still include a short text description that gives the image a meaningful name and tells students how to access the longer description."
+      ],
+      "ordered": false
+    },
+    {
+      "id": "block-3b415d1fdced02028909",
+      "type": "paragraph",
+      "text": "Example (from Introduction to Sociology):",
+      "html": "<strong>Example</strong> (from <a href=\"http://opentextbc.ca/introductiontosociology/chapter/chapter20-population-urbanization-and-the-environment\">Introduction to Sociology</a>):"
+    },
+    {
+      "id": "block-a31d90cc83005b2f1841",
+      "type": "figure",
+      "caption": "Figure 6.3.1 The slum city and the global city: the Favéla Morro do Prazères in Rio de Janeiro and the London financial district show two sides of global urbanization (Photos courtesy of dany13/Flickr and Peter Pearson/Flickr)",
+      "note": "Caption retained from the EPUB. Its image was omitted because asset-level reuse rights were not verified."
+    },
+    {
+      "id": "block-eaf5ac2a411e5c8bd92e",
+      "type": "paragraph",
+      "text": "This photograph could be described in this way in the alternative text description:",
+      "html": "This photograph could be described in this way in the alternative text description:"
+    },
+    {
+      "id": "block-32f6291ac7bc6312b778",
+      "type": "paragraph",
+      "text": "Figure 6.3.1 shows a photo of densely packed buildings on a hillside and a photo of an architecturally diverse city skyline.",
+      "html": "Figure 6.3.1 shows a photo of densely packed buildings on a hillside and a photo of an architecturally diverse city skyline."
+    },
+    {
+      "id": "block-5cc4d453a14316ce01f5",
+      "type": "heading",
+      "text": "How to Add Alternative Text Descriptions",
+      "html": "<a></a>How to Add Alternative Text Descriptions",
+      "level": 4
+    },
+    {
+      "id": "block-48a36d4b60c5388b1531",
+      "type": "paragraph",
+      "text": "When Editing Images in Pressbooks, provide alternative text descriptions in the box titled “Alternative Text.”",
+      "html": "When <a href=\"chapter-012-adding-and-editing-images.xhtml#editingimages\">Editing Images</a> in Pressbooks, provide alternative text descriptions in the box titled “Alternative Text.”"
+    },
+    {
+      "id": "block-363cbc62549a3f36fe9f",
+      "type": "paragraph",
+      "text": "These descriptions should be no longer than 125 characters, including punctuation and spaces, to work properly with screen readers. Remember: if your description is longer, consider adding the bulk of the description to the surrounding text or including a link to a long description in the appendix.",
+      "html": "These descriptions should be no longer than 125 characters, including punctuation and spaces, to work properly with screen readers. Remember: if your description is longer, consider adding the bulk of the description to the surrounding text or including a link to a long description in the appendix."
+    },
+    {
+      "id": "block-9bf95750d3fbe51ec8ed",
+      "type": "heading",
+      "text": "How to Add Long Image Descriptions",
+      "html": "How to Add Long Image Descriptions",
+      "level": 4
+    },
+    {
+      "id": "block-35dc01175ac3acd27275",
+      "type": "list",
+      "items": [
+        "Create an appendix entitled, “Appendix [X]: Figure Descriptions.”",
+        "In the appendix, list all long image descriptions according to your numbering system, in the order they appear in your textbook.",
+        "Create and insert your long image description, followed by a link to the image within the chapter. See Linking Material for steps on creating links between chapters.",
+        "In the image caption, ensure that you include a link to the long description in the appendix.",
+        "Be sure to include a brief description in the image’s “Alternative Text” field, within the image editor, that states that there is a long image description available."
+      ],
+      "ordered": true
+    },
+    {
+      "id": "block-cac191f38608810804ef",
+      "type": "paragraph",
+      "text": "Example See Figure 2.1 and Figure 2.1’s long image description in Appendix C: Figure Descriptions from Research Methods: Exploring the Social World in Canadian Context by Diane Symbaluk and Robyn Hall, licensed under a CC-BY-NC 4.0 license",
+      "html": "<strong>Example </strong>See <a href=\"https://openbooks.macewan.ca/researchmethods/chapter/chapter-summary/#retfig2.1\">Figure 2.1</a> and <a href=\"https://openbooks.macewan.ca/researchmethods/back-matter/appendix-c-figure-descriptions/#fig2.1\">Figure 2.1’s long image description</a> in <a href=\"https://openbooks.macewan.ca/researchmethods/back-matter/appendix-c-figure-descriptions/#fig2.1\">Appendix C: Figure Descriptions</a> from <a href=\"https://openbooks.macewan.ca/researchmethods\">Research Methods: Exploring the Social World in Canadian Context</a> by Diane Symbaluk and Robyn Hall, licensed under a <a href=\"https://creativecommons.org/licenses/by-nc/4.0\">CC-BY-NC 4.0 license</a>"
+    },
+    {
+      "id": "block-f1d6f7ced75d7a6fa379",
+      "type": "paragraph",
+      "text": "Let us help! Adding long image descriptions in Pressbooks can be complicated. Email digitalscholarship@macewan.ca for support.",
+      "html": "Let us help! Adding long image descriptions in Pressbooks can be complicated. Email <a href=\"mailto:digitalscholarship@macewan.ca\">digitalscholarship@macewan.ca</a> for support."
+    },
+    {
+      "id": "block-abfcffadecb688522218",
+      "type": "heading",
+      "text": "Using Colour",
+      "html": "<a></a>Using Colour",
+      "level": 3
+    },
+    {
+      "id": "block-9707a21f0ab7b87d44e5",
+      "type": "paragraph",
+      "text": "Consider what your images would look like if they only displayed in black and white. Would any necessary context or content be lost if the colour was “turned off”? Images should not rely on colour to convey information; if the point you are making depends on colour to be understood, you may need to edit your image or formatting so that concepts presented are not lost to those who are colour blind or who require high contrast between colours.",
+      "html": "Consider what your images would look like if they only displayed in black and white. Would any necessary context or content be lost if the colour was “turned off”? Images should not rely on colour to convey information; if the point you are making depends on colour to be understood, you may need to edit your image or formatting so that concepts presented are not lost to those who are colour blind or who require high contrast between colours."
+    },
+    {
+      "id": "block-1c36b3a9075ecf9705ef",
+      "type": "paragraph",
+      "text": "Example 1 — not accessible:",
+      "html": "<strong>Example 1 — not accessible: </strong>"
+    },
+    {
+      "id": "block-b03b5c5e7913182c5fe3",
+      "type": "figure",
+      "caption": "Figure 6.3.2 In this example of a bar chart, colour is the sole means of communicating the data.",
+      "note": "Caption retained from the EPUB. Its image was omitted because asset-level reuse rights were not verified."
+    },
+    {
+      "id": "block-44bedd3a5761e4e9cfc5",
+      "type": "paragraph",
+      "text": "Example 2 — not accessible:",
+      "html": "<strong>Example 2 — not accessible: </strong>"
+    },
+    {
+      "id": "block-a13c7018f184d8db62ea",
+      "type": "figure",
+      "caption": "Figure 6.3.3 This view of the same bar chart displays how the chart might appear to a student who is colour blind, or whose device does not display colour. All of the meaningful data is lost.",
+      "note": "Caption retained from the EPUB. Its image was omitted because asset-level reuse rights were not verified."
+    },
+    {
+      "id": "block-180cc621a8ffd27efca5",
+      "type": "paragraph",
+      "text": "Example 3 — accessible:",
+      "html": "<strong>Example 3 — accessible: </strong>"
+    },
+    {
+      "id": "block-3ceee1e56a91b9df5df5",
+      "type": "figure",
+      "caption": "Figure 6.3.4 In this view of the bar chart, high-contrast colours have been used so that shading differences will still display in grey scale. Text labels have also been added so that the data is not just being communicated with colour. Note that the chart will still require an alternative text description.",
+      "note": "Caption retained from the EPUB. Its image was omitted because asset-level reuse rights were not verified."
+    },
+    {
+      "id": "block-c574ec31435642b741c5",
+      "type": "heading",
+      "text": "Decorative Images",
+      "html": "<a></a>Decorative Images",
+      "level": 3
+    },
+    {
+      "id": "block-92844515b0dbd8a7a62b",
+      "type": "paragraph",
+      "text": "If your image does not add meaning and is included for decorative or design purposes only, the alternative text description field should be left empty or blank. Assistive technologies will detect the image, and by leaving the alternative text description blank, you will signal to the student that there isn’t any contextual content embedded. Including alternative text descriptions for decorative images “simply slows the process down with no benefit because the screen-reading software vocalizes the content of the [alternative text description], whether that alternative text adds value or not” (webAccess, 2012).",
+      "html": "If your image does not add meaning and is included for decorative or design purposes only, the alternative text description field should be left empty or blank. Assistive technologies will detect the image, and by leaving the alternative text description blank, you will signal to the student that there isn’t any contextual content embedded. Including alternative text descriptions for decorative images “simply slows the process down with no benefit because the screen-reading software vocalizes the content of the [alternative text description], whether that alternative text adds value or not” (webAccess, 2012)."
+    },
+    {
+      "id": "block-ef6dda0442ef4d7e4d7e",
+      "type": "heading",
+      "text": "References",
+      "html": "References",
+      "level": 3
+    },
+    {
+      "id": "block-375391646b9a44bcde91",
+      "type": "paragraph",
+      "text": "W3C. (2008). Web content accessibility guidelines (WCAG) 2.0. http://www.w3.org/TR/WCAG20",
+      "html": "W3C. (2008). <em>Web content accessibility guidelines (WCAG) 2.0</em>. <a href=\"http://www.w3.org/TR/WCAG20\">http://www.w3.org/TR/WCAG20</a>"
+    },
+    {
+      "id": "block-aada5726bc5a0e6d3328",
+      "type": "paragraph",
+      "text": "webAccess (2012). Top ten tips for making your website accessible. http://webaccess.berkeley.edu/developer-information/top-ten-tips (archived version)",
+      "html": "webAccess (2012). <em>Top ten tips for making your website accessible</em>. <a href=\"https://web.archive.org/web/20121116065653/http://webaccess.berkeley.edu/developer-information/top-ten-tips\">http://webaccess.berkeley.edu/developer-information/top-ten-tips</a> (archived version)"
+    },
+    {
+      "id": "block-d17deca85b6bc8ed8cb6",
+      "type": "paragraph",
+      "text": "WebAIM. (2014). Alt text blunders. http://webaim.org/articles/gonewild",
+      "html": "WebAIM. (2014). <em>Alt text blunders</em>. <a href=\"http://webaim.org/articles/gonewild\">http://webaim.org/articles/gonewild</a>"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "contentNodeId": "node-4af51370d042a23f307d",
+  "editionId": "macewan-open-textbook-authoring-guide-b4a138c890b1",
+  "sourceArtifactSha256": "b4a138c890b1965e92738fb136301cedffb974deb515e6d2cabe234b3227e9bb",
+  "blocks": [
+    {
+      "id": "block-73e154d52cc11be6746b",
+      "type": "paragraph",
+      "text": "1",
+      "html": "1"
+    },
+    {
+      "id": "block-b070cd2e4405b61173b0",
+      "type": "heading",
+      "text": "About this Guide",
+      "html": "About this Guide",
+      "level": 1
+    },
+    {
+      "id": "block-d8a5e2e88d4817d2bd6c",
+      "type": "paragraph",
+      "text": "This guide provides readers with an introduction to creating an open textbook or customizing an existing open textbook using Pressbooks software. Readers will also find production tips, accessibility and copyright guidance, and input on creating supplementary materials.",
+      "html": "This guide provides readers with an introduction to creating an open textbook or customizing an existing open textbook using Pressbooks software. Readers will also find production tips, accessibility and copyright guidance, and input on creating supplementary materials."
+    },
+    {
+      "id": "block-ee54afb916ebe26b5136",
+      "type": "paragraph",
+      "text": "The original B.C. Open Textbook Authoring Guide (archived version) stated that this book is ever evolving. We hope others can reuse parts of our adaptation to produce other institutional authoring guides so this work can continue to evolve.",
+      "html": "The original <em><a href=\"https://web.archive.org/web/20170701215004/https://opentextbc.ca/opentextbook\">B.C. Open Textbook Authoring Guide</a></em> (archived version) stated that this book is ever evolving. We hope others can reuse parts of our adaptation to produce other institutional authoring guides so this work can continue to evolve."
+    },
+    {
+      "id": "block-282559039003b2f33d8a",
+      "type": "paragraph",
+      "text": "Contact digitalscholarship@macewan.ca with questions about this specific resource.",
+      "html": "Contact <a href=\"mailto:digitalscholarship@macewan.ca\">digitalscholarship@macewan.ca</a> with questions about this specific resource."
+    },
+    {
+      "id": "block-8c5e6decb93d6e447688",
+      "type": "paragraph",
+      "text": "This guide is an adaptation of the Ryerson Open Textbook Authoring Guide created by Toronto Metropolitan University (formerly Ryerson University). Toronto Metropolitan University’s work is an adaptation of the Open Textbook Authoring Guide (archived version), and its predecessor, the B.C. Open Textbook Authoring Guide (archived version) created by BCcampus, with some material also incorporated from the Pressbooks User Guide and two other BCCampus open books, the BC Open Textbook Adaptation Guide, and the BC Open Textbook Accessibility Toolkit",
+      "html": "This guide is an adaptation of the <a href=\"https://pressbooks.library.torontomu.ca/authorsguide\">Ryerson Open Textbook Authoring Guide</a> created by Toronto Metropolitan University (formerly Ryerson University). Toronto Metropolitan University’s work is an adaptation of the <em><a href=\"https://web.archive.org/web/20170701215004/https://opentextbc.ca/opentextbook\">Open Textbook Authoring Guide</a></em> (archived version), and its predecessor, the <em><a href=\"https://web.archive.org/web/20170701215004/https://opentextbc.ca/opentextbook\">B.C. Open Textbook Authoring Guide</a></em> (archived version) created by BCcampus, with some material also incorporated from the <a href=\"https://guide.pressbooks.com\">Pressbooks User Guide</a> and two other BCCampus open books, the <a href=\"https://opentextbc.ca/adaptopentextbook\">B<em>C Open Textbook Adaptation Guide</em></a><em>,</em> and the <em><a href=\"https://opentextbc.ca/accessibilitytoolkit\">BC Open Textbook Accessibility Toolkit</a></em>"
+    },
+    {
+      "id": "block-3306ac1dd7b14d63ffee",
+      "type": "paragraph",
+      "text": "Each of these works is licensed under CC-BY 4.0, which allows others to adapt content with attribution given to its original creators.",
+      "html": "Each of these works is licensed under <a href=\"http://creativecommons.org/licenses/by/4.0\">CC-BY 4.0</a>, which allows others to adapt content with attribution given to its original creators."
+    }
+  ]
+}

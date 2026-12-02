@@ -22,14 +22,14 @@ from pathlib import Path, PurePosixPath
 from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree as ET
 
-from library_ingest import merge_manifest, normalize_text, passage_from_block, stable_id, write_json
+from library_ingest import merge_manifest, normalize_text, passage_from_block, stable_id, versioned_edition_id, write_json
 
 MAX_ARCHIVE_BYTES = 256 * 1024 * 1024
 MAX_EXPANDED_BYTES = 512 * 1024 * 1024
 MAX_ENTRY_BYTES = 64 * 1024 * 1024
 MAX_ENTRIES = 12_000
 BLOCK_TAGS = {"p", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "pre", "math"}
-INLINE_TAGS = {"a", "abbr", "b", "br", "code", "em", "i", "math", "mfrac", "mi", "mn", "mo", "mrow", "msup", "msub", "msubsup", "q", "s", "small", "span", "strong", "sub", "sup", "var"}
+INLINE_TAGS = {"a", "abbr", "b", "br", "code", "em", "i", "math", "mfrac", "mi", "mn", "mo", "mrow", "msup", "msub", "msubsup", "q", "s", "small", "span", "strong", "sub", "sup", "u", "var"}
 DROP_TAGS = {"script", "style", "iframe", "object", "embed", "form", "input", "video", "audio"}
 
 
@@ -116,6 +116,29 @@ def block_from(element: ET.Element, node_id: str, index: int) -> tuple[dict, str
     return block, text or None
 
 
+def structured_list_items(element: ET.Element) -> list[dict]:
+    def direct_text(item: ET.Element) -> str:
+        parts = [item.text or ""]
+        for child in item:
+            if local_name(child.tag) not in {"ol", "ul"}:
+                parts.append("".join(child.itertext()))
+            parts.append(child.tail or "")
+        return normalize_text("".join(parts))
+
+    result = []
+    for item in element:
+        if local_name(item.tag) != "li":
+            continue
+        entry = {"text": direct_text(item)}
+        nested_list = next((child for child in item if local_name(child.tag) in {"ol", "ul"}), None)
+        children = structured_list_items(nested_list) if nested_list is not None else []
+        if children:
+            entry["children"] = children
+            entry["childrenOrdered"] = local_name(nested_list.tag) == "ol"
+        result.append(entry)
+    return result
+
+
 def extract_document(archive: zipfile.ZipFile, path: str, node_id: str, asset_map: dict, warnings: list[str], assets: list[dict], asset_bytes: dict):
     root = ET.fromstring(archive.read(path))
     body = next((node for node in root.iter() if local_name(node.tag) == "body"), root)
@@ -135,9 +158,11 @@ def extract_document(archive: zipfile.ZipFile, path: str, node_id: str, asset_ma
                     texts.append(text)
                 continue
             if tag in {"ul", "ol"}:
-                items = [normalize_text("".join(li.itertext())) for li in child if local_name(li.tag) == "li"]
-                blocks.append({"id": stable_id("block", f"{node_id}:{len(blocks)}:list"), "type": "list", "items": items, "ordered": tag == "ol"})
-                texts.extend(item for item in items if item)
+                items = structured_list_items(child)
+                blocks.append({"id": stable_id("block", f"{node_id}:{len(blocks)}:list"), "type": "list", "structuredItems": items, "ordered": tag == "ol"})
+                def flatten_items(values):
+                    return [text for item in values for text in [item["text"], *flatten_items(item.get("children", []))] if text]
+                texts.extend(flatten_items(items))
                 continue
             if tag == "table":
                 rows = []
@@ -171,7 +196,7 @@ def extract_document(archive: zipfile.ZipFile, path: str, node_id: str, asset_ma
                         continue
                     digest = hashlib.sha256(data).hexdigest()
                     suffix = PurePosixPath(image_path).suffix.lower() or ".bin"
-                    asset_id = f"asset-{digest[:16]}"
+                    asset_id = stable_id("asset", f"{node_id}:{digest}", length=32)
                     output_path = f"/library/assets/{digest}{suffix}"
                     attribution = str(details["attribution"])
                     assets.append({"id": asset_id, "contentNodeId": node_id, "path": output_path, "mediaType": mimetypes.guess_type(image_path)[0] or "application/octet-stream", "sha256": digest, "alt": image.attrib.get("alt", ""), "caption": caption, "attribution": attribution, "license": {"identifier": license_id, "name": license_id, "url": details.get("licenseUrl"), "attribution": attribution}})
@@ -205,24 +230,28 @@ def import_epub(epub_path: Path, output_dir: Path, source_config_path: Path, ass
     source_url = source_config.get("sourceUrl")
     attribution = source_config.get("attribution")
     license_data = source_config.get("license")
-    if not isinstance(publication_config, dict) or not source_url or not attribution or not isinstance(license_data, dict) or not license_data.get("identifier"):
-        raise ValueError("Source config must include sourceUrl, attribution, license.identifier, and publication metadata.")
+    publication_id = source_config.get("publicationId")
+    if not isinstance(publication_config, dict) or not isinstance(publication_id, str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", publication_id) or not source_url or not attribution or not isinstance(license_data, dict) or not license_data.get("identifier"):
+        raise ValueError("Source config must include a stable publicationId, sourceUrl, attribution, license.identifier, and publication metadata.")
     license_data = {"name": license_data["identifier"], **license_data, "attribution": attribution}
     with zipfile.ZipFile(epub_path) as archive:
         opf_path, package, manifest, files = read_package(archive)
         metadata = {}
+        external_identifiers = []
         for element in package.iter():
             key = local_name(element.tag)
             if key in {"title", "publisher", "date", "language", "creator", "identifier", "subject", "description"} and (element.text or "").strip():
                 metadata.setdefault(key, []).append(normalize_text(element.text))
+                if key == "identifier":
+                    scheme = element.attrib.get("scheme") or element.attrib.get("{http://www.idpf.org/2007/opf}scheme") or "EPUB identifier"
+                    external_identifiers.append({"scheme": scheme, "value": normalize_text(element.text)})
         title = publication_config.get("title") or (metadata.get("title") or [epub_path.stem])[0]
         authors = publication_config.get("authors") or metadata.get("creator", [])
         publisher = publication_config.get("publisher") or (metadata.get("publisher") or ["EPUB publisher"])[0]
         published_at = publication_config.get("publishedAt") or (metadata.get("date") or [None])[0]
         subjects = publication_config.get("subjects") or metadata.get("subject", [])
         source_hash = hashlib.sha256(epub_path.read_bytes()).hexdigest()
-        publication_id = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-") or "epub-publication"
-        edition_id = f"{publication_id}-{source_hash[:12]}"
+        edition_id = versioned_edition_id(publication_id, source_hash, int(source_config.get("ingestRevision", 1)))
         asset_map = json.loads(asset_license_map.read_text("utf-8")) if asset_license_map else {}
         if not isinstance(asset_map, dict):
             raise ValueError("Asset license map must be a JSON object keyed by EPUB path.")
@@ -241,7 +270,7 @@ def import_epub(epub_path: Path, output_dir: Path, source_config_path: Path, ass
                 if item:
                     warnings.append(f"Skipped unsupported spine media type {item.get('media-type')} at {item['path']}.")
                 continue
-            node_id = stable_id("node", item["path"])
+            node_id = stable_id("node", f"{publication_id}:{edition_id}:{item['path']}", length=32)
             try:
                 document_data[item["path"]] = (node_id, *extract_document(archive, item["path"], node_id, asset_map, warnings, assets, asset_bytes))
             except (ET.ParseError, KeyError) as exc:
@@ -255,7 +284,7 @@ def import_epub(epub_path: Path, output_dir: Path, source_config_path: Path, ass
                 toc = next((element for element in nav_root.iter() if local_name(element.tag) == "nav" and "toc" in (element.attrib.get("{http://www.idpf.org/2007/ops}type", "") + " " + element.attrib.get("epub:type", ""))), None)
                 if toc is not None:
                     ol = next((child for child in toc if local_name(child.tag) == "ol"), None)
-                    toc_nodes = [build_nav_node(li, nav["path"], document_data, source_url, license_data) for li in (list(ol) if ol is not None else []) if local_name(li.tag) == "li"]
+                    toc_nodes = [build_nav_node(li, nav["path"], document_data, source_url, license_data, publication_id, edition_id) for li in (list(ol) if ol is not None else []) if local_name(li.tag) == "li"]
             except (ET.ParseError, KeyError) as exc:
                 warnings.append(f"Could not read EPUB navigation document: {exc}.")
         if not toc_nodes:
@@ -284,7 +313,11 @@ def import_epub(epub_path: Path, output_dir: Path, source_config_path: Path, ass
         node_count = sum(1 for _ in walk_nodes(toc_nodes))
         status = "needs-review" if warnings else "complete"
         edition = {"id": edition_id, "publicationId": publication_id, "version": str(published_at or source_hash[:12]), "publishedAt": published_at, "importedAt": "reproducible-import", "sourceUrl": source_url, "sourceArtifactSha256": source_hash, "sourceArtifactName": epub_path.name, "language": publication_config.get("language") or (metadata.get("language") or ["en"])[0], "academicLevel": publication_config.get("academicLevel"), "content": toc_nodes, "assets": assets, "searchIndexPath": f"editions/{edition_id}/search-index.json", "importReport": {"status": status, "nodeCount": node_count, "passageCount": len(passages), "assetCount": len(assets), "warnings": sorted(set(warnings))}}
-        publication = {"id": publication_id, "title": title, "subtitle": publication_config.get("subtitle") or (metadata.get("description") or [None])[0], "authors": authors, "publisher": publisher, "publishedAt": published_at, "subjects": subjects, "tags": publication_config.get("tags", []), "language": publication_config.get("language") or (metadata.get("language") or ["en"])[0], "academicLevel": publication_config.get("academicLevel"), "sourceUrl": source_url, "license": license_data, "editionIds": [edition_id]}
+        identifiers = publication_config.get("externalIdentifiers", external_identifiers)
+        isbn = publication_config.get("isbn")
+        if not isbn:
+            isbn = next((match.group(0) for item in identifiers if (match := re.search(r"(?<![0-9X])(?:97[89][ -]?)?(?:[0-9][ -]?){9}[0-9X](?![0-9X])", item.get("value", ""), re.I))), None)
+        publication = {"id": publication_id, "title": title, "subtitle": publication_config.get("subtitle") or (metadata.get("description") or [None])[0], "authors": authors, "publisher": publisher, "publishedAt": published_at, "subjects": subjects, "tags": publication_config.get("tags", []), "language": publication_config.get("language") or (metadata.get("language") or ["en"])[0], "academicLevel": publication_config.get("academicLevel"), "sourceUrl": source_url, "license": license_data, "editionIds": [edition_id], "isbn": isbn, "externalIdentifiers": identifiers}
         edition_path = output_dir / "editions" / edition_id / "edition.json"
         write_json(edition_path, edition)
         search_path = output_dir / "editions" / edition_id / "search-index.json"
@@ -299,14 +332,14 @@ def import_epub(epub_path: Path, output_dir: Path, source_config_path: Path, ass
         return {"publication": publication, "edition": edition, "manifestPath": str(manifest_path), "editionPath": str(edition_path)}
 
 
-def build_nav_node(li: ET.Element, nav_path: str, docs: dict, source_url: str, license_data: dict, depth: int = 0) -> dict:
+def build_nav_node(li: ET.Element, nav_path: str, docs: dict, source_url: str, license_data: dict, publication_id: str, edition_id: str, depth: int = 0) -> dict:
     anchor = next((item for item in li.iter() if local_name(item.tag) == "a" and item.attrib.get("href")), None)
     title = normalize_text("".join(anchor.itertext())) if anchor is not None else "Untitled section"
     href = anchor.attrib.get("href", "") if anchor is not None else ""
     source_path, fragment = resolve_member(nav_path, href) if href else ("", "")
-    children = [build_nav_node(child, nav_path, docs, source_url, license_data, depth + 1) for ol in li if local_name(ol.tag) == "ol" for child in ol if local_name(child.tag) == "li"]
+    children = [build_nav_node(child, nav_path, docs, source_url, license_data, publication_id, edition_id, depth + 1) for ol in li if local_name(ol.tag) == "ol" for child in ol if local_name(child.tag) == "li"]
     doc = docs.get(source_path)
-    node_id = stable_id("node", f"{source_path}#{fragment}")
+    node_id = stable_id("node", f"{publication_id}:{edition_id}:{source_path}#{fragment}", length=32)
     blocks = deepcopy(doc[1]) if doc else []
     if fragment and blocks:
         start = next((index for index, block in enumerate(blocks) if block.get("sourceAnchor") == fragment), None)
