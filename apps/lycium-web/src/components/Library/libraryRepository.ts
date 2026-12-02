@@ -102,11 +102,13 @@ export function createStaticLibraryRepository(fetcher: Fetcher = fetch): Library
         if (filters.publicationId && filters.publicationId !== edition.publicationId) continue;
         const publication = manifest.publications.find(item => item.id === edition.publicationId);
         if (!publication || (filters.subject && !publication.subjects.some(subject => subject.toLowerCase() === filters.subject!.toLowerCase()))) continue;
+        if (!filters.editionId && !filters.includeHistorical && publication.editionIds[0] !== edition.id) continue;
         const fullEdition = await getEdition(edition.id);
         if (!fullEdition) continue;
         const index = await getSearchIndex(fullEdition);
         const nodeMap = new Map(flatten(fullEdition.content).map(node => [node.id, node]));
         for (const passage of index.passages) {
+          if (passage.status === "withheld") continue;
           const text = passage.text.toLowerCase();
           const matchedTerms = terms.filter(term => text.includes(term));
           if (!matchedTerms.length) continue;

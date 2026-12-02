@@ -2,7 +2,7 @@
   "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
   "publicationId": "louis-general-chemistry-science-majors",
   "editionId": "louis-general-chemistry-2022",
-  "ingestRevision": 3,
+  "ingestRevision": 4,
   "idPrefix": "louis",
   "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
   "license": {
@@ -12,9 +12,9 @@
     "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
     "exceptions": [
       {
-        "scope": "Figure, table, and other embedded assets",
+        "scope": "Individually marked figures, tables, captions, text, and other embedded assets",
         "license": "Varies by asset; some are CC BY-NC-SA 4.0",
-        "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+        "note": "Blocks and assets explicitly marked CC BY-NC-SA are omitted unless separate Lycium redistribution permission is verified. Other embedded assets are omitted unless their individual reuse license is verified."
       }
     ]
   },

@@ -158,7 +158,8 @@ def group_exercise_parts(blocks: list[dict]) -> tuple[list[dict], int]:
     active: dict | None = None
     attached = 0
     for index, block in enumerate(blocks):
-        if block.get("type") == "exercise" and block.get("label"):
+        is_exercise_container = block.get("type") == "exercise" and (block.get("label") or str(block.get("text", "")).strip().casefold() == "check your learning")
+        if is_exercise_container:
             if not block.get("text") and index + 1 < len(blocks) and blocks[index + 1].get("type") == "paragraph":
                 block["text"] = blocks[index + 1].get("text", "")
                 attached += 1
@@ -167,19 +168,31 @@ def group_exercise_parts(blocks: list[dict]) -> tuple[list[dict], int]:
             active = block
         elif block.get("type") == "exercise-part":
             if active is None:
-                block["type"] = "exercise"
-                block["note"] = "A labeled question part was detected without its numbered parent in the extracted text."
-                block["questions"] = []
-                result.append(block)
-            else:
-                label = str(block.get("label", ""))
-                question = {"label": label, "text": block.get("text", "")}
-                if re.fullmatch(r"[ivxlcdm]+", label, re.I) and active["questions"]:
-                    parent = active["questions"][-1]
-                    parent.setdefault("children", []).append(question)
+                previous = result[-1] if result else None
+                numbered = re.match(r"^(\d{1,3})[.)]\s+(.+)$", str(previous.get("text", ""))) if previous and previous.get("type") == "paragraph" else None
+                if numbered:
+                    # A wrapped instruction can evade the prompt classifier;
+                    # a numbered prompt immediately followed by labeled parts
+                    # is strong structural evidence of the missing parent.
+                    previous.update({"type": "exercise", "label": numbered.group(1), "text": numbered.group(2), "questions": []})
+                    active = previous
                 else:
-                    active["questions"].append(question)
-                attached += 1
+                    block["type"] = "exercise"
+                    block["note"] = "A labeled question part was detected without its numbered parent in the extracted text."
+                    block["questions"] = []
+                    result.append(block)
+                    continue
+            label = str(block.get("label", ""))
+            question = {"label": label, "text": block.get("text", "")}
+            # A single letter (notably c) is overwhelmingly an alphabetic
+            # subquestion in textbook exercises. Require multi-character
+            # Roman numerals before treating a part as nested.
+            if len(label) > 1 and re.fullmatch(r"[ivxlcdm]+", label, re.I) and active["questions"]:
+                parent = active["questions"][-1]
+                parent.setdefault("children", []).append(question)
+            else:
+                active["questions"].append(question)
+            attached += 1
         else:
             result.append(block)
             if block.get("type") not in {"paragraph", "equation"}:
@@ -212,7 +225,7 @@ def passage_from_block(*, edition_id: str, node_id: str, block: dict,
                        source_page: int | None = None) -> dict | None:
     """Create a stable search passage from a normalized content block."""
     text = searchable_block_text(block)
-    if not text:
+    if not text or block.get("withheld"):
         return None
     block_id = str(block["id"])
     passage_id = stable_id("passage", f"{edition_id}:{node_id}:{block_id}")
@@ -228,6 +241,21 @@ def passage_from_block(*, edition_id: str, node_id: str, block: dict,
     if source_page is not None:
         passage["sourcePage"] = source_page
     return passage
+
+
+LICENSE_RESTRICTION_RE = re.compile(r"CC\s*BY\s*[- ]?\s*NC\s*[- ]?\s*SA(?:\s*[- ]?\s*\d(?:\.\d)?)?\b", re.I)
+
+
+def has_restricted_license_marker(value: str) -> bool:
+    return bool(LICENSE_RESTRICTION_RE.search(value))
+
+
+def withheld_block(block: dict, *, reason: str = "Content withheld because the source identifies separate noncommercial/share-alike terms and Lycium redistribution permission is not recorded.") -> dict:
+    """Replace marked source material while retaining its stable anchor and page."""
+    label = block.get("caption") or block.get("text") or block.get("type", "Content")
+    reference = re.search(r"\b(Figure|Table)\s+(\d+(?:\.\d+)?)", label, re.I)
+    text = f"{reference.group(1).title()} {reference.group(2)} omitted." if reference else "Source content omitted pending license review."
+    return {"id": block["id"], "type": "generic", "text": text, "note": reason, "withheld": True, **({"sourcePage": block["sourcePage"]} if block.get("sourcePage") is not None else {})}
 
 
 def write_json(path: Path, payload: dict, *, indent: int | None = 2) -> None:

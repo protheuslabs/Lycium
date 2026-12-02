@@ -106,12 +106,12 @@ test("Library reads and searches the Lycium-hosted textbook without its publishe
   const hostedFigure = page.locator(".library-reading-pane figure img").first();
   await hostedFigure.scrollIntoViewIfNeeded();
   await expect(hostedFigure).toBeVisible();
-  await expect(hostedFigure).toHaveAttribute("src", /\/library-data\/editions\/louis-general-chemistry-2022-[a-f0-9]{64}-r3\/assets\//);
+  await expect(hostedFigure).toHaveAttribute("src", /\/library-data\/editions\/louis-general-chemistry-2022-[a-f0-9]{64}-r4\/assets\//);
   expect(publisherRequests).toBe(0);
   expect(libraryRequests.some(path => path.endsWith("/library-data/manifest.json"))).toBe(true);
   expect(libraryRequests.some(path => path.endsWith("/search-index.json"))).toBe(true);
-  expect(libraryRequests.some(path => /\/sections\/louis-[a-f0-9]{64}-r3-section-2-3\.json$/.test(path))).toBe(true);
-  expect(libraryRequests.some(path => /\/assets\/louis-[a-f0-9]{64}-r3-figure-/.test(path))).toBe(true);
+  expect(libraryRequests.some(path => /\/sections\/louis-[a-f0-9]{64}-r4-section-2-3\.json$/.test(path))).toBe(true);
+  expect(libraryRequests.some(path => /\/assets\/louis-[a-f0-9]{64}-r4-figure-/.test(path))).toBe(true);
 
   await page.evaluate(() => localStorage.clear());
   await page.goto("/Lycium/library/");
@@ -124,4 +124,23 @@ test("Library reads and searches the Lycium-hosted textbook without its publishe
   expect(publisherRequests).toBe(0);
   expect(libraryRequests.some(path => path.includes("/editions/macewan-open-textbook-authoring-guide-") && path.endsWith("/search-index.json"))).toBe(true);
   expect(libraryRequests.some(path => path.includes("/editions/macewan-open-textbook-authoring-guide-b4a138c890b1965e92738fb136301cedffb974deb515e6d2cabe234b3227e9bb-r2/sections/") && path.endsWith(".json"))).toBe(true);
+});
+
+test("historical section URLs resolve to and retain their original edition", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium", "Run the historical edition deep-link check once.");
+  await page.goto("/Lycium/library/");
+  const historic = await page.evaluate(async () => {
+    const manifest = await (await fetch("/Lycium/library-data/manifest.json")).json();
+    const publication = manifest.publications.find((item: { id: string }) => item.id === "louis-general-chemistry-science-majors");
+    const editionId = publication.editionIds[1] as string;
+    const edition = manifest.editions.find((item: { id: string }) => item.id === editionId);
+    type Node = { id: string; title: string; children?: Node[] };
+    const flatten = (nodes: Node[]): Node[] => nodes.flatMap(node => [node, ...flatten(node.children ?? [])]);
+    const section = flatten(edition.content).find(node => node.title.startsWith("2.3 "));
+    return { editionId, sectionId: section?.id as string };
+  });
+  await page.goto(`/Lycium/library/?book=louis-general-chemistry-science-majors&section=${encodeURIComponent(historic.sectionId)}`);
+  await expect(page.getByRole("heading", { name: "2.3 Atomic Structure and Symbolism" })).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`[?&]edition=${historic.editionId}`));
+  await expect(page.locator(".library-reading-pane")).toBeVisible();
 });

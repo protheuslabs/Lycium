@@ -32,11 +32,11 @@ function renderImportedMarkup(markup: string) {
   return Array.from(documentFragment.childNodes).map((node, index) => render(node, index));
 }
 
-function savePosition(publicationId: string, sectionId: string) {
+function savePosition(publicationId: string, sectionId: string, editionId?: string) {
   try { localStorage.setItem(`lycium-library-position-${publicationId}`, sectionId); } catch { /* Local reading history is optional. */ }
   const url = new URL(window.location.href);
-  if (sectionId) { url.searchParams.set("book", publicationId); url.searchParams.set("section", sectionId); }
-  else { url.searchParams.delete("book"); url.searchParams.delete("section"); }
+  if (sectionId) { url.searchParams.set("book", publicationId); url.searchParams.set("section", sectionId); if (editionId) url.searchParams.set("edition", editionId); }
+  else { url.searchParams.delete("book"); url.searchParams.delete("section"); url.searchParams.delete("edition"); }
   window.history.replaceState({}, "", url);
 }
 
@@ -113,7 +113,13 @@ export default function LibraryWorkspace() {
 
   useEffect(() => {
     if (!publicationId || !catalogEditions[publicationId]) return;
-    const selected = catalogEditions[publicationId][0] ?? null;
+    const editions = catalogEditions[publicationId];
+    const params = new URLSearchParams(window.location.search);
+    const requestedEdition = params.get("edition");
+    const requestedSection = params.get("section");
+    const selected = editions.find(item => item.id === requestedEdition)
+      ?? (requestedSection ? editions.find(item => allNodes(item.content ?? []).some(node => node.id === requestedSection)) : null)
+      ?? editions[0] ?? null;
     if (!selected) { setEdition(null); setToc([]); return; }
     const contents = selected.content ?? [];
     setEdition(selected);
@@ -137,11 +143,15 @@ export default function LibraryWorkspace() {
     const params = new URLSearchParams(window.location.search);
     if (params.get("book") === publication.id) {
       const requested = params.get("section");
-      if (requested && nodes.some(node => node.id === requested)) { if (sectionId !== requested) setSectionId(requested); return; }
+      if (requested && nodes.some(node => node.id === requested)) {
+        if (params.get("edition") !== edition?.id) savePosition(publication.id, requested, edition?.id);
+        if (sectionId !== requested) setSectionId(requested);
+        return;
+      }
     }
     if (readerOpen) return;
     try { const saved = localStorage.getItem(`lycium-library-position-${publication.id}`); if (saved && nodes.some(node => node.id === saved)) setSectionId(saved); } catch { /* Storage can be unavailable. */ }
-  }, [nodes, publication, readerOpen, sectionId]);
+  }, [nodes, publication, edition, readerOpen, sectionId]);
 
   useEffect(() => {
     if (!sectionId) { setSectionContent(null); return; }
@@ -171,7 +181,7 @@ export default function LibraryWorkspace() {
     const target = node.kind === "chapter" ? node.children?.find(child => child.contentPath || child.blocks?.length) ?? node.children?.[0] ?? node : node;
     setSectionId(target.id);
     setFocusAnchor(anchor);
-    if (publication) savePosition(publication.id, target.id);
+    if (publication && edition) savePosition(publication.id, target.id, edition.id);
   };
   const openSearchHit = (hit: LibrarySearchHit) => {
     setPublicationId(hit.publication.id);
@@ -180,7 +190,7 @@ export default function LibraryWorkspace() {
     setExpanded(hit.edition.content.filter(node => node.kind === "chapter").map(node => node.id));
     setSectionId(hit.node.id);
     setFocusAnchor(hit.passage.stableAnchor);
-    savePosition(hit.publication.id, hit.node.id);
+    savePosition(hit.publication.id, hit.node.id, hit.edition.id);
   };
   const openSourcePassage = (hit: LibrarySearchHit) => {
     openSearchHit(hit);
@@ -202,7 +212,7 @@ export default function LibraryWorkspace() {
     const section = target.kind === "chapter" ? target.children?.find(item => item.contentPath || item.blocks?.length) ?? target : target;
     setSectionId(section.id);
     setFocusAnchor("");
-    savePosition(book.id, section.id);
+    savePosition(book.id, section.id, bookEdition.id);
   };
   const closeReader = () => { setSectionId(""); setSectionContent(null); setReadingMode("normalized"); if (publication) savePosition(publication.id, ""); };
   const toggleBookmark = () => {

@@ -52,7 +52,7 @@ class SharedIngestTests(unittest.TestCase):
         blocks = [
             {"id": "q1", "type": "exercise", "label": "12", "text": "Calculate the mass.", "questions": []},
             {"id": "a", "type": "exercise-part", "label": "a", "text": "For H2O."},
-            {"id": "i", "type": "exercise-part", "label": "i", "text": "At 25 °C."},
+            {"id": "ii", "type": "exercise-part", "label": "ii", "text": "At 25 °C."},
             {"id": "q2", "type": "exercise", "label": "13", "text": "Balance the equation.", "questions": []},
         ]
         grouped, count = INGEST.group_exercise_parts(blocks)
@@ -61,6 +61,50 @@ class SharedIngestTests(unittest.TestCase):
         self.assertEqual(grouped[0]["questions"][0]["children"][0]["text"], "At 25 °C.")
         passage = INGEST.passage_from_block(edition_id="e", node_id="n", block=grouped[0], source_url="https://example.org", attribution="Attribution", license_data={"identifier": "CC-BY-4.0"})
         self.assertIn("For H2O. At 25 °C.", passage["text"])
+
+    def test_alphabetic_c_is_not_treated_as_a_roman_numeral(self):
+        blocks = [
+            {"id": "parent", "type": "exercise", "label": "1", "text": "Explain.", "questions": []},
+            {"id": "a", "type": "exercise-part", "label": "a", "text": "First."},
+            {"id": "b", "type": "exercise-part", "label": "b", "text": "Second."},
+            {"id": "c", "type": "exercise-part", "label": "c", "text": "Third."},
+        ]
+        grouped, _ = INGEST.group_exercise_parts(blocks)
+        self.assertEqual([item["label"] for item in grouped[0]["questions"]], ["a", "b", "c"])
+        self.assertNotIn("children", grouped[0]["questions"][1])
+
+    def test_check_your_learning_heading_anchors_labeled_parts_but_answer_choices_are_solutions(self):
+        grouped, _ = INGEST.group_exercise_parts([
+            {"id": "check", "type": "exercise", "text": "Check Your Learning"},
+            {"id": "a", "type": "exercise-part", "label": "a", "text": "Calculate the density."},
+            {"id": "b", "type": "exercise-part", "label": "b", "text": "Explain the result."},
+            {"id": "answer", "type": "solution", "text": "Answer:"},
+        ])
+        self.assertEqual([item["label"] for item in grouped[0]["questions"]], ["a", "b"])
+        numeric_answer = PDF.classify_block("(a) 0.599 cm3; (b) 8.91 g/cm3", 79, "node", 0)
+        self.assertEqual(numeric_answer["type"], "solution")
+
+    def test_numbered_parent_missed_by_prompt_classifier_is_recovered_from_adjacent_parts(self):
+        grouped, count = INGEST.group_exercise_parts([
+            {"id": "parent", "type": "paragraph", "text": "46. Indicate whether the following quantities are exact or measured:"},
+            {"id": "a", "type": "exercise-part", "label": "a", "text": "the number of eggs in a basket"},
+            {"id": "b", "type": "exercise-part", "label": "b", "text": "the mass of a dozen eggs"},
+        ])
+        self.assertEqual(count, 2)
+        self.assertEqual(grouped[0]["type"], "exercise")
+        self.assertEqual(grouped[0]["label"], "46")
+        self.assertEqual([item["label"] for item in grouped[0]["questions"]], ["a", "b"])
+
+    def test_restricted_license_markers_withhold_blocks_without_leaking_text(self):
+        for marker in ("CC BY-NC-SA 4.0", "CC BY NC SA", "CC BY-NC-SA"):
+            self.assertTrue(INGEST.has_restricted_license_marker(marker))
+        source = {"id": "caption-1", "type": "figure", "caption": "Figure 2.1 Sensitive caption CC BY-NC-SA 4.0", "sourcePage": 9}
+        redacted = INGEST.withheld_block(source)
+        self.assertEqual(redacted["id"], source["id"])
+        self.assertEqual(redacted["sourcePage"], 9)
+        self.assertTrue(redacted["withheld"])
+        self.assertNotIn("Sensitive", str(redacted))
+        self.assertNotIn("NC-SA", str(redacted))
 
     def test_original_document_copy_is_local_and_rejects_path_traversal(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -109,12 +153,57 @@ class SharedIngestTests(unittest.TestCase):
         self.assertEqual(figure["attribution"], "Example University CC BY 4.0")
         self.assertEqual(blocks[1], "The next paragraph begins with a capitalized word.")
 
+    def test_exercise_heading_embedded_parent_is_split_and_page_header_removed(self):
+        paragraphs = PDF.page_paragraphs(["Exercises", "1. Explain the relationship. 2. Identify the result.", "(a) First part.", "(b) Second part.", "(c) Third part."])
+        self.assertEqual(paragraphs[:3], ["Exercises", "1. Explain the relationship.", "2. Identify the result."])
+        parent = PDF.classify_block(paragraphs[2], 23, "section", 1)
+        parts = [PDF.classify_block(item, 23, "section", index + 2) for index, item in enumerate(paragraphs[3:])]
+        grouped, _ = INGEST.group_exercise_parts([parent, *parts])
+        self.assertEqual([item["label"] for item in grouped[0]["questions"]], ["a", "b", "c"])
+        self.assertNotIn("children", grouped[0]["questions"][1])
+        self.assertNotIn("KEY TERMS", PDF.normalized_lines("KEY TERMS, KEY EQUATIONS, SUMMARIES, AND EXERCISES (CHAPTER 1) | 9"))
+
+    def test_marked_blocks_are_withheld_from_new_edition_output(self):
+        block = PDF.classify_block("Figure 1.2 Diagram caption. By: OpenStax CC BY-NC-SA 4.0", 4, "node", 0)
+        self.assertTrue(INGEST.has_restricted_license_marker(INGEST.searchable_block_text(block)))
+        split_marker = {"id": "table", "type": "table", "caption": "Table 1.2 By: OpenStax CC", "sourceText": "BY-NC-SA 4.0 source material"}
+        self.assertTrue(INGEST.has_restricted_license_marker(INGEST.searchable_block_text(split_marker)))
+        withheld = INGEST.withheld_block(block)
+        self.assertTrue(withheld["withheld"])
+        self.assertIsNone(INGEST.passage_from_block(edition_id="edition", node_id="node", block=withheld, source_url="https://example.org", attribution="Attribution", license_data={"identifier": "CC-BY-4.0"}))
+
+    def test_existing_restricted_citations_are_tombstoned_without_changing_ids(self):
+        import json
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            edition_id = "louis-old"
+            node_id = "louis-old-section"
+            section_path = f"editions/{edition_id}/sections/{node_id}.json"
+            index_path = f"editions/{edition_id}/search-index.json"
+            edition = {"id": edition_id, "publicationId": "louis", "content": [{"id": node_id, "title": "Section", "kind": "section", "contentPath": section_path}], "searchIndexPath": index_path, "importReport": {"warnings": []}}
+            (root / "editions" / edition_id).mkdir(parents=True)
+            INGEST.write_json(root / "editions" / edition_id / "edition.json", edition)
+            INGEST.write_json(root / section_path, {"contentNodeId": node_id, "editionId": edition_id, "blocks": [{"id": "stable-block", "type": "figure", "caption": "Figure 1.2 marked caption CC BY-NC-SA 4.0", "sourcePage": 3}]}, indent=None)
+            passage = {"id": "stable-passage", "contentNodeId": node_id, "stableAnchor": "stable-block", "text": "marked caption CC BY-NC-SA 4.0", "sourcePage": 3, "sourceUrl": "https://example.org", "attribution": "Attribution", "license": {"identifier": "CC-BY-4.0"}}
+            INGEST.write_json(root / index_path, {"editionId": edition_id, "passages": [passage]}, indent=None)
+            INGEST.write_json(root / "manifest.json", {"contractVersion": "library-v1", "publications": [{"id": "louis"}], "editions": [{"id": edition_id, "publicationId": "louis", "importReport": {"warnings": []}}]})
+            self.assertEqual(PDF.redact_existing_restricted_passages(root, "louis"), 2)
+            redacted_passage = json.loads((root / index_path).read_text())["passages"][0]
+            self.assertEqual(redacted_passage["id"], "stable-passage")
+            self.assertEqual(redacted_passage["status"], "withheld")
+            self.assertNotIn("NC-SA", redacted_passage["text"])
+            redacted_block = json.loads((root / section_path).read_text())["blocks"][0]
+            self.assertEqual(redacted_block["id"], "stable-block")
+            self.assertTrue(redacted_block["withheld"])
+
     def test_pdf_numbering_classifier_does_not_mistake_decimal_measurements_for_exercises(self):
         decimal = PDF.classify_block("2.5 g of sodium chloride", 4, "section", 0)
         question = PDF.classify_block("12. Calculate the mass of the sample.", 4, "section", 1)
+        multi_part_parent = PDF.classify_block("40. A large piece of jewelry has a mass of 132.6 g. What substance is it?", 4, "section", 2)
         subquestion = PDF.classify_block("a) Determine the number of moles.", 4, "section", 2)
         self.assertEqual(decimal["type"], "paragraph")
         self.assertEqual(question["type"], "exercise")
+        self.assertEqual(multi_part_parent["type"], "exercise")
         self.assertEqual(subquestion["type"], "exercise-part")
 
 

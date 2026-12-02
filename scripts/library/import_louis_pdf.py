@@ -18,7 +18,7 @@ import unicodedata
 from pathlib import Path
 
 from pypdf import PdfReader
-from library_ingest import copy_source_document, group_exercise_parts, merge_manifest, normalize_pdf_lines, passage_from_block, remove_adjacent_duplicate_headings, remove_repeated_marginalia, repair_prose_artifacts, repair_single_letter_spacing, repeated_page_marginalia, versioned_edition_id, write_json
+from library_ingest import copy_source_document, group_exercise_parts, has_restricted_license_marker, merge_manifest, normalize_pdf_lines, passage_from_block, remove_adjacent_duplicate_headings, remove_repeated_marginalia, repair_prose_artifacts, repair_single_letter_spacing, repeated_page_marginalia, searchable_block_text, versioned_edition_id, withheld_block, write_json
 
 SOURCE_CONFIG = json.loads((Path(__file__).parent / "source-configs" / "louis-general-chemistry-2022.json").read_text("utf-8"))
 BOOK_URL = SOURCE_CONFIG["sourceUrl"]
@@ -51,6 +51,8 @@ def normalized_lines(text: str, repeated_marginalia: set[str] | None = None) -> 
         if not line:
             if lines and lines[-1] != "":
                 lines.append("")
+            continue
+        if re.search(r"KEY TERMS,\s*KEY EQUATIONS,\s*SUMMARIES,\s*AND EXERCISES\s*\(CHAPTER\s+\d+\)", line, re.I):
             continue
         if re.match(r"^(?:\d+\s*\|\s*)?.+\|\s*(?:CHAPTER|PREFACE|APPENDIX|KEY TERMS).+\|?\s*(?:[ivxlcdm]+|\d+)\s*$", line, re.I):
             continue
@@ -107,11 +109,13 @@ def classify_block(text: str, page_number: int, node_id: str, index: int) -> dic
     if re.match(r"^by the end of this (?:section|module), you will be able to:?", clean, re.I):
         return {"id": block_id, "type": "learning-objectives", "text": clean, "sourcePage": page_number}
     numbered_question = re.match(r"^(\d{1,3})[.)]\s+(.*)$", clean)
-    exercise_prompt = re.match(r"^(?:what|how|why|calculate|determine|find|write|explain|describe|predict|balance|identify|list|compare|classify|using|for each|consider|if|given|based on|refer to|show|construct|estimate|state|draw|name|select|compute|evaluate)\b", numbered_question.group(2), re.I) if numbered_question else None
-    if numbered_question and (numbered_question.group(2).rstrip().endswith("?") or exercise_prompt):
+    exercise_prompt = re.match(r"^(?:what|how|why|calculate|determine|find|write|explain|describe|predict|balance|identify|list|compare|classify|using|for each|consider|if|given|based on|refer to|show|construct|estimate|state|draw|name|select|compute|evaluate|express|give|visit)\b", numbered_question.group(2), re.I) if numbered_question else None
+    if numbered_question and ("?" in numbered_question.group(2) or exercise_prompt):
         return {"id": block_id, "type": "exercise", "label": numbered_question.group(1), "text": numbered_question.group(2), "questions": [], "sourcePage": page_number}
     subquestion = re.match(r"^\(?([a-z]|[ivxlcdm]+)[.)]\s+(.*)$", clean, re.I)
     if subquestion:
+        if re.search(r";\s*\(?[a-z][.)]", subquestion.group(2), re.I) or re.match(r"(?:answer\s+is|is\s+\d|[-+]?\d+(?:\.\d+)?)", subquestion.group(2), re.I):
+            return {"id": block_id, "type": "solution", "text": clean, "sourcePage": page_number}
         return {"id": block_id, "type": "exercise-part", "label": subquestion.group(1), "text": subquestion.group(2), "sourcePage": page_number}
     bullet = re.match(r"^[•▪◦-]\s*(.+)$", clean)
     if bullet:
@@ -119,7 +123,7 @@ def classify_block(text: str, page_number: int, node_id: str, index: int) -> dic
     alpha = re.sub(r"[^A-Za-z]", "", clean)
     if len(clean) < 120 and len(alpha) >= 5 and alpha.isupper():
         return {"id": block_id, "type": "heading", "text": clean, "level": 3, "sourcePage": page_number}
-    if clean.lower() in {"solution", "check your learning", "answer", "answers", "learning objectives", "chapter outline", "key terms", "key equations", "summary", "exercises"}:
+    if clean.lower() in {"solution", "check your learning", "answer", "answers", "learning objectives", "chapter outline", "key terms", "key equations", "summary", "exercises"} or re.match(r"^(?:Exercises\s+)?\d+\.\d+\s+[A-Z][a-z].{1,}$", clean):
         return {"id": f"block-{stable_id(f'{node_id}:{page_number}:{index}:{clean}')}", "type": "heading", "text": clean, "level": 3, "sourcePage": page_number}
     if len(clean) < 180 and (" = " in clean or re.search(r"(?:→|⇌|\b(?:mol|g|kg|m/s|kJ|kPa)\b).{0,45}=", clean)):
         return {"id": f"block-{stable_id(f'{node_id}:{page_number}:{index}:{clean}')}", "type": "equation", "text": clean, "sourcePage": page_number}
@@ -131,7 +135,71 @@ def page_paragraphs(lines: list[str]) -> list[str]:
     current: list[str] = []
     in_table = False
     in_figure_caption = False
+    exercise_heading_pending = False
     for line in lines:
+        exercise_heading = re.match(r"^(Exercises\s+\d+(?:\.\d+)?\s+.+?)\s+(\d{1,3})[.)]\s+(.+)$", line, re.I)
+        if exercise_heading:
+            if current:
+                paragraphs.append(" ".join(current))
+                current = []
+            paragraphs.append(exercise_heading.group(1))
+            exercise_text = f"{exercise_heading.group(2)}. {exercise_heading.group(3)}"
+            # PDF extraction often collapses an exercise heading and several
+            # numbered prompts onto one line. Split only when the next token
+            # looks like a known question instruction, not an arbitrary number.
+            prompt = r"(?:what|how|why|calculate|determine|find|write|explain|describe|predict|balance|identify|list|compare|classify|using|consider|if|given|refer|show|construct|estimate|state|draw|name|select|compute|evaluate|which|where|when|give|indicate|express|visit)\b"
+            starts = list(re.finditer(rf"(?<!\d)(\d{{1,3}})[.)]\s+(?={prompt})", exercise_text, re.I))
+            if starts:
+                for index, match in enumerate(starts):
+                    end = starts[index + 1].start() if index + 1 < len(starts) else len(exercise_text)
+                    paragraphs.append(exercise_text[match.start():end].strip())
+            else:
+                paragraphs.append(exercise_text)
+            in_table = False
+            in_figure_caption = False
+            continue
+        if re.fullmatch(r"Exercises", line, re.I):
+            if current:
+                paragraphs.append(" ".join(current))
+                current = []
+            paragraphs.append(line)
+            exercise_heading_pending = True
+            continue
+        section_exercise = re.match(r"^(\d+\.\d+\s+.+?)\s+(\d{1,3})[.)]\s+(.+)$", line) if exercise_heading_pending else None
+        if section_exercise:
+            paragraphs.append(section_exercise.group(1))
+            exercise_text = f"{section_exercise.group(2)}. {section_exercise.group(3)}"
+            prompt = r"(?:what|how|why|calculate|determine|find|write|explain|describe|predict|balance|identify|list|compare|classify|using|consider|if|given|refer|show|construct|estimate|state|draw|name|select|compute|evaluate|which|where|when|give|indicate|express|visit)\b"
+            starts = list(re.finditer(rf"(?<!\d)(\d{{1,3}})[.)]\s+(?={prompt})", exercise_text, re.I))
+            if starts:
+                paragraphs.extend(exercise_text[match.start():(starts[index + 1].start() if index + 1 < len(starts) else len(exercise_text))].strip() for index, match in enumerate(starts))
+            else:
+                paragraphs.append(exercise_text)
+            exercise_heading_pending = False
+            continue
+        if exercise_heading_pending and line.strip():
+            exercise_heading_pending = False
+        if re.fullmatch(r"(?:\d{1,3}[.)]|\(?[a-z][.)]?)", line, re.I):
+            if current:
+                paragraphs.append("\n".join(current) if in_table else " ".join(current))
+            current = [line]
+            in_table = False
+            in_figure_caption = False
+            continue
+        if re.match(r"^\d{1,3}[.)]\s+", line):
+            prompt = r"(?:what|how|why|calculate|determine|find|write|explain|describe|predict|balance|identify|list|compare|classify|using|consider|if|given|refer|show|construct|estimate|state|draw|name|select|compute|evaluate|which|where|when|give|indicate|express|visit)\b"
+            starts = list(re.finditer(rf"(?<!\d)(\d{{1,3}})[.)]\s+(?={prompt})", line, re.I))
+            if len(starts) > 1:
+                if current:
+                    paragraphs.append(" ".join(current))
+                    current = []
+                prefix = line[:starts[0].start()].strip()
+                if prefix:
+                    paragraphs.append(prefix)
+                for index, match in enumerate(starts):
+                    end = starts[index + 1].start() if index + 1 < len(starts) else len(line)
+                    paragraphs.append(line[match.start():end].strip())
+                continue
         if not line:
             if current:
                 paragraphs.append("\n".join(current) if in_table else " ".join(current))
@@ -186,7 +254,7 @@ def page_paragraphs(lines: list[str]) -> list[str]:
             current = [line]
             in_figure_caption = True
             continue
-        is_label = bool(is_figure_or_table or re.match(r"^(?:[•▪◦-]|\d{1,3}[.)]|\(?[a-z][.)])\s", line, re.I) or (len(line) < 120 and (re.match(r"^(?:Example|Solution|Answer|Answers|Check Your Learning|Learning Objectives|Chapter Outline|By the end of this)\b", line, re.I) or (len(re.sub(r"[^A-Za-z]", "", line)) >= 5 and re.sub(r"[^A-Za-z]", "", line).isupper()))))
+        is_label = bool(is_figure_or_table or re.match(r"^(?:[•▪◦-]|\d{1,3}[.)]|\(?[a-z][.)])\s", line, re.I) or (len(line) < 120 and (re.match(r"^(?:Example|Solution|Answer|Answers|Exercises|Check Your Learning|Learning Objectives|Chapter Outline|By the end of this)\b", line, re.I) or (len(re.sub(r"[^A-Za-z]", "", line)) >= 5 and re.sub(r"[^A-Za-z]", "", line).isupper()))))
         if is_label and current:
             paragraphs.append(" ".join(current))
             current = []
@@ -265,6 +333,7 @@ def import_pdf(pdf_path: Path, output: Path) -> dict:
         warnings.append(f"Removed {len(repeated_marginalia)} exact repeated page-edge header/footer strings using the shared PDF normalizer.")
     if extraction_warnings:
         warnings.append(f"Could not extract text from PDF pages: {', '.join(map(str, extraction_warnings[:30]))}{'…' if len(extraction_warnings) > 30 else ''}.")
+    restricted_content_count = 0
     for page_index, page in enumerate(reader.pages):
         page_number = page_index + 1
         raw = raw_pages[page_index]
@@ -324,6 +393,9 @@ def import_pdf(pdf_path: Path, output: Path) -> dict:
             if re.match(r"^(?:Table of Contents|CONTENTS|PREFACE\s*\|?)$", paragraph, re.I):
                 continue
             block = classify_block(paragraph, page_number, node_id, len(target))
+            if has_restricted_license_marker(searchable_block_text(block)):
+                block = withheld_block(block)
+                restricted_content_count += 1
             if block["type"] == "list" and target and target[-1]["type"] in {"list", "learning-objectives"}:
                 target[-1].setdefault("items", []).extend(block.get("items", []))
                 continue
@@ -416,14 +488,73 @@ def import_pdf(pdf_path: Path, output: Path) -> dict:
             flatten(item.get("children", []))
     flatten(nested_content)
     warnings.extend(["Figure images without a verified permissive asset-level license were omitted; some source figures are CC BY-NC-SA.", "Tables preserve extracted source text; cell boundaries, complex page layout, and some mathematical typography may need editorial review."])
+    if restricted_content_count:
+        warnings.append(f"Withheld {restricted_content_count} content blocks carrying explicit CC BY-NC-SA markers because separate Lycium redistribution permission is not recorded.")
     if empty_pages:
         warnings.append(f"No extractable text found on {len(empty_pages)} pages: {', '.join(map(str, empty_pages[:30]))}{'…' if len(empty_pages) > 30 else ''}.")
-    edition = {"id": edition_id, "publicationId": PUBLICATION_ID, **{**EDITION_METADATA, **({"originalDocumentPath": original_document_path} if original_document_path else {})}, "sourceUrl": BOOK_URL, "sourceArtifactSha256": artifact_hash, "sourceArtifactName": pdf_path.name, "content": nested_content, "assets": assets, "searchIndexPath": f"editions/{edition_id}/search-index.json", "importReport": {"status": "partial", "nodeCount": len(nodes), "passageCount": len(passages), "assetCount": len(assets), "sourcePageCount": len(reader.pages), "textPageCount": scanned_pages, "excludedContentsPageCount": contents_pages, "figureCaptionCount": figure_captions, "warnings": warnings}}
+    edition = {"id": edition_id, "publicationId": PUBLICATION_ID, **{**EDITION_METADATA, **({"originalDocumentPath": original_document_path} if original_document_path else {})}, "sourceUrl": BOOK_URL, "sourceArtifactSha256": artifact_hash, "sourceArtifactName": pdf_path.name, "content": nested_content, "assets": assets, "searchIndexPath": f"editions/{edition_id}/search-index.json", "importReport": {"status": "partial", "nodeCount": len(nodes), "passageCount": len(passages), "assetCount": len(assets), "sourcePageCount": len(reader.pages), "textPageCount": scanned_pages, "excludedContentsPageCount": contents_pages, "figureCaptionCount": figure_captions, "withheldContentBlockCount": restricted_content_count, "warnings": warnings}}
     publication = {"id": PUBLICATION_ID, **PUBLICATION_METADATA, "sourceUrl": BOOK_URL, "license": LICENSE, "editionIds": [edition_id]}
     write_json(edition_root / "edition.json", edition)
     write_json(edition_root / "search-index.json", {"editionId": edition_id, "passages": passages}, indent=None)
     merge_manifest(output, publication, edition)
+    redact_existing_restricted_passages(output, PUBLICATION_ID)
     return edition["importReport"]
+
+
+def redact_existing_restricted_passages(output: Path, publication_id: str) -> int:
+    """Tombstone older marked source material without changing citation IDs."""
+    manifest_path = output / "manifest.json"
+    if not manifest_path.exists():
+        return 0
+    manifest = json.loads(manifest_path.read_text("utf-8"))
+    redacted = 0
+    for record in manifest.get("editions", []):
+        if record.get("publicationId") != publication_id:
+            continue
+        edition_path = output / "editions" / record["id"] / "edition.json"
+        if not edition_path.exists():
+            continue
+        edition = json.loads(edition_path.read_text("utf-8"))
+        edition_changed = False
+        for node in flatten_content_nodes(edition.get("content", [])):
+            content_path = node.get("contentPath")
+            if not content_path:
+                continue
+            shard_path = output / content_path
+            if not shard_path.exists():
+                continue
+            shard = json.loads(shard_path.read_text("utf-8"))
+            changed = False
+            for index, block in enumerate(shard.get("blocks", [])):
+                if not block.get("withheld") and has_restricted_license_marker(searchable_block_text(block)):
+                    shard["blocks"][index] = withheld_block(block)
+                    changed = edition_changed = True
+                    redacted += 1
+            if changed:
+                write_json(shard_path, shard, indent=None)
+        index_path = output / edition.get("searchIndexPath", "")
+        if index_path.exists():
+            search_index = json.loads(index_path.read_text("utf-8"))
+            for passage in search_index.get("passages", []):
+                if passage.get("status") != "withheld" and has_restricted_license_marker(passage.get("text", "")):
+                    passage["text"] = "Source content withheld pending license review."
+                    passage["status"] = "withheld"
+                    edition_changed = True
+                    redacted += 1
+            write_json(index_path, search_index, indent=None)
+        if edition_changed:
+            report = edition.setdefault("importReport", {})
+            report["warnings"] = list(dict.fromkeys([*report.get("warnings", []), "Some source blocks or passages carrying explicit CC BY-NC-SA markers were withheld pending verified Lycium redistribution permission; stable citation identifiers were retained."]))
+            write_json(edition_path, edition)
+            for entry in manifest.get("editions", []):
+                if entry.get("id") == edition["id"]:
+                    entry["importReport"] = report
+    write_json(manifest_path, manifest)
+    return redacted
+
+
+def flatten_content_nodes(nodes: list[dict]) -> list[dict]:
+    return [node for item in nodes for node in [item, *flatten_content_nodes(item.get("children", []))]]
 
 
 def main() -> int:

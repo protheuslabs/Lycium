@@ -43,9 +43,9 @@ describe("static Lycium Library repository", () => {
     expect(section?.blocks?.some(block => block.type !== "figure" && block.type !== "table" && /electron configuration/i.test(block.text ?? ""))).toBe(true);
     const atomicSectionNode = flatten(toc).find(node => node.title.startsWith("2.3 "))!;
     const atomicSection = await repository.getSection(atomicSectionNode.id);
-    expect(atomicSection?.blocks?.some(block => block.type === "table" && /electron outside nucleus/i.test(block.sourceText ?? ""))).toBe(true);
-    const iodineFigure = atomicSection?.blocks?.find(block => block.type === "figure" && (block as { caption?: string }).caption?.startsWith("Figure 2.14"));
-    expect((iodineFigure as { caption?: string } | undefined)?.caption).toContain("(b) The addition of small amounts of iodine to salt");
+    expect(atomicSection?.blocks?.some(block => block.withheld && JSON.stringify(block).includes("Table 2.3 omitted"))).toBe(true);
+    const withheldIodine = atomicSection?.blocks?.find(block => block.withheld && JSON.stringify(block).includes("Figure 2.14"));
+    expect((withheldIodine as { type: string; text?: string } | undefined)?.text).toBe("Figure 2.14 omitted.");
     const learningObjectives = await repository.getSection("louis-section-6-2");
     const objectiveBlock = learningObjectives?.blocks?.find(block => block.type === "learning-objectives");
     expect((objectiveBlock as { items?: string[] } | undefined)?.items?.length).toBeGreaterThan(1);
@@ -61,12 +61,22 @@ describe("static Lycium Library repository", () => {
     const repository = createStaticLibraryRepository(localFetch);
     const editions = await repository.listEditions("louis-general-chemistry-science-majors");
     expect(editions.length).toBeGreaterThanOrEqual(2);
-    expect(editions[0]?.id).toMatch(/^louis-general-chemistry-2022-[a-f0-9]{64}-r3$/);
+    expect(editions[0]?.id).toMatch(/^louis-general-chemistry-2022-[a-f0-9]{64}-r4$/);
     const oldSection = await repository.getSection("louis-section-2-3");
     expect(oldSection?.title).toBe("2.3 Atomic Structure and Symbolism");
     const oldPassage = await repository.searchPublication("louis-general-chemistry-2022", "iodine mass number");
     expect(oldPassage.length).toBeGreaterThan(0);
     expect(await repository.getPassage(oldPassage[0]!.passage.id)).toEqual(oldPassage[0]?.passage);
+  });
+
+  it("searches current editions by default and allows explicit historical search", async () => {
+    const repository = createStaticLibraryRepository(localFetch);
+    const publications = await repository.listEditions("louis-general-chemistry-science-majors");
+    const latest = publications[0]!;
+    const currentResults = await repository.searchLibrary("termine", { publicationId: latest.publicationId });
+    expect(currentResults.every(hit => hit.edition.id === latest.id)).toBe(true);
+    const historicalResults = await repository.searchLibrary("termine", { publicationId: latest.publicationId, includeHistorical: true });
+    expect(historicalResults.some(hit => hit.edition.id !== latest.id)).toBe(true);
   });
 
   it("loads and searches a distinct Pressbooks EPUB entirely through the same local repository contract", async () => {

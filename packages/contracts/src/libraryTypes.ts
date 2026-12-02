@@ -8,7 +8,7 @@ export type LibraryLicense = {
   exceptions?: Array<{ scope: string; license?: string; note: string }>;
 };
 
-type LibraryContentBlockMeta = { id: string; sourcePage?: number; note?: string };
+type LibraryContentBlockMeta = { id: string; sourcePage?: number; note?: string; withheld?: boolean };
 export type LibraryStructuredListItem = { text: string; children?: LibraryStructuredListItem[]; childrenOrdered?: boolean };
 export type LibraryExerciseQuestion = { label: string; text: string; children?: LibraryExerciseQuestion[] };
 export type LibraryContentBlock =
@@ -42,7 +42,7 @@ export type LibraryAsset = {
   license: LibraryLicense;
 };
 
-export type LibraryPassage = { id: string; contentNodeId: string; stableAnchor: string; text: string; sourcePage?: number; sourceUrl: string; attribution: string; license: LibraryLicense };
+export type LibraryPassage = { id: string; contentNodeId: string; stableAnchor: string; text: string; status?: "withheld"; sourcePage?: number; sourceUrl: string; attribution: string; license: LibraryLicense };
 
 export type LibraryEdition = {
   id: string;
@@ -61,7 +61,7 @@ export type LibraryEdition = {
   passages?: LibraryPassage[];
   assets: LibraryAsset[];
   searchIndexPath?: string;
-  importReport: { status: "complete" | "partial" | "needs-review"; nodeCount: number; passageCount: number; assetCount: number; sourcePageCount?: number; textPageCount?: number; excludedContentsPageCount?: number; figureCaptionCount?: number; warnings: string[] };
+  importReport: { status: "complete" | "partial" | "needs-review"; nodeCount: number; passageCount: number; assetCount: number; sourcePageCount?: number; textPageCount?: number; excludedContentsPageCount?: number; figureCaptionCount?: number; withheldContentBlockCount?: number; warnings: string[] };
 };
 
 export type LibraryPublication = {
