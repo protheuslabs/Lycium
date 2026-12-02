@@ -46,4 +46,25 @@ describe("Slideshow agent lock enforcement", () => {
     expect(updated.ok).toBe(true);
     expect(updated.document.slides[0]!.objects[0]!.x).toBe(200);
   });
+
+  it("lets agents configure a validated slide transition", () => {
+    const document = createSlideshowDocument(), slideId = document.slides[0]!.id;
+    const api = new SlideshowApi(document);
+    const result = api.execute({ operation: "setSlideTransition", slideId, transition: "fade" });
+    expect(result.ok).toBe(true);
+    expect(result.document.slides[0]!.transition).toBe("fade");
+    const invalid = api.execute({ operation: "setSlideTransition", slideId, transition: "wipe" as "fade" });
+    expect(invalid.ok).toBe(false);
+  });
+
+  it("lets agents update presentation title and theme", () => {
+    const api = new SlideshowApi(createSlideshowDocument());
+    const title = api.execute({ operation: "setPresentationTitle", title: "Atomic structure" });
+    expect(title.ok).toBe(true);
+    const theme = api.execute({ operation: "setPresentationTheme", theme: "midnight" });
+    expect(theme.ok).toBe(true);
+    expect(theme.document).toMatchObject({ title: "Atomic structure", theme: "midnight" });
+    const invalid = api.execute({ operation: "setPresentationTitle", title: "x".repeat(201) });
+    expect(invalid.ok).toBe(false);
+  });
 });

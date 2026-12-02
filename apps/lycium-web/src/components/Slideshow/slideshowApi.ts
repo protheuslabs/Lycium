@@ -5,11 +5,14 @@ import { applySlideLayout, createSlide, duplicateSlide, parseSlideshow, preserve
 
 export type SlideDiagnostic = { code: "outside-slide" | "text-overflow-risk" | "overlap" | "missing-asset" | "invalid-instrument"; severity: "warning" | "error"; message: string; objectIds: string[] };
 export type SlideshowCommand =
+  | { operation: "setPresentationTitle"; title: string }
+  | { operation: "setPresentationTheme"; theme: SlideshowDocument["theme"] }
   | { operation: "createSlide"; layout?: SlideLayout; title?: string; afterSlideId?: string }
   | { operation: "duplicateSlide"; slideId: string }
   | { operation: "moveSlide"; slideId: string; index: number }
   | { operation: "deleteSlide"; slideId: string }
   | { operation: "setLayout"; slideId: string; layout: SlideLayout }
+  | { operation: "setSlideTransition"; slideId: string; transition: "instant" | "fade" }
   | { operation: "addObject"; slideId: string; object: BlackboardObject | CreateObjectSpec & { type: BlackboardObject["type"] } }
   | { operation: "updateObject"; slideId: string; objectId: string; patch: Partial<BlackboardObject> }
   | { operation: "unlockObject"; slideId: string; objectId: string }
@@ -74,12 +77,15 @@ export class SlideshowApi {
   }
   private apply(document: SlideshowDocument, command: SlideshowCommand): { document: SlideshowDocument; ids: string[] } {
     const slideIndex = (slideId: string) => { const index = document.slides.findIndex(slide => slide.id === slideId); if (index < 0) throw new Error(`Slide ${slideId} was not found.`); return index; };
+    if (command.operation === "setPresentationTitle") return { document: { ...document, title: command.title }, ids: [document.id] };
+    if (command.operation === "setPresentationTheme") return { document: { ...document, theme: command.theme }, ids: [document.id] };
     if (command.operation === "createSlide") { const slide = createSlide(command.layout ?? "blank", command.title ?? `Slide ${document.slides.length + 1}`), slides = [...document.slides]; const at = command.afterSlideId ? slideIndex(command.afterSlideId) + 1 : slides.length; slides.splice(at, 0, slide); return { document: { ...document, slides }, ids: [slide.id] }; }
     if (command.operation === "duplicateSlide") { const slide = duplicateSlide(document.slides[slideIndex(command.slideId)]!); const slides = [...document.slides]; slides.splice(slideIndex(command.slideId) + 1, 0, slide); return { document: { ...document, slides }, ids: [slide.id] }; }
     if (command.operation === "moveSlide") { const slides = [...document.slides], [slide] = slides.splice(slideIndex(command.slideId), 1); if (!Number.isInteger(command.index) || command.index < 0 || command.index > slides.length) throw new Error("Slide position is outside the presentation."); slides.splice(command.index, 0, slide!); return { document: { ...document, slides }, ids: [slide!.id] }; }
     if (command.operation === "deleteSlide") { if (document.slides.length <= 1) throw new Error("A presentation must contain at least one slide."); const slides = document.slides.filter(slide => slide.id !== command.slideId); if (slides.length === document.slides.length) throw new Error(`Slide ${command.slideId} was not found.`); return { document: { ...document, slides }, ids: [] }; }
     const index = slideIndex(command.slideId), slides = [...document.slides], slide = slides[index]!;
     if (command.operation === "setLayout") { slides[index] = preserveLockedSlideshowObjects(slide, applySlideLayout(slide, command.layout)); return { document: { ...document, slides }, ids: [slide.id] }; }
+    if (command.operation === "setSlideTransition") { slides[index] = { ...slide, transition: command.transition }; return { document: { ...document, slides }, ids: [slide.id] }; }
     if (command.operation === "setSpeakerNotes") { slides[index] = { ...slide, notes: command.notes }; return { document: { ...document, slides }, ids: [slide.id] }; }
     if (command.operation === "insertInstrument") {
       const capture = captureInstrumentDocument(command.tool, command.sourceDocument as never), assetId = id("asset"), asset: BlackboardAsset = { id: assetId, mimeType: "image/svg+xml", dataUrl: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(capture.svg)}`, width: capture.width, height: capture.height }, object = createObject("instrument", { x: command.x ?? 670, y: command.y ?? 190, width: 500, height: 288, assetId, toolType: command.tool, documentVersion: 1, sourceDocument: capture.sourceDocument, renderOptions: capture.renderOptions }) as SlideshowObject;
@@ -96,8 +102,11 @@ export class SlideshowApi {
 
 function validateCommand(value: unknown): asserts value is SlideshowCommand {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Command must be a JSON object.");
-  const command = value as Record<string, unknown>, operations = ["createSlide", "duplicateSlide", "moveSlide", "deleteSlide", "setLayout", "addObject", "updateObject", "unlockObject", "deleteObject", "insertInstrument", "alignObjects", "setSpeakerNotes"];
+  const command = value as Record<string, unknown>, operations = ["setPresentationTitle", "setPresentationTheme", "createSlide", "duplicateSlide", "moveSlide", "deleteSlide", "setLayout", "setSlideTransition", "addObject", "updateObject", "unlockObject", "deleteObject", "insertInstrument", "alignObjects", "setSpeakerNotes"];
   if (typeof command.operation !== "string" || !operations.includes(command.operation)) throw new Error("Command has an unsupported operation.");
+  if (command.operation === "setPresentationTitle" && (typeof command.title !== "string" || command.title.length > 200)) throw new Error("Presentation title must be 200 characters or fewer.");
+  if (command.operation === "setPresentationTheme" && !["scientific-blue", "midnight", "paper"].includes(String(command.theme))) throw new Error("Presentation theme is unsupported.");
+  if (command.operation === "setSlideTransition" && !["instant", "fade"].includes(String(command.transition))) throw new Error("Slide transition must be instant or fade.");
   if (JSON.stringify(command).length > 500_000) throw new Error("A command exceeds the 500 KB input limit.");
   for (const key of ["slideId", "objectId"] as const) if (key in command && (typeof command[key] !== "string" || command[key].length > 200)) throw new Error(`Command ${key} must be a short string.`);
 }
