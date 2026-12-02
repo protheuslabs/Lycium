@@ -19,6 +19,7 @@ const publicBucket = process.env.SUPABASE_LIBRARY_PUBLIC_BUCKET ?? "library-publ
 const privateBucket = process.env.SUPABASE_LIBRARY_PRIVATE_BUCKET ?? "library-private";
 const sourceArtifactRoot = path.resolve(process.env.LYCIUM_LIBRARY_SOURCE_ARTIFACT_DIR ?? path.join(ROOT, "scripts/library/source-artifacts"));
 const BATCH_SIZE = 250;
+const VERIFY_BATCH_SIZE = 40;
 const STORAGE_DELETE_BATCH_SIZE = 1000;
 const REST_PAGE_SIZE = 500;
 const errors = [];
@@ -306,13 +307,14 @@ async function apiGetAll(endpoint) {
 }
 async function verifyRows(table, rows) {
   const expected = new Set(rows.map(row => row.id));
-  for (let start = 0; start < rows.length; start += BATCH_SIZE) {
-    const ids = rows.slice(start, start + BATCH_SIZE).map(row => row.id);
+  for (let start = 0; start < rows.length; start += VERIFY_BATCH_SIZE) {
+    const ids = rows.slice(start, start + VERIFY_BATCH_SIZE).map(row => row.id);
     const query = new URLSearchParams({ select: "id", id: `in.(${ids.join(",")})` });
     const found = await apiRequest(`/rest/v1/${table}?${query}`);
     for (const row of found) expected.delete(row.id);
   }
   if (expected.size) throw new Error(`Post-import verification failed for ${table}: ${expected.size} expected row(s) are missing.`);
+  console.log(`Verified ${table}: ${rows.length}/${rows.length}`);
 }
 async function upsert(table, rows) {
   // PostgREST requires every object in a bulk insert/upsert payload to expose
