@@ -10,7 +10,7 @@ export type LibraryLicense = {
 
 type LibraryContentBlockMeta = { id: string; sourcePage?: number; note?: string };
 export type LibraryContentBlock =
-  | (LibraryContentBlockMeta & { type: "paragraph" | "heading" | "list" | "equation" | "definition" | "worked-example" | "exercise" | "solution" | "learning-objectives" | "generic"; text?: string; html?: string; level?: number; items?: string[]; attribution?: string })
+  | (LibraryContentBlockMeta & { type: "paragraph" | "heading" | "list" | "equation" | "definition" | "worked-example" | "exercise" | "solution" | "learning-objectives" | "generic"; text?: string; html?: string; level?: number; items?: string[]; ordered?: boolean; attribution?: string })
   | (LibraryContentBlockMeta & { type: "figure"; assetId?: string; caption?: string; alt?: string; attribution?: string })
   | (LibraryContentBlockMeta & { type: "table"; caption?: string; headers?: string[]; rows: string[][]; sourceText?: string; attribution?: string });
 
@@ -50,13 +50,15 @@ export type LibraryEdition = {
   sourceUrl: string;
   sourceArtifactSha256?: string;
   sourceArtifactName?: string;
+  path?: string;
+  originalDocumentPath?: string;
   language: string;
   academicLevel?: string;
   content: LibraryContentNode[];
   passages?: LibraryPassage[];
   assets: LibraryAsset[];
   searchIndexPath?: string;
-  importReport: { status: "complete" | "partial" | "needs-review"; nodeCount: number; passageCount: number; assetCount: number; sourcePageCount?: number; textPageCount?: number; figureCaptionCount?: number; warnings: string[] };
+  importReport: { status: "complete" | "partial" | "needs-review"; nodeCount: number; passageCount: number; assetCount: number; sourcePageCount?: number; textPageCount?: number; excludedContentsPageCount?: number; figureCaptionCount?: number; warnings: string[] };
 };
 
 export type LibraryPublication = {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { createElement, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Bookmark, BookOpen, Check, ChevronDown, ChevronRight, ExternalLink, PanelLeftClose, PanelLeftOpen, Search, Type } from "lucide-react";
 import type { LibraryContentBlock, LibraryContentNode, LibraryEdition, LibraryPublication } from "@lycium/contracts";
 import type { LibrarySearchHit } from "@lycium/data-access";
@@ -8,6 +8,28 @@ import { libraryAssetUrl, libraryRepository } from "./libraryRepository";
 import "./library.css";
 
 const allNodes = (nodes: LibraryContentNode[]): LibraryContentNode[] => nodes.flatMap(node => [node, ...allNodes(node.children ?? [])]);
+
+const inlineTags = new Set(["a", "abbr", "b", "br", "code", "em", "i", "math", "mfrac", "mi", "mn", "mo", "mrow", "msub", "msubsup", "msup", "msqrt", "mroot", "mtext", "mspace", "mover", "munder", "munderover", "mtable", "mtr", "mtd", "q", "s", "small", "span", "strong", "sub", "sup", "var"]);
+function renderImportedMarkup(markup: string) {
+  if (typeof DOMParser === "undefined") return null;
+  const documentFragment = new DOMParser().parseFromString(markup, "text/html").body;
+  const render = (node: Node, key: number): React.ReactNode => {
+    if (node.nodeType === Node.TEXT_NODE) return node.textContent;
+    if (!(node instanceof Element)) return null;
+    const tag = node.localName.toLowerCase();
+    const children = Array.from(node.childNodes).map((child, index) => render(child, index));
+    if (!inlineTags.has(tag)) return children;
+    const props: Record<string, string> = {};
+    if (tag === "a") {
+      const href = node.getAttribute("href") ?? "";
+      const scheme = new URL(href, window.location.href).protocol;
+      if (href && !href.startsWith("//") && ["http:", "https:", "mailto:"].includes(scheme)) props.href = href;
+    }
+    if (tag === "math" && ["inline", "block"].includes(node.getAttribute("display") ?? "")) props.display = node.getAttribute("display")!;
+    return createElement(tag, { ...props, key }, ...children);
+  };
+  return Array.from(documentFragment.childNodes).map((node, index) => render(node, index));
+}
 
 function savePosition(publicationId: string, sectionId: string) {
   try { localStorage.setItem(`lycium-library-position-${publicationId}`, sectionId); } catch { /* Local reading history is optional. */ }
@@ -19,24 +41,25 @@ function savePosition(publicationId: string, sectionId: string) {
 
 function ContentBlock({ block, assets }: { block: LibraryContentBlock; assets: LibraryEdition["assets"] }) {
   const id = { id: block.id };
-  if (block.type === "heading") return <h2 {...id} className={`library-text-heading level-${block.level ?? 2}`}>{block.text}</h2>;
-  if (block.type === "equation") return <div {...id} className="library-equation">{block.text}</div>;
-  if (block.type === "list") return <ul {...id} className="library-text-list">{(block.items ?? []).map((item, index) => <li key={index}>{item}</li>)}</ul>;
-  if (block.type === "learning-objectives") return <aside {...id} className="library-learning-objectives"><strong>Learning objectives</strong><p>{block.text}</p></aside>;
+  if (block.type === "heading") return <h2 {...id} className={`library-text-heading level-${block.level ?? 2}`}>{block.html ? renderImportedMarkup(block.html) : block.text}</h2>;
+  if (block.type === "equation") return <div {...id} className="library-equation">{block.html ? renderImportedMarkup(block.html) : block.text}</div>;
+  if (block.type === "list") { const List = block.ordered ? "ol" : "ul"; return <List {...id} className="library-text-list">{(block.items ?? []).map((item, index) => <li key={index}>{item}</li>)}</List>; }
+  if (block.type === "learning-objectives") return <aside {...id} className="library-learning-objectives"><strong>Learning objectives</strong>{block.text && <p>{block.text}</p>}{Boolean(block.items?.length) && <ul>{block.items!.map((item, index) => <li key={index}>{item}</li>)}</ul>}</aside>;
   if (block.type === "table") return <div {...id} className="library-table-wrap">{block.caption && <strong>{block.caption}</strong>}{block.rows.length ? <table><thead><tr>{(block.headers ?? []).map((cell, index) => <th key={index}>{cell}</th>)}</tr></thead><tbody>{block.rows.map((row, rowIndex) => <tr key={rowIndex}>{row.map((cell, cellIndex) => <td key={cellIndex}>{cell}</td>)}</tr>)}</tbody></table> : <p>{block.sourceText}</p>}{block.note && <small>{block.note}</small>}</div>;
   if (block.type === "figure") {
     const asset = assets.find(item => item.id === block.assetId);
-    return <figure {...id} className="library-local-figure">{asset ? <img src={libraryAssetUrl(asset.path)} alt={asset.alt ?? block.caption ?? "Textbook figure"} loading="lazy"/> : <div className="library-figure-unavailable"><BookOpen size={20}/><span>Figure image is not included in this text edition.</span></div>}{block.caption && <figcaption>{block.caption}</figcaption>}{block.note && <small>{block.note}</small>}{asset?.attribution && <small>{asset.attribution}</small>}</figure>;
+    return <figure {...id} className="library-local-figure">{asset ? <img src={libraryAssetUrl(asset.path)} alt={asset.alt ?? block.caption ?? "Textbook figure"} loading="lazy"/> : <div className="library-figure-unavailable"><BookOpen size={20}/><span>Figure image is not included in this text edition.</span></div>}{block.caption && <figcaption>{block.caption}</figcaption>}{block.note && <small>{block.note}</small>}{(block.attribution ?? asset?.attribution) && <small>{block.attribution ?? asset?.attribution}</small>}</figure>;
   }
   if (block.type === "worked-example" || block.type === "exercise" || block.type === "solution") return <aside {...id} className={`library-worked-example is-${block.type}`}><strong>{block.type === "worked-example" ? "Worked example" : block.type === "exercise" ? "Exercise" : "Solution"}</strong><p>{block.text}</p></aside>;
   if (block.type === "generic" && block.note) return <aside {...id} className="library-asset-note"><strong>{block.text?.split(" ").slice(0, 2).join(" ")}</strong><span>{block.text}</span><small>{block.note}</small></aside>;
-  return <p {...id} className={block.type === "generic" ? "library-generic-block" : "library-text-paragraph"}>{block.text}</p>;
+  return <p {...id} className={block.type === "generic" ? "library-generic-block" : "library-text-paragraph"}>{block.html ? renderImportedMarkup(block.html) : block.text}</p>;
 }
 
 export default function LibraryWorkspace() {
   const [publications, setPublications] = useState<LibraryPublication[]>([]);
   const [publicationId, setPublicationId] = useState("");
   const [edition, setEdition] = useState<LibraryEdition | null>(null);
+  const [catalogEditions, setCatalogEditions] = useState<Record<string, LibraryEdition[]>>({});
   const [toc, setToc] = useState<LibraryContentNode[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -53,17 +76,21 @@ export default function LibraryWorkspace() {
   const [expanded, setExpanded] = useState<string[]>([]);
   const [citationCopied, setCitationCopied] = useState(false);
   const [focusAnchor, setFocusAnchor] = useState("");
+  const readingPaneRef = useRef<HTMLElement | null>(null);
   const readerOpen = Boolean(sectionId);
   const publication = publications.find(item => item.id === publicationId) ?? null;
   const nodes = useMemo(() => allNodes(toc), [toc]);
   const selectedNode = nodes.find(node => node.id === sectionId) ?? null;
-  const readingNodes = nodes.filter(node => Boolean(node.contentPath));
+  const readingNodes = nodes.filter(node => Boolean(node.contentPath || node.blocks?.length));
 
   useEffect(() => {
     let live = true;
-    libraryRepository.listPublications().then(items => {
+    libraryRepository.listPublications().then(async items => {
       if (!live) return;
       setPublications(items);
+      const loadedEditions = await Promise.all(items.map(async item => [item.id, await libraryRepository.listEditions(item.id)] as const));
+      if (!live) return;
+      setCatalogEditions(Object.fromEntries(loadedEditions));
       const params = new URLSearchParams(window.location.search);
       const requested = params.get("book");
       setPublicationId(items.some(item => item.id === requested) ? requested! : items[0]?.id ?? "");
@@ -73,31 +100,25 @@ export default function LibraryWorkspace() {
   }, []);
 
   useEffect(() => {
-    if (!publicationId) return;
-    let live = true;
-    setLoading(true);
-    libraryRepository.listEditions(publicationId).then(async editions => {
-      const selected = editions[0] ?? null;
-      if (!selected) throw new Error("This publication has no readable edition yet.");
-      const contents = await libraryRepository.getTableOfContents(selected.id);
-      if (!live) return;
-      setEdition(selected);
-      setToc(contents);
-      setExpanded(contents.filter(node => node.kind === "chapter").map(node => node.id));
-      setLoading(false);
-    }).catch(error => { if (live) { setLoadError(error instanceof Error ? error.message : "This edition could not be loaded."); setLoading(false); } });
-    return () => { live = false; };
-  }, [publicationId]);
+    if (!publicationId || !catalogEditions[publicationId]) return;
+    const selected = catalogEditions[publicationId][0] ?? null;
+    if (!selected) { setEdition(null); setToc([]); return; }
+    const contents = selected.content ?? [];
+    setEdition(selected);
+    setToc(contents);
+    setExpanded(contents.filter(node => node.kind === "chapter").map(node => node.id));
+  }, [publicationId, catalogEditions]);
 
   useEffect(() => {
-    if (!edition || !query.trim()) { setSearchHits([]); setSearching(false); return; }
+    if (!query.trim()) { setSearchHits([]); setSearching(false); return; }
     let live = true;
     setSearching(true);
     const timer = window.setTimeout(() => {
-      libraryRepository.searchPublication(edition.id, query, 16).then(hits => { if (live) setSearchHits(hits); }).catch(() => { if (live) setSearchHits([]); }).finally(() => { if (live) setSearching(false); });
+      const search = readerOpen && edition ? libraryRepository.searchPublication(edition.id, query, 16) : libraryRepository.searchLibrary(query, {}, 32);
+      search.then(hits => { if (live) setSearchHits(hits); }).catch(() => { if (live) setSearchHits([]); }).finally(() => { if (live) setSearching(false); });
     }, 180);
     return () => { live = false; window.clearTimeout(timer); };
-  }, [edition, query]);
+  }, [edition, query, readerOpen]);
 
   useEffect(() => {
     if (!publication) return;
@@ -124,16 +145,43 @@ export default function LibraryWorkspace() {
   }, [readerOpen, sectionId, publication]);
 
   useEffect(() => {
+    if (!readerOpen) return;
+    readingPaneRef.current?.scrollTo({ top: 0, behavior: "auto" });
+  }, [sectionId, readerOpen]);
+
+  useEffect(() => {
     if (!focusAnchor || !sectionContent?.blocks?.some(block => block.id === focusAnchor)) return;
     document.getElementById(focusAnchor)?.scrollIntoView({ block: "center", behavior: "smooth" });
     setFocusAnchor("");
   }, [focusAnchor, sectionContent]);
 
   const openNode = (node: LibraryContentNode, anchor = "") => {
-    const target = node.kind === "chapter" ? node.children?.find(child => child.contentPath) ?? node.children?.[0] ?? node : node;
+    const target = node.kind === "chapter" ? node.children?.find(child => child.contentPath || child.blocks?.length) ?? node.children?.[0] ?? node : node;
     setSectionId(target.id);
     setFocusAnchor(anchor);
     if (publication) savePosition(publication.id, target.id);
+  };
+  const openSearchHit = (hit: LibrarySearchHit) => {
+    setPublicationId(hit.publication.id);
+    setEdition(hit.edition);
+    setToc(hit.edition.content);
+    setExpanded(hit.edition.content.filter(node => node.kind === "chapter").map(node => node.id));
+    setSectionId(hit.node.id);
+    setFocusAnchor(hit.passage.stableAnchor);
+    savePosition(hit.publication.id, hit.node.id);
+  };
+  const openPublication = (book: LibraryPublication, bookEdition: LibraryEdition, node?: LibraryContentNode) => {
+    const content = bookEdition.content ?? [];
+    const target = node ?? allNodes(content).find(item => Boolean(item.contentPath || item.blocks?.length)) ?? content[0];
+    if (!target) return;
+    setPublicationId(book.id);
+    setEdition(bookEdition);
+    setToc(content);
+    setExpanded(content.filter(item => item.kind === "chapter").map(item => item.id));
+    const section = target.kind === "chapter" ? target.children?.find(item => item.contentPath || item.blocks?.length) ?? target : target;
+    setSectionId(section.id);
+    setFocusAnchor("");
+    savePosition(book.id, section.id);
   };
   const closeReader = () => { setSectionId(""); setSectionContent(null); if (publication) savePosition(publication.id, ""); };
   const toggleBookmark = () => {
@@ -151,6 +199,7 @@ export default function LibraryWorkspace() {
 
   if (loading) return <main id="main-content" className="library-catalog"><div className="library-empty"><BookOpen size={24}/><strong>Loading Lycium Library</strong><span>Opening locally hosted catalog and edition data…</span></div></main>;
   if (loadError && !publications.length) return <main id="main-content" className="library-catalog"><div className="library-empty" role="alert"><strong>Library data could not be loaded</strong><span>{loadError}</span><button onClick={() => window.location.reload()}>Retry</button></div></main>;
+  if (publicationId && !catalogEditions[publicationId]) return <main id="main-content" className="library-catalog"><div className="library-empty"><BookOpen size={24}/><strong>Loading locally stored book</strong><span>Opening the edition from Lycium storage…</span></div></main>;
   if (!publication || !edition) return <main id="main-content" className="library-catalog"><div className="library-empty"><BookOpen size={24}/><strong>No books are available yet</strong><span>Lycium has no imported publications in the local catalog.</span></div></main>;
 
   if (readerOpen) {
@@ -171,15 +220,14 @@ export default function LibraryWorkspace() {
       </header>
       <div className="library-reader-body">
         {contentsOpen && <aside className="library-toc" aria-label="Table of contents"><h2>Contents</h2>{toc.map(chapter => <div className="library-toc-group" key={chapter.id}><div className="library-toc-row"><button className="library-toc-expander" aria-label={`${expanded.includes(chapter.id) ? "Collapse" : "Expand"} ${chapter.title}`} onClick={() => setExpanded(items => items.includes(chapter.id) ? items.filter(item => item !== chapter.id) : [...items, chapter.id])}>{expanded.includes(chapter.id) ? <ChevronDown size={14}/> : <ChevronRight size={14}/>}</button><button className={`library-toc-item is-chapter ${chapter.id === sectionId ? "is-active" : ""}`} onClick={() => openNode(chapter)}>{chapter.title}</button></div>{expanded.includes(chapter.id) && chapter.children?.map(child => <div className="library-toc-subgroup" key={child.id}><button className={`library-toc-item is-child ${child.id === sectionId ? "is-active" : ""}`} onClick={() => openNode(child)}><span className="library-toc-dot"/><span>{child.title}</span></button>{child.children?.map(subsection => <button className={`library-toc-item is-grandchild ${subsection.id === sectionId ? "is-active" : ""}`} key={subsection.id} onClick={() => openNode(subsection)}>{subsection.title}</button>)}</div>)}</div>)}</aside>}
-        <article className="library-reading-pane" style={{ "--library-reading-scale": fontScale } as React.CSSProperties}>
-          <div className="library-reading-kicker">{selectedNode?.kind === "section" ? "SECTION" : selectedNode?.kind?.toUpperCase()} · GENERAL CHEMISTRY</div>
+        <article ref={readingPaneRef} className="library-reading-pane" style={{ "--library-reading-scale": fontScale } as React.CSSProperties}>
+          <div className="library-reading-kicker">{selectedNode?.kind === "section" ? "SECTION" : selectedNode?.kind?.toUpperCase()} · {publication.subjects.join(" / ")}</div>
           <h1>{selectedNode?.title}</h1>
-          <p className="library-reader-meta">LOUIS: The Louisiana Library Network · {edition.publishedAt} · Stored in Lycium</p>
-          <div className="library-local-content-badge"><Check size={15}/> Text and search index are served from Lycium</div>
+          <p className="library-reader-meta">{publication.publisher} · {edition.publishedAt ?? edition.version}</p>
           {sectionLoading && <p role="status">Loading this section from Lycium…</p>}
           {sectionContent?.blocks?.map(block => <ContentBlock block={block} assets={edition.assets} key={block.id}/>) }
           {!sectionLoading && !sectionContent?.blocks?.length && <p className="library-empty-section">This contents entry has no body text in the imported edition.</p>}
-          <div className="library-attribution"><span>Source and license</span><p>{publication.license.attribution}</p><a href={publication.license.url} target="_blank" rel="noreferrer">{publication.license.name}</a><p className="library-license-exception">Figure images and other assets with unverified or noncommercial terms are not included in this edition.</p><a href={selectedNode?.sourceUrl ?? publication.sourceUrl} target="_blank" rel="noreferrer">Original source record <ExternalLink size={14}/></a></div>
+          <div className="library-attribution"><span>Source and license</span><p>{publication.license.attribution}</p><a href={publication.license.url} target="_blank" rel="noreferrer">{publication.license.name}</a>{edition.originalDocumentPath && <p><a href={libraryAssetUrl(edition.originalDocumentPath)} target="_blank" rel="noreferrer">View original PDF stored by Lycium <ExternalLink size={14}/></a></p>}<p className="library-license-exception">Figure images and other assets with unverified or noncommercial terms are not included in this edition.</p><a href={selectedNode?.sourceUrl ?? publication.sourceUrl} target="_blank" rel="noreferrer">Original source record <ExternalLink size={14}/></a></div>
           <div className="library-reader-footer"><button disabled={!previous} onClick={() => previous && openNode(previous)}><ArrowLeft size={15}/> Previous section</button><button onClick={() => void copyCitation()}>{citationCopied ? <Check size={15}/> : null}{citationCopied ? "Citation copied" : "Copy citation"}</button><button disabled={!next} onClick={() => next && openNode(next)}>Next section <ArrowRight size={15}/></button></div>
         </article>
       </div>
@@ -188,26 +236,35 @@ export default function LibraryWorkspace() {
   }
 
   const normalizedQuery = query.trim().toLowerCase();
-  const outlineHits = normalizedQuery ? searchHits.map(hit => hit.node).filter((node, index, self) => self.findIndex(item => item.id === node.id) === index).slice(0, 8) : [];
-  const metadataMatch = `${publication.title} ${publication.subtitle ?? ""} ${publication.authors.join(" ")} ${publication.publisher} ${publication.subjects.join(" ")} ${(publication.tags ?? []).join(" ")}`.toLowerCase().includes(normalizedQuery);
-  const matchesQuery = !normalizedQuery || metadataMatch || searchHits.length > 0;
-  const hasSubject = selectedSubject === "All subjects" || publication.subjects.includes(selectedSubject);
+  const subjects = ["All subjects", ...new Set(publications.flatMap(item => item.subjects))];
+  const searchPublicationIds = new Set(searchHits.map(hit => hit.publication.id));
+  const filteredPublications = publications.filter(item => {
+    const subjectMatch = selectedSubject === "All subjects" || item.subjects.includes(selectedSubject);
+    const metadataMatch = `${item.title} ${item.subtitle ?? ""} ${item.authors.join(" ")} ${item.publisher} ${item.subjects.join(" ")} ${(item.tags ?? []).join(" ")}`.toLowerCase().includes(normalizedQuery);
+    return subjectMatch && (!normalizedQuery || metadataMatch || searchPublicationIds.has(item.id));
+  });
   return <main id="main-content" className="library-catalog">
     <div className="library-catalog-inner">
       <header className="library-catalog-heading"><div><span className="library-eyebrow">LYCIUM LIBRARY</span><h1>Library</h1><p>Read trusted, locally stored textbooks and learning resources.</p></div></header>
       <label className="library-search"><Search size={19}/><input type="search" aria-label="Search books, topics, authors, and subjects" placeholder="Search books, topics, authors, and subjects…" value={query} onChange={event => setQuery(event.target.value)}/></label>
-      <div className="library-subject-filters" aria-label="Filter by subject">{["All subjects", "Chemistry", "Mathematics", "Physics", "Biology", "Engineering"].map(subject => <button key={subject} aria-pressed={selectedSubject === subject} onClick={() => setSelectedSubject(subject)}>{subject}</button>)}</div>
-      <section aria-labelledby="library-results-heading"><div className="library-section-heading"><h2 id="library-results-heading">{selectedSubject === "All subjects" ? "Open textbooks" : `${selectedSubject} textbooks`}</h2><span>{matchesQuery && hasSubject ? `${publications.filter(item => selectedSubject === "All subjects" || item.subjects.includes(selectedSubject)).length} verified title` : "No titles yet"}</span></div>
-        {matchesQuery && hasSubject ? <><article className="library-book-card">
-          <button className="library-book-open" onClick={() => openNode(toc[0]!)} aria-label={`Open ${publication.title}`}>
-            <div className="library-book-cover"><span>LOUIS · {edition.publishedAt}</span><strong>GENERAL<br/>CHEMISTRY</strong><div className="library-cover-orbit"><i/><i/><i/></div><small>FOR SCIENCE MAJORS</small></div>
-            <div className="library-book-info"><strong>{publication.title}</strong><span>{publication.subtitle}</span><span>{publication.publisher} · {edition.publishedAt}</span><span className="library-book-license">CC BY 4.0 · embedded assets reviewed separately</span></div>
-          </button>
-          <div className="library-book-actions"><button className="library-open-button" onClick={() => openNode(toc.find(node => node.kind === "chapter") ?? toc[0]!)}>Read locally in Lycium <ArrowRight size={15}/></button><span>{edition.importReport.passageCount.toLocaleString()} searchable passages · {edition.importReport.sourcePageCount} source pages</span></div>
-        </article>{outlineHits.length > 0 && <div className="library-topic-hits"><h3>{searching ? "Searching full text…" : "Matching passages"}</h3>{outlineHits.map(hit => { const passage = searchHits.find(item => item.node.id === hit.id)?.passage; return <button key={hit.id} onClick={() => openNode(hit, passage?.stableAnchor)}><span>{hit.title}{passage?.sourcePage ? ` · PDF p. ${passage.sourcePage}` : ""}</span><ArrowRight size={14}/></button>; })}</div>}</> : <div className="library-empty"><BookOpen size={24}/><strong>No matching books</strong><span>Try a different search or subject.</span></div>}
+      <div className="library-subject-filters" aria-label="Filter by subject">{subjects.map(subject => <button key={subject} aria-pressed={selectedSubject === subject} onClick={() => setSelectedSubject(subject)}>{subject}</button>)}</div>
+      <section aria-labelledby="library-results-heading"><div className="library-section-heading"><h2 id="library-results-heading">{selectedSubject === "All subjects" ? "Open textbooks and resources" : `${selectedSubject} books`}</h2><span>{filteredPublications.length} {filteredPublications.length === 1 ? "title" : "titles"}</span></div>
+        {filteredPublications.length ? filteredPublications.map(book => {
+          const bookEdition = catalogEditions[book.id]?.[0];
+          if (!bookEdition) return null;
+          const startNode = allNodes(bookEdition.content).find(node => node.kind === "chapter") ?? bookEdition.content[0];
+          const date = bookEdition.publishedAt ?? bookEdition.version;
+          return <article className="library-book-card" key={book.id}>
+            <button className="library-book-open" onClick={() => openPublication(book, bookEdition, startNode)} aria-label={`Open ${book.title}`}>
+              <div className="library-book-cover"><span>{book.subjects[0] ?? "LYCIUM LIBRARY"} · {date}</span><strong>{book.title}</strong><div className="library-cover-orbit"><i/><i/><i/></div><small>{book.publisher}</small></div>
+              <div className="library-book-info"><strong>{book.title}</strong>{book.subtitle && <span>{book.subtitle}</span>}<span>{book.authors.join(", ")}</span><span>{book.publisher} · {date}</span><span className="library-book-license">{book.license.identifier} · assets reviewed separately</span></div>
+            </button>
+            <div className="library-book-actions"><button className="library-open-button" onClick={() => openPublication(book, bookEdition, startNode)}>Read locally in Lycium <ArrowRight size={15}/></button><span>{bookEdition.importReport.passageCount.toLocaleString()} searchable passages · {allNodes(bookEdition.content).length} sections</span></div>
+          </article>;
+        }) : <div className="library-empty"><BookOpen size={24}/><strong>No matching books</strong><span>Try a different search or subject.</span></div>}
       </section>
-      <footer className="library-catalog-footer"><span>{edition.importReport.textPageCount} pages extracted into local sections. Figure assets with unverified licenses are omitted.</span><a href={publication.sourceUrl} target="_blank" rel="noreferrer">Source and provenance <ExternalLink size={13}/></a></footer>
+      <footer className="library-catalog-footer"><span>Text and search indexes are stored and served by Lycium. Source links are retained for attribution and provenance.</span><a href="https://creativecommons.org/licenses/" target="_blank" rel="noreferrer">About open licenses <ExternalLink size={13}/></a></footer>
     </div>
-    {normalizedQuery && <div className="library-search-results" role="status"><strong>{searching ? "Searching locally stored passages…" : `${searchHits.length} full-text matches`}</strong>{searchHits.map(hit => <button key={hit.passage.id} onClick={() => { openNode(hit.node, hit.passage.stableAnchor); setQuery(""); }}><span>{hit.node.title}{hit.passage.sourcePage ? ` · PDF p. ${hit.passage.sourcePage}` : ""}</span><small>{hit.passage.text.slice(0, 220)}{hit.passage.text.length > 220 ? "…" : ""}</small></button>)}</div>}
+    {normalizedQuery && <div className="library-search-results" role="status"><strong>{searching ? "Searching locally stored passages…" : `${searchHits.length} full-text matches`}</strong>{searchHits.map(hit => <button key={hit.passage.id} onClick={() => { openSearchHit(hit); setQuery(""); }}><span>{hit.publication.title} · {hit.node.title}{hit.passage.sourcePage ? ` · PDF p. ${hit.passage.sourcePage}` : ""}</span><small>{hit.passage.text.slice(0, 220)}{hit.passage.text.length > 220 ? "…" : ""}</small></button>)}</div>}
   </main>;
 }

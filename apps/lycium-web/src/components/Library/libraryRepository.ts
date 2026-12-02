@@ -19,10 +19,20 @@ export function createStaticLibraryRepository(fetcher: Fetcher = fetch): Library
   let manifestPromise: Promise<Manifest> | null = null;
   const searchPromises = new Map<string, Promise<SearchIndex>>();
   const sectionPromises = new Map<string, Promise<SectionShard>>();
+  const editionPromises = new Map<string, Promise<LibraryEdition>>();
   const getManifest = () => manifestPromise ??= fetcher(`${dataRoot}/manifest.json`).then(response => asJson<Manifest>(response, "catalog manifest"));
-  const getEdition = async (editionId: string) => {
+  const getEdition = async (editionId: string): Promise<LibraryEdition | null> => {
     const manifest = await getManifest();
-    return manifest.editions.find(item => item.id === editionId) ?? null;
+    const record = manifest.editions.find(item => item.id === editionId);
+    if (!record) return null;
+    if (record.content) return record;
+    if (!record.path) return record;
+    let pending = editionPromises.get(editionId);
+    if (!pending) {
+      pending = fetcher(`${dataRoot}/${record.path.replace(/^\//, "")}`).then(response => asJson<LibraryEdition>(response, `edition ${editionId}`));
+      editionPromises.set(editionId, pending);
+    }
+    return pending;
   };
   const getSearchIndex = async (edition: LibraryEdition): Promise<SearchIndex> => {
     let pending = searchPromises.get(edition.id);
@@ -44,9 +54,11 @@ export function createStaticLibraryRepository(fetcher: Fetcher = fetch): Library
   const getPassageEntry = async (passageId: string) => {
     const manifest = await getManifest();
     for (const edition of manifest.editions) {
-      const index = await getSearchIndex(edition);
+      const fullEdition = await getEdition(edition.id);
+      if (!fullEdition) continue;
+      const index = await getSearchIndex(fullEdition);
       const passage = index.passages.find(item => item.id === passageId);
-      if (passage) return { manifest, edition, passage };
+      if (passage) return { manifest, edition: fullEdition, passage };
     }
     return null;
   };
@@ -57,7 +69,11 @@ export function createStaticLibraryRepository(fetcher: Fetcher = fetch): Library
       return manifest.publications.filter(item => !filters.subject || item.subjects.some(subject => subject.toLowerCase() === filters.subject!.toLowerCase()));
     },
     async getPublication(publicationId) { return (await getManifest()).publications.find(item => item.id === publicationId) ?? null; },
-    async listEditions(publicationId) { return (await getManifest()).editions.filter(item => item.publicationId === publicationId); },
+    async listEditions(publicationId) {
+      const manifest = await getManifest();
+      const ids = manifest.editions.filter(item => item.publicationId === publicationId).map(item => item.id);
+      return (await Promise.all(ids.map(getEdition))).filter((item): item is LibraryEdition => item !== null);
+    },
     async getTableOfContents(editionId) { return (await getEdition(editionId))?.content ?? []; },
     async getSection(sectionId) {
       const found = await findNode(sectionId);
@@ -84,15 +100,17 @@ export function createStaticLibraryRepository(fetcher: Fetcher = fetch): Library
         if (filters.publicationId && filters.publicationId !== edition.publicationId) continue;
         const publication = manifest.publications.find(item => item.id === edition.publicationId);
         if (!publication || (filters.subject && !publication.subjects.some(subject => subject.toLowerCase() === filters.subject!.toLowerCase()))) continue;
-        const index = await getSearchIndex(edition);
-        const nodeMap = new Map(flatten(edition.content).map(node => [node.id, node]));
+        const fullEdition = await getEdition(edition.id);
+        if (!fullEdition) continue;
+        const index = await getSearchIndex(fullEdition);
+        const nodeMap = new Map(flatten(fullEdition.content).map(node => [node.id, node]));
         for (const passage of index.passages) {
           const text = passage.text.toLowerCase();
           const matchedTerms = terms.filter(term => text.includes(term));
           if (!matchedTerms.length) continue;
           const score = matchedTerms.length / terms.length + (text.includes(normalized) ? 0.5 : 0);
           const node = nodeMap.get(passage.contentNodeId);
-          if (node) results.push({ publication, edition, node, passage, score, matchedTerms });
+          if (node) results.push({ publication, edition: fullEdition, node, passage, score, matchedTerms });
         }
       }
       return results.sort((a, b) => b.score - a.score || (a.passage.sourcePage ?? 0) - (b.passage.sourcePage ?? 0)).slice(0, Math.max(1, limit));

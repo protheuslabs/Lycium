@@ -3,12 +3,12 @@
   "publicationId": "louis-general-chemistry-science-majors",
   "version": "LOUIS 2022 PDF normalized text",
   "publishedAt": "2022",
+  "language": "en",
+  "academicLevel": "College and dual enrollment",
   "importedAt": "reproducible-local-import",
   "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
   "sourceArtifactSha256": "7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605",
   "sourceArtifactName": "louis-general-chemistry-for-science-majors-2022.pdf",
-  "language": "en",
-  "academicLevel": "College and dual enrollment",
   "content": [
     {
       "id": "louis-front-matter",
@@ -20,7 +20,14 @@
         "identifier": "CC-BY-4.0",
         "name": "Creative Commons Attribution 4.0 International",
         "url": "https://creativecommons.org/licenses/by/4.0/",
-        "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+        "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+        "exceptions": [
+          {
+            "scope": "Figure, table, and other embedded assets",
+            "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+            "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+          }
+        ]
       },
       "contentPath": "editions/louis-general-chemistry-2022/sections/louis-front-matter.json",
       "children": []
@@ -35,7 +42,14 @@
         "identifier": "CC-BY-4.0",
         "name": "Creative Commons Attribution 4.0 International",
         "url": "https://creativecommons.org/licenses/by/4.0/",
-        "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+        "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+        "exceptions": [
+          {
+            "scope": "Figure, table, and other embedded assets",
+            "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+            "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+          }
+        ]
       },
       "children": [
         {
@@ -48,7 +62,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-chapter-1-intro.json",
           "children": []
@@ -63,7 +84,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-1-1.json",
           "children": []
@@ -78,7 +106,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-1-2.json",
           "children": []
@@ -93,7 +128,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-1-3.json",
           "children": []
@@ -108,7 +150,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-1-4.json",
           "children": []
@@ -123,7 +172,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-1-5.json",
           "children": []
@@ -138,7 +194,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-1-6.json",
           "children": []
@@ -155,7 +218,14 @@
         "identifier": "CC-BY-4.0",
         "name": "Creative Commons Attribution 4.0 International",
         "url": "https://creativecommons.org/licenses/by/4.0/",
-        "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+        "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+        "exceptions": [
+          {
+            "scope": "Figure, table, and other embedded assets",
+            "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+            "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+          }
+        ]
       },
       "children": [
         {
@@ -168,7 +238,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-chapter-2-intro.json",
           "children": []
@@ -183,7 +260,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-2-1.json",
           "children": []
@@ -198,7 +282,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-2-2.json",
           "children": []
@@ -213,7 +304,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-2-3.json",
           "children": []
@@ -228,7 +326,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-2-4.json",
           "children": []
@@ -245,7 +350,14 @@
         "identifier": "CC-BY-4.0",
         "name": "Creative Commons Attribution 4.0 International",
         "url": "https://creativecommons.org/licenses/by/4.0/",
-        "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+        "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+        "exceptions": [
+          {
+            "scope": "Figure, table, and other embedded assets",
+            "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+            "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+          }
+        ]
       },
       "children": [
         {
@@ -258,7 +370,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-chapter-3-intro.json",
           "children": []
@@ -273,7 +392,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-3-1.json",
           "children": []
@@ -288,7 +414,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-3-2.json",
           "children": []
@@ -303,7 +436,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-3-3.json",
           "children": []
@@ -318,7 +458,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-3-4.json",
           "children": []
@@ -333,7 +480,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-3-5.json",
           "children": []
@@ -348,7 +502,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-3-6.json",
           "children": []
@@ -363,7 +524,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-3-7.json",
           "children": []
@@ -380,7 +548,14 @@
         "identifier": "CC-BY-4.0",
         "name": "Creative Commons Attribution 4.0 International",
         "url": "https://creativecommons.org/licenses/by/4.0/",
-        "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+        "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+        "exceptions": [
+          {
+            "scope": "Figure, table, and other embedded assets",
+            "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+            "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+          }
+        ]
       },
       "children": [
         {
@@ -393,7 +568,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-4-1.json",
           "children": []
@@ -408,7 +590,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-4-2.json",
           "children": []
@@ -423,7 +612,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-4-3.json",
           "children": []
@@ -438,7 +634,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-4-4.json",
           "children": []
@@ -453,7 +656,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-4-5.json",
           "children": []
@@ -468,7 +678,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-4-6.json",
           "children": []
@@ -485,7 +702,14 @@
         "identifier": "CC-BY-4.0",
         "name": "Creative Commons Attribution 4.0 International",
         "url": "https://creativecommons.org/licenses/by/4.0/",
-        "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+        "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+        "exceptions": [
+          {
+            "scope": "Figure, table, and other embedded assets",
+            "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+            "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+          }
+        ]
       },
       "children": [
         {
@@ -498,7 +722,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-5-1.json",
           "children": []
@@ -513,7 +744,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-5-2.json",
           "children": []
@@ -528,7 +766,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-5-3.json",
           "children": []
@@ -543,7 +788,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-5-4.json",
           "children": []
@@ -560,7 +812,14 @@
         "identifier": "CC-BY-4.0",
         "name": "Creative Commons Attribution 4.0 International",
         "url": "https://creativecommons.org/licenses/by/4.0/",
-        "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+        "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+        "exceptions": [
+          {
+            "scope": "Figure, table, and other embedded assets",
+            "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+            "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+          }
+        ]
       },
       "children": [
         {
@@ -573,7 +832,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-chapter-6-intro.json",
           "children": []
@@ -588,7 +854,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-6-1.json",
           "children": []
@@ -603,7 +876,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-6-2.json",
           "children": []
@@ -618,7 +898,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-6-3.json",
           "children": []
@@ -633,7 +920,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-6-4.json",
           "children": []
@@ -650,7 +944,14 @@
         "identifier": "CC-BY-4.0",
         "name": "Creative Commons Attribution 4.0 International",
         "url": "https://creativecommons.org/licenses/by/4.0/",
-        "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+        "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+        "exceptions": [
+          {
+            "scope": "Figure, table, and other embedded assets",
+            "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+            "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+          }
+        ]
       },
       "children": [
         {
@@ -663,7 +964,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-chapter-7-intro.json",
           "children": []
@@ -678,7 +986,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-7-1.json",
           "children": []
@@ -693,7 +1008,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-7-2.json",
           "children": []
@@ -708,7 +1030,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-7-3.json",
           "children": []
@@ -723,7 +1052,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-7-4.json",
           "children": []
@@ -738,7 +1074,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-7-5.json",
           "children": []
@@ -755,7 +1098,14 @@
         "identifier": "CC-BY-4.0",
         "name": "Creative Commons Attribution 4.0 International",
         "url": "https://creativecommons.org/licenses/by/4.0/",
-        "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+        "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+        "exceptions": [
+          {
+            "scope": "Figure, table, and other embedded assets",
+            "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+            "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+          }
+        ]
       },
       "children": [
         {
@@ -768,7 +1118,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-chapter-8-intro.json",
           "children": []
@@ -783,7 +1140,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-8-1.json",
           "children": []
@@ -798,7 +1162,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-8-2.json",
           "children": []
@@ -813,7 +1184,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-8-3.json",
           "children": []
@@ -828,7 +1206,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-8-4.json",
           "children": []
@@ -843,7 +1228,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-8-5.json",
           "children": []
@@ -858,7 +1250,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-8-6.json",
           "children": []
@@ -875,7 +1274,14 @@
         "identifier": "CC-BY-4.0",
         "name": "Creative Commons Attribution 4.0 International",
         "url": "https://creativecommons.org/licenses/by/4.0/",
-        "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+        "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+        "exceptions": [
+          {
+            "scope": "Figure, table, and other embedded assets",
+            "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+            "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+          }
+        ]
       },
       "children": [
         {
@@ -888,7 +1294,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-chapter-9-intro.json",
           "children": []
@@ -903,7 +1316,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-9-1.json",
           "children": []
@@ -918,7 +1338,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-9-2.json",
           "children": []
@@ -933,7 +1360,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-9-3.json",
           "children": []
@@ -948,7 +1382,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-9-4.json",
           "children": []
@@ -965,7 +1406,14 @@
         "identifier": "CC-BY-4.0",
         "name": "Creative Commons Attribution 4.0 International",
         "url": "https://creativecommons.org/licenses/by/4.0/",
-        "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+        "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+        "exceptions": [
+          {
+            "scope": "Figure, table, and other embedded assets",
+            "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+            "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+          }
+        ]
       },
       "children": [
         {
@@ -978,7 +1426,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-appendix-a.json",
           "children": []
@@ -993,7 +1448,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-appendix-b.json",
           "children": []
@@ -1008,7 +1470,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-appendix-c.json",
           "children": []
@@ -1023,7 +1492,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-appendix-d.json",
           "children": []
@@ -1038,7 +1514,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-appendix-e.json",
           "children": []
@@ -1053,7 +1536,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-appendix-f.json",
           "children": []
@@ -1068,7 +1558,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-appendix-g.json",
           "children": []
@@ -1083,7 +1580,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-appendix-h.json",
           "children": []
@@ -1098,7 +1602,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-appendix-i.json",
           "children": []
@@ -1113,7 +1624,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-appendix-j.json",
           "children": []
@@ -1128,7 +1646,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-appendix-k.json",
           "children": []
@@ -1143,7 +1668,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-appendix-l.json",
           "children": []
@@ -1158,7 +1690,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-appendix-m.json",
           "children": []
@@ -1175,7 +1714,14 @@
         "identifier": "CC-BY-4.0",
         "name": "Creative Commons Attribution 4.0 International",
         "url": "https://creativecommons.org/licenses/by/4.0/",
-        "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+        "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+        "exceptions": [
+          {
+            "scope": "Figure, table, and other embedded assets",
+            "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+            "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+          }
+        ]
       },
       "contentPath": "editions/louis-general-chemistry-2022/sections/louis-back-matter.json",
       "children": []
@@ -1183,19 +1729,83 @@
   ],
   "assets": [
     {
-      "id": "louis-figure-fa6ac6d3a56e",
-      "contentNodeId": "louis-section-6-3",
-      "path": "editions/louis-general-chemistry-2022/assets/louis-figure-fa6ac6d3a56e.jpeg",
+      "id": "louis-figure-b19c039d422a",
+      "contentNodeId": "louis-section-1-2",
+      "path": "editions/louis-general-chemistry-2022/assets/louis-figure-b19c039d422a.jpeg",
       "mediaType": "image/jpeg",
-      "sha256": "89d2a71157a81e0dafea3bfcf7a4afccfc5d75daff2494b4c0f22e8791255a69",
-      "alt": "Figure 6.11 Distilled white vinegar is a solution of acetic acid in water. By: Rice University Openstax CC BY",
-      "caption": "Figure 6.11 Distilled white vinegar is a solution of acetic acid in water. By: Rice University Openstax CC BY",
-      "attribution": "Figure 6.11 Distilled white vinegar is a solution of acetic acid in water. By: Rice University Openstax CC BY Source edition: General Chemistry, LOUIS, 2022, PDF p. 442.",
+      "sha256": "471005c46963b7c5772ac3578588b8273c2c3a189fd78c9dab919e3ead5a4138",
+      "alt": "Figure 1.15 The decomposition of water is shown at the macroscopic, microscopic, and symbolic levels. The battery provides an electric current (microscopic) that decomposes water. At the macroscopic level, the liquid separates into the gases hydrogen (on the left) and oxygen (on the right). Symbolically, this change is presented by showing how liquid H2O separates into H2 and O2 gases.",
+      "caption": "Figure 1.15 The decomposition of water is shown at the macroscopic, microscopic, and symbolic levels. The battery provides an electric current (microscopic) that decomposes water. At the macroscopic level, the liquid separates into the gases hydrogen (on the left) and oxygen (on the right). Symbolically, this change is presented by showing how liquid H2O separates into H2 and O2 gases.",
+      "attribution": "Figure 1.15 The decomposition of water is shown at the macroscopic, microscopic, and symbolic levels. The battery provides an electric current (microscopic) that decomposes water. At the macroscopic level, the liquid separates into the gases hydrogen (on the left) and oxygen (on the right). Symbolically, this change is presented by showing how liquid H2O separates into H2 and O2 gases. Rice University Openstax CC BY Source edition: General Chemistry, LOUIS: The Louisiana Library Network, 2022, PDF p. 61.",
       "license": {
         "identifier": "CC-BY-4.0",
         "name": "Creative Commons Attribution 4.0 International",
         "url": "https://creativecommons.org/licenses/by/4.0/",
-        "attribution": "Figure 6.11 Distilled white vinegar is a solution of acetic acid in water. By: Rice University Openstax CC BY Source edition: General Chemistry, LOUIS, 2022, PDF p. 442."
+        "attribution": "Figure 1.15 The decomposition of water is shown at the macroscopic, microscopic, and symbolic levels. The battery provides an electric current (microscopic) that decomposes water. At the macroscopic level, the liquid separates into the gases hydrogen (on the left) and oxygen (on the right). Symbolically, this change is presented by showing how liquid H2O separates into H2 and O2 gases. Rice University Openstax CC BY Source edition: General Chemistry, LOUIS: The Louisiana Library Network, 2022, PDF p. 61."
+      }
+    },
+    {
+      "id": "louis-figure-e2514ac27265",
+      "contentNodeId": "louis-section-2-4",
+      "path": "editions/louis-general-chemistry-2022/assets/louis-figure-e2514ac27265.jpeg",
+      "mediaType": "image/jpeg",
+      "sha256": "510032e952c31b166323549f98d8cadef982c1e6a5fe077bd3e52c2a5cb23052",
+      "alt": "Figure 2.23 (a) Vinegar contains acetic acid, C2H4O2, which has an empirical formula of CH2O. It can be represented as (b) a structural formula and (c) a ball-and-stick model.",
+      "caption": "Figure 2.23 (a) Vinegar contains acetic acid, C2H4O2, which has an empirical formula of CH2O. It can be represented as (b) a structural formula and (c) a ball-and-stick model.",
+      "attribution": "Figure 2.23 (a) Vinegar contains acetic acid, C2H4O2, which has an empirical formula of CH2O. It can be represented as (b) a structural formula and (c) a ball-and-stick model. Rice University Openstax CC BY Source edition: General Chemistry, LOUIS: The Louisiana Library Network, 2022, PDF p. 157.",
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0 International",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Figure 2.23 (a) Vinegar contains acetic acid, C2H4O2, which has an empirical formula of CH2O. It can be represented as (b) a structural formula and (c) a ball-and-stick model. Rice University Openstax CC BY Source edition: General Chemistry, LOUIS: The Louisiana Library Network, 2022, PDF p. 157."
+      }
+    },
+    {
+      "id": "louis-figure-914957bbd7f7",
+      "contentNodeId": "louis-section-4-2",
+      "path": "editions/louis-general-chemistry-2022/assets/louis-figure-914957bbd7f7.jpeg",
+      "mediaType": "image/jpeg",
+      "sha256": "40ae97b56354eb075ba729ed400b89274b113aeec1ea236d55e5748f4c604806",
+      "alt": "Figure 4.4 The potential energy of two separate hydrogen atoms (right) decreases as they approach each other, and the single electrons on each atom are shared to form a covalent bond. The bond length is the internuclear distance at which the lowest potential energy is achieved.",
+      "caption": "Figure 4.4 The potential energy of two separate hydrogen atoms (right) decreases as they approach each other, and the single electrons on each atom are shared to form a covalent bond. The bond length is the internuclear distance at which the lowest potential energy is achieved.",
+      "attribution": "Figure 4.4 The potential energy of two separate hydrogen atoms (right) decreases as they approach each other, and the single electrons on each atom are shared to form a covalent bond. The bond length is the internuclear distance at which the lowest potential energy is achieved. Rice University Openstax CC BY Source edition: General Chemistry, LOUIS: The Louisiana Library Network, 2022, PDF p. 282.",
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0 International",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Figure 4.4 The potential energy of two separate hydrogen atoms (right) decreases as they approach each other, and the single electrons on each atom are shared to form a covalent bond. The bond length is the internuclear distance at which the lowest potential energy is achieved. Rice University Openstax CC BY Source edition: General Chemistry, LOUIS: The Louisiana Library Network, 2022, PDF p. 282."
+      }
+    },
+    {
+      "id": "louis-figure-5ea6e2ec4e5b",
+      "contentNodeId": "louis-section-4-6",
+      "path": "editions/louis-general-chemistry-2022/assets/louis-figure-5ea6e2ec4e5b.jpeg",
+      "mediaType": "image/jpeg",
+      "sha256": "e48f570494404e89c7cca089b0348f3f458ffab2b853dcc9a5172790f9764fbb",
+      "alt": "Figure 4.71",
+      "caption": "Figure 4.71",
+      "attribution": "Figure 4.71 Rice University Openstax CC BY Source edition: General Chemistry, LOUIS: The Louisiana Library Network, 2022, PDF p. 346.",
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0 International",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Figure 4.71 Rice University Openstax CC BY Source edition: General Chemistry, LOUIS: The Louisiana Library Network, 2022, PDF p. 346."
+      }
+    },
+    {
+      "id": "louis-figure-fddb9d67dbd6",
+      "contentNodeId": "louis-section-9-2",
+      "path": "editions/louis-general-chemistry-2022/assets/louis-figure-fddb9d67dbd6.jpeg",
+      "mediaType": "image/jpeg",
+      "sha256": "5871179c94666e2b02278e979863f9006dadfe8b3f7d35888da618fc03ae4d87",
+      "alt": "Figure 9.15 Chemical hand warmers produce heat that warms your hand on a cold day. In this one, you can see the metal disc that initiates the exothermic precipitation reaction.",
+      "caption": "Figure 9.15 Chemical hand warmers produce heat that warms your hand on a cold day. In this one, you can see the metal disc that initiates the exothermic precipitation reaction.",
+      "attribution": "Figure 9.15 Chemical hand warmers produce heat that warms your hand on a cold day. In this one, you can see the metal disc that initiates the exothermic precipitation reaction. Rice University Openstax CC BY Source edition: General Chemistry, LOUIS: The Louisiana Library Network, 2022, PDF p. 633.",
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0 International",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Figure 9.15 Chemical hand warmers produce heat that warms your hand on a cold day. In this one, you can see the metal disc that initiates the exothermic precipitation reaction. Rice University Openstax CC BY Source edition: General Chemistry, LOUIS: The Louisiana Library Network, 2022, PDF p. 633."
       }
     }
   ],
@@ -1203,11 +1813,12 @@
   "importReport": {
     "status": "partial",
     "nodeCount": 78,
-    "passageCount": 3271,
-    "assetCount": 1,
+    "passageCount": 3631,
+    "assetCount": 5,
     "sourcePageCount": 779,
     "textPageCount": 778,
-    "figureCaptionCount": 386,
+    "excludedContentsPageCount": 6,
+    "figureCaptionCount": 384,
     "warnings": [
       "Figure images without a verified permissive asset-level license were omitted; some source figures are CC BY-NC-SA.",
       "Tables preserve extracted source text; cell boundaries, complex page layout, and some mathematical typography may need editorial review.",

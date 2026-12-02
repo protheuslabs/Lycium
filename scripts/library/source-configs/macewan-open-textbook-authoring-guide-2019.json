@@ -1,0 +1,27 @@
+{
+  "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+  "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/.",
+  "license": {
+    "identifier": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0 International",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "exceptions": [
+      {
+        "scope": "Embedded images and other assets",
+        "license": "Varies by asset; some have separate terms",
+        "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+      }
+    ]
+  },
+  "publication": {
+    "title": "MacEwan Open Textbook Authoring Guide",
+    "subtitle": "A Guide to Authoring & Adapting Open Textbooks Using Pressbooks",
+    "authors": ["MacEwan University Library"],
+    "publisher": "MacEwan Open Books",
+    "publishedAt": "2019",
+    "subjects": ["Education", "Library Science"],
+    "tags": ["open textbooks", "Pressbooks", "educational publishing"],
+    "language": "en",
+    "academicLevel": "Higher education"
+  }
+}

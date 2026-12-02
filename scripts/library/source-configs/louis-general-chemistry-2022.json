@@ -1,0 +1,329 @@
+{
+  "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+  "publicationId": "louis-general-chemistry-science-majors",
+  "editionId": "louis-general-chemistry-2022",
+  "idPrefix": "louis",
+  "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+  "license": {
+    "identifier": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0 International",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+    "exceptions": [
+      {
+        "scope": "Figure, table, and other embedded assets",
+        "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+        "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+      }
+    ]
+  },
+  "publication": {
+    "title": "General Chemistry",
+    "subtitle": "For Science Majors",
+    "authors": [
+      "Allison Soult",
+      "Andrew Eklund",
+      "Carol Martinez",
+      "Don Frantz",
+      "Donald Carpenetti",
+      "Edward J. Neth",
+      "Emad El-Giar",
+      "George Kaminski",
+      "Jason Powell",
+      "Jennifer Look",
+      "Klaus Theopold",
+      "Mark Blaser",
+      "Paul Flowers",
+      "Paul Hooker",
+      "Richard Langley",
+      "Simon Bott",
+      "Thomas Sorensen",
+      "Troy Milliken",
+      "Vicki Moravec",
+      "William R. Robinson"
+    ],
+    "editors": [
+      "Conrad Jones",
+      "David Dunaway",
+      "John B. Hopkins",
+      "Soma Mukherjee",
+      "Yu Wang"
+    ],
+    "publisher": "LOUIS: The Louisiana Library Network",
+    "publishedAt": "2022",
+    "subjects": [
+      "Chemistry"
+    ],
+    "tags": [
+      "general chemistry",
+      "atoms",
+      "molecules",
+      "stoichiometry",
+      "open textbook"
+    ],
+    "language": "en",
+    "academicLevel": "College and dual enrollment"
+  },
+  "edition": {
+    "version": "LOUIS 2022 PDF normalized text",
+    "publishedAt": "2022",
+    "language": "en",
+    "academicLevel": "College and dual enrollment",
+    "importedAt": "reproducible-local-import"
+  },
+  "chapters": [
+    {
+      "number": 1,
+      "title": "Essential Ideas",
+      "sections": [
+        {
+          "code": "1.1",
+          "title": "Chemistry in Context"
+        },
+        {
+          "code": "1.2",
+          "title": "Phases and Classification of Matter"
+        },
+        {
+          "code": "1.3",
+          "title": "Physical and Chemical Properties"
+        },
+        {
+          "code": "1.4",
+          "title": "Measurements"
+        },
+        {
+          "code": "1.5",
+          "title": "Measurement Uncertainty, Accuracy, and Precision"
+        },
+        {
+          "code": "1.6",
+          "title": "Mathematical Treatment of Measurement Results"
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "title": "Atoms, Molecules, and Ions",
+      "sections": [
+        {
+          "code": "2.1",
+          "title": "Early Ideas in Atomic Theory"
+        },
+        {
+          "code": "2.2",
+          "title": "Evolution of Atomic Theory"
+        },
+        {
+          "code": "2.3",
+          "title": "Atomic Structure and Symbolism"
+        },
+        {
+          "code": "2.4",
+          "title": "Chemical Formulas"
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "title": "Electronic Structure and Periodic Properties of Elements",
+      "sections": [
+        {
+          "code": "3.1",
+          "title": "Electromagnetic Energy"
+        },
+        {
+          "code": "3.2",
+          "title": "The Bohr Model"
+        },
+        {
+          "code": "3.3",
+          "title": "Development of Quantum Theory"
+        },
+        {
+          "code": "3.4",
+          "title": "Electronic Structure of Atoms (Electron Configurations)"
+        },
+        {
+          "code": "3.5",
+          "title": "Periodic Variations in Element Properties"
+        },
+        {
+          "code": "3.6",
+          "title": "The Periodic Table"
+        },
+        {
+          "code": "3.7",
+          "title": "Molecular and Ionic Compounds"
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "title": "Chemical Bonding and Molecular Geometry",
+      "sections": [
+        {
+          "code": "4.1",
+          "title": "Ionic Bonding"
+        },
+        {
+          "code": "4.2",
+          "title": "Covalent Bonding"
+        },
+        {
+          "code": "4.3",
+          "title": "Chemical Nomenclature"
+        },
+        {
+          "code": "4.4",
+          "title": "Lewis Symbols and Structures"
+        },
+        {
+          "code": "4.5",
+          "title": "Formal Charges and Resonance"
+        },
+        {
+          "code": "4.6",
+          "title": "Molecular Structure and Polarity"
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "title": "Advanced Theories of Bonding",
+      "sections": [
+        {
+          "code": "5.1",
+          "title": "Valence Bond Theory"
+        },
+        {
+          "code": "5.2",
+          "title": "Hybrid Atomic Orbitals"
+        },
+        {
+          "code": "5.3",
+          "title": "Multiple Bonds"
+        },
+        {
+          "code": "5.4",
+          "title": "Molecular Orbital Theory"
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "title": "Composition of Substances and Solutions",
+      "sections": [
+        {
+          "code": "6.1",
+          "title": "Formula Mass"
+        },
+        {
+          "code": "6.2",
+          "title": "Determining Empirical and Molecular Formulas"
+        },
+        {
+          "code": "6.3",
+          "title": "Molarity"
+        },
+        {
+          "code": "6.4",
+          "title": "Other Units for Solution Concentrations"
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "title": "Stoichiometry of Chemical Reactions",
+      "sections": [
+        {
+          "code": "7.1",
+          "title": "Writing and Balancing Chemical Equations"
+        },
+        {
+          "code": "7.2",
+          "title": "Classifying Chemical Reactions"
+        },
+        {
+          "code": "7.3",
+          "title": "Reaction Stoichiometry"
+        },
+        {
+          "code": "7.4",
+          "title": "Reaction Yields"
+        },
+        {
+          "code": "7.5",
+          "title": "Quantitative Chemical Analysis"
+        }
+      ]
+    },
+    {
+      "number": 8,
+      "title": "Gases",
+      "sections": [
+        {
+          "code": "8.1",
+          "title": "Gas Pressure"
+        },
+        {
+          "code": "8.2",
+          "title": "Relating Pressure, Volume, Amount, and Temperature: The Ideal Gas Law"
+        },
+        {
+          "code": "8.3",
+          "title": "Stoichiometry of Gaseous Substances, Mixtures, and Reactions"
+        },
+        {
+          "code": "8.4",
+          "title": "Effusion and Diffusion"
+        },
+        {
+          "code": "8.5",
+          "title": "The Kinetic-Molecular Theory"
+        },
+        {
+          "code": "8.6",
+          "title": "Non-Ideal Gas Behavior"
+        }
+      ]
+    },
+    {
+      "number": 9,
+      "title": "Thermochemistry",
+      "sections": [
+        {
+          "code": "9.1",
+          "title": "Energy Basics"
+        },
+        {
+          "code": "9.2",
+          "title": "Calorimetry"
+        },
+        {
+          "code": "9.3",
+          "title": "Enthalpy"
+        },
+        {
+          "code": "9.4",
+          "title": "Strengths of Ionic and Covalent Bonds"
+        }
+      ]
+    }
+  ],
+  "appendices": [
+    "The Periodic Table",
+    "Essential Mathematics",
+    "Units and Conversion Factors",
+    "Fundamental Physical Constants",
+    "Water Properties",
+    "Composition of Commercial Acids and Bases",
+    "Standard Thermodynamic Properties for Selected Substances",
+    "Ionization Constants of Weak Acids",
+    "Ionization Constants of Weak Bases",
+    "Solubility Products",
+    "Formation Constants for Complex Ions",
+    "Standard Electrode (Half-Cell) Potentials",
+    "Half-Lives for Several Radioactive Isotopes"
+  ]
+}

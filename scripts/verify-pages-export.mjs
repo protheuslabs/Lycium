@@ -132,28 +132,48 @@ function verifyLocalLibraryData(siteRoot, errors) {
     errors.push("Lycium-hosted Library manifest has no publications or editions.");
     return;
   }
+  for (const publication of manifest.publications) {
+    for (const editionId of publication.editionIds ?? []) {
+      const edition = manifest.editions.find(item => item.id === editionId);
+      if (!edition || edition.publicationId !== publication.id) errors.push(`Library publication ${publication.id} references a missing or mismatched edition: ${editionId}`);
+    }
+  }
+  for (const edition of manifest.editions) {
+    if (!manifest.publications.some(publication => publication.id === edition.publicationId)) errors.push(`Library edition ${edition.id} references a missing publication: ${edition.publicationId}`);
+  }
   let verifiedSections = 0;
   let verifiedAssets = 0;
   for (const edition of manifest.editions) {
     const assetMap = new Map((edition.assets ?? []).map(asset => [asset.path, asset]));
-    const paths = [edition.searchIndexPath, ...flattenNodes(edition.content).map(node => node.contentPath), ...assetMap.keys()].filter(Boolean);
+    const paths = [edition.path, edition.searchIndexPath, edition.originalDocumentPath, ...flattenNodes(edition.content).map(node => node.contentPath), ...assetMap.keys()].filter(Boolean);
     for (const relativePath of paths) {
       const safePath = path.resolve(dataRoot, relativePath);
       if (!safePath.startsWith(`${path.resolve(dataRoot)}${path.sep}`) || !existsSync(safePath)) {
         errors.push(`Library edition ${edition.id} references missing or unsafe local data: ${relativePath}`);
         continue;
       }
-      if (relativePath === edition.searchIndexPath) {
+      if (relativePath === edition.path) {
+        try {
+          const editionFile = JSON.parse(readFileSync(safePath, "utf8"));
+          if (editionFile.id !== edition.id || !Array.isArray(editionFile.content)) errors.push(`Library edition file is invalid: ${edition.id}`);
+        } catch { errors.push(`Library edition file is not valid JSON: ${edition.id}`); }
+      } else if (relativePath === edition.searchIndexPath) {
         try {
           const index = JSON.parse(readFileSync(safePath, "utf8"));
           if (!Array.isArray(index.passages) || index.passages.length !== edition.importReport.passageCount) errors.push(`Library search index does not match the edition report: ${edition.id}`);
-          if (!index.passages.some(passage => /atomic number/i.test(passage.text))) errors.push(`Library search index has no textbook passage content: ${edition.id}`);
+          if (!index.passages.some(passage => typeof passage.text === "string" && passage.text.trim().length > 0)) errors.push(`Library search index has no nonempty text passages: ${edition.id}`);
+          if (index.passages.some(passage => !passage.contentNodeId || !passage.stableAnchor || !passage.license?.identifier)) errors.push(`Library search index has passages without node, anchor, or license provenance: ${edition.id}`);
         } catch { errors.push(`Library search index is not valid JSON: ${edition.id}`); }
       } else if (assetMap.has(relativePath)) {
         const asset = assetMap.get(relativePath);
         const actualSha = createHash("sha256").update(readFileSync(safePath)).digest("hex");
         if (actualSha !== asset.sha256) errors.push(`Library asset checksum does not match the manifest: ${relativePath}`);
         verifiedAssets++;
+      } else if (relativePath === edition.originalDocumentPath) {
+        if (edition.sourceArtifactSha256) {
+          const actualSha = createHash("sha256").update(readFileSync(safePath)).digest("hex");
+          if (actualSha !== edition.sourceArtifactSha256) errors.push(`Library original document checksum does not match the source artifact: ${relativePath}`);
+        }
       } else {
         try {
           const shard = JSON.parse(readFileSync(safePath, "utf8"));

@@ -19,6 +19,7 @@ describe("static Lycium Library repository", () => {
     expect(publication?.title).toBe("General Chemistry");
     const edition = (await repository.listEditions(publication!.id))[0]!;
     expect(edition.importReport.passageCount).toBeGreaterThan(1000);
+    expect(edition.originalDocumentPath).toBeUndefined();
     const hits = await repository.searchPublication(edition.id, "iodine mass number");
     const atomicStructure = hits.find(hit => hit.node.id === "louis-section-2-3" && /mass number/.test(hit.passage.text));
     expect(atomicStructure).toBeDefined();
@@ -42,10 +43,31 @@ describe("static Lycium Library repository", () => {
     expect(section?.blocks?.some(block => block.type !== "figure" && block.type !== "table" && /electron configuration/i.test(block.text ?? ""))).toBe(true);
     const atomicSection = await repository.getSection("louis-section-2-3");
     expect(atomicSection?.blocks?.some(block => block.type === "table" && /electron outside nucleus/i.test(block.sourceText ?? ""))).toBe(true);
-    const figureAssets = await repository.getRelatedAssets("louis-section-6-3");
-    expect(figureAssets).toHaveLength(1);
+    const iodineFigure = atomicSection?.blocks?.find(block => block.type === "figure" && (block as { caption?: string }).caption?.startsWith("Figure 2.14"));
+    expect((iodineFigure as { caption?: string } | undefined)?.caption).toContain("(b) The addition of small amounts of iodine to salt");
+    const learningObjectives = await repository.getSection("louis-section-6-2");
+    const objectiveBlock = learningObjectives?.blocks?.find(block => block.type === "learning-objectives");
+    expect((objectiveBlock as { items?: string[] } | undefined)?.items?.length).toBeGreaterThan(1);
+    const figureNodeId = edition.assets[0]?.contentNodeId;
+    const figureAssets = await repository.getRelatedAssets(figureNodeId!);
+    expect(figureAssets.length).toBeGreaterThan(0);
     expect(figureAssets[0]?.path).toMatch(/^editions\/louis-general-chemistry-2022\/assets\//);
     const matches = await repository.searchPublication(edition.id, "electron configuration orbital");
     expect(matches.some(hit => hit.node.id === "louis-section-3-4")).toBe(true);
+  });
+
+  it("loads and searches a distinct Pressbooks EPUB entirely through the same local repository contract", async () => {
+    const repository = createStaticLibraryRepository(localFetch);
+    const publications = await repository.listPublications();
+    const publication = publications.find(item => item.id === "macewan-open-textbook-authoring-guide");
+    expect(publication?.title).toBe("MacEwan Open Textbook Authoring Guide");
+    const edition = (await repository.listEditions(publication!.id))[0]!;
+    expect(edition.importReport.status).toBe("needs-review");
+    expect(edition.importReport.passageCount).toBeGreaterThan(1000);
+    const hits = await repository.searchPublication(edition.id, "Creative Commons Attribution");
+    expect(hits[0]?.node.id).toBe("node-9dd76e0d918060250abd");
+    const section = await repository.getSection(hits[0]!.node.id);
+    expect(section?.blocks?.some(block => ["paragraph", "heading", "equation"].includes(block.type) && (block as { html?: string }).html?.includes("MacEwan University Library"))).toBe(true);
+    expect(hits[0]?.passage.sourceUrl).toBe("https://openbooks.macewan.ca/authorsguide/");
   });
 });

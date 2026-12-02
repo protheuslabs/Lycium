@@ -65,6 +65,44 @@
       "editionIds": [
         "louis-general-chemistry-2022"
       ]
+    },
+    {
+      "id": "macewan-open-textbook-authoring-guide",
+      "title": "MacEwan Open Textbook Authoring Guide",
+      "subtitle": "A Guide to Authoring & Adapting Open Textbooks Using Pressbooks",
+      "authors": [
+        "MacEwan University Library"
+      ],
+      "publisher": "MacEwan Open Books",
+      "publishedAt": "2019",
+      "subjects": [
+        "Education",
+        "Library Science"
+      ],
+      "tags": [
+        "open textbooks",
+        "Pressbooks",
+        "educational publishing"
+      ],
+      "language": "en",
+      "academicLevel": "Higher education",
+      "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+      "license": {
+        "name": "Creative Commons Attribution 4.0 International",
+        "identifier": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "exceptions": [
+          {
+            "scope": "Embedded images and other assets",
+            "license": "Varies by asset; some have separate terms",
+            "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+          }
+        ],
+        "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+      },
+      "editionIds": [
+        "macewan-open-textbook-authoring-guide-b4a138c890b1"
+      ]
     }
   ],
   "editions": [
@@ -73,12 +111,12 @@
       "publicationId": "louis-general-chemistry-science-majors",
       "version": "LOUIS 2022 PDF normalized text",
       "publishedAt": "2022",
+      "language": "en",
+      "academicLevel": "College and dual enrollment",
       "importedAt": "reproducible-local-import",
       "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
       "sourceArtifactSha256": "7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605",
       "sourceArtifactName": "louis-general-chemistry-for-science-majors-2022.pdf",
-      "language": "en",
-      "academicLevel": "College and dual enrollment",
       "content": [
         {
           "id": "louis-front-matter",
@@ -90,7 +128,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-front-matter.json",
           "children": []
@@ -105,7 +150,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "children": [
             {
@@ -118,7 +170,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-chapter-1-intro.json",
               "children": []
@@ -133,7 +192,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-1-1.json",
               "children": []
@@ -148,7 +214,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-1-2.json",
               "children": []
@@ -163,7 +236,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-1-3.json",
               "children": []
@@ -178,7 +258,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-1-4.json",
               "children": []
@@ -193,7 +280,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-1-5.json",
               "children": []
@@ -208,7 +302,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-1-6.json",
               "children": []
@@ -225,7 +326,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "children": [
             {
@@ -238,7 +346,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-chapter-2-intro.json",
               "children": []
@@ -253,7 +368,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-2-1.json",
               "children": []
@@ -268,7 +390,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-2-2.json",
               "children": []
@@ -283,7 +412,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-2-3.json",
               "children": []
@@ -298,7 +434,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-2-4.json",
               "children": []
@@ -315,7 +458,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "children": [
             {
@@ -328,7 +478,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-chapter-3-intro.json",
               "children": []
@@ -343,7 +500,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-3-1.json",
               "children": []
@@ -358,7 +522,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-3-2.json",
               "children": []
@@ -373,7 +544,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-3-3.json",
               "children": []
@@ -388,7 +566,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-3-4.json",
               "children": []
@@ -403,7 +588,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-3-5.json",
               "children": []
@@ -418,7 +610,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-3-6.json",
               "children": []
@@ -433,7 +632,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-3-7.json",
               "children": []
@@ -450,7 +656,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "children": [
             {
@@ -463,7 +676,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-4-1.json",
               "children": []
@@ -478,7 +698,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-4-2.json",
               "children": []
@@ -493,7 +720,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-4-3.json",
               "children": []
@@ -508,7 +742,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-4-4.json",
               "children": []
@@ -523,7 +764,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-4-5.json",
               "children": []
@@ -538,7 +786,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-4-6.json",
               "children": []
@@ -555,7 +810,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "children": [
             {
@@ -568,7 +830,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-5-1.json",
               "children": []
@@ -583,7 +852,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-5-2.json",
               "children": []
@@ -598,7 +874,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-5-3.json",
               "children": []
@@ -613,7 +896,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-5-4.json",
               "children": []
@@ -630,7 +920,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "children": [
             {
@@ -643,7 +940,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-chapter-6-intro.json",
               "children": []
@@ -658,7 +962,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-6-1.json",
               "children": []
@@ -673,7 +984,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-6-2.json",
               "children": []
@@ -688,7 +1006,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-6-3.json",
               "children": []
@@ -703,7 +1028,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-6-4.json",
               "children": []
@@ -720,7 +1052,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "children": [
             {
@@ -733,7 +1072,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-chapter-7-intro.json",
               "children": []
@@ -748,7 +1094,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-7-1.json",
               "children": []
@@ -763,7 +1116,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-7-2.json",
               "children": []
@@ -778,7 +1138,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-7-3.json",
               "children": []
@@ -793,7 +1160,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-7-4.json",
               "children": []
@@ -808,7 +1182,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-7-5.json",
               "children": []
@@ -825,7 +1206,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "children": [
             {
@@ -838,7 +1226,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-chapter-8-intro.json",
               "children": []
@@ -853,7 +1248,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-8-1.json",
               "children": []
@@ -868,7 +1270,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-8-2.json",
               "children": []
@@ -883,7 +1292,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-8-3.json",
               "children": []
@@ -898,7 +1314,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-8-4.json",
               "children": []
@@ -913,7 +1336,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-8-5.json",
               "children": []
@@ -928,7 +1358,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-8-6.json",
               "children": []
@@ -945,7 +1382,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "children": [
             {
@@ -958,7 +1402,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-chapter-9-intro.json",
               "children": []
@@ -973,7 +1424,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-9-1.json",
               "children": []
@@ -988,7 +1446,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-9-2.json",
               "children": []
@@ -1003,7 +1468,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-9-3.json",
               "children": []
@@ -1018,7 +1490,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-9-4.json",
               "children": []
@@ -1035,7 +1514,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "children": [
             {
@@ -1048,7 +1534,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-appendix-a.json",
               "children": []
@@ -1063,7 +1556,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-appendix-b.json",
               "children": []
@@ -1078,7 +1578,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-appendix-c.json",
               "children": []
@@ -1093,7 +1600,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-appendix-d.json",
               "children": []
@@ -1108,7 +1622,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-appendix-e.json",
               "children": []
@@ -1123,7 +1644,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-appendix-f.json",
               "children": []
@@ -1138,7 +1666,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-appendix-g.json",
               "children": []
@@ -1153,7 +1688,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-appendix-h.json",
               "children": []
@@ -1168,7 +1710,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-appendix-i.json",
               "children": []
@@ -1183,7 +1732,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-appendix-j.json",
               "children": []
@@ -1198,7 +1754,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-appendix-k.json",
               "children": []
@@ -1213,7 +1776,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-appendix-l.json",
               "children": []
@@ -1228,7 +1798,14 @@
                 "identifier": "CC-BY-4.0",
                 "name": "Creative Commons Attribution 4.0 International",
                 "url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+                "exceptions": [
+                  {
+                    "scope": "Figure, table, and other embedded assets",
+                    "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                    "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+                  }
+                ]
               },
               "contentPath": "editions/louis-general-chemistry-2022/sections/louis-appendix-m.json",
               "children": []
@@ -1245,7 +1822,14 @@
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+            "exceptions": [
+              {
+                "scope": "Figure, table, and other embedded assets",
+                "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+                "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+              }
+            ]
           },
           "contentPath": "editions/louis-general-chemistry-2022/sections/louis-back-matter.json",
           "children": []
@@ -1253,19 +1837,83 @@
       ],
       "assets": [
         {
-          "id": "louis-figure-fa6ac6d3a56e",
-          "contentNodeId": "louis-section-6-3",
-          "path": "editions/louis-general-chemistry-2022/assets/louis-figure-fa6ac6d3a56e.jpeg",
+          "id": "louis-figure-b19c039d422a",
+          "contentNodeId": "louis-section-1-2",
+          "path": "editions/louis-general-chemistry-2022/assets/louis-figure-b19c039d422a.jpeg",
           "mediaType": "image/jpeg",
-          "sha256": "89d2a71157a81e0dafea3bfcf7a4afccfc5d75daff2494b4c0f22e8791255a69",
-          "alt": "Figure 6.11 Distilled white vinegar is a solution of acetic acid in water. By: Rice University Openstax CC BY",
-          "caption": "Figure 6.11 Distilled white vinegar is a solution of acetic acid in water. By: Rice University Openstax CC BY",
-          "attribution": "Figure 6.11 Distilled white vinegar is a solution of acetic acid in water. By: Rice University Openstax CC BY Source edition: General Chemistry, LOUIS, 2022, PDF p. 442.",
+          "sha256": "471005c46963b7c5772ac3578588b8273c2c3a189fd78c9dab919e3ead5a4138",
+          "alt": "Figure 1.15 The decomposition of water is shown at the macroscopic, microscopic, and symbolic levels. The battery provides an electric current (microscopic) that decomposes water. At the macroscopic level, the liquid separates into the gases hydrogen (on the left) and oxygen (on the right). Symbolically, this change is presented by showing how liquid H2O separates into H2 and O2 gases.",
+          "caption": "Figure 1.15 The decomposition of water is shown at the macroscopic, microscopic, and symbolic levels. The battery provides an electric current (microscopic) that decomposes water. At the macroscopic level, the liquid separates into the gases hydrogen (on the left) and oxygen (on the right). Symbolically, this change is presented by showing how liquid H2O separates into H2 and O2 gases.",
+          "attribution": "Figure 1.15 The decomposition of water is shown at the macroscopic, microscopic, and symbolic levels. The battery provides an electric current (microscopic) that decomposes water. At the macroscopic level, the liquid separates into the gases hydrogen (on the left) and oxygen (on the right). Symbolically, this change is presented by showing how liquid H2O separates into H2 and O2 gases. Rice University Openstax CC BY Source edition: General Chemistry, LOUIS: The Louisiana Library Network, 2022, PDF p. 61.",
           "license": {
             "identifier": "CC-BY-4.0",
             "name": "Creative Commons Attribution 4.0 International",
             "url": "https://creativecommons.org/licenses/by/4.0/",
-            "attribution": "Figure 6.11 Distilled white vinegar is a solution of acetic acid in water. By: Rice University Openstax CC BY Source edition: General Chemistry, LOUIS, 2022, PDF p. 442."
+            "attribution": "Figure 1.15 The decomposition of water is shown at the macroscopic, microscopic, and symbolic levels. The battery provides an electric current (microscopic) that decomposes water. At the macroscopic level, the liquid separates into the gases hydrogen (on the left) and oxygen (on the right). Symbolically, this change is presented by showing how liquid H2O separates into H2 and O2 gases. Rice University Openstax CC BY Source edition: General Chemistry, LOUIS: The Louisiana Library Network, 2022, PDF p. 61."
+          }
+        },
+        {
+          "id": "louis-figure-e2514ac27265",
+          "contentNodeId": "louis-section-2-4",
+          "path": "editions/louis-general-chemistry-2022/assets/louis-figure-e2514ac27265.jpeg",
+          "mediaType": "image/jpeg",
+          "sha256": "510032e952c31b166323549f98d8cadef982c1e6a5fe077bd3e52c2a5cb23052",
+          "alt": "Figure 2.23 (a) Vinegar contains acetic acid, C2H4O2, which has an empirical formula of CH2O. It can be represented as (b) a structural formula and (c) a ball-and-stick model.",
+          "caption": "Figure 2.23 (a) Vinegar contains acetic acid, C2H4O2, which has an empirical formula of CH2O. It can be represented as (b) a structural formula and (c) a ball-and-stick model.",
+          "attribution": "Figure 2.23 (a) Vinegar contains acetic acid, C2H4O2, which has an empirical formula of CH2O. It can be represented as (b) a structural formula and (c) a ball-and-stick model. Rice University Openstax CC BY Source edition: General Chemistry, LOUIS: The Louisiana Library Network, 2022, PDF p. 157.",
+          "license": {
+            "identifier": "CC-BY-4.0",
+            "name": "Creative Commons Attribution 4.0 International",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "attribution": "Figure 2.23 (a) Vinegar contains acetic acid, C2H4O2, which has an empirical formula of CH2O. It can be represented as (b) a structural formula and (c) a ball-and-stick model. Rice University Openstax CC BY Source edition: General Chemistry, LOUIS: The Louisiana Library Network, 2022, PDF p. 157."
+          }
+        },
+        {
+          "id": "louis-figure-914957bbd7f7",
+          "contentNodeId": "louis-section-4-2",
+          "path": "editions/louis-general-chemistry-2022/assets/louis-figure-914957bbd7f7.jpeg",
+          "mediaType": "image/jpeg",
+          "sha256": "40ae97b56354eb075ba729ed400b89274b113aeec1ea236d55e5748f4c604806",
+          "alt": "Figure 4.4 The potential energy of two separate hydrogen atoms (right) decreases as they approach each other, and the single electrons on each atom are shared to form a covalent bond. The bond length is the internuclear distance at which the lowest potential energy is achieved.",
+          "caption": "Figure 4.4 The potential energy of two separate hydrogen atoms (right) decreases as they approach each other, and the single electrons on each atom are shared to form a covalent bond. The bond length is the internuclear distance at which the lowest potential energy is achieved.",
+          "attribution": "Figure 4.4 The potential energy of two separate hydrogen atoms (right) decreases as they approach each other, and the single electrons on each atom are shared to form a covalent bond. The bond length is the internuclear distance at which the lowest potential energy is achieved. Rice University Openstax CC BY Source edition: General Chemistry, LOUIS: The Louisiana Library Network, 2022, PDF p. 282.",
+          "license": {
+            "identifier": "CC-BY-4.0",
+            "name": "Creative Commons Attribution 4.0 International",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "attribution": "Figure 4.4 The potential energy of two separate hydrogen atoms (right) decreases as they approach each other, and the single electrons on each atom are shared to form a covalent bond. The bond length is the internuclear distance at which the lowest potential energy is achieved. Rice University Openstax CC BY Source edition: General Chemistry, LOUIS: The Louisiana Library Network, 2022, PDF p. 282."
+          }
+        },
+        {
+          "id": "louis-figure-5ea6e2ec4e5b",
+          "contentNodeId": "louis-section-4-6",
+          "path": "editions/louis-general-chemistry-2022/assets/louis-figure-5ea6e2ec4e5b.jpeg",
+          "mediaType": "image/jpeg",
+          "sha256": "e48f570494404e89c7cca089b0348f3f458ffab2b853dcc9a5172790f9764fbb",
+          "alt": "Figure 4.71",
+          "caption": "Figure 4.71",
+          "attribution": "Figure 4.71 Rice University Openstax CC BY Source edition: General Chemistry, LOUIS: The Louisiana Library Network, 2022, PDF p. 346.",
+          "license": {
+            "identifier": "CC-BY-4.0",
+            "name": "Creative Commons Attribution 4.0 International",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "attribution": "Figure 4.71 Rice University Openstax CC BY Source edition: General Chemistry, LOUIS: The Louisiana Library Network, 2022, PDF p. 346."
+          }
+        },
+        {
+          "id": "louis-figure-fddb9d67dbd6",
+          "contentNodeId": "louis-section-9-2",
+          "path": "editions/louis-general-chemistry-2022/assets/louis-figure-fddb9d67dbd6.jpeg",
+          "mediaType": "image/jpeg",
+          "sha256": "5871179c94666e2b02278e979863f9006dadfe8b3f7d35888da618fc03ae4d87",
+          "alt": "Figure 9.15 Chemical hand warmers produce heat that warms your hand on a cold day. In this one, you can see the metal disc that initiates the exothermic precipitation reaction.",
+          "caption": "Figure 9.15 Chemical hand warmers produce heat that warms your hand on a cold day. In this one, you can see the metal disc that initiates the exothermic precipitation reaction.",
+          "attribution": "Figure 9.15 Chemical hand warmers produce heat that warms your hand on a cold day. In this one, you can see the metal disc that initiates the exothermic precipitation reaction. Rice University Openstax CC BY Source edition: General Chemistry, LOUIS: The Louisiana Library Network, 2022, PDF p. 633.",
+          "license": {
+            "identifier": "CC-BY-4.0",
+            "name": "Creative Commons Attribution 4.0 International",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "attribution": "Figure 9.15 Chemical hand warmers produce heat that warms your hand on a cold day. In this one, you can see the metal disc that initiates the exothermic precipitation reaction. Rice University Openstax CC BY Source edition: General Chemistry, LOUIS: The Louisiana Library Network, 2022, PDF p. 633."
           }
         }
       ],
@@ -1273,15 +1921,1374 @@
       "importReport": {
         "status": "partial",
         "nodeCount": 78,
-        "passageCount": 3271,
-        "assetCount": 1,
+        "passageCount": 3631,
+        "assetCount": 5,
         "sourcePageCount": 779,
         "textPageCount": 778,
-        "figureCaptionCount": 386,
+        "excludedContentsPageCount": 6,
+        "figureCaptionCount": 384,
         "warnings": [
           "Figure images without a verified permissive asset-level license were omitted; some source figures are CC BY-NC-SA.",
           "Tables preserve extracted source text; cell boundaries, complex page layout, and some mathematical typography may need editorial review.",
           "No extractable text found on 1 pages: 2."
+        ]
+      }
+    },
+    {
+      "id": "macewan-open-textbook-authoring-guide-b4a138c890b1",
+      "publicationId": "macewan-open-textbook-authoring-guide",
+      "version": "2019",
+      "publishedAt": "2019",
+      "importedAt": "reproducible-import",
+      "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+      "sourceArtifactSha256": "b4a138c890b1965e92738fb136301cedffb974deb515e6d2cabe234b3227e9bb",
+      "sourceArtifactName": "macewan-open-textbook-authoring-guide-2019.epub",
+      "language": "en",
+      "academicLevel": "Higher education",
+      "content": [
+        {
+          "id": "node-23771164aaa7e33b04d1",
+          "stableAnchor": "node-23771164aaa7e33b04d1",
+          "title": "Cover",
+          "kind": "front-matter",
+          "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+          "license": {
+            "name": "Creative Commons Attribution 4.0 International",
+            "identifier": "CC-BY-4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "exceptions": [
+              {
+                "scope": "Embedded images and other assets",
+                "license": "Varies by asset; some have separate terms",
+                "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+              }
+            ],
+            "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+          },
+          "children": []
+        },
+        {
+          "id": "node-5d35dee75f3e7ac85e7d",
+          "stableAnchor": "node-5d35dee75f3e7ac85e7d",
+          "title": "Title Page",
+          "kind": "front-matter",
+          "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+          "license": {
+            "name": "Creative Commons Attribution 4.0 International",
+            "identifier": "CC-BY-4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "exceptions": [
+              {
+                "scope": "Embedded images and other assets",
+                "license": "Varies by asset; some have separate terms",
+                "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+              }
+            ],
+            "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+          },
+          "children": [],
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-5d35dee75f3e7ac85e7d.json"
+        },
+        {
+          "id": "node-9dd76e0d918060250abd",
+          "stableAnchor": "node-9dd76e0d918060250abd",
+          "title": "Copyright",
+          "kind": "front-matter",
+          "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+          "license": {
+            "name": "Creative Commons Attribution 4.0 International",
+            "identifier": "CC-BY-4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "exceptions": [
+              {
+                "scope": "Embedded images and other assets",
+                "license": "Varies by asset; some have separate terms",
+                "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+              }
+            ],
+            "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+          },
+          "children": [],
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-9dd76e0d918060250abd.json"
+        },
+        {
+          "id": "node-ccde5aa1ec11fc52ff7a",
+          "stableAnchor": "node-ccde5aa1ec11fc52ff7a",
+          "title": "Table Of Contents",
+          "kind": "front-matter",
+          "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+          "license": {
+            "name": "Creative Commons Attribution 4.0 International",
+            "identifier": "CC-BY-4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "exceptions": [
+              {
+                "scope": "Embedded images and other assets",
+                "license": "Varies by asset; some have separate terms",
+                "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+              }
+            ],
+            "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+          },
+          "children": [],
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-ccde5aa1ec11fc52ff7a.json"
+        },
+        {
+          "id": "node-5808346b7e308baaf014",
+          "stableAnchor": "node-5808346b7e308baaf014",
+          "title": "About this Guide",
+          "kind": "front-matter",
+          "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+          "license": {
+            "name": "Creative Commons Attribution 4.0 International",
+            "identifier": "CC-BY-4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "exceptions": [
+              {
+                "scope": "Embedded images and other assets",
+                "license": "Varies by asset; some have separate terms",
+                "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+              }
+            ],
+            "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+          },
+          "children": [],
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-5808346b7e308baaf014.json"
+        },
+        {
+          "id": "node-48df96ef5f5a5301b314",
+          "stableAnchor": "node-48df96ef5f5a5301b314",
+          "title": "Open Textbooks at MacEwan",
+          "kind": "chapter",
+          "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+          "license": {
+            "name": "Creative Commons Attribution 4.0 International",
+            "identifier": "CC-BY-4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "exceptions": [
+              {
+                "scope": "Embedded images and other assets",
+                "license": "Varies by asset; some have separate terms",
+                "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+              }
+            ],
+            "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+          },
+          "children": [],
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-48df96ef5f5a5301b314.json"
+        },
+        {
+          "id": "node-6144480ce2292714aa65",
+          "stableAnchor": "node-6144480ce2292714aa65",
+          "title": "Chapter 1: Introduction",
+          "kind": "chapter",
+          "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+          "license": {
+            "name": "Creative Commons Attribution 4.0 International",
+            "identifier": "CC-BY-4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "exceptions": [
+              {
+                "scope": "Embedded images and other assets",
+                "license": "Varies by asset; some have separate terms",
+                "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+              }
+            ],
+            "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+          },
+          "children": [
+            {
+              "id": "node-1483e29ee4b40613a8d2",
+              "stableAnchor": "node-1483e29ee4b40613a8d2",
+              "title": "What are Open Textbooks?",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-1483e29ee4b40613a8d2.json"
+            },
+            {
+              "id": "node-0477208b40b98df53878",
+              "stableAnchor": "node-0477208b40b98df53878",
+              "title": "What is Pressbooks?",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-0477208b40b98df53878.json"
+            }
+          ],
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-6144480ce2292714aa65.json"
+        },
+        {
+          "id": "node-3c7e9e2ecf8b03a4b6a7",
+          "stableAnchor": "node-3c7e9e2ecf8b03a4b6a7",
+          "title": "Chapter 2: Getting Started with Pressbooks",
+          "kind": "chapter",
+          "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+          "license": {
+            "name": "Creative Commons Attribution 4.0 International",
+            "identifier": "CC-BY-4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "exceptions": [
+              {
+                "scope": "Embedded images and other assets",
+                "license": "Varies by asset; some have separate terms",
+                "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+              }
+            ],
+            "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+          },
+          "children": [
+            {
+              "id": "node-e8c518a9ebb631044d66",
+              "stableAnchor": "node-e8c518a9ebb631044d66",
+              "title": "Creating an Open Textbook",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-e8c518a9ebb631044d66.json"
+            },
+            {
+              "id": "node-e26e581153905b39d2e0",
+              "stableAnchor": "node-e26e581153905b39d2e0",
+              "title": "Adapting an Existing Open Textbook",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-e26e581153905b39d2e0.json"
+            },
+            {
+              "id": "node-0f7e76f829745c816435",
+              "stableAnchor": "node-0f7e76f829745c816435",
+              "title": "Pressbooks Training Checklist",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-0f7e76f829745c816435.json"
+            }
+          ],
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-3c7e9e2ecf8b03a4b6a7.json"
+        },
+        {
+          "id": "node-6ed087f1aa833c53ae37",
+          "stableAnchor": "node-6ed087f1aa833c53ae37",
+          "title": "Chapter 3: Developing Content in Pressbooks",
+          "kind": "chapter",
+          "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+          "license": {
+            "name": "Creative Commons Attribution 4.0 International",
+            "identifier": "CC-BY-4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "exceptions": [
+              {
+                "scope": "Embedded images and other assets",
+                "license": "Varies by asset; some have separate terms",
+                "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+              }
+            ],
+            "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+          },
+          "children": [
+            {
+              "id": "node-064a65ec4b6bfc16b800",
+              "stableAnchor": "node-064a65ec4b6bfc16b800",
+              "title": "Logging In",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-064a65ec4b6bfc16b800.json"
+            },
+            {
+              "id": "node-2a027af17eb87fcfda72",
+              "stableAnchor": "node-2a027af17eb87fcfda72",
+              "title": "Adding Users",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-2a027af17eb87fcfda72.json"
+            },
+            {
+              "id": "node-ac930b3afbe29412c66a",
+              "stableAnchor": "node-ac930b3afbe29412c66a",
+              "title": "Book Structure: Parts and Chapters",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-ac930b3afbe29412c66a.json"
+            },
+            {
+              "id": "node-eee7088a301cb84af896",
+              "stableAnchor": "node-eee7088a301cb84af896",
+              "title": "How to Remove Automatic Chapter Numbering",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-eee7088a301cb84af896.json"
+            },
+            {
+              "id": "node-d0c43cd325cd25ee8b82",
+              "stableAnchor": "node-d0c43cd325cd25ee8b82",
+              "title": "How to Import Content from Microsoft Word",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-d0c43cd325cd25ee8b82.json"
+            },
+            {
+              "id": "node-f79402af5baa07af8822",
+              "stableAnchor": "node-f79402af5baa07af8822",
+              "title": "Linking Material",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-f79402af5baa07af8822.json"
+            },
+            {
+              "id": "node-22d699c7b8b504d0fff8",
+              "stableAnchor": "node-22d699c7b8b504d0fff8",
+              "title": "Adding Images",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-22d699c7b8b504d0fff8.json"
+            },
+            {
+              "id": "node-99ae1ab7b39405238351",
+              "stableAnchor": "node-99ae1ab7b39405238351",
+              "title": "Adding Video",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-99ae1ab7b39405238351.json"
+            },
+            {
+              "id": "node-8950e0e6b8c9f1718fd0",
+              "stableAnchor": "node-8950e0e6b8c9f1718fd0",
+              "title": "Adding Audio",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-8950e0e6b8c9f1718fd0.json"
+            },
+            {
+              "id": "node-8bc0024daf7cd590474d",
+              "stableAnchor": "node-8bc0024daf7cd590474d",
+              "title": "Adding H5P Interactive Content",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-8bc0024daf7cd590474d.json"
+            },
+            {
+              "id": "node-27be1757521e354102b0",
+              "stableAnchor": "node-27be1757521e354102b0",
+              "title": "Math and Science Formulas Using LaTeX",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-27be1757521e354102b0.json"
+            },
+            {
+              "id": "node-e71bd31797c08328466c",
+              "stableAnchor": "node-e71bd31797c08328466c",
+              "title": "Creating and Uploading a Book Cover",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-e71bd31797c08328466c.json"
+            },
+            {
+              "id": "node-2aee6dd0ac6f7ea526d5",
+              "stableAnchor": "node-2aee6dd0ac6f7ea526d5",
+              "title": "Updating Book Info Metadata",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-2aee6dd0ac6f7ea526d5.json"
+            }
+          ],
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-6ed087f1aa833c53ae37.json"
+        },
+        {
+          "id": "node-d1b1126be6a901f88b4f",
+          "stableAnchor": "node-d1b1126be6a901f88b4f",
+          "title": "Chapter 4: Writing and Editing",
+          "kind": "chapter",
+          "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+          "license": {
+            "name": "Creative Commons Attribution 4.0 International",
+            "identifier": "CC-BY-4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "exceptions": [
+              {
+                "scope": "Embedded images and other assets",
+                "license": "Varies by asset; some have separate terms",
+                "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+              }
+            ],
+            "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+          },
+          "children": [
+            {
+              "id": "node-210a8f629e412ae72956",
+              "stableAnchor": "node-210a8f629e412ae72956",
+              "title": "Style Guide",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-210a8f629e412ae72956.json"
+            },
+            {
+              "id": "node-9ab7057fa32a5e0f5add",
+              "stableAnchor": "node-9ab7057fa32a5e0f5add",
+              "title": "Chapter Prototype",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-9ab7057fa32a5e0f5add.json"
+            },
+            {
+              "id": "node-164da41ba934ed954020",
+              "stableAnchor": "node-164da41ba934ed954020",
+              "title": "Canadian Spellings",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-164da41ba934ed954020.json"
+            },
+            {
+              "id": "node-3b43a6a392202d8522ab",
+              "stableAnchor": "node-3b43a6a392202d8522ab",
+              "title": "Generative Artificial Intelligence",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-3b43a6a392202d8522ab.json"
+            },
+            {
+              "id": "node-284f8580ac54e16e80b1",
+              "stableAnchor": "node-284f8580ac54e16e80b1",
+              "title": "Working with Authors",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-284f8580ac54e16e80b1.json"
+            },
+            {
+              "id": "node-ab467258b135b27ef518",
+              "stableAnchor": "node-ab467258b135b27ef518",
+              "title": "Peer Review",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-ab467258b135b27ef518.json"
+            },
+            {
+              "id": "node-c4f043ed60e5b1691e92",
+              "stableAnchor": "node-c4f043ed60e5b1691e92",
+              "title": "Working with Copy Editors",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-c4f043ed60e5b1691e92.json"
+            }
+          ],
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-d1b1126be6a901f88b4f.json"
+        },
+        {
+          "id": "node-5a729f5c61ad66ebd903",
+          "stableAnchor": "node-5a729f5c61ad66ebd903",
+          "title": "Chapter 5: Copyright Considerations",
+          "kind": "chapter",
+          "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+          "license": {
+            "name": "Creative Commons Attribution 4.0 International",
+            "identifier": "CC-BY-4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "exceptions": [
+              {
+                "scope": "Embedded images and other assets",
+                "license": "Varies by asset; some have separate terms",
+                "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+              }
+            ],
+            "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+          },
+          "children": [
+            {
+              "id": "node-0e9a6d9a1ee0e0792680",
+              "stableAnchor": "node-0e9a6d9a1ee0e0792680",
+              "title": "Using Copyrighted Material",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-0e9a6d9a1ee0e0792680.json"
+            },
+            {
+              "id": "node-c9d6d0add1b155ebc9fa",
+              "stableAnchor": "node-c9d6d0add1b155ebc9fa",
+              "title": "Licensing Your Open Textbook",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-c9d6d0add1b155ebc9fa.json"
+            },
+            {
+              "id": "node-5dff7939e7791be6c408",
+              "stableAnchor": "node-5dff7939e7791be6c408",
+              "title": "Attribution Statements",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-5dff7939e7791be6c408.json"
+            },
+            {
+              "id": "node-3bfe417b1269aef4c1a1",
+              "stableAnchor": "node-3bfe417b1269aef4c1a1",
+              "title": "Screenshots of Software",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-3bfe417b1269aef4c1a1.json"
+            },
+            {
+              "id": "node-f119b613cb55b23530aa",
+              "stableAnchor": "node-f119b613cb55b23530aa",
+              "title": "Government Websites and Publications",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-f119b613cb55b23530aa.json"
+            },
+            {
+              "id": "node-22b14982eb571202c7e1",
+              "stableAnchor": "node-22b14982eb571202c7e1",
+              "title": "Waivers or Release Forms",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-22b14982eb571202c7e1.json"
+            }
+          ],
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-5a729f5c61ad66ebd903.json"
+        },
+        {
+          "id": "node-ac4fb1ae6810c10336f5",
+          "stableAnchor": "node-ac4fb1ae6810c10336f5",
+          "title": "Chapter 6: Making Your Open Textbook Accessible",
+          "kind": "chapter",
+          "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+          "license": {
+            "name": "Creative Commons Attribution 4.0 International",
+            "identifier": "CC-BY-4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "exceptions": [
+              {
+                "scope": "Embedded images and other assets",
+                "license": "Varies by asset; some have separate terms",
+                "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+              }
+            ],
+            "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+          },
+          "children": [
+            {
+              "id": "node-363cc051604bc9666580",
+              "stableAnchor": "node-363cc051604bc9666580",
+              "title": "Accessibility Considerations",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-363cc051604bc9666580.json"
+            },
+            {
+              "id": "node-e138ec31310dc1113f5d",
+              "stableAnchor": "node-e138ec31310dc1113f5d",
+              "title": "Organizing Content",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-e138ec31310dc1113f5d.json"
+            },
+            {
+              "id": "node-dab8ca7bd4f1b4e299d6",
+              "stableAnchor": "node-dab8ca7bd4f1b4e299d6",
+              "title": "Images",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-dab8ca7bd4f1b4e299d6.json"
+            },
+            {
+              "id": "node-8afc90edfc55fa940696",
+              "stableAnchor": "node-8afc90edfc55fa940696",
+              "title": "Tables",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-8afc90edfc55fa940696.json"
+            },
+            {
+              "id": "node-e73478f68b2dbc531c1d",
+              "stableAnchor": "node-e73478f68b2dbc531c1d",
+              "title": "Weblinks",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-e73478f68b2dbc531c1d.json"
+            },
+            {
+              "id": "node-68519dd49ba795d3e4ea",
+              "stableAnchor": "node-68519dd49ba795d3e4ea",
+              "title": "Multimedia",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-68519dd49ba795d3e4ea.json"
+            },
+            {
+              "id": "node-de463e58f4db42f4171c",
+              "stableAnchor": "node-de463e58f4db42f4171c",
+              "title": "Formulas",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-de463e58f4db42f4171c.json"
+            },
+            {
+              "id": "node-209ef7d5c5ea6fb88b2b",
+              "stableAnchor": "node-209ef7d5c5ea6fb88b2b",
+              "title": "Colour Contrast",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-209ef7d5c5ea6fb88b2b.json"
+            },
+            {
+              "id": "node-ce2432f8803796952a0e",
+              "stableAnchor": "node-ce2432f8803796952a0e",
+              "title": "Accessibility Checklist",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-ce2432f8803796952a0e.json"
+            }
+          ],
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-ac4fb1ae6810c10336f5.json"
+        },
+        {
+          "id": "node-5c1fac94df08a70052ae",
+          "stableAnchor": "node-5c1fac94df08a70052ae",
+          "title": "Chapter 7: Publishing and Distribution",
+          "kind": "chapter",
+          "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+          "license": {
+            "name": "Creative Commons Attribution 4.0 International",
+            "identifier": "CC-BY-4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "exceptions": [
+              {
+                "scope": "Embedded images and other assets",
+                "license": "Varies by asset; some have separate terms",
+                "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+              }
+            ],
+            "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+          },
+          "children": [
+            {
+              "id": "node-4060b00c65f7ac2b3d92",
+              "stableAnchor": "node-4060b00c65f7ac2b3d92",
+              "title": "Publish and Distribute",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-4060b00c65f7ac2b3d92.json"
+            },
+            {
+              "id": "node-6b911358112eb042881e",
+              "stableAnchor": "node-6b911358112eb042881e",
+              "title": "Supplementary Resources",
+              "kind": "section",
+              "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+              "license": {
+                "name": "Creative Commons Attribution 4.0 International",
+                "identifier": "CC-BY-4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "exceptions": [
+                  {
+                    "scope": "Embedded images and other assets",
+                    "license": "Varies by asset; some have separate terms",
+                    "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+                  }
+                ],
+                "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+              },
+              "children": [],
+              "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-6b911358112eb042881e.json"
+            }
+          ],
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-5c1fac94df08a70052ae.json"
+        },
+        {
+          "id": "node-c435b20dfe2fab13d04a",
+          "stableAnchor": "node-c435b20dfe2fab13d04a",
+          "title": "Appendix A: Video Transcript Example",
+          "kind": "back-matter",
+          "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+          "license": {
+            "name": "Creative Commons Attribution 4.0 International",
+            "identifier": "CC-BY-4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "exceptions": [
+              {
+                "scope": "Embedded images and other assets",
+                "license": "Varies by asset; some have separate terms",
+                "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+              }
+            ],
+            "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+          },
+          "children": [],
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-c435b20dfe2fab13d04a.json"
+        },
+        {
+          "id": "node-361dc0b4ed9ad4448336",
+          "stableAnchor": "node-361dc0b4ed9ad4448336",
+          "title": "Other Versions of this Authoring Guide",
+          "kind": "chapter",
+          "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+          "license": {
+            "name": "Creative Commons Attribution 4.0 International",
+            "identifier": "CC-BY-4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "exceptions": [
+              {
+                "scope": "Embedded images and other assets",
+                "license": "Varies by asset; some have separate terms",
+                "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+              }
+            ],
+            "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+          },
+          "children": [],
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-361dc0b4ed9ad4448336.json"
+        },
+        {
+          "id": "node-41a78bfcd992004c229a",
+          "stableAnchor": "node-41a78bfcd992004c229a",
+          "title": "Versioning History",
+          "kind": "chapter",
+          "sourceUrl": "https://openbooks.macewan.ca/authorsguide/",
+          "license": {
+            "name": "Creative Commons Attribution 4.0 International",
+            "identifier": "CC-BY-4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "exceptions": [
+              {
+                "scope": "Embedded images and other assets",
+                "license": "Varies by asset; some have separate terms",
+                "note": "Images are omitted unless asset-level redistribution terms are individually verified."
+              }
+            ],
+            "attribution": "MacEwan Open Textbook Authoring Guide. Copyright © 2019 MacEwan University Library. Licensed under CC BY 4.0, except where otherwise noted. Text has been reformatted for reading in Lycium; some figures are omitted unless individually licensed. Source: https://openbooks.macewan.ca/authorsguide/."
+          },
+          "children": [],
+          "contentPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/sections/node-41a78bfcd992004c229a.json"
+        }
+      ],
+      "assets": [],
+      "searchIndexPath": "editions/macewan-open-textbook-authoring-guide-b4a138c890b1/search-index.json",
+      "importReport": {
+        "status": "needs-review",
+        "nodeCount": 58,
+        "passageCount": 1115,
+        "assetCount": 0,
+        "warnings": [
+          "Omitted figure EPUB/assets/1-import-set-up-docx-r-1024x579.png: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/2-import-utilities-import.png: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/3-4-5-import-select-file-and-type-r.png: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/34860064142_1960e6a910_c-300x200.jpg: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/3600836516_ab924c6729_c-1-300x286-1.jpg: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/3600836516_ab924c6729_c-300x200-1.jpg: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/6-7-8-import-select-which-chaps-r-1024x392.png: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/800px-Toronto_Rolling_Mills-300x216-1.jpg: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/9-10-import-ta-da-r-1024x522.png: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/Bloomtaxonomy-e1445435495371.jpg: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/BookSprint-scaled-1.jpg: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/Capture-153x300.png: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/Figure-4.3.png: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/InsertMedia-300x245-1-150x150.png: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/Link-exernal-r.png: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/Link-external-r-1.png: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/Link-external4-r.png: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/Link-external5-r.png: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/Link-in-chapter-r.png: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/Link-in-chapter2-r.png: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/Link-in-chapter3-r.png: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/MM0over.png: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/Screen-Shot-2015-02-20-at-8.59.58-AM.png: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/Screen-Shot-2019-11-28-at-10.36.00-AM.png: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/Screen-Shot-2019-11-28-at-11.00.27-AM.png: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/Screen-Shot-2019-11-28-at-11.06.18-AM.png: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/Screenshot-2024-08-26-at-9.10.29-PM-1024x585.png: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/colour-contrast-egs.jpg: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/colour-depend-1-300x249-1.jpg: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/colour-depend-2-300x249-1.jpg: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/colour-depend-3-300x268-1.jpg: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/edit-image-2a-276x300.png: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/editimage3.png: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/editimage4.png: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/figure-1-300x266.png: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/figure-2-300x164.png: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/figure-3-300x205.png: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/figure-4-300x159.png: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/figure6-1.png: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/generate_password.png: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/h5p-2.png: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/h5p-3.png: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/h5p-4.png: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/h5p-5.png: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/h5p-6.png: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/h5p-7.png: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/h5p-8.png: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/h5p-9.png: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/medialibrary.png: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/night_watch-300x200-1.jpg: asset-specific license and attribution were not verified.",
+          "Omitted figure EPUB/assets/rio-de-janeiro-and-london-268x300-1.png: asset-specific license and attribution were not verified.",
+          "Omitted image assets/MacEwan-PB-authoring-guide-cover-scaled-1.jpg outside a supported figure block in EPUB/front-cover.xhtml."
         ]
       }
     }

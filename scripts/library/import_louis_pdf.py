@@ -18,27 +18,24 @@ import unicodedata
 from pathlib import Path
 
 from pypdf import PdfReader
+from library_ingest import copy_source_document, merge_manifest, passage_from_block, repair_single_letter_spacing, write_json
 
-BOOK_URL = "https://louis.pressbooks.pub/chemistry1/"
-PUBLICATION_ID = "louis-general-chemistry-science-majors"
-EDITION_ID = "louis-general-chemistry-2022"
-ATTRIBUTION = "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
-LICENSE = {"identifier": "CC-BY-4.0", "name": "Creative Commons Attribution 4.0 International", "url": "https://creativecommons.org/licenses/by/4.0/", "attribution": ATTRIBUTION}
-
-CHAPTERS = [
-    (1, "Essential Ideas", [("1.1", "Chemistry in Context"), ("1.2", "Phases and Classification of Matter"), ("1.3", "Physical and Chemical Properties"), ("1.4", "Measurements"), ("1.5", "Measurement Uncertainty, Accuracy, and Precision"), ("1.6", "Mathematical Treatment of Measurement Results")]),
-    (2, "Atoms, Molecules, and Ions", [("2.1", "Early Ideas in Atomic Theory"), ("2.2", "Evolution of Atomic Theory"), ("2.3", "Atomic Structure and Symbolism"), ("2.4", "Chemical Formulas")]),
-    (3, "Electronic Structure and Periodic Properties of Elements", [("3.1", "Electromagnetic Energy"), ("3.2", "The Bohr Model"), ("3.3", "Development of Quantum Theory"), ("3.4", "Electronic Structure of Atoms (Electron Configurations)"), ("3.5", "Periodic Variations in Element Properties"), ("3.6", "The Periodic Table"), ("3.7", "Molecular and Ionic Compounds")]),
-    (4, "Chemical Bonding and Molecular Geometry", [("4.1", "Ionic Bonding"), ("4.2", "Covalent Bonding"), ("4.3", "Chemical Nomenclature"), ("4.4", "Lewis Symbols and Structures"), ("4.5", "Formal Charges and Resonance"), ("4.6", "Molecular Structure and Polarity")]),
-    (5, "Advanced Theories of Bonding", [("5.1", "Valence Bond Theory"), ("5.2", "Hybrid Atomic Orbitals"), ("5.3", "Multiple Bonds"), ("5.4", "Molecular Orbital Theory")]),
-    (6, "Composition of Substances and Solutions", [("6.1", "Formula Mass"), ("6.2", "Determining Empirical and Molecular Formulas"), ("6.3", "Molarity"), ("6.4", "Other Units for Solution Concentrations")]),
-    (7, "Stoichiometry of Chemical Reactions", [("7.1", "Writing and Balancing Chemical Equations"), ("7.2", "Classifying Chemical Reactions"), ("7.3", "Reaction Stoichiometry"), ("7.4", "Reaction Yields"), ("7.5", "Quantitative Chemical Analysis")]),
-    (8, "Gases", [("8.1", "Gas Pressure"), ("8.2", "Relating Pressure, Volume, Amount, and Temperature: The Ideal Gas Law"), ("8.3", "Stoichiometry of Gaseous Substances, Mixtures, and Reactions"), ("8.4", "Effusion and Diffusion"), ("8.5", "The Kinetic-Molecular Theory"), ("8.6", "Non-Ideal Gas Behavior")]),
-    (9, "Thermochemistry", [("9.1", "Energy Basics"), ("9.2", "Calorimetry"), ("9.3", "Enthalpy"), ("9.4", "Strengths of Ionic and Covalent Bonds")]),
-]
+SOURCE_CONFIG = json.loads((Path(__file__).parent / "source-configs" / "louis-general-chemistry-2022.json").read_text("utf-8"))
+BOOK_URL = SOURCE_CONFIG["sourceUrl"]
+PUBLICATION_ID = SOURCE_CONFIG["publicationId"]
+EDITION_ID = SOURCE_CONFIG["editionId"]
+ID_PREFIX = SOURCE_CONFIG["idPrefix"]
+ATTRIBUTION = SOURCE_CONFIG["attribution"]
+LICENSE = SOURCE_CONFIG["license"]
+PUBLICATION_METADATA = SOURCE_CONFIG["publication"]
+EDITION_METADATA = SOURCE_CONFIG["edition"]
+CHAPTERS = [(item["number"], item["title"], [(section["code"], section["title"]) for section in item["sections"]]) for item in SOURCE_CONFIG["chapters"]]
 CHAPTER_TITLES = {number: title for number, title, _ in CHAPTERS}
 SECTION_TITLES = {code: title for _, _, sections in CHAPTERS for code, title in sections}
-APPENDICES = ["The Periodic Table", "Essential Mathematics", "Units and Conversion Factors", "Fundamental Physical Constants", "Water Properties", "Composition of Commercial Acids and Bases", "Standard Thermodynamic Properties for Selected Substances", "Ionization Constants of Weak Acids", "Ionization Constants of Weak Bases", "Solubility Products", "Formation Constants for Complex Ions", "Standard Electrode (Half-Cell) Potentials", "Half-Lives for Several Radioactive Isotopes"]
+APPENDICES = SOURCE_CONFIG["appendices"]
+FRONT_MATTER_ID = f"{ID_PREFIX}-front-matter"
+BACK_MATTER_ID = f"{ID_PREFIX}-back-matter"
+APPENDICES_ID = f"{ID_PREFIX}-appendices"
 
 
 def stable_id(value: str) -> str:
@@ -49,11 +46,7 @@ def normalized_lines(text: str) -> list[str]:
     text = unicodedata.normalize("NFC", text).replace("\x00", "")
     lines = []
     for raw in text.splitlines():
-        line = re.sub(r"\s+", " ", raw).strip()
-        # The source PDF's embedded text map splits many words after a
-        # consonant (for example, "c omposition" and "w ays"). Join this
-        # unambiguous single-letter pattern while preserving English articles.
-        line = re.sub(r"\b([bcdfghjklmnpqrstvwxyz]) ([a-z]{2,})\b", r"\1\2", line)
+        line = repair_single_letter_spacing(re.sub(r"\s+", " ", raw).strip())
         if not line:
             if lines and lines[-1] != "":
                 lines.append("")
@@ -72,13 +65,32 @@ def normalized_lines(text: str) -> list[str]:
     return lines
 
 
+def is_contents_page(text: str) -> bool:
+    """Identify printed TOC pages so their entries never become chapter prose."""
+    lines = [re.sub(r"\s+", " ", line).strip() for line in text.splitlines() if line.strip()]
+    if not lines:
+        return False
+    if any(re.fullmatch(r"(?:TABLE OF )?CONTENTS", line, re.I) for line in lines[:4]):
+        return True
+    toc_entries = 0
+    for index, line in enumerate(lines[:-1]):
+        if line.casefold() == "openstax" and re.fullmatch(r"\d{1,4}", lines[index + 1]):
+            toc_entries += 1
+    return toc_entries >= 2
+
+
 def classify_block(text: str, page_number: int, node_id: str, index: int) -> dict:
     clean = " ".join(text.split())
     lower = clean.lower()
     block_id = f"block-{stable_id(f'{node_id}:{page_number}:{index}:{clean}') }"
     figure = re.match(r"^figure\s+(\d+(?:\.\d+)?)\s*(.*)$", clean, re.I)
     if figure:
-        return {"id": block_id, "type": "figure", "caption": clean, "sourcePage": page_number, "note": "Figure caption retained. Its source image is omitted because asset-level reuse rights have not been individually verified."}
+        source_match = re.search(r"\bBy:\s*(.*)$", clean, re.I)
+        caption = clean[:source_match.start()].rstrip() if source_match else clean
+        result = {"id": block_id, "type": "figure", "caption": caption, "sourcePage": page_number, "note": "Figure caption retained. Its source image is omitted because asset-level reuse rights have not been individually verified."}
+        if source_match:
+            result["attribution"] = source_match.group(1).strip()
+        return result
     table = re.match(r"^table\s+(\d+(?:\.\d+)?)\s*(.*)$", text.strip().splitlines()[0], re.I)
     if table:
         table_lines = [line.strip() for line in text.strip().splitlines() if line.strip()]
@@ -110,13 +122,35 @@ def page_paragraphs(lines: list[str]) -> list[str]:
     paragraphs: list[str] = []
     current: list[str] = []
     in_table = False
+    in_figure_caption = False
     for line in lines:
         if not line:
             if current:
                 paragraphs.append("\n".join(current) if in_table else " ".join(current))
                 current = []
             in_table = False
+            in_figure_caption = False
             continue
+        if in_figure_caption:
+            if re.match(r"^By:\s*", line, re.I):
+                current.append(line)
+                paragraphs.append(" ".join(current))
+                current = []
+                in_figure_caption = False
+                continue
+            completed_caption = bool(re.search(r"[.!?][\"')\]]?$", " ".join(current)))
+            is_figure_continuation = bool(re.match(r"^\([a-z]\)\s", line))
+            if completed_caption and not is_figure_continuation and line[:1].isupper():
+                paragraphs.append(" ".join(current))
+                current = []
+                in_figure_caption = False
+            else:
+                current.append(line)
+                if re.search(r"\bBy:\s*", " ".join(current), re.I):
+                    paragraphs.append(" ".join(current))
+                    current = []
+                    in_figure_caption = False
+                continue
         if in_table:
             if re.match(r"^Table\s+\d+(?:\.\d+)?\b", line, re.I):
                 paragraphs.append("\n".join(current))
@@ -138,6 +172,12 @@ def page_paragraphs(lines: list[str]) -> list[str]:
             continue
         # Standalone section labels and numbered/bulleted items retain their own block.
         is_figure_or_table = re.match(r"^(?:Figure|Table)\s+\d+(?:\.\d+)?\b", line, re.I)
+        if re.match(r"^Figure\s+\d+(?:\.\d+)?\b", line, re.I):
+            if current:
+                paragraphs.append(" ".join(current))
+            current = [line]
+            in_figure_caption = True
+            continue
         is_label = bool(is_figure_or_table or re.match(r"^(?:[•▪◦-]|\d+\.)\s", line) or (len(line) < 120 and (re.match(r"^(?:Example|Solution|Answer|Answers|Check Your Learning|Learning Objectives|Chapter Outline|By the end of this)\b", line, re.I) or (len(re.sub(r"[^A-Za-z]", "", line)) >= 5 and re.sub(r"[^A-Za-z]", "", line).isupper()))))
         if is_label and current:
             paragraphs.append(" ".join(current))
@@ -166,32 +206,33 @@ def import_pdf(pdf_path: Path, output: Path) -> dict:
     chapter_nodes: dict[int, dict] = {}
     section_nodes: dict[str, dict] = {}
     for number, title, sections in CHAPTERS:
-        chapter_id = f"louis-chapter-{number}"
+        chapter_id = f"{ID_PREFIX}-chapter-{number}"
         children = []
         for code, section_title in sections:
-            node_id = f"louis-section-{code.replace('.', '-') }"
+            node_id = f"{ID_PREFIX}-section-{code.replace('.', '-') }"
             node = {"id": node_id, "stableAnchor": node_id, "title": f"{code} {section_title}", "kind": "section", "sourceUrl": BOOK_URL, "license": LICENSE, "contentPath": f"editions/{EDITION_ID}/sections/{node_id}.json", "children": []}
             section_nodes[code] = {"node": node, "blocks": []}
             children.append(node)
-        intro_id = f"louis-chapter-{number}-intro"
+        intro_id = f"{ID_PREFIX}-chapter-{number}-intro"
         intro = {"id": intro_id, "stableAnchor": intro_id, "title": f"Chapter {number} introduction and chapter resources", "kind": "subsection", "sourceUrl": BOOK_URL, "license": LICENSE, "contentPath": f"editions/{EDITION_ID}/sections/{intro_id}.json", "children": []}
         chapter = {"id": chapter_id, "stableAnchor": chapter_id, "title": f"Chapter {number}: {title}", "kind": "chapter", "sourceUrl": BOOK_URL, "license": LICENSE, "children": [intro, *children]}
         chapter_nodes[number] = {"node": chapter, "intro": {"node": intro, "blocks": []}}
 
-    front = {"id": "louis-front-matter", "stableAnchor": "louis-front-matter", "title": "Front matter", "kind": "front-matter", "sourceUrl": BOOK_URL, "license": LICENSE, "contentPath": f"editions/{EDITION_ID}/sections/louis-front-matter.json", "children": []}
+    front = {"id": FRONT_MATTER_ID, "stableAnchor": FRONT_MATTER_ID, "title": "Front matter", "kind": "front-matter", "sourceUrl": BOOK_URL, "license": LICENSE, "contentPath": f"editions/{EDITION_ID}/sections/{FRONT_MATTER_ID}.json", "children": []}
     front_blocks = []
     appendix_nodes = []
     appendix_by_letter = {}
     for letter, title in zip("ABCDEFGHIJKLM", APPENDICES):
-        node_id = f"louis-appendix-{letter.lower()}"
+        node_id = f"{ID_PREFIX}-appendix-{letter.lower()}"
         node = {"id": node_id, "stableAnchor": node_id, "title": f"Appendix {letter}: {title}", "kind": "back-matter", "sourceUrl": BOOK_URL, "license": LICENSE, "contentPath": f"editions/{EDITION_ID}/sections/{node_id}.json", "children": []}
         appendix_nodes.append(node)
         appendix_by_letter[letter] = {"node": node, "blocks": []}
-    misc_node = {"id": "louis-back-matter", "stableAnchor": "louis-back-matter", "title": "Acknowledgments and back matter", "kind": "back-matter", "sourceUrl": BOOK_URL, "license": LICENSE, "contentPath": f"editions/{EDITION_ID}/sections/louis-back-matter.json", "children": []}
+    misc_node = {"id": BACK_MATTER_ID, "stableAnchor": BACK_MATTER_ID, "title": "Acknowledgments and back matter", "kind": "back-matter", "sourceUrl": BOOK_URL, "license": LICENSE, "contentPath": f"editions/{EDITION_ID}/sections/{BACK_MATTER_ID}.json", "children": []}
     misc_blocks = []
 
     current_bucket = ("front", None)
     scanned_pages = 0
+    contents_pages = 0
     empty_pages = []
     figure_captions = 0
     assets = []
@@ -208,6 +249,9 @@ def import_pdf(pdf_path: Path, output: Path) -> dict:
             empty_pages.append(page_number)
             continue
         scanned_pages += 1
+        if is_contents_page(raw):
+            contents_pages += 1
+            continue
         head = " ".join(lines[:8])
         chapter_match = re.search(r"(?:CHAPTER\s+)([1-9])\s*:\s*", head, re.I)
         if chapter_match:
@@ -244,31 +288,37 @@ def import_pdf(pdf_path: Path, output: Path) -> dict:
             target = appendix_by_letter[bucket_key]["blocks"]
             node_id = appendix_by_letter[bucket_key]["node"]["id"]
         elif bucket_type == "misc":
-            target, node_id = misc_blocks, "louis-back-matter"
+            target, node_id = misc_blocks, BACK_MATTER_ID
         else:
-            target, node_id = front_blocks, "louis-front-matter"
+            target, node_id = front_blocks, FRONT_MATTER_ID
         for paragraph in paragraphs:
             if re.match(r"^(?:Table of Contents|CONTENTS|PREFACE\s*\|?)$", paragraph, re.I):
                 continue
             block = classify_block(paragraph, page_number, node_id, len(target))
+            if block["type"] == "list" and target and target[-1]["type"] in {"list", "learning-objectives"}:
+                target[-1].setdefault("items", []).extend(block.get("items", []))
+                continue
+            if block["type"] == "heading" and target and target[-1]["type"] == "heading" and target[-1].get("text", "").casefold() == block.get("text", "").casefold():
+                continue
             if paragraph.lower().startswith("figure "):
                 figure_captions += 1
             caption = block.get("caption", "")
-            explicitly_cc_by = re.search(r"\bCC\s*BY\b", caption, re.I) and not re.search(r"\bCC\s*BY\s*-?\s*NC\b", caption, re.I)
+            asset_credit = f"{caption} {block.get('attribution', '')}"
+            explicitly_cc_by = re.search(r"\bCC\s*BY\b", asset_credit, re.I) and not re.search(r"\bCC\s*BY\s*-?\s*NC\b", asset_credit, re.I)
             if block.get("type") == "figure" and explicitly_cc_by:
                 try:
                     page_images = reader.pages[page_number - 1].images
                     if len(page_images) == 1:
                         image = page_images[0]
                         extension = image.image.format.lower()
-                        asset_id = f"louis-figure-{stable_id(f'{page_number}:{caption}')[:12]}"
+                        asset_id = f"{ID_PREFIX}-figure-{stable_id(f'{page_number}:{caption}')[:12]}"
                         relative_path = f"editions/{EDITION_ID}/assets/{asset_id}.{extension}"
                         image_data = image.data
                         image_hash = hashlib.sha256(image_data).hexdigest()
                         media_type = "image/jpeg" if extension in {"jpg", "jpeg"} else f"image/{extension}"
                         block["assetId"] = asset_id
                         block["note"] = "Image hosted by Lycium under the figure's explicit CC BY attribution in the source edition."
-                        attribution = f"{caption} Source edition: General Chemistry, LOUIS, 2022, PDF p. {page_number}."
+                        attribution = f"{caption} {block.get('attribution', '')} Source edition: {PUBLICATION_METADATA['title']}, {PUBLICATION_METADATA['publisher']}, {EDITION_METADATA['publishedAt']}, PDF p. {page_number}."
                         assets.append({"id": asset_id, "contentNodeId": node_id, "path": relative_path, "mediaType": media_type, "sha256": image_hash, "alt": caption, "caption": caption, "attribution": attribution, "license": {"identifier": "CC-BY-4.0", "name": "Creative Commons Attribution 4.0 International", "url": "https://creativecommons.org/licenses/by/4.0/", "attribution": attribution}})
                         asset_bytes[relative_path] = image_data
                 except Exception as exc:
@@ -276,6 +326,9 @@ def import_pdf(pdf_path: Path, output: Path) -> dict:
             target.append(block)
 
     edition_root = output / "editions" / EDITION_ID
+    original_document_path = EDITION_METADATA.get("originalDocumentPath")
+    if original_document_path:
+        copy_source_document(pdf_path, output, original_document_path)
     section_dir = edition_root / "sections"
     section_dir.mkdir(parents=True, exist_ok=True)
     assets_dir = edition_root / "assets"
@@ -292,7 +345,7 @@ def import_pdf(pdf_path: Path, output: Path) -> dict:
         intro = chapter_nodes[number]["intro"]
         if not intro["blocks"]:
             chapter_nodes[number]["node"]["children"] = [node for node in chapter_nodes[number]["node"]["children"] if node["id"] != intro["node"]["id"]]
-    shard_map = {"louis-front-matter": front_blocks, "louis-back-matter": misc_blocks}
+    shard_map = {FRONT_MATTER_ID: front_blocks, BACK_MATTER_ID: misc_blocks}
     shard_map.update({data["node"]["id"]: data["blocks"] for data in section_nodes.values()})
     shard_map.update({data["node"]["id"]: data["blocks"] for data in (chapter_nodes[n]["intro"] for n, _, _ in CHAPTERS)})
     shard_map.update({data["node"]["id"]: data["blocks"] for data in appendix_by_letter.values()})
@@ -306,19 +359,12 @@ def import_pdf(pdf_path: Path, output: Path) -> dict:
         blocks = shard_map[node["id"]]
         path = section_dir / f"{node['id']}.json"
         payload = {"contentNodeId": node["id"], "editionId": EDITION_ID, "sourceArtifactSha256": artifact_hash, "blocks": blocks}
-        path.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", "utf-8")
+        write_json(path, payload, indent=None)
         for block in blocks:
-            text = block.get("text") or block.get("caption", "")
-            if block.get("sourceText"):
-                text = f"{text}\n{block['sourceText']}"
-            if len(text) < 20:
-                continue
-            passage_key = ":".join((EDITION_ID, node["id"], block["id"]))
-            passage_id = f"passage-{stable_id(passage_key)}"
-            source_page = block.get("sourcePage")
-            passage = {"id": passage_id, "contentNodeId": node["id"], "stableAnchor": block["id"], "text": text, "sourcePage": source_page, "sourceUrl": BOOK_URL, "attribution": ATTRIBUTION, "license": LICENSE}
-            passages.append(passage)
-    nested_content = [front, *(chapter_nodes[number]["node"] for number, _, _ in CHAPTERS), {"id": "louis-appendices", "stableAnchor": "louis-appendices", "title": "Appendices", "kind": "part", "sourceUrl": BOOK_URL, "license": LICENSE, "children": appendix_nodes}, misc_node]
+            passage = passage_from_block(edition_id=EDITION_ID, node_id=node["id"], block=block, source_url=BOOK_URL, attribution=ATTRIBUTION, license_data=LICENSE, source_page=block.get("sourcePage"))
+            if passage:
+                passages.append(passage)
+    nested_content = [front, *(chapter_nodes[number]["node"] for number, _, _ in CHAPTERS), {"id": APPENDICES_ID, "stableAnchor": APPENDICES_ID, "title": "Appendices", "kind": "part", "sourceUrl": BOOK_URL, "license": LICENSE, "children": appendix_nodes}, misc_node]
     nodes = []
     def flatten(items):
         for item in items:
@@ -328,13 +374,11 @@ def import_pdf(pdf_path: Path, output: Path) -> dict:
     warnings = ["Figure images without a verified permissive asset-level license were omitted; some source figures are CC BY-NC-SA.", "Tables preserve extracted source text; cell boundaries, complex page layout, and some mathematical typography may need editorial review."]
     if empty_pages:
         warnings.append(f"No extractable text found on {len(empty_pages)} pages: {', '.join(map(str, empty_pages[:30]))}{'…' if len(empty_pages) > 30 else ''}.")
-    edition = {"id": EDITION_ID, "publicationId": PUBLICATION_ID, "version": "LOUIS 2022 PDF normalized text", "publishedAt": "2022", "importedAt": "reproducible-local-import", "sourceUrl": BOOK_URL, "sourceArtifactSha256": artifact_hash, "sourceArtifactName": pdf_path.name, "language": "en", "academicLevel": "College and dual enrollment", "content": nested_content, "assets": assets, "searchIndexPath": f"editions/{EDITION_ID}/search-index.json", "importReport": {"status": "partial", "nodeCount": len(nodes), "passageCount": len(passages), "assetCount": len(assets), "sourcePageCount": len(reader.pages), "textPageCount": scanned_pages, "figureCaptionCount": figure_captions, "warnings": warnings}}
-    publication = {"id": PUBLICATION_ID, "title": "General Chemistry", "subtitle": "For Science Majors", "authors": ["Allison Soult", "Andrew Eklund", "Carol Martinez", "Don Frantz", "Donald Carpenetti", "Edward J. Neth", "Emad El-Giar", "George Kaminski", "Jason Powell", "Jennifer Look", "Klaus Theopold", "Mark Blaser", "Paul Flowers", "Paul Hooker", "Richard Langley", "Simon Bott", "Thomas Sorensen", "Troy Milliken", "Vicki Moravec", "William R. Robinson"], "editors": ["Conrad Jones", "David Dunaway", "John B. Hopkins", "Soma Mukherjee", "Yu Wang"], "publisher": "LOUIS: The Louisiana Library Network", "publishedAt": "2022", "subjects": ["Chemistry"], "tags": ["general chemistry", "atoms", "molecules", "stoichiometry", "open textbook"], "language": "en", "academicLevel": "College and dual enrollment", "sourceUrl": BOOK_URL, "license": {**LICENSE, "exceptions": [{"scope": "Figure, table, and other embedded assets", "license": "Varies by asset; some are CC BY-NC-SA 4.0", "note": "Embedded visual assets are omitted unless an individual reuse license is verified."}]}, "editionIds": [EDITION_ID]}
-    (edition_root / "edition.json").write_text(json.dumps(edition, ensure_ascii=False, indent=2) + "\n", "utf-8")
-    (edition_root / "search-index.json").write_text(json.dumps({"editionId": EDITION_ID, "passages": passages}, ensure_ascii=False, separators=(",", ":")) + "\n", "utf-8")
-    manifest = {"contractVersion": "library-v1", "publications": [publication], "editions": [edition]}
-    output.mkdir(parents=True, exist_ok=True)
-    (output / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", "utf-8")
+    edition = {"id": EDITION_ID, "publicationId": PUBLICATION_ID, **EDITION_METADATA, "sourceUrl": BOOK_URL, "sourceArtifactSha256": artifact_hash, "sourceArtifactName": pdf_path.name, "content": nested_content, "assets": assets, "searchIndexPath": f"editions/{EDITION_ID}/search-index.json", "importReport": {"status": "partial", "nodeCount": len(nodes), "passageCount": len(passages), "assetCount": len(assets), "sourcePageCount": len(reader.pages), "textPageCount": scanned_pages, "excludedContentsPageCount": contents_pages, "figureCaptionCount": figure_captions, "warnings": warnings}}
+    publication = {"id": PUBLICATION_ID, **PUBLICATION_METADATA, "sourceUrl": BOOK_URL, "license": LICENSE, "editionIds": [EDITION_ID]}
+    write_json(edition_root / "edition.json", edition)
+    write_json(edition_root / "search-index.json", {"editionId": EDITION_ID, "passages": passages}, indent=None)
+    merge_manifest(output, publication, edition)
     return edition["importReport"]
 
 
