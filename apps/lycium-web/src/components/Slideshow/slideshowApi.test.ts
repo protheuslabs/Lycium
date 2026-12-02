@@ -19,6 +19,26 @@ describe("Slideshow SVG export", () => {
 });
 
 describe("Slideshow agent lock enforcement", () => {
+  it("shares lock-preserving slide replacement with human editor commands", () => {
+    const document = createSlideshowDocument(), slide = document.slides[0]!;
+    const locked = { ...createObject("rectangle", { x: 4, y: 5, width: 20, height: 20, locked: true }), id: "fixed", instanceId: "fixed-instance", lineageId: "fixed-lineage" };
+    slide.objects = [locked as typeof slide.objects[number]];
+    const api = new SlideshowApi(document);
+    const changed = { ...slide, objects: [] };
+    const result = api.execute({ operation: "replaceSlide", slide: changed });
+    expect(result.ok).toBe(true);
+    expect(result.document.slides[0]!.objects.map(item => item.id)).toContain("fixed");
+    expect(api.execute({ operation: "replaceSlide", slide: { ...changed, objects: [{ ...locked, x: 400 } as typeof locked] } }).document.slides[0]!.objects[0]!.x).toBe(4);
+  });
+
+  it("validates and inserts source-backed scientific visuals through the same command API", () => {
+    const document = createSlideshowDocument(), api = new SlideshowApi(document), slideId = document.slides[0]!.id;
+    const result = api.execute({ operation: "insertSourceVisual", slideId, sourceTool: "periodic-table", title: "Periodic Table", sourceDocument: { schema: "chemistry-core-elements-v1" }, svg: '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12"></svg>', width: 12, height: 12 });
+    expect(result.ok).toBe(true);
+    expect(result.document.slides[0]!.objects.find(item => item.type === "slide-instrument")).toMatchObject({ type: "slide-instrument", sourceTool: "periodic-table" });
+    expect(result.document.assets).toHaveLength(1);
+  });
+
   it("rejects updates and deletion of locked slide backgrounds", () => {
     const document = createSlideshowDocument(), slide = createSlide("blank");
     const background = { ...createObject("image", { x: 0, y: 0, width: 1280, height: 720, assetId: "pdf-page", locked: true }), id: "locked-page", instanceId: "locked-instance", lineageId: "locked-lineage" };

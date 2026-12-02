@@ -78,3 +78,39 @@
 }
 .tool-workspace-header .sandbox-file-menu-popover { color: var(--lycium-color-text); }
 .tool-workspace-header-actions .fc-header-actions { margin-left: 0; }
+
+.tool-workspace-header.is-compact {
+  min-height: 44px;
+  height: 44px;
+  flex-wrap: nowrap;
+  gap: .7rem;
+  padding: 0 .85rem;
+}
+.tool-workspace-header.is-compact h1 {
+  position: static;
+  flex: 0 0 auto;
+  margin: 0;
+  font-family: inherit;
+  font-size: .95rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1;
+  transform: none;
+}
+.tool-workspace-document-controls { display:flex; min-width:0; align-items:center; gap:.55rem; }
+.tool-workspace-document-title { min-width:5rem; max-width:min(28vw,22rem); overflow:hidden; color:inherit; font-family:inherit; font-size:.82rem; font-weight:600; line-height:1.2; text-overflow:ellipsis; white-space:nowrap; }
+.tool-workspace-document-input { box-sizing:border-box; width:min(26vw,20rem); min-width:5rem; padding:.32rem .45rem; border:1px solid transparent; border-radius:.35rem; outline:0; color:inherit; background:transparent; font-family:inherit; font-size:.82rem; font-weight:600; line-height:1.2; }
+.tool-workspace-document-input:hover,.tool-workspace-document-input:focus { border-color:#58616a; background:#22272b; }
+.tool-workspace-save-status { color:#a8c9b7; font-size:.7rem; white-space:nowrap; }
+.tool-workspace-header.is-compact .tool-workspace-header-actions { gap:.3rem; }
+.tool-workspace-header.is-compact .tool-workspace-header-actions>button { color:inherit; }
+.tool-workspace-document-nav { padding:.3rem .45rem; border:0; border-left:1px solid #42494f; border-radius:0; color:#d7dfdc; background:transparent; font-family:inherit; font-size:.72rem; font-weight:500; line-height:1; cursor:pointer; white-space:nowrap; }
+.tool-workspace-document-nav:hover { color:#fff; }
+@media (max-width: 599px) {
+  .tool-workspace-header.is-compact { gap:.4rem; padding-inline:.45rem; }
+  .tool-workspace-header.is-compact h1 { font-size:.82rem; }
+  .tool-workspace-header.is-compact .tool-workspace-back { font-size:.7rem; }
+  .tool-workspace-document-controls { gap:.25rem; }
+  .tool-workspace-document-title,.tool-workspace-document-input { width:5.5rem; max-width:23vw; min-width:3.75rem; font-size:.7rem; }
+  .tool-workspace-save-status { display:none; }
+}

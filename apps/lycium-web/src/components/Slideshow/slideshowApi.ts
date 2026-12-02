@@ -18,8 +18,10 @@ export type SlideshowCommand =
   | { operation: "unlockObject"; slideId: string; objectId: string }
   | { operation: "deleteObject"; slideId: string; objectId: string }
   | { operation: "insertInstrument"; slideId: string; tool: SnapshotTool; sourceDocument: unknown; x?: number; y?: number }
+  | { operation: "insertSourceVisual"; slideId: string; sourceTool: "blackboard" | "periodic-table"; title: string; sourceDocument: unknown; svg: string; width: number; height: number; x?: number; y?: number }
   | { operation: "alignObjects"; slideId: string; objectIds: string[]; layout: Parameters<typeof arrange>[2] }
-  | { operation: "setSpeakerNotes"; slideId: string; notes: string };
+  | { operation: "setSpeakerNotes"; slideId: string; notes: string }
+  | { operation: "replaceSlide"; slide: SlideshowDocument["slides"][number]; unlockIds?: string[] };
 
 const id = (prefix: string) => `${prefix}-${crypto.randomUUID()}`;
 function checked(document: SlideshowDocument) { return parseSlideshow(document); }
@@ -77,6 +79,11 @@ export class SlideshowApi {
   }
   private apply(document: SlideshowDocument, command: SlideshowCommand): { document: SlideshowDocument; ids: string[] } {
     const slideIndex = (slideId: string) => { const index = document.slides.findIndex(slide => slide.id === slideId); if (index < 0) throw new Error(`Slide ${slideId} was not found.`); return index; };
+    if (command.operation === "replaceSlide") {
+      const index = slideIndex(command.slide.id), slides = [...document.slides];
+      slides[index] = preserveLockedSlideshowObjects(slides[index]!, command.slide, command.unlockIds ?? []);
+      return { document: { ...document, slides }, ids: [command.slide.id] };
+    }
     if (command.operation === "setPresentationTitle") return { document: { ...document, title: command.title }, ids: [document.id] };
     if (command.operation === "setPresentationTheme") return { document: { ...document, theme: command.theme }, ids: [document.id] };
     if (command.operation === "createSlide") { const slide = createSlide(command.layout ?? "blank", command.title ?? `Slide ${document.slides.length + 1}`), slides = [...document.slides]; const at = command.afterSlideId ? slideIndex(command.afterSlideId) + 1 : slides.length; slides.splice(at, 0, slide); return { document: { ...document, slides }, ids: [slide.id] }; }
@@ -91,6 +98,13 @@ export class SlideshowApi {
       const capture = captureInstrumentDocument(command.tool, command.sourceDocument as never), assetId = id("asset"), asset: BlackboardAsset = { id: assetId, mimeType: "image/svg+xml", dataUrl: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(capture.svg)}`, width: capture.width, height: capture.height }, object = createObject("instrument", { x: command.x ?? 670, y: command.y ?? 190, width: 500, height: 288, assetId, toolType: command.tool, documentVersion: 1, sourceDocument: capture.sourceDocument, renderOptions: capture.renderOptions }) as SlideshowObject;
       object.instanceId = id("instance"); object.lineageId = id("lineage"); slides[index] = { ...slide, objects: [...slide.objects, object] }; return { document: { ...document, slides, assets: [...document.assets, asset] }, ids: [object.id] };
     }
+    if (command.operation === "insertSourceVisual") {
+      const assetId = id("asset"), width = command.width, height = command.height;
+      const asset: BlackboardAsset = { id: assetId, mimeType: "image/svg+xml", dataUrl: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(command.svg)}`, width, height };
+      const object = { id: id("source"), type: "slide-instrument" as const, x: command.x ?? 120, y: command.y ?? 120, width: Math.min(width, 900), height: Math.min(height, 560), rotation: 0, layer: Math.max(0, ...slide.objects.map(item => item.layer + 1)), locked: false, style: { stroke: "transparent", fill: "transparent", strokeWidth: 0, opacity: 1, dash: "solid" as const, fontSize: 24, fontWeight: 400 as const, fontFamily: "sans-serif" as const, textAlign: "left" as const }, assetId, sourceTool: command.sourceTool, sourceDocument: structuredClone(command.sourceDocument), renderOptions: { renderer: "source-instrument-v1", title: command.title }, instanceId: id("instance"), lineageId: id("lineage") } as SlideshowObject;
+      slides[index] = { ...slide, objects: [...slide.objects, object] };
+      return { document: { ...document, slides, assets: [...document.assets, asset] }, ids: [object.id] };
+    }
     if (command.operation === "addObject") { const raw = "type" in command.object && "style" in command.object && "id" in command.object ? command.object as BlackboardObject : createObject(command.object.type, command.object as CreateObjectSpec); const object = { ...structuredClone(raw), instanceId: "instanceId" in raw ? raw.instanceId : id("instance"), lineageId: "lineageId" in raw ? raw.lineageId : id("lineage") } as SlideshowObject; slides[index] = { ...slide, objects: [...slide.objects, object] }; return { document: { ...document, slides }, ids: [object.id] }; }
     if (command.operation === "updateObject") { if (["id", "type", "instanceId", "lineageId"].some(key => key in command.patch)) throw new Error("Object identity and type cannot be changed by an update command."); let found = false; slides[index] = { ...slide, objects: slide.objects.map(object => { if (object.id !== command.objectId) return object; found = true; if (object.locked) throw new Error("Locked objects cannot be edited. Unlock the object first."); return { ...object, ...command.patch, style: command.patch.style ? { ...object.style, ...command.patch.style } : object.style } as SlideshowObject; }) }; if (!found) throw new Error(`Object ${command.objectId} was not found.`); return { document: { ...document, slides }, ids: [command.objectId] }; }
     if (command.operation === "unlockObject") { let found = false; slides[index] = { ...slide, objects: slide.objects.map(object => { if (object.id !== command.objectId) return object; found = true; return { ...object, locked: false } as SlideshowObject; }) }; if (!found) throw new Error(`Object ${command.objectId} was not found.`); return { document: { ...document, slides }, ids: [command.objectId] }; }
@@ -102,11 +116,13 @@ export class SlideshowApi {
 
 function validateCommand(value: unknown): asserts value is SlideshowCommand {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Command must be a JSON object.");
-  const command = value as Record<string, unknown>, operations = ["setPresentationTitle", "setPresentationTheme", "createSlide", "duplicateSlide", "moveSlide", "deleteSlide", "setLayout", "setSlideTransition", "addObject", "updateObject", "unlockObject", "deleteObject", "insertInstrument", "alignObjects", "setSpeakerNotes"];
+  const command = value as Record<string, unknown>, operations = ["setPresentationTitle", "setPresentationTheme", "createSlide", "duplicateSlide", "moveSlide", "deleteSlide", "setLayout", "setSlideTransition", "addObject", "updateObject", "unlockObject", "deleteObject", "insertInstrument", "insertSourceVisual", "alignObjects", "setSpeakerNotes", "replaceSlide"];
   if (typeof command.operation !== "string" || !operations.includes(command.operation)) throw new Error("Command has an unsupported operation.");
   if (command.operation === "setPresentationTitle" && (typeof command.title !== "string" || command.title.length > 200)) throw new Error("Presentation title must be 200 characters or fewer.");
   if (command.operation === "setPresentationTheme" && !["scientific-blue", "midnight", "paper"].includes(String(command.theme))) throw new Error("Presentation theme is unsupported.");
   if (command.operation === "setSlideTransition" && !["instant", "fade"].includes(String(command.transition))) throw new Error("Slide transition must be instant or fade.");
-  if (JSON.stringify(command).length > 500_000) throw new Error("A command exceeds the 500 KB input limit.");
+  const serializedLength = JSON.stringify(command).length, limit = command.operation === "insertSourceVisual" ? 10_500_000 : command.operation === "replaceSlide" ? 2_000_000 : 500_000;
+  if (serializedLength > limit) throw new Error(`A command exceeds the ${Math.round(limit / 1_000_000 * 10) / 10} MB input limit.`);
+  if (command.operation === "insertSourceVisual" && (typeof command.svg !== "string" || command.svg.length > 10_000_000 || !command.svg.trimStart().startsWith("<svg") || /<script\b|<foreignObject\b|\son\w+\s*=|(?:href|src)\s*=\s*["']https?:/i.test(command.svg) || typeof command.title !== "string" || command.title.length > 300 || ![command.width, command.height].every(value => typeof value === "number" && Number.isFinite(value) && value > 0 && value <= 20_000) || !["blackboard", "periodic-table"].includes(String(command.sourceTool)))) throw new Error("Source visual is invalid or exceeds supported limits.");
   for (const key of ["slideId", "objectId"] as const) if (key in command && (typeof command[key] !== "string" || command[key].length > 200)) throw new Error(`Command ${key} must be a short string.`);
 }
