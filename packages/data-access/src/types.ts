@@ -65,19 +65,20 @@ export type LyciumRepositorySet = {
   generation?: GenerationRepository;
 };
 
-export type LibrarySearchFilters = { subject?: string; publicationId?: string; editionId?: string; includeHistorical?: boolean };
-export type LibrarySearchHit = { publication: LibraryPublication; edition: LibraryEdition; node: LibraryContentNode; passage: LibraryPassage; score: number; matchedTerms: string[] };
+export type LibrarySearchFilters = { subject?: string; publicationId?: string; editionId?: string; includeHistorical?: boolean; offset?: number };
+export type LibrarySearchHit = { publication: LibraryPublication; edition: LibraryEdition; node: LibraryContentNode; passage: LibraryPassage; score: number; matchedTerms: string[]; snippet?: string };
 export type LibraryRepository = {
   listPublications(filters?: LibrarySearchFilters): Promise<LibraryPublication[]>;
   getPublication(publicationId: string): Promise<LibraryPublication | null>;
   listEditions(publicationId: string): Promise<LibraryEdition[]>;
+  listEditionsForPublications(publicationIds: string[]): Promise<Record<string, LibraryEdition[]>>;
   getTableOfContents(editionId: string): Promise<LibraryContentNode[]>;
   getSection(sectionId: string): Promise<LibraryContentNode | null>;
   getPassage(passageId: string): Promise<LibraryPassage | null>;
   searchLibrary(query: string, filters?: LibrarySearchFilters, limit?: number): Promise<LibrarySearchHit[]>;
-  searchPublication(editionId: string, query: string, limit?: number): Promise<LibrarySearchHit[]>;
+  searchPublication(editionId: string, query: string, limit?: number, offset?: number): Promise<LibrarySearchHit[]>;
   getRelatedAssets(contentNodeId: string): Promise<LibraryEdition["assets"]>;
-  resolveCitation(nodeId: string, passageId?: string): Promise<LibraryCitation | null>;
+  resolveCitation(nodeId: string, passageId?: string, editionId?: string): Promise<LibraryCitation | null>;
 };
 
 export type LyciumRuntimeConfig = {

@@ -1,0 +1,359 @@
+import { createHash } from "node:crypto";
+import { readFile, stat } from "node:fs/promises";
+import path from "node:path";
+import process from "node:process";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const defaultDataRoot = path.join(ROOT, "apps/lycium-web/public/library-data");
+const args = process.argv.slice(2);
+const valueAfter = name => { const index = args.indexOf(name); return index < 0 ? undefined : args[index + 1]; };
+const argValue = name => args.find(value => value.startsWith(`${name}=`))?.slice(name.length + 1) ?? valueAfter(name);
+const apply = args.includes("--apply");
+const publicationFilter = argValue("--publication");
+const manifestPath = path.resolve(argValue("--manifest") ?? path.join(defaultDataRoot, "manifest.json"));
+const dataRoot = path.resolve(argValue("--data-root") ?? path.dirname(manifestPath));
+const apiRoot = (process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").replace(/\/$/, "");
+const adminKey = process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
+const publicBucket = process.env.SUPABASE_LIBRARY_PUBLIC_BUCKET ?? "library-public";
+const privateBucket = process.env.SUPABASE_LIBRARY_PRIVATE_BUCKET ?? "library-private";
+const sourceArtifactRoot = path.resolve(process.env.LYCIUM_LIBRARY_SOURCE_ARTIFACT_DIR ?? path.join(ROOT, "scripts/library/source-artifacts"));
+const BATCH_SIZE = 250;
+const errors = [];
+const warnings = [];
+const publications = [];
+const editions = [];
+const sources = [];
+const nodes = [];
+const passages = [];
+const assets = [];
+const uploadedAssets = [];
+const localAssetById = new Map();
+const allNodeIds = new Set();
+const allPassageIds = new Set();
+const allAssetIds = new Set();
+
+function fail(message) { errors.push(message); }
+function requireString(value, label) {
+  if (typeof value !== "string" || !value.trim()) { fail(`${label} is required.`); return ""; }
+  return value.trim();
+}
+function statusOf(value, fallback = "draft") { return ["draft", "published", "restricted"].includes(value) ? value : fallback; }
+function isRedistributable(identifier) {
+  const normalized = String(identifier ?? "").toUpperCase().replaceAll("_", "-").replaceAll(" ", "-");
+  return normalized === "CC0" || normalized === "PUBLIC-DOMAIN" || /^CC-BY-(SA-)?\d/.test(normalized);
+}
+function contentAddressedPath(digest) { return `sha256/${digest.slice(0, 2)}/${digest}`; }
+function sourceId(type, id) { return `library-source:${type}:${id}`; }
+function resolveLocal(relative, label) {
+  const resolved = path.resolve(dataRoot, relative);
+  if (resolved !== dataRoot && !resolved.startsWith(`${dataRoot}${path.sep}`)) throw new Error(`${label} escapes the Library data directory.`);
+  return resolved;
+}
+async function loadJson(relative, label) {
+  const fullPath = resolveLocal(relative, label);
+  return JSON.parse(await readFile(fullPath, "utf8"));
+}
+function licenseIsValid(license, label) {
+  if (!license || typeof license !== "object") { fail(`${label}: license metadata is missing.`); return false; }
+  const id = requireString(license.identifier, `${label}: license identifier`);
+  requireString(license.attribution, `${label}: attribution`);
+  if (license.url && !/^https?:\/\//i.test(license.url)) fail(`${label}: license URL must use HTTP or HTTPS.`);
+  return isRedistributable(id);
+}
+
+async function validateAndBuild() {
+  const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+  if (manifest.contractVersion !== "library-v1") fail(`Unsupported Library contract version: ${manifest.contractVersion ?? "missing"}.`);
+  if (!Array.isArray(manifest.publications) || !Array.isArray(manifest.editions)) fail("Manifest must contain publication and edition arrays.");
+  const selected = publicationFilter ? manifest.publications.filter(item => item.id === publicationFilter) : manifest.publications;
+  if (!selected.length) fail(publicationFilter ? `Publication not found: ${publicationFilter}` : "No publications are present in the manifest.");
+  const selectedIds = new Set(selected.map(item => item.id));
+
+  for (const publication of selected) {
+    const label = `publication ${publication.id ?? "(missing id)"}`;
+    const id = requireString(publication.id, `${label} id`);
+    requireString(publication.title, `${label} title`);
+    requireString(publication.publisher, `${label} publisher`);
+    const sourceUrl = requireString(publication.sourceUrl, `${label} source URL`);
+    if (!/^https?:\/\//i.test(sourceUrl)) fail(`${label}: source URL must use HTTP or HTTPS.`);
+    if (!Array.isArray(publication.subjects) || !Array.isArray(publication.authors)) fail(`${label}: subjects and authors must be arrays.`);
+    const licensable = licenseIsValid(publication.license, label);
+    const publicationStatus = statusOf(publication.status);
+    if (publication.status !== publicationStatus) fail(`${label}: status must explicitly be draft, published, or restricted.`);
+    if (publicationStatus === "published" && !licensable) fail(`${label}: a published record requires a redistribution-compatible license.`);
+    const publicationSourceId = sourceId("publication", id);
+    sources.push({
+      id: publicationSourceId, source_kind: "publisher", source_url: sourceUrl,
+      external_identifier: publication.isbn ?? publication.externalIdentifiers?.[0]?.value ?? null,
+      source_version: publication.publishedAt ?? null, license: publication.license,
+      metadata: { record_type: "publication", publication_id: id }, status: publicationStatus,
+    });
+    publications.push({
+      id, title: publication.title, subtitle: publication.subtitle ?? null, description: publication.description ?? null,
+      publication_type: publication.publicationType ?? "textbook",
+      authors: publication.authors, editors: publication.editors ?? [], publisher: publication.publisher,
+      published_at: publication.publishedAt ?? null, subjects: publication.subjects, tags: publication.tags ?? [],
+      language: publication.language ?? "en", academic_level: publication.academicLevel ?? null, source_url: sourceUrl,
+      source_record_id: publicationSourceId, cover_asset_id: null, license: publication.license,
+      isbn: publication.isbn ?? null, external_identifiers: publication.externalIdentifiers ?? [], status: publicationStatus,
+    });
+
+    const associated = manifest.editions.filter(edition => edition.publicationId === id);
+    if (!associated.length) fail(`${label}: no editions are linked from the manifest.`);
+    const currentId = publication.editionIds?.[0] ?? associated[0]?.id;
+    for (const edition of associated) {
+      const editionLabel = `edition ${edition.id ?? "(missing id)"}`;
+      const editionId = requireString(edition.id, `${editionLabel} id`);
+      if (!selectedIds.has(edition.publicationId)) continue;
+      const editionStatus = statusOf(edition.status, publicationStatus);
+      if (edition.status !== undefined && edition.status !== editionStatus) fail(`${editionLabel}: status must be draft, published, or restricted.`);
+      if (editionStatus === "published" && publicationStatus !== "published") fail(`${editionLabel}: cannot be published while its publication is not published.`);
+      const editionSourceUrl = requireString(edition.sourceUrl, `${editionLabel} source URL`);
+      const editionSourceId = sourceId("edition", editionId);
+      sources.push({
+        id: editionSourceId, source_kind: "repository", source_url: editionSourceUrl,
+        external_identifier: null, source_version: edition.version ?? null,
+        content_sha256: edition.sourceArtifactSha256 ?? null, license: publication.license,
+        metadata: { record_type: "edition", publication_id: id, edition_id: editionId, source_artifact_name: edition.sourceArtifactName ?? null }, status: editionStatus,
+      });
+      const nodeRows = [];
+      const editionNodeIds = new Set();
+      const appendNodes = async (children, parentId = null) => {
+        for (let order = 0; order < (children ?? []).length; order += 1) {
+          const node = children[order];
+          if (!node || typeof node !== "object") { fail(`${editionLabel}: malformed document node.`); continue; }
+          const nodeId = requireString(node.id, `${editionLabel} node id`);
+          if (allNodeIds.has(nodeId)) fail(`Content node ID is duplicated across editions: ${nodeId}`);
+          allNodeIds.add(nodeId); editionNodeIds.add(nodeId);
+          let blocks = Array.isArray(node.blocks) ? node.blocks : [];
+          if (node.contentPath) {
+            try {
+              const shard = await loadJson(node.contentPath, `${editionLabel} content shard`);
+              if (shard.editionId !== editionId || shard.contentNodeId !== nodeId || !Array.isArray(shard.blocks)) fail(`${editionLabel}/${nodeId}: content shard references do not match.`);
+              else blocks = shard.blocks;
+            } catch (error) { fail(`${editionLabel}/${nodeId}: could not read content shard: ${error.message}`); }
+          }
+          const visibleBlocks = blocks.filter(block => {
+            if (block?.withheld) return false;
+            if (block?.license?.identifier && !isRedistributable(block.license.identifier)) return false;
+            return true;
+          });
+          const row = {
+            id: nodeId, edition_id: editionId, parent_node_id: parentId,
+            stable_anchor: node.stableAnchor ?? nodeId, title: requireString(node.title, `${editionLabel}/${nodeId} title`),
+            kind: node.kind, sort_order: order, source_url: node.sourceUrl ?? editionSourceUrl,
+            content_path: node.contentPath ?? null, attribution: node.attribution ?? null,
+            license: node.license ?? publication.license, blocks: visibleBlocks,
+          };
+          nodeRows.push(row);
+          nodes.push(row);
+          if (blocks.length !== visibleBlocks.length) warnings.push(`${editionLabel}/${nodeId}: excluded ${blocks.length - visibleBlocks.length} withheld content block(s).`);
+          await appendNodes(node.children, nodeId);
+        }
+      };
+      await appendNodes(edition.content);
+      const searchIndex = edition.searchIndexPath ? await loadJson(edition.searchIndexPath, `${editionLabel} search index`) : { passages: edition.passages ?? [] };
+      if (!Array.isArray(searchIndex.passages)) fail(`${editionLabel}: search index must contain a passage array.`);
+      let importedPassages = 0;
+      for (const passage of searchIndex.passages ?? []) {
+        if (passage.status === "withheld" || passage.status === "restricted") { warnings.push(`${editionLabel}: excluded ${passage.status} passage ${passage.id}.`); continue; }
+        if (passage.status !== undefined && !["draft", "published"].includes(passage.status)) fail(`${editionLabel}/${passage.id}: passage status must be draft, published, restricted, or withheld.`);
+        const passageId = requireString(passage.id, `${editionLabel} passage id`);
+        if (allPassageIds.has(passageId)) fail(`Passage ID is duplicated across editions: ${passageId}`);
+        allPassageIds.add(passageId);
+        if (!editionNodeIds.has(passage.contentNodeId)) fail(`${editionLabel}/${passageId}: passage references a missing content node.`);
+        requireString(passage.text, `${editionLabel}/${passageId} text`);
+        const passageLicense = passage.license ?? publication.license;
+        const passageRedistributable = licenseIsValid(passageLicense, `${editionLabel}/${passageId}`);
+        if (editionStatus === "published" && !passageRedistributable) {
+          warnings.push(`${editionLabel}: excluded passage ${passageId} because its redistribution rights are not clear.`);
+          continue;
+        }
+        const page = passage.sourcePage ?? null;
+        if (page !== null && (!Number.isInteger(page) || page < 1)) fail(`${editionLabel}/${passageId}: source page must be a positive integer.`);
+        passages.push({
+          id: passageId, edition_id: editionId, content_node_id: passage.contentNodeId,
+          stable_anchor: passage.stableAnchor ?? passageId, passage_text: passage.text,
+          source_page: page, source_url: passage.sourceUrl ?? editionSourceUrl,
+          attribution: passage.attribution ?? passageLicense.attribution, license: passageLicense,
+          status: editionStatus === "published" ? statusOf(passage.status, editionStatus) : editionStatus,
+        });
+        importedPassages += 1;
+      }
+
+      let importedAssets = 0;
+      for (const asset of edition.assets ?? []) {
+        const assetId = requireString(asset.id, `${editionLabel} asset id`);
+        if (allAssetIds.has(assetId)) fail(`Asset ID is duplicated across editions: ${assetId}`);
+        allAssetIds.add(assetId);
+        if (asset.contentNodeId && !editionNodeIds.has(asset.contentNodeId)) fail(`${editionLabel}/${assetId}: asset references a missing content node.`);
+        const assetPath = resolveLocal(asset.path, `${editionLabel}/${assetId}`);
+        let bytes;
+        try { bytes = await readFile(assetPath); } catch (error) { fail(`${editionLabel}/${assetId}: asset file is missing (${error.message}).`); continue; }
+        const digest = createHash("sha256").update(bytes).digest("hex");
+        if (asset.sha256 && asset.sha256.toLowerCase() !== digest) fail(`${editionLabel}/${assetId}: SHA-256 does not match the manifest.`);
+        const redistributable = licenseIsValid(asset.license, `${editionLabel}/${assetId}`);
+        const accessLevel = editionStatus === "published" && redistributable ? "public" : "restricted";
+        const bucket = accessLevel === "public" ? publicBucket : privateBucket;
+            const storagePath = contentAddressedPath(digest);
+        const fileStats = await stat(assetPath);
+        const row = {
+          id: assetId, edition_id: editionId, content_node_id: asset.contentNodeId ?? null,
+          asset_kind: asset.contentNodeId ? "figure" : asset.id === publication.coverAssetId ? "cover" : "supplemental",
+          storage_bucket: bucket, storage_path: storagePath, external_url: null,
+          media_type: asset.mediaType, content_sha256: digest, file_size_bytes: fileStats.size,
+          alt: asset.alt ?? null, caption: asset.caption ?? null, attribution: asset.attribution,
+          license: asset.license, access_level: accessLevel, source_record_id: editionSourceId,
+          provenance: { source_path: asset.path, original_asset_id: asset.id }, status: editionStatus,
+        };
+        assets.push(row);
+        localAssetById.set(assetId, { filePath: assetPath, row });
+        uploadedAssets.push({ row, filePath: assetPath, redistributable });
+        importedAssets += 1;
+      }
+      if (edition.originalDocumentPath) {
+        if (!edition.originalDocumentRedistributable) {
+          warnings.push(`${editionLabel}: original document is not explicitly cleared for redistribution and will not be copied to public storage.`);
+        } else if (editionStatus === "published") {
+          const originalPath = resolveLocal(edition.originalDocumentPath, `${editionLabel} original document`);
+          try {
+            const bytes = await readFile(originalPath);
+            const digest = createHash("sha256").update(bytes).digest("hex");
+            const storagePath = contentAddressedPath(digest);
+            assets.push({ id: `original-document:${editionId}`, edition_id: editionId, content_node_id: null, asset_kind: "original-document", storage_bucket: publicBucket, storage_path: storagePath, external_url: null, media_type: "application/pdf", content_sha256: digest, file_size_bytes: bytes.length, alt: `${publication.title} original document`, caption: null, attribution: publication.license.attribution, license: publication.license, access_level: "public", source_record_id: editionSourceId, provenance: { source_path: edition.originalDocumentPath }, status: editionStatus });
+            uploadedAssets.push({ row: assets.at(-1), filePath: originalPath, redistributable: true });
+            importedAssets += 1;
+          } catch (error) { fail(`${editionLabel}: cleared original document could not be read: ${error.message}`); }
+        }
+      }
+      if (edition.sourceArtifactName) {
+        const artifactPath = path.resolve(sourceArtifactRoot, path.basename(edition.sourceArtifactName));
+        try {
+          const bytes = await readFile(artifactPath);
+          const digest = createHash("sha256").update(bytes).digest("hex");
+          if (edition.sourceArtifactSha256 && digest !== edition.sourceArtifactSha256.toLowerCase()) fail(`${editionLabel}: source artifact hash does not match the manifest.`);
+          const extension = path.extname(artifactPath).toLowerCase();
+          const mediaType = extension === ".pdf" ? "application/pdf" : extension === ".epub" ? "application/epub+zip" : "application/octet-stream";
+          const storagePath = contentAddressedPath(digest);
+          const row = {
+            id: `source-artifact:${editionId}`, edition_id: editionId, content_node_id: null,
+            asset_kind: "source-artifact", storage_bucket: privateBucket, storage_path: storagePath,
+            external_url: null, media_type: mediaType, content_sha256: digest, file_size_bytes: bytes.length,
+            alt: null, caption: `Restricted acquisition artifact: ${path.basename(artifactPath)}`,
+            attribution: publication.license.attribution, license: publication.license,
+            access_level: "restricted", source_record_id: editionSourceId,
+            provenance: { artifact_name: path.basename(artifactPath), redistribution: "private-archive-only" }, status: editionStatus,
+          };
+          assets.push(row);
+          uploadedAssets.push({ row, filePath: artifactPath, redistributable: false });
+          importedAssets += 1;
+        } catch (error) {
+          if (error.code === "ENOENT") warnings.push(`${editionLabel}: source acquisition artifact is not in ${sourceArtifactRoot}; its name, hash, and provenance remain recorded.`);
+          else fail(`${editionLabel}: could not read source acquisition artifact: ${error.message}`);
+        }
+      }
+      const editionStatusValue = statusOf(edition.status, publicationStatus);
+      editions.push({
+        id: editionId, publication_id: id, version: edition.version ?? "unspecified", published_at: edition.publishedAt ?? null,
+        source_url: editionSourceUrl, source_record_id: editionSourceId,
+        extraction_revision: Number(edition.extractionRevision ?? (String(edition.id).match(/-r(\d+)$/)?.[1] ?? 1)),
+        language: edition.language ?? publication.language ?? "en", academic_level: edition.academicLevel ?? publication.academicLevel ?? null,
+        page_count: edition.importReport?.sourcePageCount ?? null, import_report: edition.importReport,
+        is_current: editionId === currentId, status: editionStatusValue,
+      });
+      if (publication.coverAssetId && !localAssetById.has(publication.coverAssetId)) fail(`${label}: cover asset ${publication.coverAssetId} is not present in an imported edition.`);
+      if (edition.importReport?.warnings?.length) warnings.push(`${editionLabel}: ${edition.importReport.warnings.length} extraction warning(s) recorded.`);
+      console.log(`Validated ${editionLabel}: ${nodeRows.length} nodes, ${importedPassages} passages, ${importedAssets} local assets.`);
+    }
+  }
+  return manifest;
+}
+
+function apiHeaders() {
+  return { apikey: adminKey, Authorization: `Bearer ${adminKey}`, Accept: "application/json", "Content-Type": "application/json" };
+}
+async function apiRequest(endpoint, init = {}) {
+  const response = await fetch(`${apiRoot}${endpoint}`, { ...init, headers: { ...apiHeaders(), ...init.headers } });
+  if (!response.ok) throw new Error(`${init.method ?? "GET"} ${endpoint} failed (${response.status}): ${(await response.text()).slice(0, 500)}`);
+  return response.status === 204 ? null : response.json();
+}
+async function verifyRows(table, rows) {
+  const expected = new Set(rows.map(row => row.id));
+  for (let start = 0; start < rows.length; start += BATCH_SIZE) {
+    const ids = rows.slice(start, start + BATCH_SIZE).map(row => row.id);
+    const query = new URLSearchParams({ select: "id", id: `in.(${ids.join(",")})` });
+    const found = await apiRequest(`/rest/v1/${table}?${query}`);
+    for (const row of found) expected.delete(row.id);
+  }
+  if (expected.size) throw new Error(`Post-import verification failed for ${table}: ${expected.size} expected row(s) are missing.`);
+}
+async function upsert(table, rows) {
+  for (let start = 0; start < rows.length; start += BATCH_SIZE) {
+    const batch = rows.slice(start, start + BATCH_SIZE);
+    await apiRequest(`/rest/v1/${table}?on_conflict=id`, { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(batch) });
+    console.log(`Upserted ${table}: ${Math.min(start + batch.length, rows.length)}/${rows.length}`);
+  }
+}
+async function uploadAssets() {
+  const uploaded = new Set();
+  for (const { row, filePath } of uploadedAssets) {
+    const key = `${row.storage_bucket}/${row.storage_path}`;
+    if (uploaded.has(key)) continue;
+    uploaded.add(key);
+    const body = await readFile(filePath);
+    const endpoint = `/storage/v1/object/${encodeURIComponent(row.storage_bucket)}/${row.storage_path.split("/").map(encodeURIComponent).join("/")}`;
+    await apiRequest(endpoint, { method: "POST", headers: { "Content-Type": row.media_type, "x-upsert": "true" }, body });
+  }
+  console.log(`Uploaded or refreshed ${uploadedAssets.length} idempotent Storage object(s).`);
+}
+async function clearCurrentEditions(manifest) {
+  const selected = manifest.publications.filter(item => !publicationFilter || item.id === publicationFilter);
+  for (const publication of selected) {
+    await apiRequest(`/rest/v1/library_editions?publication_id=eq.${encodeURIComponent(publication.id)}&is_current=eq.true`, {
+      method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ is_current: false }),
+    });
+  }
+}
+async function updatePublicationCovers(manifest) {
+  for (const publication of manifest.publications.filter(item => !publicationFilter || item.id === publicationFilter)) {
+    if (!publication.coverAssetId) continue;
+    const asset = localAssetById.get(publication.coverAssetId);
+    if (!asset || asset.row.access_level !== "public") continue;
+    await apiRequest(`/rest/v1/library_publications?id=eq.${encodeURIComponent(publication.id)}`, {
+      method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ cover_asset_id: publication.coverAssetId }),
+    });
+  }
+}
+
+try {
+  const manifest = await validateAndBuild();
+  if (errors.length) {
+    console.error(`\nValidation failed with ${errors.length} error(s):`);
+    for (const error of errors) console.error(`- ${error}`);
+    process.exitCode = 1;
+  } else {
+    console.log(`\nValidation passed: ${publications.length} publication(s), ${editions.length} edition(s), ${nodes.length} node(s), ${passages.length} searchable passage(s), ${assets.length} asset record(s).`);
+    if (warnings.length) console.log(`Import report: ${warnings.length} warning(s); first: ${warnings[0]}`);
+    if (!apply) {
+      console.log("Dry run only. Pass --apply to upsert records and assets.");
+    } else {
+      if (!apiRoot || !/^https?:\/\//i.test(apiRoot)) throw new Error("Set SUPABASE_URL to an authorized Supabase project URL before applying.");
+      if (!adminKey) throw new Error("Set SUPABASE_SECRET_KEY (or legacy SUPABASE_SERVICE_ROLE_KEY) before applying. Never use this key in frontend configuration.");
+      await upsert("source_records", sources);
+      await upsert("library_publications", publications);
+      await clearCurrentEditions(manifest);
+      await upsert("library_editions", editions);
+      await upsert("library_content_nodes", nodes);
+      await upsert("library_passages", passages);
+      await uploadAssets();
+      await upsert("library_assets", assets);
+      await updatePublicationCovers(manifest);
+      for (const [table, rows] of [["source_records", sources], ["library_publications", publications], ["library_editions", editions], ["library_content_nodes", nodes], ["library_passages", passages], ["library_assets", assets]]) await verifyRows(table, rows);
+      console.log("Import complete. Re-running with the same manifest is safe; each table and storage path is upserted by stable ID.");
+    }
+  }
+} catch (error) {
+  console.error(error instanceof Error ? error.message : "Library import failed.");
+  process.exitCode = 1;
+}

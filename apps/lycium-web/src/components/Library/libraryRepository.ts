@@ -1,5 +1,6 @@
 import type { LibraryCitation, LibraryContentNode, LibraryEdition, LibraryPassage, LibraryPublication, LyciumSourceRecord } from "@lycium/contracts";
 import type { LibraryRepository, LibrarySearchFilters, LibrarySearchHit } from "@lycium/data-access";
+import { createSupabaseLibraryRepository } from "./supabaseLibraryRepository";
 
 type Manifest = { contractVersion: string; publications: LibraryPublication[]; editions: LibraryEdition[] };
 type SearchIndex = { editionId: string; passages: LibraryPassage[] };
@@ -8,7 +9,15 @@ type Fetcher = typeof fetch;
 
 const basePath = (process.env.NEXT_PUBLIC_LYCIUM_BASE_PATH ?? "/Lycium").replace(/\/$/, "");
 const dataRoot = `${basePath}/library-data`;
-export const libraryAssetUrl = (assetPath: string) => `${dataRoot}/${assetPath.replace(/^\//, "")}`;
+export const libraryAssetUrl = (assetPath: string) => {
+  if (assetPath.startsWith("supabase:")) {
+    const [bucket, ...parts] = assetPath.slice("supabase:".length).split("/");
+    const projectUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
+    if (!projectUrl || !bucket || !parts.length) throw new Error("Supabase asset URL configuration is incomplete.");
+    return `${projectUrl}/storage/v1/object/public/${encodeURIComponent(bucket)}/${parts.map(encodeURIComponent).join("/")}`;
+  }
+  return `${dataRoot}/${assetPath.replace(/^\//, "")}`;
+};
 const flatten = (nodes: LibraryContentNode[]): LibraryContentNode[] => nodes.flatMap(node => [node, ...flatten(node.children ?? [])]);
 const asJson = async <T,>(response: Response, resource: string): Promise<T> => {
   if (!response.ok) throw new Error(`Library data could not be loaded (${response.status}): ${resource}`);
@@ -66,7 +75,7 @@ export function createStaticLibraryRepository(fetcher: Fetcher = fetch): Library
   return {
     async listPublications(filters = {}) {
       const manifest = await getManifest();
-      return manifest.publications.filter(item => !filters.subject || item.subjects.some(subject => subject.toLowerCase() === filters.subject!.toLowerCase()));
+      return manifest.publications.filter(item => (item.status === undefined || item.status === "published") && (!filters.subject || item.subjects.some(subject => subject.toLowerCase() === filters.subject!.toLowerCase())));
     },
     async getPublication(publicationId) { return (await getManifest()).publications.find(item => item.id === publicationId) ?? null; },
     async listEditions(publicationId) {
@@ -75,6 +84,10 @@ export function createStaticLibraryRepository(fetcher: Fetcher = fetch): Library
       const availableIds = new Set(manifest.editions.filter(item => item.publicationId === publicationId).map(item => item.id));
       const ids = [...new Set([...(publication?.editionIds ?? []), ...availableIds])].filter(id => availableIds.has(id));
       return (await Promise.all(ids.map(getEdition))).filter((item): item is LibraryEdition => item !== null);
+    },
+    async listEditionsForPublications(publicationIds) {
+      const groups = await Promise.all(publicationIds.map(async id => [id, await this.listEditions(id)] as const));
+      return Object.fromEntries(groups);
     },
     async getTableOfContents(editionId) { return (await getEdition(editionId))?.content ?? []; },
     async getSection(sectionId) {
@@ -101,7 +114,7 @@ export function createStaticLibraryRepository(fetcher: Fetcher = fetch): Library
         if (filters.editionId && filters.editionId !== edition.id) continue;
         if (filters.publicationId && filters.publicationId !== edition.publicationId) continue;
         const publication = manifest.publications.find(item => item.id === edition.publicationId);
-        if (!publication || (filters.subject && !publication.subjects.some(subject => subject.toLowerCase() === filters.subject!.toLowerCase()))) continue;
+        if (!publication || publication.status === "draft" || publication.status === "restricted" || (filters.subject && !publication.subjects.some(subject => subject.toLowerCase() === filters.subject!.toLowerCase()))) continue;
         if (!filters.editionId && !filters.includeHistorical && publication.editionIds[0] !== edition.id) continue;
         const fullEdition = await getEdition(edition.id);
         if (!fullEdition) continue;
@@ -117,18 +130,29 @@ export function createStaticLibraryRepository(fetcher: Fetcher = fetch): Library
           if (node) results.push({ publication, edition: fullEdition, node, passage, score, matchedTerms });
         }
       }
-      return results.sort((a, b) => b.score - a.score || (a.passage.sourcePage ?? 0) - (b.passage.sourcePage ?? 0)).slice(0, Math.max(1, limit));
+      const offset = Math.max(0, filters.offset ?? 0);
+      return results.sort((a, b) => b.score - a.score || (a.passage.sourcePage ?? 0) - (b.passage.sourcePage ?? 0)).slice(offset, offset + Math.min(100, Math.max(1, limit)));
     },
-    async searchPublication(editionId, query, limit = 20) {
+    async searchPublication(editionId, query, limit = 20, offset = 0) {
       const edition = await getEdition(editionId);
-      return edition ? this.searchLibrary(query, { publicationId: edition.publicationId, editionId }, limit) : [];
+      return edition ? this.searchLibrary(query, { publicationId: edition.publicationId, editionId, offset }, limit) : [];
     },
     async getRelatedAssets(contentNodeId) {
       const found = await findNode(contentNodeId);
       return found?.edition.assets.filter(asset => asset.contentNodeId === contentNodeId) ?? [];
     },
-    async resolveCitation(nodeId, passageId): Promise<LibraryCitation | null> {
-      const found = await findNode(nodeId);
+    async resolveCitation(nodeId, passageId, editionId): Promise<LibraryCitation | null> {
+      const manifest = await getManifest();
+      const candidates = manifest.editions.filter(item => !editionId || item.id === editionId);
+      let found: { manifest: Manifest; edition: LibraryEdition; node: LibraryContentNode } | null = null;
+      for (const editionRecord of candidates) {
+        const edition = await getEdition(editionRecord.id);
+        const node = edition && flatten(edition.content).find(item => item.id === nodeId);
+        if (edition && node) {
+          if (found) return null;
+          found = { manifest, edition, node };
+        }
+      }
       if (!found) return null;
       const passage = passageId ? await getPassageEntry(passageId) : null;
       if (passageId && (!passage || passage.passage.contentNodeId !== nodeId || passage.edition.id !== found.edition.id)) return null;
@@ -140,7 +164,14 @@ export function createStaticLibraryRepository(fetcher: Fetcher = fetch): Library
   };
 }
 
-export const libraryRepository = createStaticLibraryRepository();
+const librarySource = process.env.NEXT_PUBLIC_LYCIUM_LIBRARY_SOURCE ?? "static";
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+const supabasePublishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
+export const libraryRepository: LibraryRepository = librarySource === "supabase"
+  ? createSupabaseLibraryRepository({ url: supabaseUrl, publishableKey: supabasePublishableKey })
+  : createStaticLibraryRepository();
+
+if (librarySource !== "static" && librarySource !== "supabase") throw new Error(`Unsupported Library data source: ${librarySource}`);
 
 export function toLyciumSourceRecord(citation: LibraryCitation, publication?: LibraryPublication): LyciumSourceRecord {
   if (!publication) throw new Error("Pass the resolved Library publication when creating a source record.");

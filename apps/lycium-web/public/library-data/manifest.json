@@ -3,6 +3,7 @@
   "publications": [
     {
       "id": "macewan-open-textbook-authoring-guide",
+      "status": "published",
       "title": "MacEwan Open Textbook Authoring Guide",
       "subtitle": "A Guide to Authoring & Adapting Open Textbooks Using Pressbooks",
       "authors": [
@@ -50,6 +51,7 @@
     },
     {
       "id": "louis-general-chemistry-science-majors",
+      "status": "published",
       "title": "General Chemistry",
       "subtitle": "For Science Majors",
       "authors": [

@@ -109,6 +109,7 @@
 .library-search-results button { padding:.5rem; border:0; border-radius:5px; text-align:left; color:inherit; background:transparent; font:inherit; font-size:.76rem; cursor:pointer; }
 .library-search-results button:hover { background:var(--lycium-color-control-hover); }
 .library-search-results span { padding:.5rem; color:var(--lycium-color-text-muted); font-size:.76rem; }
+.library-search-results .library-search-error { color:var(--lycium-color-danger, #b42318); }
 .library-reader-mode { display:flex; flex:0 0 auto; align-items:center; gap:2px; padding:3px; border:1px solid #425159; border-radius:7px; }
 .library-reader-mode button { min-height:30px; padding:.3rem .55rem; border:0; border-radius:5px; color:#d6e0e3; background:transparent; font:inherit; font-size:.7rem; cursor:pointer; white-space:nowrap; }
 .library-reader-mode button[aria-pressed=true] { color:#18252b; background:#fff; font-weight:700; }

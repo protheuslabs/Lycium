@@ -65,6 +65,14 @@ function ContentBlock({ block, assets }: { block: LibraryContentBlock; assets: L
   return <p {...id} className={block.type === "generic" ? "library-generic-block" : "library-text-paragraph"}>{block.html ? renderImportedMarkup(block.html) : block.text}</p>;
 }
 
+function SearchSnippet({ hit }: { hit: LibrarySearchHit }) {
+  const text = (hit.snippet ?? hit.passage.text).slice(0, 280);
+  const parts = text.split(/(LYCIUM_HL_START[\s\S]*?LYCIUM_HL_END)/g);
+  return <>{parts.map((part, index) => part.startsWith("LYCIUM_HL_START") && part.endsWith("LYCIUM_HL_END")
+    ? <mark key={index}>{part.slice("LYCIUM_HL_START".length, -"LYCIUM_HL_END".length)}</mark>
+    : <span key={index}>{part}</span>)}</>;
+}
+
 export default function LibraryWorkspace() {
   const [publications, setPublications] = useState<LibraryPublication[]>([]);
   const [publicationId, setPublicationId] = useState("");
@@ -77,6 +85,8 @@ export default function LibraryWorkspace() {
   const [query, setQuery] = useState("");
   const [searchHits, setSearchHits] = useState<LibrarySearchHit[]>([]);
   const [searching, setSearching] = useState(false);
+  const [searchError, setSearchError] = useState("");
+  const [searchHasMore, setSearchHasMore] = useState(false);
   const [sectionId, setSectionId] = useState("");
   const [sectionContent, setSectionContent] = useState<LibraryContentNode | null>(null);
   const [sectionLoading, setSectionLoading] = useState(false);
@@ -100,9 +110,9 @@ export default function LibraryWorkspace() {
     libraryRepository.listPublications().then(async items => {
       if (!live) return;
       setPublications(items);
-      const loadedEditions = await Promise.all(items.map(async item => [item.id, await libraryRepository.listEditions(item.id)] as const));
+      const loadedEditions = await libraryRepository.listEditionsForPublications(items.map(item => item.id));
       if (!live) return;
-      setCatalogEditions(Object.fromEntries(loadedEditions));
+      setCatalogEditions(loadedEditions);
       const params = new URLSearchParams(window.location.search);
       const requested = params.get("book");
       setPublicationId(items.some(item => item.id === requested) ? requested! : items[0]?.id ?? "");
@@ -128,15 +138,36 @@ export default function LibraryWorkspace() {
   }, [publicationId, catalogEditions]);
 
   useEffect(() => {
-    if (!query.trim()) { setSearchHits([]); setSearching(false); return; }
+    if (!query.trim()) { setSearchHits([]); setSearching(false); setSearchHasMore(false); setSearchError(""); return; }
     let live = true;
     setSearching(true);
+    setSearchError("");
     const timer = window.setTimeout(() => {
-      const search = readerOpen && edition ? libraryRepository.searchPublication(edition.id, query, 16) : libraryRepository.searchLibrary(query, {}, 32);
-      search.then(hits => { if (live) setSearchHits(hits); }).catch(() => { if (live) setSearchHits([]); }).finally(() => { if (live) setSearching(false); });
+      const limit = readerOpen && edition ? 16 : 32;
+      const search = readerOpen && edition ? libraryRepository.searchPublication(edition.id, query, limit) : libraryRepository.searchLibrary(query, {}, limit);
+      search.then(hits => { if (live) { setSearchHits(hits); setSearchHasMore(hits.length === limit); } }).catch(() => { if (live) { setSearchHits([]); setSearchHasMore(false); setSearchError("Search is temporarily unavailable. Please try again."); } }).finally(() => { if (live) setSearching(false); });
     }, 180);
     return () => { live = false; window.clearTimeout(timer); };
   }, [edition, query, readerOpen]);
+
+  const loadMoreSearch = async () => {
+    if (!searchHasMore || searching || !query.trim()) return;
+    const limit = readerOpen ? 16 : 32;
+    setSearching(true);
+    setSearchError("");
+    try {
+      const more = readerOpen && edition
+        ? await libraryRepository.searchPublication(edition.id, query, limit, searchHits.length)
+        : await libraryRepository.searchLibrary(query, { offset: searchHits.length }, limit);
+      setSearchHits(current => [...current, ...more]);
+      setSearchHasMore(more.length === limit);
+    } catch {
+      setSearchHasMore(false);
+      setSearchError("More search results could not be loaded. Please try again.");
+    } finally {
+      setSearching(false);
+    }
+  };
 
   useEffect(() => {
     if (!publication) return;
@@ -265,7 +296,7 @@ export default function LibraryWorkspace() {
           </div>
         </article>}
       </div>
-      {query && <div className="library-search-results" role="status"><strong>{searching ? "Searching this locally stored book…" : `${searchHits.length} passage matches`}</strong>{searchHits.map(hit => <div className="library-search-result" key={hit.passage.id}><button onClick={() => { openNode(hit.node, hit.passage.stableAnchor); setQuery(""); }}><span>{hit.node.title}{hit.passage.sourcePage ? ` · PDF p. ${hit.passage.sourcePage}` : ""}</span><small>{hit.passage.text.slice(0, 220)}{hit.passage.text.length > 220 ? "…" : ""}</small></button>{edition.originalDocumentPath && hit.passage.sourcePage && <button className="library-search-pdf-link" onClick={() => { openSourcePage(hit.passage.sourcePage!); setQuery(""); }}>PDF p. {hit.passage.sourcePage}</button>}</div>)}{!searching && !searchHits.length && <span>No matching text in this book.</span>}</div>}
+      {query && <div className="library-search-results" role="status"><strong>{searching ? "Searching this locally stored book…" : `${searchHits.length} passage matches`}</strong>{searchError && <span className="library-search-error">{searchError}</span>}{searchHits.map(hit => <div className="library-search-result" key={hit.passage.id}><button onClick={() => { openNode(hit.node, hit.passage.stableAnchor); setQuery(""); }}><span>{hit.node.title}{hit.passage.sourcePage ? ` · PDF p. ${hit.passage.sourcePage}` : ""}</span><small><SearchSnippet hit={hit}/></small></button>{edition.originalDocumentPath && hit.passage.sourcePage && <button className="library-search-pdf-link" onClick={() => { openSourcePage(hit.passage.sourcePage!); setQuery(""); }}>PDF p. {hit.passage.sourcePage}</button>}</div>)}{!searching && !searchError && !searchHits.length && <span>No matching text in this book.</span>}{searchHasMore && <button onClick={loadMoreSearch} disabled={searching}>{searching ? "Loading…" : "Show more results"}</button>}</div>}
     </main>;
   }
 
@@ -299,6 +330,6 @@ export default function LibraryWorkspace() {
       </section>
       <footer className="library-catalog-footer"><span>Text and search indexes are stored and served by Lycium. Source links are retained for attribution and provenance.</span><a href="https://creativecommons.org/licenses/" target="_blank" rel="noreferrer">About open licenses <ExternalLink size={13}/></a></footer>
     </div>
-    {normalizedQuery && <div className="library-search-results" role="status"><strong>{searching ? "Searching locally stored passages…" : `${searchHits.length} full-text matches`}</strong>{searchHits.map(hit => <div className="library-search-result" key={hit.passage.id}><button onClick={() => { openSearchHit(hit); setQuery(""); }}><span>{hit.publication.title} · {hit.node.title}{hit.passage.sourcePage ? ` · PDF p. ${hit.passage.sourcePage}` : ""}</span><small>{hit.passage.text.slice(0, 220)}{hit.passage.text.length > 220 ? "…" : ""}</small></button>{hit.edition.originalDocumentPath && hit.passage.sourcePage && <button className="library-search-pdf-link" onClick={() => { openSourcePassage(hit); setQuery(""); }}>View source page {hit.passage.sourcePage}</button>}</div>)}</div>}
+    {normalizedQuery && <div className="library-search-results" role="status"><strong>{searching ? "Searching locally stored passages…" : `${searchHits.length} full-text matches`}</strong>{searchError && <span className="library-search-error">{searchError}</span>}{searchHits.map(hit => <div className="library-search-result" key={hit.passage.id}><button onClick={() => { openSearchHit(hit); setQuery(""); }}><span>{hit.publication.title} · {hit.node.title}{hit.passage.sourcePage ? ` · PDF p. ${hit.passage.sourcePage}` : ""}</span><small><SearchSnippet hit={hit}/></small></button>{hit.edition.originalDocumentPath && hit.passage.sourcePage && <button className="library-search-pdf-link" onClick={() => { openSourcePassage(hit); setQuery(""); }}>View source page {hit.passage.sourcePage}</button>}</div>)}{searchHasMore && <button onClick={loadMoreSearch} disabled={searching}>{searching ? "Loading…" : "Show more results"}</button>}</div>}
   </main>;
 }

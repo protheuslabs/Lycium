@@ -8,7 +8,7 @@ export type LibraryLicense = {
   exceptions?: Array<{ scope: string; license?: string; note: string }>;
 };
 
-type LibraryContentBlockMeta = { id: string; sourcePage?: number; note?: string; withheld?: boolean };
+type LibraryContentBlockMeta = { id: string; sourcePage?: number; note?: string; withheld?: boolean; license?: LibraryLicense };
 export type LibraryStructuredListItem = { text: string; children?: LibraryStructuredListItem[]; childrenOrdered?: boolean };
 export type LibraryExerciseQuestion = { label: string; text: string; children?: LibraryExerciseQuestion[] };
 export type LibraryContentBlock =
@@ -53,6 +53,9 @@ export type LibraryEdition = {
   sourceUrl: string;
   sourceArtifactSha256?: string;
   sourceArtifactName?: string;
+  status?: "draft" | "published" | "restricted";
+  originalDocumentRedistributable?: boolean;
+  extractionRevision?: number;
   path?: string;
   originalDocumentPath?: string;
   language: string;
@@ -66,8 +69,11 @@ export type LibraryEdition = {
 
 export type LibraryPublication = {
   id: string;
+  status?: "draft" | "published" | "restricted";
   title: string;
   subtitle?: string;
+  description?: string;
+  publicationType?: string;
   authors: string[];
   editors?: string[];
   publisher: string;
