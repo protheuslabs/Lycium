@@ -1,0 +1,1289 @@
+{
+  "contractVersion": "library-v1",
+  "publications": [
+    {
+      "id": "louis-general-chemistry-science-majors",
+      "title": "General Chemistry",
+      "subtitle": "For Science Majors",
+      "authors": [
+        "Allison Soult",
+        "Andrew Eklund",
+        "Carol Martinez",
+        "Don Frantz",
+        "Donald Carpenetti",
+        "Edward J. Neth",
+        "Emad El-Giar",
+        "George Kaminski",
+        "Jason Powell",
+        "Jennifer Look",
+        "Klaus Theopold",
+        "Mark Blaser",
+        "Paul Flowers",
+        "Paul Hooker",
+        "Richard Langley",
+        "Simon Bott",
+        "Thomas Sorensen",
+        "Troy Milliken",
+        "Vicki Moravec",
+        "William R. Robinson"
+      ],
+      "editors": [
+        "Conrad Jones",
+        "David Dunaway",
+        "John B. Hopkins",
+        "Soma Mukherjee",
+        "Yu Wang"
+      ],
+      "publisher": "LOUIS: The Louisiana Library Network",
+      "publishedAt": "2022",
+      "subjects": [
+        "Chemistry"
+      ],
+      "tags": [
+        "general chemistry",
+        "atoms",
+        "molecules",
+        "stoichiometry",
+        "open textbook"
+      ],
+      "language": "en",
+      "academicLevel": "College and dual enrollment",
+      "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0 International",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+        "exceptions": [
+          {
+            "scope": "Figure, table, and other embedded assets",
+            "license": "Varies by asset; some are CC BY-NC-SA 4.0",
+            "note": "Embedded visual assets are omitted unless an individual reuse license is verified."
+          }
+        ]
+      },
+      "editionIds": [
+        "louis-general-chemistry-2022"
+      ]
+    }
+  ],
+  "editions": [
+    {
+      "id": "louis-general-chemistry-2022",
+      "publicationId": "louis-general-chemistry-science-majors",
+      "version": "LOUIS 2022 PDF normalized text",
+      "publishedAt": "2022",
+      "importedAt": "reproducible-local-import",
+      "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+      "sourceArtifactSha256": "7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605",
+      "sourceArtifactName": "louis-general-chemistry-for-science-majors-2022.pdf",
+      "language": "en",
+      "academicLevel": "College and dual enrollment",
+      "content": [
+        {
+          "id": "louis-front-matter",
+          "stableAnchor": "louis-front-matter",
+          "title": "Front matter",
+          "kind": "front-matter",
+          "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+          "license": {
+            "identifier": "CC-BY-4.0",
+            "name": "Creative Commons Attribution 4.0 International",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+          },
+          "contentPath": "editions/louis-general-chemistry-2022/sections/louis-front-matter.json",
+          "children": []
+        },
+        {
+          "id": "louis-chapter-1",
+          "stableAnchor": "louis-chapter-1",
+          "title": "Chapter 1: Essential Ideas",
+          "kind": "chapter",
+          "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+          "license": {
+            "identifier": "CC-BY-4.0",
+            "name": "Creative Commons Attribution 4.0 International",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+          },
+          "children": [
+            {
+              "id": "louis-chapter-1-intro",
+              "stableAnchor": "louis-chapter-1-intro",
+              "title": "Chapter 1 introduction and chapter resources",
+              "kind": "subsection",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-chapter-1-intro.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-1-1",
+              "stableAnchor": "louis-section-1-1",
+              "title": "1.1 Chemistry in Context",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-1-1.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-1-2",
+              "stableAnchor": "louis-section-1-2",
+              "title": "1.2 Phases and Classification of Matter",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-1-2.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-1-3",
+              "stableAnchor": "louis-section-1-3",
+              "title": "1.3 Physical and Chemical Properties",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-1-3.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-1-4",
+              "stableAnchor": "louis-section-1-4",
+              "title": "1.4 Measurements",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-1-4.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-1-5",
+              "stableAnchor": "louis-section-1-5",
+              "title": "1.5 Measurement Uncertainty, Accuracy, and Precision",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-1-5.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-1-6",
+              "stableAnchor": "louis-section-1-6",
+              "title": "1.6 Mathematical Treatment of Measurement Results",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-1-6.json",
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "louis-chapter-2",
+          "stableAnchor": "louis-chapter-2",
+          "title": "Chapter 2: Atoms, Molecules, and Ions",
+          "kind": "chapter",
+          "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+          "license": {
+            "identifier": "CC-BY-4.0",
+            "name": "Creative Commons Attribution 4.0 International",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+          },
+          "children": [
+            {
+              "id": "louis-chapter-2-intro",
+              "stableAnchor": "louis-chapter-2-intro",
+              "title": "Chapter 2 introduction and chapter resources",
+              "kind": "subsection",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-chapter-2-intro.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-2-1",
+              "stableAnchor": "louis-section-2-1",
+              "title": "2.1 Early Ideas in Atomic Theory",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-2-1.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-2-2",
+              "stableAnchor": "louis-section-2-2",
+              "title": "2.2 Evolution of Atomic Theory",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-2-2.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-2-3",
+              "stableAnchor": "louis-section-2-3",
+              "title": "2.3 Atomic Structure and Symbolism",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-2-3.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-2-4",
+              "stableAnchor": "louis-section-2-4",
+              "title": "2.4 Chemical Formulas",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-2-4.json",
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "louis-chapter-3",
+          "stableAnchor": "louis-chapter-3",
+          "title": "Chapter 3: Electronic Structure and Periodic Properties of Elements",
+          "kind": "chapter",
+          "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+          "license": {
+            "identifier": "CC-BY-4.0",
+            "name": "Creative Commons Attribution 4.0 International",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+          },
+          "children": [
+            {
+              "id": "louis-chapter-3-intro",
+              "stableAnchor": "louis-chapter-3-intro",
+              "title": "Chapter 3 introduction and chapter resources",
+              "kind": "subsection",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-chapter-3-intro.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-3-1",
+              "stableAnchor": "louis-section-3-1",
+              "title": "3.1 Electromagnetic Energy",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-3-1.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-3-2",
+              "stableAnchor": "louis-section-3-2",
+              "title": "3.2 The Bohr Model",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-3-2.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-3-3",
+              "stableAnchor": "louis-section-3-3",
+              "title": "3.3 Development of Quantum Theory",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-3-3.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-3-4",
+              "stableAnchor": "louis-section-3-4",
+              "title": "3.4 Electronic Structure of Atoms (Electron Configurations)",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-3-4.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-3-5",
+              "stableAnchor": "louis-section-3-5",
+              "title": "3.5 Periodic Variations in Element Properties",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-3-5.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-3-6",
+              "stableAnchor": "louis-section-3-6",
+              "title": "3.6 The Periodic Table",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-3-6.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-3-7",
+              "stableAnchor": "louis-section-3-7",
+              "title": "3.7 Molecular and Ionic Compounds",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-3-7.json",
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "louis-chapter-4",
+          "stableAnchor": "louis-chapter-4",
+          "title": "Chapter 4: Chemical Bonding and Molecular Geometry",
+          "kind": "chapter",
+          "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+          "license": {
+            "identifier": "CC-BY-4.0",
+            "name": "Creative Commons Attribution 4.0 International",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+          },
+          "children": [
+            {
+              "id": "louis-section-4-1",
+              "stableAnchor": "louis-section-4-1",
+              "title": "4.1 Ionic Bonding",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-4-1.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-4-2",
+              "stableAnchor": "louis-section-4-2",
+              "title": "4.2 Covalent Bonding",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-4-2.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-4-3",
+              "stableAnchor": "louis-section-4-3",
+              "title": "4.3 Chemical Nomenclature",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-4-3.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-4-4",
+              "stableAnchor": "louis-section-4-4",
+              "title": "4.4 Lewis Symbols and Structures",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-4-4.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-4-5",
+              "stableAnchor": "louis-section-4-5",
+              "title": "4.5 Formal Charges and Resonance",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-4-5.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-4-6",
+              "stableAnchor": "louis-section-4-6",
+              "title": "4.6 Molecular Structure and Polarity",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-4-6.json",
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "louis-chapter-5",
+          "stableAnchor": "louis-chapter-5",
+          "title": "Chapter 5: Advanced Theories of Bonding",
+          "kind": "chapter",
+          "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+          "license": {
+            "identifier": "CC-BY-4.0",
+            "name": "Creative Commons Attribution 4.0 International",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+          },
+          "children": [
+            {
+              "id": "louis-section-5-1",
+              "stableAnchor": "louis-section-5-1",
+              "title": "5.1 Valence Bond Theory",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-5-1.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-5-2",
+              "stableAnchor": "louis-section-5-2",
+              "title": "5.2 Hybrid Atomic Orbitals",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-5-2.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-5-3",
+              "stableAnchor": "louis-section-5-3",
+              "title": "5.3 Multiple Bonds",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-5-3.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-5-4",
+              "stableAnchor": "louis-section-5-4",
+              "title": "5.4 Molecular Orbital Theory",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-5-4.json",
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "louis-chapter-6",
+          "stableAnchor": "louis-chapter-6",
+          "title": "Chapter 6: Composition of Substances and Solutions",
+          "kind": "chapter",
+          "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+          "license": {
+            "identifier": "CC-BY-4.0",
+            "name": "Creative Commons Attribution 4.0 International",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+          },
+          "children": [
+            {
+              "id": "louis-chapter-6-intro",
+              "stableAnchor": "louis-chapter-6-intro",
+              "title": "Chapter 6 introduction and chapter resources",
+              "kind": "subsection",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-chapter-6-intro.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-6-1",
+              "stableAnchor": "louis-section-6-1",
+              "title": "6.1 Formula Mass",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-6-1.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-6-2",
+              "stableAnchor": "louis-section-6-2",
+              "title": "6.2 Determining Empirical and Molecular Formulas",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-6-2.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-6-3",
+              "stableAnchor": "louis-section-6-3",
+              "title": "6.3 Molarity",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-6-3.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-6-4",
+              "stableAnchor": "louis-section-6-4",
+              "title": "6.4 Other Units for Solution Concentrations",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-6-4.json",
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "louis-chapter-7",
+          "stableAnchor": "louis-chapter-7",
+          "title": "Chapter 7: Stoichiometry of Chemical Reactions",
+          "kind": "chapter",
+          "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+          "license": {
+            "identifier": "CC-BY-4.0",
+            "name": "Creative Commons Attribution 4.0 International",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+          },
+          "children": [
+            {
+              "id": "louis-chapter-7-intro",
+              "stableAnchor": "louis-chapter-7-intro",
+              "title": "Chapter 7 introduction and chapter resources",
+              "kind": "subsection",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-chapter-7-intro.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-7-1",
+              "stableAnchor": "louis-section-7-1",
+              "title": "7.1 Writing and Balancing Chemical Equations",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-7-1.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-7-2",
+              "stableAnchor": "louis-section-7-2",
+              "title": "7.2 Classifying Chemical Reactions",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-7-2.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-7-3",
+              "stableAnchor": "louis-section-7-3",
+              "title": "7.3 Reaction Stoichiometry",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-7-3.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-7-4",
+              "stableAnchor": "louis-section-7-4",
+              "title": "7.4 Reaction Yields",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-7-4.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-7-5",
+              "stableAnchor": "louis-section-7-5",
+              "title": "7.5 Quantitative Chemical Analysis",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-7-5.json",
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "louis-chapter-8",
+          "stableAnchor": "louis-chapter-8",
+          "title": "Chapter 8: Gases",
+          "kind": "chapter",
+          "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+          "license": {
+            "identifier": "CC-BY-4.0",
+            "name": "Creative Commons Attribution 4.0 International",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+          },
+          "children": [
+            {
+              "id": "louis-chapter-8-intro",
+              "stableAnchor": "louis-chapter-8-intro",
+              "title": "Chapter 8 introduction and chapter resources",
+              "kind": "subsection",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-chapter-8-intro.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-8-1",
+              "stableAnchor": "louis-section-8-1",
+              "title": "8.1 Gas Pressure",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-8-1.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-8-2",
+              "stableAnchor": "louis-section-8-2",
+              "title": "8.2 Relating Pressure, Volume, Amount, and Temperature: The Ideal Gas Law",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-8-2.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-8-3",
+              "stableAnchor": "louis-section-8-3",
+              "title": "8.3 Stoichiometry of Gaseous Substances, Mixtures, and Reactions",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-8-3.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-8-4",
+              "stableAnchor": "louis-section-8-4",
+              "title": "8.4 Effusion and Diffusion",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-8-4.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-8-5",
+              "stableAnchor": "louis-section-8-5",
+              "title": "8.5 The Kinetic-Molecular Theory",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-8-5.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-8-6",
+              "stableAnchor": "louis-section-8-6",
+              "title": "8.6 Non-Ideal Gas Behavior",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-8-6.json",
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "louis-chapter-9",
+          "stableAnchor": "louis-chapter-9",
+          "title": "Chapter 9: Thermochemistry",
+          "kind": "chapter",
+          "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+          "license": {
+            "identifier": "CC-BY-4.0",
+            "name": "Creative Commons Attribution 4.0 International",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+          },
+          "children": [
+            {
+              "id": "louis-chapter-9-intro",
+              "stableAnchor": "louis-chapter-9-intro",
+              "title": "Chapter 9 introduction and chapter resources",
+              "kind": "subsection",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-chapter-9-intro.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-9-1",
+              "stableAnchor": "louis-section-9-1",
+              "title": "9.1 Energy Basics",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-9-1.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-9-2",
+              "stableAnchor": "louis-section-9-2",
+              "title": "9.2 Calorimetry",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-9-2.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-9-3",
+              "stableAnchor": "louis-section-9-3",
+              "title": "9.3 Enthalpy",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-9-3.json",
+              "children": []
+            },
+            {
+              "id": "louis-section-9-4",
+              "stableAnchor": "louis-section-9-4",
+              "title": "9.4 Strengths of Ionic and Covalent Bonds",
+              "kind": "section",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-section-9-4.json",
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "louis-appendices",
+          "stableAnchor": "louis-appendices",
+          "title": "Appendices",
+          "kind": "part",
+          "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+          "license": {
+            "identifier": "CC-BY-4.0",
+            "name": "Creative Commons Attribution 4.0 International",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+          },
+          "children": [
+            {
+              "id": "louis-appendix-a",
+              "stableAnchor": "louis-appendix-a",
+              "title": "Appendix A: The Periodic Table",
+              "kind": "back-matter",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-appendix-a.json",
+              "children": []
+            },
+            {
+              "id": "louis-appendix-b",
+              "stableAnchor": "louis-appendix-b",
+              "title": "Appendix B: Essential Mathematics",
+              "kind": "back-matter",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-appendix-b.json",
+              "children": []
+            },
+            {
+              "id": "louis-appendix-c",
+              "stableAnchor": "louis-appendix-c",
+              "title": "Appendix C: Units and Conversion Factors",
+              "kind": "back-matter",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-appendix-c.json",
+              "children": []
+            },
+            {
+              "id": "louis-appendix-d",
+              "stableAnchor": "louis-appendix-d",
+              "title": "Appendix D: Fundamental Physical Constants",
+              "kind": "back-matter",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-appendix-d.json",
+              "children": []
+            },
+            {
+              "id": "louis-appendix-e",
+              "stableAnchor": "louis-appendix-e",
+              "title": "Appendix E: Water Properties",
+              "kind": "back-matter",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-appendix-e.json",
+              "children": []
+            },
+            {
+              "id": "louis-appendix-f",
+              "stableAnchor": "louis-appendix-f",
+              "title": "Appendix F: Composition of Commercial Acids and Bases",
+              "kind": "back-matter",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-appendix-f.json",
+              "children": []
+            },
+            {
+              "id": "louis-appendix-g",
+              "stableAnchor": "louis-appendix-g",
+              "title": "Appendix G: Standard Thermodynamic Properties for Selected Substances",
+              "kind": "back-matter",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-appendix-g.json",
+              "children": []
+            },
+            {
+              "id": "louis-appendix-h",
+              "stableAnchor": "louis-appendix-h",
+              "title": "Appendix H: Ionization Constants of Weak Acids",
+              "kind": "back-matter",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-appendix-h.json",
+              "children": []
+            },
+            {
+              "id": "louis-appendix-i",
+              "stableAnchor": "louis-appendix-i",
+              "title": "Appendix I: Ionization Constants of Weak Bases",
+              "kind": "back-matter",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-appendix-i.json",
+              "children": []
+            },
+            {
+              "id": "louis-appendix-j",
+              "stableAnchor": "louis-appendix-j",
+              "title": "Appendix J: Solubility Products",
+              "kind": "back-matter",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-appendix-j.json",
+              "children": []
+            },
+            {
+              "id": "louis-appendix-k",
+              "stableAnchor": "louis-appendix-k",
+              "title": "Appendix K: Formation Constants for Complex Ions",
+              "kind": "back-matter",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-appendix-k.json",
+              "children": []
+            },
+            {
+              "id": "louis-appendix-l",
+              "stableAnchor": "louis-appendix-l",
+              "title": "Appendix L: Standard Electrode (Half-Cell) Potentials",
+              "kind": "back-matter",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-appendix-l.json",
+              "children": []
+            },
+            {
+              "id": "louis-appendix-m",
+              "stableAnchor": "louis-appendix-m",
+              "title": "Appendix M: Half-Lives for Several Radioactive Isotopes",
+              "kind": "back-matter",
+              "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+              "license": {
+                "identifier": "CC-BY-4.0",
+                "name": "Creative Commons Attribution 4.0 International",
+                "url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+              },
+              "contentPath": "editions/louis-general-chemistry-2022/sections/louis-appendix-m.json",
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "louis-back-matter",
+          "stableAnchor": "louis-back-matter",
+          "title": "Acknowledgments and back matter",
+          "kind": "back-matter",
+          "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+          "license": {
+            "identifier": "CC-BY-4.0",
+            "name": "Creative Commons Attribution 4.0 International",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+          },
+          "contentPath": "editions/louis-general-chemistry-2022/sections/louis-back-matter.json",
+          "children": []
+        }
+      ],
+      "assets": [
+        {
+          "id": "louis-figure-fa6ac6d3a56e",
+          "contentNodeId": "louis-section-6-3",
+          "path": "editions/louis-general-chemistry-2022/assets/louis-figure-fa6ac6d3a56e.jpeg",
+          "mediaType": "image/jpeg",
+          "sha256": "89d2a71157a81e0dafea3bfcf7a4afccfc5d75daff2494b4c0f22e8791255a69",
+          "alt": "Figure 6.11 Distilled white vinegar is a solution of acetic acid in water. By: Rice University Openstax CC BY",
+          "caption": "Figure 6.11 Distilled white vinegar is a solution of acetic acid in water. By: Rice University Openstax CC BY",
+          "attribution": "Figure 6.11 Distilled white vinegar is a solution of acetic acid in water. By: Rice University Openstax CC BY Source edition: General Chemistry, LOUIS, 2022, PDF p. 442.",
+          "license": {
+            "identifier": "CC-BY-4.0",
+            "name": "Creative Commons Attribution 4.0 International",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "attribution": "Figure 6.11 Distilled white vinegar is a solution of acetic acid in water. By: Rice University Openstax CC BY Source edition: General Chemistry, LOUIS, 2022, PDF p. 442."
+          }
+        }
+      ],
+      "searchIndexPath": "editions/louis-general-chemistry-2022/search-index.json",
+      "importReport": {
+        "status": "partial",
+        "nodeCount": 78,
+        "passageCount": 3271,
+        "assetCount": 1,
+        "sourcePageCount": 779,
+        "textPageCount": 778,
+        "figureCaptionCount": 386,
+        "warnings": [
+          "Figure images without a verified permissive asset-level license were omitted; some source figures are CC BY-NC-SA.",
+          "Tables preserve extracted source text; cell boundaries, complex page layout, and some mathematical typography may need editorial review.",
+          "No extractable text found on 1 pages: 2."
+        ]
+      }
+    }
+  ]
+}

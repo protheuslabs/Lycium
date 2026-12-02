@@ -1,4 +1,5 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { createHash } from "node:crypto";
 import path from "node:path";
 
 const repoRoot = process.cwd();
@@ -35,6 +36,7 @@ if (!matchingRoot) {
 }
 
 const routeRoot = matchingRoot ?? siteRoots[0] ?? outDir;
+verifyLocalLibraryData(routeRoot, failures);
 if (!routeExists(routeRoot, "library")) failures.push(`Library route is missing: ${basePath}/library`);
 else if (!readRouteHtml(routeRoot, "library").includes(`href="${basePath}/library/"`)) failures.push(`Primary navigation does not link to the exported Library route: ${basePath}/library/`);
 const htmlRoutes = existsSync(routeRoot) ? collectHtmlRoutes(routeRoot) : [];
@@ -100,6 +102,7 @@ if (failures.length > 0) {
 console.log("GitHub Pages export verification passed:");
 console.log(`- catalog: ${basePath}/catalog`);
 console.log(`- library: ${basePath}/library`);
+console.log("- library content: Lycium-hosted manifest, full-text index, and section shards");
 console.log(`- course: ${basePath}/${courseRoute}`);
 console.log(`- unit: ${basePath}/${unitRoute}`);
 for (const route of toolRoutes) console.log(`- tool: ${basePath}/${route}`);
@@ -113,6 +116,60 @@ function normalizeBasePath(value) {
     return "";
   }
   return `/${value.replace(/^\/+|\/+$/g, "")}`;
+}
+
+function verifyLocalLibraryData(siteRoot, errors) {
+  const dataRoot = path.join(siteRoot, "library-data");
+  const manifestPath = path.join(dataRoot, "manifest.json");
+  if (!existsSync(manifestPath)) {
+    errors.push(`Lycium-hosted Library manifest is missing: ${basePath}/library-data/manifest.json`);
+    return;
+  }
+  let manifest;
+  try { manifest = JSON.parse(readFileSync(manifestPath, "utf8")); }
+  catch { errors.push("Lycium-hosted Library manifest is not valid JSON."); return; }
+  if (!Array.isArray(manifest.publications) || manifest.publications.length === 0 || !Array.isArray(manifest.editions) || manifest.editions.length === 0) {
+    errors.push("Lycium-hosted Library manifest has no publications or editions.");
+    return;
+  }
+  let verifiedSections = 0;
+  let verifiedAssets = 0;
+  for (const edition of manifest.editions) {
+    const assetMap = new Map((edition.assets ?? []).map(asset => [asset.path, asset]));
+    const paths = [edition.searchIndexPath, ...flattenNodes(edition.content).map(node => node.contentPath), ...assetMap.keys()].filter(Boolean);
+    for (const relativePath of paths) {
+      const safePath = path.resolve(dataRoot, relativePath);
+      if (!safePath.startsWith(`${path.resolve(dataRoot)}${path.sep}`) || !existsSync(safePath)) {
+        errors.push(`Library edition ${edition.id} references missing or unsafe local data: ${relativePath}`);
+        continue;
+      }
+      if (relativePath === edition.searchIndexPath) {
+        try {
+          const index = JSON.parse(readFileSync(safePath, "utf8"));
+          if (!Array.isArray(index.passages) || index.passages.length !== edition.importReport.passageCount) errors.push(`Library search index does not match the edition report: ${edition.id}`);
+          if (!index.passages.some(passage => /atomic number/i.test(passage.text))) errors.push(`Library search index has no textbook passage content: ${edition.id}`);
+        } catch { errors.push(`Library search index is not valid JSON: ${edition.id}`); }
+      } else if (assetMap.has(relativePath)) {
+        const asset = assetMap.get(relativePath);
+        const actualSha = createHash("sha256").update(readFileSync(safePath)).digest("hex");
+        if (actualSha !== asset.sha256) errors.push(`Library asset checksum does not match the manifest: ${relativePath}`);
+        verifiedAssets++;
+      } else {
+        try {
+          const shard = JSON.parse(readFileSync(safePath, "utf8"));
+          if (!Array.isArray(shard.blocks) || shard.blocks.length === 0) errors.push(`Library section shard is empty or invalid: ${relativePath}`);
+          else verifiedSections++;
+        } catch { errors.push(`Library section shard is not valid JSON: ${relativePath}`); }
+      }
+    }
+  }
+  if (verifiedSections === 0) errors.push("No locally hosted Library section shards were verified.");
+  if (manifest.editions.some(edition => edition.assets?.length) && verifiedAssets === 0) errors.push("No Lycium-hosted Library assets were verified.");
+  console.log(`- library assets: ${verifiedAssets} locally hosted and checksum-verified`);
+}
+
+function flattenNodes(nodes = []) {
+  return nodes.flatMap(node => [node, ...flattenNodes(node.children ?? [])]);
 }
 
 function routeExists(siteRoot, route) {

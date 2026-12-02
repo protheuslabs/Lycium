@@ -1,57 +1,126 @@
-import type { LibraryCitation, LibraryContentNode, LibraryEdition, LyciumSourceRecord } from "@lycium/contracts";
+import type { LibraryCitation, LibraryContentNode, LibraryEdition, LibraryPassage, LibraryPublication, LyciumSourceRecord } from "@lycium/contracts";
 import type { LibraryRepository, LibrarySearchFilters, LibrarySearchHit } from "@lycium/data-access";
-import { generalChemistryEdition, generalChemistryPublication } from "./libraryCatalog";
 
-const publications = [generalChemistryPublication];
-const editions: LibraryEdition[] = [generalChemistryEdition];
+type Manifest = { contractVersion: string; publications: LibraryPublication[]; editions: LibraryEdition[] };
+type SearchIndex = { editionId: string; passages: LibraryPassage[] };
+type SectionShard = { contentNodeId: string; editionId: string; blocks: NonNullable<LibraryContentNode["blocks"]> };
+type Fetcher = typeof fetch;
+
+const basePath = (process.env.NEXT_PUBLIC_LYCIUM_BASE_PATH ?? "/Lycium").replace(/\/$/, "");
+const dataRoot = `${basePath}/library-data`;
+export const libraryAssetUrl = (assetPath: string) => `${dataRoot}/${assetPath.replace(/^\//, "")}`;
 const flatten = (nodes: LibraryContentNode[]): LibraryContentNode[] => nodes.flatMap(node => [node, ...flatten(node.children ?? [])]);
-
-export const libraryRepository: LibraryRepository = {
-  async listPublications(filters = {}) {
-    return publications.filter(item => !filters.subject || item.subjects.some(subject => subject.toLowerCase() === filters.subject!.toLowerCase()));
-  },
-  async getPublication(publicationId) { return publications.find(item => item.id === publicationId) ?? null; },
-  async listEditions(publicationId) { return editions.filter(item => item.publicationId === publicationId); },
-  async getTableOfContents(editionId) { return editions.find(item => item.id === editionId)?.content ?? []; },
-  async getSection(sectionId) { return editions.flatMap(item => flatten(item.content)).find(node => node.id === sectionId) ?? null; },
-  async getPassage(passageId) { return editions.flatMap(item => item.passages ?? []).find(passage => passage.id === passageId) ?? null; },
-  async searchLibrary(query, filters: LibrarySearchFilters = {}, limit = 20) {
-    const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
-    if (!terms.length) return [];
-    const hits: LibrarySearchHit[] = [];
-    for (const publication of publications) {
-      if (filters.publicationId && filters.publicationId !== publication.id) continue;
-      if (filters.subject && !publication.subjects.some(subject => subject.toLowerCase() === filters.subject!.toLowerCase())) continue;
-      for (const edition of editions.filter(item => item.publicationId === publication.id && (!filters.editionId || item.id === filters.editionId))) {
-        for (const node of flatten(edition.content)) {
-          const haystack = `${node.title} ${publication.title} ${publication.subjects.join(" ")} ${(publication.tags ?? []).join(" ")}`.toLowerCase();
-          const matchedTerms = terms.filter(term => haystack.includes(term));
-          if (!matchedTerms.length) continue;
-          const score = matchedTerms.length / terms.length + (node.title.toLowerCase().includes(query.toLowerCase()) ? 1 : 0);
-          hits.push({ publication, edition, node, score, matchedTerms });
-        }
-      }
-    }
-    return hits.sort((a, b) => b.score - a.score || a.node.title.localeCompare(b.node.title)).slice(0, Math.max(1, limit));
-  },
-  async searchPublication(editionId, query, limit = 20) {
-    const edition = editions.find(item => item.id === editionId);
-    return edition ? libraryRepository.searchLibrary(query, { publicationId: edition.publicationId, editionId }, limit) : [];
-  },
-  async getRelatedAssets(contentNodeId) {
-    return editions.flatMap(item => item.assets).filter(asset => asset.contentNodeId === contentNodeId);
-  },
-  async resolveCitation(nodeId, passageId): Promise<LibraryCitation | null> {
-    const edition = editions.find(item => flatten(item.content).some(node => node.id === nodeId));
-    const publication = edition && publications.find(item => item.id === edition.publicationId);
-    const node = edition && flatten(edition.content).find(item => item.id === nodeId);
-    const passage = passageId && edition ? edition.passages?.find(item => item.id === passageId && item.contentNodeId === nodeId) : undefined;
-    if (!edition || !publication || !node || (passageId && !passage)) return null;
-    return { publicationId: publication.id, editionId: edition.id, nodeId, ...(passageId ? { passageId } : {}), sourceUrl: passage?.sourceUrl ?? node.sourceUrl ?? publication.sourceUrl, attribution: passage?.attribution ?? publication.license.attribution, license: passage?.license ?? publication.license };
-  },
+const asJson = async <T,>(response: Response, resource: string): Promise<T> => {
+  if (!response.ok) throw new Error(`Library data could not be loaded (${response.status}): ${resource}`);
+  return response.json() as Promise<T>;
 };
 
-export function toLyciumSourceRecord(citation: LibraryCitation, publication = publications.find(item => item.id === citation.publicationId)): LyciumSourceRecord {
-  if (!publication) throw new Error(`Unknown Library publication: ${citation.publicationId}`);
+export function createStaticLibraryRepository(fetcher: Fetcher = fetch): LibraryRepository {
+  let manifestPromise: Promise<Manifest> | null = null;
+  const searchPromises = new Map<string, Promise<SearchIndex>>();
+  const sectionPromises = new Map<string, Promise<SectionShard>>();
+  const getManifest = () => manifestPromise ??= fetcher(`${dataRoot}/manifest.json`).then(response => asJson<Manifest>(response, "catalog manifest"));
+  const getEdition = async (editionId: string) => {
+    const manifest = await getManifest();
+    return manifest.editions.find(item => item.id === editionId) ?? null;
+  };
+  const getSearchIndex = async (edition: LibraryEdition): Promise<SearchIndex> => {
+    let pending = searchPromises.get(edition.id);
+    if (!pending) {
+      if (!edition.searchIndexPath) return { editionId: edition.id, passages: edition.passages ?? [] };
+      pending = fetcher(`${dataRoot}/${edition.searchIndexPath.replace(/^\//, "")}`).then(response => asJson<SearchIndex>(response, `search index for ${edition.id}`));
+      searchPromises.set(edition.id, pending);
+    }
+    return pending;
+  };
+  const findNode = async (nodeId: string) => {
+    const manifest = await getManifest();
+    for (const edition of manifest.editions) {
+      const node = flatten(edition.content).find(item => item.id === nodeId);
+      if (node) return { manifest, edition, node };
+    }
+    return null;
+  };
+  const getPassageEntry = async (passageId: string) => {
+    const manifest = await getManifest();
+    for (const edition of manifest.editions) {
+      const index = await getSearchIndex(edition);
+      const passage = index.passages.find(item => item.id === passageId);
+      if (passage) return { manifest, edition, passage };
+    }
+    return null;
+  };
+
+  return {
+    async listPublications(filters = {}) {
+      const manifest = await getManifest();
+      return manifest.publications.filter(item => !filters.subject || item.subjects.some(subject => subject.toLowerCase() === filters.subject!.toLowerCase()));
+    },
+    async getPublication(publicationId) { return (await getManifest()).publications.find(item => item.id === publicationId) ?? null; },
+    async listEditions(publicationId) { return (await getManifest()).editions.filter(item => item.publicationId === publicationId); },
+    async getTableOfContents(editionId) { return (await getEdition(editionId))?.content ?? []; },
+    async getSection(sectionId) {
+      const found = await findNode(sectionId);
+      if (!found) return null;
+      if (!found.node.contentPath) return found.node;
+      let pending = sectionPromises.get(sectionId);
+      if (!pending) {
+        pending = fetcher(`${dataRoot}/${found.node.contentPath.replace(/^\//, "")}`)
+          .then(response => asJson<SectionShard>(response, `section ${sectionId}`));
+        sectionPromises.set(sectionId, pending);
+      }
+      const shard = await pending;
+      return { ...found.node, blocks: shard.blocks };
+    },
+    async getPassage(passageId) { return (await getPassageEntry(passageId))?.passage ?? null; },
+    async searchLibrary(query, filters: LibrarySearchFilters = {}, limit = 20) {
+      const normalized = query.toLowerCase().trim();
+      const terms = normalized.split(/\s+/).filter(Boolean);
+      if (!terms.length) return [];
+      const manifest = await getManifest();
+      const results: LibrarySearchHit[] = [];
+      for (const edition of manifest.editions) {
+        if (filters.editionId && filters.editionId !== edition.id) continue;
+        if (filters.publicationId && filters.publicationId !== edition.publicationId) continue;
+        const publication = manifest.publications.find(item => item.id === edition.publicationId);
+        if (!publication || (filters.subject && !publication.subjects.some(subject => subject.toLowerCase() === filters.subject!.toLowerCase()))) continue;
+        const index = await getSearchIndex(edition);
+        const nodeMap = new Map(flatten(edition.content).map(node => [node.id, node]));
+        for (const passage of index.passages) {
+          const text = passage.text.toLowerCase();
+          const matchedTerms = terms.filter(term => text.includes(term));
+          if (!matchedTerms.length) continue;
+          const score = matchedTerms.length / terms.length + (text.includes(normalized) ? 0.5 : 0);
+          const node = nodeMap.get(passage.contentNodeId);
+          if (node) results.push({ publication, edition, node, passage, score, matchedTerms });
+        }
+      }
+      return results.sort((a, b) => b.score - a.score || (a.passage.sourcePage ?? 0) - (b.passage.sourcePage ?? 0)).slice(0, Math.max(1, limit));
+    },
+    async searchPublication(editionId, query, limit = 20) {
+      const edition = await getEdition(editionId);
+      return edition ? this.searchLibrary(query, { publicationId: edition.publicationId, editionId }, limit) : [];
+    },
+    async getRelatedAssets(contentNodeId) {
+      const found = await findNode(contentNodeId);
+      return found?.edition.assets.filter(asset => asset.contentNodeId === contentNodeId) ?? [];
+    },
+    async resolveCitation(nodeId, passageId): Promise<LibraryCitation | null> {
+      const found = await findNode(nodeId);
+      if (!found) return null;
+      const passage = passageId ? await getPassageEntry(passageId) : null;
+      if (passageId && (!passage || passage.passage.contentNodeId !== nodeId || passage.edition.id !== found.edition.id)) return null;
+      const license = passage?.passage.license ?? found.node.license ?? found.manifest.publications.find(item => item.id === found.edition.publicationId)?.license;
+      const publication = found.manifest.publications.find(item => item.id === found.edition.publicationId);
+      if (!license || !publication) return null;
+      return { publicationId: publication.id, editionId: found.edition.id, nodeId, ...(passageId ? { passageId } : {}), sourceUrl: passage?.passage.sourceUrl ?? found.node.sourceUrl ?? publication.sourceUrl, attribution: passage?.passage.attribution ?? license.attribution, license };
+    },
+  };
+}
+
+export const libraryRepository = createStaticLibraryRepository();
+
+export function toLyciumSourceRecord(citation: LibraryCitation, publication?: LibraryPublication): LyciumSourceRecord {
+  if (!publication) throw new Error("Pass the resolved Library publication when creating a source record.");
   return { id: `library:${citation.publicationId}:${citation.editionId}:${citation.passageId ?? citation.nodeId}`, type: "textbook", title: `${publication.title} — ${citation.nodeId}`, url: citation.sourceUrl, license: citation.license.identifier, attribution: citation.attribution, publicationId: citation.publicationId, editionId: citation.editionId, nodeId: citation.nodeId, ...(citation.passageId ? { passageId: citation.passageId } : {}) };
 }

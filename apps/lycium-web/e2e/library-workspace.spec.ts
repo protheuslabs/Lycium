@@ -1,18 +1,40 @@
 import { expect, test } from "@playwright/test";
 
-test("Library is a primary destination and opens a cited textbook section", async ({ page }, testInfo) => {
+test("Library reads and searches the Lycium-hosted textbook without its publisher", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "chromium", "Run the Library desktop workflow once.");
+  let publisherRequests = 0;
+  const libraryRequests: string[] = [];
+  await page.route("https://louis.pressbooks.pub/**", route => { publisherRequests++; return route.abort(); });
+  page.on("request", request => { if (new URL(request.url()).pathname.includes("/library-data/")) libraryRequests.push(new URL(request.url()).pathname); });
   await page.goto("/Lycium/");
   await page.getByRole("link", { name: "Library", exact: true }).click();
   await expect(page).toHaveURL(/\/Lycium\/library\/?$/);
   await expect(page.getByRole("heading", { name: "Library", exact: true })).toBeVisible();
   await expect(page.getByText("General Chemistry", { exact: true })).toBeVisible();
 
-  await page.getByRole("searchbox", { name: "Search books, topics, authors, and subjects" }).fill("Atomic Structure");
-  await page.getByRole("button", { name: "Atomic Structure and Symbolism (2.3)" }).click();
-  await expect(page.getByRole("heading", { name: "Atomic Structure and Symbolism (2.3)" })).toBeVisible();
-  await expect(page.getByText("This reading edition is being prepared")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Read this section in the original edition" })).toHaveAttribute("href", "https://louis.pressbooks.pub/chemistry1/chapter/atomic-structure-and-symbolism-2-3/");
+  await page.getByRole("searchbox", { name: "Search books, topics, authors, and subjects" }).fill("iodine mass number");
+  await expect(page.getByText(/full-text matches/)).toBeVisible();
+  await expect(page.getByText(/number of neutrons is 74/)).toBeVisible();
+  await page.getByRole("button", { name: /2\.3 Atomic Structure and Symbolism/ }).first().click();
+  await expect(page.getByRole("heading", { name: "2.3 Atomic Structure and Symbolism" })).toBeVisible();
+  await expect(page.getByText("Text and search index are served from Lycium")).toBeVisible();
+  await expect(page.locator(".library-reading-pane").getByText(/number of neutrons is 74/)).toBeVisible();
+  await expect(page.locator(".library-reading-pane").getByText(/Figure 2\.13/).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Original source record" })).toHaveAttribute("href", "https://louis.pressbooks.pub/chemistry1/");
   await page.getByRole("button", { name: "Bookmark this section" }).click();
   await expect(page.getByRole("button", { name: "Remove bookmark" })).toHaveAttribute("aria-pressed", "true");
+  await page.goto("/Lycium/library/?book=louis-general-chemistry-science-majors&section=louis-section-2-3");
+  await expect(page.getByRole("heading", { name: "2.3 Atomic Structure and Symbolism" })).toBeVisible();
+  await expect(page.getByText("Text and search index are served from Lycium")).toBeVisible();
+  await page.getByRole("textbox", { name: "Search this book" }).fill("distilled white vinegar");
+  await page.getByRole("button", { name: /6\.3 Molarity/ }).first().click();
+  await expect(page.getByRole("heading", { name: /6\.3 Molarity/ })).toBeVisible();
+  const hostedFigure = page.locator(".library-reading-pane figure img");
+  await expect(hostedFigure).toBeVisible();
+  await expect(hostedFigure).toHaveAttribute("src", /\/library-data\/editions\/louis-general-chemistry-2022\/assets\//);
+  expect(publisherRequests).toBe(0);
+  expect(libraryRequests.some(path => path.endsWith("/library-data/manifest.json"))).toBe(true);
+  expect(libraryRequests.some(path => path.endsWith("/search-index.json"))).toBe(true);
+  expect(libraryRequests.some(path => path.includes("/sections/louis-section-2-3.json"))).toBe(true);
+  expect(libraryRequests.some(path => path.includes("/assets/louis-figure-"))).toBe(true);
 });

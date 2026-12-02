@@ -8,10 +8,11 @@ export type LibraryLicense = {
   exceptions?: Array<{ scope: string; license?: string; note: string }>;
 };
 
+type LibraryContentBlockMeta = { id: string; sourcePage?: number; note?: string };
 export type LibraryContentBlock =
-  | { id: string; type: "paragraph" | "heading" | "list" | "equation" | "definition" | "worked-example" | "exercise" | "solution" | "learning-objectives" | "generic"; text?: string; html?: string; level?: number; items?: string[]; attribution?: string }
-  | { id: string; type: "figure"; assetId: string; caption?: string; alt?: string; attribution?: string }
-  | { id: string; type: "table"; caption?: string; headers?: string[]; rows: string[][]; attribution?: string };
+  | (LibraryContentBlockMeta & { type: "paragraph" | "heading" | "list" | "equation" | "definition" | "worked-example" | "exercise" | "solution" | "learning-objectives" | "generic"; text?: string; html?: string; level?: number; items?: string[]; attribution?: string })
+  | (LibraryContentBlockMeta & { type: "figure"; assetId?: string; caption?: string; alt?: string; attribution?: string })
+  | (LibraryContentBlockMeta & { type: "table"; caption?: string; headers?: string[]; rows: string[][]; sourceText?: string; attribution?: string });
 
 export type LibraryContentNode = {
   id: string;
@@ -19,6 +20,7 @@ export type LibraryContentNode = {
   title: string;
   kind: "part" | "chapter" | "section" | "subsection" | "front-matter" | "back-matter";
   sourceUrl?: string;
+  contentPath?: string;
   attribution?: string;
   license?: LibraryLicense;
   children?: LibraryContentNode[];
@@ -37,7 +39,7 @@ export type LibraryAsset = {
   license: LibraryLicense;
 };
 
-export type LibraryPassage = { id: string; contentNodeId: string; stableAnchor: string; text: string; sourceUrl: string; attribution: string; license: LibraryLicense };
+export type LibraryPassage = { id: string; contentNodeId: string; stableAnchor: string; text: string; sourcePage?: number; sourceUrl: string; attribution: string; license: LibraryLicense };
 
 export type LibraryEdition = {
   id: string;
@@ -47,12 +49,14 @@ export type LibraryEdition = {
   importedAt?: string;
   sourceUrl: string;
   sourceArtifactSha256?: string;
+  sourceArtifactName?: string;
   language: string;
   academicLevel?: string;
   content: LibraryContentNode[];
   passages?: LibraryPassage[];
   assets: LibraryAsset[];
-  importReport: { status: "complete" | "partial" | "needs-review"; nodeCount: number; passageCount: number; assetCount: number; warnings: string[] };
+  searchIndexPath?: string;
+  importReport: { status: "complete" | "partial" | "needs-review"; nodeCount: number; passageCount: number; assetCount: number; sourcePageCount?: number; textPageCount?: number; figureCaptionCount?: number; warnings: string[] };
 };
 
 export type LibraryPublication = {

@@ -1,6 +1,6 @@
 {
   "contractVersion": "library-source-register-v1",
-  "description": "Candidate publications for later Library intake. These are not catalog entries; verify exact-edition licensing, component assets, source availability, and attribution before ingestion.",
+  "description": "Verified source provenance and pending intake candidates. Runtime Library reading data is normalized into Lycium-controlled JSON and assets; source URLs are retained for attribution and verification, not rendering.",
   "candidates": [
     {
       "id": "georgia-southern-comprehensive-general-chemistry",
@@ -16,6 +16,39 @@
       "sourceUrl": "https://github.com/openstax/osbooks-chemistry-bundle/tree/32c719622fbb7a0ca729cd645c1df4cf4e7d5b3a",
       "status": "historical-commit-candidate-license-review-required",
       "sourceRevision": "32c719622fbb7a0ca729cd645c1df4cf4e7d5b3a"
+    }
+  ],
+  "acquiredSources": [
+    {
+      "id": "louis-general-chemistry-science-majors-2022",
+      "title": "General Chemistry: For Science Majors",
+      "publisher": "LOUIS: The Louisiana Library Network",
+      "sourceUrl": "https://louis.pressbooks.pub/chemistry1/",
+      "sourceArtifactName": "louis-general-chemistry-for-science-majors-2022.pdf",
+      "sourceArtifactSha256": "7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605",
+      "localArtifactStorage": "User-provided acquisition artifact retained separately from the public repository at ~/Document (Lcl)/Books/.",
+      "license": "CC BY 4.0, except where otherwise noted; individual asset licenses must be reviewed separately.",
+      "status": "ingested-static-json-partial-assets-omitted",
+      "ingestedEditionId": "louis-general-chemistry-2022",
+      "sourcePageCount": 779,
+      "textPageCount": 778,
+      "passageCount": 3271,
+      "figureCaptionCount": 386,
+      "assetCount": 1,
+      "notes": "Original PDF remains preserved outside the published site. Text, section shards, and search index are Lycium-hosted. One image with an explicit CC BY caption is hosted locally; other figure images are omitted because the PDF contains asset-level exceptions, including CC BY-NC-SA material. Table text is preserved but PDF cell boundaries are not fully normalized.",
+      "nodeCount": 78,
+      "tableCount": 53
+    },
+    {
+      "id": "openstax-chemistry-atoms-first-2e-libretexts-export",
+      "title": "Chemistry: Atoms First 2e",
+      "publisher": "OpenStax / LibreTexts",
+      "sourceUrl": "https://chem.libretexts.org/@go/page/415395",
+      "sourceArtifactName": "openstax-chemistry-atoms-first-2e-libretexts-export.pdf",
+      "sourceArtifactSha256": "a2bcd69381f158f216cb3073a540b663d809995320968eeab02eb0e926e643c6",
+      "license": "PDF source review found 36.4% of pages with undeclared licensing; do not redistribute until rights are cleared.",
+      "status": "not-ingested-license-review-required",
+      "notes": "Preserved as an acquisition candidate only; not included in the Library catalog."
     }
   ]
 }

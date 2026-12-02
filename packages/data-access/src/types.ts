@@ -66,7 +66,7 @@ export type LyciumRepositorySet = {
 };
 
 export type LibrarySearchFilters = { subject?: string; publicationId?: string; editionId?: string };
-export type LibrarySearchHit = { publication: LibraryPublication; edition: LibraryEdition; node: LibraryContentNode; score: number; matchedTerms: string[] };
+export type LibrarySearchHit = { publication: LibraryPublication; edition: LibraryEdition; node: LibraryContentNode; passage: LibraryPassage; score: number; matchedTerms: string[] };
 export type LibraryRepository = {
   listPublications(filters?: LibrarySearchFilters): Promise<LibraryPublication[]>;
   getPublication(publicationId: string): Promise<LibraryPublication | null>;
