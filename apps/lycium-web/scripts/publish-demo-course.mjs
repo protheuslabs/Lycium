@@ -18,8 +18,8 @@ async function request(resource, options = {}) {
     headers: { apikey: secret, Authorization: `Bearer ${secret}`, "Content-Type": "application/json", ...options.headers },
   });
   if (!response.ok) throw new Error(`Hosted course operation failed (${response.status}) at ${resource}: ${(await response.text()).slice(0, 400)}`);
-  if (response.status === 204) return null;
-  return response.json();
+  const body = await response.text();
+  return body.trim() ? JSON.parse(body) : null;
 }
 
 if (!/^https:\/\//.test(baseUrl) || !secret) throw new Error("Course publishing requires the hosted Supabase URL and server-side secret key.");
