@@ -14,7 +14,7 @@ test("hosted Library searches, navigates, and renders Lycium-hosted assets", asy
   await expect(page.getByRole("heading", { name: "Library", exact: true })).toBeVisible();
   await page.getByRole("searchbox", { name: "Search books, topics, authors, and subjects" }).fill("iodine mass number");
   await expect(page.getByText(/full-text matches/)).toBeVisible();
-  await expect(page.getByText(/number of neutrons is 74/).first()).toBeVisible();
+  await expect(page.locator(".library-search-result").filter({ hasText: /number of neutrons is 74/ }).first()).toBeVisible();
   await page.locator(".library-search-result > button").filter({ hasText: /number of neutrons is 74/ }).first().click();
   await expect(page.getByRole("heading", { name: "2.3 Atomic Structure and Symbolism" })).toBeVisible();
   await expect(page).toHaveURL(/\/Lycium\/library(?:\/|\?)/);
