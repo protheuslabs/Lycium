@@ -59,6 +59,9 @@ jobs:
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
         run: pnpm library:import
 
+      - name: Install Playwright Chromium
+        run: pnpm --filter @lycium/web exec playwright install --with-deps chromium
+
       - name: Verify hosted Library search, navigation, and asset delivery
         env:
           NEXT_PUBLIC_LYCIUM_BASE_PATH: /Lycium
