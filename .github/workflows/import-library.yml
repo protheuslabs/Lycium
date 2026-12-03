@@ -18,7 +18,8 @@ concurrency:
 jobs:
   import-and-verify:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    # Playwright 1.60 does not yet support ubuntu26.04 for browser dependencies.
+    runs-on: ubuntu-24.04
     steps:
       - name: Require explicit import confirmation
         env:
