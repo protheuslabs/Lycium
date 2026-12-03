@@ -82,7 +82,7 @@ test("deployed Library opens, navigates, searches, and cites the stored OpenStax
   await reader.getByRole("button", { name: "Zoom in original PDF" }).click();
   await expect(reader.getByText("115%")).toBeVisible();
 
-  const chapterTwo = page.getByRole("button", { name: /Chapter 2[.\u00a0 ]+Atoms, Molecules, and Ions/ }).first();
+  const chapterTwo = page.getByRole("button", { name: "Chapter 2. Atoms, Molecules, and Ions", exact: true });
   await chapterTwo.click();
   await expect(pageInput).toHaveValue("76");
   await expect.poll(() => reader.locator(".library-pdf-text-layer").evaluate(element => element.textContent ?? "")).toContain("Early Ideas in Atomic Theory");
