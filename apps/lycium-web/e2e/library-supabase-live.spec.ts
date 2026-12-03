@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("hosted Library searches, navigates, and renders Lycium-hosted assets", async ({ page }) => {
+  test.skip(process.env.NEXT_PUBLIC_LYCIUM_LIBRARY_SOURCE !== "supabase", "Runs in the hosted Library import workflow.");
   test.setTimeout(90_000);
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
