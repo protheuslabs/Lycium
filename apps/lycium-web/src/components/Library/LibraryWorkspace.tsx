@@ -99,6 +99,8 @@ export default function LibraryWorkspace() {
   const [readingMode, setReadingMode] = useState<"normalized" | "original">("normalized");
   const [pdfPageNumber, setPdfPageNumber] = useState(1);
   const readingPaneRef = useRef<HTMLElement | null>(null);
+  const initialSearchParamsRef = useRef<URLSearchParams | null>(null);
+  const deepLinkAppliedRef = useRef(false);
   const readerOpen = Boolean(sectionId);
   const publication = publications.find(item => item.id === publicationId) ?? null;
   const nodes = useMemo(() => allNodes(toc), [toc]);
@@ -106,6 +108,7 @@ export default function LibraryWorkspace() {
   const readingNodes = nodes.filter(node => Boolean(node.contentPath || node.blocks?.length));
 
   useEffect(() => {
+    initialSearchParamsRef.current = new URLSearchParams(window.location.search);
     let live = true;
     libraryRepository.listPublications().then(async items => {
       if (!live) return;
@@ -171,8 +174,9 @@ export default function LibraryWorkspace() {
 
   useEffect(() => {
     if (!publication) return;
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("book") === publication.id) {
+    if (deepLinkAppliedRef.current) return;
+    const params = initialSearchParamsRef.current;
+    if (params?.get("book") === publication.id) {
       const requested = params.get("section");
       if (requested && nodes.some(node => node.id === requested)) {
         if (params.get("edition") !== edition?.id) savePosition(publication.id, requested, edition?.id);
@@ -182,9 +186,12 @@ export default function LibraryWorkspace() {
           setReadingMode("original");
           setPdfPageNumber(requestedNode?.sourcePage ?? 1);
         }
+        deepLinkAppliedRef.current = true;
         return;
       }
+      return;
     }
+    deepLinkAppliedRef.current = true;
     if (readerOpen) return;
     try { const saved = localStorage.getItem(`lycium-library-position-${publication.id}`); if (saved && nodes.some(node => node.id === saved)) setSectionId(saved); } catch { /* Storage can be unavailable. */ }
   }, [nodes, publication, edition, readerOpen, sectionId]);
