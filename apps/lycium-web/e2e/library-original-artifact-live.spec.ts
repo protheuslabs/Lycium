@@ -40,7 +40,8 @@ test("deployed Library opens, navigates, searches, and cites the stored OpenStax
     params: { select: "id", edition_id: `eq.${editionId}`, status: "eq.published", limit: "1" },
     headers: { ...headers, Prefer: "count=exact", Range: "0-0" },
   });
-  expect(passageResponse.status()).toBe(200);
+  expect(passageResponse.status(), "A one-row PostgREST range query returns partial content").toBe(206);
+  expect(passageResponse.headers()["content-range"]).toMatch(/^0-0\//);
   const passageCount = Number(passageResponse.headers()["content-range"]?.split("/")[1]);
   expect(passageCount).toBeGreaterThan(1000);
 
