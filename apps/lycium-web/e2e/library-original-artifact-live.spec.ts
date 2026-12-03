@@ -87,7 +87,7 @@ test("deployed Library opens, navigates, searches, and cites the stored OpenStax
   await expect(pageInput).toHaveValue("76");
   await expect.poll(() => reader.locator(".library-pdf-text-layer").evaluate(element => element.textContent ?? "")).toContain("Early Ideas in Atomic Theory");
 
-  await page.getByRole("searchbox", { name: "Search this book" }).fill("meteorite found central Indiana");
+  await page.getByRole("textbox", { name: "Search this book" }).fill("meteorite found central Indiana");
   const sourceLink = page.getByRole("button", { name: /PDF p\. \d+/ }).first();
   await expect(sourceLink).toBeVisible();
   const linkedPage = Number((await sourceLink.innerText()).match(/\d+/)?.[0]);
