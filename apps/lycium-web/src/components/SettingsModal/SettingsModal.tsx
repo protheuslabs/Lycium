@@ -6,6 +6,7 @@ import type { DropdownOption } from "../Dropdown/Dropdown";
 import Modal from "../Modal/Modal";
 import type { AgentKeyRecord, AgentModelRecord, AgentProviderRecord, ThemeMode } from "../../courseTypes";
 import { describeAgentKeyConnectionDetail, describeAgentKeyConnectionStatus } from "../../utils/aiConnectionReadiness";
+import QuickToolsSettings from "../Utilities/QuickToolsSettings";
 
 type SettingsModalProps = {
   isOpen: boolean;
@@ -382,6 +383,7 @@ export default function SettingsModal({
             </button>
           </div>
         </section>
+        <QuickToolsSettings />
         <ConfirmModal
           isOpen={Boolean(pendingDelete)}
           title="Delete AI connection?"

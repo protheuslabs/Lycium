@@ -8,6 +8,7 @@ const basePath = normalizeBasePath(process.env.NEXT_PUBLIC_LYCIUM_BASE_PATH ?? "
 const publicSchemaRoot = "https://protheuslabs.github.io/Lycium/schemas/";
 const toolsAppRoot = path.join(repoRoot, "apps/lycium-web/src/app/tools");
 const toolsDirectorySource = path.join(repoRoot, "apps/lycium-web/src/components/Tools/ToolsPage.tsx");
+const utilityRegistrySource = path.join(repoRoot, "apps/lycium-web/src/components/Utilities/utilityRegistry.tsx");
 const requiredSchemas = [
   "lycium-course.schema.json",
   "lycium-program.schema.json",
@@ -63,6 +64,13 @@ for (const route of toolRoutes) {
   if (!routeExists(routeRoot, route)) failures.push(`Tool route is missing from the static export: ${basePath}/${route}`);
 }
 
+const utilityIds = existsSync(utilityRegistrySource) ? collectUtilityIds(readFileSync(utilityRegistrySource, "utf8")) : [];
+if (utilityIds.length === 0) failures.push("No standalone utilities were found in the shared utility registry.");
+for (const utilityId of utilityIds) {
+  const route = `utilities/${utilityId}`;
+  if (!routeExists(routeRoot, route)) failures.push(`Standalone utility route is missing from the static export: ${basePath}/${route}`);
+}
+
 if (!routeExists(routeRoot, "tools")) {
   failures.push(`Tools directory is missing: ${basePath}/tools`);
 } else if (existsSync(toolsDirectorySource)) {
@@ -72,6 +80,10 @@ if (!routeExists(routeRoot, "tools")) {
     const expectedHref = `${basePath}/${route}/`;
     if (!toolsHtml.includes(`href="${expectedHref}"`)) failures.push(`Tools directory does not link to exported route: ${expectedHref}`);
     if (!routeExists(routeRoot, route)) failures.push(`Tools directory links to a missing export: ${expectedHref}`);
+  }
+  for (const utilityId of utilityIds) {
+    const expectedHref = `${basePath}/utilities/${utilityId}/`;
+    if (!toolsHtml.includes(`href="${expectedHref}"`)) failures.push(`Tools directory does not link to standalone utility: ${expectedHref}`);
   }
 }
 
@@ -114,6 +126,7 @@ console.log("- library content: Lycium-hosted manifest, full-text index, and sec
 console.log(`- course: ${basePath}/${courseRoute}`);
 console.log(`- unit: ${basePath}/${unitRoute}`);
 for (const route of toolRoutes) console.log(`- tool: ${basePath}/${route}`);
+for (const utilityId of utilityIds) console.log(`- utility: ${basePath}/utilities/${utilityId}`);
 if (expectedBuildSha) console.log(`- build: ${expectedBuildSha}`);
 for (const schemaFile of requiredSchemas) {
   console.log(`- schema: ${basePath}/schemas/${schemaFile}`);
@@ -229,6 +242,10 @@ function collectToolPageRoutes(root) {
 
 function collectToolsDirectoryLinks(source) {
   return [...source.matchAll(/href=["']\/(tools\/[^"'#?]+)["']/g)].map(match => match[1].replace(/\/$/, "")).sort();
+}
+
+function collectUtilityIds(source) {
+  return [...new Set([...source.matchAll(/\{\s*id:\s*["']([^"']+)["']/g)].map(match => match[1]))].sort();
 }
 
 function collectHtmlRoutes(siteRoot) {

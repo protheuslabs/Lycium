@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
+import QuickToolsLauncher from "../Utilities/QuickToolsLauncher";
 
 type Props = { title: string; backHref?: string; backLabel?: string; actions?: ReactNode; description?: ReactNode; className?: string; compact?: boolean; documentNavigation?: ReactNode; documentTitle?: ReactNode; saveStatus?: ReactNode };
 
@@ -10,6 +11,6 @@ export default function ToolWorkspaceHeader({ title, backHref = "/tools", backLa
     <h1>{title}</h1>
     {(documentNavigation || documentTitle || saveStatus) && <div className="tool-workspace-document-controls">{documentNavigation}{documentTitle}{saveStatus}</div>}
     {description}
-    <div className="tool-workspace-header-actions" data-tool-workspace-actions>{actions}</div>
+    <div className="tool-workspace-header-actions" data-tool-workspace-actions>{actions}<QuickToolsLauncher className="tool-workspace-quick-tools" /></div>
   </header>;
 }

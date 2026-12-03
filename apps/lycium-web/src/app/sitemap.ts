@@ -14,6 +14,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${root}/tools/graph/`, lastModified: now, changeFrequency: "monthly", priority: .9 },
     { url: `${root}/tools/graph/about/`, lastModified: now, changeFrequency: "monthly", priority: .7 },
     { url: `${root}/tools/flashcards`, lastModified: now, changeFrequency: "monthly", priority: .7 },
+    { url: `${root}/utilities/scientific-calculator/`, lastModified: now, changeFrequency: "monthly", priority: .6 },
+    { url: `${root}/utilities/unit-converter/`, lastModified: now, changeFrequency: "monthly", priority: .6 },
+    { url: `${root}/utilities/element-lookup/`, lastModified: now, changeFrequency: "monthly", priority: .6 },
     { url: `${root}/catalog`, lastModified: now, changeFrequency: "weekly", priority: .8 },
     { url: `${root}/catalog/courses`, lastModified: now, changeFrequency: "weekly", priority: .8 },
   ];

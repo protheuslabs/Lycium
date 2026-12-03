@@ -283,7 +283,7 @@ export default function LibraryWorkspace() {
   };
 
   if (loading) return <main id="main-content" className="library-catalog"><div className="library-empty"><BookOpen size={24}/><strong>Loading Lycium Library</strong><span>Opening locally hosted catalog and edition data…</span></div></main>;
-  if (loadError && !publications.length) return <main id="main-content" className="library-catalog"><div className="library-empty" role="alert"><strong>Library data could not be loaded</strong><span>{loadError}</span><button onClick={() => window.location.reload()}>Retry</button></div></main>;
+  if (loadError) return <main id="main-content" className="library-catalog"><div className="library-catalog-inner"><div className="library-empty" role="alert"><BookOpen size={24}/><strong>Library data could not be loaded</strong><span>{loadError}</span><button onClick={() => window.location.reload()}>Retry</button></div></div></main>;
   if (publicationId && !catalogEditions[publicationId]) return <main id="main-content" className="library-catalog"><div className="library-empty"><BookOpen size={24}/><strong>Loading locally stored book</strong><span>Opening the edition from Lycium storage…</span></div></main>;
   if (!publication || !edition) return <main id="main-content" className="library-catalog"><div className="library-empty"><BookOpen size={24}/><strong>No books are available yet</strong><span>Lycium has no imported publications in the local catalog.</span></div></main>;
 
@@ -337,19 +337,25 @@ export default function LibraryWorkspace() {
       <label className="library-search"><Search size={19}/><input type="search" aria-label="Search books, topics, authors, and subjects" placeholder="Search books, topics, authors, and subjects…" value={query} onChange={event => setQuery(event.target.value)}/></label>
       <div className="library-subject-filters" aria-label="Filter by subject">{subjects.map(subject => <button key={subject} aria-pressed={selectedSubject === subject} onClick={() => setSelectedSubject(subject)}>{subject}</button>)}</div>
       <section aria-labelledby="library-results-heading"><div className="library-section-heading"><h2 id="library-results-heading">{selectedSubject === "All subjects" ? "Open textbooks and resources" : `${selectedSubject} books`}</h2><span>{filteredPublications.length} {filteredPublications.length === 1 ? "title" : "titles"}</span></div>
-        {filteredPublications.length ? filteredPublications.map(book => {
+        {filteredPublications.length ? <div className={`library-book-grid ${filteredPublications.length === 1 ? "is-single" : filteredPublications.length === 2 ? "is-double" : ""}`}>{filteredPublications.map(book => {
           const bookEdition = catalogEditions[book.id]?.[0];
           if (!bookEdition) return null;
           const startNode = allNodes(bookEdition.content).find(node => node.kind === "chapter") ?? bookEdition.content[0];
           const date = bookEdition.publishedAt ?? bookEdition.version;
+          const cover = book.coverAssetId ? bookEdition.assets.find(asset => asset.id === book.coverAssetId) : undefined;
+          const authorLine = book.authors.length > 2 ? `${book.authors.slice(0, 2).join(", ")} et al.` : book.authors.join(", ");
+          const publicationFormat = bookEdition.originalDocumentPath ? "Original PDF" : "Structured digital edition";
+          const subjectTone = (book.subjects[0] ?? "general").toLowerCase().replace(/[^a-z0-9]+/g, "-");
           return <article className="library-book-card" key={book.id}>
             <button className="library-book-open" onClick={() => openPublication(book, bookEdition, startNode)} aria-label={`Open ${book.title}`}>
-              <div className="library-book-cover"><span>{book.subjects[0] ?? "LYCIUM LIBRARY"} · {date}</span><strong>{book.title}</strong><div className="library-cover-orbit"><i/><i/><i/></div><small>{book.publisher}</small></div>
-              <div className="library-book-info"><strong>{book.title}</strong>{book.subtitle && <span>{book.subtitle}</span>}<span>{book.authors.join(", ")}</span><span>{book.publisher} · {date}</span><span className="library-book-license">{book.license.identifier} · assets reviewed separately</span></div>
+              <div className={`library-book-cover ${cover ? "has-cover-image" : `is-fallback tone-${subjectTone}`}`}>
+                {cover ? <img src={libraryAssetUrl(cover.path)} alt="" loading="lazy"/> : <><span className="library-cover-subject">{book.subjects[0] ?? "Lycium Library"}</span><div className="library-cover-art"><i/><i/><i/></div><strong>{book.title}</strong><small>{book.publisher}</small></>}
+              </div>
+              <div className="library-book-info"><span className="library-book-format">{publicationFormat}</span><strong>{book.title}</strong>{book.subtitle && <span className="library-book-subtitle">{book.subtitle}</span>}<span>{authorLine}</span><span>{book.publisher} · {date}</span><span className="library-book-license">{book.license.identifier}</span></div>
             </button>
-            <div className="library-book-actions"><button className="library-open-button" onClick={() => openPublication(book, bookEdition, startNode)}>Read locally in Lycium <ArrowRight size={15}/></button><span>{bookEdition.importReport.passageCount.toLocaleString()} searchable passages · {allNodes(bookEdition.content).length} sections</span></div>
+            <div className="library-book-actions"><button className="library-open-button" onClick={() => openPublication(book, bookEdition, startNode)}>Read in Lycium <ArrowRight size={15}/></button><span>{bookEdition.importReport.passageCount.toLocaleString()} passages · {allNodes(bookEdition.content).length} sections</span></div>
           </article>;
-        }) : <div className="library-empty"><BookOpen size={24}/><strong>No matching books</strong><span>Try a different search or subject.</span></div>}
+        })}</div> : <div className="library-empty"><BookOpen size={24}/><strong>No matching books</strong><span>Try a different search or subject.</span></div>}
       </section>
       <footer className="library-catalog-footer"><span>Text and search indexes are stored and served by Lycium. Source links are retained for attribution and provenance.</span><a href="https://creativecommons.org/licenses/" target="_blank" rel="noreferrer">About open licenses <ExternalLink size={13}/></a></footer>
     </div>

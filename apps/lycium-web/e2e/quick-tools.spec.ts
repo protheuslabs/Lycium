@@ -1,0 +1,90 @@
+import { expect, test } from "@playwright/test";
+
+test("Quick Tools runs a utility without leaving the current workspace", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("lycium-theme-mode", "dark"));
+  await page.goto("/Lycium/tools/molecule/");
+  await expect.poll(() => page.evaluate(() => document.documentElement.getAttribute("data-theme"))).toBe("dark");
+  await page.getByRole("button", { name: "Quick Tools" }).click();
+  await page.getByRole("button", { name: "Scientific Calculator", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Scientific Calculator" });
+  const dialogBox = await dialog.boundingBox();
+  const viewport = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
+  expect(dialogBox).not.toBeNull();
+  expect(dialogBox!.x).toBeGreaterThanOrEqual(0);
+  expect(dialogBox!.y).toBeGreaterThanOrEqual(0);
+  expect(dialogBox!.x + dialogBox!.width).toBeLessThanOrEqual(viewport.width);
+  expect(dialogBox!.y + dialogBox!.height).toBeLessThanOrEqual(viewport.height);
+  await page.getByRole("textbox", { name: "Calculator expression" }).fill("2^3 + sqrt(16)");
+  await page.getByRole("button", { name: "=", exact: true }).click();
+  await expect(page.locator(".utility-calculator-answer output")).toHaveText("12");
+  await page.getByRole("button", { name: "AC", exact: true }).click();
+  await page.getByRole("button", { name: "1", exact: true }).click();
+  await page.getByRole("button", { name: "+", exact: true }).click();
+  await page.getByRole("button", { name: "2", exact: true }).click();
+  await page.getByRole("button", { name: "=", exact: true }).click();
+  await expect(page.locator(".utility-calculator-answer output")).toHaveText("3");
+  await expect(page).toHaveURL(/\/Lycium\/tools\/molecule\/$/);
+  await page.keyboard.press("Escape");
+  await expect(dialog).not.toBeVisible();
+  await expect(page.getByRole("button", { name: "Quick Tools" })).toBeFocused();
+});
+
+test("standalone utility routes accept direct links and prefilled input", async ({ page }) => {
+  await page.goto("/Lycium/utilities/scientific-calculator?value=sin%2830%29");
+  await expect(page.getByRole("heading", { name: "Scientific Calculator" })).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Calculator expression" })).toHaveValue("sin(30)");
+  await expect(page.getByText("Calculator expression", { exact: true })).not.toBeVisible();
+  if ((page.viewportSize()?.width ?? 0) > 900) await expect(page.getByRole("navigation", { name: "Primary navigation" })).toBeVisible();
+  else await expect(page.getByRole("button", { name: "Open navigation" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toContainText("Utilities");
+  await expect(page.getByRole("heading", { name: "About this utility" })).toBeVisible();
+  const equalsKey = page.getByRole("button", { name: "=", exact: true });
+  await expect(equalsKey).toHaveCSS("grid-row", "4 / span 4");
+  expect(await page.locator(".utility-calculator-display > input").evaluate(node => Number.parseFloat(getComputedStyle(node).fontSize))).toBeGreaterThan(16);
+  await page.getByRole("button", { name: "=", exact: true }).click();
+  await expect(page.locator(".utility-calculator-answer output")).toHaveText("0.5");
+  expect(await page.locator(".utility-calculator-answer output").evaluate(node => Number.parseFloat(getComputedStyle(node).fontSize))).toBeGreaterThan(24);
+  await page.getByRole("button", { name: "AC" }).click();
+  await page.getByRole("button", { name: "sin" }).click();
+  await page.getByRole("button", { name: "3", exact: true }).click();
+  await page.getByRole("button", { name: "0", exact: true }).click();
+  await page.getByRole("button", { name: ")", exact: true }).click();
+  await page.getByRole("button", { name: "=", exact: true }).click();
+  await expect(page.locator(".utility-calculator-answer output")).toHaveText("0.5");
+  await page.getByRole("button", { name: "AC" }).click();
+  await page.getByRole("button", { name: "2", exact: true }).click();
+  await page.getByRole("button", { name: "5", exact: true }).click();
+  await page.getByRole("button", { name: "%", exact: true }).click();
+  await page.getByRole("button", { name: "=", exact: true }).click();
+  await expect(page.locator(".utility-calculator-answer output")).toHaveText("0.25");
+});
+
+test("element lookup reuses periodic-table element data", async ({ page }) => {
+  await page.goto("/Lycium/utilities/element-lookup?q=Na");
+  await expect(page.getByRole("heading", { name: "Element Lookup" })).toBeVisible();
+  await expect(page.locator(".utility-element-card")).toContainText("Sodium");
+  await expect(page.locator(".utility-element-card")).toContainText("Atomic number 11");
+  await expect(page.locator(".utility-element-card .periodic-element-tile")).not.toContainText("22.99");
+  await expect(page.locator(".utility-element-card")).toContainText("Atomic weight 22.9897693 u");
+});
+
+test("Quick Tools customization persists an explicit pin order", async ({ page }) => {
+  await page.goto("/Lycium/utilities/scientific-calculator/");
+  await page.getByRole("button", { name: "Quick Tools" }).click();
+  await page.getByRole("button", { name: "Customize" }).click();
+  const preferences = page.getByRole("group", { name: "Pin and order utilities" });
+  await preferences.getByLabel("Scientific Calculator").check();
+  await preferences.getByLabel("Unit Converter").check();
+  await preferences.getByRole("button", { name: "Move Unit Converter up" }).click();
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("lycium-quick-tools-preferences-v1") ?? "{}"));
+  expect(stored.pinnedIds).toEqual(["unit-converter", "scientific-calculator"]);
+});
+
+test("unit converter lets either quantity be edited and shows its conversion factor", async ({ page }) => {
+  await page.goto("/Lycium/utilities/unit-converter?value=1000&category=length");
+  await expect(page.getByRole("spinbutton", { name: "Value to convert" })).toHaveValue("1000");
+  await expect(page.getByRole("spinbutton", { name: "Converted value" })).toHaveValue("1");
+  await expect(page.getByText("1 m = 0.001 km")).toBeVisible();
+  await page.getByRole("spinbutton", { name: "Converted value" }).fill("2");
+  await expect(page.getByRole("spinbutton", { name: "Value to convert" })).toHaveValue("2000");
+});

@@ -23,6 +23,15 @@ This is the canonical current delivery sequence. It describes what to integrate 
 - For Library, original files are canonical reading artifacts; extraction and structured reconstruction are optional enrichments.
 - Record non-blocking improvements in the owning component's backlog rather than expanding the active milestone.
 
+## Tool development principles
+
+- Prioritize educational tools with demonstrated demand, using real curricula and recurring learner tasks to guide selection.
+- Research established educational websites and institutionally adopted software; borrow familiar interaction conventions while keeping Lycium's own visual identity.
+- Keep full studios distinct from compact utilities. Let a studio offer a focused utility view when that is useful, without duplicating its scientific logic.
+- Reuse established computational libraries and authoritative scientific datasets instead of rebuilding them without need.
+- Make standalone utilities usable without an account where practical.
+- Return to this delivery sequence after a bounded tool implementation; let course authoring and learner use determine the next tool work.
+
 ## Current implementation facts
 
 - GitHub Pages deploys the static Next.js frontend; the hosted Library reads publication data and licensed original artifacts from Supabase.

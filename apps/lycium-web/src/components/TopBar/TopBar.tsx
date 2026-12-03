@@ -6,6 +6,7 @@ import Link from "next/link";
 import Modal from "../Modal/Modal";
 import SiteSearch from "./SiteSearch";
 import SiteOptions from "./SiteOptions";
+import QuickToolsLauncher from "../Utilities/QuickToolsLauncher";
 import { ASSESSMENTS_PATH, COURSE_CATALOG_PATH, LIBRARY_PATH, LYCIUM_ROUTE_ROOT, MY_LEARNING_PATH, PRACTICE_PATH, TOOLS_PATH } from "../../utils/courseRouting";
 import type { RouteInfo } from "../../courseTypes";
 
@@ -55,6 +56,7 @@ export default function TopBar({ onOpenCatalog, onOpenSettings, currentPage }: T
           <div className="top-bar-search"><SiteSearch /></div>
           <div className="top-bar-actions">
             <button className="top-bar-tool top-bar-search-toggle" type="button" aria-label="Search courses" aria-haspopup="dialog" onClick={() => setIsSearchOpen(true)} title="Search courses"><Search size={21} aria-hidden="true" /></button>
+            <QuickToolsLauncher className="top-bar-tool" />
             <SiteOptions onOpenSettings={onOpenSettings} />
           </div>
         </div>
