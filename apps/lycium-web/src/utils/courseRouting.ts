@@ -70,10 +70,15 @@ function normalizeRoutePath(pathname: string): string {
 }
 
 export function getCourseSectionPath(course: CourseEntry, section: CourseSection): string {
+  if (course.key.startsWith("hosted:")) {
+    const courseId = course.key.slice("hosted:".length);
+    return `${buildLyciumPath("courses", "hosted")}?courseId=${encodeURIComponent(courseId)}&section=${encodeURIComponent(getSectionPathSlug(section))}`;
+  }
   return buildLyciumPath("courses", getCoursePathSlug(course), "units", getSectionPathSlug(section));
 }
 
 export function getCoursePath(course: Pick<CourseEntry, "key" | "title">): string {
+  if (course.key.startsWith("hosted:")) return `${buildLyciumPath("courses", "hosted")}?courseId=${encodeURIComponent(course.key.slice("hosted:".length))}`;
   return buildLyciumPath("courses", getCoursePathSlug(course));
 }
 
@@ -180,6 +185,7 @@ export function getCourseProgress(course: CourseEntry): CourseProgressSummary {
 }
 
 export function parseCourseRoute(pathname: string): RouteInfo {
+  const parsedUrl = (() => { try { return new URL(pathname, "https://lycium.invalid"); } catch { return null; } })();
   const pathWithoutQuery = normalizeRoutePath(pathname);
 
   if (pathWithoutQuery === "/") {
@@ -237,6 +243,15 @@ export function parseCourseRoute(pathname: string): RouteInfo {
 
   if (pathWithoutQuery === "/settings") {
     return { kind: "settings", courseSlug: null, unitSlug: null };
+  }
+
+  if (pathWithoutQuery === "/courses/hosted") {
+    return {
+      kind: "course",
+      courseSlug: "hosted",
+      unitSlug: parsedUrl?.searchParams.get("section") ?? null,
+      hostedCourseId: parsedUrl?.searchParams.get("courseId") ?? null,
+    };
   }
 
   if (pathWithoutQuery.startsWith("/programs/")) {

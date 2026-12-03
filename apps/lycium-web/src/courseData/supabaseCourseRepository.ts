@@ -38,7 +38,7 @@ export function createSupabaseCourseRepository({
     if (!result.valid) throw new Error(`Course validation failed: ${result.errors.join("; ")}`);
   };
   const toEntry = (row: CourseRow, version: VersionRow): LyciumCourseEntry => ({
-    key: row.id,
+    key: `hosted:${row.id}`,
     title: row.title,
     data: version.document,
     source: "remote",
@@ -101,3 +101,11 @@ export function createSupabaseCourseRepository({
     },
   };
 }
+
+export const hostedSupabaseCourseRepository =
+  process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+    ? createSupabaseCourseRepository({
+        url: process.env.NEXT_PUBLIC_SUPABASE_URL,
+        publishableKey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+      })
+    : null;

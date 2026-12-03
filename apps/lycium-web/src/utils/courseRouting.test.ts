@@ -33,6 +33,14 @@ const course: CourseEntry = {
 };
 
 describe("course routing helpers", () => {
+  it("keeps published Supabase course routes static-host friendly while carrying course and section IDs in query state", () => {
+    const hostedCourse = { ...course, key: "hosted:chemistry-demo", title: "Hosted Chemistry" };
+    const overview = getCoursePath(hostedCourse);
+    const sectionPath = getCourseSectionPath(hostedCourse, section);
+    expect(overview).toBe("/courses/hosted?courseId=chemistry-demo");
+    expect(sectionPath).toBe("/courses/hosted?courseId=chemistry-demo&section=intro-to-routes");
+    expect(parseCourseRoute(sectionPath)).toMatchObject({ kind: "course", courseSlug: "hosted", hostedCourseId: "chemistry-demo", unitSlug: "intro-to-routes" });
+  });
   it("builds stable course and section slugs", () => {
     expect(getCoursePathSlug(course)).toBe("routing-urls-local-routing");
     expect(getSectionPathSlug(section)).toBe("intro-to-routes");

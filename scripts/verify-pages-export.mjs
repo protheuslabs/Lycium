@@ -37,6 +37,9 @@ if (!matchingRoot) {
 if (matchingRoot && !routeExists(matchingRoot, "catalog/institutions")) {
   failures.push(`Academic Directory route is missing: ${basePath}/catalog/institutions`);
 }
+if (matchingRoot && !routeExists(matchingRoot, "courses/hosted")) {
+  failures.push(`Hosted course reader route is missing: ${basePath}/courses/hosted`);
+}
 
 const routeRoot = matchingRoot ?? siteRoots[0] ?? outDir;
 verifyLocalLibraryData(routeRoot, failures);
@@ -105,6 +108,7 @@ if (failures.length > 0) {
 console.log("GitHub Pages export verification passed:");
 console.log(`- catalog: ${basePath}/catalog`);
 console.log(`- Academic Directory: ${basePath}/catalog/institutions`);
+console.log(`- hosted course reader: ${basePath}/courses/hosted (courseId query routing)`);
 console.log(`- library: ${basePath}/library`);
 console.log("- library content: Lycium-hosted manifest, full-text index, and section shards");
 console.log(`- course: ${basePath}/${courseRoute}`);

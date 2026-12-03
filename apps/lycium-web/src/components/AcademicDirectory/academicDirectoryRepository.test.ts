@@ -30,4 +30,16 @@ describe("Academic Directory repository", () => {
     });
     await expect(repository.listInstitutions()).rejects.toThrow(/403/);
   });
+
+  it("retrieves verified evidence and only exposes mappings to published Lycium courses", async () => {
+    const fetcher = async (input: RequestInfo | URL) => {
+      const url = new URL(String(input));
+      if (url.pathname.endsWith("academic_course_evidence")) return new Response(JSON.stringify([{ id: "outcomes-1", evidence_type: "curriculum", academic_term: null, learning_objectives: ["Explain chemical laws"], topic_coverage: [], required_materials: [], verification_status: "verified" }]), { status: 200 });
+      if (url.pathname.endsWith("academic_course_mappings")) return new Response(JSON.stringify([{ id: "map-1", mapping_status: "proposed", verification_status: "proposed", rationale: "Topic alignment", lycium_course_id: "chemistry-demo" }]), { status: 200 });
+      return new Response(JSON.stringify([{ id: "chemistry-demo", title: "General Chemistry", status: "published" }]), { status: 200 });
+    };
+    const repository = createAcademicDirectoryRepository({ url: "https://project.supabase.co", publishableKey: "key", fetcher });
+    await expect(repository.getCourseEvidence("byu-chem-105")).resolves.toMatchObject([{ verification_status: "verified" }]);
+    await expect(repository.getCourseMappings("byu-chem-105")).resolves.toMatchObject([{ courseId: "chemistry-demo", courseTitle: "General Chemistry", verification_status: "proposed" }]);
+  });
 });

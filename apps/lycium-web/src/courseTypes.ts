@@ -53,4 +53,5 @@ export type RouteInfo = {
   catalogView?: "programs" | "courses" | null;
   programSlug?: string | null;
   clusterSlug?: string | null;
+  hostedCourseId?: string | null;
 };

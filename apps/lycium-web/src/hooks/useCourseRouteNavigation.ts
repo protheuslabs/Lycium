@@ -49,6 +49,7 @@ export function useCourseRouteNavigation({
       if (currentPathRef.current !== nextPath) {
         if (typeof window !== "undefined") {
           window.history[replace ? "replaceState" : "pushState"](null, "", browserPathForRoute(nextPath));
+          window.dispatchEvent(new Event("lycium:locationchange"));
         } else if (replace) {
           router.replace(nextPath);
         } else {

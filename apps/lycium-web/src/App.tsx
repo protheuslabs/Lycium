@@ -20,6 +20,7 @@ import { localCourses } from "./courseData/localCourses";
 import { localPrograms, programBenchmarks } from "./courseData/programs";
 import sourceRecordsData from "./courseData/sourceRecords";
 import type { CourseEntry } from "./courseTypes";
+import { hostedSupabaseCourseRepository } from "./courseData/supabaseCourseRepository";
 import { useAgentSettings } from "./hooks/useAgentSettings";
 import { describeAiConnectionReadiness } from "./utils/aiConnectionReadiness";
 import { useConfiguredCourses } from "./hooks/useConfiguredCourses";
@@ -54,12 +55,26 @@ function App({ initialPath }: AppProps = {}) {
   const [prompt, setPrompt] = useState("");
   const [level, setLevel] = useState("");
   const [learnerId, setLearnerId] = useState<number | null>(null);
-  const currentPath = pathname ?? resolvedInitialPath;
+  const [routeSearch, setRouteSearch] = useState("");
+  const [hostedCourseLoadError, setHostedCourseLoadError] = useState(false);
+  const [hostedCourseLoading, setHostedCourseLoading] = useState(false);
+  const currentPath = `${pathname ?? resolvedInitialPath}${routeSearch}`;
   const [courseKeyToOpenInEditMode, setCourseKeyToOpenInEditMode] = useState<string | null>(null);
   const [pageBehindSettingsPath, setPageBehindSettingsPath] = useState(() => {
     return parseCourseRoute(resolvedInitialPath).kind === "settings" ? readSettingsBackdropPath() : resolvedInitialPath;
   });
   const currentPathRef = useRef(currentPath);
+
+  useEffect(() => {
+    const syncSearch = () => setRouteSearch(window.location.search);
+    syncSearch();
+    window.addEventListener("popstate", syncSearch);
+    window.addEventListener("lycium:locationchange", syncSearch);
+    return () => {
+      window.removeEventListener("popstate", syncSearch);
+      window.removeEventListener("lycium:locationchange", syncSearch);
+    };
+  }, []);
 
   const route = useMemo(() => parseCourseRoute(currentPath), [currentPath]);
   const viewRoute = useMemo(
@@ -90,18 +105,18 @@ function App({ initialPath }: AppProps = {}) {
     return map;
   }, [programs]);
 
-  const resolveCourseKeyFromPath = useCallback(
-    (courseSlug: string | null): string | null => (courseSlug ? coursesByPathSlug.get(courseSlug) ?? null : null),
-    [coursesByPathSlug],
-  );
+  const resolveCourseKeyFromPath = useCallback((courseSlug: string | null, hostedCourseId?: string | null): string | null => {
+    if (courseSlug === "hosted" && hostedCourseId) return `hosted:${hostedCourseId}`;
+    return courseSlug ? coursesByPathSlug.get(courseSlug) ?? null : null;
+  }, [coursesByPathSlug]);
 
   const selectedCourseFromPath = useMemo(() => {
     if (viewRoute.kind !== "course") {
       return null;
     }
-    const key = resolveCourseKeyFromPath(viewRoute.courseSlug);
+    const key = resolveCourseKeyFromPath(viewRoute.courseSlug, viewRoute.hostedCourseId);
     return key ? routeCourses.find((course) => course.key === key) ?? null : null;
-  }, [resolveCourseKeyFromPath, routeCourses, viewRoute.courseSlug, viewRoute.kind]);
+  }, [resolveCourseKeyFromPath, routeCourses, viewRoute.courseSlug, viewRoute.hostedCourseId, viewRoute.kind]);
 
   const selectedCourse = useMemo(() => {
     if (viewRoute.kind === "course") {
@@ -111,6 +126,38 @@ function App({ initialPath }: AppProps = {}) {
     const match = selectedCourseFromPath ?? courses.find((course) => course.key === currentCourseKey);
     return match ?? courses[0];
   }, [courses, currentCourseKey, selectedCourseFromPath, viewRoute.kind]);
+
+  useEffect(() => {
+    if (viewRoute.kind !== "course" || viewRoute.courseSlug !== "hosted") return;
+    const id = viewRoute.hostedCourseId;
+    if (!id || !hostedSupabaseCourseRepository) {
+      setHostedCourseLoading(false);
+      setHostedCourseLoadError(true);
+      return;
+    }
+    if (routeCourses.some(course => course.key === `hosted:${id}`)) {
+      setHostedCourseLoading(false);
+      setHostedCourseLoadError(false);
+      return;
+    }
+    let active = true;
+    setHostedCourseLoading(true);
+    setHostedCourseLoadError(false);
+    hostedSupabaseCourseRepository.getPublishedCourse(id).then(entry => {
+      if (!active) return;
+      if (!entry) {
+        setHostedCourseLoadError(true);
+        return;
+      }
+      setCourses(current => mergeCourseEntriesByKey(current, [{ ...entry, source: "remote" }]));
+    }).catch(error => {
+      console.warn("Published course could not be retrieved:", error);
+      if (active) setHostedCourseLoadError(true);
+    }).finally(() => {
+      if (active) setHostedCourseLoading(false);
+    });
+    return () => { active = false; };
+  }, [routeCourses, viewRoute.courseSlug, viewRoute.hostedCourseId, viewRoute.kind]);
 
   const selectedProgram = useMemo(() => {
     if (viewRoute.kind !== "program" || !viewRoute.programSlug) {
@@ -347,14 +394,14 @@ function App({ initialPath }: AppProps = {}) {
   const courseLoad = useConfiguredCourses({ setCourses, setLearnerId, setPrograms });
 
   useEffect(() => {
-    if (pathname) {
-      currentPathRef.current = pathname;
-      if (parseCourseRoute(pathname).kind !== "settings") {
-        settingsReturnPathRef.current = pathname;
-        writeSettingsBackdropPath(pathname);
+    if (currentPath) {
+      currentPathRef.current = currentPath;
+      if (parseCourseRoute(currentPath).kind !== "settings") {
+        settingsReturnPathRef.current = currentPath;
+        writeSettingsBackdropPath(currentPath);
       }
     }
-  }, [pathname]);
+  }, [currentPath]);
 
   useEffect(() => {
     if (route.kind !== "program") return;
@@ -373,7 +420,7 @@ function App({ initialPath }: AppProps = {}) {
 
   useEffect(() => {
     if (route.kind !== "course" || !route.courseSlug) return;
-    const resolvedKey = resolveCourseKeyFromPath(route.courseSlug);
+    const resolvedKey = resolveCourseKeyFromPath(route.courseSlug, route.hostedCourseId);
     const routeCourse = resolvedKey ? routeCourses.find((course) => course.key === resolvedKey) ?? null : null;
     if (!routeCourse) return;
 
@@ -392,6 +439,7 @@ function App({ initialPath }: AppProps = {}) {
   }, [
     route.kind,
     route.courseSlug,
+    route.hostedCourseId,
     route.unitSlug,
     resolveCourseKeyFromPath,
     routeCourses,
@@ -412,6 +460,8 @@ function App({ initialPath }: AppProps = {}) {
         <AcademicDirectory />
       ) : viewRoute.kind === "practice" || viewRoute.kind === "assessments" ? (
         <ActivityLandingPage kind={viewRoute.kind} />
+      ) : viewRoute.kind === "course" && viewRoute.courseSlug === "hosted" && !selectedCourse ? (
+        <CourseLoadState error={!hostedCourseLoading && hostedCourseLoadError} />
       ) : (routeCourses.length === 0 && (courseLoad.loading || courseLoad.error)) || (viewRoute.kind === "program" && courseLoad.programsLoading) ? (
         <CourseLoadState error={courseLoad.error} />
       ) : viewRoute.kind === "landing" || viewRoute.kind === "learning" ? (
@@ -436,7 +486,11 @@ function App({ initialPath }: AppProps = {}) {
           onLevelChange={setLevel}
           onGenerateCourse={handleGenerateCourse}
           onRetryGenerateCourse={handleRetryGenerateCourse}
-          onOpenCourse={(course) => course.status === "draft" ? void openCourseByEntry(course) : router.push(getCoursePath(course))}
+          onOpenCourse={(course) => {
+            if (course.status === "draft") void openCourseByEntry(course);
+            else if (course.key.startsWith("hosted:")) window.location.assign(browserPathForRoute(getCoursePath(course)));
+            else router.push(getCoursePath(course));
+          }}
           onQueueCourseSourceGap={queueCourseSourceGap}
           onResumeCourseSourceGap={handleResumeCourseSourceGap}
           catalogSelectionMode={catalogSelectionMode}

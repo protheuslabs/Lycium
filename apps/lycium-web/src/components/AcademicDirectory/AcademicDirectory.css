@@ -16,12 +16,22 @@
 .academic-directory-institution-heading a,.academic-directory-course-actions a { display:inline-flex; align-items:center; gap:.35rem; color:var(--lycium-color-accent); white-space:nowrap; }
 .academic-directory-results h3 { margin:1.4rem 0 .75rem; }
 .academic-directory-course-list { display:grid; gap:.75rem; }
-.academic-directory-course-list article { display:flex; justify-content:space-between; gap:1rem; padding:1rem; border:1px solid var(--lycium-color-border); border-radius:9px; }
+.academic-directory-course-list article { display:flex; flex-wrap:wrap; justify-content:space-between; gap:1rem; padding:1rem; border:1px solid var(--lycium-color-border); border-radius:9px; }
+.academic-directory-course-list article>div:first-child { flex:1 1 60%; min-width:0; }
 .academic-directory-course-list h4 { margin:.2rem 0 .45rem; }
 .academic-directory-course-list p { color:var(--lycium-color-text-muted); line-height:1.5; }
 .academic-directory-course-code { margin:0; color:var(--lycium-color-accent)!important; font-size:.8rem; font-weight:700; }
 .academic-directory-meta,.academic-directory-course-actions { display:flex; flex-wrap:wrap; gap:.75rem; color:var(--lycium-color-text-muted); font-size:.85rem; }
 .academic-directory-course-actions { flex-direction:column; align-items:flex-end; justify-content:center; min-width:max-content; }
 .academic-directory-course-actions span { display:inline-flex; align-items:center; gap:.35rem; }
+.academic-directory-course-actions button { border:0; padding:0; color:var(--lycium-color-accent); background:transparent; font:inherit; cursor:pointer; }
+.academic-directory-course-actions button:hover { text-decoration:underline; }
+.academic-directory-course-details { flex:1 0 100%; padding-top:.8rem; border-top:1px solid var(--lycium-color-border); }
+.academic-directory-course-details h5 { margin:.25rem 0 .6rem; }
+.academic-directory-course-details section { display:flex; flex-wrap:wrap; align-items:baseline; gap:.5rem .75rem; margin:.55rem 0; }
+.academic-directory-course-details ul { flex-basis:100%; margin:.2rem 0; padding-left:1.3rem; color:var(--lycium-color-text-muted); }
+.academic-directory-course-details p { flex-basis:100%; margin:.25rem 0; font-size:.9rem; }
+.academic-directory-course-details a { display:inline-flex; align-items:center; gap:.3rem; color:var(--lycium-color-accent); }
+.academic-directory-evidence-status { padding:.15rem .45rem; border-radius:999px; background:var(--lycium-color-accent-soft); font-size:.75rem; text-transform:capitalize; }
 .academic-directory-empty,.academic-directory-message { padding:1rem; color:var(--lycium-color-text-muted); }
 @media(max-width:720px) { .academic-directory-layout { grid-template-columns:1fr; } .academic-directory-institutions { grid-template-columns:1fr 1fr; } .academic-directory-institutions>.academic-directory-search { grid-column:1/-1; } .academic-directory-course-list article { flex-direction:column; } .academic-directory-course-actions { align-items:flex-start; } }

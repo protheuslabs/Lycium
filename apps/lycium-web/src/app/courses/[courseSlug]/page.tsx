@@ -8,6 +8,7 @@ export function generateStaticParams() {
   const params = localCourses.map((course) => ({
     courseSlug: getCoursePathSlug(course),
   }));
+  params.push({ courseSlug: "hosted" });
   return params.length || process.env.NEXT_OUTPUT !== "export" ? params : [{ courseSlug: EMPTY_COURSE_SLUG }];
 }
 

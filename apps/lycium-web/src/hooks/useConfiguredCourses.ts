@@ -8,6 +8,7 @@ import { browserStorage, localApiSyncEnabled, lyciumApi, repositorySet } from ".
 import { formatCourseValidationErrors, validateCourseEntry } from "../utils/courseValidation";
 import { mergeCourseEntriesByKey, readPersistedLocalCourseEntries } from "../utils/localCourseDrafts";
 import { mergeProgramsById, readPersistedLocalPrograms } from "../utils/localProgramDrafts";
+import { hostedSupabaseCourseRepository } from "../courseData/supabaseCourseRepository";
 
 type UseConfiguredCoursesOptions = {
   setCourses: Dispatch<SetStateAction<CourseEntry[]>>;
@@ -65,13 +66,25 @@ export function useConfiguredCourses({ setCourses, setLearnerId, setPrograms }: 
       return mergeProgramsById(persisted, programs);
     };
 
+    const loadHostedCourses = async (): Promise<CourseEntry[]> => {
+      if (!hostedSupabaseCourseRepository) return [];
+      try {
+        const hostedCourses = await hostedSupabaseCourseRepository.listPublishedCourses();
+        return hostedCourses.map((course): CourseEntry => ({ ...course, source: "remote" }));
+      } catch (err) {
+        console.warn("Hosted Lycium course repository unavailable:", err);
+        return [];
+      }
+    };
+
     if (repositorySet.mode !== "local") {
       repositorySet.courses
         .listCourses()
-        .then((courseCards) => {
+        .then(async (courseCards) => {
           const configuredCourses = courseCards
             .flatMap((card) => (card.course ? [card.course] : []))
             .map((course): CourseEntry => ({ ...course, source: course.source === "local" ? "local" : "remote" }));
+          configuredCourses.push(...await loadHostedCourses());
 
           if (configuredCourses.length > 0) {
             setCourses(mergePersistedLocalCourses(configuredCourses));
@@ -96,8 +109,11 @@ export function useConfiguredCourses({ setCourses, setLearnerId, setPrograms }: 
       if (setPrograms) {
         setPrograms((current) => mergePersistedLocalPrograms(current));
       }
-      setCourses((current) => mergePersistedLocalCourses(current));
-      finish();
+      void loadHostedCourses().then((hostedCourses) => {
+        if (cancelled) return;
+        setCourses((current) => mergePersistedLocalCourses([...current, ...hostedCourses]));
+        finish();
+      });
       finishPrograms();
       return;
     }
@@ -132,8 +148,9 @@ export function useConfiguredCourses({ setCourses, setLearnerId, setPrograms }: 
             console.warn(`Skipping invalid remote course ${entry.key}: ${formatCourseValidationErrors(validation.errors)}`);
           }
         }
-        setCourses((prev) =>
-          mergePersistedLocalCourses([...remoteCourses, ...prev.filter((course) => course.source === "local")]),
+        const hostedCourses = await loadHostedCourses();
+        if (!cancelled) setCourses((prev) =>
+          mergePersistedLocalCourses([...remoteCourses, ...hostedCourses, ...prev.filter((course) => course.source === "local")]),
         );
       } catch (err) {
         if (localApiSyncEnabled) {
