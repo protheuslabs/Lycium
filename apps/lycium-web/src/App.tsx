@@ -15,6 +15,7 @@ import CourseOverview from "./components/LearnerPages/CourseOverview";
 import CourseLoadState from "./components/LearnerPages/CourseLoadState";
 import ToolsPage from "./components/Tools/ToolsPage";
 import LibraryWorkspace from "./components/Library/LibraryWorkspace";
+import AcademicDirectory from "./components/AcademicDirectory/AcademicDirectory";
 import { localCourses } from "./courseData/localCourses";
 import { localPrograms, programBenchmarks } from "./courseData/programs";
 import sourceRecordsData from "./courseData/sourceRecords";
@@ -407,6 +408,8 @@ function App({ initialPath }: AppProps = {}) {
         <ToolsPage />
       ) : viewRoute.kind === "library" ? (
         <LibraryWorkspace />
+      ) : viewRoute.kind === "directory" ? (
+        <AcademicDirectory />
       ) : viewRoute.kind === "practice" || viewRoute.kind === "assessments" ? (
         <ActivityLandingPage kind={viewRoute.kind} />
       ) : (routeCourses.length === 0 && (courseLoad.loading || courseLoad.error)) || (viewRoute.kind === "program" && courseLoad.programsLoading) ? (

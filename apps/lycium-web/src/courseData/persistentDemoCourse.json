@@ -1,0 +1,144 @@
+{
+  "title": "General Chemistry: Atomic Structure and Isotopes",
+  "shortDescription": "A compact, source-backed unit on atomic identity, isotope notation, and average atomic mass.",
+  "difficultyLevel": "undergrad",
+  "category": "natural-sciences-mathematics",
+  "department": "chemistry",
+  "tags": ["chemistry", "atoms", "isotopes", "atomic-mass"],
+  "learningTypes": ["reading", "practice"],
+  "estimatedMinutes": 45,
+  "prerequisites": [
+    { "type": "external", "title": "Read integers and decimal numbers", "required": true },
+    { "type": "external", "title": "Use multiplication and division", "required": true }
+  ],
+  "sourceIds": ["library-source:publication:openstax-chemistry-2015"],
+  "sourceRecords": [
+    {
+      "id": "library-source:publication:openstax-chemistry-2015",
+      "type": "textbook",
+      "title": "Chemistry (OpenStax), Chapter 2: Atoms, Molecules, and Ions",
+      "url": "https://protheuslabs.github.io/Lycium/library/?book=openstax-chemistry-2015&edition=openstax-chemistry-2015-a2637ddf9f3a89f568bfc0af9b9b1f99a02e2ecd811009148145c9fc81bd730f-r1&section=openstax-chemistry-2015-a2637ddf9f3a89f568bfc0af9b9b1f99a02e2ecd811009148145c9fc81bd730f-r1-toc-86-19-2-3-atomic-structure-and-symbolism",
+      "publicationId": "openstax-chemistry-2015",
+      "editionId": "openstax-chemistry-2015-a2637ddf9f3a89f568bfc0af9b9b1f99a02e2ecd811009148145c9fc81bd730f-r1",
+      "sourcePage": 86,
+      "attribution": "Chemistry by Paul Flowers, Klaus Theopold, Richard Langley, and William R. Robinson. Copyright © 2015 OpenStax College. Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)."
+    }
+  ],
+  "metadata": {
+    "pacingLabel": "Module",
+    "scope": {
+      "audience": "Undergraduate general chemistry learner",
+      "duration": "One compact module",
+      "outcome": "Determine an atom's proton, neutron, and electron counts from isotope and charge notation, and calculate weighted average atomic mass from isotope abundances.",
+      "limitations": ["This unit does not teach electron configurations or nuclear stability."]
+    },
+    "curriculumMappingStatus": "proposed",
+    "curriculumMappingNote": "This is a Lycium learning resource mapped for topical relevance; no institution has approved or adopted it."
+  },
+  "modules": [
+    {
+      "id": "module-atomic-identity-isotopes",
+      "title": "Module 1: Atomic Identity and Isotopes",
+      "sourceIds": ["library-source:publication:openstax-chemistry-2015"],
+      "estimatedMinutes": 45,
+      "sections": [
+        {
+          "id": "atomic-identity-and-isotope-notation",
+          "title": "Atomic identity, isotopes, and average mass",
+          "pageType": "learn",
+          "sectionType": "lesson",
+          "estimatedMinutes": 25,
+          "sourceIds": ["library-source:publication:openstax-chemistry-2015"],
+          "content": [
+            {
+              "type": "text",
+              "heading": "Three particle counts answer different questions",
+              "value": "An element is identified by its proton count. The atomic number Z equals the number of protons, so changing the proton count changes the element. Neutrons change the isotope while leaving element identity unchanged. Electrons determine the atom's net charge: charge = protons − electrons. A neutral atom has equal proton and electron counts; a positive ion has fewer electrons than protons, and a negative ion has more.",
+              "sourceIds": ["library-source:publication:openstax-chemistry-2015"]
+            },
+            {
+              "type": "text",
+              "heading": "Read isotope notation",
+              "value": "The mass number A is the total number of protons and neutrons. It is an integer for one isotope, not the periodic table's average atomic weight. For an isotope written with mass number A and atomic number Z, neutrons = A − Z. For example, carbon-14 has 6 protons and 14 − 6 = 8 neutrons. If carbon-14 is written as C⁻, it has gained one electron and therefore has 7 electrons; the proton count remains 6.",
+              "sourceIds": ["library-source:publication:openstax-chemistry-2015"]
+            },
+            {
+              "type": "workedExample",
+              "title": "Find the particles in magnesium-25, 2+",
+              "steps": [
+                { "title": "Identify protons", "value": "Magnesium has atomic number 12, so it contains 12 protons." },
+                { "title": "Find neutrons", "value": "Neutrons = mass number − atomic number = 25 − 12 = 13." },
+                { "title": "Find electrons", "value": "A 2+ charge means two fewer electrons than protons: 12 − 2 = 10 electrons." }
+              ],
+              "sourceIds": ["library-source:publication:openstax-chemistry-2015"]
+            },
+            {
+              "type": "text",
+              "heading": "Average atomic mass is a weighted mean",
+              "value": "A natural sample can contain several isotopes of the same element. Its average atomic mass is the sum of each isotope's mass multiplied by its fractional abundance. Convert percentages to fractions before multiplying. For chlorine with 75.76% chlorine-35 and 24.24% chlorine-37, the estimate is (0.7576 × 34.96885 u) + (0.2424 × 36.96590 u) ≈ 35.45 u. The result is an average for a sample, not the mass number of one atom.",
+              "sourceIds": ["library-source:publication:openstax-chemistry-2015"]
+            },
+            {
+              "type": "heading",
+              "title": "Concepts introduced",
+              "sourceIds": ["library-source:publication:openstax-chemistry-2015"]
+            },
+            {
+              "type": "conceptCards",
+              "title": "Concepts introduced",
+              "sourceIds": ["library-source:publication:openstax-chemistry-2015"],
+              "concepts": [
+                { "name": "Atomic number", "description": "The number of protons in an atom's nucleus; it identifies the element." },
+                { "name": "Mass number", "description": "The total number of protons and neutrons in one isotope." },
+                { "name": "Isotope", "description": "An atom of an element with a particular neutron count." },
+                { "name": "Ion charge", "description": "The proton count minus the electron count." },
+                { "name": "Weighted average atomic mass", "description": "The sum of isotope masses multiplied by their fractional abundances." }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "atomic-identity-isotopes-quiz",
+          "title": "Apply: Particle counts and isotope averages",
+          "pageType": "apply",
+          "sectionType": "assessment",
+          "estimatedMinutes": 12,
+          "content": [
+            {
+              "type": "quiz",
+              "questions": [
+                { "id": "q-1", "question": "How many protons are in a neutral atom with atomic number 17?", "options": ["17", "18", "34", "Cannot be determined"], "answers": [0], "feedback": "Atomic number is defined as proton count." },
+                { "id": "q-2", "question": "How many neutrons are in oxygen-18? Oxygen has atomic number 8.", "options": ["8", "10", "18", "26"], "answers": [1], "feedback": "Subtract atomic number from mass number: 18 − 8 = 10." },
+                { "id": "q-3", "question": "An ion has 12 protons and 10 electrons. What is its net charge?", "options": ["2+", "2−", "0", "22+"], "answers": [0], "feedback": "Charge = protons − electrons = 12 − 10 = +2." },
+                { "id": "q-4", "question": "How many electrons are in a chloride ion, Cl⁻? Neutral chlorine has 17 electrons.", "options": ["16", "17", "18", "35"], "answers": [2], "feedback": "A 1− charge means chlorine has gained one electron." },
+                { "id": "q-5", "question": "Two atoms have 6 protons; one has 6 neutrons and the other has 8. What differs?", "options": ["Their element", "Their isotope", "Their atomic number", "Their proton count"], "answers": [1], "feedback": "Same proton count means the same element; different neutron counts mean different isotopes." },
+                { "id": "q-6", "question": "Which expression gives the average mass for isotopes of masses 10 u and 11 u with abundances 20% and 80%?", "options": ["0.20 × 10 + 0.80 × 11", "10 + 11", "(10 + 11) ÷ 2", "0.20 × 11 + 0.80 × 10"], "answers": [0], "feedback": "Multiply each isotope mass by its own fractional abundance, then add." },
+                { "id": "q-7", "question": "Using the data in the prior question, what is the average atomic mass?", "options": ["10.2 u", "10.8 u", "11.0 u", "21.0 u"], "answers": [1], "feedback": "(0.20 × 10) + (0.80 × 11) = 10.8 u." },
+                { "id": "q-8", "question": "A magnesium isotope has mass number 24 and 12 protons. How many neutrons does it have?", "options": ["12", "24", "36", "Cannot be determined"], "answers": [0], "feedback": "Neutrons = 24 − 12 = 12." },
+                { "id": "q-9", "question": "A neutral sodium atom has 11 protons. How many electrons does it have?", "options": ["10", "11", "12", "23"], "answers": [1], "feedback": "A neutral atom has equal numbers of protons and electrons." },
+                { "id": "q-10", "question": "Why is chlorine's average atomic mass near 35.45 u rather than a whole-number mass number?", "options": ["It is a weighted average of naturally occurring isotopes", "Every chlorine atom has 35.45 neutrons", "The proton count varies among chlorine atoms", "The value is the charge of chlorine"], "answers": [0], "feedback": "Average atomic mass combines isotopic masses according to their abundances." }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "atomic-identity-isotopes-summary",
+          "title": "Module Summary: Atomic Identity and Isotopes",
+          "pageType": "learn",
+          "sectionType": "summary",
+          "estimatedMinutes": 8,
+          "sourceIds": ["library-source:publication:openstax-chemistry-2015"],
+          "content": [
+            { "type": "text", "heading": "Use the particle counts deliberately", "value": "Start with protons to identify the element. Use mass number minus protons to find neutrons. Use protons minus electrons to find ionic charge. For a sample containing multiple isotopes, calculate average atomic mass with fractional abundances and keep that sample average distinct from each isotope's integer mass number.", "sourceIds": ["library-source:publication:openstax-chemistry-2015"] },
+            { "type": "conceptCards", "title": "Module concepts", "sourceIds": ["library-source:publication:openstax-chemistry-2015"], "concepts": [
+              { "name": "Atomic number", "description": "Proton count that defines an element.", "sourceSectionId": "atomic-identity-and-isotope-notation" },
+              { "name": "Mass number", "description": "Protons plus neutrons in one isotope.", "sourceSectionId": "atomic-identity-and-isotope-notation" },
+              { "name": "Ion charge", "description": "Protons minus electrons.", "sourceSectionId": "atomic-identity-and-isotope-notation" },
+              { "name": "Weighted average atomic mass", "description": "Isotope masses combined using fractional abundances.", "sourceSectionId": "atomic-identity-and-isotope-notation" }
+            ] }
+          ]
+        }
+      ]
+    }
+  ]
+}

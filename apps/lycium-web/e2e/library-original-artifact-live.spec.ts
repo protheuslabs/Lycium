@@ -28,6 +28,30 @@ test("deployed Library opens, navigates, searches, and cites the stored OpenStax
   expect(editions[0]?.page_count).toBe(1393);
   const editionId = editions[0]!.id;
 
+  const representativeQueries = [
+    { query: "meteorite found central Indiana", expectedPage: 93, pageText: "meteorite found in central Indiana" },
+    { query: "ideal gas law", expectedPage: 487, pageText: "ideal gas law" },
+    { query: "limiting reactants", expectedPage: 210, pageText: "limiting reactant" },
+    { query: "electron configuration", expectedPage: 330, pageText: "electron configuration" },
+  ];
+  for (const item of representativeQueries) {
+    const searchResponse = await page.request.post(`${supabaseUrl}/rest/v1/rpc/search_library`, {
+      headers,
+      data: {
+        p_query: item.query,
+        p_publication_id: publicationId,
+        p_edition_id: editionId,
+        p_include_historical: false,
+        p_result_limit: 1,
+        p_result_offset: 0,
+      },
+    });
+    expect(searchResponse.status(), `Hosted source search for ${item.query}`).toBe(200);
+    const hits = await searchResponse.json() as Array<{ passage: { source_page: number; passage_text: string }; node: { title: string }; publication: { id: string }; edition: { id: string } }>;
+    expect(hits[0]).toMatchObject({ publication: { id: publicationId }, edition: { id: editionId }, passage: { source_page: item.expectedPage } });
+    expect(`${hits[0]?.node.title ?? ""} ${hits[0]?.passage.passage_text ?? ""}`.toLowerCase()).toContain(item.query.split(" ")[0]!);
+  }
+
   const nodeResponse = await page.request.get(`${supabaseUrl}/rest/v1/library_content_nodes`, {
     params: { select: "id,title,source_page", edition_id: `eq.${editionId}`, order: "sort_order.asc", limit: "1" }, headers,
   });
@@ -87,13 +111,15 @@ test("deployed Library opens, navigates, searches, and cites the stored OpenStax
   await expect(pageInput).toHaveValue("76");
   await expect.poll(() => reader.locator(".library-pdf-text-layer").evaluate(element => element.textContent ?? "")).toContain("Early Ideas in Atomic Theory");
 
-  await page.getByRole("textbox", { name: "Search this book" }).fill("meteorite found central Indiana");
-  const sourceLink = page.getByRole("button", { name: /PDF p\. \d+/ }).first();
-  await expect(sourceLink).toBeVisible();
-  const linkedPage = Number((await sourceLink.innerText()).match(/\d+/)?.[0]);
-  await sourceLink.click();
-  await expect(pageInput).toHaveValue(String(linkedPage));
-  expect(linkedPage).toBe(93);
+  const librarySearch = page.getByRole("textbox", { name: "Search this book" });
+  for (const item of representativeQueries) {
+    await librarySearch.fill(item.query);
+    const sourceLink = page.locator(".library-search-pdf-link", { hasText: `PDF p. ${item.expectedPage}` });
+    await expect(sourceLink).toBeVisible();
+    await sourceLink.click();
+    await expect(pageInput).toHaveValue(String(item.expectedPage));
+    await expect.poll(() => reader.locator(".library-pdf-text-layer").evaluate(element => (element.textContent ?? "").toLowerCase())).toContain(item.pageText);
+  }
   expect(publisherRequests).toEqual([]);
   expect(staticDataRequests).toEqual([]);
 });

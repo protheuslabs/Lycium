@@ -1,0 +1,433 @@
+{
+  "format": "lycium-academic-directory-seed-v1",
+  "verifiedAt": "2026-12-02",
+  "institutions": [
+    {
+      "id": "university-of-utah",
+      "name": "University of Utah",
+      "institution_type": "public research university",
+      "country_code": "US",
+      "website_url": "https://www.utah.edu",
+      "source_record_id": "catalog-source:university-of-utah-2026"
+    },
+    {
+      "id": "utah-valley-university",
+      "name": "Utah Valley University",
+      "institution_type": "public university",
+      "country_code": "US",
+      "website_url": "https://www.uvu.edu",
+      "source_record_id": "catalog-source:uvu-2026-2027"
+    },
+    {
+      "id": "brigham-young-university",
+      "name": "Brigham Young University",
+      "institution_type": "private university",
+      "country_code": "US",
+      "website_url": "https://www.byu.edu",
+      "source_record_id": "catalog-source:byu-as-of-2026-12-02"
+    }
+  ],
+  "departments": [
+    {
+      "id": "university-of-utah-chemistry",
+      "institution_id": "university-of-utah",
+      "name": "Department of Chemistry",
+      "department_code": "CHEM",
+      "source_record_id": "catalog-source:university-of-utah-2026"
+    },
+    {
+      "id": "utah-valley-university-chemistry",
+      "institution_id": "utah-valley-university",
+      "name": "Chemistry Department",
+      "department_code": "CHEM",
+      "source_record_id": "catalog-source:uvu-2026-2027"
+    },
+    {
+      "id": "brigham-young-university-chemistry-and-biochemistry",
+      "institution_id": "brigham-young-university",
+      "name": "Chemistry and Biochemistry",
+      "department_code": "CHEM",
+      "source_record_id": "catalog-source:byu-as-of-2026-12-02"
+    }
+  ],
+  "catalogs": [
+    {
+      "id": "university-of-utah-general-catalog-2026-2027",
+      "institution_id": "university-of-utah",
+      "department_id": "university-of-utah-chemistry",
+      "catalog_name": "General Catalog",
+      "catalog_year": "2026-2027",
+      "source_record_id": "catalog-source:university-of-utah-2026"
+    },
+    {
+      "id": "utah-valley-university-catalog-2026-2027",
+      "institution_id": "utah-valley-university",
+      "department_id": "utah-valley-university-chemistry",
+      "catalog_name": "Academic Catalog",
+      "catalog_year": "2026-2027",
+      "source_record_id": "catalog-source:uvu-2026-2027"
+    },
+    {
+      "id": "brigham-young-university-catalog-as-of-2026-12-02",
+      "institution_id": "brigham-young-university",
+      "department_id": "brigham-young-university-chemistry-and-biochemistry",
+      "catalog_name": "Undergraduate Catalog",
+      "catalog_year": null,
+      "source_record_id": "catalog-source:byu-as-of-2026-12-02"
+    }
+  ],
+  "sourceRecords": [
+    {
+      "id": "catalog-source:university-of-utah-2026",
+      "source_kind": "institution_catalog",
+      "source_url": "https://catalog.utah.edu/courses/2037531",
+      "accessed_at": "2026-12-02T00:00:00Z",
+      "source_version": "AY 2026-2027",
+      "metadata": {
+        "institutionId": "university-of-utah",
+        "catalogUrl": "https://catalog.utah.edu",
+        "departmentUrl": "https://catalog.utah.edu/pages/department-CHEM",
+        "provenance": "Official University of Utah catalog pages; course-specific URLs stored on each course record."
+      },
+      "status": "published"
+    },
+    {
+      "id": "catalog-source:uvu-2026-2027",
+      "source_kind": "institution_catalog",
+      "source_url": "https://catalog.uvu.edu/courses/chem/",
+      "accessed_at": "2026-12-02T00:00:00Z",
+      "source_version": "2026-2027 Edition",
+      "metadata": {
+        "institutionId": "utah-valley-university",
+        "catalogUrl": "https://catalog.uvu.edu",
+        "departmentUrl": "https://www.uvu.edu/college-of-science/chemistry/",
+        "provenance": "Official UVU 2026-2027 catalog chemistry course listing."
+      },
+      "status": "published"
+    },
+    {
+      "id": "catalog-source:byu-as-of-2026-12-02",
+      "source_kind": "institution_catalog",
+      "source_url": "https://catalog.byu.edu/departments/1322/courses",
+      "accessed_at": "2026-12-02T00:00:00Z",
+      "source_version": "Verified 2026-12-02; catalog does not identify academic year on detail page",
+      "metadata": {
+        "institutionId": "brigham-young-university",
+        "catalogUrl": "https://catalog.byu.edu",
+        "provenance": "Official BYU Chemistry and Biochemistry course listing and course detail pages."
+      },
+      "status": "published"
+    }
+  ],
+  "courses": [
+    {
+      "id": "uvu-chem-1010-2026-2027",
+      "catalog_id": "utah-valley-university-catalog-2026-2027",
+      "subject_code": "CHEM",
+      "course_number": "1010",
+      "title": "Introduction to Chemistry",
+      "description": "Assumes no previous knowledge of chemistry. Presents the foundations of chemistry to students who need preparation for further study in chemistry as well as to students who only want to take an introductory course. Covers chemical measurements, atomic structure, formulas, chemical reactions and equations, chemical nomenclature, stoichiometry, molecules and chemical bonding, gas laws, liquids, solids, solutions, acids and bases.",
+      "credits": {
+        "min": 3,
+        "max": 3,
+        "unit": "credits"
+      },
+      "prerequisites": [
+        "MAT 1010 or higher with a C- or better, or STAT 1040/1045 or above with a C- or better, or placement equivalent to MATH 1050 or above"
+      ],
+      "course_url": "https://catalog.uvu.edu/courses/chem/",
+      "source_record_id": "catalog-source:uvu-2026-2027",
+      "metadata": {
+        "coursePageAnchor": "CHEM 1010",
+        "corequisites": [
+          "CHEM 1015 optional"
+        ]
+      }
+    },
+    {
+      "id": "uvu-chem-1015-2026-2027",
+      "catalog_id": "utah-valley-university-catalog-2026-2027",
+      "subject_code": "CHEM",
+      "course_number": "1015",
+      "title": "Introduction to Chemistry Lab",
+      "description": "A lab designed to accompany CHEM 1010. Provides practical experience to support chemistry foundational learning. Emphasizes chemical measurements, atomic structure, formulas, chemical reactions and equations, chemical nomenclature, stoichiometry, molecules and chemical bonding, gas laws, liquids, solids, solutions, acids and bases.",
+      "credits": {
+        "min": 1,
+        "max": 1,
+        "unit": "credit"
+      },
+      "prerequisites": [],
+      "course_url": "https://catalog.uvu.edu/courses/chem/",
+      "source_record_id": "catalog-source:uvu-2026-2027",
+      "metadata": {
+        "coursePageAnchor": "CHEM 1015",
+        "corequisites": [
+          "CHEM 1010"
+        ]
+      }
+    },
+    {
+      "id": "uvu-chem-1210-2026-2027",
+      "catalog_id": "utah-valley-university-catalog-2026-2027",
+      "subject_code": "CHEM",
+      "course_number": "1210",
+      "title": "Principles of Chemistry I",
+      "description": "First semester of a full-year course primarily for students in the physical and biological sciences and engineering. Covers fundamentals of chemistry including atoms, molecules, reactions, stoichiometry, chemical bonding, thermochemistry, and gas laws.",
+      "credits": {
+        "min": 4,
+        "max": 4,
+        "unit": "credits"
+      },
+      "prerequisites": [
+        "MATH 1080, MATH 1050, MATH 1055 or any higher MATH course with a C- or better, or appropriate placement scores for MATH 1060 or higher"
+      ],
+      "course_url": "https://catalog.uvu.edu/courses/chem/",
+      "source_record_id": "catalog-source:uvu-2026-2027",
+      "metadata": {
+        "coursePageAnchor": "CHEM 1210",
+        "recommendedPreparation": "Prior chemistry experience in high school or in CHEM 1010 is highly recommended.",
+        "corequisites": [
+          "CHEM 1215"
+        ]
+      }
+    },
+    {
+      "id": "uvu-chem-1215-2026-2027",
+      "catalog_id": "utah-valley-university-catalog-2026-2027",
+      "subject_code": "CHEM",
+      "course_number": "1215",
+      "title": "Principles of Chemistry I Laboratory",
+      "description": "Primarily for students in the physical and biological sciences and engineering. Introduces laboratory safety and chemical waste disposal practices. Teaches techniques of using standard laboratory equipment. Shows how to record laboratory data and prepare laboratory reports. Experiments follow topics in CHEM 1210.",
+      "credits": {
+        "min": 1,
+        "max": 1,
+        "unit": "credit"
+      },
+      "prerequisites": [],
+      "course_url": "https://catalog.uvu.edu/courses/chem/",
+      "source_record_id": "catalog-source:uvu-2026-2027",
+      "metadata": {
+        "coursePageAnchor": "CHEM 1215",
+        "corequisites": [
+          "CHEM 1210"
+        ]
+      }
+    },
+    {
+      "id": "uvu-chem-1220-2026-2027",
+      "catalog_id": "utah-valley-university-catalog-2026-2027",
+      "subject_code": "CHEM",
+      "course_number": "1220",
+      "title": "Principles of Chemistry II",
+      "description": "Continuation of Chemistry 1210. Primarily for students in the physical and biological sciences and engineering. Covers intermolecular interactions, properties of solutions, kinetics, equilibria, thermodynamics, and electrochemistry.",
+      "credits": {
+        "min": 4,
+        "max": 4,
+        "unit": "credits"
+      },
+      "prerequisites": [
+        "CHEM 1210 with a grade of C- or higher"
+      ],
+      "course_url": "https://catalog.uvu.edu/courses/chem/",
+      "source_record_id": "catalog-source:uvu-2026-2027",
+      "metadata": {
+        "coursePageAnchor": "CHEM 1220",
+        "corequisites": [
+          "CHEM 1225"
+        ]
+      }
+    },
+    {
+      "id": "uvu-chem-1225-2026-2027",
+      "catalog_id": "utah-valley-university-catalog-2026-2027",
+      "subject_code": "CHEM",
+      "course_number": "1225",
+      "title": "Principles of Chemistry II Laboratory",
+      "description": "Designed for the physical and biological sciences. Teaches intermolecular interactions, properties of solutions, kinetics, equilibria, thermodynamics, and electrochemistry. Follows CHEM 1215 and emphasizes topics from CHEM 1220.",
+      "credits": {
+        "min": 1,
+        "max": 1,
+        "unit": "credit"
+      },
+      "prerequisites": [
+        "CHEM 1215 with a C- or better"
+      ],
+      "course_url": "https://catalog.uvu.edu/courses/chem/",
+      "source_record_id": "catalog-source:uvu-2026-2027",
+      "metadata": {
+        "coursePageAnchor": "CHEM 1225",
+        "corequisites": [
+          "CHEM 1220"
+        ]
+      }
+    },
+    {
+      "id": "utah-chem-1210-2026-2027",
+      "catalog_id": "university-of-utah-general-catalog-2026-2027",
+      "subject_code": "CHEM",
+      "course_number": "1210",
+      "title": "General Chemistry I",
+      "description": "Three lectures and two discussions weekly. The fundamentals of chemistry are covered, emphasizing descriptive, modern and applied chemistry for science and engineering majors. Problem-solving strategies within an applications-oriented framework employ mathematics and conceptual reasoning. Topics include atomic theory, bonding, nomenclature, periodicity, stoichiometry, gas laws, thermochemistry, intermolecular forces (especially liquids and solids), and an introduction to aqueous solutions.",
+      "credits": {
+        "min": 4,
+        "max": 4,
+        "unit": "semester credit hours"
+      },
+      "prerequisites": [],
+      "course_url": "https://catalog.utah.edu/courses/2037531",
+      "source_record_id": "catalog-source:university-of-utah-2026",
+      "metadata": {
+        "college": "College of Science",
+        "typicallyOffered": "All Terms"
+      }
+    },
+    {
+      "id": "utah-chem-1215-2026-2027",
+      "catalog_id": "university-of-utah-general-catalog-2026-2027",
+      "subject_code": "CHEM",
+      "course_number": "1215",
+      "title": "General Chemistry Lab I",
+      "description": "One lecture and one three-hour lab per week. Must be taken concurrently with CHEM 1210.",
+      "credits": {
+        "min": 1,
+        "max": 1,
+        "unit": "semester credit hour"
+      },
+      "prerequisites": [],
+      "course_url": "https://catalog.utah.edu/courses/2038231",
+      "source_record_id": "catalog-source:university-of-utah-2026",
+      "metadata": {
+        "college": "College of Science",
+        "corequisites": [
+          "CHEM 1210"
+        ],
+        "typicallyOffered": "All Terms"
+      }
+    },
+    {
+      "id": "byu-chem-105-as-of-2026-12-02",
+      "catalog_id": "brigham-young-university-catalog-as-of-2026-12-02",
+      "subject_code": "CHEM",
+      "course_number": "105",
+      "title": "General College Chemistry 1 with Lab (Integrated)",
+      "description": "Atomic and molecular structure including bonding and periodic properties of the elements; reaction energetics, electrochemistry, acids and bases, inorganic and organic chemistry. Includes an exploratory laboratory component.",
+      "credits": {
+        "min": 4,
+        "max": 4,
+        "unit": "credit hours"
+      },
+      "prerequisites": [
+        "Math 110 or equivalent, or concurrent enrollment"
+      ],
+      "course_url": "https://catalog.byu.edu/courses/01016-020",
+      "source_record_id": "catalog-source:byu-as-of-2026-12-02",
+      "metadata": {
+        "lectureHours": 3,
+        "labHours": 3,
+        "learningOutcomes": [
+          "Demonstrate familiarity with basic chemistry vocabulary and concepts.",
+          "Demonstrate qualitative and basic quantitative understanding of fundamental chemical laws.",
+          "Manipulate quantitative descriptors and solve chemistry problems.",
+          "Describe chemical phenomena from atomic-level properties and explain reactivity patterns.",
+          "Apply chemistry experience and skills in the learner's field of study."
+        ],
+        "outcomeSourceUrl": "https://catalog.byu.edu/courses/01016-020"
+      }
+    },
+    {
+      "id": "byu-chem-106-as-of-2026-12-02",
+      "catalog_id": "brigham-young-university-catalog-as-of-2026-12-02",
+      "subject_code": "CHEM",
+      "course_number": "106",
+      "title": "General College Chemistry 2",
+      "description": "Continuation of CHEM 105, covering most topics in a more quantitative way, with detailed treatment of thermodynamics and equilibria.",
+      "credits": {
+        "min": 3,
+        "max": 3,
+        "unit": "credit hours"
+      },
+      "prerequisites": [
+        "CHEM 105 or CHEM 111"
+      ],
+      "course_url": "https://catalog.byu.edu/courses/01017-011",
+      "source_record_id": "catalog-source:byu-as-of-2026-12-02",
+      "metadata": {
+        "lectureHours": 4,
+        "learningOutcomes": [
+          "Demonstrate expanded mastery of chemistry topics including kinetics, equilibrium, acid-base systems, solubility, electrochemistry, thermodynamics, organic chemistry, biochemistry, and nuclear chemistry.",
+          "Solve mathematical problems, typically using algebra, in kinetics, equilibrium, acid-base systems, solubility, electrochemistry, and thermodynamics."
+        ],
+        "outcomeSourceUrl": "https://catalog.byu.edu/courses/01017-011"
+      }
+    },
+    {
+      "id": "byu-chem-107-as-of-2026-12-02",
+      "catalog_id": "brigham-young-university-catalog-as-of-2026-12-02",
+      "subject_code": "CHEM",
+      "course_number": "107",
+      "title": "General College Chemistry Laboratory",
+      "description": "Chemical properties, chemical reactions, collection and interpretation of data, and preparation of reports.",
+      "credits": {
+        "min": 1,
+        "max": 1,
+        "unit": "credit hour"
+      },
+      "prerequisites": [
+        "CHEM 106, CHEM 112, or concurrent enrollment; completion of CHEM 105 or CHEM 111"
+      ],
+      "course_url": "https://catalog.byu.edu/courses/01015-003",
+      "source_record_id": "catalog-source:byu-as-of-2026-12-02",
+      "metadata": {
+        "labHours": 3,
+        "learningOutcomes": [
+          "Observe experiments, infer molecular-level events, and communicate using chemical notation.",
+          "Demonstrate basic laboratory and safety techniques.",
+          "Ask questions, plan and carry out experiments, analyze and interpret data, model, construct explanations, support arguments with evidence, and communicate results."
+        ],
+        "outcomeSourceUrl": "https://catalog.byu.edu/courses/01015-003"
+      }
+    }
+  ],
+  "courseEvidence": [
+    {
+      "id": "byu-chem-105-catalog-outcomes",
+      "catalog_course_id": "byu-chem-105-as-of-2026-12-02",
+      "evidence_type": "curriculum",
+      "source_record_id": "catalog-source:byu-as-of-2026-12-02",
+      "learning_objectives": [
+        "Demonstrate familiarity with basic chemistry vocabulary and concepts.",
+        "Demonstrate qualitative and basic quantitative understanding of fundamental chemical laws.",
+        "Manipulate quantitative descriptors and solve chemistry problems.",
+        "Describe chemical phenomena from atomic-level properties and explain reactivity patterns.",
+        "Apply chemistry experience and skills in the learner's field of study."
+      ],
+      "verification_status": "verified",
+      "status": "published"
+    },
+    {
+      "id": "byu-chem-106-catalog-outcomes",
+      "catalog_course_id": "byu-chem-106-as-of-2026-12-02",
+      "evidence_type": "curriculum",
+      "source_record_id": "catalog-source:byu-as-of-2026-12-02",
+      "learning_objectives": [
+        "Demonstrate expanded mastery of topics including kinetics, equilibria, acid-base chemistry, solubility, electrochemistry, thermodynamics, organic chemistry, biochemistry, and nuclear chemistry.",
+        "Solve algebra-based quantitative chemistry problems in kinetics, equilibria, acid-base chemistry, solubility, electrochemistry, and thermodynamics."
+      ],
+      "verification_status": "verified",
+      "status": "published"
+    },
+    {
+      "id": "byu-chem-107-catalog-outcomes",
+      "catalog_course_id": "byu-chem-107-as-of-2026-12-02",
+      "evidence_type": "curriculum",
+      "source_record_id": "catalog-source:byu-as-of-2026-12-02",
+      "learning_objectives": [
+        "Observe experiments, infer molecular-level events, and communicate using chemical notation.",
+        "Demonstrate basic laboratory and safety techniques.",
+        "Ask questions, plan and carry out experiments, analyze and interpret data, use models, construct explanations, support arguments with evidence, and communicate results."
+      ],
+      "verification_status": "verified",
+      "status": "published"
+    }
+  ]
+}

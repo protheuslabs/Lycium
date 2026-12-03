@@ -35,4 +35,4 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
           LYCIUM_DEPLOYED_LIBRARY_URL: https://protheuslabs.github.io/Lycium/library/
-        run: pnpm --filter @lycium/web exec playwright test e2e/library-original-artifact-live.spec.ts --project=chromium
+        run: pnpm --filter @lycium/web exec playwright test --config playwright.live.config.ts e2e/library-original-artifact-live.spec.ts --project=chromium

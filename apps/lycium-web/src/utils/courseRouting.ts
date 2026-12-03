@@ -194,6 +194,10 @@ export function parseCourseRoute(pathname: string): RouteInfo {
     return { kind: "library", courseSlug: null, unitSlug: null };
   }
 
+  if (pathWithoutQuery === buildLyciumPath("catalog", "institutions")) {
+    return { kind: "directory", courseSlug: null, unitSlug: null };
+  }
+
   if (pathWithoutQuery === TOOLS_PATH) {
     return { kind: "tools", courseSlug: null, unitSlug: null };
   }

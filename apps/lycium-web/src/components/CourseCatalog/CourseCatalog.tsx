@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import type { FormEvent, MouseEvent } from "react";
 import type { LyciumProgram, LyciumRequirementGroup } from "@lycium/contracts";
 import CatalogFooter from "../CatalogFooter/CatalogFooter";
@@ -259,6 +260,7 @@ export default function CourseCatalog({
     <div className="catalog-shell">
       <main className="home-page" id="main-content" tabIndex={-1}>
         <section className="catalog-page">
+          <div className="catalog-directory-entry"><Link href="/Lycium/catalog/institutions">Find a course at your institution →</Link></div>
           <CatalogDiscoveryHeader
             studioMode={studioMode}
             viewLevel={catalogControls.catalogViewLevel}

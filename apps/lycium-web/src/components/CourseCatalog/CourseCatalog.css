@@ -4,3 +4,6 @@
 @import "./CourseCatalog.source-gaps.css";
 @import "./CourseCatalog.workspace.css";
 @import "./CourseCatalog.presentation.css";
+.catalog-directory-entry { display:flex; justify-content:flex-end; margin:0 0 .75rem; }
+.catalog-directory-entry a { color:var(--lycium-color-accent); font-size:.9rem; font-weight:650; text-decoration:none; }
+.catalog-directory-entry a:hover { text-decoration:underline; }
