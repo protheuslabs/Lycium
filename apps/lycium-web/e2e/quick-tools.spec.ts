@@ -15,13 +15,13 @@ test("Quick Tools runs a utility without leaving the current workspace", async (
   expect(dialogBox!.x + dialogBox!.width).toBeLessThanOrEqual(viewport.width);
   expect(dialogBox!.y + dialogBox!.height).toBeLessThanOrEqual(viewport.height);
   await page.getByRole("textbox", { name: "Calculator expression" }).fill("2^3 + sqrt(16)");
-  await page.getByRole("button", { name: "=", exact: true }).click();
+  await page.getByRole("button", { name: "Equals", exact: true }).click();
   await expect(page.locator(".utility-calculator-answer output")).toHaveText("12");
   await page.getByRole("button", { name: "AC", exact: true }).click();
   await page.getByRole("button", { name: "1", exact: true }).click();
   await page.getByRole("button", { name: "+", exact: true }).click();
   await page.getByRole("button", { name: "2", exact: true }).click();
-  await page.getByRole("button", { name: "=", exact: true }).click();
+  await page.getByRole("button", { name: "Equals", exact: true }).click();
   await expect(page.locator(".utility-calculator-answer output")).toHaveText("3");
   await expect(page).toHaveURL(/\/Lycium\/tools\/molecule\/$/);
   await page.keyboard.press("Escape");
@@ -38,10 +38,10 @@ test("standalone utility routes accept direct links and prefilled input", async 
   else await expect(page.getByRole("button", { name: "Open navigation" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toContainText("Utilities");
   await expect(page.getByRole("heading", { name: "About this utility" })).toBeVisible();
-  const equalsKey = page.getByRole("button", { name: "=", exact: true });
+  const equalsKey = page.getByRole("button", { name: "Equals", exact: true });
   await expect(equalsKey).toHaveCSS("grid-row", "4 / span 4");
   expect(await page.locator(".utility-calculator-display > input").evaluate(node => Number.parseFloat(getComputedStyle(node).fontSize))).toBeGreaterThan(16);
-  await page.getByRole("button", { name: "=", exact: true }).click();
+  await page.getByRole("button", { name: "Equals", exact: true }).click();
   await expect(page.locator(".utility-calculator-answer output")).toHaveText("0.5");
   expect(await page.locator(".utility-calculator-answer output").evaluate(node => Number.parseFloat(getComputedStyle(node).fontSize))).toBeGreaterThan(24);
   await page.getByRole("button", { name: "AC" }).click();
@@ -49,13 +49,13 @@ test("standalone utility routes accept direct links and prefilled input", async 
   await page.getByRole("button", { name: "3", exact: true }).click();
   await page.getByRole("button", { name: "0", exact: true }).click();
   await page.getByRole("button", { name: ")", exact: true }).click();
-  await page.getByRole("button", { name: "=", exact: true }).click();
+  await page.getByRole("button", { name: "Equals", exact: true }).click();
   await expect(page.locator(".utility-calculator-answer output")).toHaveText("0.5");
   await page.getByRole("button", { name: "AC" }).click();
   await page.getByRole("button", { name: "2", exact: true }).click();
   await page.getByRole("button", { name: "5", exact: true }).click();
   await page.getByRole("button", { name: "%", exact: true }).click();
-  await page.getByRole("button", { name: "=", exact: true }).click();
+  await page.getByRole("button", { name: "Equals", exact: true }).click();
   await expect(page.locator(".utility-calculator-answer output")).toHaveText("0.25");
 });
 

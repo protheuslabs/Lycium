@@ -27,6 +27,15 @@ import {
 import { useCatalogControls } from "./useCatalogControls";
 import { useCreateCourseModal } from "./useCreateCourseModal";
 import type { CatalogSelectionMode } from "../../utils/catalogSelection";
+import type { SupabaseCourseSession } from "../../courseData/supabaseCourseAuth";
+
+type CourseAuthoringAuth = {
+  session: SupabaseCourseSession | null;
+  message: string;
+  busy: boolean;
+  sendSignInLink: (email: string) => Promise<void>;
+  signOut: () => Promise<void>;
+};
 
 type CourseCatalogProps = {
   studioMode?: boolean;
@@ -100,6 +109,7 @@ type CourseCatalogProps = {
   onResetCourseDraft: (course: CourseEntry) => void;
   publishingCourseKey: string | null;
   onOpenSettings: (event?: MouseEvent<HTMLAnchorElement>) => void;
+  courseAuthoringAuth?: CourseAuthoringAuth;
 };
 
 export default function CourseCatalog({
@@ -142,8 +152,11 @@ export default function CourseCatalog({
   onResetCourseDraft,
   publishingCourseKey,
   onOpenSettings,
+  courseAuthoringAuth,
 }: CourseCatalogProps) {
   const [infoCourse, setInfoCourse] = useState<CourseEntry | null>(null);
+  const [authorEmail, setAuthorEmail] = useState("");
+  const [authorAuthError, setAuthorAuthError] = useState("");
   const [courseLayout, setCourseLayout] = useState<"grid" | "list">("grid");
   const [sourceGapCourse, setSourceGapCourse] = useState<CourseEntry | null>(null);
   const [coursesPerPage, setCoursesPerPage] = useState(CATALOG_DESKTOP_ROWS_PER_PAGE * 4);
@@ -269,6 +282,14 @@ export default function CourseCatalog({
             onViewLevelChange={catalogControls.handleCatalogViewLevelChange}
             onSearchChange={catalogControls.handleSearchQueryChange}
           />
+          {studioMode && courseAuthoringAuth && <section className="course-hosted-drafts" aria-label="Hosted course drafts">
+            <div><strong>Persistent course drafts</strong><span>{courseAuthoringAuth.session ? `Signed in as ${courseAuthoringAuth.session.email}` : "Sign in to sync authoring and generated courses across devices."}</span></div>
+            {courseAuthoringAuth.session ? <button type="button" onClick={() => void courseAuthoringAuth.signOut()}>Sign out</button> : <form onSubmit={event => { event.preventDefault(); setAuthorAuthError(""); void courseAuthoringAuth.sendSignInLink(authorEmail).catch(error => setAuthorAuthError(error instanceof Error ? error.message : "Unable to request a sign-in link.")); }}>
+              <label><span className="sr-only">Author email</span><input type="email" autoComplete="email" required value={authorEmail} onChange={event => setAuthorEmail(event.target.value)} placeholder="you@example.edu" /></label>
+              <button type="submit" disabled={courseAuthoringAuth.busy}>{courseAuthoringAuth.busy ? "Sending…" : "Email sign-in link"}</button>
+            </form>}
+            {(courseAuthoringAuth.message || authorAuthError) && <p role="status">{authorAuthError || courseAuthoringAuth.message}</p>}
+          </section>}
           <CatalogToolbar
             resultCount={catalogControls.visibleCourses.length}
             courseLayout={courseLayout}

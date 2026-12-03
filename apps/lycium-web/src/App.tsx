@@ -21,6 +21,7 @@ import { localPrograms, programBenchmarks } from "./courseData/programs";
 import sourceRecordsData from "./courseData/sourceRecords";
 import type { CourseEntry } from "./courseTypes";
 import { hostedSupabaseCourseRepository } from "./courseData/supabaseCourseRepository";
+import { useSupabaseCourseAuth } from "./courseData/supabaseCourseAuth";
 import { useAgentSettings } from "./hooks/useAgentSettings";
 import { describeAiConnectionReadiness } from "./utils/aiConnectionReadiness";
 import { useConfiguredCourses } from "./hooks/useConfiguredCourses";
@@ -58,6 +59,7 @@ function App({ initialPath }: AppProps = {}) {
   const [routeSearch, setRouteSearch] = useState("");
   const [hostedCourseLoadError, setHostedCourseLoadError] = useState(false);
   const [hostedCourseLoading, setHostedCourseLoading] = useState(false);
+  const courseAuthoringAuth = useSupabaseCourseAuth();
   const currentPath = `${pathname ?? resolvedInitialPath}${routeSearch}`;
   const [courseKeyToOpenInEditMode, setCourseKeyToOpenInEditMode] = useState<string | null>(null);
   const [pageBehindSettingsPath, setPageBehindSettingsPath] = useState(() => {
@@ -344,6 +346,8 @@ function App({ initialPath }: AppProps = {}) {
     setCourseKeyToOpenInEditMode(null);
   }, []);
   const { createManualCourse, deleteCourseDraft, exportCourseDraft, forkCourse, importCourseDraft, resetCourseDraft, saveCourseDraft } = useCourseEditingActions({
+    courses,
+    courseSession: courseAuthoringAuth.session,
     openCourseByEntry,
     setCourses,
     onManualCourseCreated: handleManualCourseCreated,
@@ -392,6 +396,16 @@ function App({ initialPath }: AppProps = {}) {
   });
 
   const courseLoad = useConfiguredCourses({ setCourses, setLearnerId, setPrograms });
+
+  useEffect(() => {
+    const session = courseAuthoringAuth.session;
+    if (!session || !hostedSupabaseCourseRepository) return;
+    let cancelled = false;
+    void hostedSupabaseCourseRepository.listOwnerDrafts(session.userId, session.accessToken).then(drafts => {
+      if (!cancelled && drafts.length) setCourses(current => mergeCourseEntriesByKey(drafts.map(course => ({ ...course, source: "remote" as const })), current));
+    }).catch(error => console.warn("Unable to load hosted course drafts:", error));
+    return () => { cancelled = true; };
+  }, [courseAuthoringAuth.session]);
 
   useEffect(() => {
     if (currentPath) {
@@ -507,6 +521,7 @@ function App({ initialPath }: AppProps = {}) {
           onImportCourseDraft={importCourseDraft} onResetCourseDraft={resetCourseDraft}
           publishingCourseKey={publishingCourseKey}
           onOpenSettings={routeToSettings}
+          courseAuthoringAuth={courseAuthoringAuth}
         />
       ) : viewRoute.kind === "program" && selectedProgram ? (
         <ProgramView

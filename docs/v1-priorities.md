@@ -37,7 +37,7 @@ This is the canonical current delivery sequence. It describes what to integrate 
 - GitHub Pages deploys the static Next.js frontend; the hosted Library reads publication data and licensed original artifacts from Supabase.
 - The Academic Directory schema and source-backed generation, course editing, scientific tools, Blackboard, Slideshow, practice, and assessment components already exist in varying levels of completion.
 - Local course catalogs intentionally start empty. Manual authoring and generation workflows, rather than TypeScript seed catalogs, create course content.
-- Supabase-backed course persistence, institution-directory UX, learner authentication, and durable cross-device progress remain integration milestones. Check their owning services and contracts before adding new infrastructure.
+- The hosted Academic Directory, authenticated owner-draft storage, and trusted server-side course publication are being verified as one integrated workflow. Learner accounts and durable cross-device progress remain separate later milestones.
 
 ## Acceptance direction
 

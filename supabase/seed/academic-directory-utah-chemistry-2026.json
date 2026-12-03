@@ -8,7 +8,8 @@
       "institution_type": "public research university",
       "country_code": "US",
       "website_url": "https://www.utah.edu",
-      "source_record_id": "catalog-source:university-of-utah-2026"
+      "source_record_id": "catalog-source:university-of-utah-2026",
+      "status": "published"
     },
     {
       "id": "utah-valley-university",
@@ -16,7 +17,8 @@
       "institution_type": "public university",
       "country_code": "US",
       "website_url": "https://www.uvu.edu",
-      "source_record_id": "catalog-source:uvu-2026-2027"
+      "source_record_id": "catalog-source:uvu-2026-2027",
+      "status": "published"
     },
     {
       "id": "brigham-young-university",
@@ -24,7 +26,8 @@
       "institution_type": "private university",
       "country_code": "US",
       "website_url": "https://www.byu.edu",
-      "source_record_id": "catalog-source:byu-as-of-2026-12-02"
+      "source_record_id": "catalog-source:byu-as-of-2026-12-02",
+      "status": "published"
     }
   ],
   "departments": [
@@ -33,21 +36,24 @@
       "institution_id": "university-of-utah",
       "name": "Department of Chemistry",
       "department_code": "CHEM",
-      "source_record_id": "catalog-source:university-of-utah-2026"
+      "source_record_id": "catalog-source:university-of-utah-2026",
+      "status": "published"
     },
     {
       "id": "utah-valley-university-chemistry",
       "institution_id": "utah-valley-university",
       "name": "Chemistry Department",
       "department_code": "CHEM",
-      "source_record_id": "catalog-source:uvu-2026-2027"
+      "source_record_id": "catalog-source:uvu-2026-2027",
+      "status": "published"
     },
     {
       "id": "brigham-young-university-chemistry-and-biochemistry",
       "institution_id": "brigham-young-university",
       "name": "Chemistry and Biochemistry",
       "department_code": "CHEM",
-      "source_record_id": "catalog-source:byu-as-of-2026-12-02"
+      "source_record_id": "catalog-source:byu-as-of-2026-12-02",
+      "status": "published"
     }
   ],
   "catalogs": [
@@ -57,7 +63,8 @@
       "department_id": "university-of-utah-chemistry",
       "catalog_name": "General Catalog",
       "catalog_year": "2026-2027",
-      "source_record_id": "catalog-source:university-of-utah-2026"
+      "source_record_id": "catalog-source:university-of-utah-2026",
+      "status": "published"
     },
     {
       "id": "utah-valley-university-catalog-2026-2027",
@@ -65,7 +72,8 @@
       "department_id": "utah-valley-university-chemistry",
       "catalog_name": "Academic Catalog",
       "catalog_year": "2026-2027",
-      "source_record_id": "catalog-source:uvu-2026-2027"
+      "source_record_id": "catalog-source:uvu-2026-2027",
+      "status": "published"
     },
     {
       "id": "brigham-young-university-catalog-as-of-2026-12-02",
@@ -73,7 +81,8 @@
       "department_id": "brigham-young-university-chemistry-and-biochemistry",
       "catalog_name": "Undergraduate Catalog",
       "catalog_year": null,
-      "source_record_id": "catalog-source:byu-as-of-2026-12-02"
+      "source_record_id": "catalog-source:byu-as-of-2026-12-02",
+      "status": "published"
     }
   ],
   "sourceRecords": [
@@ -142,7 +151,8 @@
         "corequisites": [
           "CHEM 1015 optional"
         ]
-      }
+      },
+      "status": "published"
     },
     {
       "id": "uvu-chem-1015-2026-2027",
@@ -164,7 +174,8 @@
         "corequisites": [
           "CHEM 1010"
         ]
-      }
+      },
+      "status": "published"
     },
     {
       "id": "uvu-chem-1210-2026-2027",
@@ -189,7 +200,8 @@
         "corequisites": [
           "CHEM 1215"
         ]
-      }
+      },
+      "status": "published"
     },
     {
       "id": "uvu-chem-1215-2026-2027",
@@ -211,7 +223,8 @@
         "corequisites": [
           "CHEM 1210"
         ]
-      }
+      },
+      "status": "published"
     },
     {
       "id": "uvu-chem-1220-2026-2027",
@@ -235,7 +248,8 @@
         "corequisites": [
           "CHEM 1225"
         ]
-      }
+      },
+      "status": "published"
     },
     {
       "id": "uvu-chem-1225-2026-2027",
@@ -259,7 +273,8 @@
         "corequisites": [
           "CHEM 1220"
         ]
-      }
+      },
+      "status": "published"
     },
     {
       "id": "utah-chem-1210-2026-2027",
@@ -279,7 +294,8 @@
       "metadata": {
         "college": "College of Science",
         "typicallyOffered": "All Terms"
-      }
+      },
+      "status": "published"
     },
     {
       "id": "utah-chem-1215-2026-2027",
@@ -302,7 +318,8 @@
           "CHEM 1210"
         ],
         "typicallyOffered": "All Terms"
-      }
+      },
+      "status": "published"
     },
     {
       "id": "byu-chem-105-as-of-2026-12-02",
@@ -332,7 +349,8 @@
           "Apply chemistry experience and skills in the learner's field of study."
         ],
         "outcomeSourceUrl": "https://catalog.byu.edu/courses/01016-020"
-      }
+      },
+      "status": "published"
     },
     {
       "id": "byu-chem-106-as-of-2026-12-02",
@@ -358,7 +376,8 @@
           "Solve mathematical problems, typically using algebra, in kinetics, equilibrium, acid-base systems, solubility, electrochemistry, and thermodynamics."
         ],
         "outcomeSourceUrl": "https://catalog.byu.edu/courses/01017-011"
-      }
+      },
+      "status": "published"
     },
     {
       "id": "byu-chem-107-as-of-2026-12-02",
@@ -385,7 +404,8 @@
           "Ask questions, plan and carry out experiments, analyze and interpret data, model, construct explanations, support arguments with evidence, and communicate results."
         ],
         "outcomeSourceUrl": "https://catalog.byu.edu/courses/01015-003"
-      }
+      },
+      "status": "published"
     }
   ],
   "courseEvidence": [

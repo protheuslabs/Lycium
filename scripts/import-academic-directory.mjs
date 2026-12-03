@@ -27,6 +27,9 @@ function validateSeed(data) {
   const catalogIds = new Set(data.catalogs.map(row => row.id));
   const courseIds = new Set(data.courses.map(row => row.id));
   for (const row of data.sourceRecords) if (!/^https:\/\//.test(row.source_url)) errors.push(`Source ${row.id} has no HTTPS provenance URL.`);
+  for (const key of ["institutions", "departments", "catalogs", "courses", "courseEvidence"]) {
+    for (const row of data[key]) if (row.status !== "published") errors.push(`${key} record ${row.id} must be explicitly approved as published before import.`);
+  }
   for (const row of data.institutions) if (!sourceIds.has(row.source_record_id)) errors.push(`Institution ${row.id} references missing source ${row.source_record_id}.`);
   for (const row of data.departments) if (!institutionIds.has(row.institution_id) || !sourceIds.has(row.source_record_id)) errors.push(`Department ${row.id} has an unresolved institution or source.`);
   for (const row of data.catalogs) if (!institutionIds.has(row.institution_id) || !departmentIds.has(row.department_id) || !sourceIds.has(row.source_record_id)) errors.push(`Catalog ${row.id} has an unresolved relation.`);

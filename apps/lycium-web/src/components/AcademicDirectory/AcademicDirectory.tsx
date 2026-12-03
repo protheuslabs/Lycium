@@ -119,7 +119,7 @@ export default function AcademicDirectory() {
               {(courseDetails[course.id]?.mappings ?? []).length ? courseDetails[course.id]!.mappings.map(mapping => <section key={mapping.id}>
                 <strong>{mapping.courseTitle}</strong><span>{mapping.mapping_status} · {mapping.verification_status}</span>
                 {mapping.rationale && <p>{mapping.rationale}</p>}
-                <a href={getCoursePath({ key: `hosted:${mapping.courseId}`, title: mapping.courseTitle })}>Open Lycium course <BookOpen size={14}/></a>
+                <Link href={getCoursePath({ key: `hosted:${mapping.courseId}`, title: mapping.courseTitle })}>Open Lycium course <BookOpen size={14}/></Link>
               </section>) : <p>No Lycium course is mapped yet.</p>}
             </div>}
           </article>)}</div> : <p className="academic-directory-empty">{courseQuery ? "No courses match this search." : "No published courses are available for this institution yet."}</p>}

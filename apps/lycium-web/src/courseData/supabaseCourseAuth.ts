@@ -1,0 +1,129 @@
+import { useCallback, useEffect, useState } from "react";
+
+export type SupabaseCourseSession = {
+  userId: string;
+  email: string;
+  accessToken: string;
+  refreshToken: string;
+  expiresAt: number;
+};
+
+const storageKey = "lycium-course-author-session-v1";
+const verifierKey = "lycium-course-auth-pkce-verifier-v1";
+const projectUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "") ?? "";
+const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
+
+function readStoredSession(): SupabaseCourseSession | null {
+  try {
+    const value = JSON.parse(localStorage.getItem(storageKey) ?? "null") as SupabaseCourseSession | null;
+    return value?.accessToken && value.userId ? value : null;
+  } catch { return null; }
+}
+
+function saveSession(value: SupabaseCourseSession | null) {
+  if (value) localStorage.setItem(storageKey, JSON.stringify(value));
+  else localStorage.removeItem(storageKey);
+}
+
+async function fetchUser(accessToken: string): Promise<{ id: string; email?: string }> {
+  const response = await fetch(`${projectUrl}/auth/v1/user`, { headers: { apikey: publishableKey, Authorization: `Bearer ${accessToken}` } });
+  if (!response.ok) throw new Error("The sign-in link is invalid or expired.");
+  return response.json();
+}
+
+export function useSupabaseCourseAuth() {
+  const [session, setSession] = useState<SupabaseCourseSession | null>(null);
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    const restore = async () => {
+      if (!projectUrl || !publishableKey) return;
+      const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+      const accessToken = hash.get("access_token");
+      const refreshToken = hash.get("refresh_token");
+      const callbackUrl = new URL(window.location.href);
+      const authCode = callbackUrl.searchParams.get("code");
+      if (authCode) {
+        const verifier = localStorage.getItem(verifierKey);
+        if (!verifier) { if (!cancelled) setMessage("The sign-in link expired. Request a new link."); return; }
+        try {
+          const response = await fetch(`${projectUrl}/auth/v1/token?grant_type=pkce`, {
+            method: "POST", headers: { apikey: publishableKey, "Content-Type": "application/json" },
+            body: JSON.stringify({ auth_code: authCode, code_verifier: verifier }),
+          });
+          if (!response.ok) throw new Error("The sign-in link is invalid or expired.");
+          const tokens = await response.json();
+          const user = tokens.user ?? await fetchUser(tokens.access_token);
+          const restored = { userId: user.id, email: user.email ?? "", accessToken: tokens.access_token, refreshToken: tokens.refresh_token, expiresAt: Date.now() + Number(tokens.expires_in ?? 3600) * 1000 };
+          saveSession(restored);
+          localStorage.removeItem(verifierKey);
+          if (!cancelled) setSession(restored);
+        } catch (error) {
+          localStorage.removeItem(verifierKey);
+          if (!cancelled) setMessage(error instanceof Error ? error.message : "Unable to complete sign-in.");
+        } finally {
+          callbackUrl.searchParams.delete("code");
+          window.history.replaceState(null, "", `${callbackUrl.pathname}${callbackUrl.search}${callbackUrl.hash}`);
+        }
+        return;
+      }
+      if (accessToken && refreshToken) {
+        try {
+          const user = await fetchUser(accessToken);
+          const restored = { userId: user.id, email: user.email ?? "", accessToken, refreshToken, expiresAt: Date.now() + Number(hash.get("expires_in") ?? 3600) * 1000 };
+          saveSession(restored);
+          if (!cancelled) setSession(restored);
+        } catch (error) {
+          saveSession(null);
+          if (!cancelled) setMessage(error instanceof Error ? error.message : "Unable to restore sign-in.");
+        } finally {
+          window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+        }
+        return;
+      }
+      let stored = readStoredSession();
+      if (!stored) return;
+      if (stored.expiresAt < Date.now() + 60_000) {
+        const response = await fetch(`${projectUrl}/auth/v1/token?grant_type=refresh_token`, {
+          method: "POST", headers: { apikey: publishableKey, "Content-Type": "application/json" },
+          body: JSON.stringify({ refresh_token: stored.refreshToken }),
+        });
+        if (!response.ok) { saveSession(null); return; }
+        const refreshed = await response.json();
+        stored = { userId: refreshed.user.id, email: refreshed.user.email ?? "", accessToken: refreshed.access_token, refreshToken: refreshed.refresh_token, expiresAt: Date.now() + refreshed.expires_in * 1000 };
+        saveSession(stored);
+      }
+      if (!cancelled) setSession(stored);
+    };
+    void restore().catch(error => { if (!cancelled) setMessage(error instanceof Error ? error.message : "Unable to restore sign-in."); });
+    return () => { cancelled = true; };
+  }, []);
+
+  const sendSignInLink = useCallback(async (email: string) => {
+    if (!projectUrl || !publishableKey) throw new Error("Hosted course storage is not configured.");
+    setBusy(true); setMessage("");
+    try {
+      const random = crypto.getRandomValues(new Uint8Array(32));
+      const verifier = Array.from(random, byte => byte.toString(16).padStart(2, "0")).join("");
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
+      const challenge = btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+      localStorage.setItem(verifierKey, verifier);
+      const redirect = `${window.location.origin}${window.location.pathname}${window.location.search}`;
+      const response = await fetch(`${projectUrl}/auth/v1/otp?redirect_to=${encodeURIComponent(redirect)}`, {
+        method: "POST", headers: { apikey: publishableKey, "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim(), create_user: true, code_challenge: challenge, code_challenge_method: "s256" }),
+      });
+      if (!response.ok) { localStorage.removeItem(verifierKey); throw new Error("Supabase could not send a sign-in link. Check the email and Auth configuration."); }
+      setMessage("Sign-in link sent. Open it in this browser to connect course drafts.");
+    } finally { setBusy(false); }
+  }, []);
+
+  const signOut = useCallback(async () => {
+    if (session) await fetch(`${projectUrl}/auth/v1/logout`, { method: "POST", headers: { apikey: publishableKey, Authorization: `Bearer ${session.accessToken}` } }).catch(() => undefined);
+    saveSession(null); setSession(null); setMessage("Signed out of hosted course storage.");
+  }, [session]);
+
+  return { session, message, busy, sendSignInLink, signOut };
+}

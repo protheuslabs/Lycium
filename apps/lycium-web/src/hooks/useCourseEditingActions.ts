@@ -1,6 +1,8 @@
 import { useCallback } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import type { CourseData, CourseEntry } from "../courseTypes";
+import type { SupabaseCourseSession } from "../courseData/supabaseCourseAuth";
+import { hostedSupabaseCourseRepository } from "../courseData/supabaseCourseRepository";
 import {
   createLocalCourseFork,
   createManualCourseDraft,
@@ -13,6 +15,8 @@ import {
 } from "../utils/localCourseDrafts";
 
 type UseCourseEditingActionsArgs = {
+  courses: CourseEntry[];
+  courseSession?: SupabaseCourseSession | null;
   setCourses: Dispatch<SetStateAction<CourseEntry[]>>;
   openCourseByEntry: (course: CourseEntry, replace?: boolean) => Promise<void>;
   onManualCourseCreated?: (course: CourseEntry) => void;
@@ -29,9 +33,10 @@ function safeDraftFilename(course: CourseEntry): string {
   return `${stem || "lycium-course-draft"}.lycium-draft.json`;
 }
 
-export function useCourseEditingActions({ setCourses, openCourseByEntry, onManualCourseCreated }: UseCourseEditingActionsArgs) {
+export function useCourseEditingActions({ courses, courseSession, setCourses, openCourseByEntry, onManualCourseCreated }: UseCourseEditingActionsArgs) {
   const saveCourseDraft = useCallback(
     (courseKey: string, data: CourseData) => {
+      const sourceCourse = courses.find((course) => course.key === courseKey);
       let conflictCourseToOpen: CourseEntry | null = null;
 
       setCourses((currentCourses) => {
@@ -63,8 +68,17 @@ export function useCourseEditingActions({ setCourses, openCourseByEntry, onManua
           void openCourseByEntry(conflictCourseToOpen, true);
         }
       });
+      if (sourceCourse && courseSession && hostedSupabaseCourseRepository) {
+        const entry: CourseEntry = { ...sourceCourse, title: data.title || sourceCourse.title, data, source: "remote", status: "draft" };
+        const persist = sourceCourse.status === "draft" && sourceCourse.source === "remote"
+          ? hostedSupabaseCourseRepository.saveDraft(sourceCourse.key.replace(/^hosted:/, ""), entry, courseSession.userId, courseSession.accessToken)
+          : hostedSupabaseCourseRepository.createDraft(entry, courseSession.userId, courseSession.accessToken);
+        void persist.then(saved => {
+          setCourses(current => current.map(course => course.key === courseKey ? { ...saved, key: courseKey, source: "remote" as const } : course));
+        }).catch(error => console.error("Hosted course draft save failed:", error));
+      }
     },
-    [openCourseByEntry, setCourses],
+    [courseSession, courses, openCourseByEntry, setCourses],
   );
 
   const forkCourse = useCallback(

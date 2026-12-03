@@ -166,6 +166,14 @@ Hard-coded courses should become seed content, test fixtures, or curated exempla
 
 The long-term product should generate most learner-facing courses dynamically from the knowledge base and save those personalized courses as versioned course JSON tied to the learner profile.
 
+### Public Course Production
+
+Lycium's course-generation engine is primarily intended to build a large, persistent catalog of publicly available educational content. User-initiated generation can remain available as a secondary workflow.
+
+The production direction is to acquire established academic curricula and relevant educational materials, identify courses with sufficient source evidence, then generate, validate, review, and publish reusable Lycium courses. Existing high-quality material should be reused where appropriate, with curriculum coverage expanded incrementally within controlled inference budgets. Established academic learning paths take priority over inventing comprehensive paths for arbitrary internet topics.
+
+This direction does not authorize autonomous production queues, scheduled generation workers, automatic inference purchases, or autonomous financial operations. Those require separate product and budget controls.
+
 ## Relationship to Other Docs
 
 - `README.md` should stay short and explain what the repo is and where to start.

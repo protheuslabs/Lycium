@@ -1,0 +1,55 @@
+name: Import Academic Directory and publish course demo
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "supabase/seed/academic-directory-utah-chemistry-2026.json"
+      - "supabase/migrations/**"
+      - "scripts/import-academic-directory.mjs"
+      - "apps/lycium-web/scripts/publish-demo-course.mjs"
+      - "apps/lycium-web/src/courseData/persistentDemoCourse.json"
+      - ".github/workflows/academic-directory-course-pipeline.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lycium-academic-directory-course-pipeline
+  cancel-in-progress: false
+
+jobs:
+  import-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Import verified Academic Directory seed
+        env:
+          SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: node scripts/import-academic-directory.mjs --apply
+      - name: Repeat the stable-ID import to verify idempotency
+        env:
+          SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: node scripts/import-academic-directory.mjs --apply
+      - name: Validate the persistent course fixture against the canonical contract
+        run: pnpm --filter @lycium/web exec vitest run src/courseData/persistentDemoCourse.test.ts
+      - name: Save, retrieve, revise, validate, and publish demonstration course
+        env:
+          SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: node apps/lycium-web/scripts/publish-demo-course.mjs
+      - name: Verify hosted counts, mapping, citations, and anonymous permissions
+        env:
+          SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+        run: node scripts/verify-academic-directory-course-pipeline.mjs
