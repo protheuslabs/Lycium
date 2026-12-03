@@ -2,6 +2,21 @@ import { expect, test } from "@playwright/test";
 
 test("hosted Library searches, navigates, and renders Lycium-hosted assets", async ({ page }) => {
   test.setTimeout(90_000);
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  expect(supabaseUrl, "Hosted Library verification requires the Supabase project URL").toBeTruthy();
+  expect(publishableKey, "Hosted Library verification requires the Supabase publishable key").toBeTruthy();
+  const nodeResponse = await page.request.get(`${supabaseUrl}/rest/v1/library_content_nodes`, {
+    params: {
+      select: "id,title,blocks",
+      id: "eq.louis-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4-section-4-2",
+    },
+    headers: { apikey: publishableKey!, Authorization: `Bearer ${publishableKey}` },
+  });
+  const nodeResponseBody = await nodeResponse.text();
+  expect(nodeResponse.status(), `Public section query failed: ${nodeResponseBody}`).toBe(200);
+  const sectionRows = JSON.parse(nodeResponseBody) as Array<{ blocks?: unknown[] }>;
+  expect(sectionRows[0]?.blocks?.length, "The published section must expose its normalized content blocks to public readers").toBeGreaterThan(0);
   const publisherRequests: string[] = [];
   const staticLibraryRequests: string[] = [];
   page.on("request", request => {
