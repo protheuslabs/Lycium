@@ -22,6 +22,8 @@ export type LibraryContentNode = {
   stableAnchor: string;
   title: string;
   kind: "part" | "chapter" | "section" | "subsection" | "front-matter" | "back-matter";
+  /** Physical, one-based page in the original publication artifact, when known. */
+  sourcePage?: number;
   sourceUrl?: string;
   contentPath?: string;
   attribution?: string;
@@ -90,7 +92,7 @@ export type LibraryPublication = {
   externalIdentifiers?: Array<{ scheme: string; value: string }>;
 };
 
-export type LibraryCitation = { publicationId: string; editionId: string; nodeId: string; passageId?: string; sourceUrl: string; attribution: string; license: LibraryLicense };
+export type LibraryCitation = { publicationId: string; editionId: string; nodeId: string; passageId?: string; sourcePage?: number; sourceUrl: string; attribution: string; license: LibraryLicense };
 
 export type LibraryCatalogManifest = {
   contractVersion: typeof LYCIUM_LIBRARY_CONTRACT_VERSION;

@@ -4,7 +4,7 @@ import { createSupabaseLibraryRepository } from "./supabaseLibraryRepository";
 const license = { identifier: "CC-BY-4.0", name: "CC BY 4.0", attribution: "Test attribution" };
 const publication = { id: "pub-1", title: "Public Chemistry", description: "A chemistry textbook.", publication_type: "textbook", authors: ["A. Author"], editors: [], publisher: "Test Press", subjects: ["Chemistry"], tags: [], language: "en", source_url: "https://example.test/book", license, external_identifiers: [], status: "published" };
 const edition = { id: "edition-1", publication_id: "pub-1", version: "1", source_url: "https://example.test/book", language: "en", import_report: { status: "complete", nodeCount: 1, passageCount: 1, assetCount: 1, warnings: [] }, is_current: true, status: "published" };
-const node = { id: "node-1", edition_id: "edition-1", parent_node_id: null, stable_anchor: "section-1", title: "Atomic structure", kind: "chapter", sort_order: 0, source_url: "https://example.test/book", license, blocks: [{ id: "b1", type: "paragraph", text: "Atomic content." }] };
+const node = { id: "node-1", edition_id: "edition-1", parent_node_id: null, stable_anchor: "section-1", title: "Atomic structure", kind: "chapter", sort_order: 0, source_page: 12, source_url: "https://example.test/book", license, blocks: [{ id: "b1", type: "paragraph", text: "Atomic content." }] };
 const passage = { id: "passage-1", edition_id: "edition-1", content_node_id: "node-1", stable_anchor: "section-1", passage_text: "Atomic content is searchable.", source_page: 4, source_url: "https://example.test/book", attribution: "Test attribution", license, status: "published" };
 const asset = { id: "asset-1", edition_id: "edition-1", content_node_id: "node-1", asset_kind: "original-document", storage_bucket: "library-public", storage_path: "pub-1/edition-1/book.pdf", media_type: "application/pdf", content_sha256: "a".repeat(64), file_size_bytes: 1, attribution: "Test attribution", license, access_level: "public", status: "published" };
 
@@ -33,6 +33,7 @@ describe("Supabase Library repository", () => {
     const editions = await repository.listEditions("pub-1");
     expect(editions[0]?.content[0]?.blocks).toBeUndefined();
     expect(editions[0]?.originalDocumentPath).toBe("supabase:library-public/pub-1/edition-1/book.pdf");
+    expect(editions[0]?.content[0]?.sourcePage).toBe(12);
     expect(editions[0]?.assets).toHaveLength(1);
   });
 
@@ -87,7 +88,7 @@ describe("Supabase Library repository", () => {
   it("resolves edition-scoped citations and rejects passage/node mismatches", async () => {
     const { repository } = makeRepository();
     const citation = await repository.resolveCitation("node-1", "passage-1", "edition-1");
-    expect(citation).toMatchObject({ publicationId: "pub-1", editionId: "edition-1", nodeId: "node-1", passageId: "passage-1" });
+    expect(citation).toMatchObject({ publicationId: "pub-1", editionId: "edition-1", nodeId: "node-1", passageId: "passage-1", sourcePage: 4 });
     const mismatched = await repository.resolveCitation("node-1", "not-the-passage", "edition-1");
     expect(mismatched).toBeNull();
   });

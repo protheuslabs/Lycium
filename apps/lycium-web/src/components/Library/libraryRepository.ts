@@ -159,7 +159,7 @@ export function createStaticLibraryRepository(fetcher: Fetcher = fetch): Library
       const license = passage?.passage.license ?? found.node.license ?? found.manifest.publications.find(item => item.id === found.edition.publicationId)?.license;
       const publication = found.manifest.publications.find(item => item.id === found.edition.publicationId);
       if (!license || !publication) return null;
-      return { publicationId: publication.id, editionId: found.edition.id, nodeId, ...(passageId ? { passageId } : {}), sourceUrl: passage?.passage.sourceUrl ?? found.node.sourceUrl ?? publication.sourceUrl, attribution: passage?.passage.attribution ?? license.attribution, license };
+      return { publicationId: publication.id, editionId: found.edition.id, nodeId, ...(passageId ? { passageId } : {}), sourcePage: passage?.passage.sourcePage ?? found.node.sourcePage, sourceUrl: passage?.passage.sourceUrl ?? found.node.sourceUrl ?? publication.sourceUrl, attribution: passage?.passage.attribution ?? license.attribution, license };
     },
   };
 }
@@ -175,5 +175,5 @@ if (librarySource !== "static" && librarySource !== "supabase") throw new Error(
 
 export function toLyciumSourceRecord(citation: LibraryCitation, publication?: LibraryPublication): LyciumSourceRecord {
   if (!publication) throw new Error("Pass the resolved Library publication when creating a source record.");
-  return { id: `library:${citation.publicationId}:${citation.editionId}:${citation.passageId ?? citation.nodeId}`, type: "textbook", title: `${publication.title} — ${citation.nodeId}`, url: citation.sourceUrl, license: citation.license.identifier, attribution: citation.attribution, publicationId: citation.publicationId, editionId: citation.editionId, nodeId: citation.nodeId, ...(citation.passageId ? { passageId: citation.passageId } : {}) };
+  return { id: `library:${citation.publicationId}:${citation.editionId}:${citation.passageId ?? citation.nodeId}`, type: "textbook", title: `${publication.title} — ${citation.nodeId}`, url: citation.sourceUrl, sourcePage: citation.sourcePage, license: citation.license.identifier, attribution: citation.attribution, publicationId: citation.publicationId, editionId: citation.editionId, nodeId: citation.nodeId, ...(citation.passageId ? { passageId: citation.passageId } : {}) };
 }

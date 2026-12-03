@@ -47,7 +47,7 @@ export default function LibraryPdfViewer({ source, initialPage = 1, label }: { s
       });
     }).catch(reason => { if (live) { setError(reason instanceof Error ? reason.message : "The original PDF could not be opened."); setBusy(false); } });
     return () => { live = false; void loadingTask?.destroy(); };
-  }, [source, initialPage]);
+  }, [source]);
   useEffect(() => {
     if (!document || !containerWidth || !canvasRef.current || !textLayerRef.current) return;
     let live = true;

@@ -176,7 +176,12 @@ export default function LibraryWorkspace() {
       const requested = params.get("section");
       if (requested && nodes.some(node => node.id === requested)) {
         if (params.get("edition") !== edition?.id) savePosition(publication.id, requested, edition?.id);
+        const requestedNode = nodes.find(node => node.id === requested);
         if (sectionId !== requested) setSectionId(requested);
+        if (edition?.originalDocumentPath) {
+          setReadingMode("original");
+          setPdfPageNumber(requestedNode?.sourcePage ?? 1);
+        }
         return;
       }
     }
@@ -212,6 +217,10 @@ export default function LibraryWorkspace() {
     const target = node.kind === "chapter" ? node.children?.find(child => child.contentPath || child.blocks?.length) ?? node.children?.[0] ?? node : node;
     setSectionId(target.id);
     setFocusAnchor(anchor);
+    if (edition?.originalDocumentPath) {
+      setReadingMode("original");
+      setPdfPageNumber(target.sourcePage ?? node.sourcePage ?? 1);
+    }
     if (publication && edition) savePosition(publication.id, target.id, edition.id);
   };
   const openSearchHit = (hit: LibrarySearchHit) => {
@@ -221,6 +230,10 @@ export default function LibraryWorkspace() {
     setExpanded(hit.edition.content.filter(node => node.kind === "chapter").map(node => node.id));
     setSectionId(hit.node.id);
     setFocusAnchor(hit.passage.stableAnchor);
+    if (hit.edition.originalDocumentPath) {
+      setReadingMode("original");
+      setPdfPageNumber(hit.passage.sourcePage ?? hit.node.sourcePage ?? 1);
+    }
     savePosition(hit.publication.id, hit.node.id, hit.edition.id);
   };
   const openSourcePassage = (hit: LibrarySearchHit) => {
@@ -243,6 +256,8 @@ export default function LibraryWorkspace() {
     const section = target.kind === "chapter" ? target.children?.find(item => item.contentPath || item.blocks?.length) ?? target : target;
     setSectionId(section.id);
     setFocusAnchor("");
+    setReadingMode(bookEdition.originalDocumentPath ? "original" : "normalized");
+    setPdfPageNumber(bookEdition.originalDocumentPath ? 1 : section.sourcePage ?? 1);
     savePosition(book.id, section.id, bookEdition.id);
   };
   const closeReader = () => { setSectionId(""); setSectionContent(null); setReadingMode("normalized"); if (publication) savePosition(publication.id, ""); };
@@ -254,7 +269,8 @@ export default function LibraryWorkspace() {
   };
   const copyCitation = async (passage?: LibrarySearchHit["passage"]) => {
     if (!publication || !edition || !selectedNode) return;
-    const page = passage?.sourcePage ? ` PDF p. ${passage.sourcePage}` : "";
+    const citedPage = passage?.sourcePage ?? selectedNode.sourcePage;
+    const page = citedPage ? ` PDF p. ${citedPage}` : "";
     const citation = `${publication.authors.join(", ")}. ${publication.title}: ${publication.subtitle ?? ""}. ${publication.publisher}, ${edition.publishedAt ?? edition.version}. ${selectedNode.title}${page}. ${publication.license.attribution} ${passage?.sourceUrl ?? selectedNode.sourceUrl ?? publication.sourceUrl}`;
     try { await navigator.clipboard.writeText(citation); setCitationCopied(true); window.setTimeout(() => setCitationCopied(false), 1800); } catch { setCitationCopied(false); }
   };

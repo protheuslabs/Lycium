@@ -14,7 +14,7 @@ export type SupabaseLibraryConfig = {
 
 const publicationColumns = "id,title,subtitle,description,publication_type,authors,editors,publisher,published_at,subjects,tags,language,academic_level,source_url,cover_asset_id,license,isbn,external_identifiers,status";
 const editionColumns = "id,publication_id,version,published_at,imported_at,source_url,language,academic_level,import_report,status,is_current,extraction_revision";
-const nodeColumns = "id,edition_id,parent_node_id,stable_anchor,title,kind,sort_order,source_url,content_path,attribution,license,blocks";
+const nodeColumns = "id,edition_id,parent_node_id,stable_anchor,title,kind,sort_order,source_page,source_url,content_path,attribution,license,blocks";
 const assetColumns = "id,edition_id,content_node_id,asset_kind,storage_bucket,storage_path,external_url,media_type,content_sha256,file_size_bytes,alt,caption,attribution,license,access_level";
 const passageColumns = "id,edition_id,content_node_id,stable_anchor,passage_text,source_page,source_url,attribution,license,status";
 
@@ -41,7 +41,7 @@ function mapPublication(row: Row, editionIds: string[] = []): LibraryPublication
 function mapNode(row: Row): LibraryContentNode {
   return {
     id: string(row, "id"), stableAnchor: string(row, "stable_anchor", string(row, "id")), title: string(row, "title"),
-    kind: string(row, "kind", "section") as LibraryContentNode["kind"], sourceUrl: optionalString(row, "source_url"),
+    kind: string(row, "kind", "section") as LibraryContentNode["kind"], sourcePage: typeof row.source_page === "number" ? row.source_page : undefined, sourceUrl: optionalString(row, "source_url"),
     contentPath: optionalString(row, "content_path"), attribution: optionalString(row, "attribution"),
     license: row.license ? jsonObject<LibraryLicense>(row, "license") : undefined,
     blocks: Array.isArray(row.blocks) ? row.blocks as LibraryContentNode["blocks"] : undefined,
@@ -149,7 +149,7 @@ export function createSupabaseLibraryRepository(config: SupabaseLibraryConfig): 
   };
   const getEditions = (query: Record<string, string>) => get("library_editions", { select: editionColumns, status: "eq.published", order: "is_current.desc,version.desc,id.asc", ...query });
   const getNodes = (editionIds: string[], includeBlocks: boolean) => getByIds("library_content_nodes", {
-    select: includeBlocks ? nodeColumns : "id,edition_id,parent_node_id,stable_anchor,title,kind,sort_order,source_url,content_path,attribution,license",
+    select: includeBlocks ? nodeColumns : "id,edition_id,parent_node_id,stable_anchor,title,kind,sort_order,source_page,source_url,content_path,attribution,license",
     order: "edition_id.asc,sort_order.asc,id.asc",
   }, "edition_id", editionIds);
   const getAssets = (editionIds: string[]) => getByIds("library_assets", { select: assetColumns, access_level: "eq.public", order: "edition_id.asc,id.asc" }, "edition_id", editionIds);
@@ -222,7 +222,7 @@ export function createSupabaseLibraryRepository(config: SupabaseLibraryConfig): 
       return rows.map(mapAsset);
     },
     async resolveCitation(nodeId, passageId, editionId): Promise<LibraryCitation | null> {
-      const nodeRows = await get("library_content_nodes", { select: "id,edition_id,source_url,attribution,license", id: `eq.${nodeId}`, ...(editionId ? { edition_id: `eq.${editionId}` } : {}), limit: "2" });
+      const nodeRows = await get("library_content_nodes", { select: "id,edition_id,source_page,source_url,attribution,license", id: `eq.${nodeId}`, ...(editionId ? { edition_id: `eq.${editionId}` } : {}), limit: "2" });
       if (nodeRows.length !== 1) return null;
       const node = nodeRows[0]!;
       const editionRows = await get("library_editions", { select: "id,publication_id,source_url,status", id: `eq.${string(node, "edition_id")}`, status: "eq.published", limit: "1" });
@@ -235,7 +235,7 @@ export function createSupabaseLibraryRepository(config: SupabaseLibraryConfig): 
       const publication = mapPublication(publicationRows[0]!);
       const passage = passageRows[0];
       const license = passage ? jsonObject<LibraryLicense>(passage, "license") : node.license ? jsonObject<LibraryLicense>(node, "license") : publication.license;
-      return { publicationId: publication.id, editionId: string(edition, "id"), nodeId, ...(passageId ? { passageId } : {}), sourceUrl: passage ? string(passage, "source_url") : optionalString(node, "source_url") ?? string(edition, "source_url"), attribution: passage ? string(passage, "attribution") : optionalString(node, "attribution") ?? license.attribution, license };
+      return { publicationId: publication.id, editionId: string(edition, "id"), nodeId, ...(passageId ? { passageId } : {}), sourcePage: passage && typeof passage.source_page === "number" ? passage.source_page : typeof node.source_page === "number" ? node.source_page : undefined, sourceUrl: passage ? string(passage, "source_url") : optionalString(node, "source_url") ?? string(edition, "source_url"), attribution: passage ? string(passage, "attribution") : optionalString(node, "attribution") ?? license.attribution, license };
     },
   };
 }

@@ -1,0 +1,38 @@
+name: Verify deployed original Library reader
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-original-reader:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright Chromium
+        run: pnpm --filter @lycium/web exec playwright install --with-deps chromium
+
+      - name: Verify published original artifact and reader
+        env:
+          NEXT_PUBLIC_LYCIUM_BASE_PATH: /Lycium
+          NEXT_PUBLIC_LYCIUM_LIBRARY_SOURCE: supabase
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+          LYCIUM_DEPLOYED_LIBRARY_URL: https://protheuslabs.github.io/Lycium/library/
+        run: pnpm --filter @lycium/web exec playwright test e2e/library-original-artifact-live.spec.ts --project=chromium

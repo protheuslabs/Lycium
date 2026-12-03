@@ -1,0 +1,78 @@
+name: Import original textbook artifact
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_import:
+        description: Type IMPORT-OPENSTAX to publish the original PDF
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: library-original-artifact-import
+  cancel-in-progress: false
+
+jobs:
+  import-original:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require explicit confirmation
+        env:
+          CONFIRM_IMPORT: ${{ inputs.confirm_import }}
+        run: |
+          if [ "$CONFIRM_IMPORT" != "IMPORT-OPENSTAX" ]; then
+            echo "Type IMPORT-OPENSTAX to import this one publication."
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Acquire verified OpenStax original PDF
+        run: |
+          mkdir -p "$RUNNER_TEMP/openstax-source"
+          curl --fail --location --retry 3 \
+            https://openlibrary-repo.ecampusontario.ca/jspui/bitstream/123456789/236/3/Chemistry-LR.pdf \
+            --output "$RUNNER_TEMP/openstax-source/chemistry.pdf"
+          echo "a2637ddf9f3a89f568bfc0af9b9b1f99a02e2ecd811009148145c9fc81bd730f  $RUNNER_TEMP/openstax-source/chemistry.pdf" | sha256sum --check
+
+      - name: Prepare artifact record and optional search enrichment
+        run: |
+          python3 -m pip install --disable-pip-version-check pypdf==6.8.0 || echo "Optional PDF enrichment dependency unavailable; continuing with original artifact."
+          python3 scripts/library/prepare_openstax_original.py \
+            --pdf "$RUNNER_TEMP/openstax-source/chemistry.pdf" \
+            --output "$RUNNER_TEMP/openstax-library" \
+            --enrich
+
+      - name: Validate only the OpenStax artifact import
+        run: >-
+          node scripts/library/import_to_supabase.mjs
+          --manifest "$RUNNER_TEMP/openstax-library/manifest.json"
+          --data-root "$RUNNER_TEMP/openstax-library"
+          --publication openstax-chemistry-2015
+
+      - name: Import only the OpenStax publication, passages, and PDF
+        env:
+          SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: >-
+          node scripts/library/import_to_supabase.mjs --apply
+          --manifest "$RUNNER_TEMP/openstax-library/manifest.json"
+          --data-root "$RUNNER_TEMP/openstax-library"
+          --publication openstax-chemistry-2015

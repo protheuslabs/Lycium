@@ -145,7 +145,7 @@ async function validateAndBuild() {
           const row = {
             id: nodeId, edition_id: editionId, parent_node_id: parentId,
             stable_anchor: node.stableAnchor ?? nodeId, title: requireString(node.title, `${editionLabel}/${nodeId} title`),
-            kind: node.kind, sort_order: order, source_url: node.sourceUrl ?? editionSourceUrl,
+            kind: node.kind, sort_order: order, source_page: node.sourcePage ?? null, source_url: node.sourceUrl ?? editionSourceUrl,
             content_path: node.contentPath ?? null, attribution: node.attribution ?? null,
             license: node.license ?? publication.license, blocks: visibleBlocks,
           };
@@ -336,7 +336,46 @@ async function uploadAssets() {
     uploaded.add(key);
     const body = await readFile(filePath);
     const endpoint = `/storage/v1/object/${encodeURIComponent(row.storage_bucket)}/${row.storage_path.split("/").map(encodeURIComponent).join("/")}`;
-    await apiRequest(endpoint, { method: "POST", headers: { "Content-Type": row.media_type, "x-upsert": "true" }, body });
+    if (body.length <= 6 * 1024 * 1024) {
+      await apiRequest(endpoint, { method: "POST", headers: { "Content-Type": row.media_type, "x-upsert": "true" }, body });
+      continue;
+    }
+    // Supabase recommends TUS for files over 6 MiB. Keep the original PDF
+    // upload on the same Storage provider while avoiding a single fragile
+    // 40 MiB request from the importer.
+    const storageRoot = apiRoot.replace(/\.supabase\.co$/i, ".storage.supabase.co");
+    const create = await fetch(`${storageRoot}/storage/v1/upload/resumable`, {
+      method: "POST",
+      headers: {
+        apikey: adminKey, Authorization: `Bearer ${adminKey}`, "Tus-Resumable": "1.0.0",
+        "Upload-Length": String(body.length), "x-upsert": "true",
+        "Upload-Metadata": [
+          ["bucketName", row.storage_bucket], ["objectName", `${row.storage_path}`],
+          ["contentType", row.media_type], ["cacheControl", "3600"],
+        ].map(([name, value]) => `${name} ${Buffer.from(value).toString("base64")}`).join(","),
+      },
+    });
+    if (!create.ok) throw new Error(`TUS upload initialization failed (${create.status}): ${(await create.text()).slice(0, 500)}`);
+    const location = create.headers.get("Location");
+    if (!location) throw new Error("TUS upload initialization returned no upload location.");
+    const uploadUrl = new URL(location, `${storageRoot}/`).href;
+    const chunkSize = 6 * 1024 * 1024;
+    for (let offset = 0; offset < body.length;) {
+      const chunk = body.subarray(offset, Math.min(offset + chunkSize, body.length));
+      const response = await fetch(uploadUrl, {
+        method: "PATCH",
+        headers: {
+          apikey: adminKey, Authorization: `Bearer ${adminKey}`, "Tus-Resumable": "1.0.0",
+          "Upload-Offset": String(offset), "Content-Type": "application/offset+octet-stream",
+        },
+        body: chunk,
+      });
+      if (!response.ok) throw new Error(`TUS upload chunk failed (${response.status}): ${(await response.text()).slice(0, 500)}`);
+      const nextOffset = Number(response.headers.get("Upload-Offset"));
+      if (!Number.isFinite(nextOffset) || nextOffset !== offset + chunk.length) throw new Error("TUS upload returned an unexpected byte offset.");
+      offset = nextOffset;
+      console.log(`Uploaded ${row.storage_bucket}/${row.storage_path}: ${offset}/${body.length} bytes`);
+    }
   }
   console.log(`Uploaded or refreshed ${uploadedAssets.length} idempotent Storage object(s).`);
 }
