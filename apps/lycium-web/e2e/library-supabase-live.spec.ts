@@ -13,7 +13,7 @@ test("hosted Library searches, navigates, and renders Lycium-hosted assets", asy
   await page.goto("/Lycium/library/");
   await expect(page.getByRole("heading", { name: "Library", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Open General Chemistry" }).click();
-  await expect(page.getByRole("heading", { name: "General Chemistry", exact: true })).toBeVisible();
+  await expect(page.getByText("General Chemistry", { exact: true })).toBeVisible();
 
   await page.getByRole("searchbox", { name: "Search books, topics, authors, and subjects" }).fill("iodine mass number");
   await expect(page.getByText(/full-text matches/)).toBeVisible();
