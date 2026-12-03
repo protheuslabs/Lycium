@@ -8,15 +8,25 @@ test("hosted Library searches, navigates, and renders Lycium-hosted assets", asy
   expect(publishableKey, "Hosted Library verification requires the Supabase publishable key").toBeTruthy();
   const nodeResponse = await page.request.get(`${supabaseUrl}/rest/v1/library_content_nodes`, {
     params: {
-      select: "id,title,blocks",
+      select: "id,edition_id,parent_node_id,stable_anchor,title,kind,sort_order,source_url,content_path,attribution,license,blocks",
       id: "eq.louis-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4-section-4-2",
     },
-    headers: { apikey: publishableKey!, Authorization: `Bearer ${publishableKey}` },
+    headers: { apikey: publishableKey!, Authorization: `Bearer ${publishableKey}`, Accept: "application/json", "Range-Unit": "items", Range: "0-499" },
   });
   const nodeResponseBody = await nodeResponse.text();
   expect(nodeResponse.status(), `Public section query failed: ${nodeResponseBody}`).toBe(200);
   const sectionRows = JSON.parse(nodeResponseBody) as Array<{ blocks?: unknown[] }>;
   expect(sectionRows[0]?.blocks?.length, "The published section must expose its normalized content blocks to public readers").toBeGreaterThan(0);
+  const readerSectionResponses: Array<{ status: number; blockCount: number }> = [];
+  page.on("response", async response => {
+    const url = new URL(response.url());
+    if (url.pathname.endsWith("/rest/v1/library_content_nodes") && url.searchParams.get("id") === "eq.louis-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4-section-4-2") {
+      try {
+        const rows = await response.json() as Array<{ blocks?: unknown[] }>;
+        readerSectionResponses.push({ status: response.status(), blockCount: rows[0]?.blocks?.length ?? 0 });
+      } catch { readerSectionResponses.push({ status: response.status(), blockCount: 0 }); }
+    }
+  });
   const publisherRequests: string[] = [];
   const staticLibraryRequests: string[] = [];
   page.on("request", request => {
@@ -33,6 +43,9 @@ test("hosted Library searches, navigates, and renders Lycium-hosted assets", asy
   await expect(firstSearchResult).toBeVisible();
   await firstSearchResult.click();
   await expect(page.getByRole("heading", { name: "4.2 Covalent Bonding" })).toBeVisible();
+  await expect.poll(() => readerSectionResponses.length).toBeGreaterThan(0);
+  expect(readerSectionResponses.at(-1), "Reader must fetch public section blocks from Supabase").toMatchObject({ status: 200, blockCount: expect.any(Number) });
+  expect(readerSectionResponses.at(-1)!.blockCount).toBeGreaterThan(0);
   await expect(page).toHaveURL(/\/Lycium\/library(?:\/|\?)/);
 
   await page.getByRole("button", { name: /4\.2 Covalent Bonding/ }).first().click();
