@@ -40,6 +40,16 @@ function remoteCourseRequiresSourceValidation(row: { status?: string }): boolean
   return row.status !== "needs_sources";
 }
 
+export function prioritizePublishedHostedCourses(
+  configuredCourses: CourseEntry[],
+  hostedCourses: CourseEntry[],
+): CourseEntry[] {
+  // The static catalog may contain an older snapshot for a hosted course ID.
+  // Prefer the published Supabase revision so direct hosted links render the
+  // same document that the publishing workflow verified.
+  return mergeCourseEntriesByKey(hostedCourses, configuredCourses);
+}
+
 export function useConfiguredCourses({ setCourses, setLearnerId, setPrograms }: UseConfiguredCoursesOptions) {
   const [loading, setLoading] = useState(true);
   const [programsLoading, setProgramsLoading] = useState(true);
@@ -84,10 +94,11 @@ export function useConfiguredCourses({ setCourses, setLearnerId, setPrograms }: 
           const configuredCourses = courseCards
             .flatMap((card) => (card.course ? [card.course] : []))
             .map((course): CourseEntry => ({ ...course, source: course.source === "local" ? "local" : "remote" }));
-          configuredCourses.push(...await loadHostedCourses());
+          const hostedCourses = await loadHostedCourses();
+          const coursesWithHostedPriority = prioritizePublishedHostedCourses(configuredCourses, hostedCourses);
 
-          if (configuredCourses.length > 0) {
-            setCourses(mergePersistedLocalCourses(configuredCourses));
+          if (coursesWithHostedPriority.length > 0) {
+            setCourses(mergePersistedLocalCourses(coursesWithHostedPriority));
           } else {
             setCourses((current) => mergePersistedLocalCourses(current));
           }
