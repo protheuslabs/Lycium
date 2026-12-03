@@ -8,10 +8,9 @@ type PdfLoadingTask = import("pdfjs-dist").PDFDocumentLoadingTask;
 type PdfTextLayer = { render(): Promise<void>; cancel(): void };
 type PdfDisplayModule = { TextLayer: new(options: { textContentSource: unknown; container: HTMLDivElement; viewport: unknown }) => PdfTextLayer };
 
-export default function LibraryPdfViewer({ source, initialPage = 1, label }: { source: string; initialPage?: number; label: string }) {
+export default function LibraryPdfViewer({ source, pageNumber, onPageChange, label }: { source: string; pageNumber: number; onPageChange: (page: number) => void; label: string }) {
   const [document, setDocument] = useState<PdfDocument | null>(null);
   const [pageCount, setPageCount] = useState(0);
-  const [pageNumber, setPageNumber] = useState(initialPage);
   const [scale, setScale] = useState(1);
   const [containerWidth, setContainerWidth] = useState(0);
   const [error, setError] = useState("");
@@ -20,7 +19,6 @@ export default function LibraryPdfViewer({ source, initialPage = 1, label }: { s
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const textLayerRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => setPageNumber(initialPage), [initialPage, source]);
   useEffect(() => {
     const frame = frameRef.current;
     if (!frame) return;
@@ -42,7 +40,6 @@ export default function LibraryPdfViewer({ source, initialPage = 1, label }: { s
         if (!live) return;
         setDocument(pdf);
         setPageCount(pdf.numPages);
-        setPageNumber(Math.min(Math.max(1, initialPage), pdf.numPages));
         setBusy(false);
       });
     }).catch(reason => { if (live) { setError(reason instanceof Error ? reason.message : "The original PDF could not be opened."); setBusy(false); } });
@@ -85,9 +82,9 @@ export default function LibraryPdfViewer({ source, initialPage = 1, label }: { s
     <div className="library-pdf-toolbar">
       <span>{label}</span>
       <div className="library-pdf-controls">
-        <button aria-label="Previous PDF page" disabled={pageNumber <= 1} onClick={() => setPageNumber(value => Math.max(1, value - 1))}><ArrowLeft size={16}/></button>
-        <label><span className="visually-hidden">PDF page number</span><input aria-label="PDF page number" type="number" min={1} max={pageCount || undefined} value={pageNumber} onChange={event => setPageNumber(Math.min(pageCount || 1, Math.max(1, Number(event.target.value) || 1)))}/><span> / {pageCount || "…"}</span></label>
-        <button aria-label="Next PDF page" disabled={pageNumber >= pageCount} onClick={() => setPageNumber(value => Math.min(pageCount, value + 1))}><ArrowRight size={16}/></button>
+        <button aria-label="Previous PDF page" disabled={pageNumber <= 1} onClick={() => onPageChange(Math.max(1, pageNumber - 1))}><ArrowLeft size={16}/></button>
+        <label><span className="visually-hidden">PDF page number</span><input aria-label="PDF page number" type="number" min={1} max={pageCount || undefined} value={pageNumber} onChange={event => onPageChange(Math.min(pageCount || 1, Math.max(1, Number(event.target.value) || 1)))}/><span> / {pageCount || "…"}</span></label>
+        <button aria-label="Next PDF page" disabled={pageNumber >= pageCount} onClick={() => onPageChange(Math.min(pageCount, pageNumber + 1))}><ArrowRight size={16}/></button>
         <span className="library-pdf-separator"/>
         <button aria-label="Zoom out original PDF" disabled={scale <= .7} onClick={() => setScale(value => Math.max(.7, value - .15))}><Minus size={15}/></button>
         <span>{Math.round(scale * 100)}%</span>
