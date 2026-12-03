@@ -130,13 +130,15 @@ test("course authoring adds and saves a native Atom Studio activity", async ({ p
   await expect(page.locator(".atom-studio")).toBeVisible();
   await page.getByRole("button", { name: "Add neutron" }).click();
   await expect(page.getByText(/Your atom: 6 protons, 7 neutrons, 6 electrons\. Mass number 13; charge 0\./)).toBeVisible();
+  await page.getByLabel("Activity assistance").selectOption("assessment");
+  await expect(page.getByText(/Your atom:/)).toHaveCount(0);
   await page.getByLabel("Activity instrument").selectOption("periodic-table");
   await expect(page.getByRole("grid", { name: "Periodic table of elements" })).toBeVisible();
   await page.getByRole("button", { name: "Save course edits" }).click();
 
   const savedToolActivity = await page.evaluate(() => {
     const drafts = JSON.parse(window.localStorage.getItem("lycium-local-course-drafts") ?? "[]");
-    return drafts.some((draft: unknown) => JSON.stringify(draft).includes('"toolId":"periodic-table"'));
+    return drafts.some((draft: unknown) => JSON.stringify(draft).includes('"toolId":"periodic-table"') && JSON.stringify(draft).includes('"assistance":"assessment"'));
   });
   expect(savedToolActivity).toBe(true);
 });
