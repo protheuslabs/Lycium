@@ -4,6 +4,8 @@ import VideoBlock from "../Video/VideoBlock";
 import ConceptCardStack from "./ConceptCardStack";
 import { DeleteBlockButton, EditPencilButton, promptForDeleteConfirmation, promptForText } from "./CourseEditControls";
 import ProjectBlock from "./ProjectBlock";
+import CourseEmbeddedActivity from "./CourseEmbeddedActivity";
+import CourseSlideshowBlock from "./CourseSlideshowBlock";
 import type {
   ContentBlock,
   ProjectSubmissionStatusHandler,
@@ -508,6 +510,24 @@ export default function EditableContentBlock({
             onClick={() => promptForText("Edit iframe URL", frameUrl, (url) => updateBlock({ ...block, url }))}
           />
         </>,
+      );
+    }
+
+    case "toolActivity":
+    case "tool_activity": {
+      return editShell(
+        <CourseEmbeddedActivity block={block} isEditMode={isEditMode} onChange={updateBlock} />,
+        <>
+          <EditPencilButton label="Edit activity title" onClick={() => promptForText("Edit activity title", block.title, (title) => updateBlock({ ...block, title }))} />
+          <EditPencilButton label="Edit activity instructions" onClick={() => promptForText("Edit activity instructions", block.instructions, (instructions) => updateBlock({ ...block, instructions }))} />
+        </>,
+      );
+    }
+
+    case "slideshow": {
+      return editShell(
+        <CourseSlideshowBlock presentationRef={block.presentationRef} slideIndices={block.slideIndices} />,
+        <EditPencilButton label="Edit presentation reference" onClick={() => promptForText("Presentation reference", block.presentationRef, (presentationRef) => updateBlock({ ...block, presentationRef }))} />,
       );
     }
 

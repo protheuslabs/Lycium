@@ -33,7 +33,7 @@ export default function AtomStudio({ mode = "standalone", initialDocument, initi
   const [viewport,setViewport]=useState(DEFAULT_SANDBOX_VIEWPORT);
   const workspaceRef = useRef<HTMLElement>(null), fileRef = useRef<HTMLInputElement>(null);
   const documentProviderRef = useRef(history.document); documentProviderRef.current = history.document;
-  useEffect(()=>registerInstrumentDocumentProvider("atom",()=>documentProviderRef.current),[]);
+  useEffect(()=>mode === "standalone" ? registerInstrumentDocumentProvider("atom",()=>documentProviderRef.current) : undefined,[mode]);
   useEffect(()=>{if(mode==="standalone")publishInstrumentDocument("atom",history.document)},[history.document,mode]);
   const clear = () => !readonly && history.commit(EMPTY_ATOM);
   const keyDown = workspaceKeyHandler({ undo: readonly ? undefined : history.undo, redo: readonly ? undefined : history.redo, cancel: () => setStatus("") });

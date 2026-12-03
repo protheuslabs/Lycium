@@ -151,6 +151,29 @@
   border-radius: 6px;
   background: var(--lycium-color-surface);
 }
+
+.course-embedded-activity {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--lycium-color-border);
+  border-radius: .75rem;
+  background: var(--lycium-color-surface);
+}
+.course-embedded-activity-heading,
+.course-slideshow-controls { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.course-embedded-activity-heading span { color: var(--lycium-color-text-muted); font-size: .78rem; }
+.course-embedded-activity-heading h3 { margin: .2rem 0 0; }
+.course-embedded-activity-heading select { max-width: 13rem; }
+.course-embedded-activity-instructions { margin: 0; }
+.course-embedded-activity-feedback { margin: 0; padding: .65rem .8rem; border-radius: .5rem; background: var(--lycium-color-control-surface); font-size: .9rem; }
+.course-slideshow { display: grid; gap: .65rem; }
+.course-slideshow-stage { overflow: hidden; width: 100%; border: 1px solid var(--lycium-color-border); border-radius: .65rem; background: var(--lycium-color-surface-raised); }
+.course-slideshow-stage > svg { display: block; width: 100%; height: auto; }
+.course-slideshow-controls { font-size: .9rem; }
+.course-slideshow-controls > div { display: flex; gap: .4rem; }
+.course-slideshow-controls button { display: grid; place-items: center; min-width: 2.4rem; min-height: 2.4rem; border: 1px solid var(--lycium-color-border); border-radius: .5rem; color: var(--lycium-color-text); background: var(--lycium-color-surface); }
+.course-slideshow-controls button:disabled { opacity: .45; }
 .image-block {
   display: grid;
   gap: 0.65rem;

@@ -21,7 +21,9 @@ export type CourseEditBlockKind =
   | "equation"
   | "workedExample"
   | "quiz"
-  | "project";
+  | "project"
+  | "toolActivity"
+  | "slideshow";
 
 const blockTypeOptions: Array<{
   kind: CourseEditBlockKind;
@@ -121,6 +123,24 @@ const blockTypeOptions: Array<{
     placeholder: "Describe what the learner should build, submit, or prove.",
     defaultValue: "Create a project artifact that applies the ideas from this course section.",
     rows: 7,
+  },
+  {
+    kind: "toolActivity",
+    label: "Interactive tool",
+    description: "Embed an existing Lycium scientific tool directly in the lesson.",
+    fieldLabel: "Activity instructions",
+    placeholder: "Tell learners what to explore or construct.",
+    defaultValue: "Build the requested atom and use the live particle counts to check your reasoning.",
+    rows: 4,
+  },
+  {
+    kind: "slideshow",
+    label: "Slideshow",
+    description: "Embed a course presentation by its stable presentation reference.",
+    fieldLabel: "Presentation reference",
+    placeholder: "Example: chemistry-atomic-structure-demo",
+    defaultValue: "chemistry-atomic-structure-demo",
+    rows: 2,
   },
 ];
 

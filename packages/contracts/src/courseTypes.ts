@@ -126,6 +126,12 @@ export type LyciumVideoCaptionTrack = {
 
 export type LyciumCourseBlock = {
   type: string;
+  /** Native Lycium component embedded in a course lesson. */
+  toolId?: "atom-studio" | "periodic-table" | "element-lookup" | "scientific-calculator";
+  assistance?: "guided" | "independent" | "assessment";
+  initialDocument?: unknown;
+  presentationRef?: string;
+  slideIndices?: number[];
   title?: string;
   value?: string;
   url?: string;

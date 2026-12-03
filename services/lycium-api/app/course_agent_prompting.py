@@ -56,7 +56,8 @@ def _llm_messages(
         "critical_renderer_rules": [
             "Every section.content MUST be an array of block objects, never a plain string.",
             "Text blocks use {\"type\":\"text\",\"heading\":\"...\",\"value\":\"...\"}.",
-            "Use the same editable blocks a human can add in the UI: text, heading, conceptCard, equation, workedExample, image/visual, video, iframe, quiz, and project.",
+            "Use the same editable blocks a human can add in the UI: text, heading, conceptCard, equation, workedExample, image/visual, video, iframe, toolActivity, slideshow, quiz, and project.",
+            "For toolActivity and slideshow blocks, use only the supported renderer formats and stable presentation references provided in the course-generation context; never invent IDs, and never imply grading or durable student-state persistence unless explicitly supported.",
             "Use equation blocks for standalone formulas, symbolic relationships, or calculation lines.",
             "Use workedExample blocks only for quantitative, formal, technical, or procedural examples where learners need problem/given/find/steps/answer/check structure.",
             "Do not use workedExample blocks for interpretive humanities or social-science analysis, historical causation, literary interpretation, ethics discussion, or source-analysis prompts; use text practice blocks instead.",

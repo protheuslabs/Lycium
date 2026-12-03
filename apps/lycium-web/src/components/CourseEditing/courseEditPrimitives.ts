@@ -391,6 +391,18 @@ export function createBlockTemplate(kind: CourseEditBlockKind, initialValue: str
         },
         sourceIds: [],
       };
+    case "toolActivity":
+      return {
+        type: "toolActivity",
+        toolId: "atom-studio",
+        title: "Construct an isotope",
+        instructions: value || "Construct carbon-12, then add two neutrons to compare carbon-14. Keep the proton count fixed and observe the derived mass number.",
+        assistance: "guided",
+        initialDocument: { version: 1, protons: 6, neutrons: 6, electrons: 6, orbitals: [], orbitalSource: "generated" },
+        sourceIds: [],
+      };
+    case "slideshow":
+      return { type: "slideshow", title: "Atomic structure visual lecture", presentationRef: value || "chemistry-atomic-structure-demo", slideIndices: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13, 14], sourceIds: [] };
     case "text":
     default:
       return {

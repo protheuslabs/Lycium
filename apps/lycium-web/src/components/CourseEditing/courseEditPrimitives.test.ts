@@ -26,4 +26,19 @@ describe("createBlockTemplate", () => {
     });
     expect(block.steps?.[0]?.equation).toBeTruthy();
   });
+
+  it("creates configured native course activity blocks without replacing instrument logic", () => {
+    expect(createBlockTemplate("toolActivity", "Build a carbon isotope.")).toMatchObject({
+      type: "toolActivity",
+      toolId: "atom-studio",
+      assistance: "guided",
+      instructions: "Build a carbon isotope.",
+      initialDocument: { version: 1, protons: 6, neutrons: 6, electrons: 6 },
+    });
+    expect(createBlockTemplate("slideshow", "chemistry-atomic-structure-demo")).toMatchObject({
+      type: "slideshow",
+      presentationRef: "chemistry-atomic-structure-demo",
+      slideIndices: expect.arrayContaining([0, 14]),
+    });
+  });
 });

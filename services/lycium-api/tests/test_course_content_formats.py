@@ -28,6 +28,9 @@ def test_lesson_receives_catalog_guidance_without_a_fixed_block_recipe() -> None
     formats, request = _lesson_formats()
     assert formats == available_content_formats("section_fill")
     assert {"quiz", "project"}.isdisjoint(item["type"] for item in formats)
+    assert {"toolActivity", "slideshow"}.issubset(item["type"] for item in formats)
+    assert next(item for item in formats if item["type"] == "toolActivity")["example"]["toolId"] == "atom-studio"
+    assert "never invent one" in next(item for item in formats if item["type"] == "slideshow")["requirements"][0]
     assert "optional_quantitative_or_procedural_blocks" not in request
     assert request["required_shape"]["content"] == []
     assert "not an ordered lesson template" in request["content_rule"]

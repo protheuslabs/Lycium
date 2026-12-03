@@ -58,6 +58,11 @@ export type WorkedExampleStep = {
 
 export type ContentBlock = {
   type: string;
+  toolId?: "atom-studio" | "periodic-table" | "element-lookup" | "scientific-calculator";
+  assistance?: "guided" | "independent" | "assessment";
+  initialDocument?: unknown;
+  presentationRef?: string;
+  slideIndices?: number[];
   value?: string;
   text?: string;
   body?: string;

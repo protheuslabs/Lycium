@@ -123,6 +123,40 @@ test("manual course editing persists URL source attachments on content blocks", 
   expect(persistedSource).toBe(true);
 });
 
+test("course authoring adds and saves a native Atom Studio activity", async ({ page }) => {
+  await createBlankManualCourse(page);
+  await addBlock(page, "Interactive tool", "Build carbon-14 and explain what changed.");
+  await expect(page.getByRole("region", { name: "Atom Studio activity" })).toBeVisible();
+  await expect(page.locator(".atom-studio")).toBeVisible();
+  await page.getByRole("button", { name: "Add neutron" }).click();
+  await expect(page.getByText(/Your atom: 6 protons, 7 neutrons, 6 electrons\. Mass number 13; charge 0\./)).toBeVisible();
+  await page.getByLabel("Activity instrument").selectOption("periodic-table");
+  await expect(page.getByRole("grid", { name: "Periodic table of elements" })).toBeVisible();
+  await page.getByRole("button", { name: "Save course edits" }).click();
+
+  const savedToolActivity = await page.evaluate(() => {
+    const drafts = JSON.parse(window.localStorage.getItem("lycium-local-course-drafts") ?? "[]");
+    return drafts.some((draft: unknown) => JSON.stringify(draft).includes('"toolId":"periodic-table"'));
+  });
+  expect(savedToolActivity).toBe(true);
+});
+
+test("course authoring embeds a referenced Slideshow and saves its stable reference", async ({ page }) => {
+  await createBlankManualCourse(page);
+  await addBlock(page, "Slideshow", "chemistry-atomic-structure-demo");
+  await expect(page.getByRole("region", { name: "Course slideshow" })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Atoms: the architecture of matter" })).toBeVisible();
+  await page.getByRole("button", { name: "Next slide" }).click();
+  await expect(page.getByRole("img", { name: "A map for today" })).toBeVisible();
+  await page.getByRole("button", { name: "Save course edits" }).click();
+
+  const savedPresentationRef = await page.evaluate(() => {
+    const drafts = JSON.parse(window.localStorage.getItem("lycium-local-course-drafts") ?? "[]");
+    return drafts.some((draft: unknown) => JSON.stringify(draft).includes('"presentationRef":"chemistry-atomic-structure-demo"'));
+  });
+  expect(savedPresentationRef).toBe(true);
+});
+
 test("manual course editing persists quiz question and answer edits", async ({ page }) => {
   await createBlankManualCourse(page);
   await addBlock(page, "Quiz", "Manual Quiz E2E");

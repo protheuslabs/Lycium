@@ -84,6 +84,24 @@
       "example": {"type": "iframe", "title": "Relevant interactive resource", "url": "<provided-embed-url>", "sourceIds": ["<provided-source-id>"]}
     },
     {
+      "type": "toolActivity",
+      "label": "Native Lycium interactive tool",
+      "workflows": ["section_fill"],
+      "useWhen": ["A learner should manipulate an existing Lycium scientific instrument as part of instruction."],
+      "avoidWhen": ["A static explanation, figure, or assessment question is sufficient.", "The requested tool or configuration is not supported by the renderer."],
+      "requirements": ["Use only toolId atom-studio, periodic-table, element-lookup, or scientific-calculator.", "Provide a learner-facing title and instructions.", "For Atom Studio, use a valid version-1 AtomicDocument; for lookup/calculator, initialDocument may be a string; omit unsupported configuration.", "Do not claim that an activity is graded or that its state is durably saved unless the course workflow explicitly supports it."],
+      "example": {"type":"toolActivity","toolId":"atom-studio","title":"Construct carbon-14","instructions":"Starting from carbon-12, add two neutrons while keeping six protons. Observe how the mass number changes.","assistance":"guided","initialDocument":{"version":1,"protons":6,"neutrons":6,"electrons":6,"orbitals":[{"subshell":"1s","orbitals":[["up","down"]]},{"subshell":"2s","orbitals":[["up","down"]]},{"subshell":"2p","orbitals":[["up"],["up"],[]]}],"orbitalSource":"generated"}}
+    },
+    {
+      "type": "slideshow",
+      "label": "Existing Slideshow presentation",
+      "workflows": ["section_fill"],
+      "useWhen": ["A verified presentation document is available and its visuals add value to the lesson."],
+      "avoidWhen": ["No stable presentation reference is available.", "The slide deck covers material outside the lesson scope."],
+      "requirements": ["Use an existing stable presentationRef supplied in the course-generation context; never invent one.", "slideIndices, when supplied, must refer to actual slides and should omit unrelated or out-of-scope slides.", "Describe the learner's viewing task in adjacent instructional text."],
+      "example": {"type":"slideshow","presentationRef":"<verified-presentation-reference>","slideIndices":[0,1,2]}
+    },
+    {
       "type": "quiz",
       "label": "Quiz or test",
       "workflows": ["module_quiz_assessment"],

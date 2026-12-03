@@ -37,8 +37,21 @@ This is the canonical current delivery sequence. It describes what to integrate 
 - GitHub Pages deploys the static Next.js frontend; the hosted Library reads publication data and licensed original artifacts from Supabase.
 - The Academic Directory schema and source-backed generation, course editing, scientific tools, Blackboard, Slideshow, practice, and assessment components already exist in varying levels of completion.
 - Local course catalogs intentionally start empty. Manual authoring and generation workflows, rather than TypeScript seed catalogs, create course content.
-- The hosted Academic Directory, authenticated owner-draft storage, and trusted server-side course publication are being verified as one integrated workflow. Learner accounts and durable cross-device progress remain separate later milestones.
+- The hosted Academic Directory links its proposed BYU CHEM 105 topical resource to the published atomic-structure module. The UI labels it as partial and not institutionally endorsed.
+- A persistent publishing workflow validates the course fixture, stores course revisions, publishes the reviewed revision, and checks anonymous directory/course access. Owner-authenticated draft editing still requires a signed-in account to verify end to end.
+- Course documents can embed existing Atom Studio, Periodic Table, Element Lookup, and Scientific Calculator components through the renderer-backed `toolActivity` block. A `slideshow` block resolves a stable reference to the existing atomic-structure demo deck and reuses Slideshow's slide-object renderer.
+- The atomic-structure demonstration now includes four teaching lessons, Library and NIST references, native interactive activities, a randomized practice bank, a separate assessment, and a summary. It remains a focused module rather than a full chemistry course.
+- Practice and assessment attempts currently use the existing browser-local progress storage. They are not durable student records and do not synchronize across accounts or devices.
+- The active generation pipeline receives the renderer-backed activity formats and validation fixture coverage. Live model generation was not verified in the local environment because the local API/model service was unavailable; fixture validation is not evidence of live generation.
 
 ## Acceptance direction
 
 The V1 stack is complete when a learner can use Lycium's chemistry course from discovery through course materials, lessons, interactive scientific work, practice, assessment, and progress persistence. Feature completeness is evaluated across that workflow, not by optimizing isolated components.
+
+## Verified course integration checkpoint — 2026-12-03
+
+- Hosted discovery and published course retrieval work; the course materials link opens the stable Library publication/section URL.
+- Course authoring tests cover adding and saving native tool and Slideshow blocks in local drafts. Browser verification passed at desktop and mobile viewport sizes.
+- The fixture validates against the shared course contract; quiz banks normalize through the existing quiz engine and deterministic answer checking.
+- The remote publication workflow is the path for creating a new published revision. Confirm its GitHub Actions result after fixture changes are pushed.
+- Remaining work is centered on owner-authenticated hosted draft verification, live generation with a configured model, durable student identity/enrollment/progress, and authoring a complete chemistry course beyond this demonstration module.
