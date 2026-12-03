@@ -1,6 +1,6 @@
 {
   "contractVersion": "library-source-register-v1",
-  "description": "Verified source provenance and pending intake candidates. Runtime Library reading data is normalized into Lycium-controlled JSON and assets; source URLs are retained for attribution and verification, not rendering.",
+  "description": "Verified source provenance and pending intake candidates. Original, licensed publication artifacts are canonical reading sources in Lycium-controlled storage; extracted passages and structured records are optional enrichment. Source URLs are attribution and verification metadata, not rendering dependencies.",
   "candidates": [
     {
       "id": "georgia-southern-comprehensive-general-chemistry",
@@ -19,6 +19,21 @@
     }
   ],
   "acquiredSources": [
+    {
+      "id": "openstax-chemistry-2015",
+      "title": "Chemistry (OpenStax): Atoms First",
+      "publisher": "OpenStax College",
+      "sourceUrl": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/236",
+      "sourceArtifactName": "openstax-chemistry-2015.pdf",
+      "sourceArtifactSha256": "a2637ddf9f3a89f568bfc0af9b9b1f99a02e2ecd811009148145c9fc81bd730f",
+      "license": "CC BY 4.0; OpenStax names, logos, and marks are excluded.",
+      "status": "original-pdf-published-in-supabase-storage",
+      "publicationId": "openstax-chemistry-2015",
+      "editionId": "openstax-chemistry-2015-a2637ddf9f3a89f568bfc0af9b9b1f99a02e2ecd811009148145c9fc81bd730f-r1",
+      "sourcePageCount": 1393,
+      "searchPassageCount": 1392,
+      "notes": "The original PDF is the primary reading source and remains available independently of extraction. Its PDF bookmarks and page passages support navigation and search as optional enrichment. Attribution is retained; the license does not cover OpenStax marks."
+    },
     {
       "id": "louis-general-chemistry-science-majors-2022",
       "title": "General Chemistry: For Science Majors",

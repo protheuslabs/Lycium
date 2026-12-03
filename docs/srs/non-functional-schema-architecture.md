@@ -137,7 +137,7 @@ Minimum schema additions:
 - The generation pipeline should separate outline generation from full content generation.
 - The tutoring pipeline should use course context and learner state as explicit inputs.
 - The grading pipeline shall be workflow-driven and adapter-shaped, with explicit tool calls for submission reading, course-context retrieval, rubric evaluation, source checking, sandbox execution where appropriate, grade-report writing, and learner feedback comments.
-- Native Lycium grading tools are temporary primitives. They shall preserve adapter provenance and be replaceable by Infring OS or other Protheus ecosystem primitives without changing the project/course authoring contract.
+- Deterministic Lycium grading tools are supported directly. Future external grading services may use stable adapters when a concrete requirement exists; no InfRing integration is required for Lycium operation.
 - Agent personas should be configuration-driven rather than hard-coded into prompts only.
 - The generation pipeline should treat the knowledge base and learner profile as first-class inputs.
 - The AI layer should be able to assemble both canonical course templates and individualized course forks.

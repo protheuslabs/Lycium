@@ -29,6 +29,7 @@ import type {
 
 export const DEFAULT_LYCIUM_API_BASE = "http://127.0.0.1:8000";
 
+/** InfRing remains a deprecated compatibility runtime; Lycium does not depend on it. */
 export type LyciumRuntimeMode = "local" | "cloud" | "static" | "infring";
 
 export type CourseCardRecord = {

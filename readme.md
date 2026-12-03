@@ -6,16 +6,15 @@ The project is built around a simple idea: information is abundant, but learning
 
 [Product vision](./VISION.md) · [Architecture](./ARCHITECTURE.md) · [Contracts](./CONTRACTS.md) · [Deployment](./docs/deployment.md) · [Course generation skill](./skills/course-generation/SKILL.md)
 
+Current V1 sequencing is in [V1 priorities](./docs/v1-priorities.md). Older execution lists are preserved under [`docs/archive`](./docs/archive/README.md) and are not active task lists.
+
 ## Product areas
 
 `apps/lycium-web` is the React and Next.js learner application. It provides the course catalog, course reader, progress tracking, settings, local course editing, and standalone learning tools.
 
-Current tools include:
+Current interactive tools include the Periodic Table, Atom Studio, Molecule Studio, Reaction Studio, Orvane, Blackboard, Slideshow, Flashcards, and the Library. They cover reference, scientific construction, graphing, visual composition, presentations, spaced review, and locally hosted educational publications.
 
-- **Orvane** — an interactive graphing workspace for functions, parameters, restrictions, piecewise expressions, datasets, regression, intersections, tangents, tables, integrals, annotations, import/export, and editable share links.
-- **Flashcards** — local-first decks with card editing, import/export, audio, study sessions, keyboard and touch interactions, color customization, and agent-generated deck documents.
-
-Both tools use isolated workspaces so they can later be embedded in courses, presentations, and assessments.
+Interactive tools use isolated workspaces so they can later be embedded in courses, presentations, and assessments. The Library separately provides publication storage, reading, search, and programmatic retrieval.
 
 The repository also contains:
 
@@ -23,7 +22,7 @@ The repository also contains:
 - `services/lycium-workers` — asynchronous ingestion and generation jobs.
 - `services/source-index` — reusable source records, snapshots, crawl decisions, corpus runs, and evidence quality.
 - `packages/contracts` — shared schemas and validation helpers.
-- `packages/data-access` — runtime adapters for local, static, cloud, and InfRing modes.
+- `packages/data-access` — runtime adapters for local, static, and cloud modes, plus a deprecated InfRing compatibility mode.
 - `skills/course-generation` — the canonical workflow for agent-authored Lycium courses.
 
 ## Course generation loop
@@ -46,7 +45,7 @@ Course content is represented as portable JSON. Course-generation behavior is de
 - Sources are recorded centrally and referenced by course, module, section, and content IDs.
 - Generated snapshots should pass quality, review, and publish gates before becoming catalog-ready.
 
-Local course data is stored under `apps/lycium-web/src/courseData/`.
+The local course and program catalogs intentionally start empty. Source records and taxonomy are checked in under `apps/lycium-web/src/courseData/`; authored and generated courses use the authoring and persistence workflows.
 
 ## Agent interfaces
 
@@ -119,7 +118,7 @@ corepack pnpm dev:all
 Useful public environment variables include:
 
 ```text
-NEXT_PUBLIC_LYCIUM_RUNTIME=local|static|cloud|infring
+NEXT_PUBLIC_LYCIUM_RUNTIME=local|static|cloud
 NEXT_PUBLIC_LYCIUM_API_URL=http://127.0.0.1:8000
 NEXT_PUBLIC_LYCIUM_BASE_PATH=/Lycium
 NEXT_PUBLIC_SITE_URL=https://example.com

@@ -172,3 +172,4 @@ The long-term product should generate most learner-facing courses dynamically fr
 - `VISION.md` should describe the product thesis and long-term direction.
 - `SRS.md` should translate that thesis into implementable requirements.
 - `ARCHITECTURE.md` should describe the system boundary, stack, deployables, and repo structure.
+- `docs/v1-priorities.md` is the canonical source for current delivery order; this document remains the long-term product thesis.

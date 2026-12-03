@@ -461,6 +461,7 @@ export function createCloudRepositorySet(options: Omit<HttpRepositoryOptions, "m
   return { mode: "cloud", courses: createHttpCourseRepository(httpOptions), progress: createHttpProgressRepository(httpOptions), generation: createHttpGenerationRepository(httpOptions) };
 }
 
+/** @deprecated Compatibility alias for a generic HTTP repository; no InfRing service is required. */
 export function createInfringRepositorySet(options: Omit<HttpRepositoryOptions, "mode">): LyciumRepositorySet {
   const httpOptions = { ...options, mode: "infring" as const };
   return { mode: "infring", courses: createHttpCourseRepository(httpOptions), progress: createHttpProgressRepository(httpOptions), generation: createHttpGenerationRepository(httpOptions) };

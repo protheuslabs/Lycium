@@ -32,7 +32,6 @@ for (const seedFile of seedFiles) {
 const allowedCourseDataTsFiles = new Set([
   "cleanCatalog.test.ts",
   "courseTaxonomy.ts",
-  "fullCourseScaffold.ts",
   "localCourses.test.ts",
   "localCourses.ts",
 ]);

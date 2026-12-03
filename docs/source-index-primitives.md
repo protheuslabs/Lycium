@@ -130,7 +130,7 @@ source-index-service-contract --output /tmp/source-index-service-contract.json
 source-index-openapi --output /tmp/source-index-openapi.json
 ```
 
-These commands intentionally speak stable JSON contracts instead of Lycium UI concepts. The service contract manifest declares ownership boundaries, stable endpoints, and command surfaces so the index can be detached for InfRing and future Protheus systems.
+These commands intentionally speak stable JSON contracts instead of Lycium UI concepts. The service contract manifest declares ownership boundaries, stable endpoints, and command surfaces so the index can be detached for other consumers if a concrete integration is later needed.
 
 ## Packet import report
 

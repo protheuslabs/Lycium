@@ -79,7 +79,7 @@ Expected production split:
 - object storage for large raw source artifacts
 - optional search/vector infrastructure behind the Source Index service
 
-This lets Lycium use the index without owning it, and lets InfRing or other Protheus systems consume the same Source Index service later.
+This lets Lycium use the index without owning it. Other systems can consume the same Source Index contracts if a concrete integration is later needed; Lycium does not depend on InfRing.
 
 See also:
 

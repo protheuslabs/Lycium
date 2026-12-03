@@ -1,4 +1,6 @@
-# Library Motion Study
+# Archived: Library Motion Study
+
+> This describes the retired `/library-preview` visual prototype. The functional Library reader is separate and does not use this scene. See [`README.md`](./README.md) for recovery information.
 
 Route: `/library-preview` (under the configured deployment base path).
 

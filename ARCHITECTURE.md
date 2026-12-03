@@ -1,5 +1,7 @@
 # Lycium Architecture
 
+> **Current direction:** This document includes historical target-stack recommendations. Current V1 priorities and active product sequencing live in [`docs/v1-priorities.md`](./docs/v1-priorities.md). Treat future-platform proposals below as options, not current dependencies. Lycium must operate independently; the InfRing runtime is deprecated compatibility code, not a required integration.
+
 ## Boundary
 
 Lycium web and Lycium backend services should stay in the same repository for now, but they should not be treated as one application.

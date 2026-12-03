@@ -36,4 +36,4 @@ The native grader must fail closed:
 
 ## Protheus ecosystem boundary
 
-Native Lycium grading tools are temporary primitives. As Infring OS or other Protheus ecosystem tools mature, Lycium should delegate file reading, artifact inspection, sandbox execution, retrieval, and grader orchestration to those primitives through stable adapters. The course/project contract should remain stable while the underlying tools can be replaced.
+Deterministic Lycium grading tools are the current implementation. External file-reading, artifact-inspection, sandbox, retrieval, or grading services may be integrated later through stable adapters if a concrete consumer justifies them; Lycium does not require InfRing or another external runtime.

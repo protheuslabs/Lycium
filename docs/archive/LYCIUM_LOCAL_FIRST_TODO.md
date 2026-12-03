@@ -1,4 +1,6 @@
-# Lycium local-first execution todo
+# Archived: Lycium local-first execution todo
+
+> Historical execution checklist. Its items were marked done/deferred at the time of archiving; current priorities are in [`docs/v1-priorities.md`](../v1-priorities.md).
 
 This list tracks the work needed to make Lycium's local generation, storage, and learner experience reliable before connecting exterior services or detaching Source Index.
 

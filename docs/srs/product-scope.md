@@ -67,20 +67,23 @@ The major benchmark patterns absorbed into this SRS are:
 
 ## 4. Current Baseline
 
-At the time of writing, Lycium provides:
+Current implementation includes:
 
 - A Next.js learner-facing app with canonical `/Lycium/catalog`, course, and unit routes
-- A local-first catalog of structured JSON courses, including seed courses and scaffolded software engineering program courses
+- A catalog that can consume local, static, and hosted course repositories; the checked-in local course and program catalogs intentionally start empty
 - Module and section navigation via an independently scrolling sidebar
 - Text, video, quiz, concept-card, source-reference, and simple game content blocks
 - Local progress tracking for completed, viewed, quiz-attempt, and bookmark state
 - Course cards with search, pagination, sorting, college and department filters, active module/unit context, progress bars, and metadata modals
 - A settings modal for AI provider keys, model selection, and light/dark/auto display mode
-- A create-course modal that stays locked until an active AI model is connected
+- Manual course authoring and generation workflows with provider-aware settings
 - A FastAPI local control plane for course generation, local settings, source records, progress mirroring, quality reports, and publish/review lifecycle endpoints
 - A local-first generation record and resume flow that preserves generation runs, source-gap drafts, source decisions, quality evidence, and eval dashboard summaries
 - A detachable Source Index service boundary with canonical sources, snapshots, source-corpus preflight decisions, `source-packet-v1` export/import, packet quality reports, a service contract manifest, and education-focused crawl contracts
 - A requirement-driven compiler path that can turn accepted source evidence into curriculum benchmarks, requirement origins, source slots, concept-source coverage, course/program snapshots, and reviewable publication artifacts
+- A first-party Library with Supabase-backed publication metadata and licensed original-PDF storage; extraction and indexed passages are optional enrichment
+
+Current V1 delivery order is maintained in [`docs/v1-priorities.md`](../v1-priorities.md). This SRS describes the broader product target and does not require the long-term vision to ship before the functional learning loop.
 
 Current limitations relative to the target concept:
 

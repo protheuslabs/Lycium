@@ -1,6 +1,6 @@
 # Supabase V1: Library data and Academic Directory foundation
 
-Lycium's Library is a first-party content repository. The reader consumes normalized records and Lycium-hosted assets. Publisher URLs and original acquisition artifacts are provenance; they are not runtime rendering dependencies.
+Lycium's Library is a first-party content repository. Original, redistribution-cleared publication files are the canonical reading sources and are served from Lycium-controlled Supabase Storage. A publication can be registered and read using metadata, rights, and an artifact reference alone. Extraction, search indexes, and reconstructed blocks are optional enrichment and cannot gate original-document access. Publisher URLs are provenance, not rendering dependencies.
 
 ## Architecture
 
@@ -26,14 +26,15 @@ The Academic Directory tables describe institutions, campuses, departments, disc
 
 ```mermaid
 flowchart LR
-  M[Checked-in Library manifest and shards] --> I[Validated idempotent importer]
+  A[Original artifact + metadata + license] --> I[Validated idempotent importer]
+  E[Optional extraction and search enrichment] --> I
   I --> DB[(Supabase Postgres)]
-  I --> PUB[Public Storage: cleared assets]
+  I --> PUB[Public Storage: cleared original files and assets]
   I --> PRIV[Private Storage: restricted source artifacts]
   DB --> R[LibraryRepository]
   PUB --> R
-  R --> UI[Library reader and search]
-  ST[Static JSON repository] --> R
+  R --> UI[Original PDF reader, optional normalized reader, and search]
+  ST[Static JSON compatibility repository] --> R
 ```
 
 ## Local setup
@@ -58,13 +59,13 @@ corepack pnpm library:import:dry-run
 corepack pnpm library:import
 ```
 
-The dry run is read-only and validates publication/edition identity, content references, licenses, asset hashes and source-page references. `--apply` uploads assets and idempotently upserts rows by stable ID; rerunning it is safe. Edition promotion runs through a database function that locks the publication and changes its current edition in one transaction, after content and asset verification. An interrupted import therefore leaves the last successfully promoted edition selected. Because object storage and Postgres do not share a transaction, a failed run may leave newly uploaded, unreferenced objects; rerunning completes the import. On reimport, previously public content-addressed objects that no longer have a published, licensed database reference are removed through the Storage API. A deletion cannot recall copies already downloaded or cached by external clients. Use `LYCIUM_LIBRARY_SOURCE_ARTIFACT_DIR` to provide the named original acquisition files. A missing source artifact is reported; it does not block importing normalized content. The importer does not download anything from the source URLs.
+The dry run is read-only and validates publication/edition identity, rights, artifact hashes, and any supplied enrichment references. `--apply` uploads artifacts and idempotently upserts rows by stable ID; rerunning it is safe. Artifact-only editions do not require content nodes, passages, figures, or normalized sections. Enrichment can be supplied independently. Edition promotion runs through a database function after the original artifact has been verified. An interrupted import therefore leaves the last successfully promoted edition selected. Because object storage and Postgres do not share a transaction, a failed run may leave newly uploaded, unreferenced objects; rerunning completes the import. The importer does not download anything from source URLs.
 
 Public assets are accepted only with recognizable redistribution-compatible licenses and attribution. Unclear or restricted content is omitted from the public record set or stored only in the private bucket, with a warning. Original PDFs are published only when an edition explicitly opts into `originalDocumentRedistributable`. Verify the relevant rights before changing that flag.
 
 ## Reader data source
 
-Static JSON remains the default and works with GitHub Pages. It can be selected explicitly with `NEXT_PUBLIC_LYCIUM_LIBRARY_SOURCE=static` or by omitting the variable.
+The deployed Library uses Supabase. Static JSON remains a compatibility repository for local development, deterministic tests, and deployments without Supabase; it can be selected with `NEXT_PUBLIC_LYCIUM_LIBRARY_SOURCE=static`.
 
 For a deployed Supabase-backed Library, configure the public build variables:
 
@@ -95,7 +96,7 @@ This project intentionally does not link to or mutate a hosted database as part 
 
 Postgres stores weighted English and simple-language `tsvector` indexes for publication metadata, headings and passage text with GIN indexes. Search defaults to the current published edition; an explicitly selected edition can resolve a historical citation. Passages retain source page, source URL, attribution and license. Assets retain their source node, page-independent caption, attribution, license, hash and provenance.
 
-The static repository and Supabase repository satisfy the same `LibraryRepository` contract. The catalog fetches all listed editions and their lightweight headings/assets in batched requests; passage bodies remain lazy-loaded per section. This avoids one request per publication and keeps search results lightweight. The contract returns structured content; clients do not need to scrape reader markup.
+The static repository and Supabase repository satisfy the same `LibraryRepository` contract. The repository exposes original-document assets even when an edition has no passages or structured blocks. When enrichment exists, search defaults to the current published edition and citations carry stable passage/page references. Passage bodies remain lazy-loaded; clients do not need to scrape reader markup. Original PDF reading does not depend on the normalized reader.
 
 ## Academic Directory boundary
 

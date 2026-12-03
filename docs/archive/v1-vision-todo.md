@@ -1,4 +1,6 @@
-# Lycium v1 Vision Todo
+# Archived: Lycium v1 Vision Todo
+
+> Historical execution checklist moved to the archive during the repository cleanup. Do not treat its statuses or todos as current work. See [`docs/v1-priorities.md`](../v1-priorities.md).
 
 This todo list tracks the work needed to move Lycium from a strong local MVP toward the v1 vision: a local-first learning platform that turns source-backed internet knowledge into editable, reviewable, complete learning paths.
 

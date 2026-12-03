@@ -29,8 +29,8 @@ This package owns:
 3. Course-authoring rules
    `COURSE_GENERATION_RULES.md` and `skills/course-generation/` define the curriculum rules agents must follow.
 
-4. Product slice contract
-   `MVP_VERTICAL_SLICE.md` defines the current product boundary and what must be true before a generated course reaches learners.
+4. Product priorities
+   `docs/v1-priorities.md` defines the current delivery sequence. The former MVP slice is retained as historical material at `docs/archive/MVP_VERTICAL_SLICE.md`.
 
 5. Source extraction contract
    Direct PDFs, uploaded documents, pasted text, and later connector artifacts should pass through `source-extraction-request-v1` and return `source-extraction-run-v1` plus `normalized-document-v1` evidence. Lycium may use its local reader for development, but the stable boundary is `external-source-extractor`: a command or HTTP adapter for a proven external extractor repo housed under the backend. See `docs/external-extractor-integration.md`.

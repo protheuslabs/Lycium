@@ -1,6 +1,6 @@
 # External Extractor Integration
 
-Lycium should integrate with a proven external extractor repo instead of building its own extraction engine right now.
+Lycium uses the external extractor boundary for course-generation evidence and optional document enrichment rather than building a broad extraction engine. Original-artifact Library registration and reading do not call this service and must continue to work when extraction is unavailable.
 
 ## Goal
 

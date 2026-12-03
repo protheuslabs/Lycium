@@ -1,4 +1,6 @@
-# Lycium MVP Vertical Slice
+# Archived: Lycium MVP Vertical Slice
+
+> Superseded product slice retained as historical context. See [`docs/v1-priorities.md`](../v1-priorities.md) for the current V1 sequence.
 
 This document narrows the next product phase to the smallest complete loop that can prove Lycium is more than a course prompt wrapper.
 

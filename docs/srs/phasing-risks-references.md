@@ -1,5 +1,7 @@
 ## 11. Release Phasing
 
+This section records the long-range target phases. For the active V1 sequence and current implementation status, use [`docs/v1-priorities.md`](../v1-priorities.md).
+
 ### Phase 0: Knowledge Platform Foundation
 
 - Knowledge base ingestion or indexing
