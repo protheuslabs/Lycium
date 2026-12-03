@@ -73,6 +73,31 @@ describe("Supabase Library repository", () => {
     expect(editionCalls.every(call => (call.url.searchParams.get("publication_id")?.match(/pub-/g) ?? []).length <= 100)).toBe(true);
   });
 
+  it("stops after a partial PostgREST page when the total count is unknown", async () => {
+    const calls: Array<{ url: URL; init?: RequestInit }> = [];
+    const fetcher: typeof fetch = vi.fn(async (input, init) => {
+      const url = new URL(String(input));
+      calls.push({ url, init });
+      const table = url.pathname.split("/").at(-1);
+      if (table === "library_editions") {
+        const range = new Headers(init?.headers).get("Range");
+        if (range !== "0-499") return new Response("Invalid range", { status: 416 });
+        return Response.json([{ publication_id: "pub-1" }], { headers: { "Content-Range": "0-0/*" } });
+      }
+      if (table === "search_library") return Response.json([{ publication, edition, node, passage, score: 0.9, snippet: passage.passage_text }]);
+      if (table === "library_content_nodes") return Response.json([node], { headers: { "Content-Range": "0-0/*" } });
+      if (table === "library_assets") return Response.json([asset], { headers: { "Content-Range": "0-0/*" } });
+      return Response.json([]);
+    });
+    const repository = createSupabaseLibraryRepository({ url: "https://project.supabase.co", publishableKey: "sb_publishable_test", fetcher });
+
+    const hits = await repository.searchPublication("edition-1", "meteorite found central Indiana");
+
+    expect(hits[0]?.passage.sourcePage).toBe(4);
+    expect(calls.filter(call => call.url.pathname.endsWith("/library_editions"))).toHaveLength(1);
+    expect(calls.some(call => new Headers(call.init?.headers).get("Range") === "1-500")).toBe(false);
+  });
+
   it("uses the indexed RPC, carries source page data, and supports offset pagination", async () => {
     const { repository, calls } = makeRepository();
     const hits = await repository.searchLibrary("atomic content", { offset: 25 }, 10);

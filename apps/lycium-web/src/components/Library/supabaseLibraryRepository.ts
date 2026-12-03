@@ -133,6 +133,7 @@ export function createSupabaseLibraryRepository(config: SupabaseLibraryConfig): 
         const next = Number(rangeMatch[2]) + 1;
         const total = rangeMatch[3] === "*" ? undefined : Number(rangeMatch[3]);
         if (total !== undefined && next >= total) break;
+        if (total === undefined && page.length < REST_PAGE_SIZE) break;
         start = next;
       } else {
         if (page.length < REST_PAGE_SIZE) break;
