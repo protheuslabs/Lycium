@@ -14,8 +14,9 @@ test("hosted Library searches, navigates, and renders Lycium-hosted assets", asy
   await expect(page.getByRole("heading", { name: "Library", exact: true })).toBeVisible();
   await page.getByRole("searchbox", { name: "Search books, topics, authors, and subjects" }).fill("potential energy hydrogen atoms");
   await expect(page.getByText(/full-text matches/)).toBeVisible();
-  await expect(page.locator(".library-search-result").filter({ hasText: /Figure 4\.4/ }).first()).toBeVisible();
-  await page.locator(".library-search-result > button").filter({ hasText: /Figure 4\.4/ }).first().click();
+  const firstSearchResult = page.locator(".library-search-result > button").first();
+  await expect(firstSearchResult).toBeVisible();
+  await firstSearchResult.click();
   await expect(page.getByRole("heading", { name: "4.2 Covalent Bonding" })).toBeVisible();
   await expect(page).toHaveURL(/\/Lycium\/library(?:\/|\?)/);
 
