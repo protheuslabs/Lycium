@@ -24,6 +24,7 @@
         "apps/lycium-web/src/components/CourseCatalog/useCatalogControls.ts",
         "apps/lycium-web/src/components/CourseCatalog/useCreateCourseModal.ts",
         "apps/lycium-web/src/hooks/useConfiguredCourses.ts",
+        "apps/lycium-web/src/hooks/useCourseEditingActions.ts",
         "apps/lycium-web/src/hooks/useCourseGenerationActions.ts",
         "apps/lycium-web/src/runtime/appRuntime.ts"
       ]

@@ -4,7 +4,7 @@ import type { FormEvent, MouseEvent } from "react";
 import type { LyciumProgram, LyciumRequirementGroup } from "@lycium/contracts";
 import CatalogFooter from "../CatalogFooter/CatalogFooter";
 import CatalogDiscoveryHeader from "./CatalogDiscoveryHeader";
-import type { CourseEntry } from "../../courseTypes";
+import type { CourseEntry, SupabaseCourseSession } from "../../courseTypes";
 import CatalogCourseGrid from "./CatalogCourseGrid";
 import CatalogPagination from "./CatalogPagination";
 import CatalogPathRow from "./CatalogPathRow";
@@ -27,7 +27,6 @@ import {
 import { useCatalogControls } from "./useCatalogControls";
 import { useCreateCourseModal } from "./useCreateCourseModal";
 import type { CatalogSelectionMode } from "../../utils/catalogSelection";
-import type { SupabaseCourseSession } from "../../courseData/supabaseCourseAuth";
 
 type CourseAuthoringAuth = {
   session: SupabaseCourseSession | null;

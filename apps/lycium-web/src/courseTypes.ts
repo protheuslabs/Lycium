@@ -38,6 +38,14 @@ export type CourseEntry = Omit<LyciumCourseEntry, "source"> & {
   source: "local" | "remote";
 };
 
+export type SupabaseCourseSession = {
+  userId: string;
+  email: string;
+  accessToken: string;
+  refreshToken: string;
+  expiresAt: number;
+};
+
 export type AgentModelRecord = LyciumAgentModelRecord;
 export type AgentProviderRecord = LyciumAgentProviderRecord;
 export type AgentKeyRecord = LyciumAgentKeyRecord;

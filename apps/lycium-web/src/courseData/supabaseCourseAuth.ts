@@ -1,12 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
+import type { SupabaseCourseSession } from "../courseTypes";
 
-export type SupabaseCourseSession = {
-  userId: string;
-  email: string;
-  accessToken: string;
-  refreshToken: string;
-  expiresAt: number;
-};
+export type { SupabaseCourseSession } from "../courseTypes";
 
 const storageKey = "lycium-course-author-session-v1";
 const verifierKey = "lycium-course-auth-pkce-verifier-v1";

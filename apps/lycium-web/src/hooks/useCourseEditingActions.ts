@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import type { CourseData, CourseEntry } from "../courseTypes";
-import type { SupabaseCourseSession } from "../courseData/supabaseCourseAuth";
+import type { SupabaseCourseSession } from "../courseTypes";
 import { hostedSupabaseCourseRepository } from "../courseData/supabaseCourseRepository";
 import {
   createLocalCourseFork,
