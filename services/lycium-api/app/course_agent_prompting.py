@@ -236,6 +236,8 @@ def _module_section_plan_messages(*, scope: dict, modules: list[dict]) -> list[d
         "Choose section boundaries for learnability, not one section per coverage item. Split a topic when "
         "its prerequisite ideas, procedures, or applications need separate explanation and practice. "
         "Preserve the parent skills across focused sections rather than combining them into one long objective. "
+        "Select instructionalMethods that help learners achieve each objective, such as explanation, reading, diagram, worked example, or guided practice. "
+        "Choose methods for educational value without quotas. Tool and presentation methods require supported configurations and available artifacts at section fill. "
         "Use no more than six sections per module. "
         "Do not write lesson content, assessments, or summaries. Return only JSON matching the supplied schema.",
         {

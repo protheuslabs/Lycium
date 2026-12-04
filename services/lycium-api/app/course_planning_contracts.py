@@ -138,6 +138,7 @@ class CourseModulePlan(PlanningRecord):
 
 
 class PlannedSection(PlanningRecord):
+    instructionalMethods: list[PlanningText] = Field(default_factory=list, max_length=12)
     title: PlanningText
     objective: PlanningText
     assignedCoverageItemIds: list[PlanningText] = Field(min_length=1)
@@ -178,6 +179,7 @@ class ModuleSectionPlan(PlanningRecord):
                 "conceptKeywords": section.mustTeach,
                 "assignedCoverageItemIds": section.assignedCoverageItemIds,
                 "coverageMustTeach": section.mustTeach,
+                "instructionalMethods": section.instructionalMethods,
                 "sourceIds": list(dict.fromkeys(
                     source for ref in section.assignedCoverageItemIds for source in items[ref]["sourceIds"]
                 )),

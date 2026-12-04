@@ -221,7 +221,9 @@ def _staged_lesson_messages(
                     ),
                     "section_evidence_rule": (
                         "Treat section_outline as binding when present. Teach all of its required concepts and skills. "
-                        "Reference only assigned sources actually used."
+                        "Reference only assigned sources actually used. "
+                        "Use instructionalMethods as the planned teaching approach where supported by the format catalog. "
+                        "Record unavailable methods or assets as capability gaps rather than inventing configurations."
                     ),
                     "teaching_rule": (
                         "Explain the ideas and why they work. Include a concrete example, then give the learner "

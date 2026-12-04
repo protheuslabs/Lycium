@@ -1645,3 +1645,18 @@ def test_module_assembly_workflow_passes_with_filled_lesson_and_apply_sections()
     module = result["artifacts"]["module"]
     assert module["sections"][-2]["pageType"] == "apply"
     assert module["sections"][-1]["sectionType"] == "summary"
+
+
+def test_instructional_methods_and_capability_gaps_survive_section_planning() -> None:
+    methods = ["worked example", "guided practice"]
+    gaps = [{"learningObjective": "Compare molecular geometries", "requiredCapability": "3D geometry", "blocksPublication": False, "alternative": "Use a licensed diagram"}]
+    report = run_module_section_plan_workflow({
+        "id": "quantities", "title": "Chemical quantities", "sourceIds": ["textbook"],
+        "sections": [{"id": "moles", "title": "Amount of substance", "learningObjectives": ["Convert mass to amount"], "conceptKeywords": ["mole"], "instructionalMethods": methods, "capabilityGaps": gaps}],
+    })
+    assert report["status"] == "passed"
+    plan = report["artifacts"]["sectionPlans"][0]
+    metadata = report["artifacts"]["plannedSections"][0]["metadata"]["generationOutline"]
+    assert plan["instructionalMethods"] == metadata["instructionalMethods"] == methods
+    assert plan["capabilityGaps"] == metadata["capabilityGaps"] == gaps
+    assert report["artifacts"]["plannedSections"][0]["content"] == []

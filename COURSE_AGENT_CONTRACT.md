@@ -137,3 +137,5 @@ Keep content atomic and editable. Graded assessment belongs in its separate Appl
 - The harness attaches a quality report to the generation trace, including deterministic eval dimensions for structure, instructional substance, assessment, concept integrity, source grounding, media support, and specificity.
 - The harness persists only validated course structures and publishes only after the publish gate passes.
 - The UI should surface missing-provider or missing-model state before generation rather than submitting requests that cannot reach a configured model.
+
+Section plans may record instructional methods in the generation outline. Choose methods that support the stated objective at the intended depth. During section fill, check the renderer-backed format catalog and available source and asset references. Record a capability gap when a planned method requires an unavailable tool or asset, and identify an instructional alternative when one exists.

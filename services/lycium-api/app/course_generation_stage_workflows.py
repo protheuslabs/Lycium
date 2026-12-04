@@ -1185,6 +1185,8 @@ def run_module_section_plan_workflow(
                 "assignedCoverageItemIds": coverage_item_ids,
                 "coverageItemId": coverage_item_id,
                 "coverageMustTeach": coverage_must_teach,
+                "instructionalMethods": _strings(lesson_outline.get("instructionalMethods")),
+                "capabilityGaps": _items(lesson_outline.get("capabilityGaps")),
             }
         )
     issues: list[dict[str, Any]] = []
@@ -1256,6 +1258,8 @@ def run_module_section_plan_workflow(
                     else ""
                 ),
                 "candidateSourceIds": planned_source_ids,
+                "instructionalMethods": section_plan.get("instructionalMethods", []),
+                "capabilityGaps": section_plan.get("capabilityGaps", []),
                 "assignedCoverageItemIds": _strings(section_plan.get("assignedCoverageItemIds")),
                 "coverageItemId": str(section_plan.get("coverageItemId") or ""),
                 "coverageMustTeach": _strings(section_plan.get("coverageMustTeach")),
