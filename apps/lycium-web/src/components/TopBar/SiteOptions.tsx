@@ -3,11 +3,11 @@ import { Ellipsis, LogIn, Settings, SquarePen, UserRound } from "lucide-react";
 import Link from "next/link";
 import { SETTINGS_PATH, STUDIO_PATH } from "../../utils/courseRouting";
 import LoginDialog from "../Account/LoginDialog";
-import type { SupabaseCourseSession } from "../../courseTypes";
+import type { LyciumAccountAuth } from "../../courseData/supabaseCourseAuth";
 
 export default function SiteOptions({ onOpenSettings, auth }: {
   onOpenSettings?: (event: MouseEvent<HTMLAnchorElement>) => void;
-  auth?: { session: SupabaseCourseSession | null; busy: boolean; message: string; sendSignInLink: (email: string) => Promise<void>; signOut: () => Promise<void> };
+  auth?: LyciumAccountAuth;
 }) {
   const id = useId();
   const popover = useRef<HTMLElement>(null);

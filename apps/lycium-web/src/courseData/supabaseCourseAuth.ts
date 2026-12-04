@@ -30,6 +30,7 @@ export function useSupabaseCourseAuth() {
   const [session, setSession] = useState<SupabaseCourseSession | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [restoring, setRestoring] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
@@ -40,10 +41,17 @@ export function useSupabaseCourseAuth() {
       const refreshToken = hash.get("refresh_token");
       const callbackUrl = new URL(window.location.href);
       const authCode = callbackUrl.searchParams.get("code");
+      const callbackError = hash.get("error") || callbackUrl.searchParams.get("error");
+      if (callbackError) {
+        for (const name of ["error", "error_code", "error_description"]) callbackUrl.searchParams.delete(name);
+        if (hash.has("error")) callbackUrl.hash = "";
+        window.history.replaceState(window.history.state, "", callbackUrl);
+        if (!cancelled) setMessage("The sign-in link is invalid or expired. Request a new link.");
+      }
       if (authCode) {
         const verifier = localStorage.getItem(verifierKey);
-        if (!verifier) { if (!cancelled) setMessage("The sign-in link expired. Request a new link."); return; }
         try {
+          if (!verifier) throw new Error("Open the sign-in link in the browser that requested it, or request a new link.");
           const response = await fetch(`${projectUrl}/auth/v1/token?grant_type=pkce`, {
             method: "POST", headers: { apikey: publishableKey, "Content-Type": "application/json" },
             body: JSON.stringify({ auth_code: authCode, code_verifier: verifier }),
@@ -60,7 +68,7 @@ export function useSupabaseCourseAuth() {
           if (!cancelled) setMessage(error instanceof Error ? error.message : "Unable to complete sign-in.");
         } finally {
           callbackUrl.searchParams.delete("code");
-          window.history.replaceState(null, "", `${callbackUrl.pathname}${callbackUrl.search}${callbackUrl.hash}`);
+          window.history.replaceState(window.history.state, "", `${callbackUrl.pathname}${callbackUrl.search}${callbackUrl.hash}`);
         }
         return;
       }
@@ -74,7 +82,7 @@ export function useSupabaseCourseAuth() {
           saveSession(null);
           if (!cancelled) setMessage(error instanceof Error ? error.message : "Unable to restore sign-in.");
         } finally {
-          window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+          window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}`);
         }
         return;
       }
@@ -85,14 +93,19 @@ export function useSupabaseCourseAuth() {
           method: "POST", headers: { apikey: publishableKey, "Content-Type": "application/json" },
           body: JSON.stringify({ refresh_token: stored.refreshToken }),
         });
-        if (!response.ok) { saveSession(null); return; }
+        if (!response.ok) {
+          if (response.status < 500 && response.status !== 429) saveSession(null);
+          throw new Error(response.status < 500 && response.status !== 429
+            ? "Your session expired. Request a new sign-in link."
+            : "Could not restore your session. Refresh to try again.");
+        }
         const refreshed = await response.json();
         stored = { userId: refreshed.user.id, email: refreshed.user.email ?? "", accessToken: refreshed.access_token, refreshToken: refreshed.refresh_token, expiresAt: Date.now() + refreshed.expires_in * 1000 };
         saveSession(stored);
       }
       if (!cancelled) setSession(stored);
     };
-    void restore().catch(error => { if (!cancelled) setMessage(error instanceof Error ? error.message : "Unable to restore sign-in."); });
+    void restore().catch(error => { if (!cancelled) setMessage(error instanceof Error ? error.message : "Unable to restore sign-in."); }).finally(() => { if (!cancelled) setRestoring(false); });
     return () => { cancelled = true; };
   }, []);
 
@@ -111,14 +124,16 @@ export function useSupabaseCourseAuth() {
         body: JSON.stringify({ email: email.trim(), create_user: true, code_challenge: challenge, code_challenge_method: "s256" }),
       });
       if (!response.ok) { localStorage.removeItem(verifierKey); throw new Error("Supabase could not send a sign-in link. Check the email and Auth configuration."); }
-      setMessage("Sign-in link sent. Open it in this browser to connect course drafts.");
+      setMessage("Sign-in link sent. Open it in this browser to sign in.");
     } finally { setBusy(false); }
   }, []);
 
   const signOut = useCallback(async () => {
     if (session) await fetch(`${projectUrl}/auth/v1/logout`, { method: "POST", headers: { apikey: publishableKey, Authorization: `Bearer ${session.accessToken}` } }).catch(() => undefined);
-    saveSession(null); setSession(null); setMessage("Signed out of hosted course storage.");
+    saveSession(null); setSession(null); setMessage("Signed out.");
   }, [session]);
 
-  return { session, message, busy, sendSignInLink, signOut };
+  return { session, message, busy, restoring, sendSignInLink, signOut };
 }
+
+export type LyciumAccountAuth = ReturnType<typeof useSupabaseCourseAuth>;

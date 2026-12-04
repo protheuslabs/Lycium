@@ -9,13 +9,13 @@ import SiteOptions from "./SiteOptions";
 import QuickToolsLauncher from "../Utilities/QuickToolsLauncher";
 import { ASSESSMENTS_PATH, COURSE_CATALOG_PATH, LIBRARY_PATH, LYCIUM_ROUTE_ROOT, MY_LEARNING_PATH, PRACTICE_PATH, TOOLS_PATH } from "../../utils/courseRouting";
 import type { RouteInfo } from "../../courseTypes";
-import type { SupabaseCourseSession } from "../../courseTypes";
+import type { LyciumAccountAuth } from "../../courseData/supabaseCourseAuth";
 
 type TopBarProps = {
   onOpenCatalog?: () => void;
   onOpenSettings?: (event: MouseEvent<HTMLAnchorElement>) => void;
   currentPage?: RouteInfo["kind"];
-  auth?: { session: SupabaseCourseSession | null; busy: boolean; message: string; sendSignInLink: (email: string) => Promise<void>; signOut: () => Promise<void> };
+  auth?: LyciumAccountAuth;
 };
 
 export default function TopBar({ onOpenCatalog, onOpenSettings, currentPage, auth }: TopBarProps) {
