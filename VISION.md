@@ -6,6 +6,8 @@ Lecture sections should increasingly behave like authored multimedia classes: a 
 
 The current implementation is an initial step, not a synchronized lecture engine. It reuses Slideshow documents and rendering, pins an immutable presentation snapshot and revision in a course version, exposes the active slide script, and embeds supported instruments. Narration, timed captions, synchronized video, and progressive Blackboard drawing remain future work; deterministic rendering and scientific behavior should remain separate from any future probabilistic teacher.
 
+Native Lycium applications compose through chrome-free iframe routes and one shared host. The host preserves each application's logical viewport and visual design, scales the whole instrument proportionally, and carries a small validated configuration/state protocol. This enables Course → Slideshow → instrument composition without creating a React adapter for every host. Nested permission constraints are monotonic, inactive slides do not mount their apps, and public routes do not load private learner state. Published Slideshow snapshots remain pinned to the course version that contains them.
+
 ## Mission
 
 Turn the internet's best knowledge into trustworthy, personalized, complete learning paths.

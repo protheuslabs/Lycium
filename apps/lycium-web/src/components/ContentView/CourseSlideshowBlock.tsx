@@ -8,6 +8,7 @@ import { orderSlideshowObjects, parseSlideshow } from "../Slideshow/slideshowMod
 import SlideObjectView from "../Slideshow/SlideObjectView";
 import QuickToolsLauncher from "../Utilities/QuickToolsLauncher";
 import type { SlideshowDocument, SlideshowSlide } from "../Slideshow/slideshowModel";
+import type { EmbedPermissions } from "../Embedding/embedProtocol";
 import "../Slideshow/slideshow.css";
 
 const LEGACY_CHEMISTRY_PRESENTATION = "chemistry-atomic-structure-demo";
@@ -22,12 +23,16 @@ function resolvePresentation(presentationRef: string | undefined, snapshot: unkn
   return presentationRef === LEGACY_CHEMISTRY_PRESENTATION ? createChemistryDemoLecture() : null;
 }
 
-export default function CourseSlideshowBlock({ presentationRef, presentationVersion, presentationDocument, slideIndices, utilityInitialInput }: {
+export default function CourseSlideshowBlock({ presentationRef, presentationVersion, presentationDocument, slideIndices, utilityInitialInput, interactiveApplications = true, applicationPermissions, onStateChange, onApplicationStateChange }: {
   presentationRef?: string;
   presentationVersion?: number;
   presentationDocument?: unknown;
   slideIndices?: number[];
   utilityInitialInput?: string;
+  interactiveApplications?: boolean;
+  applicationPermissions?: EmbedPermissions;
+  onStateChange?: (state: { activeSlideId: string; index: number; total: number }) => void;
+  onApplicationStateChange?: (applicationObjectId: string, state: unknown) => void;
 }) {
   const presentation = useMemo(() => resolvePresentation(presentationRef, presentationDocument), [presentationRef, presentationDocument]);
   const slides = useMemo<PresentationSlide[]>(() => {
@@ -40,6 +45,10 @@ export default function CourseSlideshowBlock({ presentationRef, presentationVers
   const [isFullscreen, setIsFullscreen] = useState(false);
   const rootRef = useRef<HTMLElement>(null);
   const active = slides[activeIndex];
+
+  useEffect(() => {
+    if (active) onStateChange?.({ activeSlideId: active.slide.id, index: activeIndex, total: slides.length });
+  }, [active?.slide.id, activeIndex, slides.length, onStateChange]);
 
   useEffect(() => {
     const update = () => setIsFullscreen(window.document.fullscreenElement === rootRef.current);
@@ -74,7 +83,7 @@ export default function CourseSlideshowBlock({ presentationRef, presentationVers
           <marker id={`course-arrow-start-${presentation.id}-${active.slide.id}`} markerWidth="10" markerHeight="10" refX="0" refY="3" orient="auto-start-reverse"><path d="M8 0L0 3L8 6Z" fill="context-stroke" /></marker>
         </defs>
         <rect width="1280" height="720" fill={active.slide.background} />
-        {orderSlideshowObjects(active.slide.objects).map(item => <SlideObjectView key={item.id} object={item} asset={presentation.assets.find(asset => asset.id === ("assetId" in item ? item.assetId : ""))} thumbnail />)}
+        {orderSlideshowObjects(active.slide.objects).map(item => <SlideObjectView key={item.id} object={item} asset={presentation.assets.find(asset => asset.id === ("assetId" in item ? item.assetId : ""))} allowEmbeddedInteraction={interactiveApplications} parentApplicationPermissions={applicationPermissions} onApplicationState={onApplicationStateChange} />)}
       </svg>
     </div>
     <nav className="course-slideshow-controls" aria-label="Lecture slide navigation">

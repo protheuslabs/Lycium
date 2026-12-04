@@ -5,7 +5,7 @@ import ConceptCardStack from "./ConceptCardStack";
 import { DeleteBlockButton, EditPencilButton, promptForDeleteConfirmation, promptForText } from "./CourseEditControls";
 import ProjectBlock from "./ProjectBlock";
 import CourseEmbeddedActivity from "./CourseEmbeddedActivity";
-import CourseSlideshowBlock from "./CourseSlideshowBlock";
+import CourseSlideshowEmbed from "./CourseSlideshowEmbed";
 import type {
   ContentBlock,
   ProjectSubmissionStatusHandler,
@@ -531,7 +531,7 @@ export default function EditableContentBlock({
 
     case "slideshow": {
       return editShell(
-        <CourseSlideshowBlock presentationRef={block.presentationRef} presentationVersion={block.presentationVersion} presentationDocument={block.presentationDocument} slideIndices={block.slideIndices} utilityInitialInput={block.utilityInitialInput} />,
+        <CourseSlideshowEmbed block={block} interactiveApplications={!isEditMode} />,
         <EditPencilButton label="Edit presentation reference" onClick={() => promptForText("Presentation reference", block.presentationRef, (presentationRef) => updateBlock({ ...block, presentationRef }))} />,
       );
     }

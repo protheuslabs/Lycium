@@ -1,0 +1,73 @@
+export const EMBED_PROTOCOL_VERSION = 1 as const;
+
+export type EmbedApplicationId = "periodic-table" | "atom-studio" | "slideshow";
+export type EmbedPermissions = { allowInteraction: boolean; allowAssistance: boolean };
+export type EmbedTheme = "light" | "dark" | "auto";
+
+export function constrainEmbedPermissions(parent: EmbedPermissions, requested: EmbedPermissions): EmbedPermissions {
+  return { allowInteraction: parent.allowInteraction && requested.allowInteraction, allowAssistance: parent.allowAssistance && requested.allowAssistance };
+}
+
+export type EmbedConfig = {
+  selectedSymbols?: string[];
+  initialTab?: "properties" | "electrons" | "trends" | "compare";
+  atomDocument?: unknown;
+  atomMode?: "guided" | "independent" | "assessment";
+  presentationDocument?: unknown;
+  presentationRef?: string;
+  presentationVersion?: number;
+  slideIndices?: number[];
+  utilityInitialInput?: string;
+};
+
+export type HostToEmbedMessage =
+  | { protocol: 1; type: "initialize"; applicationId: EmbedApplicationId; config: EmbedConfig; permissions: EmbedPermissions; theme: EmbedTheme }
+  | { protocol: 1; type: "reset"; applicationId: EmbedApplicationId }
+  | { protocol: 1; type: "get-state"; applicationId: EmbedApplicationId };
+
+export type EmbedToHostMessage =
+  | { protocol: 1; type: "ready"; applicationId: EmbedApplicationId }
+  | { protocol: 1; type: "state"; applicationId: EmbedApplicationId; state: unknown }
+  | { protocol: 1; type: "completed"; applicationId: EmbedApplicationId; result?: unknown };
+
+export const EMBED_APPLICATIONS: Record<EmbedApplicationId, { title: string; viewport: { width: number; height: number } }> = {
+  "periodic-table": { title: "Periodic Table", viewport: { width: 1440, height: 900 } },
+  "atom-studio": { title: "Atom Studio", viewport: { width: 1280, height: 820 } },
+  slideshow: { title: "Slideshow", viewport: { width: 1280, height: 980 } },
+};
+
+export function isEmbedApplicationId(value: unknown): value is EmbedApplicationId {
+  return typeof value === "string" && Object.hasOwn(EMBED_APPLICATIONS, value);
+}
+
+export function isEmbedToHostMessage(value: unknown): value is EmbedToHostMessage {
+  if (!value || typeof value !== "object") return false;
+  try { if (JSON.stringify(value).length > 24_000) return false; } catch { return false; }
+  const message = value as Record<string, unknown>;
+  if (message.protocol !== EMBED_PROTOCOL_VERSION || !isEmbedApplicationId(message.applicationId)) return false;
+  if (message.type === "ready") return true;
+  if (message.type === "state") return Object.hasOwn(message, "state");
+  if (message.type === "completed") return true;
+  return false;
+}
+
+export function isHostToEmbedMessage(value: unknown, expectedApplication: EmbedApplicationId): value is HostToEmbedMessage {
+  if (!value || typeof value !== "object") return false;
+  const message = value as Record<string, unknown>;
+  if (message.protocol !== EMBED_PROTOCOL_VERSION || message.applicationId !== expectedApplication) return false;
+  if (message.type === "initialize") {
+    try { if (JSON.stringify(value).length > 2_000_000) return false; } catch { return false; }
+    return Boolean(message.config && typeof message.config === "object" && !Array.isArray(message.config)
+      && message.permissions && typeof message.permissions === "object"
+      && typeof (message.permissions as Record<string, unknown>).allowInteraction === "boolean"
+      && typeof (message.permissions as Record<string, unknown>).allowAssistance === "boolean"
+      && ["light", "dark", "auto"].includes(message.theme as string));
+  }
+  return message.type === "reset" || message.type === "get-state";
+}
+
+export function encodeEmbedMessage(message: HostToEmbedMessage): string {
+  const encoded = JSON.stringify(message);
+  if (encoded.length > 2_000_000) throw new Error("Embedded application configuration is too large.");
+  return encoded;
+}

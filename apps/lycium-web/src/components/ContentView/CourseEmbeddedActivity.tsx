@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import AtomStudio from "../Atom/AtomStudio";
 import { createAtomicDocument, EMPTY_ATOM, parseAtomicDocument, type AtomicDocument } from "../Atom/atomicModel";
-import PeriodicTable from "../PeriodicTable/PeriodicTable";
+import NativeApplicationEmbed from "../Embedding/NativeApplicationEmbed";
 import ElementLookup from "../Utilities/ElementLookup";
 import ScientificCalculator from "../Utilities/ScientificCalculator";
 import { resolveAtomAssistance } from "../Atom/atomConfig";
@@ -27,16 +26,12 @@ export default function CourseEmbeddedActivity({ block, isEditMode, onChange }: 
   onChange: (block: ContentBlock) => void;
 }) {
   const toolId = block.toolId && block.toolId in toolLabels ? block.toolId : "atom-studio";
-  const atomMode = block.assistance === "assessment" ? "assessment" : "guided-practice";
+  const atomMode = block.assistance === "assessment" ? "assessment" : block.assistance === "independent" ? "independent" : "guided";
   const activityInitialDocument = block.initialDocument !== undefined
     ? atomDocument(block.initialDocument)
     : block.assistance === "assessment" ? EMPTY_ATOM : createAtomicDocument(6, 6, 6);
   const [counts, setCounts] = useState<AtomicDocument>(() => activityInitialDocument);
-  const atomAssistance = {
-    ...resolveAtomAssistance(atomMode, block.assistance ?? "guided"),
-    allowExamples: false,
-    allowImportExport: false,
-  };
+  const atomAssistance = resolveAtomAssistance(atomMode === "assessment" ? "assessment" : "embedded", atomMode === "guided" ? "guided" : "independent");
   const showAtomFeedback = atomAssistance.displayParticleCounts && atomAssistance.displayMassNumber && atomAssistance.displayCharge && atomAssistance.immediateFeedback;
 
   return <section className="course-embedded-activity" aria-label={`${toolLabels[toolId]} activity`}>
@@ -49,10 +44,10 @@ export default function CourseEmbeddedActivity({ block, isEditMode, onChange }: 
     </header>
     {block.instructions && <p className="course-embedded-activity-instructions">{block.instructions}</p>}
     {toolId === "atom-studio" && <>
-      <AtomStudio mode={atomMode} initialDocument={activityInitialDocument} assistance={atomAssistance} onChange={setCounts} />
+      <NativeApplicationEmbed applicationId="atom-studio" title="Atom Studio activity" config={{ atomDocument: activityInitialDocument, atomMode }} permissions={{ allowInteraction: true, allowAssistance: atomMode === "guided" }} onStateChange={state => { try { setCounts(parseAtomicDocument(state)); } catch { /* Ignore invalid iframe state. */ } }} />
       {showAtomFeedback && <p className="course-embedded-activity-feedback" aria-live="polite">Your atom: {counts.protons} protons, {counts.neutrons} neutrons, {counts.electrons} electrons. Mass number {counts.protons + counts.neutrons}; charge {counts.protons - counts.electrons}.</p>}
     </>}
-    {toolId === "periodic-table" && <PeriodicTable className="course-periodic-table" mode="presentation" selection="single" defaultSelectedSymbols={[typeof block.initialDocument === "string" ? block.initialDocument : "C"]} />}
+    {toolId === "periodic-table" && <NativeApplicationEmbed applicationId="periodic-table" title="Periodic Table activity" config={{ selectedSymbols: [typeof block.initialDocument === "string" ? block.initialDocument : "C"], initialTab: "properties" }} permissions={{ allowInteraction: true, allowAssistance: true }} />}
     {toolId === "element-lookup" && <ElementLookup initialInput={typeof block.initialDocument === "string" ? block.initialDocument : "C"} />}
     {toolId === "scientific-calculator" && <ScientificCalculator initialInput={typeof block.initialDocument === "string" ? block.initialDocument : "(0.7576 × 34.96885) + (0.2424 × 36.96590)"} />}
   </section>;

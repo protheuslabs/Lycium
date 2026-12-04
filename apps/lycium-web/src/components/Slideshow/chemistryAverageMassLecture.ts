@@ -1,5 +1,5 @@
 import { createObject } from "../Blackboard/blackboardModel";
-import { createSlideshowDocument, createSlide, parseSlideshow, type SlideshowDocument, type SlideshowObject } from "./slideshowModel";
+import { createSlideshowDocument, createSlide, parseSlideshow, type SlideApplicationObject, type SlideshowDocument, type SlideshowObject } from "./slideshowModel";
 
 const slideContent = [
   ["Atomic mass is an isotope-weighted mean", "An element can occur as a mixture of isotopes. Each isotope contributes according to its fraction of the sample. Average atomic mass describes the sample, while mass number describes one isotope.", "One element · multiple isotopes\n\nAverage atomic mass = weighted mean"],
@@ -33,7 +33,8 @@ export function createChemistryAverageMassLecture(): SlideshowDocument {
       const object = createObject("text", { x, y, width, height, text, style: { stroke: color, fill: "transparent", strokeWidth: 0, fontSize, fontWeight, opacity: 1, fontFamily: "sans-serif", textAlign: "left" } });
       slide.objects.push({ ...object, id: `authored-${index}-${slide.objects.length}`, instanceId: `authored-instance-${index}-${slide.objects.length}`, lineageId: `authored-lineage-${index}-${slide.objects.length}` } as SlideshowObject);
     };
-    addText(`GENERAL CHEMISTRY · VISUAL LESSON  ${String(index + 1).padStart(2, "0")} / ${slideContent.length}`, 76, 46, 1080, 30, 15, 700, index === 0 ? "#9ec5ff" : "#3972b8");
+    const displayIndex = index < 5 ? index + 1 : index + 2;
+    addText(`GENERAL CHEMISTRY · VISUAL LESSON  ${String(displayIndex).padStart(2, "0")} / ${slideContent.length + 1}`, 76, 46, 1080, 30, 15, 700, index === 0 ? "#9ec5ff" : "#3972b8");
     addText(title, 76, 104, 1120, 82, 37, 700);
     const rightVisualSlides = [0, 2, 4, 5, 6, 7, 8].includes(index);
     addText(body, 82, 245, rightVisualSlides ? 650 : 1090, 345, 27, 400, index === 0 ? "#e4edf9" : "#26384e");
@@ -89,5 +90,20 @@ export function createChemistryAverageMassLecture(): SlideshowDocument {
     });
     return slide;
   });
+  const tableSlide = createSlide("blank", "Explore chlorine in the Periodic Table");
+  tableSlide.id = "average-mass-slide-periodic-table";
+  tableSlide.title = "Explore chlorine in the Periodic Table";
+  tableSlide.notes = "Select chlorine in the interactive Periodic Table. Its standard atomic weight is a natural-sample weighted mean. Compare that displayed value with the isotope-specific masses from the supplied chlorine dataset. The values are related, but they answer different questions: each isotope has its own mass, while the periodic table summarizes a representative natural sample.";
+  tableSlide.learningObjectives = ["Explain how an element's periodic-table atomic weight relates to its isotope masses and natural abundances."];
+  const tableApplication = {
+    id: "average-mass-periodic-table-object", type: "slide-application", applicationId: "periodic-table",
+    config: { selectedSymbols: ["Cl"], initialTab: "properties" }, interactionMode: "interactive",
+    permissions: { allowInteraction: true, allowAssistance: true }, x: 70, y: 7, width: 1140, height: 706,
+    rotation: 0, layer: 0, locked: false,
+    style: { stroke: "transparent", fill: "transparent", strokeWidth: 0, opacity: 1, dash: "solid", fontSize: 24, fontWeight: 400, fontFamily: "sans-serif", textAlign: "left" },
+    instanceId: "average-mass-periodic-table-instance", lineageId: "average-mass-periodic-table-lineage",
+  } as SlideApplicationObject;
+  tableSlide.objects = [tableApplication];
+  presentation.slides.splice(5, 0, tableSlide);
   return parseSlideshow(presentation);
 }

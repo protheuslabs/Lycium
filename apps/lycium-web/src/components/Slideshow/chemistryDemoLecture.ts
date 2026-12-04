@@ -1,5 +1,6 @@
 import { createObject } from "../Blackboard/blackboardModel";
-import { createSlideshowDocument, createSlide, type SlideshowObject } from "./slideshowModel";
+import { createAtomicDocument } from "../Atom/atomicModel";
+import { createSlideshowDocument, createSlide, parseSlideshow, type SlideApplicationObject, type SlideshowObject } from "./slideshowModel";
 
 const slides = [
   ["Atoms: the architecture of matter", "A visual introduction to nuclei, isotopes, ions, and electron structure", "GENERAL CHEMISTRY · 15 MINUTE LECTURE", "Nuclear charge determines an element. Electron structure explains much of its chemistry."],
@@ -21,9 +22,11 @@ const slides = [
 
 export function createChemistryDemoLecture() {
   const document = createSlideshowDocument("Atomic Structure: From Nuclei to Ions");
+  document.id = "chemistry-atomic-structure-demo-v1";
   document.theme = "scientific-blue";
   document.slides = slides.map(([title, body, eyebrow, notes], index) => {
     const slide = createSlide("blank", title);
+    slide.id = `atomic-structure-slide-${index + 1}`;
     slide.title = title;
     slide.notes = notes;
     slide.background = index === 0 ? "#10243c" : index === 14 ? "#eef4fb" : "#ffffff";
@@ -65,7 +68,33 @@ export function createChemistryDemoLecture() {
       const line = createObject("line", { x: 92, y: 215, width: 170, height: 3, points: [{ x: 0, y: 0 }, { x: 170, y: 0 }], style: { stroke: "#3b82f6", fill: "transparent", strokeWidth: 4, opacity: 1 } });
       slide.objects.unshift({ ...line, instanceId: `demo-rule-${index}`, lineageId: `demo-rule-lineage-${index}` } as SlideshowObject);
     }
+    slide.objects.forEach((object, objectIndex) => {
+      object.id = `atomic-structure-${index + 1}-object-${objectIndex + 1}`;
+      object.instanceId = `atomic-structure-${index + 1}-instance-${objectIndex + 1}`;
+      object.lineageId = `atomic-structure-${index + 1}-lineage-${objectIndex + 1}`;
+    });
     return slide;
   });
-  return document;
+  const periodic = createSlide("blank", "Explore element identity in the Periodic Table");
+  periodic.id = "atomic-structure-slide-periodic-table";
+  periodic.notes = "Select carbon in the Periodic Table. Its atomic number is six, which means every carbon atom has six protons. The table organizes elements by proton number; isotope differences come from neutron number, and ion differences come from electron number.";
+  periodic.learningObjectives = ["Use atomic number in the Periodic Table to identify an element by proton count."];
+  periodic.objects = [];
+  const applicationStyle = { stroke: "transparent", fill: "transparent", strokeWidth: 0, opacity: 1, dash: "solid" as const, fontSize: 24, fontWeight: 400 as const, fontFamily: "sans-serif" as const, textAlign: "left" as const };
+  periodic.objects.push({ id: "atomic-structure-periodic-table", type: "slide-application", applicationId: "periodic-table", config: { selectedSymbols: ["C"], initialTab: "properties" }, interactionMode: "interactive", permissions: { allowInteraction: true, allowAssistance: true }, x: 70, y: 7, width: 1140, height: 706, rotation: 0, layer: 0, locked: false, style: applicationStyle, instanceId: "atomic-structure-periodic-table-instance", lineageId: "atomic-structure-periodic-table-lineage" } as SlideApplicationObject);
+  document.slides.push(periodic);
+  const activity = createSlide("blank", "Explore an atom");
+  activity.id = "atomic-structure-slide-interactive-atom";
+  activity.objects = [];
+  activity.notes = "Use the guided Atom Studio to build carbon-14 from carbon-12 by adding two neutrons. Check that changing neutron count changes the isotope while the element remains carbon. Then compare the proton and electron counts needed for a neutral atom. This is a deterministic bookkeeping model, not a simulation of nuclear forces or electron motion.";
+  activity.learningObjectives = ["Use an interactive atomic model to distinguish element identity from isotope and ion state."];
+  activity.objects.push({ id: "atomic-structure-atom-studio", type: "slide-application", applicationId: "atom-studio", config: { atomDocument: createAtomicDocument(6, 6, 6), atomMode: "guided" }, interactionMode: "interactive", permissions: { allowInteraction: true, allowAssistance: true }, x: 70, y: 7, width: 1140, height: 706, rotation: 0, layer: 0, locked: false, style: applicationStyle, instanceId: "atomic-structure-atom-instance", lineageId: "atomic-structure-atom-lineage" } as SlideApplicationObject);
+  document.slides.push(activity);
+  document.slides.forEach((slide, slideIndex) => slide.objects.forEach((object, objectIndex) => {
+    object.id = `atomic-structure-${slideIndex + 1}-object-${objectIndex + 1}`;
+    object.instanceId = `atomic-structure-${slideIndex + 1}-instance-${objectIndex + 1}`;
+    object.lineageId = `atomic-structure-${slideIndex + 1}-lineage-${objectIndex + 1}`;
+  }));
+  document.courseAssociation = { courseId: "general-chemistry-demo", lessonId: "atomic-identity-and-isotope-notation", resourceIds: ["library-source:publication:openstax-chemistry-2015"] };
+  return parseSlideshow(document);
 }

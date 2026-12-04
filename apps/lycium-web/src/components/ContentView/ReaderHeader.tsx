@@ -4,6 +4,7 @@ import type { Section } from "./contentViewTypes";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { getCoursePath } from "../../utils/courseRouting";
+import { sectionLearningType } from "../../utils/coursePresentation";
 
 type ReaderHeaderProps = {
   courseKey: string;
@@ -24,14 +25,12 @@ export default function ReaderHeader({
   moduleTitle,
   moduleIndex,
   section,
-  pageType,
   isEditMode,
   onCourseTitleChange,
   onModuleTitleChange,
   onSectionTitleChange,
 }: ReaderHeaderProps) {
-  const sectionLabel =
-    pageType === "apply" ? "Assessment" : section.sectionType === "summary" ? "Review" : "Lesson";
+  const sectionLabel = sectionLearningType(section);
 
   return (
     <header className="reader-header">

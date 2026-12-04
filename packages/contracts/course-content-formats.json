@@ -94,12 +94,20 @@
     },
     {
       "type": "slideshow",
-      "label": "Existing Slideshow presentation",
+      "label": "Slideshow instructional presentation",
       "workflows": ["section_fill"],
-      "useWhen": ["A verified presentation document is available and its visuals add value to the lesson."],
+      "useWhen": ["Teach a coherent visual lesson or present a focused scientific demonstration when slide-based delivery improves understanding."],
       "avoidWhen": ["No stable presentation reference is available.", "The slide deck covers material outside the lesson scope."],
-      "requirements": ["Use a verified stable presentationRef and presentationVersion supplied by the course workflow; never invent identifiers.", "A pinned presentationDocument snapshot may be included only when the workflow supplies a validated immutable document; preserve its revision with the course version.", "For lecture-based Learn sections, use the presentation as the primary instructional medium when a suitable verified deck exists; do not add a slideshow as decoration or to satisfy a quota.", "Use each slide's existing notes field as the canonical explanatory script; scripts should deepen rather than repeat the visible slide text and become the learner transcript.", "slideIndices, when supplied, must refer to actual slides and omit unrelated or out-of-scope slides.", "Keep surrounding text concise and limited to objectives, context, learner directions, and relevant reading/source links.", "Use Quick Tools for temporary utility access; do not insert permanent calculator or lookup cards solely because a lesson contains calculations.", "Describe the learner's viewing task and relevant sources in adjacent instructional text or block sourceIds."],
-      "example": {"type":"slideshow","presentationRef":"<verified-presentation-reference>","presentationVersion":1,"slideIndices":[0,1,2],"utilityInitialInput":"optional expression for a contextually useful calculator shortcut"}
+      "requirements": [
+        "Use either a verified presentationRef or a complete version-1 presentationDocument returned by the section-fill workflow; the workflow computes a stable content-addressed reference and revision and persists the snapshot with the course version.",
+        "A presentationDocument must match the current Slideshow model: document version, stable ID, supported theme, courseAssociation, assets, and 1–500 slides with stable unique IDs, notes, learning objectives, supported layouts, and validated objects.",
+        "Use each slide's notes as the canonical explanatory script. The script should deepen the visual and becomes the learner transcript.",
+        "Native slide application objects currently support only applicationId periodic-table or atom-studio. Periodic Table config supports selectedSymbols and initialTab; Atom Studio config supports a version-1 atomDocument and atomMode. Never invent other applications or fields.",
+        "Each native application object requires geometry, style, instanceId, lineageId, interactionMode, and explicit allowInteraction/allowAssistance booleans. Parent/assessment restrictions may only reduce those permissions.",
+        "Slideshow cannot embed itself. Only the active slide mounts live applications; slide thumbnails use static representations.",
+        "Keep surrounding section text concise, retain sourceIds, and use Quick Tools for incidental utilities. Do not imply narration, synced captions, grading, or durable embedded-app state unless separately supported."
+      ],
+      "example": {"type": "slideshow", "presentationRef": "<workflow-provided-or-generated-content-addressed-reference>", "presentationVersion": 1, "presentationDocument": "<complete validated Slideshow document snapshot>", "sourceIds": ["<verified-source-id>"]}
     },
     {
       "type": "quiz",

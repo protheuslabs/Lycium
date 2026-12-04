@@ -378,10 +378,11 @@ Renderer-facing content still belongs in `modules[].sections[].content`; plannin
 
 ## Multimedia lecture delivery
 
-- For lecture sections, prefer a verified Slideshow presentation as the primary instructional medium when that improves the learning experience. Preserve reading, assignment, lab, practice, assessment, and summary sections as distinct experiences; do not apply a slideshow quota.
+- For lecture sections, prefer a Slideshow presentation as the primary instructional medium when that improves the learning experience. The section-fill workflow may author a deck as an immutable `presentationDocument`; after validating the supported snapshot contract, it derives a stable content-addressed `presentationRef` and revision, then persists it with the course revision. Preserve reading, assignment, lab, practice, assessment, and summary sections as distinct experiences; do not apply a slideshow quota.
 - Reuse the existing Slideshow document and `notes` field. Slide notes are the canonical explanatory script and learner transcript; they should explain the visual, not repeat its text. Avoid duplicating a full lecture in independent section prose.
-- Pin a verified `presentationRef` and `presentationVersion`. A course block may carry a validated `presentationDocument` snapshot only when supplied by the established production workflow, so published course revisions do not silently follow later edits to a presentation draft.
+- Pin a `presentationRef` and `presentationVersion` supplied or derived by the production workflow. A course block may carry the validated immutable `presentationDocument` snapshot stored with that course revision, so published course revisions do not silently follow later edits to a presentation draft.
 - Use current renderer-backed instrument configurations for focused demonstrations. Use the existing Quick Tools popup for temporary calculator/reference access; do not insert permanent utility components just to show tool availability.
+- Put a focused Periodic Table or Atom Studio demonstration in a slide as a registered `slide-application` object when it supports the learning objective. Use a separate `toolActivity` for learner practice or assignments. Nested permissions can only become more restrictive, and no grade or durable app state is implied.
 - Choose media and instruments by educational value, without fixed slide/tool/video counts. Do not claim narration, synchronized captions, or progressive Blackboard playback until implemented and verified.
 - Course health status should use `unknown`, `healthy`, `watch`, or `needs_review`.
 - `unknown` means there is not enough feedback or eval evidence yet.

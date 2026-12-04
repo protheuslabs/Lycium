@@ -1206,6 +1206,48 @@ def test_section_fill_workflow_uses_guided_practice_for_humanities_sections() ->
     assert "interpretation" in guided_practice["value"].lower()
 
 
+def test_section_fill_pins_valid_generated_presentation_snapshot_by_content_hash() -> None:
+    presentation = {
+        "version": 1,
+        "id": "draft-presentation",
+        "title": "Atomic identity",
+        "theme": "scientific-blue",
+        "slides": [{
+            "id": "slide-1", "title": "Proton count defines an element", "layout": "blank", "background": "#ffffff",
+            "notes": "Atomic number equals proton count.", "learningObjectives": ["Identify an element by atomic number."],
+            "transition": "instant", "objects": [],
+        }],
+        "assets": [],
+        "courseAssociation": {"courseId": "", "lessonId": "atomic-identity", "resourceIds": ["source-1"]},
+    }
+    generated_section = {"id": "atomic-identity", "title": "Atomic identity", "pageType": "learn", "sectionType": "lesson", "content": [{"type": "slideshow", "presentationDocument": presentation}]}
+    plan = {"id": "atomic-identity", "title": "Atomic identity", "pageType": "learn", "sectionType": "lesson", "sourceIds": ["source-1"]}
+    first = run_section_fill_workflow(plan, generated_section=generated_section)["artifacts"]["section"]["content"][0]
+    second = run_section_fill_workflow(plan, generated_section=generated_section)["artifacts"]["section"]["content"][0]
+
+    assert first["presentationRef"].startswith("lycium-presentation-sha256:")
+    assert first["presentationVersion"] == 1
+    assert first["presentationRef"] == second["presentationRef"]
+    assert first["presentationDocument"] == presentation
+
+
+def test_section_fill_rejects_unsupported_nested_presentation_applications() -> None:
+    presentation = {
+        "version": 1, "id": "deck", "title": "Nested", "theme": "scientific-blue", "assets": [],
+        "courseAssociation": {"courseId": "", "lessonId": "lesson", "resourceIds": []},
+        "slides": [{"id": "slide", "title": "Slide", "layout": "blank", "background": "#fff", "notes": "", "learningObjectives": [], "objects": [{
+            "id": "app", "instanceId": "app-instance", "lineageId": "app-lineage", "type": "slide-application", "applicationId": "slideshow",
+            "config": {}, "interactionMode": "interactive", "permissions": {"allowInteraction": True, "allowAssistance": True},
+            "x": 0, "y": 0, "width": 100, "height": 100, "rotation": 0, "layer": 0,
+            "style": {"stroke": "transparent", "fill": "transparent", "strokeWidth": 0, "fontSize": 24, "opacity": 1, "fontFamily": "sans-serif", "textAlign": "left", "dash": "solid", "fontWeight": 400},
+        }]}],
+    }
+    result = run_section_fill_workflow({"id": "lesson", "title": "Lesson", "pageType": "learn", "sourceIds": []}, generated_section={"id": "lesson", "title": "Lesson", "content": [{"type": "slideshow", "presentationDocument": presentation}]})
+
+    assert result["status"] == "failed"
+    assert any("unsupported embedded application" in issue["message"] for issue in result["issues"])
+
+
 def test_section_fill_workflow_blocks_unfilled_planned_empty_section() -> None:
     outline = run_course_module_outline_workflow(
         prompt="Create an introductory mechanics course",

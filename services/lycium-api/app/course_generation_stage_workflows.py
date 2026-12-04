@@ -8,6 +8,9 @@ while keeping the runner implementations in one place.
 from __future__ import annotations
 
 import re
+import hashlib
+import json
+import math
 from datetime import UTC, datetime
 from typing import Any, Literal
 
@@ -1566,6 +1569,18 @@ def run_section_fill_workflow(
     )
     content_blocks = _items(section.get("content"))
     issues: list[dict[str, Any]] = []
+    for block in content_blocks:
+        if block.get("type") != "slideshow" or "presentationDocument" not in block:
+            continue
+        error = _validate_generated_presentation(block.get("presentationDocument"))
+        if error:
+            issues.append(_issue("error", error, "presentationDocument"))
+            continue
+        snapshot = block["presentationDocument"]
+        canonical = json.dumps(snapshot, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        block["presentationRef"] = f"lycium-presentation-sha256:{hashlib.sha256(canonical.encode('utf-8')).hexdigest()}"
+        block["presentationVersion"] = 1
+        block.setdefault("title", snapshot["title"])
     if not content_blocks:
         issues.append(_issue("error", "Section fill produced no content blocks.", "content"))
     if role == "lesson" and not any(block.get("type") == "conceptCard" for block in content_blocks):
@@ -1585,6 +1600,88 @@ def run_section_fill_workflow(
         },
         artifacts={"section": section, "sectionPlan": section_plan, "plannedSection": planned_section_row},
     )
+
+
+def _validate_generated_presentation(value: Any) -> str | None:
+    """Bound and validate the persisted Slideshow snapshot shape and native app allowlist."""
+    if not isinstance(value, dict):
+        return "Generated Slideshow snapshot must be a document object."
+    try:
+        if len(json.dumps(value, ensure_ascii=False).encode("utf-8")) > 2_000_000:
+            return "Generated Slideshow snapshot exceeds the 2 MB course artifact limit."
+    except (TypeError, ValueError):
+        return "Generated Slideshow snapshot is not JSON serializable."
+    if value.get("version") != 1 or not isinstance(value.get("id"), str) or not isinstance(value.get("title"), str) or len(value["title"]) > 200:
+        return "Generated Slideshow snapshot has an unsupported version or title."
+    if value.get("theme") not in ("scientific-blue", "midnight", "paper"):
+        return "Generated Slideshow snapshot uses an unsupported theme."
+    slides, assets = value.get("slides"), value.get("assets")
+    association = value.get("courseAssociation")
+    if not isinstance(slides, list) or not 1 <= len(slides) <= 500 or not isinstance(assets, list) or len(assets) > 250:
+        return "Generated Slideshow snapshot must contain 1–500 slides and at most 250 assets."
+    asset_ids: set[str] = set()
+    for asset in assets:
+        if not isinstance(asset, dict) or not isinstance(asset.get("id"), str) or asset["id"] in asset_ids or not isinstance(asset.get("mimeType"), str) or not isinstance(asset.get("dataUrl"), str) or len(asset["dataUrl"]) > 1_500_000 or not isinstance(asset.get("width"), (int, float)) or not isinstance(asset.get("height"), (int, float)) or asset["width"] <= 0 or asset["height"] <= 0:
+            return "Generated Slideshow snapshot contains an invalid or duplicate asset."
+        asset_ids.add(asset["id"])
+    if not isinstance(association, dict) or not isinstance(association.get("resourceIds"), list):
+        return "Generated Slideshow snapshot is missing its course association metadata."
+    if any(not isinstance(association.get(key), str) for key in ("courseId", "lessonId")) or any(not isinstance(item, str) for item in association["resourceIds"]):
+        return "Generated Slideshow snapshot has invalid course association identifiers."
+    slide_ids: set[str] = set()
+    object_ids: set[str] = set()
+    instance_ids: set[str] = set()
+    supported_objects = {"stroke", "line", "arrow", "rectangle", "ellipse", "text", "equation", "image", "instrument", "slide-instrument", "slide-application"}
+    supported_layouts = {"title", "title-content", "two-column", "blank"}
+    for slide in slides:
+        if not isinstance(slide, dict) or not isinstance(slide.get("id"), str) or slide["id"] in slide_ids or not isinstance(slide.get("title"), str) or len(slide["title"]) > 300 or not isinstance(slide.get("background"), str) or not re.fullmatch(r"(?:#[\da-fA-F]{3,8}|transparent|none|[a-zA-Z]{1,20}|rgba?\([\d.,%\s]+\))", slide["background"]) or not isinstance(slide.get("notes"), str) or len(slide["notes"]) > 100_000 or not isinstance(slide.get("learningObjectives"), list) or len(slide["learningObjectives"]) > 100 or any(not isinstance(item, str) or len(item) > 500 for item in slide["learningObjectives"]) or not isinstance(slide.get("layout"), str) or slide.get("layout") not in supported_layouts or not isinstance(slide.get("objects"), list) or len(slide["objects"]) > 2_000:
+            return "Generated Slideshow snapshot contains an invalid or duplicate slide."
+        slide_ids.add(slide["id"])
+        for obj in slide["objects"]:
+            if not isinstance(obj, dict) or not isinstance(obj.get("type"), str) or obj.get("type") not in supported_objects or not isinstance(obj.get("id"), str) or obj["id"] in object_ids or not isinstance(obj.get("instanceId"), str) or obj["instanceId"] in instance_ids or not isinstance(obj.get("lineageId"), str) or not isinstance(obj.get("style"), dict):
+                return "Generated Slideshow snapshot contains an invalid or duplicate object."
+            object_ids.add(obj["id"])
+            instance_ids.add(obj["instanceId"])
+            if not all(isinstance(obj.get(key), (int, float)) and math.isfinite(obj[key]) for key in ("x", "y", "width", "height", "rotation", "layer")) or obj["width"] < 0 or obj["height"] < 0:
+                return "Generated Slideshow snapshot contains invalid object geometry."
+            style = obj["style"]
+            if not isinstance(style.get("stroke"), str) or not isinstance(style.get("fill"), str) or not all(isinstance(style.get(key), (int, float)) and math.isfinite(style[key]) for key in ("strokeWidth", "fontSize", "opacity")) or style["strokeWidth"] < 0 or not 1 <= style["fontSize"] <= 512 or not 0 <= style["opacity"] <= 1 or style.get("fontFamily") not in ("sans-serif", "serif") or style.get("textAlign") not in ("left", "center", "right") or style.get("dash") not in ("solid", "dashed") or style.get("fontWeight") not in (400, 600, 700):
+                return "Generated Slideshow snapshot contains invalid object styling."
+            if any(not re.fullmatch(r"(?:#[\da-fA-F]{3,8}|transparent|none|[a-zA-Z]{1,20}|rgba?\([\d.,%\s]+\))", style[key]) for key in ("stroke", "fill")):
+                return "Generated Slideshow snapshot contains an invalid color value."
+            if obj["type"] == "text" and (not isinstance(obj.get("text"), str) or len(obj["text"]) > 100_000):
+                return "Generated Slideshow snapshot contains invalid text."
+            if obj["type"] == "equation" and (not isinstance(obj.get("latex"), str) or len(obj["latex"]) > 20_000):
+                return "Generated Slideshow snapshot contains an invalid equation."
+            if obj["type"] in {"stroke", "line", "arrow"}:
+                points = obj.get("points")
+                if not isinstance(points, list) or len(points) < 2 or any(not isinstance(point, dict) or not all(isinstance(point.get(key), (int, float)) and math.isfinite(point[key]) for key in ("x", "y")) for point in points):
+                    return "Generated Slideshow snapshot contains invalid drawing points."
+            if obj["type"] in {"image", "instrument"} and obj.get("assetId") not in asset_ids:
+                return "Generated Slideshow snapshot refers to a missing visual asset."
+            if obj["type"] == "slide-instrument" and (obj.get("sourceTool") not in ("periodic-table", "blackboard") or obj.get("assetId") not in asset_ids):
+                return "Generated Slideshow snapshot contains an invalid static instrument object."
+            if obj["type"] == "slide-application":
+                if obj.get("applicationId") not in ("periodic-table", "atom-studio") or not isinstance(obj.get("config"), dict) or len(json.dumps(obj["config"], ensure_ascii=False)) > 24_000 or obj.get("interactionMode") not in ("interactive", "readonly"):
+                    return "Generated Slideshow snapshot contains an unsupported embedded application."
+                permissions = obj.get("permissions")
+                if not isinstance(permissions, dict) or type(permissions.get("allowInteraction")) is not bool or type(permissions.get("allowAssistance")) is not bool:
+                    return "Generated Slideshow application must provide boolean permissions."
+                config = obj["config"]
+                allowed_config = {"selectedSymbols", "initialTab"} if obj["applicationId"] == "periodic-table" else {"atomDocument", "atomMode"}
+                if set(config) - allowed_config:
+                    return "Generated Slideshow application contains unsupported configuration fields."
+                if obj["applicationId"] == "periodic-table":
+                    symbols = config.get("selectedSymbols", [])
+                    if not isinstance(symbols, list) or len(symbols) > 3 or any(not isinstance(symbol, str) or not re.fullmatch(r"[A-Z][a-z]?", symbol) for symbol in symbols) or config.get("initialTab", "properties") not in ("properties", "electrons", "trends", "compare"):
+                        return "Generated Slideshow Periodic Table configuration is invalid."
+                else:
+                    if config.get("atomMode", "guided") not in ("guided", "independent", "assessment"):
+                        return "Generated Slideshow Atom Studio mode is invalid."
+                    atom = config.get("atomDocument")
+                    if atom is not None and (not isinstance(atom, dict) or atom.get("version") != 1 or not all(isinstance(atom.get(key), int) and not isinstance(atom.get(key), bool) and atom[key] >= 0 for key in ("protons", "neutrons", "electrons")) or not isinstance(atom.get("orbitals"), list) or atom.get("orbitalSource") not in ("generated", "manual")):
+                        return "Generated Slideshow Atom Studio document is invalid."
+    return None
 
 
 def _concept_cards_from_sections(sections: list[dict[str, Any]]) -> list[dict[str, Any]]:

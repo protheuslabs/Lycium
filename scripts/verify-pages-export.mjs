@@ -9,6 +9,7 @@ const publicSchemaRoot = "https://protheuslabs.github.io/Lycium/schemas/";
 const toolsAppRoot = path.join(repoRoot, "apps/lycium-web/src/app/tools");
 const toolsDirectorySource = path.join(repoRoot, "apps/lycium-web/src/components/Tools/ToolsPage.tsx");
 const utilityRegistrySource = path.join(repoRoot, "apps/lycium-web/src/components/Utilities/utilityRegistry.tsx");
+const embedRegistrySource = path.join(repoRoot, "apps/lycium-web/src/components/Embedding/embedProtocol.ts");
 const requiredSchemas = [
   "lycium-course.schema.json",
   "lycium-program.schema.json",
@@ -71,6 +72,13 @@ for (const utilityId of utilityIds) {
   if (!routeExists(routeRoot, route)) failures.push(`Standalone utility route is missing from the static export: ${basePath}/${route}`);
 }
 
+const embedApplicationIds = existsSync(embedRegistrySource) ? collectEmbedApplicationIds(readFileSync(embedRegistrySource, "utf8")) : [];
+if (embedApplicationIds.length === 0) failures.push("No embeddable native applications were found in the shared embedding registry.");
+for (const applicationId of embedApplicationIds) {
+  const route = `embed/${applicationId}`;
+  if (!routeExists(routeRoot, route)) failures.push(`Native embed route is missing from the static export: ${basePath}/${route}`);
+}
+
 if (!routeExists(routeRoot, "tools")) {
   failures.push(`Tools directory is missing: ${basePath}/tools`);
 } else if (existsSync(toolsDirectorySource)) {
@@ -127,6 +135,7 @@ console.log(`- course: ${basePath}/${courseRoute}`);
 console.log(`- unit: ${basePath}/${unitRoute}`);
 for (const route of toolRoutes) console.log(`- tool: ${basePath}/${route}`);
 for (const utilityId of utilityIds) console.log(`- utility: ${basePath}/utilities/${utilityId}`);
+for (const applicationId of embedApplicationIds) console.log(`- native embed: ${basePath}/embed/${applicationId}`);
 if (expectedBuildSha) console.log(`- build: ${expectedBuildSha}`);
 for (const schemaFile of requiredSchemas) {
   console.log(`- schema: ${basePath}/schemas/${schemaFile}`);
@@ -246,6 +255,13 @@ function collectToolsDirectoryLinks(source) {
 
 function collectUtilityIds(source) {
   return [...new Set([...source.matchAll(/\{\s*id:\s*["']([^"']+)["']/g)].map(match => match[1]))].sort();
+}
+
+function collectEmbedApplicationIds(source) {
+  const start = source.indexOf("export const EMBED_APPLICATIONS");
+  const end = source.indexOf("};", start);
+  if (start < 0 || end < 0) return [];
+  return [...source.slice(start, end).matchAll(/^\s*["']?([a-z][a-z0-9-]*)["']?\s*:\s*\{\s*title:/gm)].map(match => match[1]);
 }
 
 function collectHtmlRoutes(siteRoot) {

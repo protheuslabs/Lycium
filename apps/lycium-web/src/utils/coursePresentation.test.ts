@@ -34,6 +34,9 @@ describe("course presentation", () => {
       { id: "lesson", title: "Reading", content: [{ type: "text", value: "A lesson." }] },
     ];
     expect(courseAssessmentCounts({ ...course, data: { ...course.data, modules: [{ id: "one", title: "One", sections }] } })).toEqual({ quizzes: 2, projects: 1, assessments: 1 });
-    expect(sectionLearningType(sections[2])).toBe("Lesson");
+    expect(sectionLearningType(sections[2]!)).toBe("Lesson");
+    expect(sectionLearningType({ pageType: "apply", sectionType: "assignment", content: [{ type: "toolActivity" }] })).toBe("Assignment");
+    expect(sectionLearningType({ sectionType: "practice", content: [{ type: "toolActivity" }] })).toBe("Practice");
+    expect(sectionLearningType({ pageType: "apply", sectionType: "assessment", content: [{ type: "quiz" }] })).toBe("Assessment");
   });
 });

@@ -141,7 +141,9 @@ Use this skill to make Lycium courses that are teachable, source-backed, and ren
    - do not generate dedicated code or flashcard blocks until renderer support and catalog entries exist
    - project blocks or project sections should include instructions, artifact type, required evidence, rubric reference, source IDs, one canonical submission type, optional submission methods, and grader workflow metadata when applicable
    - use project blocks for projects, labs, simulations, portfolio tasks, practical exams, or other non-quiz evidence that should be graded against a rubric
-   - for lecture-based Learn sections, make a verified Slideshow the primary instructional medium when it adds value; use stable workflow-supplied presentation references and revisions, and embed a validated immutable snapshot only when the workflow supplies it
+   - for lecture-based Learn sections, make a Slideshow the primary instructional medium when it adds value; the section-fill workflow may author a complete `presentationDocument`, validate the supported snapshot contract, derive a content-addressed `presentationRef` and revision, and persist the snapshot with the course version
+   - put focused Periodic Table or Atom Studio demonstrations inside the slide using the registered `slide-application` object; reserve `toolActivity` for learner practice or assignments and avoid duplicating the same demonstration
+   - keep `sectionType: "assignment"` learner-directed and ungraded unless an implemented grader exists; keep formal assessment in a separate quiz-only Apply section
    - treat existing slide `notes` as the canonical explanatory lecture script and transcript; deepen the visible slide rather than repeating it, and keep surrounding section text concise
    - use Quick Tools for temporary utility access instead of permanent calculator/reference cards when the utility is incidental to the lesson
    - do not imply that narration, synchronized captions, video timelines, or progressive Blackboard playback are available unless a supported renderer provides them
