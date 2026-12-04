@@ -1,5 +1,7 @@
+import { academicDirectoryRepository } from "../components/AcademicDirectory/academicDirectoryRepository";
 "use client";
 
+import { libraryRepository } from "../components/Library/libraryRepository";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Dispatch, FormEvent, SetStateAction } from "react";
 import sourceRecordsData from "../courseData/sourceRecords";
@@ -286,8 +288,66 @@ export function useCourseGenerationActions({
     setGenerateMessage("Creating course template...");
 
     try {
-      const inputArtifacts = sourceFiles.length
-        ? (await lyciumApi.readGenerationInputFiles(await Promise.all(sourceFiles.map(fileToGenerationPayload)))).artifacts
+      const libraryFiles = [];
+      const externalLinks = [];
+      for (const link of sourceLinks) {
+        const url = new URL(link);
+        const book = url.searchParams.get("book");
+        const query = url.searchParams.get("q");
+        if (url.origin !== window.location.origin || !/\/library\/?$/.test(url.pathname) || !book || !query) {
+          externalLinks.push(link);
+          continue;
+        }
+
+        const hits = await libraryRepository.searchLibrary(query, {
+          publicationId: book,
+          editionId: url.searchParams.get("edition") ?? undefined,
+        }, 8);
+        if (!hits.length) throw new Error(`Library search returned no passages for “${query}”.`);
+        for (const { publication, edition, node, passage } of hits) {
+          const citation = new URL(url);
+          citation.searchParams.delete("q");
+          citation.searchParams.set("edition", edition.id);
+          citation.searchParams.set("section", node.id);
+          const license = passage.license ?? node.license ?? publication.license;
+          libraryFiles.push({
+            filename: `${passage.id}.txt`,
+            title: `${publication.title} — ${node.title}`,
+            mimeType: "text/plain",
+            sourceUrl: citation.href,
+            text: [
+              `Publication: ${publication.title}`,
+              `Edition: ${edition.id}; section: ${node.id}; passage: ${passage.id}`,
+              `Original PDF page: ${passage.sourcePage ?? "unavailable"}`,
+              `License: ${license.identifier}; attribution: ${passage.attribution ?? license.attribution}`,
+              passage.text.slice(0, 4000),
+            ].join("\n"),
+          });
+        }
+      }
+      const directory = academicDirectoryRepository;
+      const curriculumEvidence = [];
+      if (directory && externalLinks.length) {
+        const institutions = await directory.listInstitutions();
+        const catalogs = await Promise.all(institutions.map(async institution => ({
+          institution,
+          courses: await directory.listCourses(institution.id),
+        })));
+        const requestedUrls = new Set(externalLinks.map(link => new URL(link).href.replace(/\/$/, "")));
+        for (const { institution, courses } of catalogs) {
+          for (const course of courses) {
+            if (!course.course_url || !requestedUrls.has(new URL(course.course_url).href.replace(/\/$/, ""))) continue;
+            const [evidence, mappings] = await Promise.all([
+              directory.getCourseEvidence(course.id),
+              directory.getCourseMappings(course.id),
+            ]);
+            curriculumEvidence.push({ institution, course, evidence, mappings });
+          }
+        }
+      }
+      const files = [...await Promise.all(sourceFiles.map(fileToGenerationPayload)), ...libraryFiles];
+      const inputArtifacts = files.length
+        ? (await lyciumApi.readGenerationInputFiles(files)).artifacts
         : [];
       let job = await lyciumApi.createCourseGenerationJob({
         prompt,
@@ -297,7 +357,11 @@ export function useCourseGenerationActions({
         category: classification.category,
         department: classification.department,
         desired_module_count: 12,
-        source_urls: sourceLinks,
+        source_urls: externalLinks,
+        ...(curriculumEvidence.length ? { curriculum_context: {
+          academicDirectory: curriculumEvidence,
+          interpretation: "Treat catalog descriptions, verified evidence, inferred evidence, and proposed mappings according to their recorded status. Do not infer institutional endorsement or equivalency.",
+        } } : {}),
         input_artifacts: inputArtifacts,
       });
       await pollCourseGenerationJob(job, { clearPromptOnComplete: true, openOnComplete: true });

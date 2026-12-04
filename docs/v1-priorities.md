@@ -64,3 +64,5 @@ The V1 stack is complete when a learner can use Lycium's chemistry course from d
 ## Course production checkpoint
 
 Section planning now carries instructional methods into section fill through the existing generation outline. Plans can also preserve supplied capability gaps for review. The content-format catalog continues to define which methods have renderer support. The production milestone still requires Academic Directory and Library evidence in generation requests, versioned presentation references, parameterized practice integration, and a reviewed chemistry outline and representative module.
+
+The generation form can now resolve explicit official catalog links to Academic Directory evidence and accept focused Library search links as source excerpts. This checkpoint establishes the request handoff. Hosted production runs, persisted presentation references, parameterized practice, and the representative chemistry module still require verification or implementation.

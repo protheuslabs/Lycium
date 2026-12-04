@@ -216,3 +216,5 @@ When the user adds a new course-generation rule:
 2. Add or update the repo policy in `COURSE_GENERATION_RULES.md`.
 3. If the backend generator is affected, update `services/lycium-api/app/generation.py`.
 4. If existing local courses violate the rule, migrate them.
+
+For the built-in generation form, add the official catalog course URL from the Academic Directory to include its curriculum evidence and mapping status. To supply bounded Library evidence, add a same-origin Library URL with `book` and `q` query parameters, plus `edition` when pinning an edition. Use focused concept queries for each part of the course, including later chapters. Record missing evidence separately from inferred scope.
