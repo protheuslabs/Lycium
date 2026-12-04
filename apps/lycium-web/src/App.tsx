@@ -22,6 +22,7 @@ import sourceRecordsData from "./courseData/sourceRecords";
 import type { CourseEntry } from "./courseTypes";
 import { hostedSupabaseCourseRepository } from "./courseData/supabaseCourseRepository";
 import { useSupabaseCourseAuth } from "./courseData/supabaseCourseAuth";
+import { useCourseEnrollments } from "./hooks/useCourseEnrollments";
 import { useAgentSettings } from "./hooks/useAgentSettings";
 import { describeAiConnectionReadiness } from "./utils/aiConnectionReadiness";
 import { useConfiguredCourses } from "./hooks/useConfiguredCourses";
@@ -60,6 +61,7 @@ function App({ initialPath }: AppProps = {}) {
   const [hostedCourseLoadError, setHostedCourseLoadError] = useState(false);
   const [hostedCourseLoading, setHostedCourseLoading] = useState(false);
   const courseAuthoringAuth = useSupabaseCourseAuth();
+  const courseEnrollment = useCourseEnrollments(courseAuthoringAuth.session);
   const currentPath = `${pathname ?? resolvedInitialPath}${routeSearch}`;
   const [courseKeyToOpenInEditMode, setCourseKeyToOpenInEditMode] = useState<string | null>(null);
   const [pageBehindSettingsPath, setPageBehindSettingsPath] = useState(() => {
@@ -479,7 +481,7 @@ function App({ initialPath }: AppProps = {}) {
       ) : (routeCourses.length === 0 && (courseLoad.loading || courseLoad.error)) || (viewRoute.kind === "program" && courseLoad.programsLoading) ? (
         <CourseLoadState error={courseLoad.error} />
       ) : viewRoute.kind === "landing" || viewRoute.kind === "learning" ? (
-        <LearnerPages page={viewRoute.kind} courses={routeCourses} onOpenCourse={openCourseByEntry} onOpenSection={pushSectionPath} />
+        <LearnerPages page={viewRoute.kind} courses={routeCourses} onOpenCourse={openCourseByEntry} onOpenSection={pushSectionPath} auth={courseAuthoringAuth} enrollment={courseEnrollment} />
       ) : viewRoute.kind === "home" || viewRoute.kind === "studio" ? (
         <CourseCatalog
           studioMode={viewRoute.kind === "studio"}
@@ -532,7 +534,7 @@ function App({ initialPath }: AppProps = {}) {
           onOpenCourse={openCourseByEntry} onOpenCatalog={routeToHome} onSubmitArtifact={submitProgramArtifact}
         />
       ) : viewRoute.kind === "course" && !viewRoute.unitSlug && selectedCourse ? (
-        <CourseOverview course={selectedCourse} sources={sourceRecordsData.sources} onOpenCourse={openCourseByEntry} onOpenSection={pushSectionPath} />
+        <CourseOverview course={selectedCourse} sources={sourceRecordsData.sources} onOpenCourse={openCourseByEntry} onOpenSection={pushSectionPath} auth={courseAuthoringAuth} enrollment={courseEnrollment} />
       ) : (
         <CourseLearningLayout
           key={selectedCourse?.key ?? "no-course"}

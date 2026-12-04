@@ -109,6 +109,69 @@ export function useSupabaseCourseAuth() {
     return () => { cancelled = true; };
   }, []);
 
+  useEffect(() => {
+    if (!session || !projectUrl || !publishableKey) return;
+    let cancelled = false;
+    let refreshing = false;
+    const refresh = async () => {
+      if (refreshing) return;
+      const latest = readStoredSession();
+      if (!latest || latest.refreshToken !== session.refreshToken) return;
+      refreshing = true;
+      try {
+        const response = await fetch(`${projectUrl}/auth/v1/token?grant_type=refresh_token`, {
+          method: "POST",
+          headers: { apikey: publishableKey, "Content-Type": "application/json" },
+          body: JSON.stringify({ refresh_token: latest.refreshToken }),
+        });
+        if (!response.ok) {
+          if (response.status < 500 && response.status !== 429) {
+            saveSession(null);
+            if (!cancelled) {
+              setSession(null);
+              setMessage("Your session expired. Request a new sign-in link.");
+            }
+          } else if (!cancelled) {
+            setMessage("Could not renew your session. Lycium will retry when you return to this tab.");
+          }
+          return;
+        }
+        const refreshed = await response.json();
+        const renewed: SupabaseCourseSession = {
+          userId: refreshed.user.id,
+          email: refreshed.user.email ?? latest.email,
+          accessToken: refreshed.access_token,
+          refreshToken: refreshed.refresh_token,
+          expiresAt: Date.now() + Number(refreshed.expires_in ?? 3600) * 1000,
+        };
+        saveSession(renewed);
+        if (!cancelled) {
+          setSession(renewed);
+          setMessage("");
+        }
+      } catch {
+        if (!cancelled) setMessage("Could not renew your session. Lycium will retry when you return to this tab.");
+      } finally {
+        refreshing = false;
+      }
+    };
+    const timer = window.setTimeout(refresh, Math.max(0, session.expiresAt - Date.now() - 60_000));
+    const refreshIfNeeded = () => {
+      if (session.expiresAt <= Date.now() + 60_000) void refresh();
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") refreshIfNeeded();
+    };
+    window.addEventListener("focus", refreshIfNeeded);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      window.removeEventListener("focus", refreshIfNeeded);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, [session]);
+
   const sendSignInLink = useCallback(async (email: string) => {
     if (!projectUrl || !publishableKey) throw new Error("Hosted course storage is not configured.");
     setBusy(true); setMessage("");
@@ -136,4 +199,4 @@ export function useSupabaseCourseAuth() {
   return { session, message, busy, restoring, sendSignInLink, signOut };
 }
 
-export type LyciumAccountAuth = ReturnType<typeof useSupabaseCourseAuth>;
+export type { LyciumAccountAuth } from "../courseTypes";

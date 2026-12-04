@@ -68,6 +68,7 @@
 .overview-section-identity { display: flex; align-items: center; gap: .75rem; }
 .overview-section-identity > span { min-width: 0; overflow-wrap: anywhere; }
 .overview-module li[data-state="completed"] .overview-section-identity > svg { color: var(--lycium-color-accent); }
+.course-enrollment-error { margin: .75rem 0 0; color: var(--lycium-color-danger, #b42318); font-size: .875rem; }
 @media (max-width: 700px) {
   .overview-heading h1 { font-size: 2rem; }
   .overview-heading > button { width: 100%; justify-content: space-between; }

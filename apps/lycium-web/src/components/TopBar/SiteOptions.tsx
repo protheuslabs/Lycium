@@ -1,9 +1,10 @@
-import { useId, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import { Ellipsis, LogIn, Settings, SquarePen, UserRound } from "lucide-react";
 import Link from "next/link";
 import { SETTINGS_PATH, STUDIO_PATH } from "../../utils/courseRouting";
 import LoginDialog from "../Account/LoginDialog";
-import type { LyciumAccountAuth } from "../../courseData/supabaseCourseAuth";
+import type { LyciumAccountAuth } from "../../courseTypes";
+import { REQUEST_ACCOUNT_OPEN_EVENT } from "../../utils/accountEvents";
 
 export default function SiteOptions({ onOpenSettings, auth }: {
   onOpenSettings?: (event: MouseEvent<HTMLAnchorElement>) => void;
@@ -13,6 +14,11 @@ export default function SiteOptions({ onOpenSettings, auth }: {
   const popover = useRef<HTMLElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [isAccountOpen, setIsAccountOpen] = useState(false);
+  useEffect(() => {
+    const openAccount = () => setIsAccountOpen(true);
+    window.addEventListener(REQUEST_ACCOUNT_OPEN_EVENT, openAccount);
+    return () => window.removeEventListener(REQUEST_ACCOUNT_OPEN_EVENT, openAccount);
+  }, []);
   return (
     <>
       <button className="top-bar-tool" type="button" popoverTarget={id} aria-label="More options" title="More options" aria-expanded={isOpen} onKeyDown={(event) => {

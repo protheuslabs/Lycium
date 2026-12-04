@@ -1,6 +1,6 @@
-import { academicDirectoryRepository } from "../components/AcademicDirectory/academicDirectoryRepository";
 "use client";
 
+import { academicDirectoryRepository } from "../components/AcademicDirectory/academicDirectoryRepository";
 import { libraryRepository } from "../components/Library/libraryRepository";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Dispatch, FormEvent, SetStateAction } from "react";

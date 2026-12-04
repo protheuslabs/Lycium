@@ -8,8 +8,7 @@ import SiteSearch from "./SiteSearch";
 import SiteOptions from "./SiteOptions";
 import QuickToolsLauncher from "../Utilities/QuickToolsLauncher";
 import { ASSESSMENTS_PATH, COURSE_CATALOG_PATH, LIBRARY_PATH, LYCIUM_ROUTE_ROOT, MY_LEARNING_PATH, PRACTICE_PATH, TOOLS_PATH } from "../../utils/courseRouting";
-import type { RouteInfo } from "../../courseTypes";
-import type { LyciumAccountAuth } from "../../courseData/supabaseCourseAuth";
+import type { LyciumAccountAuth, RouteInfo } from "../../courseTypes";
 
 type TopBarProps = {
   onOpenCatalog?: () => void;

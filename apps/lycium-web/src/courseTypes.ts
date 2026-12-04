@@ -46,6 +46,15 @@ export type SupabaseCourseSession = {
   expiresAt: number;
 };
 
+export type LyciumAccountAuth = {
+  session: SupabaseCourseSession | null;
+  message: string;
+  busy: boolean;
+  restoring: boolean;
+  sendSignInLink: (email: string) => Promise<void>;
+  signOut: () => Promise<void>;
+};
+
 export type AgentModelRecord = LyciumAgentModelRecord;
 export type AgentProviderRecord = LyciumAgentProviderRecord;
 export type AgentKeyRecord = LyciumAgentKeyRecord;

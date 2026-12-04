@@ -9,9 +9,18 @@ import ContinueLearning from "./ContinueLearning";
 import MyLearningControls from "./MyLearningControls";
 import PracticeList from "./PracticeList";
 
-type MyLearningProps = { library: LearningLibrary; onOpenCourse: (course: CourseEntry) => void; onOpenSection: (course: CourseEntry, section: CourseSection) => void };
+type MyLearningProps = {
+  library: LearningLibrary;
+  onOpenCourse: (course: CourseEntry) => void;
+  onOpenSection: (course: CourseEntry, section: CourseSection) => void;
+  isAuthenticated: boolean;
+  isRestoringAuth: boolean;
+  isLoadingEnrollments: boolean;
+  enrollmentError: string;
+  onRequestSignIn: () => void;
+};
 
-export default function MyLearning({ library, onOpenCourse, onOpenSection }: MyLearningProps) {
+export default function MyLearning({ library, onOpenCourse, onOpenSection, isAuthenticated, isRestoringAuth, isLoadingEnrollments, enrollmentError, onRequestSignIn }: MyLearningProps) {
   const [view, setView] = useState<LearningView>("active");
   const [query, setQuery] = useState("");
   const [subject, setSubject] = useState("all");
@@ -26,13 +35,19 @@ export default function MyLearning({ library, onOpenCourse, onOpenSection }: MyL
         <h1>My Learning</h1>
         <Link href={COURSE_CATALOG_PATH} className="learner-text-link">Explore courses<ArrowRight size={17} aria-hidden="true" /></Link>
       </header>
+      {!isAuthenticated && !isRestoringAuth && <aside className="my-learning-account-notice">
+        <span>Sign in to save course enrollments to your account. Public courses remain available without an account.</span>
+        <button type="button" className="learner-text-link" onClick={onRequestSignIn}>Sign in</button>
+      </aside>}
+      {isLoadingEnrollments && <p className="my-learning-status" role="status">Loading your enrolled courses…</p>}
+      {enrollmentError && <p className="my-learning-status my-learning-status--error" role="alert">{enrollmentError}</p>}
       {library.active[0] && (
         <section className="dashboard-continue" aria-labelledby="continue-heading">
           <h2 id="continue-heading">Continue learning</h2>
           <ContinueLearning item={library.active[0]} onOpenCourse={onOpenCourse} />
         </section>
       )}
-      <PracticeList items={library.active} onOpenSection={onOpenSection} />
+      {isAuthenticated && <PracticeList items={library.active} onOpenSection={onOpenSection} />}
       <section className="my-learning-courses" aria-labelledby="my-courses-heading">
         <header className="learner-section-heading"><h2 id="my-courses-heading">Your courses</h2></header>
         <MyLearningControls view={view} query={query} subject={subject} sort={sort} subjects={subjects} counts={{ active: library.active.length, completed: library.completed.length, all: library.active.length + library.completed.length }} onViewChange={setView} onQueryChange={setQuery} onSubjectChange={setSubject} onSortChange={setSort} />
@@ -40,11 +55,11 @@ export default function MyLearning({ library, onOpenCourse, onOpenSection }: MyL
           {items.length > 0 ? <div className="learning-course-grid my-learning-list">{items.map((item) => <LearningCourseCard key={item.course.key} item={item} showProgress returnTo="learning" onOpenCourse={onOpenCourse} />)}</div> : <div className="learner-empty">
             <BookOpen size={32} aria-hidden="true" />
             <h3>{isFiltered ? "No matching courses" : !hasLearning ? "Find your first course" : view === "completed" ? "No completed courses yet" : view === "active" ? "You're all caught up" : "Your learning library"}</h3>
-            <p>{isFiltered ? "Try a different title, topic, or subject." : !hasLearning ? "You haven't started a course yet." : view === "completed" ? "Completed courses will appear here." : view === "active" ? "There are no courses in progress." : "Start a course to save your progress here."}</p>
+            <p>{isFiltered ? "Try a different title, topic, or subject." : !hasLearning ? isAuthenticated ? "Enroll in a published course to add it here." : "You haven't started a course yet." : view === "completed" ? "Completed courses will appear here." : view === "active" ? "There are no courses in progress." : "Start a course to save your progress here."}</p>
             {isFiltered ? <button type="button" className="learner-text-link" onClick={() => { setQuery(""); setSubject("all"); }}>Clear filters</button> : <Link className="learner-primary-link" href={COURSE_CATALOG_PATH}>Explore courses<ArrowRight size={18} aria-hidden="true" /></Link>}
           </div>}
         </section>
-        <p className="learner-storage-label">Progress saved on this device</p>
+        <p className="learner-storage-label">{isAuthenticated ? "Course enrollments are saved to your account. Learning progress remains on this device." : "Progress saved on this device"}</p>
       </section>
     </main>
   );

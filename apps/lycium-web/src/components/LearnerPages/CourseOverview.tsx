@@ -1,8 +1,11 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, ClipboardCheck, Clock, Layers } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { CourseEntry, CourseSection } from "../../courseTypes";
+import type { LyciumAccountAuth } from "../../courseTypes";
+import type { LyciumCourseEnrollment } from "../../runtime/supabaseCourseEnrollmentRepository";
+import { requestAccountOpen } from "../../utils/accountEvents";
 import { useLearningLibrary } from "../../hooks/useLearningLibrary";
 import { COURSE_CATALOG_PATH, LYCIUM_ROUTE_ROOT, MY_LEARNING_PATH } from "../../utils/courseRouting";
 import { courseAssessmentCounts, courseDurationLabel, courseLearningOutcomes, courseLevelLabel } from "../../utils/coursePresentation";
@@ -17,17 +20,29 @@ import type { SourceRecord } from "../ContentView/contentViewTypes";
 import { mergeSourceRecords, normalizeCourseSourceRecords } from "../CourseEditing/courseEditPrimitives";
 import { collectReferencedCourseSourceIds } from "../CourseLearningLayout/sourceReferences";
 
-export default function CourseOverview({ course, sources, onOpenCourse, onOpenSection }: {
+export default function CourseOverview({ course, sources, onOpenCourse, onOpenSection, auth, enrollment }: {
   course: CourseEntry;
   sources: SourceRecord[];
   onOpenCourse: (course: CourseEntry) => void;
   onOpenSection: (course: CourseEntry, section: CourseSection) => void;
+  auth: LyciumAccountAuth;
+  enrollment: {
+    enrollments: LyciumCourseEnrollment[];
+    loading: boolean;
+    error: string;
+    enroll: (courseId: string) => Promise<LyciumCourseEnrollment>;
+  };
 }) {
   const searchParams = useSearchParams();
   const returnPath = searchParams.get("from") === "learning" ? MY_LEARNING_PATH : searchParams.get("from") === "home" ? LYCIUM_ROUTE_ROOT : COURSE_CATALOG_PATH;
   const library = useLearningLibrary([course]);
   const item = library.items[0];
   const sections = course.data.modules.flatMap((module) => module.sections);
+  const hostedCourseId = course.key.startsWith("hosted:") ? course.key.slice("hosted:".length) : null;
+  const enrollmentRecord = hostedCourseId ? enrollment.enrollments.find((record) => record.course_id === hostedCourseId) : undefined;
+  const isEnrolled = Boolean(enrollmentRecord && enrollmentRecord.status !== "withdrawn");
+  const [isEnrolling, setIsEnrolling] = useState(false);
+  const [enrollmentMessage, setEnrollmentMessage] = useState("");
   const duration = courseDurationLabel(course);
   const level = courseLevelLabel(course);
   const outcomes = courseLearningOutcomes(course);
@@ -50,6 +65,26 @@ export default function CourseOverview({ course, sources, onOpenCourse, onOpenSe
     lessonCount ? `${lessonCount} ${lessonCount === 1 ? "lesson" : "lessons"}` : "",
     reviewCount ? `${reviewCount} ${reviewCount === 1 ? "review" : "reviews"}` : "",
   ].filter(Boolean).join(" · ");
+  const handlePrimaryAction = async () => {
+    setEnrollmentMessage("");
+    if (hostedCourseId && !auth.session) {
+      requestAccountOpen();
+      return;
+    }
+    if (hostedCourseId && !isEnrolled) {
+      setIsEnrolling(true);
+      try {
+        await enrollment.enroll(hostedCourseId);
+        onOpenCourse(course);
+      } catch (error) {
+        setEnrollmentMessage(error instanceof Error ? error.message : "Unable to enroll in this course.");
+      } finally {
+        setIsEnrolling(false);
+      }
+      return;
+    }
+    onOpenCourse(course);
+  };
 
   return (
     <div className="learner-page-shell">
@@ -63,9 +98,10 @@ export default function CourseOverview({ course, sources, onOpenCourse, onOpenSe
             </div>
             <h1>{course.title}</h1>
             {course.data.shortDescription && <p className="overview-description">{course.data.shortDescription}</p>}
-            <button type="button" className="learner-primary-link" disabled={!sections.length} onClick={() => onOpenCourse(course)}>
-              {item?.completed ? "Review course" : item?.started ? "Resume course" : "Start course"}<ArrowRight size={18} aria-hidden="true" />
+            <button type="button" className="learner-primary-link" disabled={!sections.length || isEnrolling || enrollment.loading || auth.restoring} onClick={() => void handlePrimaryAction()}>
+              {auth.restoring ? "Checking account…" : isEnrolling ? "Enrolling…" : hostedCourseId && !auth.session ? "Sign in to enroll" : hostedCourseId && !isEnrolled ? "Enroll and start learning" : item?.completed ? "Review course" : item?.started ? "Resume course" : "Start course"}<ArrowRight size={18} aria-hidden="true" />
             </button>
+            {enrollmentMessage && <p className="course-enrollment-error" role="alert">{enrollmentMessage}</p>}
             <dl className="overview-facts">
               <div><dt><Layers size={16} aria-hidden="true" />Curriculum</dt><dd>{course.data.modules.length} modules · {sections.length} sections</dd></div>
               {level && <div><dt>Level</dt><dd>{level}</dd></div>}
