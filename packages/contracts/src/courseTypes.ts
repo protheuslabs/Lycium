@@ -131,7 +131,13 @@ export type LyciumCourseBlock = {
   assistance?: "guided" | "independent" | "assessment";
   initialDocument?: unknown;
   presentationRef?: string;
+  /** Stable revision of the authored presentation snapshot embedded in this course version. */
+  presentationVersion?: number;
+  /** Immutable Slideshow document snapshot, validated by the Slideshow renderer. */
+  presentationDocument?: unknown;
   slideIndices?: number[];
+  /** Optional expression to prefill when the lesson's Quick Tools calculator is opened. */
+  utilityInitialInput?: string;
   title?: string;
   value?: string;
   url?: string;

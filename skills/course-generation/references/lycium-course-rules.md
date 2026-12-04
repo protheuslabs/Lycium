@@ -295,6 +295,14 @@ Canonical module/week-summary concept-card block:
 - Do not store health state inside course JSON. Store it in separate operational records so the course artifact stays portable and stable.
 - Feedback records may include the latest rating, rating events, optional written notes, feedback magnitude, source suggestions, and timestamps.
 - Store magnitude as a numeric 1-3 value; UI emoji are only presentation.
+
+## Multimedia lecture composition
+
+- Lecture sections may use a verified Slideshow as their primary instructional medium; choose it for educational value, not to meet a component quota.
+- Use the existing slide `notes` as the canonical explanatory script and transcript. Scripts explain the visual and do not simply repeat visible slide content. Keep surrounding text concise and do not duplicate a complete lecture article.
+- Pin verified presentation references and revisions. Include snapshots only when a production workflow validates and stores them with the course revision.
+- Use native instruments for focused demonstrations only when their real embedded configurations fit the intended learning objective. Use Quick Tools for temporary utilities instead of permanent lesson cards.
+- Do not claim narration, timed captions, synchronized video/Blackboard playback, or other unavailable multimedia behavior.
 - Use `unknown`, `healthy`, `watch`, and `needs_review` as the coarse health statuses.
 - Treat `watch` as a reviewer queue signal and `needs_review` as a revision or publish blocker unless an explicit reviewer override is recorded.
 - Suggested sources should be reviewed before they become central source records or cited course material.

@@ -68,6 +68,17 @@ Choose and combine formats to teach the assigned outcomes. Examples describe fie
 
 Keep content atomic and editable. Graded assessment belongs in its separate Apply workflow. Keep the course-structure rules below, including the concept inventory at the end of each lesson.
 
+## Multimedia lecture composition
+
+- Treat each section according to its purpose. Lecture sections should ordinarily use a coherent Slideshow presentation as their primary instruction when a verified presentation is available; reading, assignment, laboratory, practice, assessment, and summary sections retain their appropriate primary formats.
+- Use the existing Slideshow document and renderer. A slideshow block must reference a workflow-supplied stable `presentationRef` and `presentationVersion`. Include `presentationDocument` only when the workflow supplies a validated immutable snapshot that will be stored with the course revision; do not fabricate a reference or snapshot.
+- Existing slide `notes` are the canonical instructional script. Explain the reasoning behind the slide's visual, rather than transcribing its bullet points. The lecture player exposes the current slide's notes as the transcript.
+- Plan a sequence that teaches the objective in prerequisite order. Choose slide count and media based on instructional scope, not quotas. Keep standalone section text concise for objectives, directions, context, and reading/source references; do not duplicate the lecture as an article.
+- Use a native instrument as a focused teacher demonstration only when its available configuration supports the objective. Distinguish demonstration from independent practice and assignment. Do not claim grading or durable activity-state storage unless implemented.
+- Use Quick Tools for temporary calculator/reference access. Do not add permanent utility cards merely because an example involves a calculation. Do not expose utilities in an assessment if its assistance policy disallows them.
+- Record stable source IDs on the presentation block and/or its surrounding instructional block. Use only verified source records and preserve provenance.
+- Do not imply narrated audio, timed captions, synchronized Blackboard playback, or video timeline support unless the selected renderer actually provides it.
+
 ## Course Structure Rules
 
 - Choose exactly one learner-facing pacing label for the whole course: `Module` or `Week`.

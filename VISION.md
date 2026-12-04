@@ -1,5 +1,11 @@
 # Lycium Product Vision
 
+## Instructional presentation direction
+
+Lecture sections should increasingly behave like authored multimedia classes: a coherent Slideshow sequence carries the primary lesson, while the existing slide `notes` carry the canonical explanatory script and learner transcript. Slides may combine readable text, scientific illustrations, equations, diagrams, and focused native instrument demonstrations. Reading, practice, assignments, labs, and assessments remain distinct section experiences. Temporary utilities remain available through Quick Tools rather than occupying lesson space by default.
+
+The current implementation is an initial step, not a synchronized lecture engine. It reuses Slideshow documents and rendering, pins an immutable presentation snapshot and revision in a course version, exposes the active slide script, and embeds supported instruments. Narration, timed captions, synchronized video, and progressive Blackboard drawing remain future work; deterministic rendering and scientific behavior should remain separate from any future probabilistic teacher.
+
 ## Mission
 
 Turn the internet's best knowledge into trustworthy, personalized, complete learning paths.

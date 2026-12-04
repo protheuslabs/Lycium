@@ -531,7 +531,7 @@ export default function EditableContentBlock({
 
     case "slideshow": {
       return editShell(
-        <CourseSlideshowBlock presentationRef={block.presentationRef} slideIndices={block.slideIndices} />,
+        <CourseSlideshowBlock presentationRef={block.presentationRef} presentationVersion={block.presentationVersion} presentationDocument={block.presentationDocument} slideIndices={block.slideIndices} utilityInitialInput={block.utilityInitialInput} />,
         <EditPencilButton label="Edit presentation reference" onClick={() => promptForText("Presentation reference", block.presentationRef, (presentationRef) => updateBlock({ ...block, presentationRef }))} />,
       );
     }

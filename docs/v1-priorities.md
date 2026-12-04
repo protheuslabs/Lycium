@@ -40,9 +40,17 @@ This is the canonical current delivery sequence. It describes what to integrate 
 - The hosted Academic Directory links its proposed BYU CHEM 105 topical resource to the published atomic-structure module. The UI labels it as partial and not institutionally endorsed.
 - A persistent publishing workflow validates the course fixture, stores course revisions, publishes the reviewed revision, and checks anonymous directory/course access. Owner-authenticated draft editing still requires a signed-in account to verify end to end.
 - Course documents can embed existing Atom Studio, Periodic Table, Element Lookup, and Scientific Calculator components through the renderer-backed `toolActivity` block. A `slideshow` block resolves a stable reference to the existing atomic-structure demo deck and reuses Slideshow's slide-object renderer.
+- Lecture sections can carry a pinned Slideshow revision and validated immutable document snapshot with the course version. Slide notes are exposed as the active lecture transcript; the focused average-atomic-mass reference lecture uses Quick Tools for its incidental calculator and a responsive Periodic Table demonstration.
 - The atomic-structure demonstration now includes four teaching lessons, Library and NIST references, native interactive activities, a randomized practice bank, a separate assessment, and a summary. It remains a focused module rather than a full chemistry course.
 - Practice and assessment attempts currently use the existing browser-local progress storage. They are not durable student records and do not synchronize across accounts or devices.
 - The active generation pipeline receives the renderer-backed activity formats and validation fixture coverage. Live model generation was not verified in the local environment because the local API/model service was unavailable; fixture validation is not evidence of live generation.
+
+## Multimedia lecture checkpoint — 2026-12-04
+
+- The average-atomic-mass lesson is now presentation-first, with a 12-slide, source-referenced lecture snapshot pinned at revision 1 in the course document. It teaches isotope weighting through data inspection, abundance checks, products, summation, and reasonableness checks. The scripts are stored in each slide's existing `notes` field and presented as the learner transcript.
+- The course lecture player supports previous/next, slide selection, restart, transcript visibility, keyboard navigation, expanded/fullscreen mode where the browser supports it, and Quick Tools. The optional calculator input is supplied by the lecture block.
+- The lesson demonstrates chlorine using the existing Periodic Table in its compact presentation mode. Course container styling reduces nested padding and adapts the table and Atom Studio to narrow lesson widths.
+- Deterministic contract/unit tests and browser checks are still pending. This local reference revision is not yet evidence of an owner-authored hosted course publication or a successful live generation run. Narration, timed captions, synchronized video, and progressive Blackboard playback remain deferred.
 
 ## Acceptance direction
 

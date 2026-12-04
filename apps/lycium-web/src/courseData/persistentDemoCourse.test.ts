@@ -5,6 +5,7 @@ import courseData from "./persistentDemoCourse.json";
 import { normalizePayload } from "../components/Quiz/quizNormalization";
 import { areSelectionsCorrect } from "../components/Quiz/quizAttempts";
 import type { ContentBlock } from "../components/ContentView/contentViewTypes";
+import { parseSlideshow } from "../components/Slideshow/slideshowModel";
 
 describe("persistent chemistry demonstration course", () => {
   it("satisfies the portable course validation contract and references hosted Library content", () => {
@@ -23,8 +24,12 @@ describe("persistent chemistry demonstration course", () => {
     expect(sections.map(section => section.id)).toContain("atomic-identity-and-isotope-notation");
     const blocks = sections.flatMap(section => section.content as ContentBlock[]);
     const toolIds = blocks.filter(block => block.type === "toolActivity").map(block => block.toolId);
-    expect(toolIds).toEqual(["periodic-table", "atom-studio", "element-lookup", "scientific-calculator"]);
+    expect(toolIds).toEqual(["periodic-table", "atom-studio", "periodic-table"]);
     expect(blocks.some(block => block.type === "slideshow" && block.presentationRef === "chemistry-atomic-structure-demo")).toBe(true);
+    const averageMass = sections.find(section => section.id === "average-atomic-mass");
+    const lectureBlock = averageMass?.content.find(block => block.type === "slideshow") as ContentBlock | undefined;
+    expect(lectureBlock).toMatchObject({ type: "slideshow", presentationRef: "chemistry-average-atomic-mass-v1", presentationVersion: 1 });
+    expect(parseSlideshow(lectureBlock?.presentationDocument).slides).toHaveLength(12);
     const quizzes = blocks.filter(block => block.type === "quiz");
     expect(quizzes).toHaveLength(2);
     expect(quizzes[0]?.questionBank).toHaveLength(15);

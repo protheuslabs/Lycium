@@ -1,34 +1,94 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, FileText, Maximize2, Minimize2, RotateCcw } from "lucide-react";
 import { createChemistryDemoLecture } from "../Slideshow/chemistryDemoLecture";
-import { orderSlideshowObjects } from "../Slideshow/slideshowModel";
+import { createChemistryAverageMassLecture } from "../Slideshow/chemistryAverageMassLecture";
+import { orderSlideshowObjects, parseSlideshow } from "../Slideshow/slideshowModel";
 import SlideObjectView from "../Slideshow/SlideObjectView";
+import QuickToolsLauncher from "../Utilities/QuickToolsLauncher";
+import type { SlideshowDocument, SlideshowSlide } from "../Slideshow/slideshowModel";
 import "../Slideshow/slideshow.css";
 
-const COURSE_PRESENTATION_REF = "chemistry-atomic-structure-demo";
+const LEGACY_CHEMISTRY_PRESENTATION = "chemistry-atomic-structure-demo";
+const AVERAGE_MASS_PRESENTATION = "chemistry-average-atomic-mass-v1";
+type PresentationSlide = { slide: SlideshowSlide; sourceIndex: number };
 
-export default function CourseSlideshowBlock({ presentationRef, slideIndices }: { presentationRef?: string; slideIndices?: number[] }) {
-  const document = useMemo(() => presentationRef === COURSE_PRESENTATION_REF ? createChemistryDemoLecture() : null, [presentationRef]);
-  const slides = useMemo(() => {
-    if (!document) return [];
-    return Array.isArray(slideIndices) && slideIndices.length
-      ? slideIndices.map(index => document.slides[index]).filter((slide): slide is NonNullable<typeof slide> => Boolean(slide))
-      : document.slides;
-  }, [document, slideIndices]);
+function resolvePresentation(presentationRef: string | undefined, snapshot: unknown): SlideshowDocument | null {
+  if (snapshot !== undefined) {
+    try { return parseSlideshow(snapshot); } catch { return null; }
+  }
+  if (presentationRef === AVERAGE_MASS_PRESENTATION) return createChemistryAverageMassLecture();
+  return presentationRef === LEGACY_CHEMISTRY_PRESENTATION ? createChemistryDemoLecture() : null;
+}
+
+export default function CourseSlideshowBlock({ presentationRef, presentationVersion, presentationDocument, slideIndices, utilityInitialInput }: {
+  presentationRef?: string;
+  presentationVersion?: number;
+  presentationDocument?: unknown;
+  slideIndices?: number[];
+  utilityInitialInput?: string;
+}) {
+  const presentation = useMemo(() => resolvePresentation(presentationRef, presentationDocument), [presentationRef, presentationDocument]);
+  const slides = useMemo<PresentationSlide[]>(() => {
+    if (!presentation) return [];
+    const indices = Array.isArray(slideIndices) && slideIndices.length ? slideIndices : presentation.slides.map((_, index) => index);
+    return indices.flatMap(sourceIndex => presentation.slides[sourceIndex] ? [{ slide: presentation.slides[sourceIndex]!, sourceIndex }] : []);
+  }, [presentation, slideIndices]);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [showTranscript, setShowTranscript] = useState(true);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const rootRef = useRef<HTMLElement>(null);
   const active = slides[activeIndex];
-  if (!document || !active) return <p className="source-missing">This presentation is not available in this course revision.</p>;
 
-  return <section className="course-slideshow" aria-label="Course slideshow">
-    <div className="course-slideshow-stage">
-      <svg viewBox="0 0 1280 720" role="img" aria-label={active.title}>
-        <defs><marker id={`course-arrow-${active.id}`} markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0L8 3L0 6Z" fill="context-stroke" /></marker></defs>
-        <rect width="1280" height="720" fill={active.background} />
-        {orderSlideshowObjects(active.objects).map(item => <SlideObjectView key={item.id} object={item} asset={document.assets.find(asset => asset.id === ("assetId" in item ? item.assetId : ""))} thumbnail />)}
+  useEffect(() => {
+    const update = () => setIsFullscreen(window.document.fullscreenElement === rootRef.current);
+    window.addEventListener("fullscreenchange", update);
+    return () => window.removeEventListener("fullscreenchange", update);
+  }, []);
+
+  if (!presentation || !active) return <p className="source-missing">This presentation is not available in this course revision.</p>;
+  const go = (next: number) => setActiveIndex(Math.max(0, Math.min(slides.length - 1, next)));
+  const toggleFullscreen = async () => {
+    const root = rootRef.current;
+    if (!root) return;
+    try {
+      if (window.document.fullscreenElement === root) await window.document.exitFullscreen();
+      else await root.requestFullscreen();
+    } catch { /* The expanded view remains available through normal zoom when fullscreen is unavailable. */ }
+  };
+
+  return <section ref={rootRef} className="course-slideshow" aria-label={`${presentation.title} presentation`} tabIndex={0} onKeyDown={event => {
+    if (event.target instanceof HTMLSelectElement || event.target instanceof HTMLButtonElement) return;
+    if (event.key === "ArrowLeft") { event.preventDefault(); go(activeIndex - 1); }
+    if (event.key === "ArrowRight") { event.preventDefault(); go(activeIndex + 1); }
+  }}>
+    <header className="course-slideshow-heading">
+      <div><span>Lecture presentation{presentationVersion ? ` · revision ${presentationVersion}` : ""}</span><h3>{presentation.title}</h3></div>
+      <button type="button" aria-label={isFullscreen ? "Exit expanded presentation" : "Expand presentation"} title={isFullscreen ? "Exit expanded presentation" : "Expand presentation"} onClick={() => void toggleFullscreen()}>{isFullscreen ? <Minimize2 size={18}/> : <Maximize2 size={18}/>}</button>
+    </header>
+    <div className="course-slideshow-stage" aria-live="polite">
+      <svg viewBox="0 0 1280 720" role="img" aria-label={active.slide.title}>
+        <defs>
+          <marker id={`course-arrow-${presentation.id}-${active.slide.id}`} markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0L8 3L0 6Z" fill="context-stroke" /></marker>
+          <marker id={`course-arrow-start-${presentation.id}-${active.slide.id}`} markerWidth="10" markerHeight="10" refX="0" refY="3" orient="auto-start-reverse"><path d="M8 0L0 3L8 6Z" fill="context-stroke" /></marker>
+        </defs>
+        <rect width="1280" height="720" fill={active.slide.background} />
+        {orderSlideshowObjects(active.slide.objects).map(item => <SlideObjectView key={item.id} object={item} asset={presentation.assets.find(asset => asset.id === ("assetId" in item ? item.assetId : ""))} thumbnail />)}
       </svg>
     </div>
-    <div className="course-slideshow-controls"><span>{active.title} · {activeIndex + 1} of {slides.length}</span><div><button type="button" aria-label="Previous slide" disabled={activeIndex === 0} onClick={() => setActiveIndex(index => Math.max(0, index - 1))}><ArrowLeft size={17}/></button><button type="button" aria-label="Next slide" disabled={activeIndex === slides.length - 1} onClick={() => setActiveIndex(index => Math.min(slides.length - 1, index + 1))}><ArrowRight size={17}/></button></div></div>
+    <nav className="course-slideshow-controls" aria-label="Lecture slide navigation">
+      <button type="button" aria-label="Previous slide" disabled={activeIndex === 0} onClick={() => go(activeIndex - 1)}><ArrowLeft size={17}/><span>Previous</span></button>
+      <label><span className="sr-only">Choose slide</span><select aria-label="Choose slide" value={activeIndex} onChange={event => go(Number(event.target.value))}>{slides.map(({ slide }, index) => <option key={slide.id} value={index}>{index + 1}. {slide.title}</option>)}</select></label>
+      <span className="course-slideshow-count">{activeIndex + 1} / {slides.length}</span>
+      <button type="button" aria-label="Restart presentation" title="Restart presentation" onClick={() => go(0)}><RotateCcw size={16}/><span>Restart</span></button>
+      <QuickToolsLauncher className="course-lecture-quick-tools" initialInput={utilityInitialInput} recommendations={utilityInitialInput ? ["scientific-calculator"] : []} />
+      <button type="button" aria-label={showTranscript ? "Hide transcript" : "Show transcript"} aria-expanded={showTranscript} onClick={() => setShowTranscript(value => !value)}><FileText size={16}/><span>{showTranscript ? "Hide transcript" : "Transcript"}</span></button>
+      <button type="button" aria-label="Next slide" disabled={activeIndex === slides.length - 1} onClick={() => go(activeIndex + 1)}><span>Next</span><ArrowRight size={17}/></button>
+    </nav>
+    {showTranscript && <section className="course-slideshow-transcript" aria-label={`Transcript for ${active.slide.title}`}>
+      <h4>{active.slide.title} · Instructional script</h4>
+      {active.slide.notes.trim() ? <p>{active.slide.notes}</p> : <p className="course-slideshow-no-script">No instructional script is available for this slide.</p>}
+    </section>}
   </section>;
 }

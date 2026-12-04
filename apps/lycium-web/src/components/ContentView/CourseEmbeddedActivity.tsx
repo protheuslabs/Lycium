@@ -52,7 +52,7 @@ export default function CourseEmbeddedActivity({ block, isEditMode, onChange }: 
       <AtomStudio mode={atomMode} initialDocument={activityInitialDocument} assistance={atomAssistance} onChange={setCounts} />
       {showAtomFeedback && <p className="course-embedded-activity-feedback" aria-live="polite">Your atom: {counts.protons} protons, {counts.neutrons} neutrons, {counts.electrons} electrons. Mass number {counts.protons + counts.neutrons}; charge {counts.protons - counts.electrons}.</p>}
     </>}
-    {toolId === "periodic-table" && <PeriodicTable mode="explore" selection="single" defaultSelectedSymbols={[typeof block.initialDocument === "string" ? block.initialDocument : "C"]} />}
+    {toolId === "periodic-table" && <PeriodicTable className="course-periodic-table" mode="presentation" selection="single" defaultSelectedSymbols={[typeof block.initialDocument === "string" ? block.initialDocument : "C"]} />}
     {toolId === "element-lookup" && <ElementLookup initialInput={typeof block.initialDocument === "string" ? block.initialDocument : "C"} />}
     {toolId === "scientific-calculator" && <ScientificCalculator initialInput={typeof block.initialDocument === "string" ? block.initialDocument : "(0.7576 × 34.96885) + (0.2424 × 36.96590)"} />}
   </section>;

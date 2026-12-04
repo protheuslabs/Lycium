@@ -2,6 +2,17 @@
 .periodic-tool-workspace>main { display:flex; flex:1; min-height:0; }
 .periodic-tool-workspace .lycium-tool-frame { flex:1; min-height:0; }
 .periodic-table { --periodic-border:#d9e0e8; --periodic-muted:#64748b; --periodic-panel:#f8fafc; --periodic-cell:clamp(2.45rem,min(4.9cqw,calc((100dvh - 17rem)/9)),5.25rem); container-type:inline-size; display:flex; flex:1; flex-direction:column; height:100%; min-height:0; color:#111827; background:#fff; }
+.course-periodic-table { width:100%;height:auto;min-height:30rem;flex:none; }
+.course-periodic-table .periodic-grid-wrap { min-height:16rem; }
+.course-periodic-table .periodic-grid { --periodic-cell:clamp(1.45rem,4cqw,2.25rem);min-width:0;gap:.12rem; }
+.course-periodic-table .periodic-inspector { grid-template-columns:minmax(0,1fr) minmax(8rem,.55fr); }
+@container (max-width: 520px) {
+  .course-periodic-table { min-height:27rem; }
+  .course-periodic-table .periodic-grid { --periodic-cell:clamp(1.15rem,3.5cqw,1.8rem); }
+  .course-periodic-table .periodic-inspector { grid-template-columns:1fr; }
+  .course-periodic-table .periodic-shell-diagram { display:none; }
+  .course-periodic-table .periodic-property-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
 .periodic-toolbar { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.8rem 1rem; border-bottom:1px solid var(--periodic-border); }
 .periodic-toolbar nav { display:flex; gap:.2rem; }
 .periodic-toolbar button { border:0; background:transparent; color:#536174; padding:.5rem .65rem; border-radius:.55rem; font:600 .82rem/1 inherit; cursor:pointer; }

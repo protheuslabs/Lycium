@@ -141,6 +141,10 @@ Use this skill to make Lycium courses that are teachable, source-backed, and ren
    - do not generate dedicated code or flashcard blocks until renderer support and catalog entries exist
    - project blocks or project sections should include instructions, artifact type, required evidence, rubric reference, source IDs, one canonical submission type, optional submission methods, and grader workflow metadata when applicable
    - use project blocks for projects, labs, simulations, portfolio tasks, practical exams, or other non-quiz evidence that should be graded against a rubric
+   - for lecture-based Learn sections, make a verified Slideshow the primary instructional medium when it adds value; use stable workflow-supplied presentation references and revisions, and embed a validated immutable snapshot only when the workflow supplies it
+   - treat existing slide `notes` as the canonical explanatory lecture script and transcript; deepen the visible slide rather than repeating it, and keep surrounding section text concise
+   - use Quick Tools for temporary utility access instead of permanent calculator/reference cards when the utility is incidental to the lesson
+   - do not imply that narration, synchronized captions, video timelines, or progressive Blackboard playback are available unless a supported renderer provides them
 12. Record all sources centrally and reference them from the course:
    - add source records to `apps/lycium-web/src/courseData/sourceRecords/`
    - use `sourceIds` at course/module scope for available source catalogs, and at section/block scope only for sources actually used in that section or block

@@ -62,7 +62,10 @@ export type ContentBlock = {
   assistance?: "guided" | "independent" | "assessment";
   initialDocument?: unknown;
   presentationRef?: string;
+  presentationVersion?: number;
+  presentationDocument?: unknown;
   slideIndices?: number[];
+  utilityInitialInput?: string;
   value?: string;
   text?: string;
   body?: string;
