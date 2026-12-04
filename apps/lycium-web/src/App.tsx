@@ -21,7 +21,7 @@ import { localPrograms, programBenchmarks } from "./courseData/programs";
 import sourceRecordsData from "./courseData/sourceRecords";
 import type { CourseEntry } from "./courseTypes";
 import { hostedSupabaseCourseRepository } from "./courseData/supabaseCourseRepository";
-import { useSupabaseCourseAuth } from "./courseData/supabaseCourseAuth";
+import { useSupabaseCourseAuth } from "./hooks/useSupabaseCourseAuth";
 import { useCourseEnrollments } from "./hooks/useCourseEnrollments";
 import { useAgentSettings } from "./hooks/useAgentSettings";
 import { describeAiConnectionReadiness } from "./utils/aiConnectionReadiness";
@@ -224,7 +224,7 @@ function App({ initialPath }: AppProps = {}) {
     selectedCourse: viewRoute.kind === "course" && viewRoute.unitSlug ? selectedCourse : null,
     sections,
     orderMandatory,
-    learnerId,
+    session: courseAuthoringAuth.session,
     currentSectionId: viewRoute.kind === "course" && viewRoute.unitSlug ? currentSection?.id ?? null : null,
   });
 
@@ -339,6 +339,7 @@ function App({ initialPath }: AppProps = {}) {
     currentPathRef,
     setCurrentCourseKey,
     setCurrentSectionIndex,
+    session: courseAuthoringAuth.session,
   });
 
   const handleManualCourseCreated = useCallback((course: CourseEntry) => {
@@ -541,6 +542,7 @@ function App({ initialPath }: AppProps = {}) {
           sections={sections}
           visibleSectionIndex={visibleSectionIndex}
           selectedCourse={selectedCourse}
+          authSession={courseAuthoringAuth.session}
           currentSection={currentSection}
           courseProgress={courseProgress}
           resolvedSectionStatuses={resolvedSectionStatuses}

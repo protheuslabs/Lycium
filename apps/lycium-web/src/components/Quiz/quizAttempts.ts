@@ -169,6 +169,7 @@ export function parseAttemptHistory(value: unknown, questionBank: NormalizedQues
         elapsedSeconds: Math.max(0, Math.floor(elapsedSeconds)),
         scorePercentage: Math.max(0, Math.min(100, scorePercentage)),
         submittedAt: raw.submittedAt,
+        ...(typeof raw.attemptId === "string" ? { attemptId: raw.attemptId } : {}),
       };
 
       if (Number.isFinite(correctCount)) {

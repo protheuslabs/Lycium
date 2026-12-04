@@ -10,9 +10,12 @@ import type {
 } from "./contentViewTypes";
 import { projectKeyFor } from "./projectSubmissionStatus";
 import type { CourseSourceIndex } from "./sourceCitationUtils";
+import type { SupabaseCourseSession } from "../../courseTypes";
 
 type EditableSectionContentProps = {
   courseKey: string;
+  courseVersion?: number;
+  authSession: SupabaseCourseSession | null;
   courseSourceIndex: CourseSourceIndex;
   isEditMode: boolean;
   section: Section;
@@ -44,6 +47,8 @@ export function blockDragTargetIndex(
 
 export default function EditableSectionContent({
   courseKey,
+  courseVersion,
+  authSession,
   courseSourceIndex,
   isEditMode,
   section,
@@ -118,6 +123,8 @@ export default function EditableSectionContent({
             block={block}
             blockIndex={blockIndex}
             courseKey={courseKey}
+            courseVersion={courseVersion}
+            authSession={authSession}
             sources={sources}
             courseSourceIndex={courseSourceIndex}
             sectionId={section.id}

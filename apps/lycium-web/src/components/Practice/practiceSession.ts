@@ -13,19 +13,24 @@ export type Attempt = {
   stepId?: string;
 };
 export type PracticeSession = {
+  sessionId: string;
   skills: PracticeConfig[]; seed: number; index: number; completed: number;
   mode: "guided" | "independent"; length: number; work: PracticeWork;
   attempts: Attempt[];
   ended?: boolean;
+  updatedAt?: string;
 };
 
 export function startSession(skills: PracticeConfig[], seed = 0, mode: PracticeSession["mode"] = "guided", length = 0): PracticeSession {
-  return { skills, seed, mode, length, index: 0, completed: 0, work: emptyWork, attempts: [] };
+  const sessionId = typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  return { sessionId, skills, seed, mode, length, index: 0, completed: 0, work: emptyWork, attempts: [] };
 }
 
-export function readSession(): PracticeSession | null {
+export function normalizePracticeSession(value: unknown): PracticeSession | null {
   try {
-    const session = JSON.parse(window.localStorage.getItem(SESSION_KEY) ?? "null") as PracticeSession | null;
+    const session = value as PracticeSession | null;
     if (!session || !Array.isArray(session.skills) || !session.skills.length ||
         !Array.isArray(session.attempts) || !Number.isSafeInteger(session.index) || session.index < 0 ||
         !Number.isSafeInteger(session.completed) || session.completed < 0 || session.completed > session.index + 1 ||
@@ -41,7 +46,15 @@ export function readSession(): PracticeSession | null {
       ? { legacy: { response: session.work.interactionData, feedback: session.work.feedback, status: session.work.step > 0 ? "correct" as const : "idle" as const } }
       : session.work.interactionData ?? {};
     const migratedWork = { ...emptyWork, ...session.work, interactionData: migratedData };
-    return { ...session, skills, work: migratedWork };
+    return { ...session, sessionId: typeof session.sessionId === "string" ? session.sessionId : `${Date.now()}-${Math.random().toString(16).slice(2)}`, skills, work: migratedWork };
+  } catch {
+    return null;
+  }
+}
+
+export function readSession(storageKey = SESSION_KEY): PracticeSession | null {
+  try {
+    return normalizePracticeSession(JSON.parse(window.localStorage.getItem(storageKey) ?? "null"));
   } catch {
     return null;
   }

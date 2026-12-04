@@ -15,11 +15,14 @@ import type {
 } from "./contentViewTypes";
 import type { CourseSourceIndex } from "./sourceCitationUtils";
 import { sourceCitationNumber } from "./sourceCitationUtils";
+import type { SupabaseCourseSession } from "../../courseTypes";
 
 type EditableContentBlockProps = {
   block: ContentBlock;
   blockIndex: number;
   courseKey: string;
+  courseVersion?: number;
+  authSession: SupabaseCourseSession | null;
   sources: SourceRecord[];
   courseSourceIndex: CourseSourceIndex;
   sectionId: string;
@@ -117,6 +120,8 @@ export default function EditableContentBlock({
   block,
   blockIndex,
   courseKey,
+  courseVersion,
+  authSession,
   sources,
   courseSourceIndex,
   sectionId,
@@ -538,6 +543,9 @@ export default function EditableContentBlock({
           data={block}
           name={quizKey}
           storageKey={courseKey}
+          courseId={courseKey.startsWith("hosted:") ? courseKey.slice("hosted:".length) : undefined}
+          courseVersion={courseVersion}
+          authSession={authSession}
           isEditMode={isEditMode}
           onDataChange={(nextData) => updateBlock({ ...block, ...nextData } as ContentBlock)}
           onSubmissionChange={onQuizSubmissionChange}

@@ -17,11 +17,14 @@ import { useSectionQuizStatus } from "./useSectionQuizStatus";
 import { hasSubmittedProject, projectKeyFor } from "./projectSubmissionStatus";
 import { ChevronDown, Info } from "lucide-react";
 import LessonNotes from "../LearnerNotes/LessonNotes";
+import type { SupabaseCourseSession } from "../../courseTypes";
 
 export type { SourceRecord } from "./contentViewTypes";
 
 type ContentViewProps = {
   courseKey: string;
+  courseVersion?: number;
+  authSession: SupabaseCourseSession | null;
   courseTitle: string;
   section: Section | null;
   moduleTitle: string;
@@ -60,6 +63,8 @@ type ContentViewProps = {
 };
 export default function ContentView({ 
   courseKey,
+  courseVersion,
+  authSession,
   courseTitle,
   section,
   moduleTitle,
@@ -290,6 +295,8 @@ export default function ContentView({
       {Array.isArray(section.content) ? (
         <EditableSectionContent
           courseKey={courseKey}
+          courseVersion={courseVersion}
+          authSession={authSession}
           courseSourceIndex={courseSourceIndex}
           isEditMode={isEditMode}
           section={section}

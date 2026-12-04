@@ -31,7 +31,7 @@ export default function LearnerPages({ page, courses, onOpenCourse, onOpenSectio
       ? enrolledIds.has(course.key.slice("hosted:".length))
       : locallyStartedKeys.has(course.key));
   }, [auth.session, courses, enrollment.enrollments, library.items, page]);
-  const myLearningLibrary = useLearningLibrary(learningCourses);
+  const myLearningLibrary = useLearningLibrary(learningCourses, auth.session);
   return (
     <div className="learner-page-shell">
       {page === "landing" ? (

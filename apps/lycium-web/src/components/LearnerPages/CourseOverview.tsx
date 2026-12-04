@@ -35,7 +35,7 @@ export default function CourseOverview({ course, sources, onOpenCourse, onOpenSe
 }) {
   const searchParams = useSearchParams();
   const returnPath = searchParams.get("from") === "learning" ? MY_LEARNING_PATH : searchParams.get("from") === "home" ? LYCIUM_ROUTE_ROOT : COURSE_CATALOG_PATH;
-  const library = useLearningLibrary([course]);
+  const library = useLearningLibrary([course], auth.session);
   const item = library.items[0];
   const sections = course.data.modules.flatMap((module) => module.sections);
   const hostedCourseId = course.key.startsWith("hosted:") ? course.key.slice("hosted:".length) : null;

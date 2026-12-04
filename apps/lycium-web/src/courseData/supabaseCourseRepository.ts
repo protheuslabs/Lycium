@@ -45,6 +45,7 @@ export function createSupabaseCourseRepository({
     data: version.document,
     source: "remote",
     status: ownerDraft ? "draft" : row.status,
+    courseVersion: version.version,
   });
   const readVersion = async (courseId: string, version: number, accessToken?: string) => {
     const rows = await request<VersionRow[]>(`lycium_course_versions?select=course_id,version,document,validation&course_id=eq.${encodeURIComponent(courseId)}&version=eq.${version}`, {}, accessToken);

@@ -33,6 +33,7 @@ export default function CourseLearningLayout({
   sections,
   visibleSectionIndex,
   selectedCourse,
+  authSession,
   currentSection,
   courseProgress,
   resolvedSectionStatuses,
@@ -454,6 +455,8 @@ export default function CourseLearningLayout({
         <ContentView
           key={`${selectedCourse?.key ?? ""}:${displayedCurrentSection?.id ?? "none"}`}
           courseKey={selectedCourse?.key ?? ""}
+          courseVersion={selectedCourse?.courseVersion}
+          authSession={authSession}
           courseTitle={displayedCourseTitle}
           section={displayedCurrentSection}
           moduleTitle={displayedCurrentSection?.moduleTitle ?? ""}

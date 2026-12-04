@@ -266,6 +266,7 @@ export type LyciumCourseEntry = {
   title: string;
   data: LyciumCourseData;
   snapshotId?: number;
+  courseVersion?: number;
   source: "local" | "remote" | string;
   status?: LyciumCourseLifecycleStatus;
   generation_trace?: Record<string, unknown>;
@@ -372,6 +373,7 @@ export type LyciumSectionStatus = "completed" | "locked" | "seen" | "timed";
 export type LyciumProgressRecord = {
   completedSectionIds: string[];
   sectionStatuses: Record<string, LyciumSectionStatus>;
+  lastVisitedSectionId?: string | null;
 };
 
 export type LyciumBookmarkRecord = {
@@ -553,6 +555,7 @@ export type LyciumQuizAttemptOrderItem = {
 };
 
 export type LyciumQuizAttemptHistoryItem = {
+  attemptId?: string;
   attemptNumber: number;
   elapsedSeconds: number;
   scorePercentage: number;

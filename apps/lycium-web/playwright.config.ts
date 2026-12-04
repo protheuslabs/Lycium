@@ -1,5 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const e2ePort = Number(process.env.LYCIUM_E2E_PORT ?? 5001);
+
 export default defineConfig({
   testDir: "./e2e",
   timeout: 30_000,
@@ -8,12 +10,12 @@ export default defineConfig({
     timeout: 8_000,
   },
   use: {
-    baseURL: "http://localhost:5001",
+    baseURL: `http://localhost:${e2ePort}`,
     trace: "retain-on-failure",
   },
   webServer: {
-    command: "NEXT_PUBLIC_LYCIUM_BASE_PATH=/Lycium corepack pnpm dev",
-    url: "http://localhost:5001/Lycium/catalog",
+    command: `NEXT_PUBLIC_LYCIUM_BASE_PATH=/Lycium LYCIUM_NEXT_DIST_DIR=.next-e2e-${e2ePort} corepack pnpm exec next dev --webpack --hostname 127.0.0.1 --port ${e2ePort}`,
+    url: `http://localhost:${e2ePort}/Lycium/catalog`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },

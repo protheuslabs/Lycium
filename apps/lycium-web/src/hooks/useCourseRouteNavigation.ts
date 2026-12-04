@@ -1,7 +1,8 @@
 import { useCallback } from "react";
 import type { Dispatch, MutableRefObject, SetStateAction } from "react";
-import type { CourseEntry, CourseSection } from "../courseTypes";
+import type { CourseEntry, CourseSection, SupabaseCourseSession } from "../courseTypes";
 import { browserStorage, localApiSyncEnabled, lyciumApi, scrollCoursePageToTop } from "../runtime/appRuntime";
+import { hostedSupabaseLearnerRecordsRepository } from "../runtime/supabaseLearnerRecordsRepository";
 import {
   browserPathForRoute,
   findBookmarkedSection,
@@ -21,6 +22,7 @@ type UseCourseRouteNavigationArgs = {
   currentPathRef: MutableRefObject<string>;
   setCurrentCourseKey: Dispatch<SetStateAction<string>>;
   setCurrentSectionIndex: Dispatch<SetStateAction<number>>;
+  session?: SupabaseCourseSession | null;
 };
 
 export function useCourseRouteNavigation({
@@ -28,6 +30,7 @@ export function useCourseRouteNavigation({
   currentPathRef,
   setCurrentCourseKey,
   setCurrentSectionIndex,
+  session,
 }: UseCourseRouteNavigationArgs) {
   const rememberCourseSection = useCallback((course: CourseEntry, section: CourseSection, path: string) => {
     const bookmark = {
@@ -37,11 +40,11 @@ export function useCourseRouteNavigation({
       section_title: section.title,
       path,
     };
-    browserStorage.writeBookmark(course.key, bookmark);
+    browserStorage.writeBookmark(session ? `${course.key}::account:${session.userId}` : course.key, bookmark);
     if (localApiSyncEnabled) {
       lyciumApi.saveBookmark(bookmark).catch((err) => console.warn("Failed to save course bookmark:", err));
     }
-  }, []);
+  }, [session?.userId]);
 
   const pushSectionPath = useCallback(
     (course: CourseEntry, section: CourseSection, replace = false) => {
@@ -66,12 +69,21 @@ export function useCourseRouteNavigation({
   const openCourseByEntry = useCallback(
     async (course: CourseEntry, replace = false) => {
       setCurrentCourseKey(course.key);
-      let targetSection = findBookmarkedSection(course, browserStorage.readBookmark(course.key));
+      let targetSection = findBookmarkedSection(course, browserStorage.readBookmark(session ? `${course.key}::account:${session.userId}` : course.key));
       if (!targetSection && localApiSyncEnabled) {
         try {
           targetSection = findBookmarkedSection(course, await lyciumApi.loadBookmark(course.key));
         } catch (err) {
           console.warn("Local bookmark unavailable:", err);
+        }
+      }
+      if (!targetSection && session && course.key.startsWith("hosted:") && hostedSupabaseLearnerRecordsRepository) {
+        try {
+          const progress = await hostedSupabaseLearnerRecordsRepository.loadProgress(course.key.slice("hosted:".length), session.accessToken);
+          targetSection = course.data.modules.flatMap((module) => module.sections)
+            .find((section) => section.id === progress?.lastVisitedSectionId) ?? null;
+        } catch (err) {
+          console.warn("Hosted course bookmark unavailable:", err);
         }
       }
 
@@ -94,7 +106,7 @@ export function useCourseRouteNavigation({
       currentPathRef.current = nextPath;
       scrollCoursePageToTop();
     },
-    [currentPathRef, pushSectionPath, router, setCurrentCourseKey, setCurrentSectionIndex],
+    [currentPathRef, pushSectionPath, router, session, setCurrentCourseKey, setCurrentSectionIndex],
   );
 
   return { openCourseByEntry, pushSectionPath, rememberCourseSection };

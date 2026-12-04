@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { browserStorage, localApiSyncEnabled, lyciumApi } from "../runtime/appRuntime";
+import { browserStorage } from "../runtime/appRuntime";
 import type { CourseEntry, CourseProgressRecord, CourseSection, SectionStatus } from "../courseTypes";
+import type { SupabaseCourseSession } from "../courseTypes";
+import { hostedSupabaseLearnerRecordsRepository } from "../runtime/supabaseLearnerRecordsRepository";
 import {
   areProgressRecordsEqual,
   DEFAULT_PROGRESS,
@@ -16,7 +18,7 @@ type UseCourseProgressStateOptions = {
   selectedCourse?: CourseEntry | null;
   sections: CourseSection[];
   orderMandatory: boolean;
-  learnerId: number | null;
+  session: SupabaseCourseSession | null;
   currentSectionId?: string | null;
 };
 
@@ -55,13 +57,16 @@ export function useCourseProgressState({
   selectedCourse,
   sections,
   orderMandatory,
-  learnerId,
+  session,
   currentSectionId,
 }: UseCourseProgressStateOptions) {
   const courseKey = selectedCourse?.key ?? null;
+  const accountKey = session?.userId ? `${courseKey ?? ""}::account:${session.userId}` : courseKey;
+  const hostedCourseId = courseKey?.startsWith("hosted:") ? courseKey.slice("hosted:".length) : null;
+  const [remoteProgressReady, setRemoteProgressReady] = useState(!session || !hostedCourseId);
   const [progressState, setProgressState] = useState<CourseProgressState>(() => ({
-    courseKey,
-    progress: readCachedCourseProgress(courseKey),
+    courseKey: accountKey,
+    progress: readCachedCourseProgress(accountKey),
   }));
 
   const normalizeProgressForCourse = useCallback(
@@ -91,14 +96,17 @@ export function useCourseProgressState({
       return {
         completedSectionIds: normalizedCompletedIds,
         sectionStatuses,
+        lastVisitedSectionId: typeof candidate.lastVisitedSectionId === "string" && sectionIds.has(candidate.lastVisitedSectionId)
+          ? candidate.lastVisitedSectionId
+          : null,
       };
     },
     [sections],
   );
 
-  const cachedProgress = readCachedCourseProgress(courseKey);
+  const cachedProgress = readCachedCourseProgress(accountKey);
   const sourceProgress =
-    progressState.courseKey === courseKey && areProgressRecordsEqual(progressState.progress, cachedProgress)
+    progressState.courseKey === accountKey && areProgressRecordsEqual(progressState.progress, cachedProgress)
       ? progressState.progress
       : cachedProgress;
   const visibleProgress = useMemo(
@@ -107,25 +115,22 @@ export function useCourseProgressState({
   );
 
   const persistProgress = useCallback(
-    (nextProgress: CourseProgressRecord, sectionId?: string | null) => {
-      if (!courseKey) {
+    (nextProgress: CourseProgressRecord) => {
+      if (!accountKey) {
         return;
       }
 
-      cacheCourseProgress(courseKey, nextProgress);
-      if (localApiSyncEnabled) {
-        lyciumApi
-          .mirrorCompletion({
-            course_key: courseKey,
-            course_title: selectedCourse?.title ?? null,
-            section_id: sectionId ?? null,
-            completed_section_ids: nextProgress.completedSectionIds,
-            section_statuses: nextProgress.sectionStatuses,
-          })
-          .catch((err) => console.warn("Failed to mirror local completion:", err));
+      cacheCourseProgress(accountKey, nextProgress);
+      if (session && hostedCourseId && hostedSupabaseLearnerRecordsRepository && remoteProgressReady) {
+        const completionState = sections.length > 0 && sections.every((section) => nextProgress.completedSectionIds.includes(section.id))
+          ? "completed"
+          : "in_progress";
+        void hostedSupabaseLearnerRecordsRepository
+          .saveProgress(hostedCourseId, nextProgress, completionState, session.accessToken)
+          .catch((err) => console.warn("Could not sync course learning progress:", err));
       }
     },
-    [courseKey, selectedCourse?.title],
+    [accountKey, hostedCourseId, remoteProgressReady, sections, session],
   );
 
   const resolvedSectionStatuses = useMemo(
@@ -152,7 +157,7 @@ export function useCourseProgressState({
 
       setProgressState((prev) => {
         const baseProgress = normalizeProgressForCourse(
-          prev.courseKey === courseKey ? prev.progress : readCachedCourseProgress(courseKey),
+          prev.courseKey === accountKey ? prev.progress : readCachedCourseProgress(accountKey),
         );
         if (baseProgress.completedSectionIds.includes(sectionId)) {
           return prev;
@@ -167,17 +172,18 @@ export function useCourseProgressState({
         const nextProgress = normalizeProgressForCourse({
           completedSectionIds: baseProgress.completedSectionIds,
           sectionStatuses: { ...baseProgress.sectionStatuses, [sectionId]: nextStatus },
+          lastVisitedSectionId: currentSectionId ?? sectionId,
         });
 
         if (areProgressRecordsEqual(baseProgress, nextProgress)) {
           return prev;
         }
 
-        persistProgress(nextProgress, sectionId);
-        return { courseKey, progress: nextProgress };
+        persistProgress(nextProgress);
+        return { courseKey: accountKey, progress: nextProgress };
       });
     },
-    [courseKey, normalizeProgressForCourse, persistProgress],
+    [accountKey, courseKey, currentSectionId, normalizeProgressForCourse, persistProgress],
   );
 
   const handleCompleteSection = useCallback(
@@ -188,90 +194,65 @@ export function useCourseProgressState({
 
       setProgressState((prev) => {
         const baseProgress = normalizeProgressForCourse(
-          prev.courseKey === courseKey ? prev.progress : readCachedCourseProgress(courseKey),
+          prev.courseKey === accountKey ? prev.progress : readCachedCourseProgress(accountKey),
         );
         const completedSectionIds = Array.from(new Set([...baseProgress.completedSectionIds, sectionId]));
         const nextProgress = normalizeProgressForCourse({
           completedSectionIds,
           sectionStatuses: { ...baseProgress.sectionStatuses, [sectionId]: "completed" },
+          lastVisitedSectionId: currentSectionId ?? sectionId,
         });
 
         if (areProgressRecordsEqual(baseProgress, nextProgress)) {
           return prev;
         }
 
-        persistProgress(nextProgress, sectionId);
-        return { courseKey, progress: nextProgress };
+        persistProgress(nextProgress);
+        return { courseKey: accountKey, progress: nextProgress };
       });
-
-      if (localApiSyncEnabled && selectedCourse?.snapshotId && learnerId) {
-        lyciumApi
-          .saveSnapshotProgress(selectedCourse.snapshotId, {
-            learner_id: learnerId,
-            section_id: sectionId,
-            completion_state: "completed",
-            mastery_score: 0.8,
-            event_type: "section_completed",
-            event_payload: { course_key: selectedCourse.key },
-          })
-          .catch((err) => console.warn("Failed to post progress:", err));
-      }
     },
-    [courseKey, learnerId, normalizeProgressForCourse, persistProgress, selectedCourse],
+    [accountKey, courseKey, currentSectionId, normalizeProgressForCourse, persistProgress],
   );
 
   useEffect(() => {
-    const normalizedInitialProgress = normalizeProgressForCourse(readCachedCourseProgress(courseKey));
-    if (!courseKey || !localApiSyncEnabled) {
+    if (!session || !hostedCourseId || !accountKey || !hostedSupabaseLearnerRecordsRepository) {
+      setRemoteProgressReady(true);
       return;
     }
-
-    lyciumApi
-      .loadCompletion(courseKey)
-      .then((storedProgress) => {
-        const normalizedStoredProgress = normalizeProgressRecord(storedProgress);
-        const completedSectionIds = [
-          ...normalizedInitialProgress.completedSectionIds,
-          ...normalizedStoredProgress.completedSectionIds,
-        ];
-        const sectionStatuses = { ...normalizedInitialProgress.sectionStatuses };
-
-        for (const [sectionId, status] of Object.entries(normalizedStoredProgress.sectionStatuses)) {
-          sectionStatuses[sectionId] = resolveSectionStatusTransition(sectionStatuses[sectionId], status);
-        }
-
-        for (const sectionId of completedSectionIds) {
-          sectionStatuses[sectionId] = "completed";
-        }
-
+    let active = true;
+    setRemoteProgressReady(false);
+    const local = normalizeProgressForCourse(readCachedCourseProgress(accountKey));
+    void hostedSupabaseLearnerRecordsRepository.loadProgress(hostedCourseId, session.accessToken)
+      .then((stored) => {
+        if (!active || !stored) return;
+        const remote = normalizeProgressRecord(stored);
+        const completedSectionIds = [...new Set([...local.completedSectionIds, ...remote.completedSectionIds])];
+        const sectionStatuses = { ...remote.sectionStatuses, ...local.sectionStatuses };
+        for (const sectionId of completedSectionIds) sectionStatuses[sectionId] = "completed";
         const merged = normalizeProgressForCourse({
           completedSectionIds,
           sectionStatuses,
+          lastVisitedSectionId: local.lastVisitedSectionId ?? remote.lastVisitedSectionId,
         });
-
-        if (areProgressRecordsEqual(normalizedInitialProgress, merged)) {
-          return;
-        }
-
-        cacheCourseProgress(courseKey, merged);
-        setProgressState((prev) =>
-          prev.courseKey === courseKey && areProgressRecordsEqual(prev.progress, merged)
-            ? prev
-            : { courseKey, progress: merged },
-        );
+        cacheCourseProgress(accountKey, merged);
+        setProgressState({ courseKey: accountKey, progress: merged });
       })
-      .catch((err) => console.warn("Local completion unavailable:", err));
-  }, [courseKey, normalizeProgressForCourse]);
+      .catch((err) => console.warn("Hosted course progress could not be restored:", err))
+      .finally(() => { if (active) setRemoteProgressReady(true); });
+    return () => { active = false; };
+  }, [accountKey, hostedCourseId, normalizeProgressForCourse, session]);
 
   useEffect(() => {
-    if (!courseKey || !currentSectionId) {
+    if (!accountKey || !courseKey || !currentSectionId) {
       return;
     }
-    const persistedProgress = normalizeProgressForCourse(readCachedCourseProgress(courseKey));
-    if (!areProgressRecordsEqual(persistedProgress, visibleProgress)) {
-      persistProgress(visibleProgress, currentSectionId);
+    const persistedProgress = normalizeProgressForCourse(readCachedCourseProgress(accountKey));
+    const nextProgress = { ...visibleProgress, lastVisitedSectionId: currentSectionId };
+    if (!areProgressRecordsEqual(persistedProgress, nextProgress)) {
+      persistProgress(nextProgress);
+      setProgressState({ courseKey: accountKey, progress: nextProgress });
     }
-  }, [courseKey, currentSectionId, normalizeProgressForCourse, persistProgress, visibleProgress]);
+  }, [accountKey, courseKey, currentSectionId, normalizeProgressForCourse, persistProgress, visibleProgress]);
 
   return {
     progress: visibleProgress,

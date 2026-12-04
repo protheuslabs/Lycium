@@ -91,6 +91,9 @@ export function normalizeProgressRecord(value: unknown): CourseProgressRecord {
   return {
     completedSectionIds,
     sectionStatuses,
+    lastVisitedSectionId: typeof payload.lastVisitedSectionId === "string"
+      ? payload.lastVisitedSectionId
+      : typeof payload.last_visited_section_id === "string" ? payload.last_visited_section_id : null,
   };
 }
 
@@ -115,6 +118,7 @@ export function areSectionStatusMapsEqual(
 }
 
 export function areProgressRecordsEqual(a: CourseProgressRecord, b: CourseProgressRecord): boolean {
+  if ((a.lastVisitedSectionId ?? null) !== (b.lastVisitedSectionId ?? null)) return false;
   if (a.completedSectionIds.length !== b.completedSectionIds.length) {
     return false;
   }
@@ -137,6 +141,7 @@ export function markSectionSeen(progress: CourseProgressRecord, sectionId?: stri
   return {
     completedSectionIds: progress.completedSectionIds,
     sectionStatuses: { ...progress.sectionStatuses, [sectionId]: nextStatus },
+    lastVisitedSectionId: progress.lastVisitedSectionId ?? sectionId,
   };
 }
 

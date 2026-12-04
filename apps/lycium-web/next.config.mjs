@@ -8,6 +8,7 @@ const nextConfig = {
   basePath,
   output: staticExport ? "export" : undefined,
   trailingSlash: staticExport ? true : undefined,
+  distDir: process.env.LYCIUM_NEXT_DIST_DIR ?? ".next",
   typedRoutes: false,
   reactStrictMode: true,
   allowedDevOrigins: ["127.0.0.1", "localhost"],

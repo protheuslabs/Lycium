@@ -24,12 +24,17 @@ import {
 } from "./quizNormalization";
 import { restoreQuizSession } from "./quizSession";
 import type { QuizPayload } from "./quizTypes";
+import type { SupabaseCourseSession } from "../../courseTypes";
+import { hostedSupabaseLearnerRecordsRepository } from "../../runtime/supabaseLearnerRecordsRepository";
 const browserStorage = createBrowserStorageRepository();
 
 type QuizBlockProps = {
   data: QuizPayload;
   name: string;
   storageKey?: string;
+  courseId?: string;
+  courseVersion?: number;
+  authSession?: SupabaseCourseSession | null;
   isEditMode?: boolean;
   onDataChange?: (data: QuizPayload) => void;
   onSubmissionChange?: (quizKey: string, submitted: boolean) => void;
@@ -50,7 +55,7 @@ export default function QuizBlock(props: QuizBlockProps) {
     return <div className="quiz-block" />;
   }
 
-  const sessionKey = `${props.storageKey ?? props.name}:${props.name}:${props.isEditMode === true}:${JSON.stringify(props.data)}`;
+  const sessionKey = `${props.storageKey ?? props.name}:${props.authSession?.userId ?? "anonymous"}:${props.name}:${props.isEditMode === true}:${JSON.stringify(props.data)}`;
   return <ClientQuizBlock key={sessionKey} {...props} />;
 }
 
@@ -58,11 +63,15 @@ function ClientQuizBlock({
   data,
   name,
   storageKey = name,
+  courseId,
+  courseVersion,
+  authSession,
   isEditMode = false,
   onDataChange,
   onSubmissionChange,
   onProgressChange,
 }: QuizBlockProps) {
+  const localStorageKey = authSession ? `${storageKey}::account:${authSession.userId}` : storageKey;
   const questionBank = useMemo(() => normalizePayload(data), [data]);
   const questionsPerAttempt = useMemo(
     () => extractQuestionsPerAttempt(data, questionBank.length),
@@ -74,8 +83,8 @@ function ClientQuizBlock({
         isEditMode,
         questionBank,
         questionsPerAttempt,
-        persistedProgress: browserStorage.readQuizProgress(storageKey, name),
-        persistedMarkers: browserStorage.readQuizMarkers(storageKey, name),
+        persistedProgress: browserStorage.readQuizProgress(localStorageKey, name),
+        persistedMarkers: browserStorage.readQuizMarkers(localStorageKey, name),
       });
     } catch {
       return restoreQuizSession({ isEditMode, questionBank, questionsPerAttempt });
@@ -112,6 +121,38 @@ function ClientQuizBlock({
   const [unsureByQuestion, setUnsureByQuestion] = useState(initialSession.unsureByQuestion);
   const [questionView, setQuestionView] = useState(initialSession.questionView);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(initialSession.currentQuestionIndex);
+  const [syncMessage, setSyncMessage] = useState("");
+
+  useEffect(() => {
+    if (isEditMode || !authSession || !courseId || !courseVersion || !hostedSupabaseLearnerRecordsRepository) return;
+    let active = true;
+    void hostedSupabaseLearnerRecordsRepository
+      .listAssessmentAttempts(courseId, courseVersion, name, authSession.accessToken)
+      .then((rows) => {
+        if (!active || rows.length === 0) return;
+        const remoteHistory = rows.map((row) => ({ ...row.response, attemptId: row.id }));
+        setAttemptHistory((current) => {
+          const byId = new Map(current.map((attempt) => [attempt.attemptId ?? `${attempt.attemptNumber}:${attempt.submittedAt}`, attempt]));
+          for (const attempt of remoteHistory) byId.set(attempt.attemptId ?? `${attempt.attemptNumber}:${attempt.submittedAt}`, attempt);
+          return Array.from(byId.values()).sort((a, b) => a.attemptNumber - b.attemptNumber);
+        });
+        setAttemptCount((current) => Math.max(current, ...rows.map((row) => row.attempt_number)));
+        if (initialSession.attemptHistory.length === 0) {
+          const latest = rows[rows.length - 1]!;
+          const item = { ...latest.response, attemptId: latest.id };
+          setSubmitted(true);
+          setAttemptStarted(true);
+          setAttemptOrder(item.attemptOrder ?? []);
+          setSelectedByQuestion(item.selectedByQuestion ?? []);
+          setUnsureByQuestion(item.unsureByQuestion ?? []);
+          setQuestionCorrectness(item.questionCorrectness ?? []);
+          setElapsedSeconds(item.elapsedSeconds);
+          setSyncMessage("Assessment history restored from your Lycium account.");
+        }
+      })
+      .catch((error) => console.warn("Assessment history could not be restored:", error));
+    return () => { active = false; };
+  }, [authSession, courseId, courseVersion, initialSession.attemptHistory.length, isEditMode, name]);
 
   useEffect(() => {
     onSubmissionChange?.(name, initialSession.submitted);
@@ -139,6 +180,7 @@ function ClientQuizBlock({
     const nextAttemptHistory = [
       ...attemptHistory,
       {
+        attemptId: typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`,
         attemptNumber: nextAttemptCount,
         elapsedSeconds: normalizedElapsedSeconds,
         scorePercentage,
@@ -159,7 +201,7 @@ function ClientQuizBlock({
     setAttemptHistory(nextAttemptHistory);
     setQuestionView("all");
     setCurrentQuestionIndex(0);
-    browserStorage.writeQuizProgress(storageKey, name, {
+    browserStorage.writeQuizProgress(localStorageKey, name, {
       startedAt: new Date(startedAtMs).toISOString(),
       submittedAt: new Date().toISOString(),
       submitted: true,
@@ -182,6 +224,24 @@ function ClientQuizBlock({
       timed: timerDuration !== null || isTimed,
       passed,
     });
+    const latestAttempt = nextAttemptHistory[nextAttemptHistory.length - 1]!;
+    if (authSession && courseId && courseVersion && hostedSupabaseLearnerRecordsRepository) {
+      void hostedSupabaseLearnerRecordsRepository.saveAssessmentAttempt({
+        id: latestAttempt.attemptId!,
+        course_id: courseId,
+        course_version: courseVersion,
+        activity_id: name,
+        attempt_number: nextAttemptCount,
+        score: correctCount,
+        max_score: totalQuestions,
+        score_percent: scorePercentage,
+        response: latestAttempt,
+        submitted_at: latestAttempt.submittedAt,
+      }, authSession.accessToken).then(() => setSyncMessage("Self-study attempt saved to your Lycium account."))
+        .catch((error) => { console.warn("Assessment attempt could not be synced:", error); setSyncMessage("This result is saved on this device; account sync is unavailable."); });
+    } else {
+      setSyncMessage("Self-study result saved on this device. It is not an independently verified academic result.");
+    }
   }, [
     attemptCount,
     attemptHistory,
@@ -196,7 +256,10 @@ function ClientQuizBlock({
     selectedByQuestion,
     unsureByQuestion,
     startedAtMs,
-    storageKey,
+    localStorageKey,
+    authSession,
+    courseId,
+    courseVersion,
     timerDuration,
   ]);
 
@@ -298,7 +361,7 @@ function ClientQuizBlock({
     setQuestionMarked((prev) => {
       const nextState = [...prev];
       nextState[questionIndex] = !nextState[questionIndex];
-      browserStorage.writeQuizMarkers(storageKey, name, nextState);
+      browserStorage.writeQuizMarkers(localStorageKey, name, nextState);
       return nextState;
     });
   };
@@ -321,7 +384,7 @@ function ClientQuizBlock({
     }
     setSelectedByQuestion(nextState);
     setUnsureByQuestion(nextUnsure);
-    browserStorage.writeQuizProgress(storageKey, name, {
+    browserStorage.writeQuizProgress(localStorageKey, name, {
       startedAt: new Date(startedAtMs).toISOString(),
       attemptCount,
       attemptHistory,
@@ -344,7 +407,7 @@ function ClientQuizBlock({
     if (nextUnsure[questionIndex]) nextSelections[questionIndex] = [];
     setUnsureByQuestion(nextUnsure);
     setSelectedByQuestion(nextSelections);
-    browserStorage.writeQuizProgress(storageKey, name, {
+    browserStorage.writeQuizProgress(localStorageKey, name, {
       startedAt: new Date(startedAtMs).toISOString(), attemptCount, attemptHistory,
       submitted: false, attemptStarted: true, attemptOrder,
       attemptSignature: attemptSignature(attemptOrder), selectedByQuestion: nextSelections,
@@ -353,7 +416,7 @@ function ClientQuizBlock({
   };
 
   const persistAttemptView = (nextView: "single" | "all", nextIndex: number) => {
-    browserStorage.writeQuizProgress(storageKey, name, {
+    browserStorage.writeQuizProgress(localStorageKey, name, {
       startedAt: new Date(startedAtMs).toISOString(), attemptCount, attemptHistory,
       submitted: false, attemptStarted: true, attemptOrder,
       attemptSignature: attemptSignature(attemptOrder), selectedByQuestion,
@@ -390,8 +453,8 @@ function ClientQuizBlock({
     const nextStartedAtMs = Date.now();
     setStartedAtMs(nextStartedAtMs);
     setElapsedSeconds(0);
-    browserStorage.removeQuizMarkers(storageKey, name);
-    browserStorage.writeQuizProgress(storageKey, name, {
+    browserStorage.removeQuizMarkers(localStorageKey, name);
+    browserStorage.writeQuizProgress(localStorageKey, name, {
       startedAt: new Date(nextStartedAtMs).toISOString(),
       attemptCount,
       attemptHistory,
@@ -455,6 +518,7 @@ function ClientQuizBlock({
       />
 
       {!isEditMode && displayedResult && <QuizAttemptFeedback attempt={displayedResult} passPercentage={passPercentage} />}
+      {!isEditMode && syncMessage && <p className="quiz-sync-status" role="status">{syncMessage}</p>}
       {!isEditMode && attemptStarted && !submitted && !isReviewingPastAttempt && (
         <div className="quiz-answer-progress" role="status">
           <span>{answeredCount} of {plannedQuestionCount} answered{unsureCount ? ` · ${unsureCount} unsure` : ""}</span>

@@ -1,4 +1,4 @@
-import type { CourseData, CourseEntry, CourseSection, SectionStatus } from "../../courseTypes";
+import type { CourseData, CourseEntry, CourseSection, SectionStatus, SupabaseCourseSession } from "../../courseTypes";
 import type { SectionRegenerationRequest } from "../../hooks/useCourseSectionRegenerationActions";
 import type { SourceRecord } from "../ContentView/ContentView";
 
@@ -18,6 +18,7 @@ export type CourseLearningLayoutProps = {
   sections: DisplaySection[];
   visibleSectionIndex: number;
   selectedCourse: CourseEntry | undefined;
+  authSession: SupabaseCourseSession | null;
   currentSection: DisplaySection | null;
   courseProgress: ProgressSummary;
   resolvedSectionStatuses: Record<string, SectionStatus>;

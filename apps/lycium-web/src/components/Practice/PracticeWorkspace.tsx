@@ -1,14 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ToolWorkspaceHeader from "../Tools/ToolWorkspaceHeader";
 import "../Tools/toolFrame.css";
 import { checkPracticeAnswer, generateProblem, parsePracticeConfig, practiceCatalog, type PracticeConfig } from "./practiceEngine";
 import { Equation, EquationChoices, QuantityCard } from "./PracticeInteractions";
 import PracticeInteraction from "./PracticeInteraction";
 import type { ConversionFamily } from "./conversionRuntime";
-import { emptyWork, readSession, SESSION_KEY, startSession, type Attempt, type PracticeWork } from "./practiceSession";
+import { emptyWork, normalizePracticeSession, readSession, SESSION_KEY, startSession, type Attempt, type PracticeWork } from "./practiceSession";
+import { useSupabaseCourseAuth } from "../../hooks/useSupabaseCourseAuth";
+import { hostedSupabaseLearnerRecordsRepository } from "../../runtime/supabaseLearnerRecordsRepository";
 import "./practice.css";
 
 const initial = practiceCatalog[0];
@@ -20,6 +22,7 @@ const exampleDescription = (skill: PracticeConfig, seed: number) => {
 };
 
 export default function PracticeWorkspace() {
+  const auth = useSupabaseCourseAuth();
   const [session, setSession] = useState(() => startSession([initial]));
   const [ready, setReady] = useState(false);
   const [preview, setPreview] = useState(true);
@@ -30,32 +33,81 @@ export default function PracticeWorkspace() {
   const [selected, setSelected] = useState([initial.id]);
   const [mode, setMode] = useState<"guided" | "independent">("guided");
   const [length, setLength] = useState(0);
+  const [accountSyncError, setAccountSyncError] = useState(false);
+  const sessionWriteQueue = useRef(Promise.resolve());
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const requested = practiceCatalog.find(item => item.id === params.get("skill"));
-    const saved = readSession();
-    const showPreview = params.has("skill") || params.has("setup") || !saved;
-    const restored = showPreview
-      ? startSession([requested ?? initial], window.crypto.getRandomValues(new Uint32Array(1))[0], "guided", 10)
-      : saved;
-    setPreview(showPreview);
-    setSession(restored);
-    setSelected(restored.skills.map(item => item.id));
-    setMode(restored.mode);
-    setLength(restored.length);
-    setReady(true);
-  }, []);
+    if (auth.restoring) return;
+    let active = true;
+    setReady(false);
+    const initialize = async () => {
+      const params = new URLSearchParams(window.location.search);
+      const requested = practiceCatalog.find(item => item.id === params.get("skill"));
+      const accountKey = auth.session ? `${SESSION_KEY}:account:${auth.session.userId}` : SESSION_KEY;
+      const localSession = readSession(accountKey);
+      let hostedSession = null as ReturnType<typeof normalizePracticeSession>;
+      let hostedUpdatedAt = "";
+      if (auth.session && hostedSupabaseLearnerRecordsRepository) {
+        const latest = await hostedSupabaseLearnerRecordsRepository.loadLatestPracticeSession(auth.session.accessToken);
+        if (latest) {
+          hostedSession = normalizePracticeSession(latest.session_data);
+          hostedUpdatedAt = latest.updated_at;
+          if (hostedSession) hostedSession.updatedAt = latest.updated_at;
+        }
+      }
+      if (!active) return;
+      const usePreview = params.has("skill") || params.has("setup") || (!localSession && !hostedSession);
+      const stored = localSession && hostedSession
+        ? (Date.parse(localSession.updatedAt ?? "") > Date.parse(hostedUpdatedAt) ? localSession : hostedSession)
+        : localSession ?? hostedSession;
+      const restored = usePreview
+        ? startSession([requested ?? initial], window.crypto.getRandomValues(new Uint32Array(1))[0], "guided", 10)
+        : stored!;
+      setPreview(usePreview);
+      setSession(restored);
+      setSelected(restored.skills.map(item => item.id));
+      setMode(restored.mode);
+      setLength(restored.length);
+      setReady(true);
+    };
+    void initialize().catch(error => {
+      console.warn("Practice session could not be restored:", error);
+      if (active) {
+        setSession(startSession([initial]));
+        setPreview(true);
+        setReady(true);
+      }
+    });
+    return () => { active = false; };
+  }, [auth.restoring, auth.session]);
 
   useEffect(() => {
     if (!ready || preview) return;
+    const accountKey = auth.session ? `${SESSION_KEY}:account:${auth.session.userId}` : SESSION_KEY;
+    const saved = { ...session, updatedAt: new Date().toISOString() };
     try {
-      window.localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      window.localStorage.setItem(accountKey, JSON.stringify(saved));
       setStorageError(false);
     } catch {
       setStorageError(true);
     }
-  }, [ready, preview, session]);
+    const learnerRecordsRepository = hostedSupabaseLearnerRecordsRepository;
+    if (auth.session && learnerRecordsRepository) {
+      sessionWriteQueue.current = sessionWriteQueue.current.catch(() => undefined).then(() =>
+        learnerRecordsRepository.savePracticeSession(
+          session.sessionId,
+          saved,
+          session.completed,
+          session.attempts.length,
+          Boolean(session.ended || (session.length > 0 && session.index >= session.length)),
+          auth.session!.accessToken,
+        ),
+      ).then(() => setAccountSyncError(false)).catch(error => {
+        console.warn("Practice session could not be synced:", error);
+        setAccountSyncError(true);
+      });
+    }
+  }, [auth.session, ready, preview, session]);
 
   const skill = session.skills[session.index % session.skills.length];
   const seed = (session.seed + session.index) >>> 0;
@@ -140,6 +192,7 @@ export default function PracticeWorkspace() {
         onNext={() => setSession(previous => ({ ...previous, index: previous.index + 1, work: emptyWork }))} />}
       {ready && !preview && !finished && !session.length && <button type="button" onClick={() => setSession(previous => ({ ...previous, ended: true }))}>Finish session</button>}
       {storageError && <p role="status">This browser could not save your session.</p>}
+      {accountSyncError && <p role="status">Practice results are saved on this device; account sync is unavailable.</p>}
     </main>
   </>;
 }

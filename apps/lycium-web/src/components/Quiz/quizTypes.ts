@@ -57,6 +57,7 @@ export type AttemptOrderItem = {
 };
 
 export type AttemptHistoryItem = {
+  attemptId?: string;
   attemptNumber: number;
   elapsedSeconds: number;
   scorePercentage: number;

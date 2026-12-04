@@ -186,7 +186,14 @@ export function useSupabaseCourseAuth() {
         method: "POST", headers: { apikey: publishableKey, "Content-Type": "application/json" },
         body: JSON.stringify({ email: email.trim(), create_user: true, code_challenge: challenge, code_challenge_method: "s256" }),
       });
-      if (!response.ok) { localStorage.removeItem(verifierKey); throw new Error("Supabase could not send a sign-in link. Check the email and Auth configuration."); }
+      if (!response.ok) {
+        localStorage.removeItem(verifierKey);
+        const failure = await response.json().catch(() => ({})) as { error_code?: string; msg?: string; message?: string };
+        if (response.status === 429 || failure.error_code === "over_email_send_rate_limit") {
+          throw new Error("Too many sign-in links were requested. Wait a while before requesting another.");
+        }
+        throw new Error(failure.msg ?? failure.message ?? "Supabase could not send a sign-in link. Check the email and Auth configuration.");
+      }
       setMessage("Sign-in link sent. Open it in this browser to sign in.");
     } finally { setBusy(false); }
   }, []);

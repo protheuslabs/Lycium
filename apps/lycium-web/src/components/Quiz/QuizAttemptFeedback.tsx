@@ -15,6 +15,7 @@ export default function QuizAttemptFeedback({ attempt, passPercentage }: {
       <div>
         <h3>{passed === null ? "Attempt submitted" : passed ? "Passing score met" : "Below passing score"}</h3>
         <p>{Math.round(attempt.scorePercentage)}%{typeof correct === "number" && typeof total === "number" ? ` · ${correct} of ${total} correct` : ""}</p>
+        <p>Self-study result · not an independently verified academic result</p>
       </div>
       {passPercentage !== null && <span>{passPercentage}% required</span>}
     </section>
