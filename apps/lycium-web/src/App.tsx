@@ -464,7 +464,7 @@ function App({ initialPath }: AppProps = {}) {
 
   return (
     <div className="app-root">
-      {!(viewRoute.kind === "course" && viewRoute.unitSlug) && <TopBar onOpenSettings={routeToSettings} onOpenCatalog={routeToHome} currentPage={viewRoute.kind} />}
+      {!(viewRoute.kind === "course" && viewRoute.unitSlug) && <TopBar onOpenSettings={routeToSettings} onOpenCatalog={routeToHome} currentPage={viewRoute.kind} auth={courseAuthoringAuth} />}
 
       {viewRoute.kind === "tools" ? (
         <ToolsPage />

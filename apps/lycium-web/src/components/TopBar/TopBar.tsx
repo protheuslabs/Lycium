@@ -9,14 +9,16 @@ import SiteOptions from "./SiteOptions";
 import QuickToolsLauncher from "../Utilities/QuickToolsLauncher";
 import { ASSESSMENTS_PATH, COURSE_CATALOG_PATH, LIBRARY_PATH, LYCIUM_ROUTE_ROOT, MY_LEARNING_PATH, PRACTICE_PATH, TOOLS_PATH } from "../../utils/courseRouting";
 import type { RouteInfo } from "../../courseTypes";
+import type { SupabaseCourseSession } from "../../courseTypes";
 
 type TopBarProps = {
   onOpenCatalog?: () => void;
   onOpenSettings?: (event: MouseEvent<HTMLAnchorElement>) => void;
   currentPage?: RouteInfo["kind"];
+  auth?: { session: SupabaseCourseSession | null; busy: boolean; message: string; sendSignInLink: (email: string) => Promise<void>; signOut: () => Promise<void> };
 };
 
-export default function TopBar({ onOpenCatalog, onOpenSettings, currentPage }: TopBarProps) {
+export default function TopBar({ onOpenCatalog, onOpenSettings, currentPage, auth }: TopBarProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const navigation = [
@@ -57,7 +59,7 @@ export default function TopBar({ onOpenCatalog, onOpenSettings, currentPage }: T
           <div className="top-bar-actions">
             <button className="top-bar-tool top-bar-search-toggle" type="button" aria-label="Search courses" aria-haspopup="dialog" onClick={() => setIsSearchOpen(true)} title="Search courses"><Search size={21} aria-hidden="true" /></button>
             <QuickToolsLauncher className="top-bar-tool" />
-            <SiteOptions onOpenSettings={onOpenSettings} />
+            <SiteOptions onOpenSettings={onOpenSettings} auth={auth} />
           </div>
         </div>
       </header>
