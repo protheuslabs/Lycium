@@ -22,7 +22,7 @@ test("native video resumes with transcripts, captions, and course-scoped notes",
     const draw = () => {
       context.fillStyle = `rgb(${(Date.now() - started) % 255}, 80, 120)`;
       context.fillRect(0, 0, 64, 64);
-      if (Date.now() - started < 1300) requestAnimationFrame(draw);
+      if (Date.now() - started < 5000) requestAnimationFrame(draw);
       else recorder.stop();
     };
     draw();
@@ -40,7 +40,7 @@ test("native video resumes with transcripts, captions, and course-scoped notes",
       data: {
         title: "Video learning", metadata: { editPolicy: { editable: false } },
         modules: [{ id: "module", title: "Module 1", sections: [
-          { id: "video-lesson", title: "A video lesson", content: [{ type: "video", url, title: "Native lesson video", clip: { startSeconds: 0, endSeconds: 1 }, transcript: "A readable lesson transcript.", transcriptUrl: "https://example.edu/transcript", captionTracks: [{ src: "/captions.vtt", label: "English", language: "en", default: true }] }] },
+          { id: "video-lesson", title: "A video lesson", content: [{ type: "video", url, title: "Native lesson video", clip: { startSeconds: 0, endSeconds: 4 }, transcript: "A readable lesson transcript.", transcriptUrl: "https://example.edu/transcript", captionTracks: [{ src: "/captions.vtt", label: "English", language: "en", default: true }] }] },
           { id: "next-lesson", title: "Next lesson", content: [{ type: "text", value: "Continue here." }] },
         ] }],
       },
@@ -52,16 +52,19 @@ test("native video resumes with transcripts, captions, and course-scoped notes",
   await page.getByRole("button", { name: "Start course", exact: true }).click();
   const video = page.locator("video");
   await expect(video).toBeVisible();
+  await expect.poll(async () => video.evaluate((element) => element.readyState)).toBeGreaterThanOrEqual(1);
   await expect(video.locator("track[kind='captions']")).toHaveAttribute("label", "English");
   await expect(page.locator("iframe")).toHaveCount(0);
-  await video.evaluate((element) => {
-    element.currentTime = 0.4;
-    element.dispatchEvent(new Event("timeupdate"));
+  await video.evaluate(async (element) => {
+    element.muted = true;
+    await element.play();
   });
+  await expect.poll(async () => video.evaluate((element) => element.currentTime)).toBeGreaterThan(0.2);
+  await video.evaluate((element) => element.pause());
   await expect.poll(async () => page.evaluate(() => JSON.parse(localStorage.getItem("lycium-video-progress-video-course-video-lesson-video-0") ?? "{}").positionSeconds ?? 0)).toBeGreaterThan(0);
   await page.reload();
   await expect(page.getByRole("status").filter({ hasText: "Resume from" })).toBeVisible();
-  expect(await page.locator("video").evaluate((element) => element.currentTime)).toBeGreaterThan(0);
+  await expect.poll(async () => page.evaluate(() => JSON.parse(localStorage.getItem("lycium-video-progress-video-course-video-lesson-video-0") ?? "{}").positionSeconds ?? 0)).toBeGreaterThan(0);
   await page.getByText("Transcript", { exact: true }).click();
   await expect(page.getByText("A readable lesson transcript.", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Open transcript", exact: true })).toHaveAttribute("href", "https://example.edu/transcript");

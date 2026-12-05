@@ -52,13 +52,13 @@ def _llm_messages(
             "Always choose the college/category first, then choose a department contained inside that category. "
             "Do not mechanically copy courseEquivalencies[].department into top-level category or department."
         ),
-        "course_shape": "Lycium course JSON with learn/apply pages, editor-native atomic blocks, sourceRecords, and quiz-only assessment pages.",
+        "course_shape": "Lycium course wrapper with curriculum hierarchy, learning objectives, source records, and versioned references to independent Slideshow and Assessment artifacts; legacy learn/apply blocks remain readable.",
         "critical_renderer_rules": [
             "Every section.content MUST be an array of block objects, never a plain string.",
             "Text blocks use {\"type\":\"text\",\"heading\":\"...\",\"value\":\"...\"}.",
             "Use the same editable blocks a human can add in the UI: text, heading, conceptCard, equation, workedExample, image/visual, video, iframe, toolActivity, slideshow, quiz, and project.",
             "For lecture-based Learn sections, use Slideshow as the primary instructional medium when educationally useful; existing slide notes are the canonical explanatory script/transcript, and surrounding section prose should not duplicate the full lecture.",
-            "A section-fill stage may author a complete version-1 presentationDocument snapshot. Include the full supported Slideshow document contract; the workflow validates it and assigns a stable content-addressed presentationRef and revision 1 before persisting it with the course version. Reuse a verified existing presentationRef when one is supplied.",
+            "A section-fill stage may author a complete version-1 presentationDocument working snapshot. At publication, Lycium persists it as an independently versioned Slideshow artifact and the course wrapper stores only presentationRef plus presentationVersion. Reuse a verified published reference when one is supplied.",
             "Within slide objects, only use registered slide-application identifiers periodic-table and atom-studio, supported configuration fields, and explicit interaction/assistance permissions. Do not embed Slideshow recursively, include executable code, or imply grading or durable app-state persistence.",
             "Use toolActivity for learner practice or assignments when appropriate, not as a redundant copy of a lecture demonstration. Use Quick Tools for incidental calculator/reference needs instead of permanent utility cards; do not select media to satisfy quotas.",
             "Do not imply narration, synchronized captions, video timelines, or progressive Blackboard playback unless the available renderer explicitly supports them.",
@@ -66,8 +66,8 @@ def _llm_messages(
             "Use workedExample blocks only for quantitative, formal, technical, or procedural examples where learners need problem/given/find/steps/answer/check structure.",
             "Do not use workedExample blocks for interpretive humanities or social-science analysis, historical causation, literary interpretation, ethics discussion, or source-analysis prompts; use text practice blocks instead.",
             "Every non-summary Learn section ends with {\"type\":\"heading\",\"title\":\"Concepts introduced\"} followed by one {\"type\":\"conceptCard\",\"title\":\"...\",\"description\":\"...\"} block per concept.",
-            "Every module has one Apply assessment section containing only one quiz block.",
-            "Each quiz block contains at least 10 questions.",
+            "Every module has appropriate mastery evidence. New assessment work should use an independent lycium-assessment V1 document referenced by assessmentRef and assessmentVersion; legacy quiz blocks remain supported.",
+            "Question-bank quizzes ordinarily contain at least 10 questions; short formative checks may be smaller when their instructional purpose warrants it.",
             "Quiz questions MUST use {\"id\":\"q1\",\"question\":\"...\",\"options\":[\"...\"],\"answers\":[0],\"multiple\":false}; answers are zero-based option indexes, not answer objects.",
             "Every module ends with one summary section containing a heading titled \"Module concepts\" or \"Week concepts\" followed by one conceptCard block per reviewed concept.",
         ],

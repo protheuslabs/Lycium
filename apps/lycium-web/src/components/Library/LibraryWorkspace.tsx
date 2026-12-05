@@ -6,6 +6,7 @@ import type { LibraryContentBlock, LibraryContentNode, LibraryEdition, LibraryPu
 import type { LibrarySearchHit } from "@lycium/data-access";
 import LibraryPdfViewer from "./LibraryPdfViewer";
 import { libraryAssetUrl, libraryRepository } from "./libraryRepository";
+import { browserPathForRoute } from "../../utils/courseRouting";
 import "./library.css";
 
 const allNodes = (nodes: LibraryContentNode[]): LibraryContentNode[] => nodes.flatMap(node => [node, ...allNodes(node.children ?? [])]);
@@ -73,7 +74,8 @@ function SearchSnippet({ hit }: { hit: LibrarySearchHit }) {
     : <span key={index}>{part}</span>)}</>;
 }
 
-export default function LibraryWorkspace() {
+export type LibraryEmbedConfig = NonNullable<import("../Embedding/embedProtocol").EmbedConfig["libraryReference"]>;
+export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }: { embedConfig?: LibraryEmbedConfig; onProgress?: (state: unknown) => void; onComplete?: (result?: unknown) => void } = {}) {
   const [publications, setPublications] = useState<LibraryPublication[]>([]);
   const [publicationId, setPublicationId] = useState("");
   const [edition, setEdition] = useState<LibraryEdition | null>(null);
@@ -100,15 +102,30 @@ export default function LibraryWorkspace() {
   const [pdfPageNumber, setPdfPageNumber] = useState(1);
   const readingPaneRef = useRef<HTMLElement | null>(null);
   const initialSearchParamsRef = useRef<URLSearchParams | null>(null);
+  const readerCompletedRef = useRef(false);
   const deepLinkAppliedRef = useRef(false);
   const readerOpen = Boolean(sectionId);
   const publication = publications.find(item => item.id === publicationId) ?? null;
   const nodes = useMemo(() => allNodes(toc), [toc]);
   const selectedNode = nodes.find(node => node.id === sectionId) ?? null;
   const readingNodes = nodes.filter(node => Boolean(node.contentPath || node.blocks?.length));
+  const boundedReadingNodes = useMemo(() => {
+    if (embedConfig?.mode !== "excerpt") return readingNodes;
+    const start = embedConfig.startSection ? readingNodes.findIndex(node => node.id === embedConfig.startSection) : 0;
+    const end = embedConfig.endSection ? readingNodes.findIndex(node => node.id === embedConfig.endSection) : readingNodes.length - 1;
+    if (start < 0 || end < 0 || end < start) return readingNodes;
+    return readingNodes.slice(start, end + 1);
+  }, [embedConfig?.endSection, embedConfig?.mode, embedConfig?.startSection, readingNodes]);
 
   useEffect(() => {
-    initialSearchParamsRef.current = new URLSearchParams(window.location.search);
+    const params = initialSearchParamsRef.current ?? new URLSearchParams(window.location.search);
+    if (embedConfig) {
+      params.set("book", embedConfig.publicationId);
+      if (embedConfig.editionId) params.set("edition", embedConfig.editionId);
+      if (embedConfig.startSection) params.set("section", embedConfig.startSection);
+      if (embedConfig.startPdfPage) params.set("startPdfPage", String(embedConfig.startPdfPage));
+    }
+    initialSearchParamsRef.current = params;
     let live = true;
     libraryRepository.listPublications().then(async items => {
       if (!live) return;
@@ -116,18 +133,17 @@ export default function LibraryWorkspace() {
       const loadedEditions = await libraryRepository.listEditionsForPublications(items.map(item => item.id));
       if (!live) return;
       setCatalogEditions(loadedEditions);
-      const params = new URLSearchParams(window.location.search);
-      const requested = params.get("book");
+      const requested = embedConfig?.publicationId ?? params.get("book");
       setPublicationId(items.some(item => item.id === requested) ? requested! : items[0]?.id ?? "");
       setLoading(false);
     }).catch(error => { if (live) { setLoadError(error instanceof Error ? error.message : "Library catalog could not be loaded."); setLoading(false); } });
     return () => { live = false; };
-  }, []);
+  }, [embedConfig]);
 
   useEffect(() => {
     if (!publicationId || !catalogEditions[publicationId]) return;
     const editions = catalogEditions[publicationId];
-    const params = new URLSearchParams(window.location.search);
+    const params = initialSearchParamsRef.current ?? new URLSearchParams(window.location.search);
     const requestedEdition = params.get("edition");
     const requestedSection = params.get("section");
     const selected = editions.find(item => item.id === requestedEdition)
@@ -138,7 +154,13 @@ export default function LibraryWorkspace() {
     setEdition(selected);
     setToc(contents);
     setExpanded(contents.filter(node => node.kind === "chapter").map(node => node.id));
-  }, [publicationId, catalogEditions]);
+    if (embedConfig?.startPdfPage) { setPdfPageNumber(embedConfig.startPdfPage); if (selected.originalDocumentPath) setReadingMode("original"); }
+    if (embedConfig && !params.get("section")) {
+      const first = allNodes(contents).find(node => Boolean(node.contentPath || node.blocks?.length));
+      if (first) setSectionId(first.id);
+      if (selected.originalDocumentPath) setReadingMode("original");
+    }
+  }, [embedConfig?.startPdfPage, publicationId, catalogEditions]);
 
   useEffect(() => {
     if (!query.trim()) { setSearchHits([]); setSearching(false); setSearchHasMore(false); setSearchError(""); return; }
@@ -205,6 +227,17 @@ export default function LibraryWorkspace() {
   }, [sectionId]);
 
   useEffect(() => {
+    if (!embedConfig || !readerOpen) return;
+    const pageStart = Math.max(1, embedConfig.startPdfPage ?? 1), pageEnd = Math.max(pageStart, embedConfig.endPdfPage ?? edition?.importReport.sourcePageCount ?? pdfPageNumber);
+    const progress = readingMode === "original"
+      ? Math.max(0, Math.min(1, (pdfPageNumber - pageStart + 1) / Math.max(1, pageEnd - pageStart + 1)))
+      : Math.max(0, Math.min(1, (boundedReadingNodes.findIndex(node => node.id === sectionId) + 1) / Math.max(1, boundedReadingNodes.length)));
+    onProgress?.({ kind: "reading", publicationId: publicationId, editionId: edition?.id, sectionId, page: pdfPageNumber, progress });
+    if (progress >= 1 && !readerCompletedRef.current) { readerCompletedRef.current = true; onComplete?.({ kind: "reading_viewed", publicationId, editionId: edition?.id, sectionId, page: pdfPageNumber }); }
+    if (progress < 1) readerCompletedRef.current = false;
+  }, [boundedReadingNodes, edition?.id, edition?.importReport.sourcePageCount, embedConfig, onComplete, onProgress, pdfPageNumber, publicationId, readerOpen, readingMode, sectionId]);
+
+  useEffect(() => {
     if (!readerOpen || !publication) return;
     try { setBookmark(localStorage.getItem(`lycium-library-bookmark-${publication.id}`) === sectionId); } catch { setBookmark(false); }
   }, [readerOpen, sectionId, publication]);
@@ -222,6 +255,7 @@ export default function LibraryWorkspace() {
 
   const openNode = (node: LibraryContentNode, anchor = "") => {
     const target = node.kind === "chapter" ? node.children?.find(child => child.contentPath || child.blocks?.length) ?? node.children?.[0] ?? node : node;
+    if (embedConfig?.mode === "excerpt" && !boundedReadingNodes.some(item => item.id === target.id)) return;
     setSectionId(target.id);
     setFocusAnchor(anchor);
     if (edition?.originalDocumentPath) {
@@ -231,6 +265,7 @@ export default function LibraryWorkspace() {
     if (publication && edition) savePosition(publication.id, target.id, edition.id);
   };
   const openSearchHit = (hit: LibrarySearchHit) => {
+    if (embedConfig?.mode === "excerpt" && !boundedReadingNodes.some(node => node.id === hit.node.id)) return;
     setPublicationId(hit.publication.id);
     setEdition(hit.edition);
     setToc(hit.edition.content);
@@ -245,11 +280,13 @@ export default function LibraryWorkspace() {
   };
   const openSourcePassage = (hit: LibrarySearchHit) => {
     openSearchHit(hit);
-    setPdfPageNumber(hit.passage.sourcePage ?? 1);
+    openSourcePage(hit.passage.sourcePage ?? 1);
     setReadingMode("original");
   };
   const openSourcePage = (pageNumber: number) => {
-    setPdfPageNumber(pageNumber);
+    const start = embedConfig?.mode === "excerpt" ? embedConfig.startPdfPage ?? 1 : 1;
+    const end = embedConfig?.mode === "excerpt" ? embedConfig.endPdfPage ?? Number.MAX_SAFE_INTEGER : Number.MAX_SAFE_INTEGER;
+    setPdfPageNumber(Math.max(start, Math.min(end, pageNumber)));
     setReadingMode("original");
   };
   const openPublication = (book: LibraryPublication, bookEdition: LibraryEdition, node?: LibraryContentNode) => {
@@ -288,13 +325,14 @@ export default function LibraryWorkspace() {
   if (!publication || !edition) return <main id="main-content" className="library-catalog"><div className="library-empty"><BookOpen size={24}/><strong>No books are available yet</strong><span>Lycium has no imported publications in the local catalog.</span></div></main>;
 
   if (readerOpen) {
-    const currentIndex = readingNodes.findIndex(node => node.id === sectionId);
-    const previous = readingNodes[currentIndex - 1];
-    const next = readingNodes[currentIndex + 1];
+    const currentIndex = boundedReadingNodes.findIndex(node => node.id === sectionId);
+    const previous = boundedReadingNodes[currentIndex - 1];
+    const next = boundedReadingNodes[currentIndex + 1];
     return <main id="main-content" className={`library-reader ${contentsOpen ? "has-toc" : "toc-collapsed"}`}>
       <header className="library-reader-bar">
         <button className="library-back-button" onClick={closeReader}><ArrowLeft size={16}/> Library</button>
         <strong>{publication.title}</strong>
+        {embedConfig && <a className="library-open-full" href={`${browserPathForRoute("/library")}?book=${encodeURIComponent(publication.id)}${edition ? `&edition=${encodeURIComponent(edition.id)}` : ""}`} target="_blank" rel="noreferrer">Open full publication <ExternalLink size={13}/></a>}
         {edition.originalDocumentPath && <div className="library-reader-mode" role="group" aria-label="Reading mode"><button aria-pressed={readingMode === "normalized"} onClick={() => setReadingMode("normalized")}>Text</button><button aria-pressed={readingMode === "original"} onClick={() => setReadingMode("original")}>Original PDF</button></div>}
         <div className="library-reader-actions">
           <button aria-label={contentsOpen ? "Hide table of contents" : "Show table of contents"} title={contentsOpen ? "Hide table of contents" : "Show table of contents"} onClick={() => setContentsOpen(value => !value)}>{contentsOpen ? <PanelLeftClose size={16}/> : <PanelLeftOpen size={16}/>}</button>
@@ -306,7 +344,7 @@ export default function LibraryWorkspace() {
       </header>
       <div className="library-reader-body">
         {contentsOpen && <aside className="library-toc" aria-label="Table of contents"><h2>Contents</h2>{toc.map(chapter => <div className="library-toc-group" key={chapter.id}><div className="library-toc-row"><button className="library-toc-expander" aria-label={`${expanded.includes(chapter.id) ? "Collapse" : "Expand"} ${chapter.title}`} onClick={() => setExpanded(items => items.includes(chapter.id) ? items.filter(item => item !== chapter.id) : [...items, chapter.id])}>{expanded.includes(chapter.id) ? <ChevronDown size={14}/> : <ChevronRight size={14}/>}</button><button className={`library-toc-item is-chapter ${chapter.id === sectionId ? "is-active" : ""}`} onClick={() => openNode(chapter)}>{chapter.title}</button></div>{expanded.includes(chapter.id) && chapter.children?.map(child => <div className="library-toc-subgroup" key={child.id}><button className={`library-toc-item is-child ${child.id === sectionId ? "is-active" : ""}`} onClick={() => openNode(child)}><span className="library-toc-dot"/><span>{child.title}</span></button>{child.children?.map(subsection => <button className={`library-toc-item is-grandchild ${subsection.id === sectionId ? "is-active" : ""}`} key={subsection.id} onClick={() => openNode(subsection)}>{subsection.title}</button>)}</div>)}</div>)}</aside>}
-        {readingMode === "original" && edition.originalDocumentPath ? <LibraryPdfViewer key={edition.id} source={libraryAssetUrl(edition.originalDocumentPath)} pageNumber={pdfPageNumber} onPageChange={setPdfPageNumber} label={publication.title}/> : <article ref={readingPaneRef} className="library-reading-pane" style={{ "--library-reading-scale": fontScale } as React.CSSProperties}>
+        {readingMode === "original" && edition.originalDocumentPath ? <><div className="library-reading-progress" role="progressbar" aria-label="Assigned reading progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(Math.max(0, Math.min(1, (pdfPageNumber - (embedConfig?.startPdfPage ?? 1) + 1) / Math.max(1, (embedConfig?.endPdfPage ?? edition.importReport.sourcePageCount ?? pdfPageNumber) - (embedConfig?.startPdfPage ?? 1) + 1))) * 100)}><span style={{ width: `${Math.max(0, Math.min(100, (pdfPageNumber - (embedConfig?.startPdfPage ?? 1) + 1) / Math.max(1, (embedConfig?.endPdfPage ?? edition.importReport.sourcePageCount ?? pdfPageNumber) - (embedConfig?.startPdfPage ?? 1) + 1) * 100))}%` }}/></div><LibraryPdfViewer key={edition.id} source={libraryAssetUrl(edition.originalDocumentPath)} pageNumber={pdfPageNumber} onPageChange={page => { const start = embedConfig?.mode === "excerpt" ? embedConfig.startPdfPage ?? 1 : 1; const end = embedConfig?.mode === "excerpt" ? embedConfig.endPdfPage ?? edition.importReport.sourcePageCount ?? Number.MAX_SAFE_INTEGER : edition.importReport.sourcePageCount ?? Number.MAX_SAFE_INTEGER; setPdfPageNumber(Math.max(start, Math.min(end, page))); }} startPage={embedConfig?.mode === "excerpt" ? embedConfig.startPdfPage : undefined} endPage={embedConfig?.mode === "excerpt" ? embedConfig.endPdfPage : undefined} label={publication.title}/></> : <article ref={readingPaneRef} className="library-reading-pane" style={{ "--library-reading-scale": fontScale } as React.CSSProperties}>
           <div className="library-content-column">
             <div className="library-reading-kicker">{selectedNode?.kind === "section" ? "SECTION" : selectedNode?.kind?.toUpperCase()} · {publication.subjects.join(" / ")}</div>
             <h1>{selectedNode?.title}</h1>

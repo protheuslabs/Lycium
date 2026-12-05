@@ -16,14 +16,16 @@ type VideoBlockProps = {
   transcript?: string;
   transcriptUrl?: string;
   captionTracks?: CaptionTrack[];
+  onProgress?: (progress: number) => void;
+  onComplete?: () => void;
 };
 
-export default function VideoBlock({ url, title = "Video content", clip, courseKey, sectionId, videoKey, transcript, transcriptUrl, captionTracks = [] }: VideoBlockProps) {
+export default function VideoBlock({ url, title = "Video content", clip, courseKey, sectionId, videoKey, transcript, transcriptUrl, captionTracks = [], onProgress, onComplete }: VideoBlockProps) {
   const [loaded, setLoaded] = useState(false);
   const mounted = useClientMounted();
   const nativeRef = useRef<HTMLVideoElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
-  const resumeMessage = useVideoResume({ courseKey, sectionId, videoKey, url, clip, nativeRef, iframeRef });
+  const resumeMessage = useVideoResume({ courseKey, sectionId, videoKey, url, clip, nativeRef, iframeRef, onProgress, onComplete });
   const clippedUrl = videoUrlWithClip(url, clip);
   const isNative = isDirectVideoUrl(url);
   const playerUrl = (() => {

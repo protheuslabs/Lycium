@@ -1,0 +1,2624 @@
+{
+  "id": "chemistry-atomic-structure-demo-v1",
+  "artifact_type": "slideshow",
+  "title": "Atomic Structure: From Nuclei to Ions",
+  "description": "Instructional chemistry lecture with slide notes and embedded scientific tools.",
+  "visibility": "public",
+  "revision": 1,
+  "document": {
+    "version": 1,
+    "id": "chemistry-atomic-structure-demo-v1",
+    "title": "Atomic Structure: From Nuclei to Ions",
+    "theme": "scientific-blue",
+    "slides": [
+      {
+        "id": "atomic-structure-slide-1",
+        "title": "Atoms: the architecture of matter",
+        "layout": "blank",
+        "background": "#10243c",
+        "notes": "Nuclear charge determines an element. Electron structure explains much of its chemistry.",
+        "learningObjectives": [],
+        "transition": "instant",
+        "objects": [
+          {
+            "id": "atomic-structure-1-object-1",
+            "x": 88,
+            "y": 72,
+            "width": 1050,
+            "height": 32,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#9ec5ff",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 16,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "GENERAL CHEMISTRY · 15 MINUTE LECTURE",
+            "instanceId": "atomic-structure-1-instance-1",
+            "lineageId": "atomic-structure-1-lineage-1"
+          },
+          {
+            "id": "atomic-structure-1-object-2",
+            "x": 88,
+            "y": 205,
+            "width": 1090,
+            "height": 130,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#ffffff",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 48,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Atoms: the architecture of matter",
+            "instanceId": "atomic-structure-1-instance-2",
+            "lineageId": "atomic-structure-1-lineage-2"
+          },
+          {
+            "id": "atomic-structure-1-object-3",
+            "x": 92,
+            "y": 365,
+            "width": 1080,
+            "height": 350,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#e4edf9",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 27,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "A visual introduction to nuclei, isotopes, ions, and electron structure",
+            "instanceId": "atomic-structure-1-instance-3",
+            "lineageId": "atomic-structure-1-lineage-3"
+          }
+        ]
+      },
+      {
+        "id": "atomic-structure-slide-2",
+        "title": "A map for today",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "Students should be able to infer proton, neutron, and electron counts from nuclide notation.",
+        "learningObjectives": [],
+        "transition": "instant",
+        "objects": [
+          {
+            "id": "atomic-structure-2-object-1",
+            "x": 92,
+            "y": 215,
+            "width": 170,
+            "height": 3,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3b82f6",
+              "fill": "transparent",
+              "strokeWidth": 4,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "line",
+            "points": [
+              {
+                "x": 0,
+                "y": 0
+              },
+              {
+                "x": 170,
+                "y": 0
+              }
+            ],
+            "instanceId": "atomic-structure-2-instance-1",
+            "lineageId": "atomic-structure-2-lineage-1"
+          },
+          {
+            "id": "atomic-structure-2-object-2",
+            "x": 88,
+            "y": 72,
+            "width": 1050,
+            "height": 32,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 16,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "LEARNING GOALS",
+            "instanceId": "atomic-structure-2-instance-2",
+            "lineageId": "atomic-structure-2-lineage-2"
+          },
+          {
+            "id": "atomic-structure-2-object-3",
+            "x": 88,
+            "y": 112,
+            "width": 1090,
+            "height": 90,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 40,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "A map for today",
+            "instanceId": "atomic-structure-2-instance-3",
+            "lineageId": "atomic-structure-2-lineage-3"
+          },
+          {
+            "id": "atomic-structure-2-object-4",
+            "x": 92,
+            "y": 255,
+            "width": 1080,
+            "height": 350,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#26384e",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 29,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "01  Identify the three subatomic particles\n02  Read atomic number and mass number\n03  Compare isotopes and ions\n04  Connect electrons to the periodic table",
+            "instanceId": "atomic-structure-2-instance-4",
+            "lineageId": "atomic-structure-2-lineage-4"
+          }
+        ]
+      },
+      {
+        "id": "atomic-structure-slide-3",
+        "title": "Matter is made of atoms",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "The diagram is schematic: the nucleus is not drawn to scale, and electrons are represented as a distribution rather than little planets.",
+        "learningObjectives": [],
+        "transition": "instant",
+        "objects": [
+          {
+            "id": "atomic-structure-3-object-1",
+            "x": 92,
+            "y": 215,
+            "width": 170,
+            "height": 3,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3b82f6",
+              "fill": "transparent",
+              "strokeWidth": 4,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "line",
+            "points": [
+              {
+                "x": 0,
+                "y": 0
+              },
+              {
+                "x": 170,
+                "y": 0
+              }
+            ],
+            "instanceId": "atomic-structure-3-instance-1",
+            "lineageId": "atomic-structure-3-lineage-1"
+          },
+          {
+            "id": "atomic-structure-3-object-2",
+            "x": 88,
+            "y": 72,
+            "width": 1050,
+            "height": 32,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 16,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "SCALE AND STRUCTURE",
+            "instanceId": "atomic-structure-3-instance-2",
+            "lineageId": "atomic-structure-3-lineage-2"
+          },
+          {
+            "id": "atomic-structure-3-object-3",
+            "x": 88,
+            "y": 112,
+            "width": 1090,
+            "height": 90,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 40,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Matter is made of atoms",
+            "instanceId": "atomic-structure-3-instance-3",
+            "lineageId": "atomic-structure-3-lineage-3"
+          },
+          {
+            "id": "atomic-structure-3-object-4",
+            "x": 92,
+            "y": 255,
+            "width": 1080,
+            "height": 350,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#26384e",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 29,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "An atom has a compact nucleus surrounded by electrons. Nearly all atomic mass is concentrated in the nucleus.",
+            "instanceId": "atomic-structure-3-instance-4",
+            "lineageId": "atomic-structure-3-lineage-4"
+          },
+          {
+            "id": "atomic-structure-3-object-5",
+            "x": 840,
+            "y": 354,
+            "width": 164,
+            "height": 164,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#ffffff",
+              "fill": "#eaf2fd",
+              "strokeWidth": 2,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "ellipse",
+            "instanceId": "atomic-structure-3-instance-5",
+            "lineageId": "atomic-structure-3-lineage-5"
+          },
+          {
+            "id": "atomic-structure-3-object-6",
+            "x": 845,
+            "y": 359,
+            "width": 154,
+            "height": 154,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#5b8fd6",
+              "fill": "transparent",
+              "strokeWidth": 2,
+              "opacity": 1,
+              "dash": "dashed",
+              "fontSize": 24,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "ellipse",
+            "instanceId": "atomic-structure-3-instance-6",
+            "lineageId": "atomic-structure-3-lineage-6"
+          },
+          {
+            "id": "atomic-structure-3-object-7",
+            "x": 877,
+            "y": 405,
+            "width": 36,
+            "height": 36,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#ffffff",
+              "fill": "#e46f75",
+              "strokeWidth": 2,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "ellipse",
+            "instanceId": "atomic-structure-3-instance-7",
+            "lineageId": "atomic-structure-3-lineage-7"
+          },
+          {
+            "id": "atomic-structure-3-object-8",
+            "x": 877,
+            "y": 412,
+            "width": 36,
+            "height": 22,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#ffffff",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 15,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "p+",
+            "instanceId": "atomic-structure-3-instance-8",
+            "lineageId": "atomic-structure-3-lineage-8"
+          },
+          {
+            "id": "atomic-structure-3-object-9",
+            "x": 912,
+            "y": 426,
+            "width": 36,
+            "height": 36,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#ffffff",
+              "fill": "#91a5bc",
+              "strokeWidth": 2,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "ellipse",
+            "instanceId": "atomic-structure-3-instance-9",
+            "lineageId": "atomic-structure-3-lineage-9"
+          },
+          {
+            "id": "atomic-structure-3-object-10",
+            "x": 912,
+            "y": 433,
+            "width": 36,
+            "height": 22,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#ffffff",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 15,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "n",
+            "instanceId": "atomic-structure-3-instance-10",
+            "lineageId": "atomic-structure-3-lineage-10"
+          },
+          {
+            "id": "atomic-structure-3-object-11",
+            "x": 894,
+            "y": 445,
+            "width": 36,
+            "height": 36,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#ffffff",
+              "fill": "#e46f75",
+              "strokeWidth": 2,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "ellipse",
+            "instanceId": "atomic-structure-3-instance-11",
+            "lineageId": "atomic-structure-3-lineage-11"
+          },
+          {
+            "id": "atomic-structure-3-object-12",
+            "x": 894,
+            "y": 452,
+            "width": 36,
+            "height": 22,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#ffffff",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 15,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "p+",
+            "instanceId": "atomic-structure-3-instance-12",
+            "lineageId": "atomic-structure-3-lineage-12"
+          },
+          {
+            "id": "atomic-structure-3-object-13",
+            "x": 988,
+            "y": 427,
+            "width": 18,
+            "height": 18,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#ffffff",
+              "fill": "#3b82f6",
+              "strokeWidth": 2,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "ellipse",
+            "instanceId": "atomic-structure-3-instance-13",
+            "lineageId": "atomic-structure-3-lineage-13"
+          },
+          {
+            "id": "atomic-structure-3-object-14",
+            "x": 988,
+            "y": 425,
+            "width": 18,
+            "height": 22,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#ffffff",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 15,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "e−",
+            "instanceId": "atomic-structure-3-instance-14",
+            "lineageId": "atomic-structure-3-lineage-14"
+          },
+          {
+            "id": "atomic-structure-3-object-15",
+            "x": 850,
+            "y": 536,
+            "width": 145,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 16,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Nucleus",
+            "instanceId": "atomic-structure-3-instance-15",
+            "lineageId": "atomic-structure-3-lineage-15"
+          }
+        ]
+      },
+      {
+        "id": "atomic-structure-slide-4",
+        "title": "Three particles, three roles",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "Proton and electron charges have equal magnitude and opposite signs. A neutron is electrically neutral.",
+        "learningObjectives": [],
+        "transition": "instant",
+        "objects": [
+          {
+            "id": "atomic-structure-4-object-1",
+            "x": 92,
+            "y": 215,
+            "width": 170,
+            "height": 3,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3b82f6",
+              "fill": "transparent",
+              "strokeWidth": 4,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "line",
+            "points": [
+              {
+                "x": 0,
+                "y": 0
+              },
+              {
+                "x": 170,
+                "y": 0
+              }
+            ],
+            "instanceId": "atomic-structure-4-instance-1",
+            "lineageId": "atomic-structure-4-lineage-1"
+          },
+          {
+            "id": "atomic-structure-4-object-2",
+            "x": 88,
+            "y": 72,
+            "width": 1050,
+            "height": 32,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 16,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "PARTICLE ACCOUNTING",
+            "instanceId": "atomic-structure-4-instance-2",
+            "lineageId": "atomic-structure-4-lineage-2"
+          },
+          {
+            "id": "atomic-structure-4-object-3",
+            "x": 88,
+            "y": 112,
+            "width": 1090,
+            "height": 90,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 40,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Three particles, three roles",
+            "instanceId": "atomic-structure-4-instance-3",
+            "lineageId": "atomic-structure-4-lineage-3"
+          },
+          {
+            "id": "atomic-structure-4-object-4",
+            "x": 92,
+            "y": 255,
+            "width": 1080,
+            "height": 350,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#26384e",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 29,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "PROTON  +1 charge · in nucleus\nNEUTRON  0 charge · in nucleus\nELECTRON  −1 charge · outside nucleus",
+            "instanceId": "atomic-structure-4-instance-4",
+            "lineageId": "atomic-structure-4-lineage-4"
+          }
+        ]
+      },
+      {
+        "id": "atomic-structure-slide-5",
+        "title": "Element identity is proton count",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "Atomic number is the defining property of an element. Chemistry Core periodic table data follows this convention.",
+        "learningObjectives": [],
+        "transition": "instant",
+        "objects": [
+          {
+            "id": "atomic-structure-5-object-1",
+            "x": 92,
+            "y": 215,
+            "width": 170,
+            "height": 3,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3b82f6",
+              "fill": "transparent",
+              "strokeWidth": 4,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "line",
+            "points": [
+              {
+                "x": 0,
+                "y": 0
+              },
+              {
+                "x": 170,
+                "y": 0
+              }
+            ],
+            "instanceId": "atomic-structure-5-instance-1",
+            "lineageId": "atomic-structure-5-lineage-1"
+          },
+          {
+            "id": "atomic-structure-5-object-2",
+            "x": 88,
+            "y": 72,
+            "width": 1050,
+            "height": 32,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 16,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "THE DEFINING NUMBER",
+            "instanceId": "atomic-structure-5-instance-2",
+            "lineageId": "atomic-structure-5-lineage-2"
+          },
+          {
+            "id": "atomic-structure-5-object-3",
+            "x": 88,
+            "y": 112,
+            "width": 1090,
+            "height": 90,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 40,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Element identity is proton count",
+            "instanceId": "atomic-structure-5-instance-3",
+            "lineageId": "atomic-structure-5-lineage-3"
+          },
+          {
+            "id": "atomic-structure-5-object-4",
+            "x": 92,
+            "y": 255,
+            "width": 1080,
+            "height": 350,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#26384e",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 29,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Atomic number  Z = number of protons\n\nChange the proton count and you have a different element.",
+            "instanceId": "atomic-structure-5-instance-4",
+            "lineageId": "atomic-structure-5-lineage-4"
+          }
+        ]
+      },
+      {
+        "id": "atomic-structure-slide-6",
+        "title": "Mass number counts nucleons",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "Mass number describes one isotope. It is distinct from the periodic table's average atomic weight.",
+        "learningObjectives": [],
+        "transition": "instant",
+        "objects": [
+          {
+            "id": "atomic-structure-6-object-1",
+            "x": 92,
+            "y": 215,
+            "width": 170,
+            "height": 3,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3b82f6",
+              "fill": "transparent",
+              "strokeWidth": 4,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "line",
+            "points": [
+              {
+                "x": 0,
+                "y": 0
+              },
+              {
+                "x": 170,
+                "y": 0
+              }
+            ],
+            "instanceId": "atomic-structure-6-instance-1",
+            "lineageId": "atomic-structure-6-lineage-1"
+          },
+          {
+            "id": "atomic-structure-6-object-2",
+            "x": 88,
+            "y": 72,
+            "width": 1050,
+            "height": 32,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 16,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "A WHOLE-NUMBER COUNT",
+            "instanceId": "atomic-structure-6-instance-2",
+            "lineageId": "atomic-structure-6-lineage-2"
+          },
+          {
+            "id": "atomic-structure-6-object-3",
+            "x": 88,
+            "y": 112,
+            "width": 1090,
+            "height": 90,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 40,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Mass number counts nucleons",
+            "instanceId": "atomic-structure-6-instance-3",
+            "lineageId": "atomic-structure-6-lineage-3"
+          },
+          {
+            "id": "atomic-structure-6-object-4",
+            "x": 92,
+            "y": 255,
+            "width": 1080,
+            "height": 350,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#26384e",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 29,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Mass number  A = protons + neutrons\n\nNeutrons  = A − Z",
+            "instanceId": "atomic-structure-6-instance-4",
+            "lineageId": "atomic-structure-6-lineage-4"
+          }
+        ]
+      },
+      {
+        "id": "atomic-structure-slide-7",
+        "title": "Read isotope notation",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "The superscript is mass number; the subscript is atomic number. Isotope names conventionally use element name followed by mass number.",
+        "learningObjectives": [],
+        "transition": "instant",
+        "objects": [
+          {
+            "id": "atomic-structure-7-object-1",
+            "x": 92,
+            "y": 215,
+            "width": 170,
+            "height": 3,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3b82f6",
+              "fill": "transparent",
+              "strokeWidth": 4,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "line",
+            "points": [
+              {
+                "x": 0,
+                "y": 0
+              },
+              {
+                "x": 170,
+                "y": 0
+              }
+            ],
+            "instanceId": "atomic-structure-7-instance-1",
+            "lineageId": "atomic-structure-7-lineage-1"
+          },
+          {
+            "id": "atomic-structure-7-object-2",
+            "x": 88,
+            "y": 72,
+            "width": 1050,
+            "height": 32,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 16,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "NUCLIDE SYMBOL",
+            "instanceId": "atomic-structure-7-instance-2",
+            "lineageId": "atomic-structure-7-lineage-2"
+          },
+          {
+            "id": "atomic-structure-7-object-3",
+            "x": 88,
+            "y": 112,
+            "width": 1090,
+            "height": 90,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 40,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Read isotope notation",
+            "instanceId": "atomic-structure-7-instance-3",
+            "lineageId": "atomic-structure-7-lineage-3"
+          },
+          {
+            "id": "atomic-structure-7-object-4",
+            "x": 92,
+            "y": 255,
+            "width": 1080,
+            "height": 350,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#26384e",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 29,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "⁽ᴬ⁾₍Z₎X\n\nFor carbon-14:  A = 14, Z = 6\n6 protons · 8 neutrons",
+            "instanceId": "atomic-structure-7-instance-4",
+            "lineageId": "atomic-structure-7-lineage-4"
+          }
+        ]
+      },
+      {
+        "id": "atomic-structure-slide-8",
+        "title": "Isotopes share an element",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "Isotopes are atoms of the same element with different neutron counts. This comparison does not imply equal abundance or stability.",
+        "learningObjectives": [],
+        "transition": "instant",
+        "objects": [
+          {
+            "id": "atomic-structure-8-object-1",
+            "x": 92,
+            "y": 215,
+            "width": 170,
+            "height": 3,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3b82f6",
+              "fill": "transparent",
+              "strokeWidth": 4,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "line",
+            "points": [
+              {
+                "x": 0,
+                "y": 0
+              },
+              {
+                "x": 170,
+                "y": 0
+              }
+            ],
+            "instanceId": "atomic-structure-8-instance-1",
+            "lineageId": "atomic-structure-8-lineage-1"
+          },
+          {
+            "id": "atomic-structure-8-object-2",
+            "x": 88,
+            "y": 72,
+            "width": 1050,
+            "height": 32,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 16,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "NEUTRON COUNT VARIES",
+            "instanceId": "atomic-structure-8-instance-2",
+            "lineageId": "atomic-structure-8-lineage-2"
+          },
+          {
+            "id": "atomic-structure-8-object-3",
+            "x": 88,
+            "y": 112,
+            "width": 1090,
+            "height": 90,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 40,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Isotopes share an element",
+            "instanceId": "atomic-structure-8-instance-3",
+            "lineageId": "atomic-structure-8-lineage-3"
+          },
+          {
+            "id": "atomic-structure-8-object-4",
+            "x": 92,
+            "y": 255,
+            "width": 1080,
+            "height": 350,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#26384e",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 29,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Carbon-12: 6 protons + 6 neutrons\nCarbon-14: 6 protons + 8 neutrons\n\nSame Z, different A",
+            "instanceId": "atomic-structure-8-instance-4",
+            "lineageId": "atomic-structure-8-lineage-4"
+          },
+          {
+            "id": "atomic-structure-8-object-5",
+            "x": 802,
+            "y": 357,
+            "width": 106,
+            "height": 106,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#ffffff",
+              "fill": "#eaf2fd",
+              "strokeWidth": 2,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "ellipse",
+            "instanceId": "atomic-structure-8-instance-5",
+            "lineageId": "atomic-structure-8-lineage-5"
+          },
+          {
+            "id": "atomic-structure-8-object-6",
+            "x": 947,
+            "y": 357,
+            "width": 106,
+            "height": 106,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#ffffff",
+              "fill": "#eaf2fd",
+              "strokeWidth": 2,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "ellipse",
+            "instanceId": "atomic-structure-8-instance-6",
+            "lineageId": "atomic-structure-8-lineage-6"
+          },
+          {
+            "id": "atomic-structure-8-object-7",
+            "x": 833,
+            "y": 390,
+            "width": 18,
+            "height": 18,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#ffffff",
+              "fill": "#e46f75",
+              "strokeWidth": 2,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "ellipse",
+            "instanceId": "atomic-structure-8-instance-7",
+            "lineageId": "atomic-structure-8-lineage-7"
+          },
+          {
+            "id": "atomic-structure-8-object-8",
+            "x": 857,
+            "y": 410,
+            "width": 18,
+            "height": 18,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#ffffff",
+              "fill": "#e46f75",
+              "strokeWidth": 2,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "ellipse",
+            "instanceId": "atomic-structure-8-instance-8",
+            "lineageId": "atomic-structure-8-lineage-8"
+          },
+          {
+            "id": "atomic-structure-8-object-9",
+            "x": 841,
+            "y": 417,
+            "width": 18,
+            "height": 18,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#ffffff",
+              "fill": "#91a5bc",
+              "strokeWidth": 2,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "ellipse",
+            "instanceId": "atomic-structure-8-instance-9",
+            "lineageId": "atomic-structure-8-lineage-9"
+          },
+          {
+            "id": "atomic-structure-8-object-10",
+            "x": 991,
+            "y": 390,
+            "width": 18,
+            "height": 18,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#ffffff",
+              "fill": "#e46f75",
+              "strokeWidth": 2,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "ellipse",
+            "instanceId": "atomic-structure-8-instance-10",
+            "lineageId": "atomic-structure-8-lineage-10"
+          },
+          {
+            "id": "atomic-structure-8-object-11",
+            "x": 1008,
+            "y": 411,
+            "width": 18,
+            "height": 18,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#ffffff",
+              "fill": "#e46f75",
+              "strokeWidth": 2,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "ellipse",
+            "instanceId": "atomic-structure-8-instance-11",
+            "lineageId": "atomic-structure-8-lineage-11"
+          },
+          {
+            "id": "atomic-structure-8-object-12",
+            "x": 974,
+            "y": 407,
+            "width": 18,
+            "height": 18,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#ffffff",
+              "fill": "#91a5bc",
+              "strokeWidth": 2,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "ellipse",
+            "instanceId": "atomic-structure-8-instance-12",
+            "lineageId": "atomic-structure-8-lineage-12"
+          },
+          {
+            "id": "atomic-structure-8-object-13",
+            "x": 991,
+            "y": 423,
+            "width": 18,
+            "height": 18,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#ffffff",
+              "fill": "#91a5bc",
+              "strokeWidth": 2,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "ellipse",
+            "instanceId": "atomic-structure-8-instance-13",
+            "lineageId": "atomic-structure-8-lineage-13"
+          },
+          {
+            "id": "atomic-structure-8-object-14",
+            "x": 991,
+            "y": 401,
+            "width": 18,
+            "height": 18,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#ffffff",
+              "fill": "#91a5bc",
+              "strokeWidth": 2,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "ellipse",
+            "instanceId": "atomic-structure-8-instance-14",
+            "lineageId": "atomic-structure-8-lineage-14"
+          },
+          {
+            "id": "atomic-structure-8-object-15",
+            "x": 820,
+            "y": 486,
+            "width": 72,
+            "height": 34,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "¹²C",
+            "instanceId": "atomic-structure-8-instance-15",
+            "lineageId": "atomic-structure-8-lineage-15"
+          },
+          {
+            "id": "atomic-structure-8-object-16",
+            "x": 965,
+            "y": 486,
+            "width": 72,
+            "height": 34,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "¹⁴C",
+            "instanceId": "atomic-structure-8-instance-16",
+            "lineageId": "atomic-structure-8-lineage-16"
+          }
+        ]
+      },
+      {
+        "id": "atomic-structure-slide-9",
+        "title": "Ions form by changing electrons",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "Ordinary ion formation changes electron number; the element remains the same because proton number is unchanged.",
+        "learningObjectives": [],
+        "transition": "instant",
+        "objects": [
+          {
+            "id": "atomic-structure-9-object-1",
+            "x": 92,
+            "y": 215,
+            "width": 170,
+            "height": 3,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3b82f6",
+              "fill": "transparent",
+              "strokeWidth": 4,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "line",
+            "points": [
+              {
+                "x": 0,
+                "y": 0
+              },
+              {
+                "x": 170,
+                "y": 0
+              }
+            ],
+            "instanceId": "atomic-structure-9-instance-1",
+            "lineageId": "atomic-structure-9-lineage-1"
+          },
+          {
+            "id": "atomic-structure-9-object-2",
+            "x": 88,
+            "y": 72,
+            "width": 1050,
+            "height": 32,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 16,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "NUCLEAR IDENTITY STAYS FIXED",
+            "instanceId": "atomic-structure-9-instance-2",
+            "lineageId": "atomic-structure-9-lineage-2"
+          },
+          {
+            "id": "atomic-structure-9-object-3",
+            "x": 88,
+            "y": 112,
+            "width": 1090,
+            "height": 90,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 40,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Ions form by changing electrons",
+            "instanceId": "atomic-structure-9-instance-3",
+            "lineageId": "atomic-structure-9-lineage-3"
+          },
+          {
+            "id": "atomic-structure-9-object-4",
+            "x": 92,
+            "y": 255,
+            "width": 1080,
+            "height": 350,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#26384e",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 29,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Neutral atom: protons = electrons\nCation: fewer electrons than protons\nAnion: more electrons than protons",
+            "instanceId": "atomic-structure-9-instance-4",
+            "lineageId": "atomic-structure-9-lineage-4"
+          }
+        ]
+      },
+      {
+        "id": "atomic-structure-slide-10",
+        "title": "Count charge carefully",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "Charge is expressed in units of the elementary charge. For a neutral atom the signed count is zero.",
+        "learningObjectives": [],
+        "transition": "instant",
+        "objects": [
+          {
+            "id": "atomic-structure-10-object-1",
+            "x": 92,
+            "y": 215,
+            "width": 170,
+            "height": 3,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3b82f6",
+              "fill": "transparent",
+              "strokeWidth": 4,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "line",
+            "points": [
+              {
+                "x": 0,
+                "y": 0
+              },
+              {
+                "x": 170,
+                "y": 0
+              }
+            ],
+            "instanceId": "atomic-structure-10-instance-1",
+            "lineageId": "atomic-structure-10-lineage-1"
+          },
+          {
+            "id": "atomic-structure-10-object-2",
+            "x": 88,
+            "y": 72,
+            "width": 1050,
+            "height": 32,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 16,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "A USEFUL CHECK",
+            "instanceId": "atomic-structure-10-instance-2",
+            "lineageId": "atomic-structure-10-lineage-2"
+          },
+          {
+            "id": "atomic-structure-10-object-3",
+            "x": 88,
+            "y": 112,
+            "width": 1090,
+            "height": 90,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 40,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Count charge carefully",
+            "instanceId": "atomic-structure-10-instance-3",
+            "lineageId": "atomic-structure-10-lineage-3"
+          },
+          {
+            "id": "atomic-structure-10-object-4",
+            "x": 92,
+            "y": 255,
+            "width": 1080,
+            "height": 350,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#26384e",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 29,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Net charge = proton count − electron count\n\nMg²⁺: 12 p⁺, 10 e⁻\nCl⁻: 17 p⁺, 18 e⁻",
+            "instanceId": "atomic-structure-10-instance-4",
+            "lineageId": "atomic-structure-10-lineage-4"
+          }
+        ]
+      },
+      {
+        "id": "atomic-structure-slide-11",
+        "title": "Electrons occupy energy levels",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "Electrons are quantum-mechanical; fixed circular paths are not physically accurate. Shell totals summarize principal energy levels.",
+        "learningObjectives": [],
+        "transition": "instant",
+        "objects": [
+          {
+            "id": "atomic-structure-11-object-1",
+            "x": 92,
+            "y": 215,
+            "width": 170,
+            "height": 3,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3b82f6",
+              "fill": "transparent",
+              "strokeWidth": 4,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "line",
+            "points": [
+              {
+                "x": 0,
+                "y": 0
+              },
+              {
+                "x": 170,
+                "y": 0
+              }
+            ],
+            "instanceId": "atomic-structure-11-instance-1",
+            "lineageId": "atomic-structure-11-lineage-1"
+          },
+          {
+            "id": "atomic-structure-11-object-2",
+            "x": 88,
+            "y": 72,
+            "width": 1050,
+            "height": 32,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 16,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "A MODEL WITH LIMITS",
+            "instanceId": "atomic-structure-11-instance-2",
+            "lineageId": "atomic-structure-11-lineage-2"
+          },
+          {
+            "id": "atomic-structure-11-object-3",
+            "x": 88,
+            "y": 112,
+            "width": 1090,
+            "height": 90,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 40,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Electrons occupy energy levels",
+            "instanceId": "atomic-structure-11-instance-3",
+            "lineageId": "atomic-structure-11-lineage-3"
+          },
+          {
+            "id": "atomic-structure-11-object-4",
+            "x": 92,
+            "y": 255,
+            "width": 1080,
+            "height": 350,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#26384e",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 29,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Ground-state configurations organize electrons into shells and subshells. The familiar shell picture is a useful introduction, not a literal orbit map.",
+            "instanceId": "atomic-structure-11-instance-4",
+            "lineageId": "atomic-structure-11-lineage-4"
+          }
+        ]
+      },
+      {
+        "id": "atomic-structure-slide-12",
+        "title": "Configurations reveal patterns",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "This is the ground-state configuration for neutral oxygen. Orbital filling follows quantum rules, with known exceptions for some elements.",
+        "learningObjectives": [],
+        "transition": "instant",
+        "objects": [
+          {
+            "id": "atomic-structure-12-object-1",
+            "x": 92,
+            "y": 215,
+            "width": 170,
+            "height": 3,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3b82f6",
+              "fill": "transparent",
+              "strokeWidth": 4,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "line",
+            "points": [
+              {
+                "x": 0,
+                "y": 0
+              },
+              {
+                "x": 170,
+                "y": 0
+              }
+            ],
+            "instanceId": "atomic-structure-12-instance-1",
+            "lineageId": "atomic-structure-12-lineage-1"
+          },
+          {
+            "id": "atomic-structure-12-object-2",
+            "x": 88,
+            "y": 72,
+            "width": 1050,
+            "height": 32,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 16,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "FROM COUNT TO STRUCTURE",
+            "instanceId": "atomic-structure-12-instance-2",
+            "lineageId": "atomic-structure-12-lineage-2"
+          },
+          {
+            "id": "atomic-structure-12-object-3",
+            "x": 88,
+            "y": 112,
+            "width": 1090,
+            "height": 90,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 40,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Configurations reveal patterns",
+            "instanceId": "atomic-structure-12-instance-3",
+            "lineageId": "atomic-structure-12-lineage-3"
+          },
+          {
+            "id": "atomic-structure-12-object-4",
+            "x": 92,
+            "y": 255,
+            "width": 1080,
+            "height": 350,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#26384e",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 29,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Oxygen (Z = 8)\n1s² 2s² 2p⁴\n\nThe outer 2s and 2p electrons are its valence electrons.",
+            "instanceId": "atomic-structure-12-instance-4",
+            "lineageId": "atomic-structure-12-lineage-4"
+          },
+          {
+            "id": "atomic-structure-12-object-5",
+            "x": 912,
+            "y": 370,
+            "width": 76,
+            "height": 76,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#ffffff",
+              "fill": "#e46f75",
+              "strokeWidth": 2,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "ellipse",
+            "instanceId": "atomic-structure-12-instance-5",
+            "lineageId": "atomic-structure-12-lineage-5"
+          },
+          {
+            "id": "atomic-structure-12-object-6",
+            "x": 912,
+            "y": 397,
+            "width": 76,
+            "height": 22,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#ffffff",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 15,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "O",
+            "instanceId": "atomic-structure-12-instance-6",
+            "lineageId": "atomic-structure-12-lineage-6"
+          },
+          {
+            "id": "atomic-structure-12-object-7",
+            "x": 867,
+            "y": 400,
+            "width": 16,
+            "height": 16,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#1d4ed8",
+              "fill": "#60a5fa",
+              "strokeWidth": 1,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "ellipse",
+            "instanceId": "atomic-structure-12-instance-7",
+            "lineageId": "atomic-structure-12-lineage-7"
+          },
+          {
+            "id": "atomic-structure-12-object-8",
+            "x": 1017,
+            "y": 400,
+            "width": 16,
+            "height": 16,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#1d4ed8",
+              "fill": "#60a5fa",
+              "strokeWidth": 1,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "ellipse",
+            "instanceId": "atomic-structure-12-instance-8",
+            "lineageId": "atomic-structure-12-lineage-8"
+          },
+          {
+            "id": "atomic-structure-12-object-9",
+            "x": 942,
+            "y": 325,
+            "width": 16,
+            "height": 16,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#1d4ed8",
+              "fill": "#60a5fa",
+              "strokeWidth": 1,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "ellipse",
+            "instanceId": "atomic-structure-12-instance-9",
+            "lineageId": "atomic-structure-12-lineage-9"
+          },
+          {
+            "id": "atomic-structure-12-object-10",
+            "x": 942,
+            "y": 475,
+            "width": 16,
+            "height": 16,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#1d4ed8",
+              "fill": "#60a5fa",
+              "strokeWidth": 1,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "ellipse",
+            "instanceId": "atomic-structure-12-instance-10",
+            "lineageId": "atomic-structure-12-lineage-10"
+          },
+          {
+            "id": "atomic-structure-12-object-11",
+            "x": 858,
+            "y": 520,
+            "width": 184,
+            "height": 38,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "1s²  2s²  2p⁴",
+            "instanceId": "atomic-structure-12-instance-11",
+            "lineageId": "atomic-structure-12-lineage-11"
+          }
+        ]
+      },
+      {
+        "id": "atomic-structure-slide-13",
+        "title": "The periodic table is an organizing map",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "Group patterns are most direct for main-group elements. Transition-metal chemistry has additional complexity.",
+        "learningObjectives": [],
+        "transition": "instant",
+        "objects": [
+          {
+            "id": "atomic-structure-13-object-1",
+            "x": 92,
+            "y": 215,
+            "width": 170,
+            "height": 3,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3b82f6",
+              "fill": "transparent",
+              "strokeWidth": 4,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "line",
+            "points": [
+              {
+                "x": 0,
+                "y": 0
+              },
+              {
+                "x": 170,
+                "y": 0
+              }
+            ],
+            "instanceId": "atomic-structure-13-instance-1",
+            "lineageId": "atomic-structure-13-lineage-1"
+          },
+          {
+            "id": "atomic-structure-13-object-2",
+            "x": 88,
+            "y": 72,
+            "width": 1050,
+            "height": 32,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 16,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "PATTERNS, NOT MAGIC",
+            "instanceId": "atomic-structure-13-instance-2",
+            "lineageId": "atomic-structure-13-lineage-2"
+          },
+          {
+            "id": "atomic-structure-13-object-3",
+            "x": 88,
+            "y": 112,
+            "width": 1090,
+            "height": 90,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 40,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "The periodic table is an organizing map",
+            "instanceId": "atomic-structure-13-instance-3",
+            "lineageId": "atomic-structure-13-lineage-3"
+          },
+          {
+            "id": "atomic-structure-13-object-4",
+            "x": 92,
+            "y": 255,
+            "width": 1080,
+            "height": 350,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#26384e",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 29,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Elements in a column often share valence patterns. Across a period, proton number increases one at a time.",
+            "instanceId": "atomic-structure-13-instance-4",
+            "lineageId": "atomic-structure-13-lineage-4"
+          }
+        ]
+      },
+      {
+        "id": "atomic-structure-slide-14",
+        "title": "Try the bookkeeping",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "Answer: sodium (Z = 11), mass number 23, charge +1. Ask learners to explain each value from the definitions.",
+        "learningObjectives": [],
+        "transition": "instant",
+        "objects": [
+          {
+            "id": "atomic-structure-14-object-1",
+            "x": 92,
+            "y": 215,
+            "width": 170,
+            "height": 3,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3b82f6",
+              "fill": "transparent",
+              "strokeWidth": 4,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "line",
+            "points": [
+              {
+                "x": 0,
+                "y": 0
+              },
+              {
+                "x": 170,
+                "y": 0
+              }
+            ],
+            "instanceId": "atomic-structure-14-instance-1",
+            "lineageId": "atomic-structure-14-lineage-1"
+          },
+          {
+            "id": "atomic-structure-14-object-2",
+            "x": 88,
+            "y": 72,
+            "width": 1050,
+            "height": 32,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 16,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "PAUSE AND PREDICT",
+            "instanceId": "atomic-structure-14-instance-2",
+            "lineageId": "atomic-structure-14-lineage-2"
+          },
+          {
+            "id": "atomic-structure-14-object-3",
+            "x": 88,
+            "y": 112,
+            "width": 1090,
+            "height": 90,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 40,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Try the bookkeeping",
+            "instanceId": "atomic-structure-14-instance-3",
+            "lineageId": "atomic-structure-14-lineage-3"
+          },
+          {
+            "id": "atomic-structure-14-object-4",
+            "x": 92,
+            "y": 255,
+            "width": 1080,
+            "height": 350,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#26384e",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 29,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "A species contains 11 protons, 12 neutrons, and 10 electrons.\n\nWhich element? What is its mass number? What is its charge?",
+            "instanceId": "atomic-structure-14-instance-4",
+            "lineageId": "atomic-structure-14-lineage-4"
+          }
+        ]
+      },
+      {
+        "id": "atomic-structure-slide-15",
+        "title": "Takeaways and sources",
+        "layout": "blank",
+        "background": "#eef4fb",
+        "notes": "Further reading: OpenStax Chemistry 2e, chapter 2; NIST Atomic Weights and Isotopic Compositions. Classroom diagrams are schematic.",
+        "learningObjectives": [],
+        "transition": "instant",
+        "objects": [
+          {
+            "id": "atomic-structure-15-object-1",
+            "x": 88,
+            "y": 72,
+            "width": 1050,
+            "height": 32,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 16,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "ONE MODEL, THREE COUNTS",
+            "instanceId": "atomic-structure-15-instance-1",
+            "lineageId": "atomic-structure-15-lineage-1"
+          },
+          {
+            "id": "atomic-structure-15-object-2",
+            "x": 88,
+            "y": 112,
+            "width": 1090,
+            "height": 90,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 40,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Takeaways and sources",
+            "instanceId": "atomic-structure-15-instance-2",
+            "lineageId": "atomic-structure-15-lineage-2"
+          },
+          {
+            "id": "atomic-structure-15-object-3",
+            "x": 92,
+            "y": 255,
+            "width": 1080,
+            "height": 350,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#26384e",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 29,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Identity → proton count\nIsotope → neutron count / mass number\nIon charge → proton count − electron count\n\nSources: OpenStax Chemistry 2e · openstax.org/details/books/chemistry-2e\nNIST Atomic Weights and Isotopic Compositions · physics.nist.gov/PhysRefData/Compositions",
+            "instanceId": "atomic-structure-15-instance-3",
+            "lineageId": "atomic-structure-15-lineage-3"
+          }
+        ]
+      },
+      {
+        "id": "atomic-structure-slide-periodic-table",
+        "title": "Explore element identity in the Periodic Table",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "Select carbon in the Periodic Table. Its atomic number is six, which means every carbon atom has six protons. The table organizes elements by proton number; isotope differences come from neutron number, and ion differences come from electron number.",
+        "learningObjectives": [
+          "Use atomic number in the Periodic Table to identify an element by proton count."
+        ],
+        "transition": "instant",
+        "objects": [
+          {
+            "id": "atomic-structure-16-object-1",
+            "type": "slide-application",
+            "applicationId": "periodic-table",
+            "config": {
+              "selectedSymbols": [
+                "C"
+              ],
+              "initialTab": "properties"
+            },
+            "interactionMode": "interactive",
+            "permissions": {
+              "allowInteraction": true,
+              "allowAssistance": true
+            },
+            "x": 70,
+            "y": 7,
+            "width": 1140,
+            "height": 706,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "transparent",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "instanceId": "atomic-structure-16-instance-1",
+            "lineageId": "atomic-structure-16-lineage-1"
+          }
+        ]
+      },
+      {
+        "id": "atomic-structure-slide-interactive-atom",
+        "title": "Explore an atom",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "Use the guided Atom Studio to build carbon-14 from carbon-12 by adding two neutrons. Check that changing neutron count changes the isotope while the element remains carbon. Then compare the proton and electron counts needed for a neutral atom. This is a deterministic bookkeeping model, not a simulation of nuclear forces or electron motion.",
+        "learningObjectives": [
+          "Use an interactive atomic model to distinguish element identity from isotope and ion state."
+        ],
+        "transition": "instant",
+        "objects": [
+          {
+            "id": "atomic-structure-17-object-1",
+            "type": "slide-application",
+            "applicationId": "atom-studio",
+            "config": {
+              "atomDocument": {
+                "version": 1,
+                "protons": 6,
+                "neutrons": 6,
+                "electrons": 6,
+                "orbitals": [
+                  {
+                    "subshell": "1s",
+                    "orbitals": [
+                      [
+                        "up",
+                        "down"
+                      ]
+                    ]
+                  },
+                  {
+                    "subshell": "2s",
+                    "orbitals": [
+                      [
+                        "up",
+                        "down"
+                      ]
+                    ]
+                  },
+                  {
+                    "subshell": "2p",
+                    "orbitals": [
+                      [
+                        "up"
+                      ],
+                      [
+                        "up"
+                      ],
+                      []
+                    ]
+                  }
+                ],
+                "orbitalSource": "generated"
+              },
+              "atomMode": "guided"
+            },
+            "interactionMode": "interactive",
+            "permissions": {
+              "allowInteraction": true,
+              "allowAssistance": true
+            },
+            "x": 70,
+            "y": 7,
+            "width": 1140,
+            "height": 706,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "transparent",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "instanceId": "atomic-structure-17-instance-1",
+            "lineageId": "atomic-structure-17-lineage-1"
+          }
+        ]
+      }
+    ],
+    "assets": [],
+    "courseAssociation": {
+      "courseId": "general-chemistry-demo",
+      "lessonId": "atomic-identity-and-isotope-notation",
+      "resourceIds": [
+        "library-source:publication:openstax-chemistry-2015"
+      ]
+    }
+  },
+  "source_references": [
+    {
+      "sourceId": "library-source:publication:louis-general-chemistry-science-majors"
+    }
+  ]
+}

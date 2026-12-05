@@ -181,10 +181,12 @@ def _eval_assessment(course: dict[str, Any]) -> dict[str, Any]:
     valid_questions = 0
     failed_assessment_plan_count = 0
     low_assessment_plan_coverage_count = 0
+    standalone_assessment_count = 0
 
     for module_index, module in enumerate(_modules(course), start=1):
         module_quiz_count = 0
         module_project_count = 0
+        module_standalone_count = 0
         for section_index, section in enumerate(_sections(module), start=1):
             blocks = _content(section)
             quiz_blocks = [block for block in blocks if _is_quiz(block)]
@@ -194,6 +196,19 @@ def _eval_assessment(course: dict[str, Any]) -> dict[str, Any]:
                     continue
                 document = block.get("assessmentDocument")
                 tasks = document.get("tasks") if isinstance(document, dict) else None
+                if not isinstance(document, dict) and block.get("assessmentRef"):
+                    findings.append(_finding("error", "Standalone assessment reference could not be resolved for publication review.", f"modules[{module_index}].sections[{section_index}].assessmentRef"))
+                if isinstance(document, dict):
+                    if document.get("format") != "lycium-assessment" or document.get("version") != 1 or document.get("completionPolicy") != "all_tasks" or not isinstance(tasks, list) or not tasks:
+                        findings.append(_finding("error", "Standalone assessment does not satisfy the Lycium Assessment V1 contract.", f"modules[{module_index}].sections[{section_index}].assessmentDocument"))
+                    else:
+                        standalone_assessment_count += 1
+                        module_standalone_count += 1
+                        for task_index, task in enumerate(tasks, start=1):
+                            if not isinstance(task, dict) or task.get("type") not in {"quiz", "atom", "response", "reader", "video"}:
+                                findings.append(_finding("error", "Standalone assessment contains an unsupported task type.", f"modules[{module_index}].sections[{section_index}].assessmentDocument.tasks[{task_index}]"))
+                            elif task.get("type") in {"reader", "video", "response"} and document.get("grading") != "ungraded":
+                                findings.append(_finding("error", "Reading, video, and written-response tasks must be ungraded unless a supported grader is configured.", f"modules[{module_index}].sections[{section_index}].assessmentDocument.tasks[{task_index}]"))
                 for task in tasks if isinstance(tasks, list) else []:
                     if isinstance(task, dict) and task.get("type") == "quiz" and isinstance(task.get("data"), dict):
                         quiz_payloads.append(task["data"])
@@ -252,16 +267,17 @@ def _eval_assessment(course: dict[str, Any]) -> dict[str, Any]:
                     findings.append(_finding("error", "Project assessment must use pageType apply.", location))
                 if not _project_is_gradeable(project):
                     findings.append(_finding("error", "Project assessment is missing instructions, rubric criteria, or submission policy.", location))
-        if module_quiz_count == 0 and module_project_count == 0:
+        if module_quiz_count == 0 and module_project_count == 0 and module_standalone_count == 0:
             findings.append(_finding("warning", "Module has no mastery evidence such as a quiz, longer test, project, lab, simulation, or submission.", f"modules[{module_index}]"))
 
-    evidence_count = quiz_count + project_count
+    evidence_count = min(module_count, quiz_count + project_count + standalone_assessment_count)
     evidence_coverage = evidence_count / module_count if module_count else 0
     valid_ratio = valid_questions / total_questions if total_questions else 0
     ten_question_ratio = min(1.0, total_questions / max(1, quiz_count * 10)) if quiz_count else 0
     quiz_quality = valid_ratio * 0.55 + ten_question_ratio * 0.45 if quiz_count else 0
     project_quality = 1.0 if project_count else 0
-    evidence_quality = max(quiz_quality, project_quality)
+    standalone_quality = 0.8 if standalone_assessment_count else 0
+    evidence_quality = max(quiz_quality, project_quality, standalone_quality)
     score = min(1.0, evidence_coverage) * 0.4 + evidence_quality * 0.6
     return _dimension(
         key="assessment",
@@ -272,6 +288,7 @@ def _eval_assessment(course: dict[str, Any]) -> dict[str, Any]:
         metrics={
             "quizCount": quiz_count,
             "projectCount": project_count,
+            "standaloneAssessmentCount": standalone_assessment_count,
             "questionCount": total_questions,
             "validQuestionRatio": round(valid_ratio, 2),
             "masteryEvidenceCoverage": round(evidence_coverage, 2),

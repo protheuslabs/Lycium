@@ -1,6 +1,6 @@
 export const EMBED_PROTOCOL_VERSION = 1 as const;
 
-export type EmbedApplicationId = "periodic-table" | "atom-studio" | "slideshow" | "assessment";
+export type EmbedApplicationId = "periodic-table" | "atom-studio" | "slideshow" | "assessment" | "library-reader" | "video-player";
 export type EmbedPermissions = { allowInteraction: boolean; allowAssistance: boolean };
 export type EmbedTheme = "light" | "dark" | "auto";
 
@@ -19,6 +19,10 @@ export type EmbedConfig = {
   slideIndices?: number[];
   utilityInitialInput?: string;
   assessmentDocument?: unknown;
+  assessmentRef?: string;
+  assessmentVersion?: number;
+  libraryReference?: { publicationId: string; editionId?: string; startSection?: string; endSection?: string; startPdfPage?: number; endPdfPage?: number; startPrintedPageLabel?: string; endPrintedPageLabel?: string; mode?: "full" | "position" | "excerpt" };
+  videoReference?: { url: string; title?: string; startSeconds?: number; endSeconds?: number; mode?: "full" | "position" | "excerpt" };
 };
 
 export type HostToEmbedMessage =
@@ -36,6 +40,8 @@ export const EMBED_APPLICATIONS: Record<EmbedApplicationId, { title: string; vie
   "atom-studio": { title: "Atom Studio", viewport: { width: 1280, height: 820 } },
   slideshow: { title: "Slideshow", viewport: { width: 1280, height: 980 } },
   assessment: { title: "Assessment", viewport: { width: 1280, height: 900 } },
+  "library-reader": { title: "Library Reader", viewport: { width: 1440, height: 980 } },
+  "video-player": { title: "Video Player", viewport: { width: 1280, height: 900 } },
 };
 
 export function isEmbedApplicationId(value: unknown): value is EmbedApplicationId {

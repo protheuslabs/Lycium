@@ -56,7 +56,7 @@ export type ProgressRepository = {
 export type GenerationRepository = {
   createCourseGenerationJob(request: LyciumCourseGenerationRequest): Promise<LyciumGeneratedCourseRecord>;
   getCourseQualityReport(courseId: string | number): Promise<LyciumCourseQualityReport>;
-  publishCourse(courseId: string | number): Promise<LyciumGeneratedCourseRecord>;
+  publishCourse(courseId: string | number, payload?: { structure?: Record<string, unknown>; artifact_documents?: Record<string, unknown>; accessToken?: string }): Promise<LyciumGeneratedCourseRecord>;
 };
 
 export type LyciumRepositorySet = {
@@ -340,7 +340,7 @@ export type LyciumLocalApi = {
   resumeCourseSourceGaps(courseId: string | number, payload: SourceGapResumePayload): Promise<LyciumCourseGenerationJob>;
   regenerateCourseSection(courseId: string | number, payload: SectionRegenerationPayload): Promise<LyciumGeneratedCourseRecord>;
   getCourseQualityReport(courseId: string | number): Promise<LyciumCourseQualityReport>;
-  publishCourse(courseId: string | number): Promise<LyciumGeneratedCourseRecord>;
+  publishCourse(courseId: string | number, payload?: { structure?: Record<string, unknown>; artifact_documents?: Record<string, unknown>; accessToken?: string }): Promise<LyciumGeneratedCourseRecord>;
   createLearner(payload: CreateLearnerPayload): Promise<LyciumLearnerRecord>;
   mirrorCompletion(payload: LocalCompletionMirrorPayload): Promise<void>;
   loadCompletion(courseKey: string): Promise<unknown>;

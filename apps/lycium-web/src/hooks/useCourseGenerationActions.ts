@@ -12,6 +12,9 @@ import type {
   LyciumGenerationInputFilePayload,
 } from "@lycium/contracts";
 import { lyciumApi } from "../runtime/appRuntime";
+import { useSupabaseCourseAuth } from "./useSupabaseCourseAuth";
+import { hostedSupabaseEducationalArtifactRepository } from "../runtime/supabaseEducationalArtifactRepository";
+import { persistCourseArtifactsForPublication } from "../runtime/persistCourseArtifacts";
 import { formatCourseValidationErrors, validateCourseEntry } from "../utils/courseValidation";
 import { queueCourseSourceGapSuggestion } from "../utils/courseSourceGaps";
 import {
@@ -100,6 +103,7 @@ export function useCourseGenerationActions({
   setPrompt,
   openCourseByEntry,
 }: UseCourseGenerationActionsArgs) {
+  const auth = useSupabaseCourseAuth();
   const [generateStatus, setGenerateStatus] = useState<"idle" | "loading" | "error" | "success">("idle");
   const [generateMessage, setGenerateMessage] = useState("");
   const [generateProgress, setGenerateProgress] = useState(0);
@@ -417,7 +421,18 @@ export function useCourseGenerationActions({
       if (!course.snapshotId) return;
       setPublishingCourseKey(course.key);
       try {
-        const publishedCourse = await lyciumApi.publishCourse(course.snapshotId);
+        let publishPayload: { structure?: Record<string, unknown>; artifact_documents?: Record<string, unknown>; accessToken?: string } = {};
+        if (auth.session && hostedSupabaseEducationalArtifactRepository) {
+          const persisted = await persistCourseArtifactsForPublication(
+            course.data as unknown as Record<string, unknown>,
+            hostedSupabaseEducationalArtifactRepository,
+            auth.session.accessToken,
+          );
+          publishPayload = { structure: persisted.structure, artifact_documents: persisted.artifactDocuments, accessToken: auth.session.accessToken };
+        } else if (JSON.stringify(course.data).includes("presentationDocument") || JSON.stringify(course.data).includes("assessmentDocument")) {
+          throw new Error("Sign in before publishing a course with Slideshow or Assessment documents so they can be saved as independent artifacts.");
+        }
+        const publishedCourse = await lyciumApi.publishCourse(course.snapshotId, publishPayload);
         const entry: CourseEntry = {
           key: `remote-${publishedCourse.id}`,
           title: publishedCourse.title,
@@ -444,7 +459,7 @@ export function useCourseGenerationActions({
         setPublishingCourseKey(null);
       }
     },
-    [setCourses],
+    [auth.session, setCourses],
   );
 
   const handleResumeCourseSourceGap = useCallback(

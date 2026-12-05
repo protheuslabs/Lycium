@@ -181,3 +181,4 @@
   .library-search-small { display:none; }
   .library-reader-footer { justify-content:flex-start; }
 }
+.library-reading-progress{height:4px;background:var(--lycium-border,#d9e1eb);overflow:hidden}.library-reading-progress>span{display:block;height:100%;background:var(--lycium-accent,#315da8);transition:width .2s}.library-open-full{display:inline-flex;align-items:center;gap:5px;color:var(--lycium-accent,#315da8);font-size:.8rem;white-space:nowrap}

@@ -70,13 +70,16 @@ Keep content atomic and editable. Graded assessment belongs in its separate Appl
 
 ## Multimedia lecture composition
 
-- Treat each section according to its purpose. Lecture sections should ordinarily use a coherent Slideshow presentation as their primary instruction when a verified presentation is available; reading, assignment, laboratory, practice, assessment, and summary sections retain their appropriate primary formats.
-- Use the existing Slideshow document and renderer. New generated decks may be returned as `presentationDocument` only when the section-fill workflow validates the supported Slideshow snapshot contract and derives a stable content-addressed `presentationRef` plus revision from its content. The immutable snapshot is stored with that course version. Reuse an existing verified reference when one is supplied; never fabricate a reference to an unrelated deck.
+- Treat each section according to its purpose. Lecture sections should ordinarily use a coherent Slideshow presentation as their primary instruction when it adds educational value; the course references the published Slideshow artifact revision. Reading, assignment, laboratory, practice, assessment, and summary sections retain their educational purpose.
+- Use the existing Slideshow document and renderer. Section fill may return a validated `presentationDocument` working snapshot; publication stores it as an independent, immutable hosted artifact and replaces the inline document with `presentationRef` plus `presentationVersion`. Reuse an existing verified reference when one is supplied; never fabricate a reference to an unrelated deck.
 - Existing slide `notes` are the canonical instructional script. Explain the reasoning behind the slide's visual, rather than transcribing its bullet points. The lecture player exposes the current slide's notes as the transcript.
 - Plan a sequence that teaches the objective in prerequisite order. Choose slide count and media based on instructional scope, not quotas. Keep standalone section text concise for objectives, directions, context, and reading/source references; do not duplicate the lecture as an article.
 - Use a native instrument as a focused teacher demonstration only when its available configuration supports the objective. Distinguish demonstration from independent practice and assignment. Do not claim grading or durable activity-state storage unless implemented.
 - Place a native instrument demonstration inside a Slideshow slide as a `slide-application` object when it belongs in the lecture flow; the slide host uses the shared iframe embed route. Keep `toolActivity` for focused learner practice or assignments, and avoid duplicating the same demonstration as a separate block.
 - Generated slide applications may use only the registered Periodic Table or Atom Studio identifiers and their supported configuration. Slideshow recursion is disabled; do not put account data, private learner state, or executable code in a public artifact.
+- Stage 3 assessment authoring receives the actual preceding slide content and notes, lesson text, worked examples, assigned readings, previous assignments, learning objectives, and prerequisites. Assess only taught material; flag unexplained prerequisites.
+- Assessment V1 supports only its implemented quiz, Atom Studio, written-response, Library Reader, and Video Player tasks. Written-response, reading, and viewing work remain ungraded unless a deterministic grader is implemented. Preserve nested assistance restrictions; self-study scores are not verified academic grades.
+- New published courses store artifact IDs and exact revisions rather than duplicating presentation or assessment documents. Validated document content may be supplied transiently to quality review; legacy inline snapshots remain readable.
 - Use Quick Tools for temporary calculator/reference access. Do not add permanent utility cards merely because an example involves a calculation. Do not expose utilities in an assessment if its assistance policy disallows them.
 - Record stable source IDs on the presentation block and/or its surrounding instructional block. Use only verified source records and preserve provenance.
 - Do not imply narrated audio, timed captions, synchronized Blackboard playback, or video timeline support unless the selected renderer actually provides it.
@@ -91,10 +94,10 @@ Keep content atomic and editable. Graded assessment belongs in its separate Appl
 - If `metadata.pacingLabel` is `Module`, use titles such as `Module 1: ...`, `Module Summary: ...`, and `Module concepts`.
 - Use `pageType: "learn"` for instruction.
 - Use `pageType: "apply"` for quizzes, assessment, and practice.
-- Use `sectionType: "assignment"` for ungraded learner-directed studio work; keep formal question-based assessment in a separate quiz-only Apply section.
+- Use `sectionType: "assignment"` for ungraded learner-directed work. New course assignments and formal checks should reference independent Assessment V1 artifacts through `assessmentActivity`; legacy quiz-only Apply sections remain valid.
 - Do not mix quiz blocks with instructional content in the same section.
 - Quiz sections must contain quiz blocks only.
-- Each module should include at least three learner-facing Learn sections, one quiz-only Apply section, and one summary section unless the requested scope is intentionally shorter.
+- Each module should include learner-facing instruction, appropriate independent assessment or assignment evidence, and one summary section unless the requested scope is intentionally shorter. Do not require every module to contain a quiz.
 - Each Learn section should contain direct explanation, a worked example or concrete case, and a practice prompt or studio task.
 - Learn sections must teach the learner directly. Do not write prompt-like text such as "students should study", "learners define", "the model should explain", or "content goes here".
 - Every non-assessment learn page must end with a `heading` block titled `Concepts introduced`, followed by one `conceptCard` block per raw concept.

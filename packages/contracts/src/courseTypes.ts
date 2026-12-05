@@ -131,15 +131,15 @@ export type LyciumCourseBlock = {
   assistance?: "guided" | "independent" | "assessment";
   initialDocument?: unknown;
   presentationRef?: string;
-  /** Stable revision of the authored presentation snapshot embedded in this course version. */
+  /** Immutable revision of the independently stored presentation referenced by this course version. */
   presentationVersion?: number;
-  /** Immutable Slideshow document snapshot, validated by the Slideshow renderer. */
+  /** Legacy inline presentation snapshot; new published courses omit it after artifact persistence. */
   presentationDocument?: unknown;
   /** Stable identity of a standalone assessment artifact. */
   assessmentRef?: string;
-  /** Immutable revision of the referenced standalone assessment. */
+  /** Immutable revision of the independently stored assessment referenced by this course version. */
   assessmentVersion?: number;
-  /** Versioned snapshot used to render a published course without mutable lookups. */
+  /** Legacy inline assessment snapshot or transient quality-evaluation input; new published courses omit it. */
   assessmentDocument?: unknown;
   slideIndices?: number[];
   /** Optional expression to prefill when the lesson's Quick Tools calculator is opened. */

@@ -17,6 +17,8 @@ import { readInstrumentDocument, stageInstrumentDocument } from "../Sandbox/inst
 import DocumentStartPage from "../Sandbox/DocumentStartPage";
 import { deletePresentation, duplicatePresentation, getPresentation, listPresentations, savePresentation, type SavedPresentation } from "./slideshowStore";
 import { importPresentationFile } from "./presentationImport";
+import { useSupabaseCourseAuth } from "../../hooks/useSupabaseCourseAuth";
+import { hostedSupabaseEducationalArtifactRepository } from "../../runtime/supabaseEducationalArtifactRepository";
 import "../Tools/toolFrame.css";
 import "./slideshow.css";
 
@@ -41,6 +43,7 @@ function rekeyPresentation(source: SlideshowDocument): SlideshowDocument {
 }
 
 export default function Slideshow() {
+  const auth = useSupabaseCourseAuth();
   const history = useDocumentHistory<SlideshowDocument>(createSlideshowDocument(), { limit: 120 });
   const doc = history.document;
   const [ready, setReady] = useState(false), [isHome, setIsHome] = useState(true), [library, setLibrary] = useState<SavedPresentation[]>([]), [savedBoards, setSavedBoards] = useState<{ id: string; title: string; source: unknown }[]>([]), [activeId, setActiveId] = useState(""), [selected, setSelected] = useState<string[]>([]), [editingId, setEditingId] = useState<string | null>(null), [editingValue, setEditingValue] = useState(""), [editingRuns, setEditingRuns] = useState<TextStyleRun[] | undefined>(), [editingSelection, setEditingSelection] = useState({ start: 0, end: 0 }), [tab, setTab] = useState<"properties" | "course" | "agent">("properties"), [present, setPresent] = useState(false), [presentControls, setPresentControls] = useState(true), [commandText, setCommandText] = useState(""), [message, setMessage] = useState(""), [saveState, setSaveState] = useState<"saved" | "saving" | "error">("saved"), [scale, setScale] = useState(1), [zoom, setZoom] = useState(1), [dragPreview, setDragPreview] = useState<SlideshowObject[] | null>(null), [transformPreview, setTransformPreview] = useState<SlideshowObject | null>(null), [showInspector, setShowInspector] = useState(true), [inspectorWidth, setInspectorWidth] = useState(280), [showNotes, setShowNotes] = useState(false), [placementTool, setPlacementTool] = useState<"text" | null>(null), [textBoxDraft, setTextBoxDraft] = useState<{ x: number; y: number; width: number; height: number } | null>(null), [alignmentGuides, setAlignmentGuides] = useState<{ x?: number; y?: number } | null>(null), [marquee, setMarquee] = useState<{ x: number; y: number; width: number; height: number } | null>(null), [contextMenu, setContextMenu] = useState<{ x: number; y: number; objectId?: string; slideId?: string } | null>(null), [slideDragId, setSlideDragId] = useState<string | null>(null);
@@ -72,12 +75,43 @@ export default function Slideshow() {
     { id: "chemistry-demo", title: "Atomic structure lecture", description: "A complete 15-slide general chemistry lecture", preview: <SlidePreview slide={createChemistryDemoLecture().slides[0]!}/> },
   ], []);
   const blankPreview = useMemo(() => <SlidePreview slide={createSlide("blank", "Slide 1")}/>, []);
-  const refreshLibrary = async () => { try { setLibrary(await listPresentations()); } catch { setMessage("The local presentation library could not be opened in this browser."); } };
-  const openPresentation = async (id: string) => { try { const loaded = await getPresentation(id); if (!loaded) throw new Error("Presentation not found."); history.reset(loaded, false); setActiveId(loaded.slides[0]?.id ?? ""); setSelected([]); setIsHome(false); setReady(true); window.history.replaceState({}, "", `?presentation=${encodeURIComponent(id)}`); } catch (error) { setMessage(error instanceof Error ? error.message : "Could not open presentation."); } };
+  const refreshLibrary = async () => { try {
+    const local = await listPresentations();
+    if (auth.session && hostedSupabaseEducationalArtifactRepository) {
+      const repository = hostedSupabaseEducationalArtifactRepository, session = auth.session;
+      const owned = await repository.listOwned(session.userId, session.accessToken);
+      const hosted = await Promise.all(owned.filter(item => item.artifact_type === "slideshow").map(async item => {
+        const version = await repository.get(item.id, undefined, session.accessToken);
+        if (!version) return null;
+        try { const document = parseSlideshow(version.document); return { id: item.id, title: item.title, updatedAt: item.updated_at, document } satisfies SavedPresentation; } catch { return null; }
+      }));
+      const merged = new Map(local.map(item => [item.id, item])); hosted.filter((item): item is SavedPresentation => Boolean(item)).forEach(item => merged.set(item.id, item));
+      setLibrary([...merged.values()].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)));
+    } else setLibrary(local);
+  } catch { setLibrary(await listPresentations().catch(() => [])); setMessage("The local presentation library could not be opened in this browser."); } };
+  const openPresentation = async (id: string, revision?: number) => { try {
+    let loaded = revision && hostedSupabaseEducationalArtifactRepository
+      ? (await hostedSupabaseEducationalArtifactRepository.get(id, revision, auth.session?.accessToken))?.document as SlideshowDocument | undefined
+      : await getPresentation(id);
+    if (!loaded && hostedSupabaseEducationalArtifactRepository) { const remote = await hostedSupabaseEducationalArtifactRepository.get(id, revision, auth.session?.accessToken); if (remote) loaded = remote.document as SlideshowDocument; }
+    if (!loaded) throw new Error("Presentation not found.");
+    loaded = parseSlideshow(loaded); history.reset(loaded, false); setActiveId(loaded.slides[0]?.id ?? ""); setSelected([]); setIsHome(false); setReady(true); window.history.replaceState({}, "", `?presentation=${encodeURIComponent(id)}${revision ? `&revision=${revision}` : ""}`);
+  } catch (error) { setMessage(error instanceof Error ? error.message : "Could not open presentation."); } };
   const renamePresentation = async (id: string) => { const current = await getPresentation(id); if (!current) return; const title = window.prompt("Presentation title", current.title)?.trim(); if (!title || title === current.title) return; try { const renamed = { ...current, title }; await savePresentation(renamed); await refreshLibrary(); } catch (error) { setMessage(error instanceof Error ? error.message : "Could not rename presentation."); } };
   const exportPresentation = async (id: string) => { try { const presentation = await getPresentation(id); if (!presentation) throw new Error("Presentation not found."); saveBlob(`${presentation.title || "presentation"}.json`, serializeSlideshow(presentation), "application/json"); } catch (error) { setMessage(error instanceof Error ? error.message : "Could not export presentation."); } };
   const createPresentation = async (templateId: string) => { const title = templateId === "academic" ? "Academic lecture" : templateId === "scientific" ? "Scientific presentation" : "Untitled presentation", document = templateId === "chemistry-demo" ? createChemistryDemoLecture() : createSlideshowDocument(title); if (templateId === "blank") { document.slides = [createSlide("blank", "Slide 1")]; document.slides[0]!.title = "Slide 1"; } else if (templateId === "minimal") document.slides[0] = createSlide("title", "A short course in chemistry"); else if (templateId === "academic") document.slides[0] = createSlide("title-content", title); else if (templateId === "scientific") { document.slides[0] = createSlide("title", "Molecular structure"); document.slides[0]!.background = "#10243c"; document.slides[0]!.objects = document.slides[0]!.objects.map(item => item.type === "text" ? { ...item, style: { ...item.style, stroke: "#ffffff", textAlign: "center" as const } } : item); document.theme = "midnight"; } history.reset(document, false); setActiveId(document.slides[0]!.id); setIsHome(false); setReady(true); window.history.replaceState({}, "", `?presentation=${encodeURIComponent(document.id)}`); await savePresentation(document); await refreshLibrary(); };
   const returnHome = async () => { try { setSaveState("saving"); if (pendingSaveRef.current) await pendingSaveRef.current; await savePresentation(doc); setSaveState("saved"); setIsHome(true); setSelected([]); setPresent(false); window.history.replaceState({}, "", window.location.pathname); await refreshLibrary(); } catch { setSaveState("error"); setMessage("Could not save this presentation before returning to the library."); } };
+  const publishPresentation = async () => {
+    if (!auth.session || !hostedSupabaseEducationalArtifactRepository) return;
+    try {
+      await savePresentation(doc);
+      await hostedSupabaseEducationalArtifactRepository.saveDraft({ id: doc.id, type: "slideshow", title: doc.title, description: "", document: doc, sourceReferences: doc.courseAssociation.resourceIds.map(sourceId => ({ sourceId })) }, auth.session.accessToken);
+      const revision = await hostedSupabaseEducationalArtifactRepository.publish(doc.id, "public", auth.session.accessToken);
+      setMessage(`Published public presentation revision ${revision}.`);
+      const url = new URL(window.location.href); url.searchParams.set("presentation", doc.id); url.searchParams.set("revision", String(revision)); window.history.replaceState({}, "", url);
+      await refreshLibrary();
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Presentation could not be published."); }
+  };
   useEffect(() => {
     let mounted = true;
     void (async () => {
@@ -85,9 +119,15 @@ export default function Slideshow() {
         const saved = await listPresentations();
         if (!mounted) return;
         setLibrary(saved);
-        const params = new URLSearchParams(window.location.search), requested = params.get("presentation"), returnObjectId = params.get("returnObject"), returnSlideId = params.get("returnSlide");
+        const params = new URLSearchParams(window.location.search), requested = params.get("presentation"), requestedRevision = Number(params.get("revision")), returnObjectId = params.get("returnObject"), returnSlideId = params.get("returnSlide");
         if (requested) {
-          let loaded = await getPresentation(requested);
+          let loaded = Number.isInteger(requestedRevision) && requestedRevision > 0 && hostedSupabaseEducationalArtifactRepository
+            ? (await hostedSupabaseEducationalArtifactRepository.get(requested, requestedRevision, auth.session?.accessToken))?.document as SlideshowDocument | undefined
+            : await getPresentation(requested);
+          if (!loaded && hostedSupabaseEducationalArtifactRepository) {
+            const remote = await hostedSupabaseEducationalArtifactRepository.get(requested, Number.isInteger(requestedRevision) && requestedRevision > 0 ? requestedRevision : undefined, auth.session?.accessToken);
+            if (remote) loaded = parseSlideshow(remote.document);
+          }
           const original = loaded;
           let illustrationReplaced = false;
           const slide = loaded?.slides.find(item => item.id === returnSlideId), sourceObject = slide?.objects.find(item => item.id === returnObjectId);
@@ -113,7 +153,7 @@ export default function Slideshow() {
       } finally { if (mounted) setReady(true); }
     })();
     return () => { mounted = false; };
-  }, []);
+  }, [auth.session?.accessToken]);
   useEffect(() => {
     const closeMenusOutsideTarget = (event: PointerEvent) => {
       const target = event.target;
@@ -125,7 +165,13 @@ export default function Slideshow() {
     document.addEventListener("pointerdown", closeMenusOutsideTarget);
     return () => document.removeEventListener("pointerdown", closeMenusOutsideTarget);
   }, []);
-  useEffect(() => { if (!ready || isHome) return; setSaveState("saving"); const timer = window.setTimeout(() => { const saving = savePresentation(doc).then(() => { setSaveState("saved"); void refreshLibrary(); }).catch(() => { setSaveState("error"); setMessage("Autosave failed. Download a JSON backup from the toolbar."); }).finally(() => { if (pendingSaveRef.current === saving) pendingSaveRef.current = null; }); pendingSaveRef.current = saving; }, 350); return () => clearTimeout(timer); }, [doc, ready, isHome]);
+  useEffect(() => { if (!ready || isHome) return; setSaveState("saving"); const timer = window.setTimeout(() => { const saving = savePresentation(doc).then(async () => {
+    setSaveState("saved");
+    if (auth.session && hostedSupabaseEducationalArtifactRepository) {
+      try { await hostedSupabaseEducationalArtifactRepository.saveDraft({ id: doc.id, type: "slideshow", title: doc.title, description: "", document: doc, sourceReferences: doc.courseAssociation.resourceIds.map(sourceId => ({ sourceId })) }, auth.session.accessToken); void refreshLibrary(); }
+      catch { setMessage("Saved on this device. Account sync is unavailable right now."); }
+    }
+  }).catch(() => { setSaveState("error"); setMessage("Could not save this presentation on this device. Download a JSON backup from the toolbar."); }).finally(() => { if (pendingSaveRef.current === saving) pendingSaveRef.current = null; }); pendingSaveRef.current = saving; }, 350); return () => clearTimeout(timer); }, [doc, ready, isHome, auth.session?.accessToken]);
   useEffect(() => { if (isHome || !ready) return; const node = stageRef.current; if (!node) return; let frame = 0; const observer = new ResizeObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(fitSlide); }); observer.observe(node); frame = requestAnimationFrame(fitSlide); return () => { observer.disconnect(); cancelAnimationFrame(frame); }; }, [isHome, ready, showInspector]);
   useEffect(() => { (window as Window & { lyciumSlideshow?: SlideshowApi }).lyciumSlideshow = api; return () => { delete (window as Window & { lyciumSlideshow?: SlideshowApi }).lyciumSlideshow; }; }, [api]);
   useEffect(() => { if (!present) return; const handle = (event: KeyboardEvent) => { const index = doc.slides.findIndex(slide => slide.id === active?.id); if (event.key === "Escape") { setPresent(false); presenterWindowRef.current?.close(); presenterWindowRef.current = null; if (document.fullscreenElement) void document.exitFullscreen().catch(() => {}); } else if (["ArrowRight", "ArrowDown", "PageDown", " "].includes(event.key)) { event.preventDefault(); setActiveId(doc.slides[Math.min(doc.slides.length - 1, index + 1)]?.id ?? ""); revealPlaybackControls(); } else if (["ArrowLeft", "ArrowUp", "PageUp"].includes(event.key)) { event.preventDefault(); setActiveId(doc.slides[Math.max(0, index - 1)]?.id ?? ""); revealPlaybackControls(); } else if (event.key === "Home") setActiveId(doc.slides[0]?.id ?? ""); else if (event.key === "End") setActiveId(doc.slides.at(-1)?.id ?? ""); }; window.addEventListener("keydown", handle); return () => window.removeEventListener("keydown", handle); }, [present, doc.slides, active?.id]);
@@ -249,7 +295,7 @@ export default function Slideshow() {
 
   if (present && active) return <div className="slideshow-present" role="region" aria-label="Presentation playback" onPointerMove={() => { revealPlaybackControls(); }} onTouchStart={event => { playbackTouchStart.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={event => { const start = playbackTouchStart.current, end = event.changedTouches[0]?.clientX; playbackTouchStart.current = null; if (start !== null && end !== undefined && Math.abs(end - start) > 50) movePresentation(start > end ? 1 : -1); }}><button className="slideshow-present-close" onClick={leavePresentation}>Exit presentation</button><svg key={active.id} className={`slideshow-present-slide ${active.transition === "fade" ? "is-fade" : ""}`} viewBox={`0 0 ${SLIDE_SIZE.width} ${SLIDE_SIZE.height}`} role="img" aria-label={active.title}><defs><marker id="bb-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0L8 3L0 6Z" fill="context-stroke" /></marker><marker id="bb-arrow-start" markerWidth="10" markerHeight="10" refX="0" refY="3" orient="auto-start-reverse"><path d="M8 0L0 3L8 6Z" fill="context-stroke" /></marker></defs><rect width="1280" height="720" fill={active.background} />{orderSlideshowObjects(active.objects).map(item => <SlideObjectView key={item.id} object={item} asset={doc.assets.find(asset => asset.id === ("assetId" in item ? item.assetId : ""))} />)}</svg><div className={`slideshow-present-controls ${presentControls ? "is-visible" : ""}`}><button aria-label="Previous slide" onClick={() => movePresentation(-1)} disabled={doc.slides.findIndex(slide => slide.id === active.id) === 0}><ArrowLeft size={18}/></button><span className="slideshow-present-count">{doc.slides.findIndex(slide => slide.id === active.id) + 1} / {doc.slides.length}</span><button aria-label="Next slide" onClick={() => movePresentation(1)} disabled={doc.slides.findIndex(slide => slide.id === active.id) === doc.slides.length - 1}><ArrowRight size={18}/></button><button aria-label="Open presenter view" onClick={openPresenterView}><StickyNote size={16}/> Notes</button><button aria-label="Exit presentation" onClick={leavePresentation}>Exit</button></div></div>;
   return <>
-    <ToolWorkspaceHeader compact title="Slideshow" documentNavigation={<button type="button" className="tool-workspace-document-nav" onClick={() => void returnHome()}>Presentations</button>} documentTitle={<input className="tool-workspace-document-input" aria-label="Presentation title" value={doc.title} onChange={event => history.commit({ ...doc, title: event.target.value })}/>} saveStatus={<span className={`tool-workspace-save-status is-${saveState}`} aria-live="polite">● {saveState === "saved" ? "Saved" : saveState === "saving" ? "Saving…" : "Save failed"}</span>} actions={<><button aria-label="Undo" title="Undo" onClick={history.undo} disabled={!history.canUndo}><Undo2 size={17}/></button><button aria-label="Redo" title="Redo" onClick={history.redo} disabled={!history.canRedo}><Redo2 size={17}/></button><button aria-label={showInspector ? "Hide inspector" : "Show inspector"} title={showInspector ? "Hide inspector" : "Show inspector"} onClick={() => setShowInspector(value => !value)}>{showInspector ? <PanelRightClose size={17}/> : <PanelRightOpen size={17}/>}</button><button className="slideshow-present-button" onClick={() => startPresentation(false)}><Play size={15}/> Present</button><button aria-label="Present from beginning" title="Present from beginning" onClick={() => startPresentation(true)}><Play size={15}/></button></>} />
+    <ToolWorkspaceHeader compact title="Slideshow" documentNavigation={<button type="button" className="tool-workspace-document-nav" onClick={() => void returnHome()}>Presentations</button>} documentTitle={<input className="tool-workspace-document-input" aria-label="Presentation title" value={doc.title} onChange={event => history.commit({ ...doc, title: event.target.value })}/>} saveStatus={<span className={`tool-workspace-save-status is-${saveState}`} aria-live="polite">● {saveState === "saved" ? "Saved" : saveState === "saving" ? "Saving…" : "Save failed"}</span>} actions={<><button aria-label="Undo" title="Undo" onClick={history.undo} disabled={!history.canUndo}><Undo2 size={17}/></button><button aria-label="Redo" title="Redo" onClick={history.redo} disabled={!history.canRedo}><Redo2 size={17}/></button><button aria-label={showInspector ? "Hide inspector" : "Show inspector"} title={showInspector ? "Hide inspector" : "Show inspector"} onClick={() => setShowInspector(value => !value)}>{showInspector ? <PanelRightClose size={17}/> : <PanelRightOpen size={17}/>}</button>{auth.session && <button type="button" title="Publish a versioned public presentation" onClick={() => void publishPresentation()}>Publish</button>}<button className="slideshow-present-button" onClick={() => startPresentation(false)}><Play size={15}/> Present</button><button aria-label="Present from beginning" title="Present from beginning" onClick={() => startPresentation(true)}><Play size={15}/></button></>} />
     <SandboxFileActions topbar importOptions={[{ label: "Import presentation…", onSelect: () => fileRef.current?.click() }]} exportOptions={[{ label: "Download presentation JSON", onSelect: () => saveBlob(`${doc.title || "presentation"}.json`, serializeSlideshow(doc), "application/json") }, ...(active ? [{ label: "Download current slide SVG", onSelect: () => saveBlob(`${active.title || "slide"}.svg`, api.renderPreview(active.id), "image/svg+xml") }] : [])]} />
     <div className="slideshow-editor" ref={editorRef} tabIndex={0} onKeyDown={handleEditorKeyDown} onPointerDown={event => { if (!(event.target as Element).closest(".slideshow-context-menu")) setContextMenu(null); }}>
     <input ref={fileRef} type="file" accept="application/json,.json,.pptx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation" hidden onChange={event => { if (event.target.files?.length) void importFiles([...event.target.files]); event.target.value = ""; }} />

@@ -10,6 +10,7 @@ import QuizBlock from "../Quiz/QuizBlock";
 import NativeApplicationEmbed from "../Embedding/NativeApplicationEmbed";
 import { EMPTY_ATOM, type AtomicDocument } from "../Atom/atomicModel";
 import { hostedSupabaseLearnerRecordsRepository } from "../../runtime/supabaseLearnerRecordsRepository";
+import { getPublishedEducationalArtifact, hostedSupabaseEducationalArtifactRepository } from "../../runtime/supabaseEducationalArtifactRepository";
 import type { EmbedPermissions } from "../Embedding/embedProtocol";
 import "./assessments.css";
 
@@ -18,6 +19,8 @@ type TaskResult = { completed: boolean; score?: number; maxScore?: number; respo
 const taskId = () => crypto.randomUUID();
 const starterQuiz = () => ({ questions: [{ question: "Which subatomic particle determines an element's identity?", options: ["Proton", "Neutron", "Electron"], answer: 0 }] });
 const starterAtom = (): AssessmentTask => ({ id: taskId(), type: "atom", title: "Build an atom", instructions: "Construct the requested atom in Atom Studio, then check your configuration.", initialDocument: EMPTY_ATOM, requirements: { protons: 6, neutrons: 6, electrons: 6, requireGroundState: true } });
+const starterReader = (): AssessmentTask => ({ id: taskId(), type: "reader", title: "Assigned reading", instructions: "Read the assigned material and focus on the identified concepts.", reference: { publicationId: "", mode: "full" }, required: true });
+const starterVideo = (): AssessmentTask => ({ id: taskId(), type: "video", title: "Assigned video", instructions: "Watch the assigned material and note the key ideas.", reference: { url: "", mode: "full" }, required: true });
 
 export default function AssessmentApplication({ embedded = false, documentValue, permissions = { allowInteraction: true, allowAssistance: true }, onComplete }: Props) {
   const auth = useSupabaseCourseAuth();
@@ -26,7 +29,23 @@ export default function AssessmentApplication({ embedded = false, documentValue,
   const [mode, setMode] = useState<"home" | "edit" | "play">(embedded ? "play" : "home");
   const [message, setMessage] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
-  const refresh = useCallback(async () => setDocuments(await listAssessments()), []);
+  const refresh = useCallback(async () => {
+    const local = await listAssessments();
+    if (!auth.session || !hostedSupabaseEducationalArtifactRepository) { setDocuments(local); return; }
+    try {
+      const repository = hostedSupabaseEducationalArtifactRepository, session = auth.session;
+      const owned = await repository.listOwned(session.userId, session.accessToken);
+      const hosted = await Promise.all(owned.filter(item => item.artifact_type === "assessment").map(async item => {
+        const saved = await repository.get(item.id, undefined, session.accessToken);
+        if (!saved) return null;
+        try { const parsed = parseAssessmentDocument(saved.document); return { id: item.id, title: item.title, updatedAt: item.updated_at, document: parsed } satisfies SavedAssessment; }
+        catch { return null; }
+      }));
+      const merged = new Map(local.map(item => [item.id, item]));
+      hosted.filter((item): item is SavedAssessment => Boolean(item)).forEach(item => merged.set(item.id, item));
+      setDocuments([...merged.values()].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)));
+    } catch { setDocuments(local); }
+  }, [auth.session]);
 
   useEffect(() => {
     if (embedded) {
@@ -40,10 +59,16 @@ export default function AssessmentApplication({ embedded = false, documentValue,
     if (embedded) return;
     const params = new URLSearchParams(window.location.search), id = params.get("id"), revision = Number(params.get("revision"));
     if (!id) return;
-    void getAssessment(id, Number.isInteger(revision) && revision > 0 ? revision : undefined).then(value => {
+    const requestedRevision = Number.isInteger(revision) && revision > 0 ? revision : undefined;
+    void (async () => {
+      const value = await getAssessment(id, requestedRevision);
+      if (!value) {
+        const remote = await getPublishedEducationalArtifact(id, requestedRevision);
+        if (remote && !remote.isDraft) { setDocument(parseAssessmentDocument({ ...(remote.document as object), revision: remote.revision })); setMode("play"); return; }
+      }
       if (value) { setDocument(value); setMode("play"); } else setMessage("That saved assessment was not found.");
-    }).catch(error => setMessage(error instanceof Error ? error.message : "Could not open assessment."));
-  }, [embedded]);
+    })().catch(error => setMessage(error instanceof Error ? error.message : "Could not open assessment."));
+  }, [auth.session?.accessToken, embedded]);
 
   const openDocument = (value: AssessmentDocument, nextMode: "edit" | "play") => {
     setDocument(value); setMode(nextMode); setMessage("");
@@ -52,14 +77,31 @@ export default function AssessmentApplication({ embedded = false, documentValue,
   const create = async () => {
     const next = createAssessmentDocument();
     next.tasks = [{ id: taskId(), type: "quiz", title: "Knowledge check", instructions: "Choose the best answer.", data: starterQuiz() }];
-    const saved = await saveAssessment(next); await refresh(); openDocument(saved, "edit");
+    const saved = await saveAssessment(next);
+    if (auth.session && hostedSupabaseEducationalArtifactRepository) await hostedSupabaseEducationalArtifactRepository.saveDraft({ id: saved.id, type: "assessment", title: saved.title, description: saved.description, document: saved }, auth.session.accessToken).catch(() => setMessage("Saved locally. Sign-in sync is unavailable right now."));
+    await refresh(); openDocument(saved, "edit");
   };
   const update = (patch: Partial<AssessmentDocument>) => setDocument(current => current ? { ...current, ...patch } : current);
   const updateTask = (id: string, patch: Partial<AssessmentTask>) => setDocument(current => current ? { ...current, tasks: current.tasks.map(task => task.id === id ? { ...task, ...patch } as AssessmentTask : task) } : current);
   const save = async () => {
     if (!document) return;
-    try { const saved = await saveAssessment(parseAssessmentDocument(document)); setDocument(saved); await refresh(); setMessage("Saved revision " + saved.revision + "."); }
+    try {
+      const saved = await saveAssessment(parseAssessmentDocument(document)); setDocument(saved);
+      if (auth.session && hostedSupabaseEducationalArtifactRepository) await hostedSupabaseEducationalArtifactRepository.saveDraft({ id: saved.id, type: "assessment", title: saved.title, description: saved.description, document: saved }, auth.session.accessToken);
+      await refresh(); setMessage(auth.session ? `Saved revision ${saved.revision} to this device and your account.` : "Saved revision " + saved.revision + " on this device.");
+    }
     catch (error) { setMessage(error instanceof Error ? error.message : "Assessment could not be saved."); }
+  };
+  const publish = async () => {
+    if (!document || !auth.session || !hostedSupabaseEducationalArtifactRepository) return;
+    try {
+      const saved = await saveAssessment(parseAssessmentDocument(document));
+      await hostedSupabaseEducationalArtifactRepository.saveDraft({ id: saved.id, type: "assessment", title: saved.title, description: saved.description, document: saved }, auth.session.accessToken);
+      const revision = await hostedSupabaseEducationalArtifactRepository.publish(saved.id, "public", auth.session.accessToken);
+      const published = parseAssessmentDocument({ ...saved, revision });
+      await saveAssessment(published); setDocument(published); await refresh();
+      setMessage(`Published public assessment revision ${revision}.`);
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Assessment could not be published."); }
   };
   const exportDocument = (value = document) => {
     if (!value) return;
@@ -73,6 +115,8 @@ export default function AssessmentApplication({ embedded = false, documentValue,
   const addQuiz = () => document && update({ tasks: [...document.tasks, { id: taskId(), type: "quiz", title: "Knowledge check", instructions: "Choose the best answer.", data: starterQuiz() }] });
   const addAtom = () => document && update({ tasks: [...document.tasks, starterAtom()] });
   const addResponse = () => document && update({ grading: "ungraded", tasks: [...document.tasks, { id: taskId(), type: "response", title: "Written response", instructions: "Respond to the prompt in your own words.", prompt: "Explain your reasoning.", required: true }] });
+  const addReader = () => document && update({ grading: "ungraded", tasks: [...document.tasks, starterReader()] });
+  const addVideo = () => document && update({ grading: "ungraded", tasks: [...document.tasks, starterVideo()] });
 
   if (embedded) return document ? <main className="assessment-embedded-shell"><AssessmentPlayer document={document} permissions={permissions} onComplete={onComplete} authSession={auth.session}/></main> : <main className="assessment-embed-error" role="alert">{message || "Loading assessment…"}</main>;
   return <main className="assessment-app">
@@ -83,12 +127,12 @@ export default function AssessmentApplication({ embedded = false, documentValue,
       {documents.length ? <div className="assessment-document-grid">{documents.map(item => <article key={item.id} className="assessment-document-card"><button type="button" className="assessment-document-open" onClick={() => openDocument(item.document, "play")}><span className="assessment-card-icon"><FilePlus2/></span><strong>{item.title}</strong><span>{item.document.tasks.length} tasks · Revision {item.document.revision}</span><small>Updated {new Date(item.updatedAt).toLocaleDateString()}</small></button><div><button type="button" onClick={() => openDocument(item.document, "edit")}>Edit</button><button type="button" onClick={() => exportDocument(item.document)}>Export</button><button type="button" onClick={() => { if (confirm("Delete this assessment and its local revision history?")) void deleteAssessment(item.id).then(refresh); }}>Delete</button></div></article>)}</div> : <div className="assessment-empty"><h2>Create your first assessment</h2><p>Combine validated quiz questions, written responses, and interactive scientific tasks.</p><button type="button" onClick={() => void create()}><Plus size={17}/> Create assessment</button></div>}
       <p className="assessment-feedback" role="status">{message}</p>
     </section> : !document ? null : mode === "edit" ? <section className="assessment-editor">
-      <div className="assessment-editor-toolbar"><button type="button" onClick={() => { setMode("home"); void refresh(); window.history.replaceState({}, "", window.location.pathname); }}><ArrowLeft size={16}/> Assessments</button><div><button type="button" onClick={() => setMode("play")}>Preview</button><button type="button" onClick={() => exportDocument()}><Download size={16}/> Export</button><button className="assessment-primary" type="button" onClick={() => void save()}>Save revision</button></div></div>
+      <div className="assessment-editor-toolbar"><button type="button" onClick={() => { setMode("home"); void refresh(); window.history.replaceState({}, "", window.location.pathname); }}><ArrowLeft size={16}/> Assessments</button><div><button type="button" onClick={() => setMode("play")}>Preview</button><button type="button" onClick={() => exportDocument()}><Download size={16}/> Export</button><button className="assessment-primary" type="button" onClick={() => void save()}>Save draft</button>{auth.session && <button type="button" onClick={() => void publish()}>Publish revision</button>}</div></div>
       <label className="assessment-field"><span>Assessment title</span><input value={document.title} maxLength={180} onChange={event => update({ title: event.target.value })}/></label>
       <label className="assessment-field"><span>Description</span><textarea rows={2} value={document.description} onChange={event => update({ description: event.target.value })}/></label>
       <div className="assessment-settings"><label>Result policy<select value={document.grading} onChange={event => update({ grading: event.target.value as AssessmentDocument["grading"] })}><option value="graded">Graded self-study</option><option value="ungraded">Ungraded assignment</option></select></label>{document.grading === "graded" && <label>Passing score<input type="number" min={0} max={100} value={document.passingScore ?? 70} onChange={event => update({ passingScore: Number(event.target.value) })}/></label>}<span>Complete all required tasks</span></div>
-      <div className="assessment-task-list"><h2>Tasks</h2>{document.tasks.map((task, index) => <article className="assessment-task-editor" key={task.id}><div className="assessment-task-editor-heading"><span>Task {index + 1} · {task.type === "atom" ? "Atom Studio" : task.type === "quiz" ? "Quiz" : "Written response"}</span><button type="button" onClick={() => update({ tasks: document.tasks.filter(item => item.id !== task.id) })}>Remove</button></div><label>Task title<input value={task.title} onChange={event => updateTask(task.id, { title: event.target.value })}/></label><label>Instructions<textarea value={task.instructions} rows={2} onChange={event => updateTask(task.id, { instructions: event.target.value })}/></label>{task.type === "quiz" ? <QuizBlock name={"author-" + document.id + "-" + task.id} data={task.data} isEditMode onDataChange={data => updateTask(task.id, { data })}/> : task.type === "atom" ? <AtomTaskEditor task={task} onChange={patch => updateTask(task.id, patch)}/> : <><label>Prompt<textarea value={task.prompt} rows={3} onChange={event => updateTask(task.id, { prompt: event.target.value })}/></label><label><input type="checkbox" checked={task.required} onChange={event => updateTask(task.id, { required: event.target.checked })}/> Required for completion</label></>}</article>)}</div>
-      <div className="assessment-add-task"><button type="button" onClick={addQuiz}><Plus size={16}/> Quiz task</button><button type="button" onClick={addAtom}><Plus size={16}/> Atom Studio task</button><button type="button" onClick={addResponse}><Plus size={16}/> Written response</button></div><p className="assessment-feedback" role="status">{message}</p>
+      <div className="assessment-task-list"><h2>Tasks</h2>{document.tasks.map((task, index) => <article className="assessment-task-editor" key={task.id}><div className="assessment-task-editor-heading"><span>Task {index + 1} · {task.type === "atom" ? "Atom Studio" : task.type === "quiz" ? "Quiz" : task.type === "response" ? "Written response" : task.type === "reader" ? "Library reading" : "Video"}</span><button type="button" onClick={() => update({ tasks: document.tasks.filter(item => item.id !== task.id) })}>Remove</button></div><label>Task title<input value={task.title} onChange={event => updateTask(task.id, { title: event.target.value })}/></label><label>Instructions<textarea value={task.instructions} rows={2} onChange={event => updateTask(task.id, { instructions: event.target.value })}/></label>{task.type === "quiz" ? <QuizBlock name={"author-" + document.id + "-" + task.id} data={task.data} isEditMode onDataChange={data => updateTask(task.id, { data })}/> : task.type === "atom" ? <AtomTaskEditor task={task} onChange={patch => updateTask(task.id, patch)}/> : task.type === "response" ? <><label>Prompt<textarea value={task.prompt} rows={3} onChange={event => updateTask(task.id, { prompt: event.target.value })}/></label><label><input type="checkbox" checked={task.required} onChange={event => updateTask(task.id, { required: event.target.checked })}/> Required for completion</label></> : task.type === "reader" ? <><label>Publication ID<input value={task.reference.publicationId} onChange={event => updateTask(task.id, { reference: { ...task.reference, publicationId: event.target.value } })}/></label><label>Edition ID<input value={task.reference.editionId ?? ""} onChange={event => updateTask(task.id, { reference: { ...task.reference, editionId: event.target.value || undefined } })}/></label><label>Start section<input value={task.reference.startSection ?? ""} onChange={event => updateTask(task.id, { reference: { ...task.reference, startSection: event.target.value || undefined } })}/></label><label>End section<input value={task.reference.endSection ?? ""} onChange={event => updateTask(task.id, { reference: { ...task.reference, endSection: event.target.value || undefined, mode: "excerpt" } })}/></label><label>Start PDF page<input type="number" min={1} value={task.reference.startPdfPage ?? ""} onChange={event => updateTask(task.id, { reference: { ...task.reference, startPdfPage: Number(event.target.value) || undefined } })}/></label><label>End PDF page<input type="number" min={1} value={task.reference.endPdfPage ?? ""} onChange={event => updateTask(task.id, { reference: { ...task.reference, endPdfPage: Number(event.target.value) || undefined, mode: "excerpt" } })}/></label><label>Mode<select value={task.reference.mode ?? "full"} onChange={event => updateTask(task.id, { reference: { ...task.reference, mode: event.target.value as "full" | "position" | "excerpt" } })}><option value="full">Full publication</option><option value="position">Start here, navigate freely</option><option value="excerpt">Bounded excerpt</option></select></label><label><input type="checkbox" checked={task.required} onChange={event => updateTask(task.id, { required: event.target.checked })}/> Required for completion</label></> : <><label>Video URL<input type="url" value={task.reference.url} onChange={event => updateTask(task.id, { reference: { ...task.reference, url: event.target.value } })}/></label><label>Start seconds<input type="number" min={0} value={task.reference.startSeconds ?? ""} onChange={event => updateTask(task.id, { reference: { ...task.reference, startSeconds: Number(event.target.value) || undefined } })}/></label><label>End seconds<input type="number" min={0} value={task.reference.endSeconds ?? ""} onChange={event => updateTask(task.id, { reference: { ...task.reference, endSeconds: Number(event.target.value) || undefined, mode: "excerpt" } })}/></label><label>Mode<select value={task.reference.mode ?? "full"} onChange={event => updateTask(task.id, { reference: { ...task.reference, mode: event.target.value as "full" | "position" | "excerpt" } })}><option value="full">Full video</option><option value="position">Start here, watch freely</option><option value="excerpt">Bounded clip</option></select></label><label><input type="checkbox" checked={task.required} onChange={event => updateTask(task.id, { required: event.target.checked })}/> Required for completion</label></>}</article>)}</div>
+      <div className="assessment-add-task"><button type="button" onClick={addQuiz}><Plus size={16}/> Quiz task</button><button type="button" onClick={addAtom}><Plus size={16}/> Atom Studio task</button><button type="button" onClick={addResponse}><Plus size={16}/> Written response</button><button type="button" onClick={addReader}><Plus size={16}/> Library reading</button><button type="button" onClick={addVideo}><Plus size={16}/> Video viewing</button></div><p className="assessment-feedback" role="status">{message}</p>
     </section> : <section className="assessment-play-shell"><div className="assessment-editor-toolbar"><button type="button" onClick={() => setMode("home")}><ArrowLeft size={16}/> Assessments</button><div><button type="button" onClick={() => setMode("edit")}>Edit</button><button type="button" onClick={() => exportDocument()}><Download size={16}/> Export</button></div></div><AssessmentPlayer key={document.id + ":" + document.revision} document={document} permissions={{ allowInteraction: true, allowAssistance: true }} authSession={auth.session}/></section>}
   </main>;
 }
@@ -107,7 +151,7 @@ function AssessmentPlayer({ document, permissions, authSession, onComplete }: { 
   const [attemptNumberReady, setAttemptNumberReady] = useState(false);
   const [attemptKey, setAttemptKey] = useState(0);
   const finalized = useRef(false);
-  const requiredTasks = document.tasks.filter(task => task.type !== "response" || task.required);
+  const requiredTasks = document.tasks.filter(task => task.type === "response" || task.type === "reader" || task.type === "video" ? task.required : true);
   const allComplete = requiredTasks.length
     ? requiredTasks.every(task => results[task.id]?.completed)
     : Object.values(results).some(result => result.completed);
@@ -151,8 +195,9 @@ function AssessmentPlayer({ document, permissions, authSession, onComplete }: { 
     {document.tasks.map(task => <section className="assessment-player-task" key={task.id + ":" + attemptKey}><div className="assessment-player-task-heading"><h2>{task.title}</h2>{results[task.id]?.completed && <span className="assessment-task-complete">Complete</span>}</div><p className="assessment-task-instructions">{task.instructions}</p>
       {task.type === "quiz" ? <QuizBlock key={task.id + ":" + attemptKey} name={"assessment-" + document.id + "-r" + document.revision + "-" + task.id + "-" + attemptKey} storageKey={"assessment:" + document.id + ":r" + document.revision} data={task.data} authSession={authSession} onAttemptComplete={result => setResult(task.id, { completed: true, score: result.score, maxScore: result.maxScore })}/> :
        task.type === "atom" ? <><NativeApplicationEmbed key={task.id + ":" + attemptKey} applicationId="atom-studio" title="Atom Studio practical assessment" height={480} maxWidth={900} config={{ atomDocument: task.initialDocument, atomMode: "assessment" }} permissions={{ allowInteraction: permissions.allowInteraction, allowAssistance: false }} onStateChange={value => setAtomStates(current => ({ ...current, [task.id]: value }))}/><button type="button" disabled={!permissions.allowInteraction || !atomStates[task.id]} onClick={() => { const atom = atomStates[task.id]; if (!atom || typeof atom !== "object") return; const graded = gradeAtomTask(atom as AtomicDocument, task.requirements); setResult(task.id, { completed: true, score: graded.score, maxScore: 1, feedback: graded.feedback }); }}>Check configuration</button>{Array.isArray(results[task.id]?.feedback) && <ul className="assessment-criteria-feedback">{(results[task.id]!.feedback as { criterion: string; correct: boolean; message: string }[]).map(item => <li key={item.criterion} data-correct={item.correct}>{item.message}</li>)}</ul>}</> :
-       <><p>{task.prompt}</p><label className="assessment-response-field"><span>Your response</span><textarea rows={5} value={responses[task.id] ?? ""} onChange={event => setResponses(current => ({ ...current, [task.id]: event.target.value }))}/></label><button type="button" onClick={() => { const value = responses[task.id]?.trim() ?? ""; if (task.required && !value) return; setResult(task.id, { completed: true, response: value }); }} disabled={task.required && !(responses[task.id]?.trim())}>Submit response</button></>}
-    </section>)}
+       task.type === "response" ? <><p>{task.prompt}</p><label className="assessment-response-field"><span>Your response</span><textarea rows={5} value={responses[task.id] ?? ""} onChange={event => setResponses(current => ({ ...current, [task.id]: event.target.value }))}/></label><button type="button" onClick={() => { const value = responses[task.id]?.trim() ?? ""; if (task.required && !value) return; setResult(task.id, { completed: true, response: value }); }} disabled={task.required && !(responses[task.id]?.trim())}>Submit response</button></> : task.type === "reader" ? <NativeApplicationEmbed key={task.id + ":" + attemptKey} applicationId="library-reader" title="Assigned Library reading" height={620} maxWidth={1100} config={{ libraryReference: task.reference }} permissions={{ allowInteraction: permissions.allowInteraction, allowAssistance: false }} onStateChange={state => { const progress = state && typeof state === "object" && "progress" in state ? Number((state as { progress: unknown }).progress) : 0; if (progress >= 1) setResult(task.id, { completed: true, response: state }); }} onComplete={result => setResult(task.id, { completed: true, response: result })}/> : <NativeApplicationEmbed key={task.id + ":" + attemptKey} applicationId="video-player" title="Assigned video" height={560} maxWidth={1100} config={{ videoReference: task.reference }} permissions={{ allowInteraction: permissions.allowInteraction, allowAssistance: false }} onStateChange={state => { const progress = state && typeof state === "object" && "progress" in state ? Number((state as { progress: unknown }).progress) : 0; if (progress >= 1) setResult(task.id, { completed: true, response: state }); }} onComplete={result => setResult(task.id, { completed: true, response: result })}/>
+      }
+   </section>)}
     {allComplete && <section className="assessment-result" role="status"><h2>{document.grading === "graded" ? "Assessment complete" : "Assignment complete"}</h2>{document.grading === "graded" && scorePercent !== null && <p>Self-study score: {score}/{maxScore} · {Math.round(scorePercent)}% · {passed ? "Passing threshold met" : "Passing threshold not met"}</p>}<p>{document.grading === "graded" ? "This self-study result is not an independently verified academic grade." : "This assignment has no score recorded."}</p><p>{savedMessage}</p><button type="button" onClick={() => { setAttemptNumber(value => value + 1); setAttemptKey(value => value + 1); }}>Start another attempt</button></section>}
   </article>;
 }

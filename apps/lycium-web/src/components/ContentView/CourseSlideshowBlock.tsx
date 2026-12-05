@@ -3,23 +3,21 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, FileText, Maximize2, Minimize2, RotateCcw } from "lucide-react";
 import { createChemistryDemoLecture } from "../Slideshow/chemistryDemoLecture";
-import { createChemistryAverageMassLecture } from "../Slideshow/chemistryAverageMassLecture";
 import { orderSlideshowObjects, parseSlideshow } from "../Slideshow/slideshowModel";
 import SlideObjectView from "../Slideshow/SlideObjectView";
 import QuickToolsLauncher from "../Utilities/QuickToolsLauncher";
 import type { SlideshowDocument, SlideshowSlide } from "../Slideshow/slideshowModel";
 import type { EmbedPermissions } from "../Embedding/embedProtocol";
+import { getPublishedEducationalArtifact } from "../../runtime/supabaseEducationalArtifactRepository";
 import "../Slideshow/slideshow.css";
 
 const LEGACY_CHEMISTRY_PRESENTATION = "chemistry-atomic-structure-demo";
-const AVERAGE_MASS_PRESENTATION = "chemistry-average-atomic-mass-v1";
 type PresentationSlide = { slide: SlideshowSlide; sourceIndex: number };
 
 function resolvePresentation(presentationRef: string | undefined, snapshot: unknown): SlideshowDocument | null {
   if (snapshot !== undefined) {
     try { return parseSlideshow(snapshot); } catch { return null; }
   }
-  if (presentationRef === AVERAGE_MASS_PRESENTATION) return createChemistryAverageMassLecture();
   return presentationRef === LEGACY_CHEMISTRY_PRESENTATION ? createChemistryDemoLecture() : null;
 }
 
@@ -34,7 +32,19 @@ export default function CourseSlideshowBlock({ presentationRef, presentationVers
   onStateChange?: (state: { activeSlideId: string; index: number; total: number }) => void;
   onApplicationStateChange?: (applicationObjectId: string, state: unknown) => void;
 }) {
-  const presentation = useMemo(() => resolvePresentation(presentationRef, presentationDocument), [presentationRef, presentationDocument]);
+  const [remotePresentation, setRemotePresentation] = useState<SlideshowDocument | null>(null);
+  const localPresentation = useMemo(() => resolvePresentation(presentationRef, presentationDocument), [presentationRef, presentationDocument]);
+  useEffect(() => {
+    let active = true;
+    setRemotePresentation(null);
+    if (localPresentation || !presentationRef || !presentationVersion) return;
+    void getPublishedEducationalArtifact(presentationRef, presentationVersion).then(value => {
+      if (!active || !value) return;
+      try { setRemotePresentation(parseSlideshow(value.document)); } catch { setRemotePresentation(null); }
+    }).catch(() => { if (active) setRemotePresentation(null); });
+    return () => { active = false; };
+  }, [localPresentation, presentationRef, presentationVersion]);
+  const presentation = localPresentation ?? remotePresentation;
   const slides = useMemo<PresentationSlide[]>(() => {
     if (!presentation) return [];
     const indices = Array.isArray(slideIndices) && slideIndices.length ? slideIndices : presentation.slides.map((_, index) => index);

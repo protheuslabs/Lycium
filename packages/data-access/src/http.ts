@@ -185,11 +185,12 @@ export function createLyciumLocalApi(apiBase?: string): LyciumLocalApi {
       return readJsonResponse(response, "Course quality report unavailable");
     },
 
-    async publishCourse(courseId) {
+    async publishCourse(courseId, payload = {}) {
+      const { accessToken, ...bodyPayload } = payload;
       const response = await fetch(`${base}/v1/courses/${encodeURIComponent(String(courseId))}/publish`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ reviewer_id: "lycium-local-web", notes: "Published after local validation." }),
+        headers: { "Content-Type": "application/json", ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}) },
+        body: JSON.stringify({ reviewer_id: "lycium-local-web", notes: "Published after local validation.", ...bodyPayload }),
       });
       return readJsonResponse<LyciumGeneratedCourseRecord>(response, "Course publish failed");
     },
@@ -445,11 +446,12 @@ export function createHttpGenerationRepository(options: HttpRepositoryOptions): 
       return readJsonResponse(response, "Course quality report unavailable");
     },
 
-    async publishCourse(courseId) {
+    async publishCourse(courseId, payload = {}) {
+      const { accessToken, ...bodyPayload } = payload;
       const response = await fetch(joinUrl(base, `/v1/courses/${encodeURIComponent(String(courseId))}/publish`), {
         method: "POST",
-        headers: { "Content-Type": "application/json", ...resolveHeaders(options.headers) },
-        body: JSON.stringify({ reviewer_id: "lycium-adapter", notes: "Published through repository adapter." }),
+        headers: { "Content-Type": "application/json", ...resolveHeaders(options.headers), ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}) },
+        body: JSON.stringify({ reviewer_id: "lycium-adapter", notes: "Published through repository adapter.", ...bodyPayload }),
       });
       return readJsonResponse<LyciumGeneratedCourseRecord>(response, "Course publish failed");
     },

@@ -277,6 +277,8 @@ class CoursePublishRequest(BaseModel):
     reviewer_id: str | None = None
     notes: str | None = None
     force: bool = False
+    structure: dict[str, Any] | None = None
+    artifact_documents: dict[str, dict[str, Any]] = Field(default_factory=dict)
 
 
 class CourseSectionLockRequest(BaseModel):

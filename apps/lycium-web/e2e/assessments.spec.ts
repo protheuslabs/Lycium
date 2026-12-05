@@ -17,8 +17,8 @@ test("authors, saves, and completes a standalone Atom Studio practical", async (
   await page.getByRole("button", { name: "Remove" }).click();
   await page.getByRole("button", { name: "Atom Studio task" }).click();
   await page.getByLabel("Assessment title").fill("Carbon-12 practical");
-  await page.getByRole("button", { name: "Save revision" }).click();
-  await expect(page.getByText("Saved revision 2.")).toBeVisible();
+  await page.getByRole("button", { name: "Save draft" }).click();
+  await expect(page.getByRole("status")).toContainText("Saved revision 2");
   await page.reload();
   await expect(page.getByRole("heading", { name: "Carbon-12 practical" })).toBeVisible();
 
@@ -38,7 +38,7 @@ test("the public assessment embed route loads a versioned document and nested At
   const hostHtml = `<!doctype html><html><body><script>
     const assessment = ${JSON.stringify(atomAssessment)};
     const frame = document.createElement('iframe');
-    frame.title = 'Embedded assessment test'; frame.src = '/Lycium/embed/assessment'; frame.style.width = '100%'; frame.style.height = '800px';
+    frame.title = 'Embedded assessment test'; frame.src = '/Lycium/embed/assessment/'; frame.style.width = '100%'; frame.style.height = '800px';
     window.addEventListener('message', event => {
       if (event.source !== frame.contentWindow) return;
       if (event.data?.type === 'ready') frame.contentWindow.postMessage({ protocol: 1, type: 'initialize', applicationId: 'assessment', config: { assessmentDocument: assessment }, permissions: { allowInteraction: true, allowAssistance: false }, theme: 'light' }, window.location.origin);

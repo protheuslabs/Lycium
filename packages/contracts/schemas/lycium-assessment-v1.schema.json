@@ -73,6 +73,48 @@
               "prompt": { "type": "string", "minLength": 1 },
               "required": { "type": "boolean" }
             }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "type", "title", "instructions", "reference", "required"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "type": { "const": "reader" },
+              "title": { "type": "string", "minLength": 1 },
+              "instructions": { "type": "string", "minLength": 1 },
+              "required": { "type": "boolean" },
+              "reference": {
+                "type": "object", "additionalProperties": false, "required": ["publicationId"],
+                "properties": {
+                  "publicationId": { "type": "string", "minLength": 1 }, "editionId": { "type": "string" },
+                  "startSection": { "type": "string" }, "endSection": { "type": "string" },
+                  "startPdfPage": { "type": "integer", "minimum": 1 }, "endPdfPage": { "type": "integer", "minimum": 1 },
+                  "startPrintedPageLabel": { "type": "string" }, "endPrintedPageLabel": { "type": "string" },
+                  "mode": { "enum": ["full", "position", "excerpt"] }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "type", "title", "instructions", "reference", "required"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "type": { "const": "video" },
+              "title": { "type": "string", "minLength": 1 },
+              "instructions": { "type": "string", "minLength": 1 },
+              "required": { "type": "boolean" },
+              "reference": {
+                "type": "object", "additionalProperties": false, "required": ["url"],
+                "properties": {
+                  "url": { "type": "string", "format": "uri" }, "title": { "type": "string" },
+                  "startSeconds": { "type": "integer", "minimum": 0 }, "endSeconds": { "type": "integer", "minimum": 0 },
+                  "mode": { "enum": ["full", "position", "excerpt"] }
+                }
+              }
+            }
           }
         ]
       }

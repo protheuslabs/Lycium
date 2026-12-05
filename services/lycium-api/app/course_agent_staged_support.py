@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 
 from app.config import SETTINGS
@@ -25,7 +27,18 @@ def _string_list(value: object) -> list[str]:
 
 
 def _assessment_document_for_course_section(section: dict, *, plan: dict, module_id: str, module_title: str) -> dict | None:
-    """Freeze generated quiz tasks as an independent, versioned assessment snapshot."""
+    """Accept a directly authored Assessment V1 document, with the legacy quiz packager as fallback."""
+    authored = section.get("assessmentDocument")
+    if isinstance(authored, dict):
+        error = _validate_generated_assessment_document(authored)
+        if error:
+            raise ValueError(error)
+        assessment = dict(authored)
+        course_identity = str(plan.get("id") or plan.get("courseId") or plan.get("title") or "course")
+        identity_material = json.dumps([course_identity, str(module_id)], ensure_ascii=False, separators=(",", ":"))
+        assessment["id"] = "assessment-" + hashlib.sha256(identity_material.encode("utf-8")).hexdigest()[:32]
+        assessment["revision"] = 1
+        return assessment
     blocks = [item for item in section.get("content", []) if isinstance(item, dict) and item.get("type") == "quiz"]
     tasks = []
     for index, block in enumerate(blocks, start=1):
@@ -43,13 +56,13 @@ def _assessment_document_for_course_section(section: dict, *, plan: dict, module
         })
     if not tasks:
         return None
-    identity_parts = [plan.get("id") or plan.get("courseId") or plan.get("title") or "course", module_id]
-    identity = "-".join(re.sub(r"[^a-zA-Z0-9_-]+", "-", str(part)).strip("-").lower()[:60] for part in identity_parts)
-    identity = identity.strip("-") or "course-module"
+    course_identity = str(plan.get("id") or plan.get("courseId") or plan.get("title") or "course")
+    identity_material = json.dumps([course_identity, str(module_id)], ensure_ascii=False, separators=(",", ":"))
+    identity = hashlib.sha256(identity_material.encode("utf-8")).hexdigest()[:32]
     return {
         "format": "lycium-assessment",
         "version": 1,
-        "id": f"{identity}-assessment",
+        "id": f"assessment-{identity}",
         "revision": 1,
         "title": f"Apply: {module_title}",
         "description": f"Assessment based on the instructional material and practice in {module_title}.",
@@ -58,6 +71,37 @@ def _assessment_document_for_course_section(section: dict, *, plan: dict, module
         "completionPolicy": "all_tasks",
         "tasks": tasks,
     }
+
+
+def _validate_generated_assessment_document(value: dict) -> str | None:
+    if len(json.dumps(value, ensure_ascii=False).encode("utf-8")) > 1_000_000:
+        return "Generated Assessment exceeds the 1 MB artifact limit."
+    if value.get("format") != "lycium-assessment" or value.get("version") != 1 or not isinstance(value.get("title"), str):
+        return "Generated Assessment must use the Lycium Assessment V1 document contract."
+    if not isinstance(value.get("id"), str) or not value["id"].strip() or not isinstance(value.get("revision"), int) or value["revision"] < 1:
+        return "Generated Assessment requires a stable document identity and positive revision."
+    if value.get("grading") not in {"graded", "ungraded"} or value.get("completionPolicy") != "all_tasks":
+        return "Generated Assessment has an unsupported grading or completion policy."
+    tasks = value.get("tasks")
+    if not isinstance(tasks, list) or not 1 <= len(tasks) <= 100:
+        return "Generated Assessment must contain 1–100 tasks."
+    supported = {"quiz", "atom", "response", "reader", "video"}
+    for index, task in enumerate(tasks, start=1):
+        if not isinstance(task, dict) or task.get("type") not in supported:
+            return f"Generated Assessment task {index} uses an unsupported task type."
+        if not all(isinstance(task.get(key), str) and task[key].strip() for key in ("id", "title", "instructions")):
+            return f"Generated Assessment task {index} is missing an id, title, or instructions."
+        if task["type"] == "quiz" and not isinstance(task.get("data"), dict):
+            return f"Generated Assessment quiz task {index} requires a quiz payload."
+        if task["type"] == "atom" and (not isinstance(task.get("initialDocument"), dict) or not isinstance(task.get("requirements"), dict)):
+            return f"Generated Assessment Atom Studio task {index} requires an initial document and deterministic requirements."
+        if task["type"] == "response" and not (isinstance(task.get("prompt"), str) and task["prompt"].strip()):
+            return f"Generated Assessment response task {index} requires a prompt."
+        if task["type"] in {"response", "reader", "video"} and value.get("grading") != "ungraded":
+            return "Written responses, reading, and video tasks must remain ungraded until an implemented grader supports them."
+        if task["type"] in {"reader", "video"} and not isinstance(task.get("reference"), dict):
+            return f"Generated Assessment {task['type']} task {index} requires a resource reference."
+    return None
 
 
 def _course_assessment_reference(section: dict, *, plan: dict, module_id: str, module_title: str) -> dict:
@@ -71,7 +115,7 @@ def _course_assessment_reference(section: dict, *, plan: dict, module_id: str, m
             "title": assessment["title"],
             "assessmentRef": assessment["id"],
             "assessmentVersion": assessment["revision"],
-            # Immutable snapshot keeps published course versions renderable if the library document is later revised.
+            # Legacy/generated working snapshot; publication persists it independently and removes it from the course wrapper.
             "assessmentDocument": assessment,
         }],
     }
@@ -517,7 +561,13 @@ def _generate_module_bundle(
         role="assessment",
     )
     quiz_section = _strip_source_ids(quiz_section)
-    quiz_section = _course_assessment_reference(quiz_section, plan=plan, module_id=module_id, module_title=module_title)
+    try:
+        quiz_section = _course_assessment_reference(quiz_section, plan=plan, module_id=module_id, module_title=module_title)
+    except ValueError as exc:
+        raise CourseAgentError(
+            f"Generated standalone assessment failed validation: {exc}",
+            trace={"stages": [*stages, {"stage": quiz_stage, "status": "failed_validation", "error": str(exc)}]},
+        ) from exc
     sections.append(quiz_section)
     module_usage.append({"stage": quiz_stage, "usage": quiz_response.get("usage", {})})
     stages.append({"stage": quiz_stage, "status": "passed", "section_id": quiz_section.get("id"), **_source_context_stats(quiz_source_context)})

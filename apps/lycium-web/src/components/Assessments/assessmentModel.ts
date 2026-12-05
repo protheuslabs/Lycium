@@ -2,11 +2,17 @@ import type { QuizPayload } from "../Quiz/quizTypes";
 import { normalizePayload } from "../Quiz/quizNormalization";
 import { gradeAtomicDocument, type AtomicRequirements } from "../Atom/atomicValidation";
 import { EMPTY_ATOM, parseAtomicDocument, type AtomicDocument } from "../Atom/atomicModel";
+import type { EmbedConfig } from "../Embedding/embedProtocol";
+
+export type AssessmentReaderReference = NonNullable<EmbedConfig["libraryReference"]>;
+export type AssessmentVideoReference = NonNullable<EmbedConfig["videoReference"]>;
 
 export type AssessmentTask =
   | { id: string; type: "quiz"; title: string; instructions: string; data: QuizPayload }
   | { id: string; type: "atom"; title: string; instructions: string; initialDocument: AtomicDocument; requirements: AtomicRequirements }
-  | { id: string; type: "response"; title: string; instructions: string; prompt: string; required: boolean };
+  | { id: string; type: "response"; title: string; instructions: string; prompt: string; required: boolean }
+  | { id: string; type: "reader"; title: string; instructions: string; reference: AssessmentReaderReference; required: boolean }
+  | { id: string; type: "video"; title: string; instructions: string; reference: AssessmentVideoReference; required: boolean };
 
 export type AssessmentDocument = {
   format: "lycium-assessment";
@@ -42,7 +48,8 @@ export function parseAssessmentDocument(value: unknown): AssessmentDocument {
     const task = taskValue as Record<string, unknown>;
     const allowedTaskKeys = task.type === "quiz" ? ["id", "type", "title", "instructions", "data"]
       : task.type === "atom" ? ["id", "type", "title", "instructions", "initialDocument", "requirements"]
-      : task.type === "response" ? ["id", "type", "title", "instructions", "prompt", "required"] : [];
+      : task.type === "response" ? ["id", "type", "title", "instructions", "prompt", "required"]
+      : task.type === "reader" || task.type === "video" ? ["id", "type", "title", "instructions", "reference", "required"] : [];
     if (!allowedTaskKeys.length || Object.keys(task).some(key => !allowedTaskKeys.includes(key))) throw new Error(`Task ${index + 1} contains unsupported properties.`);
     if (typeof task.id !== "string" || !task.id.trim() || ids.has(task.id) || typeof task.title !== "string" || !task.title.trim() || typeof task.instructions !== "string" || !task.instructions.trim()) throw new Error(`Task ${index + 1} needs a unique ID, title, and instructions.`);
     ids.add(task.id);
@@ -59,7 +66,8 @@ export function parseAssessmentDocument(value: unknown): AssessmentDocument {
       if (!requirements || typeof requirements !== "object" || Array.isArray(requirements) || !Object.keys(requirements).length || Object.keys(requirements).some(key => !requirementKeys.includes(key as typeof requirementKeys[number]))) throw new Error(`Atom task ${index + 1} needs supported deterministic requirements.`);
       const atomicRequirements = requirements as Record<string, unknown>;
       for (const key of ["protons", "neutrons", "electrons", "massNumber", "charge"] as const) {
-        if (atomicRequirements[key] !== undefined && (!Number.isInteger(atomicRequirements[key]) || (atomicRequirements[key] as number) < (key === "protons" ? 1 : 0) || (key === "protons" && (atomicRequirements[key] as number) > 118) || ((key === "neutrons" || key === "electrons") && (atomicRequirements[key] as number) > 118))) throw new Error(`Atom task ${index + 1} has an invalid ${key} requirement.`);
+        const minimum = key === "protons" ? 1 : key === "charge" ? -118 : 0;
+        if (atomicRequirements[key] !== undefined && (!Number.isInteger(atomicRequirements[key]) || (atomicRequirements[key] as number) < minimum || (key === "protons" && (atomicRequirements[key] as number) > 118) || ((key === "neutrons" || key === "electrons" || key === "charge") && (atomicRequirements[key] as number) > 118))) throw new Error(`Atom task ${index + 1} has an invalid ${key} requirement.`);
       }
       for (const key of ["requirePauli", "requireHund", "requireGroundState"] as const) if (atomicRequirements[key] !== undefined && typeof atomicRequirements[key] !== "boolean") throw new Error(`Atom task ${index + 1} has an invalid ${key} requirement.`);
       if (atomicRequirements.elementSymbol !== undefined && (typeof atomicRequirements.elementSymbol !== "string" || !atomicRequirements.elementSymbol.trim() || atomicRequirements.elementSymbol.length > 3)) throw new Error(`Atom task ${index + 1} has an invalid element symbol requirement.`);
@@ -69,6 +77,24 @@ export function parseAssessmentDocument(value: unknown): AssessmentDocument {
     if (task.type === "response") {
       if (typeof task.prompt !== "string" || !task.prompt.trim() || typeof task.required !== "boolean") throw new Error(`Written-response task ${index + 1} needs a prompt and required flag.`);
       return { id: task.id, type: "response", title: task.title, instructions: task.instructions, prompt: task.prompt, required: task.required };
+    }
+    if (task.type === "reader") {
+      const reference = task.reference as Record<string, unknown> | null;
+      if (!reference || typeof reference !== "object" || Array.isArray(reference) || typeof reference.publicationId !== "string" || !reference.publicationId.trim()) throw new Error(`Reader task ${index + 1} needs a publication identifier.`);
+      if (reference.mode !== undefined && !["full", "position", "excerpt"].includes(String(reference.mode))) throw new Error(`Reader task ${index + 1} has an unsupported reading mode.`);
+      for (const key of ["startPdfPage", "endPdfPage"] as const) if (reference[key] !== undefined && (!Number.isInteger(reference[key]) || (reference[key] as number) < 1)) throw new Error(`Reader task ${index + 1} has an invalid ${key}.`);
+      if (reference.startPdfPage !== undefined && reference.endPdfPage !== undefined && (reference.endPdfPage as number) < (reference.startPdfPage as number)) throw new Error(`Reader task ${index + 1} has an invalid page range.`);
+      if (typeof task.required !== "boolean") throw new Error(`Reader task ${index + 1} needs a required flag.`);
+      return { id: task.id, type: "reader", title: task.title, instructions: task.instructions, reference: reference as unknown as AssessmentReaderReference, required: task.required };
+    }
+    if (task.type === "video") {
+      const reference = task.reference as Record<string, unknown> | null;
+      if (!reference || typeof reference !== "object" || Array.isArray(reference) || typeof reference.url !== "string" || !/^https?:\/\//i.test(reference.url)) throw new Error(`Video task ${index + 1} needs a supported HTTP video URL.`);
+      if (reference.mode !== undefined && !["full", "position", "excerpt"].includes(String(reference.mode))) throw new Error(`Video task ${index + 1} has an unsupported viewing mode.`);
+      for (const key of ["startSeconds", "endSeconds"] as const) if (reference[key] !== undefined && (!Number.isInteger(reference[key]) || (reference[key] as number) < 0)) throw new Error(`Video task ${index + 1} has an invalid ${key}.`);
+      if (reference.startSeconds !== undefined && reference.endSeconds !== undefined && (reference.endSeconds as number) <= (reference.startSeconds as number)) throw new Error(`Video task ${index + 1} has an invalid clip range.`);
+      if (typeof task.required !== "boolean") throw new Error(`Video task ${index + 1} needs a required flag.`);
+      return { id: task.id, type: "video", title: task.title, instructions: task.instructions, reference: reference as unknown as AssessmentVideoReference, required: task.required };
     }
     throw new Error(`Task ${index + 1} uses an unsupported task type.`);
   });

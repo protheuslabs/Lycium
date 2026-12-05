@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 
 from app.course_agent_assessment_prompting import _staged_quiz_messages
-from app.course_agent_staged_support import _course_assessment_reference
+from app.course_agent_staged_support import _assessment_document_for_course_section, _course_assessment_reference, _validate_generated_assessment_document
 from app.course_quality_evals import _eval_assessment
 
 
@@ -55,6 +55,42 @@ def test_generated_quiz_is_packaged_as_a_standalone_assessment_reference() -> No
     assert assessment["format"] == "lycium-assessment"
     assert assessment["tasks"][0]["data"]["questions"] == section["content"][0]["questions"]
     assert "quiz" not in {block["type"] for block in wrapped["content"]}
+
+
+def test_standalone_assessment_identity_is_stable_and_namespaced_by_course_and_module() -> None:
+    section = {"content": [{"type": "quiz", "questions": [{"question": "What is a mole?", "options": ["Count", "Mass"], "answers": [0]}]}]}
+    first = _assessment_document_for_course_section(section, plan={"id": "chem-101"}, module_id="module-1", module_title="Intro")
+    repeated = _assessment_document_for_course_section(section, plan={"id": "chem-101"}, module_id="module-1", module_title="Intro")
+    distinct = _assessment_document_for_course_section(section, plan={"id": "chem-102"}, module_id="module-1", module_title="Intro")
+    assert first and repeated and distinct
+    assert first["id"] == repeated["id"]
+    assert first["id"] != distinct["id"]
+
+
+def test_workflow_accepts_directly_authored_supported_assessment_tasks() -> None:
+    section = {"assessmentDocument": {
+        "format": "lycium-assessment", "version": 1, "id": "draft-id", "revision": 1,
+        "title": "Atomic identity check", "description": "Apply the lesson.", "grading": "graded",
+        "passingScore": 70, "completionPolicy": "all_tasks", "tasks": [{
+            "id": "atom-task", "type": "atom", "title": "Build carbon-12",
+            "instructions": "Construct a neutral carbon-12 atom.",
+            "initialDocument": {"version": 1, "protons": 0, "neutrons": 0, "electrons": 0, "orbitals": [], "orbitalSource": "generated"},
+            "requirements": {"protons": 6, "neutrons": 6, "electrons": 6, "requireGroundState": True},
+        }],
+    }}
+    assert _validate_generated_assessment_document(section["assessmentDocument"]) is None
+    document = _assessment_document_for_course_section(section, plan={"id": "chem-101"}, module_id="atomic-identity", module_title="Atomic Identity")
+    assert document and document["tasks"][0]["type"] == "atom"
+    assert document["id"].startswith("assessment-")
+
+
+def test_generated_ungraded_reading_and_video_tasks_cannot_claim_grades() -> None:
+    document = {
+        "format": "lycium-assessment", "version": 1, "id": "draft-id", "revision": 1,
+        "title": "Reading", "description": "", "grading": "graded", "passingScore": 70,
+        "completionPolicy": "all_tasks", "tasks": [{"id": "read", "type": "reader", "title": "Read", "instructions": "Read.", "reference": {"publicationId": "book"}, "required": True}],
+    }
+    assert "must remain ungraded" in (_validate_generated_assessment_document(document) or "")
 
 
 def test_quality_evaluation_reads_question_evidence_from_standalone_assessments() -> None:

@@ -8,6 +8,7 @@ type YouTubePlayer = {
   getCurrentTime: () => number;
   getDuration: () => number;
   seekTo: (seconds: number, allowSeekAhead: boolean) => void;
+  pauseVideo: () => void;
   destroy: () => void;
 };
 
@@ -56,9 +57,11 @@ type ResumeOptions = {
   clip?: { startSeconds?: number | string; endSeconds?: number | string };
   nativeRef: RefObject<HTMLVideoElement | null>;
   iframeRef: RefObject<HTMLIFrameElement | null>;
+  onProgress?: (progress: number) => void;
+  onComplete?: () => void;
 };
 
-export default function useVideoResume({ courseKey, sectionId, videoKey, url, clip, nativeRef, iframeRef }: ResumeOptions) {
+export default function useVideoResume({ courseKey, sectionId, videoKey, url, clip, nativeRef, iframeRef, onProgress, onComplete }: ResumeOptions) {
   const [resumeMessage, setResumeMessage] = useState("");
   const canPersist = Boolean(courseKey && sectionId && videoKey);
   const start = secondsValue(clip?.startSeconds) ?? 0;
@@ -72,16 +75,27 @@ export default function useVideoResume({ courseKey, sectionId, videoKey, url, cl
     let player: YouTubePlayer | null = null;
     let interval: ReturnType<typeof setInterval> | null = null;
     let lastSaved = -2;
+    let lastPersistedPosition = savedPosition;
+    let completionSent = false;
+    let resumePending = savedPosition > start;
 
     const persist = (position: number, duration?: number | null) => {
       if (!canPersist || !courseKey || !sectionId || !videoKey) return;
       if (!Number.isFinite(position) || position < 0 || Math.abs(position - lastSaved) < 1) return;
       lastSaved = position;
+      lastPersistedPosition = position;
       storage.writeVideoProgress(courseKey, sectionId, videoKey, {
         positionSeconds: position,
         durationSeconds: duration ?? null,
         updatedAt: new Date().toISOString(),
       });
+    };
+    const report = (position: number, duration: number | null) => {
+      const clipEnd = end ?? duration;
+      if (clipEnd === null || clipEnd <= start) return;
+      const progress = Math.max(0, Math.min(1, (position - start) / (clipEnd - start)));
+      onProgress?.(progress);
+      if (progress >= 1 && !completionSent) { completionSent = true; onComplete?.(); }
     };
 
     if (isDirectVideoUrl(url)) {
@@ -93,22 +107,37 @@ export default function useVideoResume({ courseKey, sectionId, videoKey, url, cl
         if (position > start) setResumeMessage(`Resume from ${formatPlaybackTime(position)}`);
       };
       const onTime = () => {
+        // A fresh or reloading media element reports currentTime=0 before its
+        // metadata is available. Do not let cleanup overwrite saved progress
+        // with that transient initial value.
+        if (video.readyState < 1) return;
+        // Preserve the saved value while the browser restores the media
+        // timeline; some formats emit a zero-time update before seeking.
+        if (resumePending && video.currentTime <= start) return;
+        if (video.currentTime > start) resumePending = false;
         if (end !== null && video.currentTime >= end) {
           video.pause();
           persist(end, video.duration);
+          report(end, video.duration);
           return;
         }
         persist(video.currentTime, video.duration);
+        report(video.currentTime, Number.isFinite(video.duration) ? video.duration : null);
       };
       video.addEventListener("loadedmetadata", restore);
       video.addEventListener("timeupdate", onTime);
       video.addEventListener("pause", onTime);
+      video.addEventListener("seeked", onTime);
       if (video.readyState >= 1) restore();
       return () => {
-        onTime();
+        // During navigation, browsers can reset a media element to 0 before
+        // React cleanup runs. Keep an existing resume position in that case;
+        // ordinary timeupdate/pause events still persist an intentional seek.
+        if (video.readyState >= 1 && (video.currentTime > start || lastPersistedPosition <= start)) onTime();
         video.removeEventListener("loadedmetadata", restore);
         video.removeEventListener("timeupdate", onTime);
         video.removeEventListener("pause", onTime);
+        video.removeEventListener("seeked", onTime);
       };
     }
 
@@ -125,13 +154,18 @@ export default function useVideoResume({ courseKey, sectionId, videoKey, url, cl
               setResumeMessage(`Resume from ${formatPlaybackTime(position)}`);
             }
             interval = setInterval(() => {
-              if (player) persist(player.getCurrentTime(), player.getDuration());
-            }, 2000);
+              if (!player) return;
+              const current = player.getCurrentTime(), duration = player.getDuration();
+              if (end !== null && current >= end) { player.pauseVideo(); player.seekTo(end, true); persist(end, duration); report(end, duration); }
+              else { persist(current, duration); report(current, duration); }
+            }, 1000);
           },
           onStateChange: (event) => {
             if (!player) return;
-            const position = event.data === 0 ? start : player.getCurrentTime();
+            const position = event.data === 0 ? end ?? player.getDuration() : player.getCurrentTime();
+            if (end !== null && position >= end) player.pauseVideo();
             persist(position, player.getDuration());
+            report(position, player.getDuration());
           },
         },
       });
@@ -144,7 +178,7 @@ export default function useVideoResume({ courseKey, sectionId, videoKey, url, cl
         player.destroy();
       }
     };
-  }, [canPersist, courseKey, sectionId, videoKey, url, start, end, nativeRef, iframeRef]);
+  }, [canPersist, courseKey, sectionId, videoKey, url, start, end, nativeRef, iframeRef, onProgress, onComplete]);
 
   return resumeMessage;
 }

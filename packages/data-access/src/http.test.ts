@@ -80,3 +80,20 @@ describe("Lycium local API file input extraction", () => {
     expect(result.extractedArtifactCount).toBe(1);
   });
 });
+
+describe("course artifact publication authentication", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  it("sends the Supabase access token as an authorization header, never in the body", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ id: 7 }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await createLyciumLocalApi("http://localhost:8000").publishCourse(7, {
+      accessToken: "supabase-access-token",
+      structure: { modules: [] },
+      artifact_documents: { assessment: { type: "assessment", document: {} } },
+    });
+    const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(init.headers).toMatchObject({ Authorization: "Bearer supabase-access-token" });
+    expect(JSON.parse(String(init.body))).not.toHaveProperty("accessToken");
+    expect(JSON.parse(String(init.body))).toHaveProperty("artifact_documents");
+  });
+});

@@ -119,9 +119,10 @@ def _staged_quiz_messages(
             "role": "system",
             "content": (
                 f"{load_behavioral_contract('module_quiz_assessment')}\n\n"
-                "Return only one JSON object for one Apply quiz or longer-test section. Do not include instructional prose outside the quiz block. "
-                "When the course needs a project, lab, simulation, portfolio task, or submission instead, generate it through the project-section workflow rather than mixing project instructions into a quiz section. "
-                "Assess only what the actual supplied instructional artifacts teach. Return a conventional Apply section; the pipeline will package its validated quiz questions into a standalone versioned Lycium Assessment document."
+                "Return one JSON object for one Apply section. Prefer a standalone Assessment V1 document in the top-level assessmentDocument property, composed from supported task types (quiz, atom, response, reader, video) as educationally appropriate. "
+                "Keep written response, reading, and video activities ungraded unless an implemented deterministic grader exists. Atom Studio tasks must include a concrete initialDocument and deterministic requirements. "
+                "For legacy-compatible quiz output, also provide the required course section content; the pipeline will convert it to an independent Assessment V1 artifact. "
+                "Assess only what the actual supplied instructional artifacts teach. When project, lab, simulation, portfolio, or submission grading is required, use the existing project-section workflow instead."
             ),
         },
         {
@@ -160,10 +161,28 @@ def _staged_quiz_messages(
                         "title": f"Quiz: {module_outline.get('title') or f'Module {module_number}'}",
                         "pageType": "apply",
                         "sectionType": "assessment",
+                        "assessmentDocument": {
+                            "format": "lycium-assessment",
+                            "version": 1,
+                            "id": "generated-assessment-id",
+                            "revision": 1,
+                            "title": f"Apply: {module_outline.get('title') or f'Module {module_number}'}",
+                            "description": "A learner-directed activity based only on the supplied instruction.",
+                            "grading": "graded",
+                            "passingScore": 70,
+                            "completionPolicy": "all_tasks",
+                            "tasks": [
+                                {"id": "quiz-1", "type": "quiz", "title": "Knowledge check", "instructions": "Apply the taught method.", "data": {"questions": [{"id": "q1", "question": "Question taught in the supplied lesson", "options": ["Correct", "Plausible distractor"], "answers": [0]}]}},
+                                {"id": "atom-1", "type": "atom", "title": "Atomic model", "instructions": "Construct the requested atom.", "initialDocument": {"version": 1, "protons": 6, "neutrons": 6, "electrons": 6, "orbitals": [], "orbitalSource": "generated"}, "requirements": {"protons": 6, "neutrons": 6, "electrons": 6, "requireGroundState": True}},
+                                {"id": "response-1", "type": "response", "title": "Explain", "instructions": "Explain your reasoning.", "prompt": "Explain the result.", "required": True},
+                                {"id": "reading-1", "type": "reader", "title": "Assigned reading", "instructions": "Read the assigned excerpt.", "reference": {"publicationId": "verified-publication-id", "mode": "excerpt", "startPdfPage": 10, "endPdfPage": 12}, "required": True},
+                                {"id": "video-1", "type": "video", "title": "Demonstration", "instructions": "Watch the assigned clip.", "reference": {"url": "https://example.org/verified-video", "mode": "excerpt", "startSeconds": 30, "endSeconds": 90}, "required": True},
+                            ],
+                        },
                         "content": [
                             {
                                 "type": "quiz",
-                                "question_count_rule": "Include at least 10 questions. More questions are acceptable for a real quiz.",
+                                "question_count_rule": "When a quiz task is included, include at least 10 questions unless the relevant assessment plan specifies a smaller formative check.",
                                 "questions": [
                                     {
                                         "id": "q1",

@@ -1,0 +1,69 @@
+{
+  "id": "assessment-8bc2cc45b9db585a0b190d75b6b1c185",
+  "artifact_type": "assessment",
+  "title": "Practice: Build and explain carbon-14",
+  "description": "An ungraded reading, model-building, and explanation assignment based on the module instruction.",
+  "visibility": "public",
+  "revision": 1,
+  "document": {
+    "format": "lycium-assessment",
+    "version": 1,
+    "id": "assessment-8bc2cc45b9db585a0b190d75b6b1c185",
+    "revision": 1,
+    "title": "Practice: Build and explain carbon-14",
+    "description": "An ungraded reading, model-building, and explanation assignment based on the module instruction.",
+    "grading": "ungraded",
+    "completionPolicy": "all_tasks",
+    "tasks": [
+      {
+        "id": "assigned-reading",
+        "type": "reader",
+        "title": "Read atomic structure and isotope notation",
+        "instructions": "Read section 2.3, focusing on how proton and neutron counts identify isotopes, how electron count determines ion charge, and how average atomic mass uses isotope abundances.",
+        "reference": {
+          "publicationId": "louis-general-chemistry-science-majors",
+          "editionId": "louis-general-chemistry-2022-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4",
+          "startSection": "louis-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4-section-2-3",
+          "endSection": "louis-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4-section-2-3",
+          "mode": "excerpt"
+        },
+        "required": true
+      },
+      {
+        "id": "build-carbon-14",
+        "type": "atom",
+        "title": "Construct carbon-14",
+        "instructions": "Starting from neutral carbon-12, add two neutrons. Keep six protons and six electrons, then check the configuration. Explain why the atom remains carbon and how one additional electron would change its charge.",
+        "initialDocument": {
+          "version": 1,
+          "protons": 6,
+          "neutrons": 6,
+          "electrons": 6,
+          "orbitals": [],
+          "orbitalSource": "manual"
+        },
+        "requirements": {
+          "protons": 6,
+          "neutrons": 8,
+          "electrons": 6,
+          "elementSymbol": "C",
+          "massNumber": 14,
+          "charge": 0
+        }
+      },
+      {
+        "id": "explain-atomic-identity",
+        "type": "response",
+        "title": "Explain particle-count changes",
+        "instructions": "Use your reading and model result to support the explanation.",
+        "prompt": "Which particle count changed when you made carbon-14? Why is the element still carbon? How would adding one electron change charge without changing element identity?",
+        "required": true
+      }
+    ]
+  },
+  "source_references": [
+    {
+      "sourceId": "library-source:publication:louis-general-chemistry-science-majors"
+    }
+  ]
+}

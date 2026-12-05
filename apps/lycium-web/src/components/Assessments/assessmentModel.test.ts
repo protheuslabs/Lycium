@@ -33,6 +33,24 @@ describe("standalone assessment document", () => {
     expect(value.passingScore).toBeUndefined();
   });
 
+  it("accepts negative integer charge requirements and rejects fractional or out-of-range charges", () => {
+    const valid = parseAssessmentDocument({ ...atomFixture, tasks: [{ ...atomFixture.tasks[0], requirements: { protons: 11, electrons: 10, charge: 1 } }] });
+    expect(valid.tasks[0]).toMatchObject({ type: "atom", requirements: { charge: 1 } });
+    const negativeIon = parseAssessmentDocument({ ...atomFixture, tasks: [{ ...atomFixture.tasks[0], requirements: { protons: 17, electrons: 18, charge: -1 } }] });
+    expect(negativeIon.tasks[0]).toMatchObject({ type: "atom", requirements: { charge: -1 } });
+    expect(() => parseAssessmentDocument({ ...atomFixture, tasks: [{ ...atomFixture.tasks[0], requirements: { protons: 17, charge: -1.5 } }] })).toThrow(/invalid charge/);
+    expect(() => parseAssessmentDocument({ ...atomFixture, tasks: [{ ...atomFixture.tasks[0], requirements: { protons: 17, charge: -119 } }] })).toThrow(/invalid charge/);
+  });
+
+  it("validates bounded Reader and Video assignment references", () => {
+    const assignment = parseAssessmentDocument({ ...atomFixture, grading: "ungraded", passingScore: undefined, tasks: [
+      { id: "reading", type: "reader", title: "Read section", instructions: "Read the assigned section.", required: true, reference: { publicationId: "open-chemistry", startSection: "section-4", endSection: "section-5", mode: "excerpt" } },
+      { id: "video", type: "video", title: "Watch clip", instructions: "Watch the assigned clip.", required: true, reference: { url: "https://example.org/lecture.mp4", startSeconds: 30, endSeconds: 90, mode: "excerpt" } },
+    ] });
+    expect(assignment.tasks.map(task => task.type)).toEqual(["reader", "video"]);
+    expect(() => parseAssessmentDocument({ ...assignment, tasks: [{ ...assignment.tasks[1]!, reference: { url: "javascript:alert(1)" } }] })).toThrow(/HTTP video URL/);
+  });
+
   it("rejects unsupported document fields and malformed atomic grading requirements", () => {
     const valid = parseAssessmentDocument(atomFixture);
     expect(() => parseAssessmentDocument({ ...valid, privateAnswerKey: "not supported" })).toThrow(/unsupported properties/);

@@ -90,10 +90,15 @@ def assess_course_quality(course: dict[str, Any], *, gate: str = "publish") -> d
         for section in sections
         if any(isinstance(block, dict) and block.get("type") == "quiz" for block in section.get("content", []))
     ]
+    assessment_sections = [
+        section
+        for section in sections
+        if any(isinstance(block, dict) and block.get("type") in {"quiz", "assessmentActivity", "project"} for block in section.get("content", []))
+    ]
     source_record_count = _source_record_count(course)
 
-    if not quiz_sections:
-        warnings.append("Course does not include a quiz assessment section.")
+    if not assessment_sections:
+        warnings.append("Course does not include a standalone assessment, quiz, or project section.")
     if source_record_count < 2:
         warnings.append("Course has fewer than two source records; source diversity may be weak.")
     if len(modules) < 2:
@@ -117,6 +122,7 @@ def assess_course_quality(course: dict[str, Any], *, gate: str = "publish") -> d
         "learnSectionCount": len(learn_sections),
         "applySectionCount": len(apply_sections),
         "quizSectionCount": len(quiz_sections),
+        "assessmentSectionCount": len(assessment_sections),
         "conceptCount": _concept_count(course),
         "sourceRecordCount": source_record_count,
         "workflowGateCount": workflow_report.metrics["gateCount"],
@@ -146,8 +152,8 @@ def assess_course_quality(course: dict[str, Any], *, gate: str = "publish") -> d
     }
 
 
-def apply_course_quality_gate(course_snapshot: Any, *, gate: str = "review") -> dict[str, Any]:
-    report = assess_course_quality(course_snapshot.structure, gate=gate)
+def apply_course_quality_gate(course_snapshot: Any, *, gate: str = "review", evaluation_structure: dict[str, Any] | None = None) -> dict[str, Any]:
+    report = assess_course_quality(evaluation_structure or course_snapshot.structure, gate=gate)
     if isinstance(course_snapshot.structure, dict):
         course_snapshot.structure = transition_course_build_task_in_structure_from_quality_report(
             course_snapshot.structure,

@@ -1,0 +1,253 @@
+{
+  "id": "assessment-1eb0f2438c44661d3acf78fd2076141c",
+  "artifact_type": "assessment",
+  "title": "Assessment: Atomic identity, ions, and isotope averages",
+  "description": "A 15-question self-study assessment based on the preceding atomic structure, isotope, ion, and weighted-average instruction.",
+  "visibility": "public",
+  "revision": 1,
+  "document": {
+    "format": "lycium-assessment",
+    "version": 1,
+    "id": "assessment-1eb0f2438c44661d3acf78fd2076141c",
+    "revision": 1,
+    "title": "Assessment: Atomic identity, ions, and isotope averages",
+    "description": "A 15-question self-study assessment based on the preceding atomic structure, isotope, ion, and weighted-average instruction.",
+    "grading": "graded",
+    "passingScore": 70,
+    "completionPolicy": "all_tasks",
+    "tasks": [
+      {
+        "id": "quiz-1",
+        "type": "quiz",
+        "title": "Module assessment",
+        "instructions": "Answer each question using the methods practiced in this module.",
+        "data": {
+          "questionsPerAttempt": 10,
+          "maxAttempts": 2,
+          "passPercentage": 70,
+          "showAnswers": false,
+          "questions": [
+            {
+              "id": "q-1",
+              "question": "Atomic number 15 means how many protons?",
+              "options": [
+                "15",
+                "30",
+                "16",
+                "Cannot be determined"
+              ],
+              "answers": [
+                0
+              ],
+              "feedback": "Atomic number equals proton count."
+            },
+            {
+              "id": "q-2",
+              "question": "How many neutrons are in oxygen-18 (Z = 8)?",
+              "options": [
+                "8",
+                "10",
+                "18",
+                "26"
+              ],
+              "answers": [
+                1
+              ],
+              "feedback": "A − Z = 18 − 8 = 10."
+            },
+            {
+              "id": "q-3",
+              "question": "A species has 13 protons and 10 electrons. What is its charge?",
+              "options": [
+                "3+",
+                "3−",
+                "0",
+                "23+"
+              ],
+              "answers": [
+                0
+              ],
+              "feedback": "Charge = protons − electrons = +3."
+            },
+            {
+              "id": "q-4",
+              "question": "How many electrons are in Cl− if neutral chlorine has 17?",
+              "options": [
+                "16",
+                "17",
+                "18",
+                "35"
+              ],
+              "answers": [
+                2
+              ],
+              "feedback": "A 1− ion has gained one electron."
+            },
+            {
+              "id": "q-5",
+              "question": "Two atoms have 8 protons and neutron counts 8 and 10. They are",
+              "options": [
+                "different elements",
+                "isotopes of one element",
+                "ions with the same mass number",
+                "the same isotope"
+              ],
+              "answers": [
+                1
+              ],
+              "feedback": "Same proton count but different neutron count means isotopes."
+            },
+            {
+              "id": "q-6",
+              "question": "What is the mass number of an atom with 11 protons and 12 neutrons?",
+              "options": [
+                "11",
+                "12",
+                "23",
+                "−1"
+              ],
+              "answers": [
+                2
+              ],
+              "feedback": "A = protons + neutrons = 23."
+            },
+            {
+              "id": "q-7",
+              "question": "A neutral atom has 20 protons. How many electrons?",
+              "options": [
+                "18",
+                "19",
+                "20",
+                "40"
+              ],
+              "answers": [
+                2
+              ],
+              "feedback": "Neutral atoms have equal proton and electron counts."
+            },
+            {
+              "id": "q-8",
+              "question": "How many neutrons are in Mg-25 (Z = 12)?",
+              "options": [
+                "12",
+                "13",
+                "25",
+                "37"
+              ],
+              "answers": [
+                1
+              ],
+              "feedback": "25 − 12 = 13."
+            },
+            {
+              "id": "q-9",
+              "question": "Which formula calculates a two-isotope average?",
+              "options": [
+                "m1 + m2",
+                "abundance1·m1 + abundance2·m2",
+                "(m1 + m2)/2 always",
+                "m1·abundance2 + m2·abundance1"
+              ],
+              "answers": [
+                1
+              ],
+              "feedback": "Pair each isotope mass with its own fractional abundance."
+            },
+            {
+              "id": "q-10",
+              "question": "Masses 10 u and 11 u have abundances 20% and 80%. Average?",
+              "options": [
+                "10.2 u",
+                "10.8 u",
+                "11.0 u",
+                "21.0 u"
+              ],
+              "answers": [
+                1
+              ],
+              "feedback": "0.20×10 + 0.80×11 = 10.8 u."
+            },
+            {
+              "id": "q-11",
+              "question": "A neutral sulfur-32 atom (Z = 16) has how many neutrons?",
+              "options": [
+                "16",
+                "32",
+                "48",
+                "0"
+              ],
+              "answers": [
+                0
+              ],
+              "feedback": "32 − 16 = 16 neutrons."
+            },
+            {
+              "id": "q-12",
+              "question": "How many electrons are in Al3+ (Z = 13)?",
+              "options": [
+                "10",
+                "13",
+                "16",
+                "3"
+              ],
+              "answers": [
+                0
+              ],
+              "feedback": "A +3 ion has lost three electrons: 13 − 3 = 10."
+            },
+            {
+              "id": "q-13",
+              "question": "A sample contains masses 20 u (25%) and 22 u (75%). Average?",
+              "options": [
+                "20.5 u",
+                "21.0 u",
+                "21.5 u",
+                "42 u"
+              ],
+              "answers": [
+                2
+              ],
+              "feedback": "0.25×20 + 0.75×22 = 21.5 u."
+            },
+            {
+              "id": "q-14",
+              "question": "Which change produces a different element?",
+              "options": [
+                "Change neutron count",
+                "Change electron count",
+                "Change proton count",
+                "Change mass unit"
+              ],
+              "answers": [
+                2
+              ],
+              "feedback": "The proton number defines element identity."
+            },
+            {
+              "id": "q-15",
+              "question": "For an ion with 8 protons and 10 electrons, the charge is",
+              "options": [
+                "2+",
+                "2−",
+                "0",
+                "18−"
+              ],
+              "answers": [
+                1
+              ],
+              "feedback": "8 − 10 = −2."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "source_references": [
+    {
+      "sourceId": "library-source:publication:louis-general-chemistry-science-majors"
+    },
+    {
+      "sourceId": "nist-isotopic-compositions-chlorine"
+    }
+  ]
+}
