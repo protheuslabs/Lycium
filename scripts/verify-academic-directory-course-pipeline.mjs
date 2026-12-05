@@ -35,8 +35,10 @@ const mapping = mappings[0];
 if (!mapping || mapping.catalog_course_id !== "byu-chem-105-as-of-2026-12-02" || mapping.lycium_course_id !== courseId || mapping.mapping_status !== "proposed") {
   throw new Error("The proposed BYU CHEM 105 curriculum mapping is not publicly readable.");
 }
-const librarySource = version.document.sourceRecords?.find(source => source.publicationId === "openstax-chemistry-2015");
-if (!librarySource?.url?.includes("/Lycium/library/")) throw new Error("The course's Library source citation did not survive persistence.");
+const librarySource = version.document.sourceRecords?.find(source => source.publicationId === "louis-general-chemistry-science-majors");
+if (!librarySource?.url?.includes("/Lycium/library/?book=louis-general-chemistry-science-majors") || !librarySource.editionId || !librarySource.sectionId) {
+  throw new Error("The course's current LOUIS Library source citation or stable edition/section references did not survive persistence.");
+}
 
 const denied = await fetch(`${root}/rest/v1/rpc/publish_lycium_course`, {
   method: "POST", headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
