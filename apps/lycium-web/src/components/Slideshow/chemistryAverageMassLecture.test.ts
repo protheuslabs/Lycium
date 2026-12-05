@@ -6,7 +6,7 @@ describe("average atomic mass visual lecture", () => {
     const first = createChemistryAverageMassLecture();
     const second = createChemistryAverageMassLecture();
     expect(first).toEqual(second);
-    expect(first.slides).toHaveLength(12);
+    expect(first.slides).toHaveLength(13);
     expect(first.slides.every(slide => slide.notes.trim().length > 80)).toBe(true);
     expect(new Set(first.slides.flatMap(slide => slide.objects.map(object => object.id))).size)
       .toBe(first.slides.reduce((count, slide) => count + slide.objects.length, 0));
