@@ -99,7 +99,7 @@
       "useWhen": ["Teach a coherent visual lesson or present a focused scientific demonstration when slide-based delivery improves understanding."],
       "avoidWhen": ["No stable presentation reference is available.", "The slide deck covers material outside the lesson scope."],
       "requirements": [
-        "Use a verified published presentationRef and presentationVersion, or author a validated version-1 presentationDocument working snapshot for independent persistence at course publication. New published course versions keep the reference, not a duplicate snapshot; legacy snapshots remain readable.",
+        "Use a verified published presentationRef and presentationVersion, or author a complete version-1 presentationDocument working snapshot for independent persistence at course publication. The workflow computes a stable content-addressed reference for that snapshot. New published course versions keep the reference, not a duplicate snapshot; legacy snapshots remain readable.",
         "A presentationDocument must match the current Slideshow model: document version, stable ID, supported theme, courseAssociation, assets, and 1–500 slides with stable unique IDs, notes, learning objectives, supported layouts, and validated objects.",
         "Use each slide's notes as the canonical explanatory script. The script should deepen the visual and becomes the learner transcript.",
         "Native slide application objects currently support only applicationId periodic-table or atom-studio. Periodic Table config supports selectedSymbols and initialTab; Atom Studio config supports a version-1 atomDocument and atomMode. Never invent other applications or fields.",
@@ -112,7 +112,7 @@
     {
       "type": "assessmentActivity",
       "label": "Independent Assessment or assignment",
-      "workflows": ["module_quiz_assessment"],
+      "workflows": ["section_fill"],
       "useWhen": ["A learner should complete an independently versioned assignment, practical, reading/viewing activity, or mastery assessment after instruction."],
       "avoidWhen": ["The learner only needs a brief formative prompt embedded in a lesson."],
       "requirements": [
