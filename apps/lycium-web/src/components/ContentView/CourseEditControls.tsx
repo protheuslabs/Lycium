@@ -23,7 +23,8 @@ export type CourseEditBlockKind =
   | "quiz"
   | "project"
   | "toolActivity"
-  | "slideshow";
+  | "slideshow"
+  | "assessmentActivity";
 
 const blockTypeOptions: Array<{
   kind: CourseEditBlockKind;
@@ -140,6 +141,15 @@ const blockTypeOptions: Array<{
     fieldLabel: "Presentation reference",
     placeholder: "Example: chemistry-atomic-structure-demo",
     defaultValue: "chemistry-atomic-structure-demo",
+    rows: 2,
+  },
+  {
+    kind: "assessmentActivity",
+    label: "Standalone assessment",
+    description: "Reference a validated, versioned Lycium Assessment document.",
+    fieldLabel: "Assessment title",
+    placeholder: "Import the assessment document after adding this block.",
+    defaultValue: "Standalone assessment",
     rows: 2,
   },
 ];

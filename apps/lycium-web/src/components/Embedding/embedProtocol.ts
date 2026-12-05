@@ -1,6 +1,6 @@
 export const EMBED_PROTOCOL_VERSION = 1 as const;
 
-export type EmbedApplicationId = "periodic-table" | "atom-studio" | "slideshow";
+export type EmbedApplicationId = "periodic-table" | "atom-studio" | "slideshow" | "assessment";
 export type EmbedPermissions = { allowInteraction: boolean; allowAssistance: boolean };
 export type EmbedTheme = "light" | "dark" | "auto";
 
@@ -18,6 +18,7 @@ export type EmbedConfig = {
   presentationVersion?: number;
   slideIndices?: number[];
   utilityInitialInput?: string;
+  assessmentDocument?: unknown;
 };
 
 export type HostToEmbedMessage =
@@ -34,6 +35,7 @@ export const EMBED_APPLICATIONS: Record<EmbedApplicationId, { title: string; vie
   "periodic-table": { title: "Periodic Table", viewport: { width: 1440, height: 900 } },
   "atom-studio": { title: "Atom Studio", viewport: { width: 1280, height: 820 } },
   slideshow: { title: "Slideshow", viewport: { width: 1280, height: 980 } },
+  assessment: { title: "Assessment", viewport: { width: 1280, height: 900 } },
 };
 
 export function isEmbedApplicationId(value: unknown): value is EmbedApplicationId {

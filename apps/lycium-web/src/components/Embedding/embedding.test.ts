@@ -16,9 +16,12 @@ describe("native application embedding", () => {
   it("validates the message version, application identity, and required permission booleans", () => {
     const init: HostToEmbedMessage = { protocol: 1, type: "initialize", applicationId: "periodic-table", config: { selectedSymbols: ["Cl"] }, permissions: { allowInteraction: true, allowAssistance: false }, theme: "light" };
     expect(isEmbedApplicationId("periodic-table")).toBe(true);
+    expect(isEmbedApplicationId("assessment")).toBe(true);
     expect(isEmbedApplicationId("unknown")).toBe(false);
     expect(isHostToEmbedMessage(init, "periodic-table")).toBe(true);
     expect(isHostToEmbedMessage(init, "atom-studio")).toBe(false);
+    const assessmentInit: HostToEmbedMessage = { protocol: 1, type: "initialize", applicationId: "assessment", config: { assessmentDocument: {} }, permissions: { allowInteraction: true, allowAssistance: false }, theme: "auto" };
+    expect(isHostToEmbedMessage(assessmentInit, "assessment")).toBe(true);
     expect(isHostToEmbedMessage({ ...init, protocol: 2 }, "periodic-table")).toBe(false);
     expect(isHostToEmbedMessage({ ...init, permissions: { allowInteraction: "yes", allowAssistance: true } }, "periodic-table")).toBe(false);
     expect(isEmbedToHostMessage({ protocol: 1, type: "ready", applicationId: "atom-studio" })).toBe(true);

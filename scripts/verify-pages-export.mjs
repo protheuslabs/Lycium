@@ -14,6 +14,7 @@ const requiredSchemas = [
   "lycium-course.schema.json",
   "lycium-program.schema.json",
   "lycium-curriculum-benchmark.schema.json",
+  "lycium-assessment-v1.schema.json",
 ];
 
 const siteRoots = uniquePaths([
@@ -94,6 +95,7 @@ if (!routeExists(routeRoot, "tools")) {
     if (!toolsHtml.includes(`href="${expectedHref}"`)) failures.push(`Tools directory does not link to standalone utility: ${expectedHref}`);
   }
 }
+if (!routeExists(routeRoot, "assessments")) failures.push(`Standalone Assessments route is missing: ${basePath}/assessments`);
 
 if (expectedBuildSha) {
   const homeHtml = readRouteHtml(routeRoot, "");
@@ -130,6 +132,7 @@ console.log(`- catalog: ${basePath}/catalog`);
 console.log(`- Academic Directory: ${basePath}/catalog/institutions`);
 console.log(`- hosted course reader: ${basePath}/courses/hosted (courseId query routing)`);
 console.log(`- library: ${basePath}/library`);
+console.log(`- standalone Assessments: ${basePath}/assessments`);
 console.log("- library content: Lycium-hosted manifest, full-text index, and section shards");
 console.log(`- course: ${basePath}/${courseRoute}`);
 console.log(`- unit: ${basePath}/${unitRoute}`);

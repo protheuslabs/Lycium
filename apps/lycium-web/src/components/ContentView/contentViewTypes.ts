@@ -64,6 +64,9 @@ export type ContentBlock = {
   presentationRef?: string;
   presentationVersion?: number;
   presentationDocument?: unknown;
+  assessmentRef?: string;
+  assessmentVersion?: number;
+  assessmentDocument?: unknown;
   slideIndices?: number[];
   utilityInitialInput?: string;
   value?: string;

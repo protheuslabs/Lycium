@@ -30,6 +30,7 @@ const schemas = {
   generationJob: readSchema("lycium-generation-job.schema.json"),
   program: readSchema("lycium-program.schema.json"),
   providerSettings: readSchema("lycium-provider-settings.schema.json"),
+  assessment: readSchema("lycium-assessment-v1.schema.json"),
 };
 
 ajv.addSchema(schemas.qualityReport, "lycium-course-quality-report.schema.json");
@@ -215,6 +216,7 @@ describe("Lycium contract fixtures", () => {
   });
 
   it.each([
+    ["standalone assessment", "lycium-assessment-v1.schema.json", "valid-assessment-atom.json"],
     ["source import batch", "lycium-source-import-batch.schema.json", "valid-source-import-batch.json"],
     ["source packet", "lycium-source-packet.schema.json", "valid-source-packet.json"],
     ["progress", "lycium-progress.schema.json", "valid-progress.json"],

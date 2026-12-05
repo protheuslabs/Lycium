@@ -188,6 +188,15 @@ def _eval_assessment(course: dict[str, Any]) -> dict[str, Any]:
         for section_index, section in enumerate(_sections(module), start=1):
             blocks = _content(section)
             quiz_blocks = [block for block in blocks if _is_quiz(block)]
+            quiz_payloads: list[dict[str, Any]] = list(quiz_blocks)
+            for block in blocks:
+                if not isinstance(block, dict) or block.get("type") != "assessmentActivity":
+                    continue
+                document = block.get("assessmentDocument")
+                tasks = document.get("tasks") if isinstance(document, dict) else None
+                for task in tasks if isinstance(tasks, list) else []:
+                    if isinstance(task, dict) and task.get("type") == "quiz" and isinstance(task.get("data"), dict):
+                        quiz_payloads.append(task["data"])
             project_blocks = [block for block in blocks if _is_project(block)]
             metadata = section.get("metadata") if isinstance(section.get("metadata"), dict) else {}
             assessment_plan = metadata.get("assessmentPlan") if isinstance(metadata.get("assessmentPlan"), dict) else {}
@@ -207,12 +216,12 @@ def _eval_assessment(course: dict[str, Any]) -> dict[str, Any]:
                 if coverage_ratio < minimum_ratio:
                     low_assessment_plan_coverage_count += 1
                     findings.append(_finding("error", "Apply assessment does not cover enough planned content.", f"modules[{module_index}].sections[{section_index}].metadata.assessmentPlan.contentCoverageRatio"))
-            if quiz_blocks and len(quiz_blocks) != len(blocks):
+            if quiz_payloads and len(quiz_blocks) and len(quiz_blocks) != len(blocks):
                 findings.append(_finding("error", "Quiz section mixes assessment and instructional content.", f"modules[{module_index}].sections[{section_index}]"))
-            for block_index, quiz in enumerate(quiz_blocks, start=1):
+            for block_index, quiz in enumerate(quiz_payloads, start=1):
                 quiz_count += 1
                 module_quiz_count += 1
-                questions = quiz.get("questions") or quiz.get("questionBank") or []
+                questions = quiz.get("questions") or quiz.get("questionBank") or quiz.get("question_bank") or []
                 if not isinstance(questions, list):
                     findings.append(_finding("error", "Quiz block questions must be a list.", f"modules[{module_index}].sections[{section_index}].content[{block_index}]"))
                     continue

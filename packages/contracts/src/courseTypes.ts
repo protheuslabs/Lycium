@@ -135,6 +135,12 @@ export type LyciumCourseBlock = {
   presentationVersion?: number;
   /** Immutable Slideshow document snapshot, validated by the Slideshow renderer. */
   presentationDocument?: unknown;
+  /** Stable identity of a standalone assessment artifact. */
+  assessmentRef?: string;
+  /** Immutable revision of the referenced standalone assessment. */
+  assessmentVersion?: number;
+  /** Versioned snapshot used to render a published course without mutable lookups. */
+  assessmentDocument?: unknown;
   slideIndices?: number[];
   /** Optional expression to prefill when the lesson's Quick Tools calculator is opened. */
   utilityInitialInput?: string;

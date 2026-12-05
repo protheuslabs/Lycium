@@ -18,6 +18,7 @@ corepack pnpm --filter @lycium/contracts docs:schemas:check
 
 ## Public schema exports
 
+- `@lycium/contracts/schemas/lycium-assessment-v1.schema.json`
 - `@lycium/contracts/schemas/lycium-course-lifecycle.schema.json`
 - `@lycium/contracts/schemas/lycium-course-quality-report.schema.json`
 - `@lycium/contracts/schemas/lycium-course.schema.json`
@@ -30,6 +31,30 @@ corepack pnpm --filter @lycium/contracts docs:schemas:check
 - `@lycium/contracts/schemas/lycium-source-import-batch.schema.json`
 - `@lycium/contracts/schemas/lycium-source-packet.schema.json`
 - `@lycium/contracts/schemas/lycium-source-record.schema.json`
+
+## Lycium Assessment Document V1
+
+- Schema file: `packages/contracts/schemas/lycium-assessment-v1.schema.json`
+- Public export: Yes
+- JSON Schema ID: `https://protheuslabs.github.io/Lycium/schemas/lycium-assessment-v1.schema.json`
+- Root type: `object`
+- Required root fields: `format`, `version`, `id`, `revision`, `title`, `description`, `grading`, `completionPolicy`, `tasks`
+- Example fixture: _None yet_
+
+### Top-level properties
+
+| Property | Type | Required |
+| --- | --- | --- |
+| `completionPolicy` | unspecified | required |
+| `description` | string | required |
+| `format` | unspecified | required |
+| `grading` | enum(graded, ungraded) | required |
+| `id` | string | required |
+| `passingScore` | number | optional |
+| `revision` | integer | required |
+| `tasks` | array | required |
+| `title` | string | required |
+| `version` | unspecified | required |
 
 ## Lycium Course Lifecycle
 

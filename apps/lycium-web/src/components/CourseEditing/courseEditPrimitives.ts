@@ -403,6 +403,8 @@ export function createBlockTemplate(kind: CourseEditBlockKind, initialValue: str
       };
     case "slideshow":
       return { type: "slideshow", title: "Atomic structure visual lecture", presentationRef: value || "chemistry-atomic-structure-demo", slideIndices: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13, 14], sourceIds: [] };
+    case "assessmentActivity":
+      return { type: "assessmentActivity", title: value || "Standalone assessment", sourceIds: [] };
     case "text":
     default:
       return {

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import re
+
 from app.config import SETTINGS
 from app.course_agent_assembly import (
     _coerce_generated_section,
@@ -20,6 +22,59 @@ DEFAULT_MODULE_PARALLELISM = 2
 
 def _string_list(value: object) -> list[str]:
     return [str(item) for item in value if str(item).strip()] if isinstance(value, list) else []
+
+
+def _assessment_document_for_course_section(section: dict, *, plan: dict, module_id: str, module_title: str) -> dict | None:
+    """Freeze generated quiz tasks as an independent, versioned assessment snapshot."""
+    blocks = [item for item in section.get("content", []) if isinstance(item, dict) and item.get("type") == "quiz"]
+    tasks = []
+    for index, block in enumerate(blocks, start=1):
+        questions = block.get("questions", block.get("questionBank", block.get("question_bank")))
+        if not isinstance(questions, list) or not questions:
+            continue
+        quiz_data = {key: value for key, value in block.items() if key not in {"type", "title", "instructions", "questions", "questionBank", "question_bank", "bank", "sourceIds"}}
+        quiz_data["questions"] = questions
+        tasks.append({
+            "id": f"quiz-{index}",
+            "type": "quiz",
+            "title": str(block.get("title") or f"Knowledge check {index}"),
+            "instructions": str(block.get("instructions") or "Answer each question using the methods practiced in this module."),
+            "data": quiz_data,
+        })
+    if not tasks:
+        return None
+    identity_parts = [plan.get("id") or plan.get("courseId") or plan.get("title") or "course", module_id]
+    identity = "-".join(re.sub(r"[^a-zA-Z0-9_-]+", "-", str(part)).strip("-").lower()[:60] for part in identity_parts)
+    identity = identity.strip("-") or "course-module"
+    return {
+        "format": "lycium-assessment",
+        "version": 1,
+        "id": f"{identity}-assessment",
+        "revision": 1,
+        "title": f"Apply: {module_title}",
+        "description": f"Assessment based on the instructional material and practice in {module_title}.",
+        "grading": "graded",
+        "passingScore": 70,
+        "completionPolicy": "all_tasks",
+        "tasks": tasks,
+    }
+
+
+def _course_assessment_reference(section: dict, *, plan: dict, module_id: str, module_title: str) -> dict:
+    assessment = _assessment_document_for_course_section(section, plan=plan, module_id=module_id, module_title=module_title)
+    if assessment is None:
+        return section
+    return {
+        **section,
+        "content": [{
+            "type": "assessmentActivity",
+            "title": assessment["title"],
+            "assessmentRef": assessment["id"],
+            "assessmentVersion": assessment["revision"],
+            # Immutable snapshot keeps published course versions renderable if the library document is later revised.
+            "assessmentDocument": assessment,
+        }],
+    }
 
 
 def _with_generation_outline_metadata(
@@ -424,6 +479,7 @@ def _generate_module_bundle(
                 available_source_ids=module_source_ids,
                 source_urls=source_urls,
                 source_context=quiz_source_context,
+                previous_modules=existing_modules,
             ),
         )
     except CourseAgentError as exc:
@@ -461,6 +517,7 @@ def _generate_module_bundle(
         role="assessment",
     )
     quiz_section = _strip_source_ids(quiz_section)
+    quiz_section = _course_assessment_reference(quiz_section, plan=plan, module_id=module_id, module_title=module_title)
     sections.append(quiz_section)
     module_usage.append({"stage": quiz_stage, "usage": quiz_response.get("usage", {})})
     stages.append({"stage": quiz_stage, "status": "passed", "section_id": quiz_section.get("id"), **_source_context_stats(quiz_source_context)})

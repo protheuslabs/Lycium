@@ -1,0 +1,71 @@
+import { expect, test } from "@playwright/test";
+
+const atomAssessment = {
+  format: "lycium-assessment", version: 1, id: "embedded-atom-assessment", revision: 1,
+  title: "Atomic identity", description: "Identify an element from its particles.",
+  grading: "graded", passingScore: 70, completionPolicy: "all_tasks",
+  tasks: [{
+    id: "carbon-12", type: "atom", title: "Construct carbon-12", instructions: "Build a neutral carbon-12 atom.",
+    initialDocument: { version: 1, protons: 0, neutrons: 0, electrons: 0, orbitals: [], orbitalSource: "generated" },
+    requirements: { protons: 6, neutrons: 6, electrons: 6, elementSymbol: "C", massNumber: 12, charge: 0, requireGroundState: true },
+  }],
+};
+
+test("authors, saves, and completes a standalone Atom Studio practical", async ({ page }) => {
+  await page.goto("/Lycium/assessments");
+  await page.getByRole("button", { name: "New assessment" }).click();
+  await page.getByRole("button", { name: "Remove" }).click();
+  await page.getByRole("button", { name: "Atom Studio task" }).click();
+  await page.getByLabel("Assessment title").fill("Carbon-12 practical");
+  await page.getByRole("button", { name: "Save revision" }).click();
+  await expect(page.getByText("Saved revision 2.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Carbon-12 practical" })).toBeVisible();
+
+  const atom = page.frameLocator('iframe[title="Atom Studio practical assessment"]');
+  for (let index = 0; index < 6; index += 1) {
+    await atom.getByRole("button", { name: "Add proton" }).click();
+    await atom.getByRole("button", { name: "Add neutron" }).click();
+    await atom.getByRole("button", { name: "Add electron" }).click();
+  }
+  await page.getByRole("button", { name: "Check configuration" }).click();
+  await expect(page.getByRole("heading", { name: "Assessment complete" })).toBeVisible();
+  await expect(page.getByText(/Self-study score: 1\/1 · 100%/)).toBeVisible();
+  await expect(page.getByText(/not an independently verified academic grade/)).toBeVisible();
+});
+
+test("the public assessment embed route loads a versioned document and nested Atom Studio", async ({ page }) => {
+  const hostHtml = `<!doctype html><html><body><script>
+    const assessment = ${JSON.stringify(atomAssessment)};
+    const frame = document.createElement('iframe');
+    frame.title = 'Embedded assessment test'; frame.src = '/Lycium/embed/assessment'; frame.style.width = '100%'; frame.style.height = '800px';
+    window.addEventListener('message', event => {
+      if (event.source !== frame.contentWindow) return;
+      if (event.data?.type === 'ready') frame.contentWindow.postMessage({ protocol: 1, type: 'initialize', applicationId: 'assessment', config: { assessmentDocument: assessment }, permissions: { allowInteraction: true, allowAssistance: false }, theme: 'light' }, window.location.origin);
+      if (event.data?.type === 'completed') window.__assessmentComplete = true;
+    });
+    window.loadAssessment = document => frame.contentWindow.postMessage({ protocol: 1, type: 'initialize', applicationId: 'assessment', config: { assessmentDocument: document }, permissions: { allowInteraction: true, allowAssistance: false }, theme: 'light' }, window.location.origin);
+    document.body.append(frame);
+  </script></body></html>`;
+  await page.route("**/__assessment_host.html", route => route.fulfill({ status: 200, contentType: "text/html", body: hostHtml }));
+  await page.goto("/Lycium/__assessment_host.html");
+
+  const assessment = page.frameLocator('iframe[title="Embedded assessment test"]');
+  await expect(assessment.getByRole("heading", { name: "Atomic identity" })).toBeVisible();
+  const atom = assessment.frameLocator('iframe[title="Atom Studio practical assessment"]');
+  await expect(atom.getByRole("button", { name: "Add proton" })).toBeVisible();
+
+  const assignmentDocument = {
+    format: "lycium-assessment", version: 1, id: "embedded-response-assignment", revision: 1,
+    title: "Short response", description: "", grading: "ungraded", completionPolicy: "all_tasks",
+    tasks: [{ id: "response", type: "response", title: "Explain", instructions: "Write an explanation.", prompt: "Why does proton count identify an element?", required: true }],
+  };
+  await page.evaluate(document => (window as Window & { loadAssessment: (value: unknown) => void }).loadAssessment(document), assignmentDocument);
+  const assignment = page.frameLocator('iframe[title="Embedded assessment test"]');
+  await expect(assignment.getByRole("heading", { name: "Short response" })).toBeVisible();
+  await assignment.getByLabel("Your response").fill("The proton count is the atomic number and defines the element.");
+  await assignment.locator("main.assessment-embedded-shell").evaluate(element => { element.scrollTop = element.scrollHeight; });
+  await assignment.getByRole("button", { name: "Submit response" }).click();
+  await expect(assignment.getByRole("heading", { name: "Assignment complete" })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => (window as Window & { __assessmentComplete?: boolean }).__assessmentComplete === true)).toBe(true);
+});

@@ -1,5 +1,4 @@
 import type { CourseProgressRecord } from "../courseTypes";
-import type { LyciumQuizAttemptHistoryItem } from "@lycium/contracts";
 
 export type HostedCourseProgress = CourseProgressRecord & {
   completionState: "in_progress" | "completed";
@@ -8,15 +7,17 @@ export type HostedCourseProgress = CourseProgressRecord & {
 
 export type HostedAssessmentAttempt = {
   id: string;
-  course_id: string;
-  course_version: number;
+  course_id: string | null;
+  course_version: number | null;
+  assessment_id?: string | null;
+  assessment_revision?: number | null;
   activity_id: string;
   attempt_number: number;
   score: number;
   max_score: number;
   score_percent: number;
   result_kind: "self_study";
-  response: LyciumQuizAttemptHistoryItem;
+  response: Record<string, unknown>;
   submitted_at: string;
 };
 
@@ -25,6 +26,8 @@ export type SupabaseLearnerRecordsRepository = {
   saveProgress(courseId: string, progress: CourseProgressRecord, completionState: HostedCourseProgress["completionState"], accessToken: string): Promise<void>;
   listAssessmentAttempts(courseId: string, courseVersion: number, activityId: string, accessToken: string): Promise<HostedAssessmentAttempt[]>;
   saveAssessmentAttempt(attempt: Omit<HostedAssessmentAttempt, "result_kind">, accessToken: string): Promise<void>;
+  listStandaloneAssessmentAttempts(assessmentId: string, revision: number, activityId: string, accessToken: string): Promise<HostedAssessmentAttempt[]>;
+  saveStandaloneAssessmentAttempt(attempt: Omit<HostedAssessmentAttempt, "result_kind" | "course_id" | "course_version"> & { assessment_id: string; assessment_revision: number }, accessToken: string): Promise<void>;
   loadLatestPracticeSession(accessToken: string): Promise<{ id: string; session_data: unknown; updated_at: string } | null>;
   savePracticeSession(id: string, session: Record<string, unknown>, completedCount: number, attemptCount: number, finished: boolean, accessToken: string): Promise<void>;
 };
@@ -98,6 +101,19 @@ export function createSupabaseLearnerRecordsRepository({
         method: "POST",
         headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
         body: JSON.stringify({ ...attempt, result_kind: "self_study" }),
+      }, accessToken);
+    },
+    async listStandaloneAssessmentAttempts(assessmentId, revision, activityId, accessToken) {
+      return request<HostedAssessmentAttempt[]>(
+        `lycium_assessment_attempts?select=id,assessment_id,assessment_revision,activity_id,attempt_number,score,max_score,score_percent,result_kind,response,submitted_at&assessment_id=eq.${encodeURIComponent(assessmentId)}&assessment_revision=eq.${revision}&activity_id=eq.${encodeURIComponent(activityId)}&order=submitted_at.asc`,
+        { method: "GET" }, accessToken,
+      );
+    },
+    async saveStandaloneAssessmentAttempt(attempt, accessToken) {
+      await request("lycium_assessment_attempts?on_conflict=user_id,assessment_id,assessment_revision,activity_id,attempt_number", {
+        method: "POST",
+        headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
+        body: JSON.stringify({ ...attempt, course_id: null, course_version: null, result_kind: "self_study" }),
       }, accessToken);
     },
     async loadLatestPracticeSession(accessToken) {

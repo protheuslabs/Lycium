@@ -6,6 +6,7 @@ import { DeleteBlockButton, EditPencilButton, promptForDeleteConfirmation, promp
 import ProjectBlock from "./ProjectBlock";
 import CourseEmbeddedActivity from "./CourseEmbeddedActivity";
 import CourseSlideshowEmbed from "./CourseSlideshowEmbed";
+import CourseAssessmentEmbed from "./CourseAssessmentEmbed";
 import type {
   ContentBlock,
   ProjectSubmissionStatusHandler,
@@ -533,6 +534,14 @@ export default function EditableContentBlock({
       return editShell(
         <CourseSlideshowEmbed block={block} interactiveApplications={!isEditMode} />,
         <EditPencilButton label="Edit presentation reference" onClick={() => promptForText("Presentation reference", block.presentationRef, (presentationRef) => updateBlock({ ...block, presentationRef }))} />,
+      );
+    }
+
+    case "assessmentActivity": {
+      const activityKey = "assessment-" + sectionId + "-" + blockIndex;
+      return editShell(
+        <CourseAssessmentEmbed block={block} editing={isEditMode} onChange={next => updateBlock(next)} activityId={activityKey} onSubmissionChange={onQuizSubmissionChange} onProgressChange={onQuizProgressChange}/>,
+        undefined,
       );
     }
 

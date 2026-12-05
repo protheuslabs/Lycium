@@ -1,0 +1,42 @@
+.assessment-app{min-height:100vh;background:var(--lycium-page,#f5f7fb);color:var(--lycium-text,#182332);padding:0 24px 48px}
+.assessment-app-header{height:58px;display:flex;align-items:center;gap:22px;border-bottom:1px solid var(--lycium-border,#d7deea);max-width:1240px;margin:0 auto}
+.assessment-app-header a,.assessment-app button{color:inherit}.assessment-app-header strong{font-size:15px}.assessment-app-header span{margin-left:auto;color:var(--lycium-muted,#64748b);font-size:13px}
+.assessment-library,.assessment-editor,.assessment-play-shell{max-width:1040px;margin:34px auto 0}
+.assessment-page-heading{display:flex;align-items:center;justify-content:space-between;gap:24px}.assessment-page-heading h1{font-size:30px;margin:0 0 7px}.assessment-page-heading p{margin:0;color:var(--lycium-muted,#64748b)}
+.assessment-app button{font:inherit;cursor:pointer;border:1px solid var(--lycium-border,#d1dae8);border-radius:8px;background:var(--lycium-surface,#fff);padding:9px 13px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.assessment-app button:hover{border-color:var(--lycium-accent,#315fce)}.assessment-app button:disabled{opacity:.55;cursor:not-allowed}
+.assessment-page-heading>button,.assessment-empty>button,.assessment-primary{background:var(--lycium-accent,#315fce)!important;color:white!important;border-color:var(--lycium-accent,#315fce)!important}
+.assessment-library-actions{margin:24px 0 18px}
+.assessment-document-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:16px}
+.assessment-document-card{background:var(--lycium-surface,#fff);border:1px solid var(--lycium-border,#d7deea);border-radius:12px;overflow:hidden}
+.assessment-document-open{width:100%;border:0!important;border-radius:0!important;display:grid!important;justify-items:start!important;text-align:left!important;padding:22px!important}
+.assessment-document-open strong{font-size:17px}.assessment-document-open>span:not(.assessment-card-icon),.assessment-document-open small{color:var(--lycium-muted,#64748b)}
+.assessment-card-icon{width:46px;height:46px;border-radius:12px;background:#e8efff;color:#315fce;display:grid;place-items:center}
+.assessment-document-card>div{border-top:1px solid var(--lycium-border,#e2e7ef);display:flex;gap:8px;padding:10px}
+.assessment-document-card>div button{flex:1;padding:7px 5px;font-size:12px}
+.assessment-empty{background:var(--lycium-surface,#fff);border:1px dashed var(--lycium-border,#b8c4d5);border-radius:14px;padding:48px 24px;text-align:center}
+.assessment-empty p{color:var(--lycium-muted,#64748b)}
+.assessment-feedback{min-height:1.5em;color:var(--lycium-muted,#64748b)}
+.assessment-editor-toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.assessment-editor-toolbar>div{display:flex;gap:8px}
+.assessment-field,.assessment-task-editor>label,.assessment-response-field{display:grid;gap:6px;margin:15px 0}.assessment-field span,.assessment-response-field span{font-size:13px;font-weight:650}
+.assessment-app input:not([type=checkbox]),.assessment-app textarea,.assessment-app select{font:inherit;color:inherit;background:var(--lycium-surface,#fff);border:1px solid var(--lycium-border,#cbd5e1);border-radius:8px;padding:10px 12px;min-width:0}
+.assessment-settings{display:flex;align-items:end;gap:18px;padding:16px;border-radius:10px;background:var(--lycium-surface,#fff);border:1px solid var(--lycium-border,#d7deea)}
+.assessment-settings label{display:grid;gap:6px;font-size:13px}.assessment-settings span{color:var(--lycium-muted,#64748b);font-size:13px;padding-bottom:10px}
+.assessment-task-list{margin-top:26px}.assessment-task-list h2{font-size:20px}
+.assessment-task-editor{margin:14px 0;padding:18px;background:var(--lycium-surface,#fff);border:1px solid var(--lycium-border,#d7deea);border-radius:12px}
+.assessment-task-editor-heading,.assessment-player-task-heading{display:flex;justify-content:space-between;align-items:center}.assessment-task-editor-heading{font-size:13px;font-weight:700;color:var(--lycium-muted,#64748b)}
+.assessment-task-editor-heading button{font-size:12px;padding:6px 9px}.assessment-task-editor>label{font-size:13px}
+.assessment-atom-requirements{display:flex;flex-wrap:wrap;align-items:center;gap:14px}.assessment-atom-requirements p{flex-basis:100%;font-weight:650}.assessment-atom-requirements label{display:flex;align-items:center;gap:8px;text-transform:capitalize}.assessment-atom-requirements input[type=number]{width:86px}
+.assessment-add-task{display:flex;gap:9px;flex-wrap:wrap}
+.assessment-player{max-width:920px;margin:20px auto;padding:28px;background:var(--lycium-surface,#fff);border:1px solid var(--lycium-border,#d7deea);border-radius:14px}
+.assessment-embedded-shell{width:100%;height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;background:var(--lycium-page,#f5f7fb)}
+.assessment-player>header{padding-bottom:20px;border-bottom:1px solid var(--lycium-border,#e2e7ef)}.assessment-player>header>p:first-child{text-transform:uppercase;letter-spacing:.04em;font-size:12px;color:var(--lycium-muted,#64748b)}
+.assessment-player h1{font-size:28px;margin:8px 0}.assessment-player>header>p:last-child{color:var(--lycium-muted,#64748b)}
+.assessment-player-task{padding:20px 0;border-bottom:1px solid var(--lycium-border,#e2e7ef)}.assessment-player-task h2{font-size:19px;margin:0}.assessment-task-instructions{color:var(--lycium-muted,#526277);line-height:1.55}
+.assessment-task-complete{font-size:12px;color:#18734b;background:#e6f6ee;padding:5px 9px;border-radius:999px}
+.assessment-criteria-feedback{padding-left:22px;line-height:1.7}.assessment-criteria-feedback li[data-correct=true]{color:#18734b}.assessment-criteria-feedback li[data-correct=false]{color:#b42318}
+.assessment-response-field textarea{resize:vertical}.assessment-result{margin-top:20px;padding:20px;border-radius:12px;background:#eef4ff}.assessment-result h2{margin-top:0}
+.assessment-embed-error{padding:28px;font:inherit}
+@media(max-width:680px){.assessment-app{padding:0 14px 32px}.assessment-app-header{gap:12px}.assessment-app-header span{max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.assessment-library,.assessment-editor,.assessment-play-shell{margin-top:22px}.assessment-page-heading{align-items:flex-start;flex-direction:column}.assessment-page-heading h1{font-size:26px}.assessment-settings{align-items:stretch;flex-direction:column}.assessment-settings span{padding:0}.assessment-player{padding:18px 14px}.assessment-editor-toolbar{align-items:flex-start;gap:10px}.assessment-editor-toolbar>div{flex-wrap:wrap;justify-content:flex-end}}
+[data-theme=dark] .assessment-app{--lycium-page:#111827;--lycium-surface:#1d293a;--lycium-text:#e8eef8;--lycium-muted:#aab7c9;--lycium-border:#39485c}
+[data-theme=dark] .assessment-result{background:#1b3354}

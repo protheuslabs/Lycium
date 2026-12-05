@@ -37,6 +37,71 @@ def _concepts_from_sections(sections: list[dict]) -> list[dict[str, str]]:
     return concepts
 
 
+def _instructional_artifacts_from_sections(sections: list[dict]) -> list[dict]:
+    """Provide the assessment writer with the actual instructional artifacts, not only their outline."""
+    artifacts: list[dict] = []
+    for section in sections[:24]:
+        if not isinstance(section, dict):
+            continue
+        item = {"sectionId": section.get("id"), "title": section.get("title"), "content": []}
+        for block in section.get("content", [])[:80] if isinstance(section.get("content"), list) else []:
+            if not isinstance(block, dict):
+                continue
+            if block.get("type") == "slideshow":
+                presentation = block.get("presentationDocument")
+                slides = presentation.get("slides", []) if isinstance(presentation, dict) else []
+                slide_evidence = []
+                for slide in slides[:60] if isinstance(slides, list) else []:
+                    if not isinstance(slide, dict):
+                        continue
+                    objects = []
+                    for obj in slide.get("objects", [])[:100] if isinstance(slide.get("objects"), list) else []:
+                        if isinstance(obj, dict) and obj.get("type") in {"text", "equation"}:
+                            objects.append({"type": obj.get("type"), "text": obj.get("text") or obj.get("value") or obj.get("latex")})
+                    slide_evidence.append({"title": slide.get("title"), "notes": slide.get("notes"), "learningObjectives": slide.get("learningObjectives", []), "objects": objects})
+                item["content"].append({"type": "slideshow", "title": block.get("title"), "slides": slide_evidence})
+            else:
+                # Preserve authored lesson text, readings, worked examples, equations, and tool instructions.
+                compact = {key: value for key, value in block.items() if key not in {"sourceIds", "assets", "dataUrl", "imageData"}}
+                item["content"].append(compact)
+        artifacts.append(item)
+    # Keep the real instructional evidence useful without turning one quiz call into a course dump.
+    while artifacts and len(json.dumps(artifacts, ensure_ascii=False)) > 48_000:
+        last = artifacts[-1]
+        if last.get("content"):
+            last["content"].pop()
+        else:
+            artifacts.pop()
+        if last in artifacts and not last.get("content"):
+            artifacts.remove(last)
+    return artifacts
+
+
+def _prior_assignment_summaries(modules: list[dict] | None) -> list[dict]:
+    summaries: list[dict] = []
+    for module in (modules or [])[-8:]:
+        if not isinstance(module, dict):
+            continue
+        for section in module.get("sections", []) if isinstance(module.get("sections"), list) else []:
+            if not isinstance(section, dict) or (section.get("pageType") != "apply" and section.get("sectionType") not in {"assessment", "project"}):
+                continue
+            entry = {"moduleTitle": module.get("title"), "title": section.get("title"), "tasks": []}
+            for block in section.get("content", []) if isinstance(section.get("content"), list) else []:
+                if not isinstance(block, dict):
+                    continue
+                if block.get("type") == "quiz":
+                    questions = block.get("questions", block.get("questionBank", []))
+                    entry["tasks"].extend({"type": "quiz", "question": str(q.get("question") or "")[:500]} for q in questions[:20] if isinstance(q, dict))
+                elif block.get("type") in {"project", "assessmentActivity"}:
+                    entry["tasks"].append({"type": block.get("type"), "title": block.get("title"), "instructions": block.get("instructions")})
+            summaries.append(entry)
+    while summaries and len(json.dumps(summaries, ensure_ascii=False)) > 16_000:
+        summaries[-1]["tasks"].pop() if summaries[-1].get("tasks") else summaries.pop()
+        if summaries and not summaries[-1].get("tasks"):
+            summaries.pop()
+    return summaries
+
+
 def _staged_quiz_messages(
     *,
     plan: dict,
@@ -46,6 +111,7 @@ def _staged_quiz_messages(
     source_urls: list[str] | None = None,
     available_source_ids: list[str] | None = None,
     source_context: dict | None = None,
+    previous_modules: list[dict] | None = None,
 ) -> list[dict[str, str]]:
     source_ids = available_source_ids or _source_ids_for_input(source_urls)
     return [
@@ -54,7 +120,8 @@ def _staged_quiz_messages(
             "content": (
                 f"{load_behavioral_contract('module_quiz_assessment')}\n\n"
                 "Return only one JSON object for one Apply quiz or longer-test section. Do not include instructional prose outside the quiz block. "
-                "When the course needs a project, lab, simulation, portfolio task, or submission instead, generate it through the project-section workflow rather than mixing project instructions into a quiz section."
+                "When the course needs a project, lab, simulation, portfolio task, or submission instead, generate it through the project-section workflow rather than mixing project instructions into a quiz section. "
+                "Assess only what the actual supplied instructional artifacts teach. Return a conventional Apply section; the pipeline will package its validated quiz questions into a standalone versioned Lycium Assessment document."
             ),
         },
         {
@@ -67,6 +134,8 @@ def _staged_quiz_messages(
                     "module_outline": module_outline,
                     "lesson_section_titles": [section.get("title") for section in lesson_sections],
                     "concepts_to_assess": _concepts_from_sections(lesson_sections),
+                    "actual_instructional_artifacts": _instructional_artifacts_from_sections(lesson_sections),
+                    "prior_assignments": _prior_assignment_summaries(previous_modules),
                     "available_source_ids": source_ids,
                     "source_context": source_context or {},
                     "source_context_rule": (
@@ -80,6 +149,10 @@ def _staged_quiz_messages(
                     "assessment_scope_rule": (
                         "This stage is for question-bank assessments, including longer tests. "
                         "Other mastery evidence belongs in an Apply section with a project block, rubric, submission policy, and graderWorkflow metadata."
+                    ),
+                    "instructional_artifact_rule": (
+                        "Use actual lesson text, worked examples, equations, assigned-reading references, embedded-tool instructions, and Slideshow slide content, including speaker notes/scripts. "
+                        "Use prior_assignments to avoid repeating the same prompts and to provide appropriate progression. Do not infer that an assigned reading was taught unless lesson material establishes it."
                     ),
                     "minimum_question_count": 10,
                     "required_shape": {

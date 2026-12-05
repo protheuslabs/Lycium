@@ -23,7 +23,7 @@ import {
   shouldShowAnswersFromPayload,
 } from "./quizNormalization";
 import { restoreQuizSession } from "./quizSession";
-import type { QuizPayload } from "./quizTypes";
+import type { AttemptHistoryItem, QuizPayload } from "./quizTypes";
 import type { SupabaseCourseSession } from "../../courseTypes";
 import { hostedSupabaseLearnerRecordsRepository } from "../../runtime/supabaseLearnerRecordsRepository";
 const browserStorage = createBrowserStorageRepository();
@@ -47,6 +47,7 @@ type QuizBlockProps = {
       passed: boolean;
     },
   ) => void;
+  onAttemptComplete?: (result: { score: number; maxScore: number; scorePercentage: number; correctCount: number; totalQuestions: number; submittedAt: string }) => void;
 };
 
 export default function QuizBlock(props: QuizBlockProps) {
@@ -70,6 +71,7 @@ function ClientQuizBlock({
   onDataChange,
   onSubmissionChange,
   onProgressChange,
+  onAttemptComplete,
 }: QuizBlockProps) {
   const localStorageKey = authSession ? `${storageKey}::account:${authSession.userId}` : storageKey;
   const questionBank = useMemo(() => normalizePayload(data), [data]);
@@ -130,7 +132,7 @@ function ClientQuizBlock({
       .listAssessmentAttempts(courseId, courseVersion, name, authSession.accessToken)
       .then((rows) => {
         if (!active || rows.length === 0) return;
-        const remoteHistory = rows.map((row) => ({ ...row.response, attemptId: row.id }));
+        const remoteHistory = rows.map((row) => ({ ...row.response, attemptId: row.id })) as AttemptHistoryItem[];
         setAttemptHistory((current) => {
           const byId = new Map(current.map((attempt) => [attempt.attemptId ?? `${attempt.attemptNumber}:${attempt.submittedAt}`, attempt]));
           for (const attempt of remoteHistory) byId.set(attempt.attemptId ?? `${attempt.attemptNumber}:${attempt.submittedAt}`, attempt);
@@ -139,7 +141,7 @@ function ClientQuizBlock({
         setAttemptCount((current) => Math.max(current, ...rows.map((row) => row.attempt_number)));
         if (initialSession.attemptHistory.length === 0) {
           const latest = rows[rows.length - 1]!;
-          const item = { ...latest.response, attemptId: latest.id };
+          const item = { ...latest.response, attemptId: latest.id } as AttemptHistoryItem;
           setSubmitted(true);
           setAttemptStarted(true);
           setAttemptOrder(item.attemptOrder ?? []);
@@ -177,6 +179,7 @@ function ClientQuizBlock({
     const correctCount = results.filter(Boolean).length;
     const totalQuestions = questionsWithTiming.length;
     const nextAttemptCount = attemptCount + 1;
+    const submittedAt = new Date().toISOString();
     const nextAttemptHistory = [
       ...attemptHistory,
       {
@@ -186,7 +189,7 @@ function ClientQuizBlock({
         scorePercentage,
         correctCount,
         totalQuestions,
-        submittedAt: new Date().toISOString(),
+        submittedAt,
         attemptOrder,
         selectedByQuestion,
         unsureByQuestion,
@@ -224,6 +227,7 @@ function ClientQuizBlock({
       timed: timerDuration !== null || isTimed,
       passed,
     });
+    onAttemptComplete?.({ score: correctCount, maxScore: totalQuestions, scorePercentage, correctCount, totalQuestions, submittedAt });
     const latestAttempt = nextAttemptHistory[nextAttemptHistory.length - 1]!;
     if (authSession && courseId && courseVersion && hostedSupabaseLearnerRecordsRepository) {
       void hostedSupabaseLearnerRecordsRepository.saveAssessmentAttempt({
@@ -250,6 +254,7 @@ function ClientQuizBlock({
     isTimed,
     name,
     onProgressChange,
+    onAttemptComplete,
     onSubmissionChange,
     passPercentage,
     questionsWithTiming,

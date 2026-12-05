@@ -1,0 +1,36 @@
+{
+  "format": "lycium-assessment",
+  "version": 1,
+  "id": "assessment-atomic-identity",
+  "revision": 1,
+  "title": "Atomic identity",
+  "description": "Identify an element from its subatomic particles.",
+  "grading": "graded",
+  "passingScore": 70,
+  "completionPolicy": "all_tasks",
+  "tasks": [
+    {
+      "id": "build-carbon-12",
+      "type": "atom",
+      "title": "Construct carbon-12",
+      "instructions": "Build a neutral carbon-12 atom and check its configuration.",
+      "initialDocument": {
+        "version": 1,
+        "protons": 0,
+        "neutrons": 0,
+        "electrons": 0,
+        "orbitals": [],
+        "orbitalSource": "generated"
+      },
+      "requirements": {
+        "protons": 6,
+        "neutrons": 6,
+        "electrons": 6,
+        "elementSymbol": "C",
+        "massNumber": 12,
+        "charge": 0,
+        "requireGroundState": true
+      }
+    }
+  ]
+}

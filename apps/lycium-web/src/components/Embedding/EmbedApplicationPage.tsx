@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 const AtomStudio = dynamic(() => import("../Atom/AtomStudio"), { ssr: false });
 const PeriodicTable = dynamic(() => import("../PeriodicTable/PeriodicTable"), { ssr: false });
 const CourseSlideshowBlock = dynamic(() => import("../ContentView/CourseSlideshowBlock"), { ssr: false });
+const AssessmentApplication = dynamic(() => import("../Assessments/AssessmentApplication"), { ssr: false });
 import { EMPTY_ATOM, parseAtomicDocument, type AtomicDocument } from "../Atom/atomicModel";
 import { resolveAtomAssistance } from "../Atom/atomConfig";
 import type { PeriodicTableTab } from "../PeriodicTable/PeriodicTable";
@@ -36,13 +37,13 @@ export default function EmbedApplicationPage({ applicationId: requestedId }: { a
   useEffect(() => { if (applicationId) setQueryConfig(parseInitialPublicConfig(applicationId)); }, [applicationId]);
   useEffect(() => { configRef.current = config; }, [config]);
 
-  const send = useCallback((type: "ready" | "state", state?: unknown) => {
+  const send = useCallback((type: "ready" | "state" | "completed", state?: unknown) => {
     if (window.parent === window || !applicationId) return;
     // Learner-created state is available to the Lycium parent, never to a third-party embedding site.
-    if (type === "state" && parentOrigin.current !== window.location.origin) return;
+    if (type !== "ready" && parentOrigin.current !== window.location.origin) return;
     const message = type === "ready"
       ? { protocol: EMBED_PROTOCOL_VERSION, type, applicationId }
-      : { protocol: EMBED_PROTOCOL_VERSION, type, applicationId, state };
+      : type === "state" ? { protocol: EMBED_PROTOCOL_VERSION, type, applicationId, state } : { protocol: EMBED_PROTOCOL_VERSION, type, applicationId, result: state };
     try {
       if (JSON.stringify(message).length <= 24_000) window.parent.postMessage(message, parentOrigin.current ?? "*");
     } catch { /* ignore unserializable state */ }
@@ -92,7 +93,9 @@ export default function EmbedApplicationPage({ applicationId: requestedId }: { a
   if (!applicationId) return <main className="lycium-embed-invalid">This Lycium application is not available for embedding.</main>;
   const viewport = EMBED_APPLICATIONS[applicationId].viewport;
 
-  const frame = applicationId === "periodic-table"
+  const frame = applicationId === "assessment"
+    ? <AssessmentApplication key={instanceKey} embedded documentValue={effectiveConfig.assessmentDocument} permissions={permissions} onComplete={result => send("completed", result)} />
+    : applicationId === "periodic-table"
     ? <PeriodicTable key={instanceKey} mode={permissions.allowInteraction ? "explore" : "readonly"} selection="multiple" defaultSelectedSymbols={selectedSymbols.length ? selectedSymbols : ["C"]} initialTab={initialTab} readOnly={!permissions.allowInteraction} onStateChange={state => { stateRef.current = state; send("state", state); }} />
     : applicationId === "atom-studio"
       ? <AtomStudio key={instanceKey} mode={!permissions.allowInteraction ? "readonly" : effectiveConfig.atomMode === "assessment" ? "assessment" : "embedded"} initialDocument={safeAtomDocument(effectiveConfig.atomDocument)} assistance={resolveAtomAssistance(!permissions.allowInteraction ? "readonly" : effectiveConfig.atomMode === "assessment" ? "assessment" : "embedded", effectiveConfig.atomMode === "independent" || !permissions.allowAssistance ? "independent" : "guided")} onChange={state => { stateRef.current = state; send("state", state); }} />
