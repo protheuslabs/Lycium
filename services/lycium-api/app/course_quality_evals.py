@@ -83,6 +83,29 @@ def _finding(severity: EvalSeverity, message: str, location: str | None = None) 
     return payload
 
 
+def _script_quality_signal(slide: dict[str, Any]) -> tuple[bool, str | None]:
+    """Check for explanatory, complementary notes without imposing a length quota."""
+    notes = str(slide.get("notes") or "").strip()
+    if not notes:
+        return False, "missing"
+    visible_parts: list[str] = []
+    for obj in slide.get("objects", []) if isinstance(slide.get("objects"), list) else []:
+        if isinstance(obj, dict):
+            visible_parts.extend(str(obj.get(key) or "") for key in ("text", "value", "latex"))
+    note_words = set(re.findall(r"[a-z0-9]+", notes.lower()))
+    visible_words = set(re.findall(r"[a-z0-9]+", " ".join(visible_parts).lower()))
+    if len(note_words & visible_words) / max(1, len(note_words)) >= 0.78:
+        return False, "repeats-visible-text"
+    explanatory = re.compile(
+        r"\b(because|therefore|so that|which means|in contrast|for example|notice|compare|"
+        r"reason|derive|interpret|predict|assume|consequence|in other words|step|check)\b",
+        re.IGNORECASE,
+    )
+    if not explanatory.search(notes):
+        return False, "no-explanatory-signal"
+    return True, None
+
+
 def _dimension(
     *,
     key: str,
@@ -114,13 +137,14 @@ def _dimension(
 def _eval_structure(course: dict[str, Any]) -> dict[str, Any]:
     findings: list[dict[str, str]] = []
     modules = _modules(course)
+    artifact_only = (course.get("metadata") or {}).get("contentComposition") == "independent-artifacts-v1"
     section_count = 0
     for module_index, module in enumerate(modules, start=1):
         sections = _sections(module)
         section_count += len(sections)
         if len(sections) < 3:
             findings.append(_finding("warning", "Module has fewer than three sections.", f"modules[{module_index}]"))
-        if sections and not _is_summary(sections[-1]):
+        if sections and not artifact_only and not _is_summary(sections[-1]):
             findings.append(_finding("error", "Module does not end with a summary/concept review section.", f"modules[{module_index}]"))
     if not modules:
         findings.append(_finding("error", "Course has no modules.", "modules"))
@@ -137,6 +161,8 @@ def _eval_instructional_substance(course: dict[str, Any]) -> dict[str, Any]:
     example_sections = 0
     practice_sections = 0
     word_counts: list[int] = []
+    script_coverage: list[float] = []
+    artifact_only = (course.get("metadata") or {}).get("contentComposition") == "independent-artifacts-v1"
 
     for module_index, module in enumerate(_modules(course), start=1):
         for section_index, section in enumerate(_sections(module), start=1):
@@ -145,21 +171,51 @@ def _eval_instructional_substance(course: dict[str, Any]) -> dict[str, Any]:
             learn_sections.append(section)
             location = f"modules[{module_index}].sections[{section_index}]"
             blocks = _content(section)
-            text = _section_text(section)
+            text_parts: list[str] = []
+            authored_slides: list[dict[str, Any]] = []
+            for block in blocks:
+                if block.get("type") != "slideshow":
+                    continue
+                document = block.get("presentationDocument")
+                slides = document.get("slides", []) if isinstance(document, dict) else []
+                for slide in slides if isinstance(slides, list) else []:
+                    if not isinstance(slide, dict):
+                        continue
+                    authored_slides.append(slide)
+                    text_parts.append(str(slide.get("notes") or ""))
+                    for obj in slide.get("objects", []) if isinstance(slide.get("objects"), list) else []:
+                        if isinstance(obj, dict):
+                            text_parts.extend(str(obj.get(key) or "") for key in ("text", "value", "latex"))
+                if not isinstance(document, dict) and block.get("presentationRef"):
+                    findings.append(_finding("warning", "Presentation script could not be inspected because the versioned artifact was not resolved for this quality pass.", location))
+            if artifact_only:
+                signals = [_script_quality_signal(slide) for slide in authored_slides]
+                script_coverage.append(sum(ok for ok, _reason in signals) / len(authored_slides) if authored_slides else 0.0)
+                weak_script_count = sum(not ok for ok, _reason in signals)
+                if weak_script_count:
+                    findings.append(_finding("warning", f"{weak_script_count} slide note(s) need more explanatory, complementary teaching script.", location))
+            text = " ".join(text_parts) if artifact_only else _section_text(section)
             words = _word_count(text)
             word_counts.append(words)
             headings = " ".join(str(block.get("heading") or block.get("title") or "").lower() for block in blocks)
-            if words < 90:
+            if artifact_only and not any(_script_quality_signal(slide)[0] for block in blocks if block.get("type") == "slideshow" and isinstance(block.get("presentationDocument"), dict) for slide in block["presentationDocument"].get("slides", []) if isinstance(slide, dict)):
+                findings.append(_finding("warning", "Slideshow has no explanatory speaker script to review.", location))
+            elif not artifact_only and words < 90:
                 findings.append(_finding("warning", "Learn section is thin; add fuller explanation, worked example, or practice.", location))
-            if "example" in headings or any(block.get("type") in {"workedExample", "worked_example"} for block in blocks):
+            if "example" in headings or any(block.get("type") in {"workedExample", "worked_example"} for block in blocks) or (artifact_only and any("example" in text_part.lower() for text_part in text_parts)):
                 example_sections += 1
-            if "practice" in headings or "exercise" in headings or "studio" in headings:
+            if "practice" in headings or "exercise" in headings or "studio" in headings or (artifact_only and any(term in text.lower() for term in ("practice", "try", "predict", "calculate", "explain why"))):
                 practice_sections += 1
 
     average_words = sum(word_counts) / len(word_counts) if word_counts else 0
     example_ratio = example_sections / len(learn_sections) if learn_sections else 0
     practice_ratio = practice_sections / len(learn_sections) if learn_sections else 0
-    score = min(1.0, average_words / 180) * 0.5 + example_ratio * 0.25 + practice_ratio * 0.25
+    if artifact_only:
+        script_ratio = sum(script_coverage) / len(script_coverage) if script_coverage else 0.0
+        score = script_ratio * 0.6 + example_ratio * 0.2 + practice_ratio * 0.2
+    else:
+        script_ratio = 0.0
+        score = min(1.0, average_words / 180) * 0.5 + example_ratio * 0.25 + practice_ratio * 0.25
     if not learn_sections:
         findings.append(_finding("error", "Course has no instructional Learn sections."))
     return _dimension(
@@ -168,7 +224,7 @@ def _eval_instructional_substance(course: dict[str, Any]) -> dict[str, Any]:
         weight=0.2,
         score=score,
         findings=findings,
-        metrics={"learnSectionCount": len(learn_sections), "averageLearnWords": round(average_words, 1), "exampleSectionRatio": round(example_ratio, 2), "practiceSectionRatio": round(practice_ratio, 2)},
+        metrics={"learnSectionCount": len(learn_sections), "averageLearnWords": round(average_words, 1) if not artifact_only else None, "scriptCoverageRatio": round(script_ratio, 2), "exampleSectionRatio": round(example_ratio, 2), "practiceSectionRatio": round(practice_ratio, 2)},
     )
 
 
@@ -182,6 +238,7 @@ def _eval_assessment(course: dict[str, Any]) -> dict[str, Any]:
     failed_assessment_plan_count = 0
     low_assessment_plan_coverage_count = 0
     standalone_assessment_count = 0
+    artifact_only = (course.get("metadata") or {}).get("contentComposition") == "independent-artifacts-v1"
 
     for module_index, module in enumerate(_modules(course), start=1):
         module_quiz_count = 0
@@ -240,7 +297,7 @@ def _eval_assessment(course: dict[str, Any]) -> dict[str, Any]:
                 if not isinstance(questions, list):
                     findings.append(_finding("error", "Quiz block questions must be a list.", f"modules[{module_index}].sections[{section_index}].content[{block_index}]"))
                     continue
-                if len(questions) < 10:
+                if len(questions) < 10 and not artifact_only:
                     findings.append(_finding("warning", "Quiz has fewer than 10 questions.", f"modules[{module_index}].sections[{section_index}].content[{block_index}]"))
                 total_questions += len(questions)
                 for question_index, question in enumerate(questions, start=1):
@@ -360,6 +417,7 @@ def _eval_concepts(course: dict[str, Any]) -> dict[str, Any]:
     learn_with_cards = 0
     concept_count = 0
     summary_concepts = 0
+    artifact_only = (course.get("metadata") or {}).get("contentComposition") == "independent-artifacts-v1"
 
     for module_index, module in enumerate(_modules(course), start=1):
         for section_index, section in enumerate(_sections(module), start=1):
@@ -368,6 +426,15 @@ def _eval_concepts(course: dict[str, Any]) -> dict[str, Any]:
             location = f"modules[{module_index}].sections[{section_index}]"
             if section.get("pageType") == "learn" and not _is_summary(section):
                 learn_count += 1
+                metadata = section.get("metadata") if isinstance(section.get("metadata"), dict) else {}
+                outline = metadata.get("generationOutline") if isinstance(metadata.get("generationOutline"), dict) else {}
+                objectives = section.get("learningObjectives") or outline.get("learningObjectives") or outline.get("plannedLearningObjectives") or []
+                if artifact_only:
+                    if objectives:
+                        learn_with_cards += 1
+                    else:
+                        findings.append(_finding("warning", "Learn section has no measurable objective metadata for concept alignment.", location))
+                    continue
                 if cards:
                     learn_with_cards += 1
                 else:
@@ -387,6 +454,9 @@ def _eval_concepts(course: dict[str, Any]) -> dict[str, Any]:
                             findings.append(_finding("warning", "Summary concept should preserve sourceSectionId.", f"{location}.concepts[{concept_index}]"))
 
     card_ratio = learn_with_cards / learn_count if learn_count else 0
+    if artifact_only:
+        score = card_ratio
+        return _dimension(key="concepts", label="Concept and objective alignment", weight=0.14, score=score, findings=findings, metrics={"learnSectionCount": learn_count, "sectionsWithObjectiveMetadata": learn_with_cards, "conceptCardCount": 0, "legacyConceptCardsIgnored": True})
     concept_density = min(1.0, concept_count / max(1, learn_count * 2))
     summary_ratio = min(1.0, summary_concepts / max(1, len(_modules(course)) * 4))
     score = card_ratio * 0.45 + concept_density * 0.3 + summary_ratio * 0.25

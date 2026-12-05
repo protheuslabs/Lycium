@@ -45,14 +45,14 @@ Use this skill to make Lycium courses that are teachable, source-backed, and ren
    - section objectives must preserve the measurable actions, conditions, and precision requirements from their parent outcomes, not just include the assigned concept labels
    - section fill should be the only active workflow that replaces planned empty section shells with learner-facing content blocks
    - section fill should preserve source IDs only for sources the generated section actually uses; do not auto-attach full planned, module, or course source lists just because they were available
-   - course, module, and section content-fill runs should be thin orchestrators over section fill; they may loop planned sections, save progress, add module Apply/Summary artifacts after lessons are filled, and support scoped retries, but should not bypass section fill with a separate content writer
+   - course, module, and section content-fill runs should be thin orchestrators over section fill; they may loop planned sections, save progress, add Apply artifacts and optional summary artifacts after instruction is filled, and support scoped retries, but should not bypass section fill with a separate content writer
    - module Apply generation should remain a separate workflow after instruction and before assembly; it orchestrates assessment planning, supported direct Assessment V1 composition, existing quiz/project routes, and final validation rather than adding a competing content writer
    - assessment planning should inspect filled lesson content plus course/module requirements to decide whether the Apply section should be a quiz/test or project unless a requirement specifies the assessment type; ordinary module checks may default to quizzes, while capstone/lab/design/project/final-style modules may route to projects or larger checks
    - assessment plans should record assessment kind, scale, coverage scope, minimum content coverage ratio, target section IDs, target concept IDs, target coverage item IDs, and inherited quiz/project specs before routed generation starts; default minimum content coverage is 70% for both quizzes/tests and projects
-   - quiz/test generation and project generation retain separate validation rules; independent Assessment V1 generation may combine only supported quiz, atom, response, reader, and video tasks when they fit the objective. Quizzes must test taught ideas and avoid generic meta-prompts; ordinary module banks target 10 questions, while concise formative checks may be smaller. Project work continues through its established sub-workflow.
+   - independent Assessment V1 generation may combine only supported quiz, atom, response, reader, and video tasks when they fit the objective. Assess taught ideas, avoid generic meta-prompts, and follow the assessment plan rather than a universal question quota. Do not claim project grading unsupported by the document format.
    - project generation should inherit coverage requirements from the assessment plan and include instructions, required evidence, rubric criteria, one canonical submission type, project spec metadata, and grader workflow metadata
    - Apply sections should omit section/block source IDs so they do not render a source footer, and empty assessment payloads should fail instead of being hidden in module assembly
-   - module summary generation should be a separate workflow after section fill and before module assembly; it creates or validates concept-card inventories from filled Learn sections, preserves `sourceSectionId`, and copies only source IDs already present on summarized concepts or lesson sections
+   - optional module summary generation may follow section fill when it serves the learning sequence; any summary belongs inside a Slideshow or Assessment artifact, not as course-level concept-card blocks
    - hand passive workflows to active workflows through explicit artifacts such as course wrappers, source requests, source packets, `metadata.activeGenerationPlan`, `metadata.courseBuildOutline`, and course build tasks
    - use active generation for large paths: generate bottom-level prerequisite course wrappers first, then generate course modules or sections in small batches as needed
 4. Determine course scope before writing lesson content:
@@ -69,7 +69,7 @@ Use this skill to make Lycium courses that are teachable, source-backed, and ren
    - any native Lycium primitive used for file reading, extraction, retrieval, tutoring, or grading must stay adapter-shaped and replaceable by Infring OS or other Protheus ecosystem primitives
 5. Plan the course hierarchy before drafting content:
    - start with 10-20 modules for a full course and adjust to the required outcomes, workload, and user scope
-   - choose exactly one learner-facing pacing label, `Module` or `Week`, record it in `metadata.pacingLabel`, and use it consistently in module titles, summary titles, and summary concept-card titles
+   - choose exactly one learner-facing pacing label, `Module` or `Week`, record it in `metadata.pacingLabel`, and use it consistently in module and progress-facing titles
    - 4-15 units per module/week by default
    - sub-units for individual ideas inside each unit
 6. Use the JSON as a progress ledger:
@@ -94,62 +94,26 @@ Use this skill to make Lycium courses that are teachable, source-backed, and ren
    - update progress markers as the plan becomes content
    - align progress markers with the backend gate names in `services/lycium-api/app/course_generation_gates.py`: `intake`, `source_corpus_preflight`, `benchmark_intake`, `requirement_extraction`, `commonality_analysis`, `source_analysis`, `source_enrichment`, `classification`, `scope`, `module_structure`, `section_structure`, `content_draft`, `assessment`, `projects`, `media`, `summary`, `validation`, `quality_eval`, and `review_publish`
    - inspect `quality_report.evals` after backend LLM generation experiments to tune prompts, source coverage, and course structure before review or publish
-7. Build or revise the course around modules and sections, not a single long page.
-   - write learner-facing instruction directly in the course, not prompts or directions for a future model to fill in later
-   - sections should contain explanations, examples, activities, concept cards, or assessments that a learner can use immediately
-8. Keep instruction and assessment separate:
-   - Learn pages use `pageType: "learn"` and contain instruction using the available catalog formats; graded projects and labs belong in Apply workflows
-   - Apply pages use `pageType: "apply"` and contain assessment or practice interactions
-   - assessment means mastery evidence, not only quizzes; it may be a quiz, longer test, project, lab, simulation, portfolio task, or rubric-graded submission
-   - generate Apply sections through assessment planning first, then route to quiz/test or project generation unless the course requirements specify the assessment type
-   - assessment plans should persist on generated Apply section metadata so bad quizzes, projects, modules, or whole courses can be rebuilt later from the same coverage scope and target concepts
-   - default Apply coverage is at least 70% of the selected coverage universe; regular module checks usually cover the current module, unit checks may cover current and previous modules, and final-style Apply sections usually cover the whole course
-   - quiz sections contain quiz blocks only and should be Apply pages
-   - quiz blocks may use `maxAttempts` and `timeLimitSeconds`; omit or leave blank for unlimited attempts or unlimited time
-   - quiz blocks may use `passPercentage`; omit or leave blank for neutral score display without pass/fail coloring
-   - quiz blocks may use `showAnswers`; default false, but answers are always shown after the final allowed attempt
-   - quiz `questions` or `questionBank` should be treated as the total bank; `questionsPerAttempt` may limit how many are displayed per attempt
-   - real module quizzes should include at least 10 questions; more than 10 is acceptable when it improves coverage or when the assessment is a unit/final-style check
-   - quiz questions should ask learners to use taught content in realistic cases; avoid meta-questions that merely ask which option "demonstrates mastery" of a concept
-   - quiz questions must use `question`, `options`, and `answers`; `answers` is an array of zero-based option indexes such as `[0]`, not answer objects or answer IDs
-   - each new quiz attempt should randomize question selection, question order, and answer order
-9. End every module with a summary section:
-   - use `sectionType: "summary"`
-   - treat the summary as a module concept inventory, not a prose recap
-   - use a `heading` block titled `{PacingLabel} concepts`, such as `Module concepts` or `Week concepts`
-   - follow it with one `conceptCard` block per reviewed concept so humans can reorder, edit, or delete concepts one at a time
-   - pull summary concepts from the concept cards on the module's prior Learn pages
-   - preserve the originating `sourceSectionId` on each `conceptCard` when possible
-   - do not invent interpretive categories such as "key concepts", "how the ideas connect", or "common pitfalls" as concept cards
-   - do not include quiz blocks in summary sections
-10. Add concept cards to Learn pages:
-   - every Learn page should end with a `heading` block titled `Concepts introduced` followed by at least one `conceptCard` block
-   - each card block should name one raw concept introduced on the page, not generic study tips or LLM interpretation
-   - use simple card fields such as `title` and `description`
-   - concept names should read like bullet-list terms: `HTTP request`, `Training-serving skew`, `Gradient synchronization`
-   - descriptions should be concise definitions of the concept, not prose summaries of the page
-11. Use editor-native content blocks for generated output:
-   - use `packages/contracts/course-content-formats.json` as the current renderer-backed format list, use cases, constraints, and example shapes; section fill receives only formats enabled for that workflow
-   - generated sections must be easy for a human to tweak in the course editor
-   - use atomic catalog formats instead of monolithic markdown or large nested block payloads; rubric and submission data belong to project blocks, not unsupported standalone block types
-   - use `equation` for standalone formulas, symbolic relationships, or calculation lines that need code-like alignment
-   - use `workedExample` only for quantitative, formal, technical, or procedural problems where the learner should see repeatable work; do not use it for interpretive humanities or social-science analysis, historical causation, literary interpretation, ethics discussion, or source-analysis prompts
-   - use one `conceptCard` block per concept; do not generate a single `conceptCards` stack except when preserving or repairing a legacy course
-   - video blocks should not include a filler title by default; use a separate `heading` block if the video needs a visible label
-   - quiz questions should include `multiple: true` only when the UI should render checkboxes; single-answer questions should use `answers: [index]` and omit `multiple` or set it false
-   - image and visual blocks should include `url` or `src`, `alt`, optional `caption`, source IDs or generation provenance, and license/provenance metadata when applicable
-   - do not generate dedicated code or flashcard blocks until renderer support and catalog entries exist
-   - project blocks or project sections should include instructions, artifact type, required evidence, rubric reference, source IDs, one canonical submission type, optional submission methods, and grader workflow metadata when applicable
-   - use project blocks for projects, labs, simulations, portfolio tasks, practical exams, or other non-quiz evidence that should be graded against a rubric
-   - for lecture-based Learn sections, make a Slideshow the primary instructional medium when it adds value; section fill may author a validated `presentationDocument` working snapshot, while publication stores it independently and records only the exact `presentationRef` and `presentationVersion` in new course revisions
-   - author independent mastery checks as standalone `lycium-assessment` V1 documents using `docs/assessment-authoring.md` and `packages/contracts/schemas/lycium-assessment-v1.schema.json`; courses should reference an immutable assessment document and revision with an `assessmentActivity` artifact rather than duplicating its questions or instruments as course blocks; build assessment tasks from the actual preceding lecture/presentation artifacts, instructional scripts, assigned readings, and prior assignments, then add bounded source excerpts where those artifacts do not support a claim
-   - use the standalone Assessments application for task composition and delivery; quiz tasks must follow the existing Quiz bank contract, atom practicals must use deterministic supported `AtomicRequirements`, written responses remain ungraded unless a real grader is available, and self-study scores must not be represented as verified academic grades
-   - put focused Periodic Table or Atom Studio demonstrations inside the slide using the registered `slide-application` object; reserve `toolActivity` for learner practice or assignments and avoid duplicating the same demonstration
-   - use standalone Assessment V1 artifacts for independent assignments and mastery checks, referenced by `assessmentRef` and `assessmentVersion`; keep written responses, Reader, and Video tasks ungraded unless a deterministic grader exists, and retain legacy quiz-only Apply sections for older courses
-   - author Stage 3 assessments from the actual preceding slide objects and notes, lesson explanations, worked examples, assigned readings, previous assignments, learning objectives, and prerequisites; only assess taught content and flag prerequisite gaps
-   - treat existing slide `notes` as the canonical explanatory lecture script and transcript; deepen the visible slide rather than repeating it, and keep surrounding section text concise
-   - use Quick Tools for temporary utility access instead of permanent calculator/reference cards when the utility is incidental to the lesson
-   - do not imply that narration, synchronized captions, video timelines, or progressive Blackboard playback are available unless a supported renderer provides them
+7. Compose new courses with independent educational artifacts.
+   - Course section content is a structural wrapper only: it may reference a versioned Slideshow artifact from a Learn section or an Assessment V1 artifact from an Apply section.
+   - Put all learner-facing instruction, equations, examples, diagrams, practice, task directions, and assessment questions inside their owning Slideshow or Assessment documents. Do not generate loose text, concept cards, quiz blocks, or direct tool activities in new course sections.
+   - Keep learning objectives, concept definitions, competency identifiers, prerequisites, coverage relationships, and source provenance as structured non-rendering metadata for planning, retrieval, and alignment.
+   - Legacy course blocks remain readable. Do not use them as output for newly generated V1 course content.
+   - Working document snapshots may be passed transiently during generation. Persist them as independent versioned artifacts before course publication and store stable artifact IDs and revisions in the course.
+8. Select instructional formats and visualizations by educational fit.
+   - Use the renderer-backed content-format catalog as the authoritative list for course wrapper outputs. It currently permits only independent Slideshow and Assessment references.
+   - Choose native educational applications based on the objective and actual supported capability, without subject-specific workflow branches or format quotas. For a domain-specific visualization, prefer the corresponding validated native document and renderer/export over a generic approximation. Preserve the originating structured document and configuration. Use a clean static rendering when supported or an interactive iframe when interaction helps learning; generic slide shapes remain suitable for conceptual diagrams and unsupported visualization types.
+   - Slide notes are the substantive, source-grounded spoken teaching script and learner transcript. Explain reasoning, terminology, examples, misconceptions, and relationships. Notes must complement visible slide content, not repeat it. Do not use brief presenter reminders, arbitrary word counts, or filler.
+9. Generate independent Assessments from actual instruction.
+   - Stage 3 should receive the actual preceding slides and scripts, assigned readings, worked examples, prerequisites, objectives, and prior assignments. Retrieve more relevant Library passages when the current source packet is insufficient; do not assess unsupported material.
+   - Use only implemented Assessment task types and validation. Distinguish self-study scores from independently verified academic grades.
+10. Preserve concept and summary information as metadata.
+   - Do not require standalone concept-card blocks or article-style course content. Keep competency and objective mappings available for generation, search, and assessment alignment.
+   - Module summaries are optional. When useful, place the summary inside a Slideshow or Assessment artifact.
+11. Validate deterministic composition rules.
+   - Newly generated course section content must contain only a Slideshow or Assessment V1 artifact reference of the matching section type. The backend validator rejects loose learner-facing blocks for new artifact-only courses; legacy courses remain compatible.
+   - Ensure every artifact reference resolves to an immutable persisted revision before publication, every source identifier resolves, and assessment coverage maps to content actually taught.
+
 12. Record all sources centrally and reference them from the course:
    - add source records to `apps/lycium-web/src/courseData/sourceRecords/`
    - use `sourceIds` at course/module scope for available source catalogs, and at section/block scope only for sources actually used in that section or block
@@ -168,9 +132,9 @@ Use this skill to make Lycium courses that are teachable, source-backed, and ren
    - when uploaded files or long source documents are used, pass bounded, stage-relevant excerpts into lesson, quiz, media, and summary prompts; do not dump full extracted documents into every model call
    - scope `sourceIds` locally while numbering citations globally: course-level `sourceIds` are the full accepted inventory, module `sourceIds` support that module, and section/block `sourceIds` should be present only for sources actually used by that section or block
    - Apply/assessment sections assess the course content itself and should not include section/block `sourceIds` or render source footers
-   - text blocks may include inline citation markers such as `[1]`; these are 1-based indexes into the course-wide source index, while each section renders only the subset it uses sorted from lowest to highest citation number
+   - citations belong inside referenced artifacts and must resolve to the course-wide source index and stable source locations
    - for embedded videos, prefer source-record `embedUrl`; do not duplicate untracked raw video URLs in course blocks
-   - video blocks may reuse a full video source with an optional `clip` object such as `{ "startSeconds": 185, "endSeconds": 420 }`; omit `clip` to play the whole video
+   - bounded video activities belong in Assessment V1 `video` tasks with verified source URLs and time ranges; keep viewing ungraded and do not emit standalone video blocks in new course sections
    - for required concepts, prefer source slots with a primary source, fallback sources, and a replacement policy
 13. If adding a local course, import it in `App.tsx` and add a `local-*` course entry.
 14. Validate structure and coherence before finishing.
@@ -180,7 +144,7 @@ Use this skill to make Lycium courses that are teachable, source-backed, and ren
    - copy readiness evidence into `generation_trace.generation_readiness` whenever backend generation or source-gap resume is involved so review, observability, and eval tools can explain the source-readiness decision
    - every referenced `sourceId` must resolve to a central or course-level source record
    - every section citation must point to a source that supports at least one concept taught or assessed in that section
-   - every inline `[n]` citation marker in a text block must resolve to a course-wide source index entry that is also connected to the section or nearby block through `sourceIds`
+   - citations inside Slideshow or Assessment artifacts must resolve to a course-wide source record and a stable source location
    - validation failures should be reported as generation errors, not silently repaired after rendering
 16. Treat publication as a separate lifecycle gate:
    - generated snapshots should start as reviewable artifacts, not automatically trusted catalog entries

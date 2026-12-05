@@ -178,19 +178,18 @@ def _messages_for_section_refresh(
             "role": "system",
             "content": (
                 "You regenerate exactly one Lycium course section. Return JSON only. "
-                "Preserve the section id. Write finished learner-facing course content, never instructions to another model. "
-                "Use only sources from availableSources/newSources, avoid avoidSourceIds when possible, and attach sourceIds "
-                "to the specific blocks they support. If the section is learn/instructional, include concise explanation blocks "
-                "and conceptCard blocks for raw concepts introduced. If the section is a quiz/apply section, keep quiz content "
-                "separate from instruction and return assessment blocks only."
+                "Preserve the section id and return only a structural wrapper with a versioned independent artifact reference. "
+                "Keep all learner-facing instruction and activities inside a Slideshow or Assessment V1 artifact. "
+                "Preserve objectives, concepts, competencies, and source provenance as non-rendering metadata; never emit loose "
+                "course text, equations, concept cards, quizzes, diagrams, or tool activities."
             ),
         },
         {
             "role": "user",
             "content": (
-                "Regenerate this section based on the context and feedback. Return this shape: "
+                "Regenerate this structural section based on the context and feedback. Return this shape: "
                 '{"section":{"id":"same id","title":"...","pageType":"learn|apply","sectionType":"lesson|assessment",'
-                '"sourceIds":["source-id"],"content":[{"type":"text","heading":"...","value":"...","sourceIds":["source-id"]}]}}\n\n'
+                '"sourceIds":["source-id"],"content":[{"type":"slideshow","presentationRef":"stable-id","presentationVersion":1}]}}\n\n'
                 f"{json.dumps(context, ensure_ascii=False, indent=2)}"
             ),
         },

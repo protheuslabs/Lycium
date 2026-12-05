@@ -6,7 +6,7 @@ import pytest
 
 from app import course_content_formats
 from app.course_agent_assessment_prompting import _staged_quiz_messages, _staged_summary_messages
-from app.course_agent_lesson_prompting import _staged_lesson_messages, _staged_media_messages
+from app.course_agent_lesson_prompting import _staged_lesson_messages
 from app.course_content_formats import available_content_formats
 
 
@@ -28,24 +28,22 @@ def test_lesson_receives_catalog_guidance_without_a_fixed_block_recipe() -> None
     formats, request = _lesson_formats()
     assert formats == available_content_formats("section_fill")
     assert {"quiz", "project"}.isdisjoint(item["type"] for item in formats)
-    assert {"toolActivity", "slideshow"}.issubset(item["type"] for item in formats)
-    assert next(item for item in formats if item["type"] == "toolActivity")["example"]["toolId"] == "atom-studio"
+    assert {item["type"] for item in formats} == {"slideshow"}
     slideshow_requirements = next(item for item in formats if item["type"] == "slideshow")["requirements"]
-    assert "complete version-1 presentationDocument" in slideshow_requirements[0]
-    assert "workflow computes a stable content-addressed reference" in slideshow_requirements[0]
-    assert "optional_quantitative_or_procedural_blocks" not in request
-    assert request["required_shape"]["content"] == []
-    assert "not an ordered lesson template" in request["content_rule"]
+    assert "all teaching lives in the Slideshow document" in slideshow_requirements[0]
+    assert "persisted independently before course publication" in slideshow_requirements[1]
+    assert request["required_shape"]["content"][0]["type"] == "slideshow"
+    assert "speaker notes are the substantive spoken script" in request["teaching_rule"].lower()
+    assert "without domain-specific branches" in request["visualization_rule"]
     assert all(item["useWhen"] and item["avoidWhen"] and item["requirements"] for item in formats)
 
 
 @pytest.mark.parametrize(
     ("workflow", "types"),
     [
-        ("module_quiz_assessment", {"quiz"}),
-        ("module_project_assessment", {"project"}),
-        ("module_summary_section", {"heading", "conceptCard"}),
-        ("media", {"video"}),
+        ("module_quiz_assessment", {"assessmentActivity"}),
+        ("module_project_assessment", {"assessmentActivity"}),
+        ("module_summary_section", {"slideshow", "assessmentActivity"}),
     ],
 )
 def test_available_formats_are_scoped_to_workflow(workflow, types) -> None:
@@ -57,7 +55,6 @@ def test_available_formats_are_scoped_to_workflow(workflow, types) -> None:
     [
         (_staged_quiz_messages, "module_quiz_assessment"),
         (_staged_summary_messages, "module_summary_section"),
-        (_staged_media_messages, "media"),
     ],
 )
 def test_other_active_writers_receive_only_their_formats(builder, workflow) -> None:

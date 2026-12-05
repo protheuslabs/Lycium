@@ -4,12 +4,21 @@ from __future__ import annotations
 import json
 
 from app.course_agent_prompting import _source_ids_for_input, load_behavioral_contract
+from app.course_agent_lesson_prompting import _presentation_document_example
 
 
 def _concepts_from_sections(sections: list[dict]) -> list[dict[str, str]]:
     concepts: list[dict[str, str]] = []
     for section in sections:
         section_id = str(section.get("id") or "")
+        metadata = section.get("metadata") if isinstance(section.get("metadata"), dict) else {}
+        outline = metadata.get("generationOutline") if isinstance(metadata.get("generationOutline"), dict) else {}
+        for objective in section.get("learningObjectives", outline.get("plannedLearningObjectives", [])):
+            if isinstance(objective, str) and objective.strip():
+                concepts.append({"name": objective.strip(), "description": "Learning objective to assess against the supplied instructional artifact.", "sourceSectionId": section_id})
+        for keyword in outline.get("plannedConceptKeywords", []):
+            if isinstance(keyword, str) and keyword.strip():
+                concepts.append({"name": keyword.strip(), "description": "Planned concept; use only if it is taught in the supplied instructional artifact.", "sourceSectionId": section_id})
         content = section.get("content")
         if not isinstance(content, list):
             continue
@@ -56,8 +65,13 @@ def _instructional_artifacts_from_sections(sections: list[dict]) -> list[dict]:
                         continue
                     objects = []
                     for obj in slide.get("objects", [])[:100] if isinstance(slide.get("objects"), list) else []:
-                        if isinstance(obj, dict) and obj.get("type") in {"text", "equation"}:
-                            objects.append({"type": obj.get("type"), "text": obj.get("text") or obj.get("value") or obj.get("latex")})
+                        if isinstance(obj, dict) and obj.get("type") in {"text", "equation", "slide-application", "slide-instrument"}:
+                            item = {"type": obj.get("type"), "text": obj.get("text") or obj.get("value") or obj.get("latex")}
+                            if obj.get("type") == "slide-application":
+                                item.update({"applicationId": obj.get("applicationId"), "config": obj.get("config"), "interactionMode": obj.get("interactionMode")})
+                            elif obj.get("type") == "slide-instrument":
+                                item.update({"sourceTool": obj.get("sourceTool"), "sourceDocument": obj.get("sourceDocument"), "renderOptions": obj.get("renderOptions")})
+                            objects.append(item)
                     slide_evidence.append({"title": slide.get("title"), "notes": slide.get("notes"), "learningObjectives": slide.get("learningObjectives", []), "objects": objects})
                 item["content"].append({"type": "slideshow", "title": block.get("title"), "slides": slide_evidence})
             else:
@@ -120,8 +134,8 @@ def _staged_quiz_messages(
             "content": (
                 f"{load_behavioral_contract('module_quiz_assessment')}\n\n"
                 "Return one JSON object for one Apply section. Prefer a standalone Assessment V1 document in the top-level assessmentDocument property, composed from supported task types (quiz, atom, response, reader, video) as educationally appropriate. "
-                "Keep written response, reading, and video activities ungraded unless an implemented deterministic grader exists. Atom Studio tasks must include a concrete initialDocument and deterministic requirements. "
-                "For legacy-compatible quiz output, also provide the required course section content; the pipeline will convert it to an independent Assessment V1 artifact. "
+                "Keep written response, reading, and video activities ungraded unless an implemented deterministic grader exists. Native-tool tasks must use the registered tool's validated initial document and supported deterministic requirements. "
+                "Return the complete validated Assessment V1 document only as the assessmentDocument working artifact; the course wrapper will contain only its versioned reference. "
                 "Assess only what the actual supplied instructional artifacts teach. When project, lab, simulation, portfolio, or submission grading is required, use the existing project-section workflow instead."
             ),
         },
@@ -148,14 +162,14 @@ def _staged_quiz_messages(
                         "quiz block, or questions; the assessment references the course content itself and should not render a source footer."
                     ),
                     "assessment_scope_rule": (
-                        "This stage is for question-bank assessments, including longer tests. "
-                        "Other mastery evidence belongs in an Apply section with a project block, rubric, submission policy, and graderWorkflow metadata."
+                        "Choose among implemented Assessment V1 task types according to the planned objectives and learner activity. "
+                        "If a desired rubric grader or instrument mode is unsupported, use an honest ungraded response/practice alternative or record a capability gap. Do not claim unsupported grading."
                     ),
                     "instructional_artifact_rule": (
-                        "Use actual lesson text, worked examples, equations, assigned-reading references, embedded-tool instructions, and Slideshow slide content, including speaker notes/scripts. "
+                        "Use the actual preceding Slideshow slides and substantive speaker notes/scripts, assigned-reading references, and prior assignments. "
                         "Use prior_assignments to avoid repeating the same prompts and to provide appropriate progression. Do not infer that an assigned reading was taught unless lesson material establishes it."
                     ),
-                    "minimum_question_count": 10,
+                    "question_count_rule": "Choose a useful question count based on the assessment plan; do not impose a universal item quota.",
                     "required_shape": {
                         "id": f"module-{module_number}-quiz",
                         "title": f"Quiz: {module_outline.get('title') or f'Module {module_number}'}",
@@ -173,29 +187,12 @@ def _staged_quiz_messages(
                             "completionPolicy": "all_tasks",
                             "tasks": [
                                 {"id": "quiz-1", "type": "quiz", "title": "Knowledge check", "instructions": "Apply the taught method.", "data": {"questions": [{"id": "q1", "question": "Question taught in the supplied lesson", "options": ["Correct", "Plausible distractor"], "answers": [0]}]}},
-                                {"id": "atom-1", "type": "atom", "title": "Atomic model", "instructions": "Construct the requested atom.", "initialDocument": {"version": 1, "protons": 6, "neutrons": 6, "electrons": 6, "orbitals": [], "orbitalSource": "generated"}, "requirements": {"protons": 6, "neutrons": 6, "electrons": 6, "requireGroundState": True}},
                                 {"id": "response-1", "type": "response", "title": "Explain", "instructions": "Explain your reasoning.", "prompt": "Explain the result.", "required": True},
                                 {"id": "reading-1", "type": "reader", "title": "Assigned reading", "instructions": "Read the assigned excerpt.", "reference": {"publicationId": "verified-publication-id", "mode": "excerpt", "startPdfPage": 10, "endPdfPage": 12}, "required": True},
                                 {"id": "video-1", "type": "video", "title": "Demonstration", "instructions": "Watch the assigned clip.", "reference": {"url": "https://example.org/verified-video", "mode": "excerpt", "startSeconds": 30, "endSeconds": 90}, "required": True},
                             ],
                         },
-                        "content": [
-                            {
-                                "type": "quiz",
-                                "question_count_rule": "When a quiz task is included, include at least 10 questions unless the relevant assessment plan specifies a smaller formative check.",
-                                "questions": [
-                                    {
-                                        "id": "q1",
-                                        "question": "Question text",
-                                        "options": ["Correct option", "Distractor", "Distractor", "Distractor"],
-                                        "answers": [0],
-                                    }
-                                ],
-                                "maxAttempts": "",
-                                "timeLimitSeconds": "",
-                                "passPercentage": 70,
-                            }
-                        ],
+                        "content": [],
                     },
                 },
                 indent=2,
@@ -216,12 +213,17 @@ def _staged_summary_messages(
     source_context: dict | None = None,
 ) -> list[dict[str, str]]:
     source_ids = available_source_ids or _source_ids_for_input(source_urls)
+    presentation_example = _presentation_document_example(
+        f"{pacing_label} {module_number} review presentation",
+        f"module-{module_number}-summary",
+        source_ids,
+    )
     return [
         {
             "role": "system",
             "content": (
                 f"{load_behavioral_contract('module_summary_section')}\n\n"
-                "Return only one JSON object for one module summary section. The summary is a concept-card inventory, not a prose recap."
+                "Return one optional artifact-backed summary section. If a summary adds value, place it inside a Slideshow or ungraded Assessment V1 artifact."
             ),
         },
         {
@@ -235,28 +237,14 @@ def _staged_summary_messages(
                     "concepts_to_include": _concepts_from_sections(lesson_sections),
                     "available_source_ids": source_ids,
                     "source_context": source_context or {},
-                    "source_context_rule": (
-                        "Use source_context only to keep concept definitions source-grounded. "
-                        "The summary should still be a compact concept inventory copied from module Learn pages."
-                    ),
-                    "source_reference_rule": (
-                        "Only include sourceIds that are copied from the concept cards or lesson sections being summarized. "
-                        "Do not add the full module or course source list to the summary."
-                    ),
+                    "source_context_rule": "Use source_context only for evidence actually needed by the optional summary artifact.",
+                    "source_reference_rule": "Reference only sources used by the summary artifact. Keep objective and concept alignment as non-rendering metadata.",
                     "required_shape": {
                         "id": f"module-{module_number}-summary",
                         "title": f"{pacing_label} {module_number} Concept Review",
                         "pageType": "learn",
                         "sectionType": "summary",
-                        "content": [
-                            {"type": "heading", "title": f"{pacing_label} concepts"},
-                            {
-                                "type": "conceptCard",
-                                "title": "Concept title copied from concepts_to_include",
-                                "description": "Concise definition copied from concepts_to_include",
-                                "sourceSectionId": "preserve sourceSectionId from concepts_to_include",
-                            },
-                        ],
+                        "content": [{"type": "slideshow", "presentationDocument": presentation_example}],
                     },
                 },
                 indent=2,

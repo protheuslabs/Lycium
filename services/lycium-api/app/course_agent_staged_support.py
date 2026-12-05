@@ -443,63 +443,68 @@ def _generate_module_bundle(
         )
 
     media_stage = f"module_{module_number}_media"
-    media_source_context = compact_source_context_for_stage(
-        source_context_index=source_context_index or {},
-        source_ids=module_source_ids,
-        query_values=[plan.get("title"), module_title, module_outline, [section.get("title") for section in sections]],
-    )
-    try:
-        media_payload, media_response = _model_json(
-            provider=provider,
-            api_key=api_key,
-            adapter=adapter,
-            model=selected_model,
-            stage=media_stage,
-            timeout_seconds=max_stage_timeout_seconds,
-            messages=_staged_media_messages(
-                plan=plan,
-                module_outline=module_outline,
-                module_number=module_number,
-                lesson_sections=sections,
-                available_source_ids=module_source_ids,
-                source_urls=source_urls,
-                source_context=media_source_context,
-            ),
-        ) if module_source_ids else ({"available": False, "reason": "No sources were available for media."}, {})
-        media_block, media_skip_reason = _coerce_media_block(media_payload, module_source_ids)
-        if media_block and _insert_media_block(sections, media_block):
-            module_usage.append({"stage": media_stage, "usage": media_response.get("usage", {})})
-            stages.append(
-                {
-                    "stage": media_stage,
-                    "status": "passed",
-                    "block_title": media_block.get("title"),
-                    **_source_context_stats(media_source_context),
-                }
-            )
-        else:
+    if module_outline.get("contentComposition") == "independent-artifacts-v1":
+        reason = "Artifact-only courses place supported video/reader activities inside Assessment V1; standalone media blocks are disabled."
+        media_logs.append({"stage": media_stage, "status": "skipped", "module_id": module_id, "module_title": module_title, "reason": reason})
+        stages.append({"stage": media_stage, "status": "skipped", "reason": reason})
+    else:
+        media_source_context = compact_source_context_for_stage(
+            source_context_index=source_context_index or {},
+            source_ids=module_source_ids,
+            query_values=[plan.get("title"), module_title, module_outline, [section.get("title") for section in sections]],
+        )
+        try:
+            media_payload, media_response = _model_json(
+                provider=provider,
+                api_key=api_key,
+                adapter=adapter,
+                model=selected_model,
+                stage=media_stage,
+                timeout_seconds=max_stage_timeout_seconds,
+                messages=_staged_media_messages(
+                    plan=plan,
+                    module_outline=module_outline,
+                    module_number=module_number,
+                    lesson_sections=sections,
+                    available_source_ids=module_source_ids,
+                    source_urls=source_urls,
+                    source_context=media_source_context,
+                ),
+            ) if module_source_ids else ({"available": False, "reason": "No sources were available for media."}, {})
+            media_block, media_skip_reason = _coerce_media_block(media_payload, module_source_ids)
+            if media_block and _insert_media_block(sections, media_block):
+                module_usage.append({"stage": media_stage, "usage": media_response.get("usage", {})})
+                stages.append(
+                    {
+                        "stage": media_stage,
+                        "status": "passed",
+                        "block_title": media_block.get("title"),
+                        **_source_context_stats(media_source_context),
+                    }
+                )
+            else:
+                media_logs.append(
+                    {
+                        "stage": media_stage,
+                        "status": "skipped",
+                        "module_id": module_id,
+                        "module_title": module_title,
+                        "reason": media_skip_reason or "Media block could not be inserted.",
+                    }
+                )
+                stages.append({"stage": media_stage, "status": "skipped", "reason": media_skip_reason})
+        except CourseAgentError as exc:
             media_logs.append(
                 {
                     "stage": media_stage,
-                    "status": "skipped",
+                    "status": "failed_nonfatal",
                     "module_id": module_id,
                     "module_title": module_title,
-                    "reason": media_skip_reason or "Media block could not be inserted.",
+                    "error": str(exc),
+                    "trace": getattr(exc, "trace", {}),
                 }
             )
-            stages.append({"stage": media_stage, "status": "skipped", "reason": media_skip_reason})
-    except CourseAgentError as exc:
-        media_logs.append(
-            {
-                "stage": media_stage,
-                "status": "failed_nonfatal",
-                "module_id": module_id,
-                "module_title": module_title,
-                "error": str(exc),
-                "trace": getattr(exc, "trace", {}),
-            }
-        )
-        stages.append({"stage": media_stage, "status": "failed_nonfatal", "error": str(exc)})
+            stages.append({"stage": media_stage, "status": "failed_nonfatal", "error": str(exc)})
 
     quiz_stage = f"module_{module_number}_quiz"
     quiz_source_context = compact_source_context_for_stage(

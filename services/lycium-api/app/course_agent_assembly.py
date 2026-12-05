@@ -122,6 +122,7 @@ def _partial_course_from_stages(
         "sourceRecords": source_records,
         "metadata": {
             "pacingLabel": pacing_label,
+            "contentComposition": "independent-artifacts-v1",
             "scope": (plan or {}).get("scope") if isinstance((plan or {}).get("scope"), dict) else {},
             "generationPlan": {
                 "status": ["failed_partial_generation"],

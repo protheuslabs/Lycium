@@ -6,7 +6,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
-from app.course_agent_contract import validate_course_contract
+from app.course_agent_contract import ARTIFACT_ONLY_COMPOSITION, validate_course_contract
 from app.course_generation_gates import COURSE_GENERATION_GATE_NAMES
 from app.course_generation_source_coverage import has_unverified_submitted_source_coverage
 from app.course_source_integrity import assess_course_source_integrity
@@ -269,13 +269,15 @@ def _gate_module_structure(course: dict[str, Any]) -> GateResult:
         location = f"modules[{index}]"
         if not sections:
             issues.append(_issue("error", "Module must include sections.", location))
-        if sections and not _is_summary_section(sections[-1]):
+        artifact_only = (course.get("metadata") or {}).get("contentComposition") == ARTIFACT_ONLY_COMPOSITION
+        if sections and not artifact_only and not _is_summary_section(sections[-1]):
             issues.append(_issue("error", "Module must end with a summary/concept review section.", location))
     return _gate("module_structure", "Module count, sections, and terminal summaries were checked.", issues, {"moduleCount": len(modules)})
 
 
 def _gate_section_structure(course: dict[str, Any]) -> GateResult:
     issues: list[GateIssue] = []
+    artifact_only = (course.get("metadata") or {}).get("contentComposition") == ARTIFACT_ONLY_COMPOSITION
     for module_index, module in enumerate(_modules(course), start=1):
         sections = _sections(module)
         learn_count = sum(1 for section in sections if section.get("pageType") == "learn")
@@ -289,6 +291,11 @@ def _gate_section_structure(course: dict[str, Any]) -> GateResult:
             blocks = _content(section)
             if not blocks:
                 issues.append(_issue("error", "Section content must not be empty.", location))
+            if artifact_only:
+                expected = "slideshow" if section.get("pageType") == "learn" else "assessmentActivity"
+                if len(blocks) != 1 or blocks[0].get("type") != expected:
+                    issues.append(_issue("error", f"New sections must contain exactly one {expected} artifact reference.", location))
+                continue
             has_quiz = any(_is_quiz_block(block) for block in blocks)
             if has_quiz and any(not _is_quiz_block(block) for block in blocks):
                 issues.append(_issue("error", "Quiz sections must not mix quiz blocks with instructional content.", location))
@@ -302,14 +309,28 @@ def _gate_section_structure(course: dict[str, Any]) -> GateResult:
 
 def _gate_content_draft(course: dict[str, Any]) -> GateResult:
     issues: list[GateIssue] = []
+    artifact_only = (course.get("metadata") or {}).get("contentComposition") == ARTIFACT_ONLY_COMPOSITION
     for module_index, module in enumerate(_modules(course), start=1):
         for section_index, section in enumerate(_sections(module), start=1):
             location = f"modules[{module_index}].sections[{section_index}]"
-            text = _section_text(section)
+            blocks = _content(section)
+            if artifact_only:
+                text_parts = []
+                for block in blocks:
+                    document = block.get("presentationDocument") if block.get("type") == "slideshow" else None
+                    for slide in document.get("slides", []) if isinstance(document, dict) else []:
+                        if isinstance(slide, dict):
+                            text_parts.append(str(slide.get("notes") or ""))
+                            text_parts.extend(str(obj.get(key) or "") for obj in slide.get("objects", []) if isinstance(obj, dict) for key in ("text", "value", "latex"))
+                text = " ".join(text_parts)
+            else:
+                text = _section_text(section)
             if section.get("pageType") == "learn" and not _is_summary_section(section):
-                if not any(_is_concept_block(block) for block in _content(section)):
+                if not artifact_only and not any(_is_concept_block(block) for block in blocks):
                     issues.append(_issue("warning", "Learn sections should include editable conceptCard blocks.", location))
-                if len(text.split()) < 40:
+                if artifact_only and not any(str(slide.get("notes") or "").strip() for block in blocks if block.get("type") == "slideshow" and isinstance(block.get("presentationDocument"), dict) for slide in block["presentationDocument"].get("slides", []) if isinstance(slide, dict)):
+                    issues.append(_issue("warning", "Slideshow has no substantive speaker script available for review.", location))
+                if not artifact_only and len(text.split()) < 40:
                     issues.append(_issue("warning", "Learn section appears thin; add direct explanation, example, or practice.", location))
             for pattern in PLACEHOLDER_PATTERNS:
                 if pattern.search(text):
@@ -322,6 +343,8 @@ def _gate_assessment(course: dict[str, Any]) -> GateResult:
     issues: list[GateIssue] = []
     quiz_count = 0
     project_count = 0
+    artifact_count = 0
+    artifact_only = (course.get("metadata") or {}).get("contentComposition") == ARTIFACT_ONLY_COMPOSITION
     for module_index, module in enumerate(_modules(course), start=1):
         module_quiz_count = 0
         module_project_count = 0
@@ -338,13 +361,25 @@ def _gate_assessment(course: dict[str, Any]) -> GateResult:
                 elif _is_project_block(block):
                     project_count += 1
                     module_project_count += 1
-        if module_quiz_count == 0 and module_project_count == 0:
+                elif isinstance(block, dict) and block.get("type") == "assessmentActivity":
+                    document = block.get("assessmentDocument")
+                    if not isinstance(document, dict) or document.get("format") != "lycium-assessment" or document.get("version") != 1 or not isinstance(document.get("tasks"), list) or not document["tasks"]:
+                        issues.append(_issue("error", "Assessment artifact must contain a valid Assessment V1 document for content review.", f"modules[{module_index}].sections[{section_index}].content[{block_index}]"))
+                    else:
+                        artifact_count += 1
+                        module_quiz_count += 1
+                        for task_index, task in enumerate(document["tasks"], start=1):
+                            if not isinstance(task, dict) or task.get("type") not in {"quiz", "atom", "response", "reader", "video"}:
+                                issues.append(_issue("error", "Assessment artifact contains an unsupported task.", f"modules[{module_index}].sections[{section_index}].tasks[{task_index}]"))
+                            if isinstance(task, dict) and task.get("type") in {"response", "reader", "video"} and document.get("grading") != "ungraded":
+                                issues.append(_issue("error", "Response, reading, and video tasks must remain ungraded unless supported deterministic grading is configured.", f"modules[{module_index}].sections[{section_index}].tasks[{task_index}]"))
+        if module_quiz_count == 0 and module_project_count == 0 and not artifact_only:
             issues.append(_issue("warning", "Module should include mastery evidence such as a quiz, longer test, project, lab, simulation, or rubric-graded submission.", f"modules[{module_index}]"))
     return _gate(
         "assessment",
         "Mastery evidence was checked across quizzes, longer tests, projects, labs, simulations, and submissions.",
         issues,
-        {"quizCount": quiz_count, "projectCount": project_count},
+        {"quizCount": quiz_count, "projectCount": project_count, "assessmentArtifactCount": artifact_count},
     )
 
 
@@ -447,14 +482,15 @@ def _gate_media(course: dict[str, Any]) -> GateResult:
 
 def _gate_summary(course: dict[str, Any]) -> GateResult:
     issues: list[GateIssue] = []
+    artifact_only = (course.get("metadata") or {}).get("contentComposition") == ARTIFACT_ONLY_COMPOSITION
     summary_count = 0
     for module_index, module in enumerate(_modules(course), start=1):
         summaries = [section for section in _sections(module) if _is_summary_section(section)]
         summary_count += len(summaries)
-        if not summaries:
+        if not summaries and not artifact_only:
             issues.append(_issue("error", "Module must include a summary/concept review section.", f"modules[{module_index}]"))
         for summary_index, summary in enumerate(summaries, start=1):
-            if not any(_is_concept_block(block) for block in _content(summary)):
+            if not artifact_only and not any(_is_concept_block(block) for block in _content(summary)):
                 issues.append(_issue("error", "Summary section must include editable conceptCard blocks.", f"modules[{module_index}].summary[{summary_index}]"))
     return _gate("summary", "Module summary/concept review sections were checked.", issues, {"summaryCount": summary_count})
 

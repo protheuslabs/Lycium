@@ -22,7 +22,7 @@ from app.course_agent_source_context import build_source_context_index, compact_
 from app.file_input_reader import read_generation_input_files
 from app.course_outline_from_source_packet import build_outline_from_source_packet
 from app.course_source_gaps import _attach_source_index_suggestions
-from app.course_quality_evals import run_course_quality_evals
+from app.course_quality_evals import _eval_instructional_substance, run_course_quality_evals
 from app.source_packet_quality_gate import source_packet_quality_gate
 from app.source_corpus import SourceCorpusPreflight, compile_generation_source_corpus
 from tests.course_generation_fixture_builders import (
@@ -461,3 +461,30 @@ def test_agent_response_accepts_local_provider_response_fallback_text() -> None:
     )
 
     assert content == '{"title":"Generated Course"}'
+
+
+def test_artifact_only_script_review_rejects_caption_like_notes_without_word_quotas() -> None:
+    def course_with_notes(notes: str) -> dict:
+        return {
+            "metadata": {"contentComposition": "independent-artifacts-v1"},
+            "modules": [{"sections": [{
+                "pageType": "learn",
+                "content": [{"type": "slideshow", "presentationDocument": {"slides": [{
+                    "notes": notes,
+                    "objects": [{"type": "text", "text": "Mass number equals proton count plus neutron count"}],
+                }]}}],
+            }]}],
+        }
+
+    caption = _eval_instructional_substance(course_with_notes(
+        "Mass number equals proton count plus neutron count."
+    ))
+    explanation = _eval_instructional_substance(course_with_notes(
+        "Mass number is the count for one nuclide. Because each neutron adds one nucleon, "
+        "compare two atoms with the same proton count: their different neutron counts make them isotopes. "
+        "For example, calculate neutron count by subtracting atomic number from mass number, "
+        "then check that changing neutrons does not change the element."
+    ))
+
+    assert caption["metrics"]["scriptCoverageRatio"] == 0
+    assert explanation["metrics"]["scriptCoverageRatio"] == 1

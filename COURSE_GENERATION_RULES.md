@@ -23,7 +23,7 @@ Use the repo-local course generation skill as the starting point:
 - Course equivalency records may include `institution`, `department`, `courseCode`, `title`, `url`, `catalogYear`, and `notes`.
 - Use `courseEquivalencies` for reference/parity metadata only. Do not treat it as a formal credit-transfer or articulation agreement unless the source explicitly says so.
 - Planned or wrapper courses should also record `metadata.prerequisiteCourseIds` so program/catalog tools can quickly inspect dependency shape.
-- Empty planned courses may use `modules: []` only while they are explicitly planning placeholders. Catalog-visible teachable wrappers should be built into modules, sections, source references, concept cards, quizzes, and summaries before learner delivery.
+- Empty planned courses may use `modules: []` only while they are explicitly planning placeholders. Catalog-visible new course wrappers reference independent learner-facing Slideshow and Assessment artifacts; concepts and outcomes remain alignment metadata.
 
 ## Curriculum Benchmark and Parity Model
 
@@ -80,13 +80,12 @@ Course generation is a gated workflow. Each gate should produce inspectable arti
 - Module Apply generation is a separate active workflow after section fill and before module assembly.
   It should orchestrate assessment planning, routed quiz/test generation, routed project generation, and final Apply-section validation rather than writing assessment content directly. The assessment plan should inspect filled lesson content plus course/module requirements to decide whether the Apply section should be a quiz/test or project unless a requirement specifies the assessment type.
 - Module quiz/test generation and module project generation are separate sub-workflows.
-  Quiz/test generation must create realistic questions that make learners calculate, classify, interpret, predict, or apply taught ideas. It must not use generic meta-prompts such as "Which answer best demonstrates mastery of X?", "memorize the label", or "assess an unrelated idea." Quiz-based module assessments need at least 10 valid questions, with larger banks for unit tests or final-style checks. Project generation should create applied tasks with instructions, required evidence, rubric criteria, one canonical submission type, and grader workflow metadata.
+  Assessment generation must create realistic, taught-objective evidence and avoid generic meta-prompts such as "Which answer best demonstrates mastery of X?", "memorize the label", or "assess an unrelated idea." Follow the assessment plan for task types and size; do not impose a universal item quota. Project generation should create applied tasks with instructions, required evidence, rubric criteria, one canonical submission type, and grader workflow metadata.
   Apply sections should omit section/block `sourceIds` so they do not render a source footer, because they assess the course content itself. Empty assessment payloads should fail instead of being hidden in module assembly.
 - Assessment plans should record coverage variables before routed generation starts.
   Required fields include assessment kind, assessment scale, coverage scope, minimum content coverage ratio, target section IDs, target concept IDs, target coverage item IDs when available, and inherited quiz/project specs. Default minimum content coverage is 70% for both quizzes/tests and projects. Regular module checks default to current-module coverage, unit tests may cover the current and previous modules, and final-style Apply sections should cover the entire course unless requirements say otherwise. Generated Apply sections should persist the compact plan in `metadata.assessmentPlan` so a bad quiz/project, module, or whole course can be rebuilt later from the same coverage scope.
 - Quiz/test specs should inherit from the assessment plan and may define question count, time limit, question types, and multiple-answer ratio. The default multiple-answer ratio is 0. Project specs should inherit from the assessment plan and define submission type, required evidence expectations, rubric criteria, and grader workflow metadata.
-- Module summary generation is a separate active workflow after section fill and before module assembly.
-  It should create or validate a concept-card inventory from filled Learn sections, preserve `sourceSectionId`, copy only source IDs already present on summarized concepts or lesson sections, and avoid adding the full module/course source list.
+- Optional module summary generation follows section fill when the planned learning sequence benefits from a review artifact. The summary belongs inside Slideshow or Assessment V1; it does not create course-level concept cards.
 - Passive workflows should hand off to active workflows through explicit artifacts such as course wrappers, source requests, source packets, `metadata.activeGenerationPlan`, `metadata.courseBuildOutline`, and course build tasks.
 - Curriculum assembly inference should use shared thresholds before generating or attaching parent structures: cluster generation from orphaned courses requires at least 3 related courses and treats 4+ as recommended; program generation from orphaned clusters requires at least 2 related clusters and treats 3+ as recommended. Below the minimum, surface fit candidates only.
 - Course wrappers are real planning artifacts, not hollow learner pages.
@@ -114,16 +113,16 @@ Course generation is a gated workflow. Each gate should produce inspectable arti
 - `module_structure`: create the module/week arc and make each module serve a distinct role.
 - `coverage_checklist`: create or preserve the required concept inventory for the course, record it in `metadata.courseCoverageChecklist` when no stronger benchmark-derived outline exists, and verify every required item is assigned to at least one module and section through `metadata.courseCoverageAllocationReport`.
 - `section_structure`: create Learn and Apply sections, keeping instruction and assessment separate.
-- `content_draft`: fill sections with actual learner-facing explanation, examples, practice, source references, and editor-native concept card blocks.
+- `content_draft`: create or validate independent Slideshow and Assessment documents, then place only versioned artifact references in course section content.
   When uploaded files or long source documents are used, staged generation must pass bounded, stage-relevant excerpts into lesson, quiz, media, and summary prompts. Do not dump full extracted documents into every model call.
-- `assessment`: create mastery-evidence sections that test or verify previously taught or sourced concepts. First run assessment planning to choose quiz/test versus project/lab/portfolio evidence unless requirements specify the assessment type. The plan must record coverage scope and a minimum content coverage ratio, defaulting to 70%. Evidence may be a quiz, longer test/exam-style question bank, project, lab, simulation, portfolio task, or rubric-graded submission. Quiz sections remain quiz-only and should ask realistic content questions, not generic "mastery of concept" meta-questions.
+- `assessment`: author independent Assessment documents that test or verify previously taught or sourced concepts. First run assessment planning to choose suitable evidence unless requirements specify the assessment type. The plan must record coverage scope and a minimum content coverage ratio, defaulting to 70%. Use only implemented task types and grading; self-study scores are not verified academic grades.
 - `projects`: create project, lab, simulation, portfolio, or practical-task sections when the course type, learning method, or program requirements call for applied evidence. Projects should include instructions, required evidence, source context, rubric criteria, one canonical submission type, optional submission methods, and grader workflow metadata.
 - `tutor_grader`: when tutor or grader support is requested, define allowed context explicitly. Tutor and grader workflows should use course content, source records, source packets, learner progress, project submissions, and rubrics as bounded inputs rather than unrestricted web or model memory.
 - `media`: best-effort source-backed video/media discovery. Log skipped or failed media stages, but do not fail an otherwise valid course solely because reputable video support is unavailable.
 - Video sources should be recorded as full source records. Reuse a video in a section with a `video` block and optional `clip: { "startSeconds": n, "endSeconds": n }` when the learner should watch only the relevant slice. Omit `clip` to use the whole video.
-- `summary`: end modules/weeks with concept-card summaries pulled from prior Learn pages.
+- `summary`: optionally create a Slideshow or Assessment summary artifact when it adds learning value.
 - `validation`: run schema, source-reference, placeholder-prose, structure, assessment, and taxonomy checks.
-- `quality_eval`: score course quality across structure, instructional substance, assessment, concept-card integrity, source grounding, media support, and course specificity.
+- `quality_eval`: score course quality across structure, instructional substance, assessment, objective and competency alignment, source grounding, media support, and course specificity.
 - `review_publish`: keep generated courses in draft/review until quality gates pass or a reviewer explicitly force-publishes with a reason.
 
 ## Professional Eval Direction
@@ -146,7 +145,7 @@ Course generation is a gated workflow. Each gate should produce inspectable arti
    Start with 10-20 modules for a full course. Each module should represent a major conceptual or practical arc and build on the prerequisites established earlier.
 
 3. Choose the learner-facing pacing label.
-   Select exactly one label for the whole course: `Module` or `Week`. Record it in `metadata.pacingLabel` and use it consistently in module titles, summary titles, progress-facing names, and summary concept-card titles. Do not mix `Module` and `Week` in learner-facing titles in the same course.
+   Select exactly one label for the whole course: `Module` or `Week`. Record it in `metadata.pacingLabel` and use it consistently in module titles and progress-facing names. Do not mix `Module` and `Week` in learner-facing titles in the same course.
 
 4. Divide each module/week into units.
    Default to 4-15 units per module unless the user asks for a shorter course. A unit should be teachable in one focused lesson page.
@@ -161,17 +160,16 @@ Course generation is a gated workflow. Each gate should produce inspectable arti
    If submitted sources do not meet the course's source coverage and source-strength policy, create or preserve a `needs_sources` draft with structured `metadata.sourceGaps`, a real module and section outline, and empty planned section shells whose descriptions, outcomes, concepts, source needs, and candidate source IDs live in planning metadata for later section fill. Source readiness is based on concept coverage, depth, relevance, authority, extractability, and diversity, not on a simple minimum source count. Keep workflow labels such as `needs_sources` and `source gap` out of learner-facing titles.
    Preserve the source-readiness decision as `metadata.generationReadiness` and `generation_trace.generation_readiness`. Prompt-only drafts may be fully written without passing source readiness; they must not be represented as source-verified or publishable.
    Source IDs should narrow as the course narrows: course-level `sourceIds` are the full accepted inventory, module-level `sourceIds` support the module, and section/block `sourceIds` should only be added for sources actually used by that section or block. Citation numbers are assigned from the course-wide source inventory.
-   Text blocks may include inline citation markers such as `[1]`; each marker must be a 1-based index into the course-wide source inventory and must resolve to a supporting source for the nearby claim.
+   Citations belong inside the referenced Slideshow or Assessment artifact. Each marker must resolve to a supporting source record and stable location.
 
-7. Generate instructional content for each idea.
-   Teach the concept, connect it to prior units, include examples or practice where useful, and keep the pacing coherent.
-   Write learner-facing content directly. Do not write prompts, outlines, or instructions for a future model to fill in later.
+7. Compose learner content from independent artifacts.
+   Newly generated course sections are structural wrappers only: titles, objectives and competency metadata, source references, navigation and progress. Put all substantive instruction and learner activity in a versioned Slideshow or Assessment V1 artifact. Do not place text, equations, worked examples, concept cards, diagrams, quizzes, or standalone tools in section content. Legacy course blocks remain renderable but are not valid output for new generated V1 courses.
 
 8. Generate assessments separately.
-   Assessment means mastery evidence, not only quizzes. Quizzes and longer tests must be their own assessment sections after the relevant lesson/unit content. Projects, labs, simulations, portfolio tasks, and submissions should be their own Apply sections with project blocks, rubrics, submission policy, and grader workflow metadata. Apply sections assess the course content itself and should not include section/block `sourceIds` or render a source footer.
+   Use an independent Assessment V1 document for quizzes, tests, readings, practicals, written responses, practice and submissions. Use its implemented task types and grading policy. The course section contains only the artifact reference and source attribution; learner-facing directions remain inside the Assessment document.
 
-9. Generate module/week concept inventories.
-   End every module/week with a summary section that aggregates the raw concept names introduced on that module/week's Learn pages. Use one heading block followed by one editable `conceptCard` block per concept. Do not turn the summary into interpretive prose categories.
+9. Preserve curriculum concepts as metadata.
+   Keep concepts, competency identifiers, objective relationships, prerequisites, and provenance available for planning, search, and assessment alignment. They do not need independent learner-facing course blocks. Add a summary section only when useful and place any learner-facing summary in a Slideshow or Assessment artifact.
 
 10. Validate coherence.
    Check that modules progress logically, units are not redundant, prerequisites are introduced before use, and assessments only test taught or sourced material.
@@ -237,9 +235,9 @@ Agents should use the course JSON as a progress ledger while building. Add or pr
 - `sections[].metadata.generationOutline`: optional section-level planning evidence for generated content. When a section is generated from a source-packet, benchmark-derived outline, or coverage checklist, preserve the planned outline IDs, concept keywords, learning objectives, assigned coverage item IDs, `coverageMustTeach`, source IDs, planning source, and role so review/eval gates can compare intended coverage against final content.
 - `generation_trace.generation_readiness`: backend-generated readiness evidence copied from the pre-generation source-readiness gate. It must stay in sync with `metadata.generationReadiness` for generated courses and source-gap drafts.
 - `generation_trace.quality_report`: backend-generated validation, warning, metric, and score data used by review and publish gates.
-- `generation_trace.quality_report.evals`: deterministic quality-eval dimensions and recommendations for judging course usefulness before review or publish. The `generation_outline_coverage` dimension should compare section `metadata.generationOutline.plannedConceptKeywords` against the final section text and concept cards when outline metadata exists.
+- `generation_trace.quality_report.evals`: deterministic quality-eval dimensions and recommendations for judging course usefulness before review or publish. Compare planned coverage against artifact objectives, slide content and scripts, and assessment task coverage.
 
-Renderer-facing content still belongs in `modules[].sections[].content`; planning metadata should support agents without replacing the actual course structure.
+The course wrapper's renderer-facing content references independent Slideshow or Assessment artifacts. Planning metadata carries measurable objectives, concepts, competencies, prerequisite relationships, and source provenance without rendering those records as standalone course blocks.
 
 ## Coherence Constraints
 
@@ -249,28 +247,25 @@ Renderer-facing content still belongs in `modules[].sections[].content`; plannin
 - Each sub-unit or idea must be small enough to explain, source, and assess.
 - Introduce prerequisite concepts before advanced applications.
 - Keep terminology consistent across modules.
-- Use either `Module` or `Week` consistently in learner-facing titles. If module titles use `Week 1: ...`, summary titles and summary concept-card titles should use `Week`; if module titles use `Module 1: ...`, they should use `Module`.
-- Balance theory, examples, practice, and assessment.
-- Catalog-visible courses must contain actual learner-facing explanations, examples, activities, concept cards, summaries, and assessment sections. They must not read like placeholders or model instructions.
-- Generated courses must use the editor-native types in `packages/contracts/course-content-formats.json`, following their use cases and constraints. Project blocks may include nested rubric, submission, and grader workflow objects. Do not generate monolithic markdown, plain-string section content, or large nested concept-card payloads when smaller editable blocks are possible.
+- Use either `Module` or `Week` consistently in learner-facing titles.
+- Balance theory, examples, practice, and assessment across the Slideshow and Assessment artifacts.
+- Catalog-visible new courses must resolve actual learner-facing artifacts. They must not read like placeholders or model instructions.
+- Generated course section content may contain only independent Slideshow or Assessment artifact references as declared by `packages/contracts/course-content-formats.json`.
 - Prefer deeper coverage of fewer ideas over shallow lists of loosely related topics.
 - Cite sources for claims, readings, videos, examples, and imported content.
 - Do not blanket-cite the same full course source list on every section. Section source lists should be derived from that section's concept-source mapping, then sorted by course-wide citation number.
-- Inline `[n]` citations in text blocks should be used for source-backed claims when helpful, and must point to course-wide source index entries connected to that page or block through local `sourceIds`.
+- Citations should remain inside the supporting artifact and connect to the wrapper source references through stable source identifiers.
 - Do not let source availability alone dictate course structure; structure the course pedagogically, then find or create appropriate sourced content for each idea.
 
 ## Assessment Rules
 
 - Assessment can be satisfied by quizzes, longer tests, projects, labs, simulations, portfolio tasks, or rubric-graded submissions.
-- Quizzes must be assessment-only sections.
-- A quiz section must contain quiz blocks only.
-- Do not include instructional text, videos, readings, examples, source summaries, remediation, or project instructions inside a quiz section.
-- Put instruction first in a lesson section, then put the quiz in its own following section.
-- Use `pageType: "learn"` for instructional pages.
-- Use `pageType: "apply"` for quiz, assessment, practice, or other learner-action pages.
-- Quiz questions should assess concepts already taught or sourced in prior lesson sections.
+- Legacy quizzes remain assessment-only sections; new assessments are independent Assessment V1 artifacts.
+- An assessment section contains an Assessment artifact reference only. The artifact uses the Assessment V1 task contract.
+- Use `pageType: "learn"` for Slideshow instruction and `pageType: "apply"` for Assessment tasks.
+- Assessment tasks should assess objectives taught or sourced in prior Slideshow artifacts and assigned readings.
 - Treat `questions` or `questionBank` as the total question bank.
-- Real module quizzes should include at least 10 questions. More than 10 is acceptable when it improves concept coverage.
+- For a quiz task, choose a question count appropriate to the assessment plan. The legacy 10-question benchmark is not a universal format quota.
 - Each quiz question must use `question`, `options`, and `answers`.
 - `answers` must be an array of zero-based option indexes, such as `[0]`, not answer objects or answer IDs.
 - Use `questionsPerAttempt` only when each attempt should display a subset of the bank. Omit it or leave it blank to display the full bank.
@@ -284,21 +279,13 @@ Renderer-facing content still belongs in `modules[].sections[].content`; plannin
 - Quiz metadata should display current attempts over max attempts and elapsed time over max time.
 - Submitted quiz attempts should display their score in the center of that attempt's metadata row.
 
-## Editor-Native Content Block Rules
+## Independent Artifact Composition
 
-- Generated course content must be easy for a human to edit in the UI without structural repair.
-- Use `text` blocks for learner-facing prose.
-- Use `heading` blocks for visible labels such as `Concepts introduced`, `Module concepts`, and `Week concepts`.
-- Use one `conceptCard` block per concept, with `title` or `name` and `description`.
-- Use `video` blocks for source-backed videos and optional `clip` slices; do not add filler video titles by default.
-- Use `iframe` blocks for generic embeds.
-- Use `quiz` blocks only in assessment Apply sections.
-- Use `image` or `visual` blocks for diagrams, images, charts, or AI-generated visuals. Image/visual blocks should include `url` or `src`, required `alt`, optional `caption`, source IDs or generation provenance, and license/provenance metadata when applicable.
-- Dedicated flashcard and code blocks are not currently rendered. Add renderer support and catalog entries before generating them.
-- Use `project` blocks or dedicated project sections for applied work, including projects, labs, simulations, portfolio tasks, and practical exams. Projects should include instructions, artifact type, required evidence, source IDs, a rubric object, a submission policy, and grader workflow metadata.
-- Use rubric objects for project or non-quiz assessment grading. Rubrics should define criteria, performance levels, point or mastery rules, and feedback expectations.
-- Use submission objects for learner artifacts that may later be graded by an agent or human reviewer. Submission policies should choose one canonical `submissionType`, such as `text`, `link`, `doc`, `image`, or `file`. If a type can be submitted through multiple methods, record those methods separately in `submissionMethods`; do not enable every possible input field for one project.
-- Treat legacy `conceptCards` stacks as backward-compatible input only. New generated courses should prefer atomic `conceptCard` blocks so concepts can be dragged, edited, and deleted individually.
+- New generated course section content may contain only a `slideshow` reference on a Learn section or an `assessmentActivity` reference on an Apply section.
+- During generation, complete document snapshots may travel transiently inside these artifact blocks; publication persists them as immutable versioned artifacts and replaces snapshots with stable IDs and revisions.
+- All learner-facing instructions and content belong in those artifacts. The course wrapper retains structural and alignment metadata without rendering it as lesson content.
+- Use a native educational application's validated document and rendering/export capabilities for a domain-specific visualization when a suitable application exists. Preserve the structured source; select clean static output when supported or an interactive embed when learners benefit from manipulating it. Generic slide shapes are for conceptual illustration and unsupported visualization types.
+- Slide notes are the substantive spoken teaching script. They should teach the objective with grounded reasoning, examples, terminology, misconceptions, and conceptual relationships. Avoid arbitrary word counts and filler; ensure notes add to the visible slide rather than repeat it.
 
 ## Tutor, Grader, and Analytics Rules
 
@@ -310,30 +297,12 @@ Renderer-facing content still belongs in `modules[].sections[].content`; plannin
 - Analytics should be permissioned by course owner or deployment policy. Keep private learner progress, private submissions, and tutor conversations separate from aggregate course-health metrics.
 - Creator-facing or public metrics should use aggregate and unique-view counts without exposing personally identifiable learner data.
 
-## Concept Card Rules
+## Concept and Summary Metadata
 
-- Use editable `conceptCard` blocks to make introduced raw concepts explicit and easy to render with CSS.
-- Concept cards are raw concept inventories, not prose summaries, interpretations, advice, or explanations.
-- Each `conceptCard` block should contain one simple concept using `title` or `name` plus `description`.
-- Concept names should read like bullet-list terms: `HTTP request`, `CSS specificity`, `Training-serving skew`, `Gradient synchronization`.
-- Concept descriptions should be concise definitions of the concept, not prose summaries of the page.
-- Every non-assessment Learn page should end with a `heading` block titled `Concepts introduced`, followed by one `conceptCard` block per introduced concept.
-- Concept cards should read like a bullet list of actual course concepts, not generated interpretation or study advice.
-- Do not add concept cards to quiz-only Apply pages.
-- Do not write paragraph-length teaching content in concept cards.
-
-## Module Summary Rules
-
-- Every module/week should end with a concept inventory using the course's selected pacing label.
-- Mark module summaries with `sectionType: "summary"` when authoring JSON or backend-generated sections.
-- Mark module summaries with `pageType: "learn"`.
-- Summary sections are instructional Learn pages, not assessments.
-- Use one `heading` block titled `{PacingLabel} concepts`, such as `Module concepts` or `Week concepts`, followed by one `conceptCard` block per reviewed concept.
-- Pull the summary concepts from concept cards on the module's preceding Learn pages.
-- Summary concept cards should preserve `title` or `name`, `description`, and `sourceSectionId` so the UI can show the definition and later link back to the originating page.
-- Do not create summary cards named "Key concepts", "How the ideas connect", "Common pitfalls", or "What you can do now".
-- Do not add new concepts on the summary page unless they were introduced on a prior Learn page in the same module.
-- Do not mix quizzes into module summary sections.
+- Keep concept definitions, competency relationships, objective mappings, prerequisites, and provenance as structured planning and assessment metadata.
+- Do not require standalone concept-card blocks or learner-facing article sections in newly generated V1 courses.
+- Module summaries are optional. When they add instructional value, deliver them inside a Slideshow or Assessment artifact.
+- Legacy concept cards and summaries remain readable; do not emit them as direct course content for new V1 artifacts.
 
 ## Source Record Rules
 
@@ -356,15 +325,15 @@ Renderer-facing content still belongs in `modules[].sections[].content`; plannin
 - Frontend catalog intake must validate generated and remote courses before adding them to the learner catalog.
 - Backend publication must compute a quality report and set the snapshot to `published` only after the gate passes.
 - Course creation UI should remain locked until an active AI provider key and selected model are available.
-- Validation should reject missing modules, missing sections, missing `pageType`, mixed quiz/instruction sections, malformed project/rubric/submission blocks, missing concept cards on Learn pages, missing summary sections, and unresolved source IDs.
+- Validation should reject missing modules, missing sections, missing `pageType`, loose learner-facing blocks in new artifact-only courses, unversioned artifact references, and unresolved source IDs while preserving legacy compatibility. Legacy course content remains readable.
 - Validation errors should be surfaced as generation failures rather than silently accepting broken course data.
 
 ## Quality Eval Dimensions
 
 - `structure`: modules, section counts, and terminal module concept reviews.
-- `instructional_substance`: direct explanation, examples, practice prompts, and learn-page depth.
-- `assessment`: mastery evidence per module through quiz-only question banks, longer tests, projects, labs, simulations, portfolio tasks, or rubric-graded submissions. Quiz-style assessments need at least 10 questions and valid answer indexes.
-- `concepts`: concept-card presence, concept descriptions, and summary concepts linked back to source sections.
+- `instructional_substance`: depth and coherence of artifact explanations, examples, practice, and slide scripts.
+- `assessment`: mastery evidence per module through quiz-only question banks, longer tests, projects, labs, simulations, portfolio tasks, or rubric-graded submissions. Assessment task counts follow the plan; quiz answer indexes must still be valid.
+- `concepts`: measurable concept/objective coverage, competency relationships, and provenance metadata; concept cards are not required.
 - `source_grounding`: source records, source IDs, unresolved references, and section-level source coverage.
 - `media`: source-backed video coverage when reputable video material is available.
 - `specificity`: detection of placeholder prose, prompt-like instructions, repeated template titles, and generic course filler.
@@ -384,7 +353,7 @@ Renderer-facing content still belongs in `modules[].sections[].content`; plannin
 - Generate standalone Assessment V1 documents after the instructional stage. Use the actual prior slides and speaker scripts, worked examples, assigned readings, prior assignments, objectives, and prerequisites. Course sections reference exact `assessmentRef` and `assessmentVersion` values. Prefer a varied mix of supported tasks only where the learning objective warrants them; never add a quiz or instrument quota.
 - Use `reader` and `video` assessment tasks for bounded Library excerpts and video clips through the shared iframe host. Keep those tasks ungraded unless an actual deterministic grader exists and report viewing completion as participation, not comprehension.
 - Use current renderer-backed instrument configurations for focused demonstrations. Use the existing Quick Tools popup for temporary calculator/reference access; do not insert permanent utility components just to show tool availability.
-- Put a focused Periodic Table or Atom Studio demonstration in a slide as a registered `slide-application` object when it supports the learning objective. Use a separate `toolActivity` for learner practice or assignments. Nested permissions can only become more restrictive, and no grade or durable app state is implied.
+- Put a native application demonstration in a slide as a registered `slide-application` object when its available configuration supports the learning objective. Use a supported Assessment V1 task for learner practice when available; otherwise record a capability gap or select a sound alternative. New course sections must not contain standalone `toolActivity` blocks. Nested permissions can only become more restrictive, and no grade or durable app state is implied.
 - Choose media and instruments by educational value, without fixed slide/tool/video counts. Do not claim narration, synchronized captions, or progressive Blackboard playback until implemented and verified.
 - Course health status should use `unknown`, `healthy`, `watch`, or `needs_review`.
 - `unknown` means there is not enough feedback or eval evidence yet.

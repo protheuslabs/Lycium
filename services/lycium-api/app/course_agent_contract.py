@@ -10,6 +10,8 @@ from app.course_structure import is_concept_block as _is_concept_block
 from app.course_structure import is_concept_cards_block as _is_concept_cards_block
 from app.course_structure import source_record_ids as _source_record_ids
 
+ARTIFACT_ONLY_COMPOSITION = "independent-artifacts-v1"
+
 
 def _slug(value: str, fallback: str) -> str:
     cleaned = re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")
@@ -138,6 +140,8 @@ def validate_course_contract(course: dict[str, Any]) -> list[str]:
         pacing_label = "Module"
 
     declared_source_ids = _declared_source_ids(course, errors)
+    metadata = course.get("metadata") if isinstance(course.get("metadata"), dict) else {}
+    artifact_only = metadata.get("contentComposition") == ARTIFACT_ONLY_COMPOSITION
     referenced_source_ids: set[str] = set(str(source_id) for source_id in course.get("sourceIds", []) if source_id)
     other_label = "Week" if pacing_label == "Module" else "Module"
 
@@ -146,7 +150,7 @@ def validate_course_contract(course: dict[str, Any]) -> list[str]:
         if not isinstance(module, dict):
             errors.append(f"{location} must be an object.")
             continue
-        _validate_module(module, location, pacing_label, other_label, referenced_source_ids, errors)
+        _validate_module(module, location, pacing_label, other_label, referenced_source_ids, errors, artifact_only=artifact_only)
 
     if referenced_source_ids and declared_source_ids:
         missing_sources = sorted(referenced_source_ids - declared_source_ids)
@@ -165,6 +169,8 @@ def _validate_module(
     other_label: str,
     referenced_source_ids: set[str],
     errors: list[str],
+    *,
+    artifact_only: bool = False,
 ) -> None:
     if not module.get("id"):
         errors.append(f"{location} is missing id.")
@@ -178,11 +184,11 @@ def _validate_module(
     if not isinstance(sections, list) or not sections:
         errors.append(f"{location} must include sections.")
         return
-    if not isinstance(sections[-1], dict) or sections[-1].get("sectionType") != "summary":
+    if not artifact_only and (not isinstance(sections[-1], dict) or sections[-1].get("sectionType") != "summary"):
         errors.append(f"{location} must end with a summary section.")
 
     for section_index, section in enumerate(sections, start=1):
-        _validate_section(section, f"{location} section {section_index}", pacing_label, other_label, referenced_source_ids, errors)
+        _validate_section(section, f"{location} section {section_index}", pacing_label, other_label, referenced_source_ids, errors, artifact_only=artifact_only)
 
 
 def _validate_section(
@@ -192,6 +198,8 @@ def _validate_section(
     other_label: str,
     referenced_source_ids: set[str],
     errors: list[str],
+    *,
+    artifact_only: bool = False,
 ) -> None:
     if not isinstance(section, dict):
         errors.append(f"{section_location} must be an object.")
@@ -211,6 +219,32 @@ def _validate_section(
     for block in content:
         if isinstance(block, dict):
             referenced_source_ids.update(str(source_id) for source_id in block.get("sourceIds", []) if source_id)
+
+    if artifact_only:
+        if len(content) != 1:
+            errors.append(f"{section_location} must reference exactly one independent learning artifact.")
+        for block_index, block in enumerate(content, start=1):
+            location = f"{section_location} content[{block_index}]"
+            if not isinstance(block, dict) or block.get("type") not in {"slideshow", "assessmentActivity"}:
+                errors.append(f"{location} must reference an independent Slideshow or Assessment artifact; loose course content is not allowed.")
+                continue
+            if block.get("type") == "slideshow":
+                has_snapshot = isinstance(block.get("presentationDocument"), dict)
+                has_reference = isinstance(block.get("presentationRef"), str) and bool(block.get("presentationRef")) and type(block.get("presentationVersion")) is int and block["presentationVersion"] >= 1
+                if not (has_snapshot or has_reference):
+                    errors.append(f"{location} slideshow must include a presentation document or a versioned presentation reference.")
+                if section.get("pageType") != "learn":
+                    errors.append(f"{location} slideshow content must use pageType learn.")
+            else:
+                has_snapshot = isinstance(block.get("assessmentDocument"), dict)
+                has_reference = isinstance(block.get("assessmentRef"), str) and bool(block.get("assessmentRef")) and type(block.get("assessmentVersion")) is int and block["assessmentVersion"] >= 1
+                if not (has_snapshot or has_reference):
+                    errors.append(f"{location} assessment must include a document or a versioned assessment reference.")
+                if section.get("pageType") != "apply":
+                    errors.append(f"{location} assessment content must use pageType apply.")
+        if section.get("sectionType") == "summary" and section.get("pageType") != "learn":
+            errors.append(f"{section_location} summary artifact must use pageType learn.")
+        return
 
     if quiz_blocks:
         _validate_quiz_section(section, quiz_blocks, content, section_location, errors)

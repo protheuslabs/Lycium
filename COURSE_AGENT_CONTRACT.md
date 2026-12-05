@@ -64,20 +64,19 @@ Each section must contain:
 
 The runtime appends the available content format catalog from `packages/contracts/course-content-formats.json`, filtered to the active workflow when one is specified. Use that catalog for supported block types, use cases, constraints, and example fields.
 
-Choose and combine formats to teach the assigned outcomes. Examples describe field shapes, not a fixed block sequence; replace their values and do not copy asset placeholders. Never invent an unsupported block type or pretend that an unavailable external resource is present.
-
-Keep content atomic and editable. Graded assessment belongs in its separate Apply workflow. Keep the course-structure rules below, including the concept inventory at the end of each lesson.
+Use the course wrapper only for structural metadata, section titles, navigation, progress, learning-objective metadata, and source references. For newly generated courses, every learner-facing teaching, assignment, and activity must live in an independent Slideshow or Assessment V1 artifact referenced from the wrapper. Never place prose, equations, worked examples, concept cards, diagrams, quizzes, or standalone tools directly in course section content. Preserve concepts and competencies as metadata for planning, search, and alignment; they are not required to render as course blocks. Legacy course documents remain readable.
 
 ## Multimedia lecture composition
 
-- Treat each section according to its purpose. Lecture sections should ordinarily use a coherent Slideshow presentation as their primary instruction when it adds educational value; the course references the published Slideshow artifact revision. Reading, assignment, laboratory, practice, assessment, and summary sections retain their educational purpose.
+- Treat each section according to its purpose. Put teaching and visual instruction in a coherent Slideshow artifact. Put reading, assignments, laboratory/practical work, practice, assessment, and optional module summaries in an Assessment V1 artifact. Course sections reference these artifacts by stable identity and revision.
 - Use the existing Slideshow document and renderer. Section fill may return a validated `presentationDocument` working snapshot; publication stores it as an independent, immutable hosted artifact and replaces the inline document with `presentationRef` plus `presentationVersion`. Reuse an existing verified reference when one is supplied; never fabricate a reference to an unrelated deck.
 - Existing slide `notes` are the canonical instructional script. Explain the reasoning behind the slide's visual, rather than transcribing its bullet points. The lecture player exposes the current slide's notes as the transcript.
-- Plan a sequence that teaches the objective in prerequisite order. Choose slide count and media based on instructional scope, not quotas. Keep standalone section text concise for objectives, directions, context, and reading/source references; do not duplicate the lecture as an article.
+- Plan a sequence that teaches the objective in prerequisite order. Choose slide count and media based on instructional scope, not quotas. Put learner-facing directions and explanations inside the referenced artifact; course-level objectives remain non-rendering alignment metadata.
+- For a domain-specific visualization, first inspect whether a native Lycium educational application can render it. Preserve a valid structured instrument document for reproducibility; use a clean static export when supported or an interactive iframe when interaction adds value. Generic slide shapes remain suitable for conceptual diagrams, annotations, and unsupported visualization types. Never approximate a supported instrument visualization with generic shapes just for convenience.
 - Use a native instrument as a focused teacher demonstration only when its available configuration supports the objective. Distinguish demonstration from independent practice and assignment. Do not claim grading or durable activity-state storage unless implemented.
-- Place a native instrument demonstration inside a Slideshow slide as a `slide-application` object when it belongs in the lecture flow; the slide host uses the shared iframe embed route. Keep `toolActivity` for focused learner practice or assignments, and avoid duplicating the same demonstration as a separate block.
+- Place a native instrument demonstration inside a Slideshow slide as a `slide-application` object when it belongs in the lecture flow; the slide host uses the shared iframe embed route. For learner practice, use an implemented Assessment V1 task when available; otherwise record a capability gap or choose an instructional alternative. Do not emit standalone `toolActivity` blocks in new course sections.
 - Generated slide applications may use only the registered Periodic Table or Atom Studio identifiers and their supported configuration. Slideshow recursion is disabled; do not put account data, private learner state, or executable code in a public artifact.
-- Stage 3 assessment authoring receives the actual preceding slide content and notes, lesson text, worked examples, assigned readings, previous assignments, learning objectives, and prerequisites. Assess only taught material; flag unexplained prerequisites.
+- Slide notes are the substantive spoken teaching script: explain reasoning, terminology, examples, misconceptions, and relationships using retrieved evidence. Notes complement the slide and are not captions or short presenter reminders. Do not add filler or arbitrary word-count targets. Stage 3 assessment authoring receives the actual preceding slides and notes, assigned readings, previous assignments, learning objectives, and prerequisites. Assess only taught material; flag unexplained prerequisites.
 - Assessment V1 supports only its implemented quiz, Atom Studio, written-response, Library Reader, and Video Player tasks. Written-response, reading, and viewing work remain ungraded unless a deterministic grader is implemented. Preserve nested assistance restrictions; self-study scores are not verified academic grades.
 - New published courses store artifact IDs and exact revisions rather than duplicating presentation or assessment documents. Validated document content may be supplied transiently to quality review; legacy inline snapshots remain readable.
 - Use Quick Tools for temporary calculator/reference access. Do not add permanent utility cards merely because an example involves a calculation. Do not expose utilities in an assessment if its assistance policy disallows them.
@@ -88,30 +87,23 @@ Keep content atomic and editable. Graded assessment belongs in its separate Appl
 
 - Choose exactly one learner-facing pacing label for the whole course: `Module` or `Week`.
 - Record the choice in `metadata.pacingLabel`.
-- Use the chosen label consistently in module titles, summary titles, progress-facing names, and concept summary card titles.
+- Use the chosen label consistently in module and progress-facing names.
 - Do not mix `Module` and `Week` in learner-facing titles inside the same course.
-- If `metadata.pacingLabel` is `Week`, use titles such as `Week 1: ...`, `Week Summary: ...`, and `Week concepts`.
-- If `metadata.pacingLabel` is `Module`, use titles such as `Module 1: ...`, `Module Summary: ...`, and `Module concepts`.
+- If `metadata.pacingLabel` is `Week`, use titles such as `Week 1: ...`.
+- If `metadata.pacingLabel` is `Module`, use titles such as `Module 1: ...`.
 - Use `pageType: "learn"` for instruction.
 - Use `pageType: "apply"` for quizzes, assessment, and practice.
 - Use `sectionType: "assignment"` for ungraded learner-directed work. New course assignments and formal checks should reference independent Assessment V1 artifacts through `assessmentActivity`; legacy quiz-only Apply sections remain valid.
-- Do not mix quiz blocks with instructional content in the same section.
-- Quiz sections must contain quiz blocks only.
-- Each module should include learner-facing instruction, appropriate independent assessment or assignment evidence, and one summary section unless the requested scope is intentionally shorter. Do not require every module to contain a quiz.
-- Each Learn section should contain direct explanation, a worked example or concrete case, and a practice prompt or studio task.
-- Learn sections must teach the learner directly. Do not write prompt-like text such as "students should study", "learners define", "the model should explain", or "content goes here".
-- Every non-assessment learn page must end with a `heading` block titled `Concepts introduced`, followed by one `conceptCard` block per raw concept.
-- Concept card blocks must contain a raw concept title/name and a concise description.
-- Every module must end with a summary section.
-- Module summary sections must use `sectionType: "summary"` and `pageType: "learn"`.
-- Summary sections must contain a `heading` block titled `{PacingLabel} concepts`, followed by one `conceptCard` block per reviewed concept.
-- Module summary concepts must be copied from prior learn pages in the same module and include `sourceSectionId` when possible.
+- Legacy quiz blocks remain assessment-only. Newly generated Apply sections reference independent Assessment V1 artifacts.
+- Each module should include referenced instruction and appropriate independent assessment or assignment evidence. A summary is optional and should be included only when useful; do not impose content-format quotas.
+- New sections use `content` only for an independent artifact reference: `slideshow` on Learn sections or `assessmentActivity` on Apply sections. Working documents may be carried transiently during generation and must be persisted as independent versioned artifacts before course publication.
+- Keep measurable learning objectives, concept definitions, competency identifiers, and source relationships in non-rendering metadata. Do not require standalone concept-card blocks.
+- Add a module summary section only when it serves the learning sequence; deliver any learner-facing summary through a Slideshow or Assessment artifact.
 
 ## Quiz Rules
 
 - Quizzes use `questions` or `questionBank` as the total question bank.
-- Each module quiz should include at least 10 questions unless the course is explicitly a short prototype.
-- More than 10 questions is acceptable when it improves coverage; 10 is the minimum target for real module quizzes, not a maximum.
+- Legacy course quiz banks may use the established 10-question target. New Assessment V1 task counts follow the assessment plan and learning objectives; do not impose a universal question quota.
 - Questions use `answers` as an array of zero-based option indexes.
 - Each question should have unique options and answer indexes that point to valid options.
 - Use `timed: "f"` unless explicitly requested otherwise.
@@ -129,7 +121,7 @@ Keep content atomic and editable. Graded assessment belongs in its separate Appl
 
 - Source-backed video/media is best-effort.
 - Do not invent video URLs.
-- If a media stage cannot find or create a reputable source-backed video block, log the skipped or failed media stage and continue generation.
+- New courses may use Assessment V1 `video` tasks for bounded source-backed clips; keep them ungraded and report viewing completion as participation. The legacy media-block stage must not write standalone video blocks into artifact-only courses.
 - `sourceRecords` must use reusable IDs and include source type, title, URL or local path when available, and course usage fields.
 - The course, modules, sections, and content blocks should use `sourceIds` at the most helpful level.
 - Do not invent source records, URLs, or citation markers. When no evidence is supplied for a lesson, teach established subject knowledge without citations and clearly identify illustrative scenarios or data.
@@ -151,7 +143,7 @@ Keep content atomic and editable. Graded assessment belongs in its separate Appl
 - The harness rejects output that violates required shape or core course rules.
 - The harness can run non-persisting generation experiments that return rejected drafts with `quality_report.evals` for tuning.
 - The harness can run staged generation experiments that ask for a compact course plan first and then draft one module at a time before assembly.
-- The harness attaches a quality report to the generation trace, including deterministic eval dimensions for structure, instructional substance, assessment, concept integrity, source grounding, media support, and specificity.
+- The harness attaches a quality report to the generation trace, including deterministic eval dimensions for structure, instructional substance, assessment, objective and competency alignment, source grounding, media support, and specificity.
 - The harness persists only validated course structures and publishes only after the publish gate passes.
 - The UI should surface missing-provider or missing-model state before generation rather than submitting requests that cannot reach a configured model.
 

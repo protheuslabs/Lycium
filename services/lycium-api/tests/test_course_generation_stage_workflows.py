@@ -1231,6 +1231,86 @@ def test_section_fill_pins_valid_generated_presentation_snapshot_by_content_hash
     assert first["presentationDocument"] == presentation
 
 
+def test_artifact_only_section_fill_rejects_legacy_fallback_and_loose_content() -> None:
+    plan = {"id": "lesson", "title": "Lesson", "pageType": "learn", "sectionType": "lesson"}
+    outline = {"id": "module", "title": "Module 1", "contentComposition": "independent-artifacts-v1"}
+
+    missing = run_section_fill_workflow(plan, module_outline=outline)
+    loose = run_section_fill_workflow(
+        plan,
+        module_outline=outline,
+        generated_section={"id": "lesson", "title": "Lesson", "pageType": "learn", "content": [{"type": "text", "value": "Article content"}]},
+    )
+
+    assert missing["status"] == "failed"
+    assert loose["status"] == "failed"
+    assert any("loose learner-facing blocks" in issue["message"] for issue in loose["issues"])
+
+
+def test_artifact_only_apply_accepts_standalone_assessment_without_course_question_blocks() -> None:
+    module_outline = {"id": "module-1", "title": "Module 1", "contentComposition": "independent-artifacts-v1"}
+    lesson = {"id": "lesson-1", "title": "Lesson", "pageType": "learn", "sectionType": "lesson", "content": [{"type": "slideshow", "presentationRef": "presentation-1", "presentationVersion": 1}]}
+    assessment = {
+        "format": "lycium-assessment", "version": 1, "id": "assessment-1", "revision": 1,
+        "title": "Practice", "description": "Apply the taught method.", "grading": "graded", "passingScore": 70,
+        "completionPolicy": "all_tasks", "tasks": [{
+            "id": "question-1", "type": "quiz", "title": "Reasoning", "instructions": "Use the taught method.",
+            "data": {"questions": [{"id": "q1", "question": "A taught question?", "options": ["A", "B"], "answers": [0]}]},
+        }],
+    }
+    generated = {"id": "module-1-apply", "title": "Apply", "pageType": "apply", "sectionType": "assignment", "content": [{
+        "type": "assessmentActivity", "assessmentRef": "assessment-1", "assessmentVersion": 1, "assessmentDocument": assessment,
+    }]}
+
+    result = run_module_apply_section_workflow(module_outline, [lesson], generated_section=generated)
+
+    assert result["status"] == "passed"
+    assert result["artifacts"]["section"]["content"][0]["type"] == "assessmentActivity"
+
+
+def test_artifact_only_fixture_runs_slideshow_and_native_instrument_assessment_handoffs() -> None:
+    outline = {"id": "module-1", "title": "Module 1", "contentComposition": "independent-artifacts-v1", "learningObjectives": ["Explain a model using evidence."]}
+    atom_document = {"version": 1, "protons": 6, "neutrons": 6, "electrons": 6, "orbitals": [], "orbitalSource": "manual"}
+    style = {"stroke": "#172033", "fill": "transparent", "strokeWidth": 0, "fontSize": 28, "opacity": 1, "fontFamily": "sans-serif", "textAlign": "left", "dash": "solid", "fontWeight": 600}
+    presentation = {
+        "version": 1, "id": "fixture-lecture", "title": "A model and its evidence", "theme": "scientific-blue", "assets": [],
+        "courseAssociation": {"courseId": "fixture-course", "lessonId": "lesson-1", "resourceIds": []},
+        "slides": [{
+            "id": "slide-1", "title": "Model the claim", "layout": "blank", "background": "#ffffff",
+            "notes": "Interpret the model as evidence rather than as the phenomenon itself. Because every representation emphasizes selected features, compare what it preserves with what it leaves out. For example, ask which measured or observed relationships support the claim, then explain why a different representation could reveal another part of the same system.",
+            "learningObjectives": ["Explain a model using evidence."],
+            "objects": [{
+                "id": "app-1", "instanceId": "app-1-instance", "lineageId": "app-1-lineage", "type": "slide-application",
+                "applicationId": "atom-studio", "config": {"atomDocument": atom_document, "atomMode": "assessment"},
+                "interactionMode": "readonly", "permissions": {"allowInteraction": False, "allowAssistance": False},
+                "x": 100, "y": 100, "width": 500, "height": 360, "rotation": 0, "layer": 0, "style": style,
+            }],
+        }],
+    }
+    lesson_result = run_section_fill_workflow(
+        {"id": "lesson-1", "title": "Model and evidence", "pageType": "learn", "sectionType": "lesson"},
+        module_outline=outline,
+        generated_section={"id": "lesson-1", "title": "Model and evidence", "pageType": "learn", "sectionType": "lesson", "content": [{"type": "slideshow", "presentationDocument": presentation}]},
+    )
+    assessment = {
+        "format": "lycium-assessment", "version": 1, "id": "fixture-assessment", "revision": 1,
+        "title": "Use a model", "description": "Apply the preceding lesson.", "grading": "graded", "passingScore": 70,
+        "completionPolicy": "all_tasks", "tasks": [{
+            "id": "construct", "type": "atom", "title": "Construct a specified state", "instructions": "Use Atom Studio to produce the requested atomic configuration.",
+            "initialDocument": atom_document, "requirements": {"protons": 6, "neutrons": 8, "electrons": 6, "elementSymbol": "C", "massNumber": 14, "charge": 0},
+        }],
+    }
+    apply_result = run_module_apply_section_workflow(
+        outline, [lesson_result["artifacts"]["section"]],
+        generated_section={"id": "apply-1", "title": "Apply the model", "pageType": "apply", "sectionType": "assessment", "content": [{"type": "assessmentActivity", "assessmentRef": assessment["id"], "assessmentVersion": 1, "assessmentDocument": assessment}]},
+    )
+
+    assert lesson_result["status"] == "passed", lesson_result["issues"]
+    assert apply_result["status"] == "passed", apply_result["issues"]
+    assert lesson_result["artifacts"]["section"]["content"][0]["presentationDocument"]["slides"][0]["objects"][0]["config"]["atomDocument"] == atom_document
+    assert apply_result["artifacts"]["section"]["content"][0]["assessmentDocument"]["tasks"][0]["requirements"]["massNumber"] == 14
+
+
 def test_section_fill_rejects_unsupported_nested_presentation_applications() -> None:
     presentation = {
         "version": 1, "id": "deck", "title": "Nested", "theme": "scientific-blue", "assets": [],

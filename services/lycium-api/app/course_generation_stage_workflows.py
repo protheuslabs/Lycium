@@ -15,7 +15,7 @@ from datetime import UTC, datetime
 from typing import Any, Literal
 
 from app.course_agent_assembly import _coerce_generated_section, _module_lesson_outlines, _source_ids_from_outline
-from app.course_agent_staged_support import _infer_pacing_label, _normalize_summary_for_pacing, _with_generation_outline_metadata
+from app.course_agent_staged_support import _infer_pacing_label, _normalize_summary_for_pacing, _validate_generated_assessment_document, _with_generation_outline_metadata
 from app.course_coverage_checklists import (
     COURSE_COVERAGE_CHECKLIST_CONTRACT,
     build_course_coverage_checklist,
@@ -1532,6 +1532,16 @@ def run_section_fill_workflow(
     source_ids = _section_source_ids(section_plan, fallback_source_ids)
     role = str(section_plan.get("role") or "lesson")
     planned_section_row = planned_section if isinstance(planned_section, dict) else {}
+    artifact_only = isinstance(module_outline, dict) and module_outline.get("contentComposition") == "independent-artifacts-v1"
+    if artifact_only and not isinstance(generated_section, dict):
+        return _workflow_result(
+            stage="section_fill_generation",
+            contract_version=SECTION_FILL_CONTRACT,
+            status="failed",
+            issues=[_issue("error", "Artifact-only section fill requires a generated Slideshow V1 document; legacy prose fallback is disabled.", "content")],
+            metrics={"contentBlockCount": 0, "plannedSourceIdCount": len(source_ids)},
+            artifacts={"sectionPlan": section_plan, "plannedSection": planned_section_row},
+        )
     raw_section = (
         generated_section
         if isinstance(generated_section, dict)
@@ -1583,8 +1593,12 @@ def run_section_fill_workflow(
         block.setdefault("title", snapshot["title"])
     if not content_blocks:
         issues.append(_issue("error", "Section fill produced no content blocks.", "content"))
-    if role == "lesson" and not any(block.get("type") == "conceptCard" for block in content_blocks):
+    if not artifact_only and role == "lesson" and not any(block.get("type") == "conceptCard" for block in content_blocks):
         issues.append(_issue("warning", "Lesson section has no conceptCard blocks.", "content"))
+    if artifact_only:
+        artifact_error = _artifact_only_section_error(section, expected_type="slideshow", expected_page="learn")
+        if artifact_error:
+            issues.append(_issue("error", artifact_error, "content"))
     replaced_planned_empty_section = bool(planned_section_row and not _items(planned_section_row.get("content")) and content_blocks)
 
     return _workflow_result(
@@ -1681,6 +1695,30 @@ def _validate_generated_presentation(value: Any) -> str | None:
                     atom = config.get("atomDocument")
                     if atom is not None and (not isinstance(atom, dict) or atom.get("version") != 1 or not all(isinstance(atom.get(key), int) and not isinstance(atom.get(key), bool) and atom[key] >= 0 for key in ("protons", "neutrons", "electrons")) or not isinstance(atom.get("orbitals"), list) or atom.get("orbitalSource") not in ("generated", "manual")):
                         return "Generated Slideshow Atom Studio document is invalid."
+    return None
+
+
+def _artifact_only_section_error(section: dict[str, Any], *, expected_type: str, expected_page: str) -> str | None:
+    blocks = _items(section.get("content"))
+    if len(blocks) != 1 or blocks[0].get("type") != expected_type:
+        return f"New course sections must contain exactly one {expected_type} artifact and no loose learner-facing blocks."
+    block = blocks[0]
+    if section.get("pageType") != expected_page:
+        return f"{expected_type} artifacts require pageType {expected_page}."
+    if expected_type == "slideshow":
+        snapshot = block.get("presentationDocument")
+        if isinstance(snapshot, dict):
+            return _validate_generated_presentation(snapshot)
+        if not isinstance(block.get("presentationRef"), str) or not block.get("presentationRef") or type(block.get("presentationVersion")) is not int or block["presentationVersion"] < 1:
+            return "Slideshow artifact requires a document snapshot or a versioned artifact reference."
+    else:
+        snapshot = block.get("assessmentDocument")
+        if isinstance(snapshot, dict):
+            error = _validate_generated_assessment_document(snapshot)
+            if error:
+                return error
+        elif not isinstance(block.get("assessmentRef"), str) or not block.get("assessmentRef") or type(block.get("assessmentVersion")) is not int or block["assessmentVersion"] < 1:
+            return "Assessment artifact requires a document snapshot or a versioned artifact reference."
     return None
 
 
@@ -2420,6 +2458,34 @@ def run_module_apply_section_workflow(
         and str(section.get("pageType") or "learn") == "learn"
         and str(section.get("sectionType") or "lesson").lower() not in {"summary", "assessment"}
     ]
+    if module_outline.get("contentComposition") == "independent-artifacts-v1":
+        section = _coerce_generated_section(
+            generated_section if isinstance(generated_section, dict) else {},
+            fallback_id=f"{module_id}-apply",
+            fallback_title=f"Apply: {module_title}",
+            page_type="apply",
+            section_type="assessment",
+            source_ids=[],
+        )
+        section = _strip_source_id_refs(section)
+        section = _with_generation_outline_metadata(
+            section,
+            module_outline=module_outline,
+            section_outline={"id": section.get("id"), "title": section.get("title"), "learningObjectives": _strings(module_outline.get("learningObjectives")), "planningSource": "module_apply_section_workflow"},
+            source_ids=[],
+            role="assessment",
+        )
+        section = _strip_source_id_refs(section)
+        error = _artifact_only_section_error(section, expected_type="assessmentActivity", expected_page="apply")
+        issues = [] if error is None and lesson_sections else [_issue("error", error or "Assessment generation requires completed instructional sections first.", "content")]
+        return _workflow_result(
+            stage="module_apply_section_generation",
+            contract_version=MODULE_APPLY_SECTION_CONTRACT,
+            status=_status_from_issues(issues),
+            issues=issues,
+            metrics={"lessonSectionCount": len(lesson_sections), "contentBlockCount": len(_items(section.get("content"))), "assessmentKind": "standalone-artifact"},
+            artifacts={"section": section, "filledLessonSections": lesson_sections},
+        )
     concepts = _concept_cards_from_sections(lesson_sections)
     assessment_plan_report = run_module_assessment_plan_workflow(
         module_outline,
@@ -2642,6 +2708,7 @@ def run_module_summary_section_workflow(
         and str(section.get("pageType") or "learn") == "learn"
         and str(section.get("sectionType") or "lesson").lower() not in {"summary", "assessment"}
     ]
+    artifact_only = module_outline.get("contentComposition") == "independent-artifacts-v1"
     raw_section = (
         generated_section
         if isinstance(generated_section, dict)
@@ -2687,6 +2754,17 @@ def run_module_summary_section_workflow(
     section = _normalize_summary_for_pacing(section, label)
 
     content_blocks = _items(section.get("content"))
+    if artifact_only:
+        error = _artifact_only_section_error(section, expected_type="slideshow", expected_page="learn")
+        issues = [] if error is None and lesson_sections else [_issue("error", error or "An optional summary artifact requires completed instructional sections first.", "content")]
+        return _workflow_result(
+            stage="module_summary_section_generation",
+            contract_version=MODULE_SUMMARY_SECTION_CONTRACT,
+            status=_status_from_issues(issues),
+            issues=issues,
+            metrics={"lessonSectionCount": len(lesson_sections), "contentBlockCount": len(content_blocks), "summaryArtifact": True},
+            artifacts={"section": section, "filledLessonSections": lesson_sections},
+        )
     concept_blocks = [block for block in content_blocks if block.get("type") == "conceptCard"]
     quiz_blocks = [block for block in content_blocks if block.get("type") == "quiz"]
     issues: list[dict[str, Any]] = []
@@ -2735,7 +2813,7 @@ def run_module_assembly_workflow(
     issues: list[dict[str, Any]] = []
     if not sections:
         issues.append(_issue("error", "Module assembly produced no sections.", "sections"))
-    if not any(str(section.get("sectionType") or "") == "summary" for section in sections):
+    if module_outline.get("contentComposition") != "independent-artifacts-v1" and not any(str(section.get("sectionType") or "") == "summary" for section in sections):
         issues.append(_issue("error", "Module assembly must end with a summary section.", "sections"))
     if not any(str(section.get("pageType") or "") == "apply" for section in sections):
         issues.append(_issue("warning", "Module assembly has no apply/practice section yet.", "sections"))

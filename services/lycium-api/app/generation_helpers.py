@@ -8,27 +8,16 @@ from app.course_block_policy import supports_worked_example
 
 
 COURSE_GENERATION_RULES = (
-    "Quizzes are assessment-only sections. Do not mix instructional content and quiz content "
-    "inside the same generated section. Use pageType='learn' for instructional pages and "
-    "pageType='apply' for assessment or practice pages. Generated content must use the same atomic "
-    "editable blocks the UI creates: text, heading, conceptCard, equation, workedExample, video, iframe, and quiz. "
-    "Use equation for standalone formulas or symbolic relationships. Use workedExample only for quantitative, formal, "
-    "technical, or procedural problems where learners need repeatable work; do not use it for interpretive humanities "
-    "or social-science analysis, historical causation, literary interpretation, ethics discussion, or source-analysis prompts. End every "
-    "learn page with a heading block titled 'Concepts introduced' followed by one conceptCard block per "
-    "raw concept. Each conceptCard must include a short title/name and concise description. Module "
-    "summaries must be learn pages with a heading block titled according to the course pacing label, "
-    "such as 'Module concepts' or 'Week concepts', followed by one conceptCard per reviewed concept. "
-    "Choose exactly one learner-facing "
-    "pacing label, 'Module' or 'Week', record it in metadata.pacingLabel, and do not mix the two labels "
-    "in module titles, summary titles, or summary concept-card titles. "
-    "Do not use interpretive prose categories as concept cards. Quiz blocks may include maxAttempts "
-    "and timeLimitSeconds; omitted or blank values mean unlimited. showAnswers defaults to false, "
-    "but answers are shown after submission on the final allowed attempt. If source coverage is below "
-    "the course source policy, still generate a coherent module and section outline plus empty planned section "
-    "shells with handoff metadata for section fill. Mark the draft needs_sources with metadata.sourceGaps, and reserve source readiness as "
-    "a review and publication gate rather than an outline or course-access gate. Source IDs and citations must be scoped to the concepts actually "
-    "taught or assessed in that section; do not blanket-cite the full course source list on every page."
+    "For newly generated V1 courses, course sections are structural wrappers and their only learner-facing content is a "
+    "versioned independent Slideshow reference on Learn sections or Assessment V1 reference on Apply sections. "
+    "Do not emit loose prose, equations, examples, concept cards, diagrams, quizzes, or tool activities in course sections. "
+    "Keep concepts, objectives, competencies, and provenance as non-rendering metadata; legacy course documents remain readable. "
+    "Use the artifact contracts and renderer-backed format catalog for actual learner content. Slideshow notes are substantive, "
+    "source-grounded teaching scripts that complement visible slides, without arbitrary length quotas or filler. Prefer an existing "
+    "native educational renderer for domain-specific visuals and preserve its structured source document; use static export or the "
+    "shared iframe host as appropriate. Keep this capability-selection policy subject-independent. "
+    "Select one course pacing label consistently. If source coverage is insufficient, preserve a needs_sources draft and structured gaps; "
+    "source readiness gates review/publication, not outline generation or public access. Scope citations to evidence actually used."
 )
 
 

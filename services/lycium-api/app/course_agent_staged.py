@@ -549,6 +549,7 @@ def generate_course_with_agent_staged(
         plan["courseTemplate"] = course_template
 
     title = str(plan.get("title") or "Generated course")
+    plan["contentComposition"] = "independent-artifacts-v1"
     plan["sourceCorpusSynthesis"] = source_corpus.synthesis
     plan["inputArtifacts"] = source_corpus.input_artifacts
     pacing_label = _infer_pacing_label(plan)
@@ -565,6 +566,8 @@ def generate_course_with_agent_staged(
         benchmark_context=None if course_build_outline_plan or model_curriculum else benchmark_context,
     )
     module_outlines = _apply_course_template_coverage_to_modules(module_outlines, course_template)
+    for module_outline in module_outlines:
+        module_outline["contentComposition"] = "independent-artifacts-v1"
     module_planning_source = (
         str(course_build_outline_plan.get("planningSource") or "course_build_outline")
         if course_build_outline_plan
@@ -806,6 +809,8 @@ def generate_course_with_agent_staged(
         "sourceRecords": source_records,
         "metadata": {
             "pacingLabel": pacing_label,
+            "contentComposition": "independent-artifacts-v1",
+            "contentComposition": "independent-artifacts-v1",
             "scope": plan.get("scope") if isinstance(plan.get("scope"), dict) else {},
             "generationPlan": {
                 "status": ["scope_drafted", "modules_drafted"],

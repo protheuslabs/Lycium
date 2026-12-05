@@ -42,7 +42,7 @@ def _llm_messages(
         "curriculum_benchmark_context": benchmark_context or {},
         "curriculum_benchmark_rule": (
             "Use curriculum_benchmark_context as the requirement skeleton when present. "
-            "Required topics must appear in module objectives, concept cards, assessments, and source mappings. "
+            "Required topics must appear in module objectives, assessment alignment metadata, and source mappings. "
             "Optional topics may be enrichment, alternate paths, or later modules."
         ),
         "course_short_description": "Return a top-level shortDescription: one concise sentence for catalog cards.",
@@ -55,21 +55,15 @@ def _llm_messages(
         "course_shape": "Lycium course wrapper with curriculum hierarchy, learning objectives, source records, and versioned references to independent Slideshow and Assessment artifacts; legacy learn/apply blocks remain readable.",
         "critical_renderer_rules": [
             "Every section.content MUST be an array of block objects, never a plain string.",
-            "Text blocks use {\"type\":\"text\",\"heading\":\"...\",\"value\":\"...\"}.",
-            "Use the same editable blocks a human can add in the UI: text, heading, conceptCard, equation, workedExample, image/visual, video, iframe, toolActivity, slideshow, quiz, and project.",
-            "For lecture-based Learn sections, use Slideshow as the primary instructional medium when educationally useful; existing slide notes are the canonical explanatory script/transcript, and surrounding section prose should not duplicate the full lecture.",
+            "For newly generated V1 courses, use only independent Slideshow and Assessment V1 artifacts as learner-facing content. The course wrapper contains structure, section titles, objectives and competency metadata, progress, and source references; never put prose, equations, examples, concept cards, diagrams, quizzes, or tools directly into course section content. Legacy documents remain readable.",
+            "For Learn sections, place all substantive teaching in Slideshow. Slide notes are the substantive, source-grounded teaching script and transcript, not captions or short presenter reminders. Explain reasoning, terminology, examples, misconceptions, and relationships; notes and visible slide content must complement one another without arbitrary length targets or filler.",
             "A section-fill stage may author a complete version-1 presentationDocument working snapshot. At publication, Lycium persists it as an independently versioned Slideshow artifact and the course wrapper stores only presentationRef plus presentationVersion. Reuse a verified published reference when one is supplied.",
             "Within slide objects, only use registered slide-application identifiers periodic-table and atom-studio, supported configuration fields, and explicit interaction/assistance permissions. Do not embed Slideshow recursively, include executable code, or imply grading or durable app-state persistence.",
-            "Use toolActivity for learner practice or assignments when appropriate, not as a redundant copy of a lecture demonstration. Use Quick Tools for incidental calculator/reference needs instead of permanent utility cards; do not select media to satisfy quotas.",
+            "Choose an instructional application based on the learning objective and actual supported capabilities, without subject-specific branching or format quotas. For a domain-specific visualization, prefer the relevant native educational application's validated structured document and render/export capability over a hand-drawn approximation. Preserve that source document; use a clean static export when supported or an iframe embed when interaction adds value. Generic slide shapes remain appropriate for conceptual illustrations and unsupported visualizations.",
             "Do not imply narration, synchronized captions, video timelines, or progressive Blackboard playback unless the available renderer explicitly supports them.",
-            "Use equation blocks for standalone formulas, symbolic relationships, or calculation lines.",
-            "Use workedExample blocks only for quantitative, formal, technical, or procedural examples where learners need problem/given/find/steps/answer/check structure.",
-            "Do not use workedExample blocks for interpretive humanities or social-science analysis, historical causation, literary interpretation, ethics discussion, or source-analysis prompts; use text practice blocks instead.",
-            "Every non-summary Learn section ends with {\"type\":\"heading\",\"title\":\"Concepts introduced\"} followed by one {\"type\":\"conceptCard\",\"title\":\"...\",\"description\":\"...\"} block per concept.",
-            "Every module has appropriate mastery evidence. New assessment work should use an independent lycium-assessment V1 document referenced by assessmentRef and assessmentVersion; legacy quiz blocks remain supported.",
-            "Question-bank quizzes ordinarily contain at least 10 questions; short formative checks may be smaller when their instructional purpose warrants it.",
-            "Quiz questions MUST use {\"id\":\"q1\",\"question\":\"...\",\"options\":[\"...\"],\"answers\":[0],\"multiple\":false}; answers are zero-based option indexes, not answer objects.",
-            "Every module ends with one summary section containing a heading titled \"Module concepts\" or \"Week concepts\" followed by one conceptCard block per reviewed concept.",
+            "Store concept definitions, competency IDs, prerequisite relationships, objective mappings, and source provenance as non-rendering metadata for planning, retrieval, and assessment alignment. Do not require concept-card blocks in the course wrapper.",
+            "Assignments and mastery evidence belong in independent Assessment V1 documents referenced by assessmentRef and assessmentVersion. Assessment task formats and grading rules are defined by the Assessment contract, not course section blocks.",
+            "A module summary is optional; when useful, deliver it inside an independent Slideshow or Assessment artifact rather than as loose course text.",
         ],
         "minimal_section_example": {
             "id": "module-1-section-1",
@@ -77,38 +71,11 @@ def _llm_messages(
             "pageType": "learn",
             "sectionType": "lesson",
             "sourceIds": ["source-1"],
+            "learningObjectives": ["Measurable objective retained as non-rendering alignment metadata."],
             "content": [
-                {"type": "text", "heading": "Explanation", "value": "Teach the idea directly in learner-facing prose."},
-                {"type": "text", "heading": "Guided practice", "value": "Ask the learner to apply the idea with evidence, reasoning, or a short activity."},
-                {
-                    "type": "heading",
-                    "title": "Concepts introduced",
-                },
-                {"type": "conceptCard", "title": "Raw concept name", "description": "Concise definition."},
+                {"type": "slideshow", "title": "Focused instruction", "presentationRef": "published-presentation-id", "presentationVersion": 1},
             ],
         },
-        "optional_quantitative_or_procedural_blocks": [
-            {
-                "type": "equation",
-                "title": "Relationship",
-                "equations": ["target = known relationship"],
-                "notation": "ascii",
-                "caption": "Use readable ASCII math and include units when relevant.",
-            },
-            {
-                "type": "workedExample",
-                "title": "Worked example",
-                "problem": "Solve a concrete quantitative, formal, technical, or procedural problem.",
-                "given": ["Known value, condition, formula, or constraint."],
-                "find": ["Target value, classification, output, or procedure result."],
-                "steps": [
-                    {"explanation": "Set up the relationship or procedure.", "equation": "target = known relationship"},
-                    {"explanation": "Substitute, simplify, compute, or execute the rule.", "equation": "target = simplified result"},
-                ],
-                "workedAnswer": "Final answer with units or interpretation.",
-                "check": "Check the units, sign, direction, assumption, or practical meaning.",
-            },
-        ],
     }
 
     return [
@@ -117,7 +84,7 @@ def _llm_messages(
             "content": (
                 f"{load_behavioral_contract()}\n\n"
                 "Return only one valid JSON object. Do not wrap it in markdown. "
-                "Prefer 2-4 learn sections, 1 quiz-only apply section, and 1 summary section per module unless the prompt requires more. "
+                "Plan sections to match curriculum scope. Use Learn sections for referenced Slideshow artifacts and Apply sections for referenced Assessment V1 artifacts. Add a summary artifact only when it serves the learning sequence; do not impose section, quiz, or summary quotas. "
                 "If section.content is a string instead of an array of typed block objects, the output fails."
             ),
         },

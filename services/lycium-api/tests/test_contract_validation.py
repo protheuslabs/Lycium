@@ -41,6 +41,33 @@ def test_backend_rejects_shared_invalid_course_fixture() -> None:
     assert any("mixes quiz blocks with non-quiz content" in error for error in errors)
 
 
+def test_artifact_only_course_accepts_independent_versioned_references_and_optional_summary() -> None:
+    course = read_fixture("valid-course.json")
+    course["metadata"]["contentComposition"] = "independent-artifacts-v1"
+    for module in course["modules"]:
+        module["sections"] = [section for section in module["sections"] if section.get("sectionType") != "summary"]
+        for index, section in enumerate(module["sections"], start=1):
+            if section.get("pageType") == "apply":
+                section["sectionType"] = "assignment"
+                section["content"] = [{"type": "assessmentActivity", "assessmentRef": f"assessment-{module['id']}-{index}", "assessmentVersion": 1}]
+            else:
+                section["sectionType"] = "lesson"
+                section["content"] = [{"type": "slideshow", "presentationRef": f"presentation-{module['id']}-{index}", "presentationVersion": 1}]
+
+    assert validate_course_contract(course) == []
+
+
+def test_artifact_only_course_deterministically_rejects_loose_learner_content() -> None:
+    course = read_fixture("valid-course.json")
+    course["metadata"]["contentComposition"] = "independent-artifacts-v1"
+    section = course["modules"][0]["sections"][0]
+    section["content"] = [{"type": "text", "value": "Loose instruction must be in a Slideshow artifact."}]
+
+    errors = validate_course_contract(course)
+
+    assert any("independent Slideshow or Assessment artifact" in error for error in errors)
+
+
 def test_source_integrity_counts_legacy_concept_card_block_source_ids_as_direct_coverage() -> None:
     course = {
         "title": "Source Coverage Test",
