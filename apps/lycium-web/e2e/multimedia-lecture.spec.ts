@@ -16,7 +16,7 @@ test("artifact-first chemistry instruction and nested Atom Studio activity rende
   await openSection(page, /1\.1 Atomic identity and subatomic particles/);
 
   const lecture = page.frameLocator('iframe[title="Lecture: Atomic identity and subatomic particles"]');
-  await expect(page.locator('iframe[title="Lecture: Atomic identity and subatomic particles"]')).toHaveAttribute("src", /\/Lycium\/embed\/slideshow\?layout=responsive/);
+  await expect(page.locator('iframe[title="Lecture: Atomic identity and subatomic particles"]')).toHaveAttribute("src", /\/Lycium\/embed\/slideshow\?build=[^&]+&layout=responsive/);
   await expect(page.locator(".content-view--artifact")).toBeVisible();
   const initialViewportWidth = page.viewportSize()?.width ?? 1280;
   const initialArtifactWidth = await page.locator(".content-view--artifact").evaluate(node => node.getBoundingClientRect().width);
@@ -59,7 +59,7 @@ test("CHEM 1210 electronic structure lecture, native explorations, and assessmen
   await openSection(page, /Electronic Structure and Periodicity — 50-minute instructional lecture/);
 
   const presentationFrame = page.locator('iframe[title="Lecture: Electronic Structure and Periodicity — General Chemistry I"]');
-  await expect(presentationFrame).toHaveAttribute("src", /\/Lycium\/embed\/slideshow\?layout=responsive/);
+  await expect(presentationFrame).toHaveAttribute("src", /\/Lycium\/embed\/slideshow\?build=[^&]+&layout=responsive/);
   const lecture = page.frameLocator('iframe[title="Lecture: Electronic Structure and Periodicity — General Chemistry I"]');
   await expect(lecture.getByRole("heading", { name: "Electronic Structure and Periodicity — General Chemistry I" })).toBeVisible();
   await expect(lecture.getByLabel(/Transcript for Electronic structure and periodicity/)).toContainText("electron arrangements of atoms");
@@ -127,6 +127,8 @@ test("lecture narration reads the slide script, resumes, and advances automatica
   await page.getByRole("button", { name: /Module 3: Electronic Structure and Periodicity/ }).click();
   await openSection(page, /Electronic Structure and Periodicity — 50-minute instructional lecture/);
   const lecture = page.frameLocator('iframe[title="Lecture: Electronic Structure and Periodicity — General Chemistry I"]');
+  const lectureFrame = page.locator('iframe[title="Lecture: Electronic Structure and Periodicity — General Chemistry I"]');
+  await expect(lectureFrame).toHaveAttribute("src", /build=/);
   await expect(lecture.getByRole("slider", { name: "Narration volume" })).toBeVisible();
   await lecture.getByLabel("Narration speed").selectOption("1.25");
   const volume = lecture.getByLabel("Narration volume");

@@ -7,6 +7,7 @@ import { fitProportionally } from "./proportionalLayout";
 
 const configuredBasePath = process.env.NEXT_PUBLIC_LYCIUM_BASE_PATH ?? "/Lycium";
 const embedBasePath = configuredBasePath === "/" ? "" : configuredBasePath.replace(/\/$/, "");
+const embedBuildVersion = process.env.NEXT_PUBLIC_LYCIUM_BUILD_SHA ?? "development";
 
 type Props = {
   applicationId: EmbedApplicationId;
@@ -37,7 +38,11 @@ export default function NativeApplicationEmbed({ applicationId, config = {}, per
   const fit = fitProportionally(available.width, available.height, descriptor.viewport.width, descriptor.viewport.height);
   // Keep the URL identical during server render and hydration. The browser-path
   // helper depends on window.location and emitted an unprefixed iframe src in SSR.
-  const framePath = useMemo(() => `${embedBasePath}/embed/${applicationId}${responsiveLayout ? "?layout=responsive" : ""}`, [applicationId, responsiveLayout]);
+  const framePath = useMemo(() => {
+    const params = new URLSearchParams({ build: embedBuildVersion });
+    if (responsiveLayout) params.set("layout", "responsive");
+    return `${embedBasePath}/embed/${applicationId}?${params.toString()}`;
+  }, [applicationId, responsiveLayout]);
   const permissionKey = `${permissions.allowInteraction}:${permissions.allowAssistance}`;
   const serializedConfig = JSON.stringify(config);
   const normalizedConfig = useMemo(() => {
