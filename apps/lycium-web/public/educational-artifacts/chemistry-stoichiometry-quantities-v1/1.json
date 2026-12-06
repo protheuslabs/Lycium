@@ -1,0 +1,1405 @@
+{
+  "id": "chemistry-stoichiometry-quantities-v1",
+  "artifact_type": "slideshow",
+  "title": "Reaction Stoichiometry: Ratios, Limiting Reactants, and Yield",
+  "description": "Supervised-agent-authored instructional deck with worked calculations, substantive lecture scripts, and a native Molecule Studio capture.",
+  "visibility": "public",
+  "discoverable": false,
+  "revision": 1,
+  "document": {
+    "version": 1,
+    "id": "chemistry-stoichiometry-quantities-v1",
+    "title": "Reaction Stoichiometry: Ratios, Limiting Reactants, and Yield",
+    "theme": "scientific-blue",
+    "slides": [
+      {
+        "id": "chemistry-stoichiometry-quantities-v1-slide-01",
+        "title": "A balanced equation is a quantitative map",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "The coefficients in a balanced chemical equation express relative amounts of reacting entities. For nitrogen reacting with hydrogen to form ammonia, N₂ + 3H₂ → 2NH₃ means two nitrogen molecules react with six hydrogen molecules to make four ammonia molecules, or one mole of nitrogen reacts with three moles of hydrogen to make two moles of ammonia. The coefficients describe a ratio, not a fixed batch size. Multiplying every coefficient by the same factor leaves the ratio unchanged. Before using any ratio, confirm the equation is balanced; otherwise the relationship does not conserve atoms and cannot support a valid quantitative calculation.",
+        "learningObjectives": [
+          "Interpret coefficients as relative particle or mole amounts in a balanced equation."
+        ],
+        "transition": "instant",
+        "objects": [
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-01-eyebrow",
+            "type": "text",
+            "x": 64,
+            "y": 34,
+            "width": 1050,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#315b88",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 15,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "GENERAL CHEMISTRY  ·  INSTRUCTION",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-01-eyebrow-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-01-eyebrow-lineage"
+          },
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-01-title",
+            "type": "text",
+            "x": 64,
+            "y": 76,
+            "width": 1145,
+            "height": 86,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "A balanced equation is a quantitative map",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-01-title-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-01-title-lineage"
+          },
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-01-ammonia-equation",
+            "type": "equation",
+            "x": 80,
+            "y": 195,
+            "width": 745,
+            "height": 92,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#123969",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 40,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "latex": "\\mathrm{N_2 + 3H_2 \\rightarrow 2NH_3}",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-01-ammonia-equation-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-01-ammonia-equation-lineage"
+          },
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-01-ammonia-visual",
+            "type": "instrument",
+            "x": 855,
+            "y": 215,
+            "width": 300,
+            "height": 205,
+            "rotation": 0,
+            "layer": 1,
+            "locked": true,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 30,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "assetId": "chemistry-stoichiometry-quantities-v1-slide-01-ammonia-asset",
+            "toolType": "molecule",
+            "documentVersion": 1,
+            "sourceDocument": {
+              "version": 1,
+              "atoms": [
+                {
+                  "id": "n",
+                  "element": "N",
+                  "x": 0,
+                  "y": 0,
+                  "formalCharge": 0,
+                  "lonePairs": 1
+                },
+                {
+                  "id": "h1",
+                  "element": "H",
+                  "x": 0,
+                  "y": -85,
+                  "formalCharge": 0,
+                  "lonePairs": 0
+                },
+                {
+                  "id": "h2",
+                  "element": "H",
+                  "x": 80,
+                  "y": 55,
+                  "formalCharge": 0,
+                  "lonePairs": 0
+                },
+                {
+                  "id": "h3",
+                  "element": "H",
+                  "x": -80,
+                  "y": 55,
+                  "formalCharge": 0,
+                  "lonePairs": 0
+                }
+              ],
+              "bonds": [
+                {
+                  "id": "b1",
+                  "source": "n",
+                  "target": "h1",
+                  "order": 1
+                },
+                {
+                  "id": "b2",
+                  "source": "n",
+                  "target": "h2",
+                  "order": 1
+                },
+                {
+                  "id": "b3",
+                  "source": "n",
+                  "target": "h3",
+                  "order": 1
+                }
+              ]
+            },
+            "renderOptions": {
+              "displayMode": "model",
+              "background": "transparent",
+              "renderer": "molecule-studio:MoleculeDiagram",
+              "sourceSchema": "lycium-molecule-v1"
+            },
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-01-ammonia-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-01-ammonia-lineage"
+          },
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-01-caption",
+            "type": "text",
+            "x": 90,
+            "y": 420,
+            "width": 1040,
+            "height": 72,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#536b84",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 21,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "One NH₃ molecule contains one N and three H atoms. A coefficient counts entities or moles.",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-01-caption-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-01-caption-lineage"
+          }
+        ]
+      },
+      {
+        "id": "chemistry-stoichiometry-quantities-v1-slide-02",
+        "title": "The mole ratio comes from coefficients",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "In a balanced equation, the coefficient ratio can convert moles of one species into moles of another. For the ammonia reaction, the ratio 2 mol NH₃ / 3 mol H₂ is chosen when hydrogen is given and ammonia is requested. The H₂ unit cancels, leaving mol NH₃. Ratios can be reversed only when the known and desired species are reversed. Do not use a coefficient ratio directly on grams: coefficients relate amounts in moles, while grams must first be converted using molar mass.",
+        "learningObjectives": [
+          "Select and apply a stoichiometric mole ratio with units that cancel correctly."
+        ],
+        "transition": "instant",
+        "objects": [
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-02-eyebrow",
+            "type": "text",
+            "x": 64,
+            "y": 34,
+            "width": 1050,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#315b88",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 15,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "GENERAL CHEMISTRY  ·  INSTRUCTION",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-02-eyebrow-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-02-eyebrow-lineage"
+          },
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-02-title",
+            "type": "text",
+            "x": 64,
+            "y": 76,
+            "width": 1145,
+            "height": 86,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "The mole ratio comes from coefficients",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-02-title-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-02-title-lineage"
+          },
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-02-mole-ratio",
+            "type": "equation",
+            "x": 95,
+            "y": 215,
+            "width": 560,
+            "height": 105,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#123969",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 34,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "latex": "\\frac{2\\ \\mathrm{mol\\ NH_3}}{3\\ \\mathrm{mol\\ H_2}}",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-02-mole-ratio-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-02-mole-ratio-lineage"
+          },
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-02-sequence",
+            "type": "text",
+            "x": 710,
+            "y": 235,
+            "width": 440,
+            "height": 100,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 26,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "Given moles → coefficient ratio → moles sought",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-02-sequence-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-02-sequence-lineage"
+          },
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-02-unit-check",
+            "type": "text",
+            "x": 95,
+            "y": 500,
+            "width": 980,
+            "height": 56,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#315b88",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 21,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "Write units around the ratio; they show which way the conversion must face.",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-02-unit-check-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-02-unit-check-lineage"
+          }
+        ]
+      },
+      {
+        "id": "chemistry-stoichiometry-quantities-v1-slide-03",
+        "title": "A mole-to-mole calculation",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "Suppose 5.00 mol H₂ reacts with nitrogen in excess. Multiply by 2 mol NH₃ for every 3 mol H₂. The H₂ unit cancels and the result is 3.333… mol NH₃, reported as 3.33 mol at three significant figures. The phrase “in excess” matters: it tells us not to limit the calculation by the other reactant. Without that condition or an amount for nitrogen, this is a potential yield assuming enough nitrogen is available, not a prediction that the reaction will produce that amount in practice.",
+        "learningObjectives": [
+          "Calculate a mole quantity from a supplied reactant amount and an explicit excess assumption."
+        ],
+        "transition": "instant",
+        "objects": [
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-03-eyebrow",
+            "type": "text",
+            "x": 64,
+            "y": 34,
+            "width": 1050,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#315b88",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 15,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "GENERAL CHEMISTRY  ·  INSTRUCTION",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-03-eyebrow-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-03-eyebrow-lineage"
+          },
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-03-title",
+            "type": "text",
+            "x": 64,
+            "y": 76,
+            "width": 1145,
+            "height": 86,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "A mole-to-mole calculation",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-03-title-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-03-title-lineage"
+          },
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-03-worked-ratio",
+            "type": "equation",
+            "x": 80,
+            "y": 220,
+            "width": 1100,
+            "height": 110,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#123969",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 31,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "latex": "5.00\\ \\mathrm{mol\\ H_2}\\times\\frac{2\\ \\mathrm{mol\\ NH_3}}{3\\ \\mathrm{mol\\ H_2}}=3.33\\ \\mathrm{mol\\ NH_3}",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-03-worked-ratio-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-03-worked-ratio-lineage"
+          },
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-03-interpret",
+            "type": "text",
+            "x": 90,
+            "y": 430,
+            "width": 1040,
+            "height": 80,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 23,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "The balanced equation supplies the conversion factor; “excess N₂” supplies the limiting-reactant assumption.",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-03-interpret-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-03-interpret-lineage"
+          }
+        ]
+      },
+      {
+        "id": "chemistry-stoichiometry-quantities-v1-slide-04",
+        "title": "Mass-to-mass work needs three conversions",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "For a mass-to-mass problem, coefficients are only the middle step. Convert grams of the given substance to moles using its molar mass, use the balanced-equation mole ratio, then convert moles of the requested substance back to grams. In magnesium oxide formation, 2Mg + O₂ → 2MgO, the Mg:MgO mole ratio is 1:1. If oxygen is in excess, 10.0 g Mg corresponds to 0.4114 mol Mg, then 0.4114 mol MgO, then about 16.6 g MgO. State the excess assumption and keep units visible at each factor.",
+        "learningObjectives": [
+          "Set up a mass-to-mass stoichiometric calculation using molar mass and coefficient ratios."
+        ],
+        "transition": "instant",
+        "objects": [
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-04-eyebrow",
+            "type": "text",
+            "x": 64,
+            "y": 34,
+            "width": 1050,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#315b88",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 15,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "GENERAL CHEMISTRY  ·  INSTRUCTION",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-04-eyebrow-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-04-eyebrow-lineage"
+          },
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-04-title",
+            "type": "text",
+            "x": 64,
+            "y": 76,
+            "width": 1145,
+            "height": 86,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "Mass-to-mass work needs three conversions",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-04-title-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-04-title-lineage"
+          },
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-04-mass-path",
+            "type": "equation",
+            "x": 80,
+            "y": 205,
+            "width": 1120,
+            "height": 90,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#123969",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 31,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "latex": "\\mathrm{g\\ Mg\\rightarrow mol\\ Mg\\rightarrow mol\\ MgO\\rightarrow g\\ MgO}",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-04-mass-path-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-04-mass-path-lineage"
+          },
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-04-worked",
+            "type": "text",
+            "x": 95,
+            "y": 355,
+            "width": 1050,
+            "height": 170,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "10.0 g Mg ÷ 24.305 g mol⁻¹ = 0.4114 mol Mg\n1:1 ratio → 0.4114 mol MgO\n× 40.304 g mol⁻¹ = 16.6 g MgO",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-04-worked-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-04-worked-lineage"
+          }
+        ]
+      },
+      {
+        "id": "chemistry-stoichiometry-quantities-v1-slide-05",
+        "title": "Dimensional analysis exposes setup errors",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "The same magnesium calculation can be written as one chain so cancellations are visible. Begin with 10.0 g Mg; multiply by one mole Mg per 24.305 g Mg; multiply by two moles MgO per two moles Mg; then multiply by 40.304 g MgO per mole MgO. Grams Mg, moles Mg, and moles MgO cancel in order, leaving grams MgO. If a unit remains in the denominator or the desired unit never appears, the factor is probably inverted. This method is more reliable than memorizing a single formula because it adapts to different given and requested quantities.",
+        "learningObjectives": [
+          "Use unit cancellation to diagnose a stoichiometric factor orientation."
+        ],
+        "transition": "instant",
+        "objects": [
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-05-eyebrow",
+            "type": "text",
+            "x": 64,
+            "y": 34,
+            "width": 1050,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#315b88",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 15,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "GENERAL CHEMISTRY  ·  INSTRUCTION",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-05-eyebrow-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-05-eyebrow-lineage"
+          },
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-05-title",
+            "type": "text",
+            "x": 64,
+            "y": 76,
+            "width": 1145,
+            "height": 86,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "Dimensional analysis exposes setup errors",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-05-title-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-05-title-lineage"
+          },
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-05-dimension-chain",
+            "type": "equation",
+            "x": 65,
+            "y": 205,
+            "width": 1150,
+            "height": 130,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#123969",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 25,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "latex": "10.0\\,\\mathrm{g\\ Mg}\\times\\frac{1\\,\\mathrm{mol\\ Mg}}{24.305\\,\\mathrm{g\\ Mg}}\\times\\frac{2\\,\\mathrm{mol\\ MgO}}{2\\,\\mathrm{mol\\ Mg}}\\times\\frac{40.304\\,\\mathrm{g\\ MgO}}{1\\,\\mathrm{mol\\ MgO}}",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-05-dimension-chain-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-05-dimension-chain-lineage"
+          },
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-05-cancel",
+            "type": "text",
+            "x": 95,
+            "y": 450,
+            "width": 1050,
+            "height": 65,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#315b88",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 23,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "Track canceled units from left to right; the remaining unit should match the question.",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-05-cancel-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-05-cancel-lineage"
+          }
+        ]
+      },
+      {
+        "id": "chemistry-stoichiometry-quantities-v1-slide-06",
+        "title": "The limiting reactant is the first constraint",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "When two reactants have finite amounts, calculate how much product each could make or compare each reactant amount divided by its coefficient. The smaller normalized amount is limiting because it runs out first. For N₂ + 3H₂ → 2NH₃, 2.00 mol N₂ could support 4.00 mol NH₃, while 3.00 mol H₂ could support 2.00 mol NH₃. Hydrogen is limiting; nitrogen is in excess. Comparing raw mole amounts alone would be misleading because the equation consumes three times as much H₂ per N₂.",
+        "learningObjectives": [
+          "Identify a limiting reactant by comparing product potential from each finite reactant."
+        ],
+        "transition": "instant",
+        "objects": [
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-06-eyebrow",
+            "type": "text",
+            "x": 64,
+            "y": 34,
+            "width": 1050,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#315b88",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 15,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "GENERAL CHEMISTRY  ·  INSTRUCTION",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-06-eyebrow-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-06-eyebrow-lineage"
+          },
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-06-title",
+            "type": "text",
+            "x": 64,
+            "y": 76,
+            "width": 1145,
+            "height": 86,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "The limiting reactant is the first constraint",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-06-title-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-06-title-lineage"
+          },
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-06-limiting-equation",
+            "type": "equation",
+            "x": 90,
+            "y": 200,
+            "width": 740,
+            "height": 82,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#123969",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 37,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "latex": "\\mathrm{N_2 + 3H_2 \\rightarrow 2NH_3}",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-06-limiting-equation-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-06-limiting-equation-lineage"
+          },
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-06-comparison",
+            "type": "text",
+            "x": 95,
+            "y": 340,
+            "width": 1010,
+            "height": 150,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 25,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "From 2.00 mol N₂ → 4.00 mol NH₃ possible\nFrom 3.00 mol H₂ → 2.00 mol NH₃ possible\nSmaller product amount: H₂ limits",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-06-comparison-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-06-comparison-lineage"
+          }
+        ]
+      },
+      {
+        "id": "chemistry-stoichiometry-quantities-v1-slide-07",
+        "title": "Find the limiting reactant, then finish the calculation",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "For the preceding amounts, use the limiting reactant to find the theoretical maximum: 3.00 mol H₂ × (2 mol NH₃ / 3 mol H₂) = 2.00 mol NH₃. The 2.00 mol N₂ needed for that amount is exactly one mole less than the starting 2.00 mol N₂? Check the stoichiometry carefully: 2.00 mol NH₃ requires 1.00 mol N₂, so 1.00 mol N₂ remains. This explicit leftover check reinforces why hydrogen was limiting. A final answer should state the limiting species and the product amount, not only provide a number.",
+        "learningObjectives": [
+          "Calculate theoretical product and excess-reactant remainder after identifying the limiter."
+        ],
+        "transition": "instant",
+        "objects": [
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-07-eyebrow",
+            "type": "text",
+            "x": 64,
+            "y": 34,
+            "width": 1050,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#315b88",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 15,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "GENERAL CHEMISTRY  ·  INSTRUCTION",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-07-eyebrow-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-07-eyebrow-lineage"
+          },
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-07-title",
+            "type": "text",
+            "x": 64,
+            "y": 76,
+            "width": 1145,
+            "height": 86,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "Find the limiting reactant, then finish the calculation",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-07-title-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-07-title-lineage"
+          },
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-07-product-from-limiter",
+            "type": "equation",
+            "x": 75,
+            "y": 215,
+            "width": 1120,
+            "height": 105,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#123969",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 29,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "latex": "3.00\\,\\mathrm{mol\\ H_2}\\times\\frac{2\\,\\mathrm{mol\\ NH_3}}{3\\,\\mathrm{mol\\ H_2}}=2.00\\,\\mathrm{mol\\ NH_3}",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-07-product-from-limiter-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-07-product-from-limiter-lineage"
+          },
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-07-leftover",
+            "type": "text",
+            "x": 110,
+            "y": 410,
+            "width": 930,
+            "height": 100,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 25,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "N₂ consumed = 1.00 mol\nN₂ remaining = 2.00 − 1.00 = 1.00 mol",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-07-leftover-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-07-leftover-lineage"
+          }
+        ]
+      },
+      {
+        "id": "chemistry-stoichiometry-quantities-v1-slide-08",
+        "title": "Theoretical yield is a calculated ceiling",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "Theoretical yield is the amount predicted from stoichiometry when the limiting reactant is completely consumed and the reaction follows the stated equation. It is a ceiling under those assumptions, not a promise about the isolated product. Real processes can yield less because of incomplete reaction, competing reactions, transfer losses, or measurement limits. In the ammonia example, 2.00 mol is the theoretical yield. Experimental actual yield would be measured separately. Keeping these two quantities distinct is essential before calculating percent yield.",
+        "learningObjectives": [
+          "Distinguish stoichiometric theoretical yield from measured actual yield."
+        ],
+        "transition": "instant",
+        "objects": [
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-08-eyebrow",
+            "type": "text",
+            "x": 64,
+            "y": 34,
+            "width": 1050,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#315b88",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 15,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "GENERAL CHEMISTRY  ·  INSTRUCTION",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-08-eyebrow-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-08-eyebrow-lineage"
+          },
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-08-title",
+            "type": "text",
+            "x": 64,
+            "y": 76,
+            "width": 1145,
+            "height": 86,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "Theoretical yield is a calculated ceiling",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-08-title-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-08-title-lineage"
+          },
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-08-distinction",
+            "type": "text",
+            "x": 95,
+            "y": 225,
+            "width": 1030,
+            "height": 145,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 28,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "Theoretical yield: calculated from limiting reactant\nActual yield: measured product recovered\nThey answer different questions.",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-08-distinction-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-08-distinction-lineage"
+          },
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-08-yield-formula",
+            "type": "equation",
+            "x": 90,
+            "y": 445,
+            "width": 1060,
+            "height": 85,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#123969",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 34,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "latex": "\\%\\,\\mathrm{yield}=\\frac{\\mathrm{actual\\ yield}}{\\mathrm{theoretical\\ yield}}\\times100\\%",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-08-yield-formula-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-08-yield-formula-lineage"
+          }
+        ]
+      },
+      {
+        "id": "chemistry-stoichiometry-quantities-v1-slide-09",
+        "title": "Calculate and interpret percent yield",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "If a process has a theoretical yield of 16.0 g and produces 13.2 g of isolated product, the percent yield is 13.2 g divided by 16.0 g, times 100%, or 82.5%. The mass units cancel, and the percent communicates the recovered fraction of the theoretical amount. A result above 100% can indicate wet or impure product, measurement error, or an incorrect theoretical calculation; it does not mean the balanced equation created extra matter. Explain the meaning of the ratio rather than reporting only the percentage.",
+        "learningObjectives": [
+          "Calculate percent yield and interpret what the result says about recovery."
+        ],
+        "transition": "instant",
+        "objects": [
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-09-eyebrow",
+            "type": "text",
+            "x": 64,
+            "y": 34,
+            "width": 1050,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#315b88",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 15,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "GENERAL CHEMISTRY  ·  INSTRUCTION",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-09-eyebrow-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-09-eyebrow-lineage"
+          },
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-09-title",
+            "type": "text",
+            "x": 64,
+            "y": 76,
+            "width": 1145,
+            "height": 86,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "Calculate and interpret percent yield",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-09-title-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-09-title-lineage"
+          },
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-09-yield-example",
+            "type": "equation",
+            "x": 115,
+            "y": 235,
+            "width": 1010,
+            "height": 100,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#123969",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "latex": "\\frac{13.2\\,\\mathrm{g}}{16.0\\,\\mathrm{g}}\\times100\\%=82.5\\%",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-09-yield-example-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-09-yield-example-lineage"
+          },
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-09-interpretation",
+            "type": "text",
+            "x": 125,
+            "y": 420,
+            "width": 1000,
+            "height": 70,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#315b88",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 25,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "About 82.5% of the calculated maximum was recovered as product.",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-09-interpretation-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-09-interpretation-lineage"
+          }
+        ]
+      },
+      {
+        "id": "chemistry-stoichiometry-quantities-v1-slide-10",
+        "title": "A reliable decision sequence",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "For reaction calculations, separate the choices: balance the equation; convert every measured mass or solution quantity to moles; compare reactant product potentials if more than one reactant is finite; use the limiting reactant for theoretical yield; and convert to the requested unit. Only after theoretical yield is known can actual yield be compared with it. This order prevents a common shortcut—using the smallest starting mass as the limiter—which ignores molar mass and coefficients. Use the assessment to practice selecting a pathway before doing arithmetic.",
+        "learningObjectives": [
+          "Choose a valid solution pathway for reaction-quantity and yield problems."
+        ],
+        "transition": "instant",
+        "objects": [
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-10-eyebrow",
+            "type": "text",
+            "x": 64,
+            "y": 34,
+            "width": 1050,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#315b88",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 15,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "GENERAL CHEMISTRY  ·  INSTRUCTION",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-10-eyebrow-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-10-eyebrow-lineage"
+          },
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-10-title",
+            "type": "text",
+            "x": 64,
+            "y": 76,
+            "width": 1145,
+            "height": 86,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "A reliable decision sequence",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-10-title-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-10-title-lineage"
+          },
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-10-sequence",
+            "type": "text",
+            "x": 80,
+            "y": 220,
+            "width": 1120,
+            "height": 95,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 27,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "Balance → convert to moles → identify limiter → apply ratio → convert units → compare actual yield",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-10-sequence-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-10-sequence-lineage"
+          },
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-10-self-check",
+            "type": "text",
+            "x": 85,
+            "y": 435,
+            "width": 1070,
+            "height": 90,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#536b84",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 22,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "Before calculating: Which quantity is given? Which is requested? What assumption about excess is stated?",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-10-self-check-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-10-self-check-lineage"
+          }
+        ]
+      },
+      {
+        "id": "chemistry-stoichiometry-quantities-v1-slide-11",
+        "title": "Sources and scope",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "This lesson uses the topics and worked-example sequence in LOUIS General Chemistry, sections 7.3, “Reaction Stoichiometry,” and 7.4, “Reaction Yields.” The retrieved passages have source limitations, including PDF extraction defects, so the numerical classroom examples here are independently checked instructional examples rather than transcriptions of the book’s examples. Figures from the source are not reproduced because their asset-level permissions are not cleared. The LOUIS textbook remains available in Library for reading, and the references point to the exact edition and sections. Chemistry Studio snapshots preserve native Molecule Studio source documents and renderer provenance.",
+        "learningObjectives": [
+          "Identify the assigned source coverage and distinguish paraphrase from extracted example text."
+        ],
+        "transition": "instant",
+        "objects": [
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-11-eyebrow",
+            "type": "text",
+            "x": 64,
+            "y": 34,
+            "width": 1050,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#315b88",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 15,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "GENERAL CHEMISTRY  ·  INSTRUCTION",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-11-eyebrow-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-11-eyebrow-lineage"
+          },
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-11-title",
+            "type": "text",
+            "x": 64,
+            "y": 76,
+            "width": 1145,
+            "height": 86,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "Sources and scope",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-11-title-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-11-title-lineage"
+          },
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-11-sources",
+            "type": "text",
+            "x": 80,
+            "y": 225,
+            "width": 1100,
+            "height": 110,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 27,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "LOUIS General Chemistry · §7.3, pp. 495–503\nLOUIS General Chemistry · §7.4, pp. 504–511",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-11-sources-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-11-sources-lineage"
+          },
+          {
+            "id": "chemistry-stoichiometry-quantities-v1-slide-11-limitations",
+            "type": "text",
+            "x": 85,
+            "y": 445,
+            "width": 1070,
+            "height": 62,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#536b84",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 21,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "Source figures withheld; formulas and arithmetic in examples were independently checked.",
+            "instanceId": "chemistry-stoichiometry-quantities-v1-slide-11-limitations-instance",
+            "lineageId": "chemistry-stoichiometry-quantities-v1-slide-11-limitations-lineage"
+          }
+        ]
+      }
+    ],
+    "assets": [
+      {
+        "id": "chemistry-stoichiometry-quantities-v1-slide-01-ammonia-asset",
+        "mimeType": "image/svg+xml",
+        "dataUrl": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22520%22%20height%3D%22300%22%20class%3D%22molecule-diagram%22%20viewBox%3D%22-122%20-127%20244%20224%22%20role%3D%22img%22%20aria-label%3D%22H3N%20molecular%20structure%22%20data-display-mode%3D%22model%22%3E%3Cg%20class%3D%22molecule-diagram-bond%22%3E%3Cline%20id%3D%22b1-0%22%20x1%3D%220%22%20y1%3D%22-22.790697674418606%22%20x2%3D%220%22%20y2%3D%22-65%22%3E%3C%2Fline%3E%3Cline%20id%3D%22b2-0%22%20x1%3D%2218.78049036547396%22%20y1%3D%2212.911587126263347%22%20x2%3D%2263.51916151601265%22%20y2%3D%2243.6694235422587%22%3E%3C%2Fline%3E%3Cline%20id%3D%22b3-0%22%20x1%3D%22-18.78049036547396%22%20y1%3D%2212.911587126263347%22%20x2%3D%22-63.51916151601265%22%20y2%3D%2243.6694235422587%22%3E%3C%2Fline%3E%3C%2Fg%3E%3Cg%20class%3D%22molecule-diagram-atom%22%20transform%3D%22translate(0%200)%22%20style%3D%22--atom-color%3A%233b82f6%3B--atom-label-color%3A%23ffffff%22%3E%3Ccircle%20r%3D%2222.790697674418606%22%20class%3D%22molecule-diagram-body%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_26_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%2222.790697674418606%22%20fill%3D%22url(%23particle-shading-_R_26_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-7.293023255813954%22%20cy%3D%22-8.66046511627907%22%20rx%3D%225.013953488372094%22%20ry%3D%222.9627906976744187%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3Ctext%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%3EN%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20class%3D%22molecule-diagram-atom%22%20transform%3D%22translate(0%20-85)%22%20style%3D%22--atom-color%3A%23e8eef8%3B--atom-label-color%3A%23172033%22%3E%3Ccircle%20r%3D%2220%22%20class%3D%22molecule-diagram-body%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_2a_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%2220%22%20fill%3D%22url(%23particle-shading-_R_2a_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-6.4%22%20cy%3D%22-7.6%22%20rx%3D%224.4%22%20ry%3D%222.6%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3Ctext%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%3EH%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20class%3D%22molecule-diagram-atom%22%20transform%3D%22translate(80%2055)%22%20style%3D%22--atom-color%3A%23e8eef8%3B--atom-label-color%3A%23172033%22%3E%3Ccircle%20r%3D%2220%22%20class%3D%22molecule-diagram-body%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_2e_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%2220%22%20fill%3D%22url(%23particle-shading-_R_2e_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-6.4%22%20cy%3D%22-7.6%22%20rx%3D%224.4%22%20ry%3D%222.6%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3Ctext%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%3EH%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20class%3D%22molecule-diagram-atom%22%20transform%3D%22translate(-80%2055)%22%20style%3D%22--atom-color%3A%23e8eef8%3B--atom-label-color%3A%23172033%22%3E%3Ccircle%20r%3D%2220%22%20class%3D%22molecule-diagram-body%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_2i_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%2220%22%20fill%3D%22url(%23particle-shading-_R_2i_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-6.4%22%20cy%3D%22-7.6%22%20rx%3D%224.4%22%20ry%3D%222.6%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3Ctext%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%3EH%3C%2Ftext%3E%3C%2Fg%3E%3Cstyle%3E.molecule-diagram%7Bdisplay%3Ablock%3Bwidth%3A100%25%3Bheight%3A100%25%3Boverflow%3Avisible%7D.molecule-diagram-bond%20line%7Bstroke%3A%23334155%3Bstroke-width%3A3%3Bstroke-linecap%3Around%7D.molecule-diagram-body%7Bfill%3Acolor-mix(in%20srgb%2Cvar(--atom-color)%2076%25%2C%23e2e8f0)%3Bstroke%3Acolor-mix(in%20srgb%2Cvar(--atom-color)%2072%25%2C%23111827)%3Bstroke-width%3A1.5%7D.molecule-diagram-atom%20text%7Bfill%3Avar(--atom-label-color)%3Bfont%3A650%2022px%20Arial%2Csans-serif%3Bpointer-events%3Anone%7D.scientific-particle-sphere%7Bfilter%3Adrop-shadow(0%201.4px%201.6px%20rgb(2%206%2023%2F.35))%7D.scientific-particle-specular%7Bfill%3Argb(255%20255%20255%2F.7)%3Bfilter%3Ablur(.45px)%7D%3C%2Fstyle%3E%3C%2Fsvg%3E",
+        "width": 520,
+        "height": 300
+      }
+    ],
+    "courseAssociation": {
+      "courseId": "general-chemistry-artifact-production-sample",
+      "lessonId": "module-reaction-stoichiometry",
+      "resourceIds": [
+        "library-source:section:louis-general-chemistry-section-7-3",
+        "library-source:section:louis-general-chemistry-section-7-4"
+      ]
+    }
+  },
+  "source_references": [
+    {
+      "sourceId": "library-source:section:louis-general-chemistry-section-7-3"
+    },
+    {
+      "sourceId": "library-source:section:louis-general-chemistry-section-7-4"
+    }
+  ],
+  "metadata": {
+    "authorship": "supervised-agent-authored",
+    "reviewStatus": "editorial-review-required",
+    "courseId": "general-chemistry-artifact-production-sample"
+  }
+}

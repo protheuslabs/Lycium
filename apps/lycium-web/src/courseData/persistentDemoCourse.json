@@ -1,6 +1,6 @@
 {
-  "title": "General Chemistry: Atomic Structure and Isotopes",
-  "shortDescription": "A source-backed chemistry module on subatomic particles, atomic and mass numbers, isotopes, ions, and introductory weighted-average atomic mass. This is a focused learning module, not a full chemistry course.",
+  "title": "General Chemistry I: Atomic Identity and Reaction Stoichiometry",
+  "shortDescription": "Two source-grounded, artifact-first modules on atomic particle counts and reaction quantities. This review sample is not a complete semester course or an institutional equivalency.",
   "difficultyLevel": "undergrad",
   "category": "natural-sciences-mathematics",
   "department": "chemistry",
@@ -17,7 +17,7 @@
     "assignment",
     "assessment"
   ],
-  "estimatedMinutes": 70,
+  "estimatedMinutes": 160,
   "prerequisites": [
     {
       "type": "external",
@@ -32,6 +32,8 @@
   ],
   "sourceIds": [
     "library-source:publication:louis-general-chemistry-science-majors",
+    "library-source:section:louis-general-chemistry-section-7-3",
+    "library-source:section:louis-general-chemistry-section-7-4",
     "nist-isotopic-compositions-chlorine"
   ],
   "sourceRecords": [
@@ -43,6 +45,30 @@
       "publicationId": "louis-general-chemistry-science-majors",
       "editionId": "louis-general-chemistry-2022-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4",
       "sectionId": "louis-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4-section-2-3",
+      "publisher": "LOUIS: The Louisiana Library Network",
+      "publishedAt": "2022",
+      "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+    },
+    {
+      "id": "library-source:section:louis-general-chemistry-section-7-3",
+      "type": "textbook",
+      "title": "General Chemistry, Section 7.3: Reaction Stoichiometry",
+      "url": "https://protheuslabs.github.io/Lycium/library/?book=louis-general-chemistry-science-majors&edition=louis-general-chemistry-2022-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4&section=louis-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4-section-7-3",
+      "publicationId": "louis-general-chemistry-science-majors",
+      "editionId": "louis-general-chemistry-2022-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4",
+      "sectionId": "louis-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4-section-7-3",
+      "publisher": "LOUIS: The Louisiana Library Network",
+      "publishedAt": "2022",
+      "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+    },
+    {
+      "id": "library-source:section:louis-general-chemistry-section-7-4",
+      "type": "textbook",
+      "title": "General Chemistry, Section 7.4: Reaction Yields",
+      "url": "https://protheuslabs.github.io/Lycium/library/?book=louis-general-chemistry-science-majors&edition=louis-general-chemistry-2022-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4&section=louis-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4-section-7-4",
+      "publicationId": "louis-general-chemistry-science-majors",
+      "editionId": "louis-general-chemistry-2022-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4",
+      "sectionId": "louis-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4-section-7-4",
       "publisher": "LOUIS: The Louisiana Library Network",
       "publishedAt": "2022",
       "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
@@ -60,20 +86,94 @@
     "pacingLabel": "Module",
     "scope": {
       "audience": "Undergraduate general chemistry learner",
-      "duration": "One focused 70-minute instructional module",
-      "outcome": "Interpret atomic and isotope notation; determine proton, neutron, and electron counts for atoms and ions; distinguish mass number from average atomic mass; and calculate a weighted average from isotope data.",
+      "duration": "Two focused modules; approximately 160 minutes of learner work",
+      "outcome": "Use atomic number, mass number, and charge to determine particle counts; calculate reaction quantities from balanced equations; identify limiting reactants; and distinguish theoretical from percent yield.",
       "limitations": [
-        "This is a partial topic module, not a semester chemistry course.",
-        "This module does not teach electron configurations or nuclear stability."
+        "Representative production sample, not a complete semester course.",
+        "Electron configurations, thermochemistry, equilibrium, and other CHEM 1210 requirements are outside this two-module sample.",
+        "Curriculum mapping remains proposed and requires evidence review."
       ]
     },
     "curriculumMappingStatus": "proposed",
-    "curriculumMappingNote": "This is a Lycium learning resource mapped for topical relevance; no institution has approved or adopted it.",
+    "curriculumMappingNote": "Prepared against the proposed University of Utah CHEM 1210 benchmark in docs/course-production/general-chemistry-i-outline.md. This sample is not an official equivalency, endorsement, or complete course.",
     "learningObjectives": [
-      "Describe the location, relative charge, and instructional role of protons, neutrons, and electrons.",
-      "Use atomic number and mass number to determine element identity and isotope particle counts.",
-      "Determine electron count and net charge for neutral atoms and monatomic ions.",
-      "Calculate an introductory weighted average atomic mass from isotope masses and fractional abundances."
+      "Use atomic number and mass number to determine isotope identity and particle counts.",
+      "Determine electrons and charge for neutral atoms and monatomic ions.",
+      "Calculate reactant and product quantities using balanced-equation mole ratios and dimensional analysis.",
+      "Identify limiting reactants and calculate theoretical and percent yield."
+    ],
+    "contentComposition": "independent-artifacts-v1",
+    "provenance": "supervised-agent-authored; not live model generation",
+    "sourceSlots": [
+      {
+        "requiredConceptId": "gc1-atomic-identity",
+        "title": "Atomic number and particle identity",
+        "primarySourceId": "library-source:publication:louis-general-chemistry-science-majors",
+        "fallbackSourceIds": [],
+        "replacementPolicy": "review_required",
+        "evidenceRefs": [
+          "library-source:publication:louis-general-chemistry-science-majors"
+        ],
+        "confidence": 0.85,
+        "coverageStatus": "covered",
+        "sectionIds": [
+          "atomic-identity-and-particles",
+          "isotope-notation",
+          "ions-and-particle-counts"
+        ]
+      },
+      {
+        "requiredConceptId": "gc1-isotope-average",
+        "title": "Isotope abundance and average atomic mass",
+        "primarySourceId": "nist-isotopic-compositions-chlorine",
+        "fallbackSourceIds": [
+          "library-source:publication:louis-general-chemistry-science-majors"
+        ],
+        "replacementPolicy": "review_required",
+        "evidenceRefs": [
+          "nist-isotopic-compositions-chlorine",
+          "library-source:publication:louis-general-chemistry-science-majors"
+        ],
+        "confidence": 0.85,
+        "coverageStatus": "covered",
+        "sectionIds": [
+          "average-atomic-mass"
+        ]
+      },
+      {
+        "requiredConceptId": "gc1-reaction-quantities",
+        "title": "Reaction quantities and limiting reactants",
+        "primarySourceId": "library-source:section:louis-general-chemistry-section-7-3",
+        "fallbackSourceIds": [],
+        "replacementPolicy": "review_required",
+        "evidenceRefs": [
+          "library-source:section:louis-general-chemistry-section-7-3"
+        ],
+        "confidence": 0.8,
+        "coverageStatus": "covered",
+        "sectionIds": [
+          "stoichiometric-equations-and-ratios",
+          "mass-to-mass-stoichiometry",
+          "limiting-reactants-and-yield"
+        ]
+      },
+      {
+        "requiredConceptId": "gc1-reaction-yield",
+        "title": "Theoretical and percent yield",
+        "primarySourceId": "library-source:section:louis-general-chemistry-section-7-4",
+        "fallbackSourceIds": [
+          "library-source:section:louis-general-chemistry-section-7-3"
+        ],
+        "replacementPolicy": "review_required",
+        "evidenceRefs": [
+          "library-source:section:louis-general-chemistry-section-7-4"
+        ],
+        "confidence": 0.8,
+        "coverageStatus": "covered",
+        "sectionIds": [
+          "limiting-reactants-and-yield"
+        ]
+      }
     ]
   },
   "modules": [
@@ -81,94 +181,82 @@
       "id": "module-atomic-identity-isotopes",
       "title": "Module 1: Atomic Identity and Isotopes",
       "sourceIds": [
-        "library-source:publication:louis-general-chemistry-science-majors"
+        "library-source:publication:louis-general-chemistry-science-majors",
+        "nist-isotopic-compositions-chlorine"
       ],
       "estimatedMinutes": 70,
+      "learningObjectives": [
+        "Describe how protons, neutrons, and electrons differ in charge and role.",
+        "Use atomic number and mass number to determine isotope particle counts.",
+        "Calculate electron count and net charge for atoms and monatomic ions.",
+        "Calculate a weighted average from isotope mass and abundance data."
+      ],
+      "concepts": [
+        {
+          "id": "atomic-number",
+          "name": "Atomic number",
+          "sourceSectionId": "atomic-identity-and-isotope-notation"
+        },
+        {
+          "id": "mass-number",
+          "name": "Mass number",
+          "sourceSectionId": "isotope-notation"
+        },
+        {
+          "id": "isotope",
+          "name": "Isotope",
+          "sourceSectionId": "isotope-notation"
+        },
+        {
+          "id": "ionic-charge",
+          "name": "Ionic charge",
+          "sourceSectionId": "ions-and-particle-counts"
+        },
+        {
+          "id": "weighted-mean",
+          "name": "Weighted mean",
+          "sourceSectionId": "average-atomic-mass"
+        }
+      ],
       "sections": [
         {
-          "id": "atomic-identity-and-isotope-notation",
-          "title": "Atomic structure and the three subatomic particles",
+          "id": "atomic-identity-and-particles",
+          "title": "Atomic identity and subatomic particles",
           "pageType": "learn",
-          "sectionType": "lesson",
-          "estimatedMinutes": 10,
+          "description": "Use Atom Studio-derived comparisons to distinguish element identity from isotope variation.",
+          "metadata": {
+            "generationOutline": {
+              "plannedConceptKeywords": [
+                "atomic number",
+                "protons",
+                "neutrons",
+                "electrons"
+              ],
+              "plannedSourceIds": [
+                "library-source:publication:louis-general-chemistry-science-majors"
+              ],
+              "contentComposition": "independent-artifacts-v1"
+            }
+          },
+          "learningObjectives": [
+            "atomic number",
+            "protons",
+            "neutrons",
+            "electrons"
+          ],
           "sourceIds": [
             "library-source:publication:louis-general-chemistry-science-majors"
           ],
           "content": [
             {
-              "type": "text",
-              "heading": "Learning objectives",
-              "value": "After this lesson, identify the three subatomic particles, describe their location and charge, and explain how their counts relate to identity and charge.",
-              "sourceIds": [
-                "library-source:publication:louis-general-chemistry-science-majors"
-              ]
-            },
-            {
-              "type": "text",
-              "heading": "A simple model of atomic structure",
-              "value": "An atom has a compact nucleus containing positively charged protons and uncharged neutrons. Negatively charged electrons occupy the space around the nucleus. The diagram is schematic: it is not a scale model, and electrons do not follow fixed circular tracks.",
-              "sourceIds": [
-                "library-source:publication:louis-general-chemistry-science-majors"
-              ]
-            },
-            {
-              "type": "equation",
-              "title": "Particle bookkeeping",
-              "equations": [
-                "proton charge = +1 e",
-                "neutron charge = 0",
-                "electron charge = −1 e",
-                "net charge (in units of e) = protons − electrons"
-              ],
-              "sourceIds": [
-                "library-source:publication:louis-general-chemistry-science-majors"
-              ]
-            },
-            {
               "type": "slideshow",
-              "title": "Atomic Structure: From Nuclei to Ions",
-              "presentationRef": "chemistry-atomic-structure-demo-v1",
+              "title": "Atomic identity and subatomic particles",
+              "presentationRef": "chemistry-atomic-identity-isotopes-v2",
+              "presentationVersion": 1,
               "slideIndices": [
                 0,
                 1,
-                2,
-                3,
-                4,
-                15,
-                5,
-                6,
-                7,
-                8,
-                16,
-                9,
-                12,
-                13,
-                14
-              ],
-              "sourceIds": [
-                "library-source:publication:louis-general-chemistry-science-majors"
-              ],
-              "presentationVersion": 1
-            },
-            {
-              "type": "conceptCards",
-              "title": "Concepts introduced",
-              "concepts": [
-                {
-                  "name": "Proton",
-                  "description": "A positively charged particle in the nucleus; its count identifies the element.",
-                  "sourceSectionId": "atomic-identity-and-isotope-notation"
-                },
-                {
-                  "name": "Neutron",
-                  "description": "An uncharged particle in the nucleus; its count distinguishes isotopes.",
-                  "sourceSectionId": "atomic-identity-and-isotope-notation"
-                },
-                {
-                  "name": "Electron",
-                  "description": "A negatively charged particle outside the nucleus; its count determines the net charge.",
-                  "sourceSectionId": "atomic-identity-and-isotope-notation"
-                }
+                2
               ],
               "sourceIds": [
                 "library-source:publication:louis-general-chemistry-science-majors"
@@ -177,92 +265,40 @@
           ]
         },
         {
-          "id": "atomic-number-mass-number",
-          "title": "Atomic number, mass number, and isotope notation",
+          "id": "isotope-notation",
+          "title": "Mass number and isotope notation",
           "pageType": "learn",
-          "sectionType": "lesson",
-          "estimatedMinutes": 10,
+          "description": "Decode nuclide notation and calculate neutron count.",
+          "metadata": {
+            "generationOutline": {
+              "plannedConceptKeywords": [
+                "mass number",
+                "isotope notation",
+                "neutron count"
+              ],
+              "plannedSourceIds": [
+                "library-source:publication:louis-general-chemistry-science-majors"
+              ],
+              "contentComposition": "independent-artifacts-v1"
+            }
+          },
+          "learningObjectives": [
+            "mass number",
+            "isotope notation",
+            "neutron count"
+          ],
           "sourceIds": [
             "library-source:publication:louis-general-chemistry-science-majors"
           ],
           "content": [
             {
-              "type": "text",
-              "heading": "Atomic number identifies an element",
-              "value": "The atomic number, Z, is the number of protons. Every atom of carbon has 6 protons; changing the proton count changes the element. The number of neutrons may vary while the element stays the same.",
-              "sourceIds": [
-                "library-source:publication:louis-general-chemistry-science-majors"
-              ]
-            },
-            {
-              "type": "text",
-              "heading": "Mass number counts one isotope’s nucleons",
-              "value": "The mass number, A, is the total number of protons and neutrons in one isotope. It is a whole-number count, distinct from the periodic table’s average atomic weight. Therefore neutrons = A − Z.",
-              "sourceIds": [
-                "library-source:publication:louis-general-chemistry-science-majors"
-              ]
-            },
-            {
-              "type": "equation",
-              "title": "Nuclide notation",
-              "equations": [
-                "⁽ᴬ⁾₍Z₎X",
-                "Z = proton count",
-                "A = proton count + neutron count",
-                "neutron count = A − Z"
-              ],
-              "caption": "The element symbol identifies X; the superscript is mass number A and the subscript is atomic number Z.",
-              "sourceIds": [
-                "library-source:publication:louis-general-chemistry-science-majors"
-              ]
-            },
-            {
-              "type": "workedExample",
-              "title": "Interpret carbon-14",
-              "problem": "Carbon-14 has atomic number 6 and mass number 14. Determine the number of protons and neutrons.",
-              "given": [
-                "Z = 6",
-                "A = 14"
-              ],
-              "find": [
-                "Proton count",
-                "Neutron count"
-              ],
-              "steps": [
-                {
-                  "explanation": "Atomic number equals proton count.",
-                  "equation": "protons = Z = 6"
-                },
-                {
-                  "explanation": "Subtract the proton count from the mass number.",
-                  "equation": "neutrons = A − Z = 14 − 6 = 8"
-                }
-              ],
-              "workedAnswer": "6 protons and 8 neutrons.",
-              "check": "6 + 8 = 14 nucleons, matching the mass number.",
-              "sourceIds": [
-                "library-source:publication:louis-general-chemistry-science-majors"
-              ]
-            },
-            {
-              "type": "conceptCards",
-              "title": "Concepts introduced",
-              "concepts": [
-                {
-                  "name": "Atomic number (Z)",
-                  "description": "The number of protons; it defines the element.",
-                  "sourceSectionId": "atomic-identity-and-isotope-notation"
-                },
-                {
-                  "name": "Mass number (A)",
-                  "description": "The sum of protons and neutrons in a particular isotope.",
-                  "sourceSectionId": "atomic-identity-and-isotope-notation"
-                },
-                {
-                  "name": "Isotope",
-                  "description": "An atom of an element with a particular number of neutrons.",
-                  "sourceSectionId": "atomic-identity-and-isotope-notation"
-                }
+              "type": "slideshow",
+              "title": "Mass number and isotope notation",
+              "presentationRef": "chemistry-atomic-identity-isotopes-v2",
+              "presentationVersion": 1,
+              "slideIndices": [
+                2,
+                3
               ],
               "sourceIds": [
                 "library-source:publication:louis-general-chemistry-science-majors"
@@ -274,84 +310,37 @@
           "id": "ions-and-particle-counts",
           "title": "Ions and particle-count reasoning",
           "pageType": "learn",
-          "sectionType": "lesson",
-          "estimatedMinutes": 12,
+          "description": "Relate signed charge to proton and electron counts.",
+          "metadata": {
+            "generationOutline": {
+              "plannedConceptKeywords": [
+                "ionic charge",
+                "electron count",
+                "particle count"
+              ],
+              "plannedSourceIds": [
+                "library-source:publication:louis-general-chemistry-science-majors"
+              ],
+              "contentComposition": "independent-artifacts-v1"
+            }
+          },
+          "learningObjectives": [
+            "ionic charge",
+            "electron count",
+            "particle count"
+          ],
           "sourceIds": [
             "library-source:publication:louis-general-chemistry-science-majors"
           ],
           "content": [
             {
-              "type": "text",
-              "heading": "Ions form when electron counts change",
-              "value": "A neutral atom has equal numbers of protons and electrons. A cation has fewer electrons than protons; an anion has more. Ordinary ion formation changes electrons, not the proton-defined element identity. A charge of 2+ means the atom has lost two electrons; a charge of 1− means it has gained one.",
-              "sourceIds": [
-                "library-source:publication:louis-general-chemistry-science-majors"
-              ]
-            },
-            {
-              "type": "equation",
-              "title": "Determine particle counts",
-              "equations": [
-                "protons = Z",
-                "neutrons = A − Z",
-                "electrons = protons − signed charge"
-              ],
-              "caption": "For example, a +2 charge is entered as +2; a −1 charge as −1.",
-              "sourceIds": [
-                "library-source:publication:louis-general-chemistry-science-majors"
-              ]
-            },
-            {
-              "type": "workedExample",
-              "title": "Magnesium-25 ion, Mg²⁺",
-              "problem": "Magnesium has Z = 12. Determine the particle counts for magnesium-25 with charge 2+.",
-              "given": [
-                "Z = 12",
-                "A = 25",
-                "charge = +2"
-              ],
-              "find": [
-                "Protons, neutrons, electrons"
-              ],
-              "steps": [
-                {
-                  "explanation": "The atomic number gives the proton count.",
-                  "equation": "protons = 12"
-                },
-                {
-                  "explanation": "Use mass number minus atomic number.",
-                  "equation": "neutrons = 25 − 12 = 13"
-                },
-                {
-                  "explanation": "A +2 ion has two fewer electrons than protons.",
-                  "equation": "electrons = 12 − 2 = 10"
-                }
-              ],
-              "workedAnswer": "12 protons, 13 neutrons, and 10 electrons.",
-              "check": "12 − 10 = +2, and 12 + 13 = 25.",
-              "sourceIds": [
-                "library-source:publication:louis-general-chemistry-science-majors"
-              ]
-            },
-            {
-              "type": "conceptCards",
-              "title": "Concepts introduced",
-              "concepts": [
-                {
-                  "name": "Cation",
-                  "description": "A positively charged ion with fewer electrons than protons.",
-                  "sourceSectionId": "atomic-identity-and-isotope-notation"
-                },
-                {
-                  "name": "Anion",
-                  "description": "A negatively charged ion with more electrons than protons.",
-                  "sourceSectionId": "atomic-identity-and-isotope-notation"
-                },
-                {
-                  "name": "Isotope notation",
-                  "description": "A compact way to show element identity, mass number, and optionally charge.",
-                  "sourceSectionId": "atomic-identity-and-isotope-notation"
-                }
+              "type": "slideshow",
+              "title": "Ions and particle-count reasoning",
+              "presentationRef": "chemistry-atomic-identity-isotopes-v2",
+              "presentationVersion": 1,
+              "slideIndices": [
+                4,
+                5
               ],
               "sourceIds": [
                 "library-source:publication:louis-general-chemistry-science-majors"
@@ -361,53 +350,52 @@
         },
         {
           "id": "average-atomic-mass",
-          "title": "Introductory average atomic mass",
+          "title": "Average atomic mass as a weighted mean",
           "pageType": "learn",
-          "sectionType": "lesson",
-          "estimatedMinutes": 13,
+          "description": "Use chlorine isotope evidence and a native Atom Studio comparison to calculate an average.",
+          "metadata": {
+            "generationOutline": {
+              "plannedConceptKeywords": [
+                "isotopic mass",
+                "fractional abundance",
+                "weighted mean"
+              ],
+              "plannedSourceIds": [
+                "library-source:publication:louis-general-chemistry-science-majors",
+                "nist-isotopic-compositions-chlorine"
+              ],
+              "contentComposition": "independent-artifacts-v1"
+            }
+          },
+          "learningObjectives": [
+            "isotopic mass",
+            "fractional abundance",
+            "weighted mean"
+          ],
           "sourceIds": [
             "library-source:publication:louis-general-chemistry-science-majors",
             "nist-isotopic-compositions-chlorine"
           ],
           "content": [
             {
-              "type": "text",
-              "heading": "Learning objectives",
-              "value": "Calculate an isotope-weighted average atomic mass from isotope masses and fractional abundances, then check whether the result is reasonable.",
-              "sourceIds": [
-                "library-source:publication:louis-general-chemistry-science-majors"
-              ]
-            },
-            {
               "type": "slideshow",
-              "title": "Average atomic mass: a worked visual lecture",
+              "title": "Average atomic mass as a weighted mean",
               "presentationRef": "chemistry-average-atomic-mass-v1",
-              "presentationVersion": 1,
-              "sourceIds": [
-                "library-source:publication:louis-general-chemistry-science-majors",
-                "nist-isotopic-compositions-chlorine"
-              ],
-              "utilityInitialInput": "(0.7576 × 34.96885) + (0.2424 × 36.96590)"
-            },
-            {
-              "type": "conceptCards",
-              "title": "Concepts introduced",
-              "concepts": [
-                {
-                  "name": "Fractional abundance",
-                  "description": "The fraction of atoms in a sample represented by an isotope; all included fractions sum to 1.",
-                  "sourceSectionId": "atomic-identity-and-isotope-notation"
-                },
-                {
-                  "name": "Weighted mean",
-                  "description": "A sum of values where each value is multiplied by its relative fraction.",
-                  "sourceSectionId": "atomic-identity-and-isotope-notation"
-                },
-                {
-                  "name": "Average atomic mass",
-                  "description": "A sample-level isotope-weighted average, not the mass number of an individual atom.",
-                  "sourceSectionId": "atomic-identity-and-isotope-notation"
-                }
+              "presentationVersion": 2,
+              "slideIndices": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12
               ],
               "sourceIds": [
                 "library-source:publication:louis-general-chemistry-science-majors",
@@ -418,22 +406,22 @@
         },
         {
           "id": "atomic-identity-isotopes-assignment",
-          "title": "Practice assignment: Build and explain atomic species",
+          "title": "Practice assignment: Build and explain carbon-14",
           "pageType": "apply",
-          "sectionType": "assignment",
-          "estimatedMinutes": 12,
-          "sourceIds": [
-            "library-source:publication:louis-general-chemistry-science-majors"
+          "description": [
+            "Apply particle-count reasoning in an ungraded reading and modeling assignment."
           ],
+          "metadata": {
+            "generationOutline": {
+              "plannedConceptKeywords": "",
+              "plannedSourceIds": [],
+              "contentComposition": "independent-artifacts-v1"
+            }
+          },
           "content": [
             {
-              "type": "text",
-              "heading": "Your task",
-              "value": "Read section 2.3, then complete the ungraded assignment: construct carbon-14 in Atom Studio and explain how isotope identity and ionic charge are represented. Your work is not graded."
-            },
-            {
               "type": "assessmentActivity",
-              "title": "Practice: Build and explain carbon-14",
+              "title": "Practice assignment: Build and explain carbon-14",
               "assessmentRef": "assessment-8bc2cc45b9db585a0b190d75b6b1c185",
               "assessmentVersion": 1
             }
@@ -441,14 +429,22 @@
         },
         {
           "id": "atomic-identity-isotopes-quiz",
-          "title": "Assessment: Atomic identity, ions, and isotope averages",
+          "title": "Self-study assessment: Atomic identity and isotopes",
           "pageType": "apply",
-          "sectionType": "assessment",
-          "estimatedMinutes": 12,
+          "description": [
+            "Check atomic identity, ion charge, and weighted-average reasoning."
+          ],
+          "metadata": {
+            "generationOutline": {
+              "plannedConceptKeywords": "",
+              "plannedSourceIds": [],
+              "contentComposition": "independent-artifacts-v1"
+            }
+          },
           "content": [
             {
               "type": "assessmentActivity",
-              "title": "Module assessment",
+              "title": "Self-study assessment: Atomic identity and isotopes",
               "assessmentRef": "assessment-1eb0f2438c44661d3acf78fd2076141c",
               "assessmentVersion": 1
             }
@@ -456,56 +452,313 @@
         },
         {
           "id": "atomic-identity-isotopes-summary",
-          "title": "Module Summary: Atomic Identity and Isotopes",
+          "title": "Module summary: Atomic identity and isotopes",
           "pageType": "learn",
+          "description": "Synthesize the particle-count procedure and its limitations.",
+          "metadata": {
+            "generationOutline": {
+              "plannedConceptKeywords": [
+                "particle-count method",
+                "model limits",
+                "source provenance"
+              ],
+              "plannedSourceIds": [
+                "library-source:publication:louis-general-chemistry-science-majors",
+                "nist-isotopic-compositions-chlorine"
+              ],
+              "contentComposition": "independent-artifacts-v1"
+            },
+            "sectionType": "summary"
+          },
           "sectionType": "summary",
-          "estimatedMinutes": 5,
+          "learningObjectives": [
+            "particle-count method",
+            "model limits",
+            "source provenance"
+          ],
           "sourceIds": [
             "library-source:publication:louis-general-chemistry-science-majors",
             "nist-isotopic-compositions-chlorine"
           ],
           "content": [
             {
-              "type": "text",
-              "heading": "A compact method for atomic bookkeeping",
-              "value": "First use Z to identify the element and proton count. Subtract Z from A to find neutrons. Use protons minus electrons to determine charge. For a sample containing multiple isotopes, multiply each isotope mass by its fractional abundance and add; keep that average distinct from an isotope’s integer mass number.",
+              "type": "slideshow",
+              "title": "Module summary: Atomic identity and isotopes",
+              "presentationRef": "chemistry-atomic-identity-isotopes-v2",
+              "presentationVersion": 1,
+              "slideIndices": [
+                7,
+                8
+              ],
               "sourceIds": [
                 "library-source:publication:louis-general-chemistry-science-majors",
                 "nist-isotopic-compositions-chlorine"
               ]
-            },
-            {
-              "type": "heading",
-              "title": "Module concepts"
-            },
-            {
-              "type": "conceptCards",
-              "title": "Module concepts",
-              "sourceIds": [
-                "library-source:publication:louis-general-chemistry-science-majors",
-                "nist-isotopic-compositions-chlorine"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "module-reaction-stoichiometry",
+      "title": "Module 2: Reaction Stoichiometry and Yield",
+      "sourceIds": [
+        "library-source:section:louis-general-chemistry-section-7-3",
+        "library-source:section:louis-general-chemistry-section-7-4"
+      ],
+      "estimatedMinutes": 90,
+      "learningObjectives": [
+        "Convert measured reactant amounts into product quantities using a balanced equation.",
+        "Set up mass-to-mass calculations with explicit unit cancellation.",
+        "Identify a limiting reactant from product potentials and calculate excess remaining.",
+        "Calculate theoretical yield and percent yield and interpret their meanings."
+      ],
+      "concepts": [
+        {
+          "id": "mole-ratio",
+          "name": "Mole ratio",
+          "sourceSectionId": "stoichiometric-equations-and-ratios"
+        },
+        {
+          "id": "dimensional-analysis",
+          "name": "Dimensional analysis",
+          "sourceSectionId": "mass-to-mass-stoichiometry"
+        },
+        {
+          "id": "limiting-reactant",
+          "name": "Limiting reactant",
+          "sourceSectionId": "limiting-reactants-and-yield"
+        },
+        {
+          "id": "percent-yield",
+          "name": "Percent yield",
+          "sourceSectionId": "limiting-reactants-and-yield"
+        }
+      ],
+      "sections": [
+        {
+          "id": "stoichiometric-equations-and-ratios",
+          "title": "Balanced equations and mole ratios",
+          "pageType": "learn",
+          "description": "Interpret a balanced equation as a quantitative relationship among chemical entities.",
+          "metadata": {
+            "generationOutline": {
+              "plannedConceptKeywords": [
+                "balanced chemical equation",
+                "coefficients",
+                "mole ratio"
               ],
-              "concepts": [
-                {
-                  "name": "Atomic number",
-                  "description": "The number of protons and the identifier of an element.",
-                  "sourceSectionId": "atomic-number-mass-number"
-                },
-                {
-                  "name": "Mass number",
-                  "description": "Protons plus neutrons in one isotope.",
-                  "sourceSectionId": "atomic-number-mass-number"
-                },
-                {
-                  "name": "Ion charge",
-                  "description": "Proton count minus electron count.",
-                  "sourceSectionId": "ions-and-particle-counts"
-                },
-                {
-                  "name": "Average atomic mass",
-                  "description": "An isotope-mass weighted average using fractional abundance.",
-                  "sourceSectionId": "average-atomic-mass"
-                }
+              "plannedSourceIds": [
+                "library-source:section:louis-general-chemistry-section-7-3"
+              ],
+              "contentComposition": "independent-artifacts-v1"
+            }
+          },
+          "learningObjectives": [
+            "balanced chemical equation",
+            "stoichiometric coefficient",
+            "mole ratio"
+          ],
+          "sourceIds": [
+            "library-source:section:louis-general-chemistry-section-7-3"
+          ],
+          "content": [
+            {
+              "type": "slideshow",
+              "title": "Balanced equations and mole ratios",
+              "presentationRef": "chemistry-stoichiometry-quantities-v1",
+              "presentationVersion": 1,
+              "slideIndices": [
+                0,
+                1,
+                2
+              ],
+              "sourceIds": [
+                "library-source:section:louis-general-chemistry-section-7-3"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mass-to-mass-stoichiometry",
+          "title": "Mass-to-mass stoichiometric calculations",
+          "pageType": "learn",
+          "description": "Connect measured mass to moles, coefficient ratio, and target mass.",
+          "metadata": {
+            "generationOutline": {
+              "plannedConceptKeywords": [
+                "molar mass",
+                "dimensional analysis",
+                "mass-to-mass calculation"
+              ],
+              "plannedSourceIds": [
+                "library-source:section:louis-general-chemistry-section-7-3"
+              ],
+              "contentComposition": "independent-artifacts-v1"
+            }
+          },
+          "learningObjectives": [
+            "molar mass",
+            "dimensional analysis",
+            "mass-to-mass calculation"
+          ],
+          "sourceIds": [
+            "library-source:section:louis-general-chemistry-section-7-3"
+          ],
+          "content": [
+            {
+              "type": "slideshow",
+              "title": "Mass-to-mass stoichiometric calculations",
+              "presentationRef": "chemistry-stoichiometry-quantities-v1",
+              "presentationVersion": 1,
+              "slideIndices": [
+                3,
+                4
+              ],
+              "sourceIds": [
+                "library-source:section:louis-general-chemistry-section-7-3"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "limiting-reactants-and-yield",
+          "title": "Limiting reactants and reaction yield",
+          "pageType": "learn",
+          "description": "Compare product potentials and interpret theoretical and actual yield.",
+          "metadata": {
+            "generationOutline": {
+              "plannedConceptKeywords": [
+                "limiting reactant",
+                "theoretical yield",
+                "actual yield",
+                "percent yield"
+              ],
+              "plannedSourceIds": [
+                "library-source:section:louis-general-chemistry-section-7-3",
+                "library-source:section:louis-general-chemistry-section-7-4"
+              ],
+              "contentComposition": "independent-artifacts-v1"
+            }
+          },
+          "learningObjectives": [
+            "limiting reactant",
+            "theoretical yield",
+            "actual yield",
+            "percent yield"
+          ],
+          "sourceIds": [
+            "library-source:section:louis-general-chemistry-section-7-3",
+            "library-source:section:louis-general-chemistry-section-7-4"
+          ],
+          "content": [
+            {
+              "type": "slideshow",
+              "title": "Limiting reactants and reaction yield",
+              "presentationRef": "chemistry-stoichiometry-quantities-v1",
+              "presentationVersion": 1,
+              "slideIndices": [
+                5,
+                6,
+                7,
+                8
+              ],
+              "sourceIds": [
+                "library-source:section:louis-general-chemistry-section-7-3",
+                "library-source:section:louis-general-chemistry-section-7-4"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "stoichiometry-practice",
+          "title": "Practice assignment: Reaction quantities and yield",
+          "pageType": "apply",
+          "description": [
+            "Read the assigned sections and explain full stoichiometric reasoning."
+          ],
+          "metadata": {
+            "generationOutline": {
+              "plannedConceptKeywords": "",
+              "plannedSourceIds": [],
+              "contentComposition": "independent-artifacts-v1"
+            }
+          },
+          "content": [
+            {
+              "type": "assessmentActivity",
+              "title": "Practice assignment: Reaction quantities and yield",
+              "assessmentRef": "assessment-chemistry-stoichiometry-practice-v1",
+              "assessmentVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "stoichiometry-assessment",
+          "title": "Self-study assessment: Reaction stoichiometry and yield",
+          "pageType": "apply",
+          "description": [
+            "Check calculation setup, limiting reactants, and yield interpretation."
+          ],
+          "metadata": {
+            "generationOutline": {
+              "plannedConceptKeywords": "",
+              "plannedSourceIds": [],
+              "contentComposition": "independent-artifacts-v1"
+            }
+          },
+          "content": [
+            {
+              "type": "assessmentActivity",
+              "title": "Self-study assessment: Reaction stoichiometry and yield",
+              "assessmentRef": "assessment-chemistry-stoichiometry-check-v1",
+              "assessmentVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "stoichiometry-module-summary",
+          "title": "Module summary: Reaction stoichiometry",
+          "pageType": "learn",
+          "description": "Review the decision sequence and checks before independent practice.",
+          "metadata": {
+            "generationOutline": {
+              "plannedConceptKeywords": [
+                "reaction calculation sequence",
+                "decision sequence",
+                "source limitations"
+              ],
+              "plannedSourceIds": [
+                "library-source:section:louis-general-chemistry-section-7-3",
+                "library-source:section:louis-general-chemistry-section-7-4"
+              ],
+              "contentComposition": "independent-artifacts-v1"
+            },
+            "sectionType": "summary"
+          },
+          "sectionType": "summary",
+          "learningObjectives": [
+            "reaction calculation sequence",
+            "reasoning checks",
+            "source limitations"
+          ],
+          "sourceIds": [
+            "library-source:section:louis-general-chemistry-section-7-3",
+            "library-source:section:louis-general-chemistry-section-7-4"
+          ],
+          "content": [
+            {
+              "type": "slideshow",
+              "title": "Module summary: Reaction stoichiometry",
+              "presentationRef": "chemistry-stoichiometry-quantities-v1",
+              "presentationVersion": 1,
+              "slideIndices": [
+                9,
+                10
+              ],
+              "sourceIds": [
+                "library-source:section:louis-general-chemistry-section-7-3",
+                "library-source:section:louis-general-chemistry-section-7-4"
               ]
             }
           ]

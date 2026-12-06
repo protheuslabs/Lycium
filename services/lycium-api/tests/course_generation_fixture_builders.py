@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 from typing import Any
 
 from app.course_generation_scenario_specs import COURSE_SCENARIOS
@@ -74,6 +75,60 @@ def curriculum_model_fixture(
         }, {}
 
     return respond
+
+
+def artifactize_module_fixture(module: dict[str, Any], *, course_id: str = "fixture-course") -> dict[str, Any]:
+    """Migrate legacy mock lesson content into the artifact contracts used by the staged workflow."""
+    migrated = {**module, "sections": []}
+    for section_index, section in enumerate(module.get("sections", []), start=1):
+        if not isinstance(section, dict):
+            continue
+        blocks = _items(section.get("content"))
+        source_ids = [source for source in section.get("sourceIds", []) if isinstance(source, str)]
+        if section.get("pageType") == "apply":
+            existing = next((block.get("assessmentDocument") for block in blocks if block.get("type") == "assessmentActivity"), None)
+            if isinstance(existing, dict):
+                assessment = existing
+            else:
+                questions = [question for block in blocks if block.get("type") == "quiz" for question in _items(block.get("questions"))]
+                assessment_id = f"{section.get('id') or 'section'}-assessment"
+                assessment = {
+                    "format": "lycium-assessment", "version": 1, "id": assessment_id, "revision": 1,
+                    "title": str(section.get("title") or "Apply"), "description": "Fixture assessment migrated to the independent document contract.",
+                    "grading": "graded" if questions else "ungraded", "passingScore": 70 if questions else None,
+                    "completionPolicy": "all_tasks",
+                    "tasks": [{"id": "quiz", "type": "quiz", "title": str(section.get("title") or "Check understanding"), "instructions": "Apply the methods taught in the preceding instruction.", "data": {"questions": questions}}] if questions else [{"id": "response", "type": "response", "title": "Explain", "instructions": "Explain your reasoning.", "prompt": "Explain how the preceding lesson supports your conclusion.", "required": True}],
+                }
+                if assessment["passingScore"] is None:
+                    assessment.pop("passingScore")
+            content = [{"type": "assessmentActivity", "title": assessment["title"], "assessmentRef": assessment["id"], "assessmentVersion": assessment["revision"], "assessmentDocument": assessment}]
+            migrated["sections"].append({**section, "sourceIds": [], "content": content})
+            continue
+
+        existing = next((block.get("presentationDocument") for block in blocks if block.get("type") == "slideshow"), None)
+        if isinstance(existing, dict):
+            presentation = existing
+        else:
+            visible = [part for block in blocks for part in [str(block.get(key) or "").strip() for key in ("title", "heading", "name", "value", "description", "problem", "solution")] if part]
+            notes = " ".join(visible)
+            if not notes:
+                notes = f"Explain the reasoning in {section.get('title') or 'this section'} and connect the evidence to the intended learning objective."
+            if not re.search(r"\b(because|therefore|for example|compare|reason|explain|interpret|check)\b", notes, re.IGNORECASE):
+                notes += " Explain why the evidence supports the conclusion, and check the result against the stated conditions."
+            presentation_id = f"{section.get('id') or 'section'}-presentation"
+            objectives = section.get("learningObjectives") if isinstance(section.get("learningObjectives"), list) else [f"Apply the method in {section.get('title') or 'this section'}. "]
+            presentation = {
+                "version": 1, "id": presentation_id, "title": str(section.get("title") or "Instruction"), "theme": "scientific-blue", "assets": [],
+                "courseAssociation": {"courseId": course_id, "lessonId": str(section.get("id") or f"section-{section_index}"), "resourceIds": source_ids},
+                "slides": [{"id": f"{presentation_id}-slide-1", "title": str(section.get("title") or "Instruction"), "layout": "title-content", "background": "#ffffff", "notes": notes, "learningObjectives": objectives, "objects": []}],
+            }
+        content = [{"type": "slideshow", "title": presentation["title"], "presentationRef": presentation["id"], "presentationVersion": 1, "presentationDocument": presentation, "sourceIds": source_ids}]
+        metadata = section.get("metadata") if isinstance(section.get("metadata"), dict) else {}
+        outline = metadata.get("generationOutline") if isinstance(metadata.get("generationOutline"), dict) else {}
+        objectives = section.get("learningObjectives") if isinstance(section.get("learningObjectives"), list) else [f"Apply the method in {section.get('title') or 'this section'}. "]
+        outline = {**outline, "learningObjectives": objectives, "plannedConceptKeywords": outline.get("plannedConceptKeywords") or [str(section.get("title") or "")], "plannedSourceIds": source_ids}
+        migrated["sections"].append({**section, "learningObjectives": objectives, "metadata": {**metadata, "generationOutline": outline}, "content": content})
+    return migrated
 
 
 def _items(value: Any) -> list[dict[str, Any]]:

@@ -323,6 +323,18 @@ def assess_course_source_integrity(course: dict[str, Any]) -> dict[str, Any]:
             section_count += 1
             location = _section_location(module_index, section_index)
             concepts = [concept for block in content_blocks(section) for concept in _concepts_from_block(block)]
+            course_metadata = course.get("metadata") if isinstance(course.get("metadata"), dict) else {}
+            if course_metadata.get("contentComposition") == "independent-artifacts-v1":
+                section_metadata = section.get("metadata") if isinstance(section.get("metadata"), dict) else {}
+                outline = section_metadata.get("generationOutline") if isinstance(section_metadata.get("generationOutline"), dict) else {}
+                planned_keywords = outline.get("plannedConceptKeywords") if isinstance(outline.get("plannedConceptKeywords"), list) else []
+                planned_sources = set(outline.get("plannedSourceIds", [])) if isinstance(outline.get("plannedSourceIds"), list) else set()
+                section_evidence = set(source_ids(section)) & planned_sources
+                concepts.extend(
+                    {"name": str(keyword), "sourceIds": sorted(section_evidence)}
+                    for keyword in planned_keywords
+                    if isinstance(keyword, str) and keyword.strip()
+                )
             label_sources = _matching_slot_sources(slots, requirement_context, section.get("title"), section.get("id"))
             inherited_sources: set[str] = set()
             for concept in concepts:
@@ -334,6 +346,11 @@ def assess_course_source_integrity(course: dict[str, Any]) -> dict[str, Any]:
             ) if concepts else set()
             coverage_sources = _section_coverage_sources(coverage_map, section, concepts)
             allowed = label_sources | inherited_sources | direct_concept_sources | coverage_sources
+            if course_metadata.get("contentComposition") == "independent-artifacts-v1":
+                # In artifact-first courses the wrapper's sourceIds are citation metadata for
+                # the referenced Slideshow/Assessment, not rendered text blocks. Treat those
+                # explicit section references as the direct source mapping.
+                allowed.update(source_ids(section))
             if not slots and not coverage_map and not allowed:
                 allowed = set(source_ids(section)) or module_sources
             section_id = section.get("id")

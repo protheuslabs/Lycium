@@ -12,7 +12,7 @@ const assessmentDocument = () => ({
 function repository(): SupabaseEducationalArtifactRepository {
   return {
     listPublic: vi.fn(), listOwned: vi.fn(),
-    get: vi.fn(async (id, revision) => ({ artifact: { id, artifact_type: "assessment" as const, title: "A", description: "", visibility: "public" as const, source_references: [], metadata: {}, published_revision: revision ?? 2, created_at: "", updated_at: "" }, revision: revision ?? 2, document: assessmentDocument(), source_references: [], metadata: {}, published_at: "", isDraft: false })),
+    get: vi.fn(async (id, revision) => ({ artifact: { id, artifact_type: "assessment" as const, title: "A", description: "", visibility: "public" as const, discoverable: false, source_references: [], metadata: {}, published_revision: revision ?? 2, created_at: "", updated_at: "" }, revision: revision ?? 2, document: assessmentDocument(), source_references: [], metadata: {}, published_at: "", isDraft: false })),
     saveDraft: vi.fn(async () => 0), publish: vi.fn(async () => 2),
   };
 }

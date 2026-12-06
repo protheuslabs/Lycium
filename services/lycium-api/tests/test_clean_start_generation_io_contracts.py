@@ -64,8 +64,8 @@ def test_lesson_prompt_teaches_without_excerpts_or_citation_examples() -> None:
     assert "Teach the established subject matter" in payload["source_context_rule"]
     assert "Do not invent citations" in payload["source_context_rule"]
     assert payload["required_shape"]["sourceIds"] == []
-    assert payload["required_shape"]["content"] == []
-    assert "non-empty instructional blocks" in payload["content_rule"]
+    assert payload["required_shape"]["content"][0]["type"] == "slideshow"
+    assert "complete Slideshow V1 document" in payload["teaching_rule"]
 
 
 def test_prompt_only_lesson_drops_invented_source_ids() -> None:
@@ -146,6 +146,29 @@ def test_stage_source_context_selects_relevant_bounded_excerpts() -> None:
     assert len(source_context["sources"][0]["excerpt"]) <= 900
     assert "equalized odds" in source_context["sources"][0]["excerpt"]
     assert "demographic" in source_context["sources"][0]["matchedTerms"]
+
+
+def test_stage_source_context_can_retrieve_relevant_material_after_earlier_textbook_chapters() -> None:
+    source_records = [{"id": "textbook", "title": "Comprehensive textbook", "url": "artifact://textbook"}]
+    source_documents = [{
+        "url": "artifact://textbook",
+        "title": "Comprehensive textbook",
+        "text": ("Earlier unrelated chapter material and definitions. " * 6_000)
+        + "Chapter 28 explains limiting-reactant stoichiometry and theoretical yield with a worked example.",
+    }]
+    source_index = build_source_context_index(source_documents=source_documents, source_records=source_records)
+
+    context = compact_source_context_for_stage(
+        source_context_index=source_index,
+        source_ids=["textbook"],
+        query_values=["limiting reactant stoichiometry theoretical yield"],
+        total_char_budget=1_600,
+        per_source_char_budget=900,
+    )
+
+    assert context is not None
+    assert "Chapter 28" in context["sources"][0]["excerpt"]
+    assert "theoretical" in context["sources"][0]["matchedTerms"]
 
 
 def test_file_input_reader_extracts_multiple_browser_file_payloads() -> None:

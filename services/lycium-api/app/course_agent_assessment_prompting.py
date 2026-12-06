@@ -66,12 +66,12 @@ def _instructional_artifacts_from_sections(sections: list[dict]) -> list[dict]:
                     objects = []
                     for obj in slide.get("objects", [])[:100] if isinstance(slide.get("objects"), list) else []:
                         if isinstance(obj, dict) and obj.get("type") in {"text", "equation", "slide-application", "slide-instrument"}:
-                            item = {"type": obj.get("type"), "text": obj.get("text") or obj.get("value") or obj.get("latex")}
+                            evidence_object = {"type": obj.get("type"), "text": obj.get("text") or obj.get("value") or obj.get("latex")}
                             if obj.get("type") == "slide-application":
-                                item.update({"applicationId": obj.get("applicationId"), "config": obj.get("config"), "interactionMode": obj.get("interactionMode")})
+                                evidence_object.update({"applicationId": obj.get("applicationId"), "config": obj.get("config"), "interactionMode": obj.get("interactionMode")})
                             elif obj.get("type") == "slide-instrument":
-                                item.update({"sourceTool": obj.get("sourceTool"), "sourceDocument": obj.get("sourceDocument"), "renderOptions": obj.get("renderOptions")})
-                            objects.append(item)
+                                evidence_object.update({"sourceTool": obj.get("sourceTool"), "sourceDocument": obj.get("sourceDocument"), "renderOptions": obj.get("renderOptions")})
+                            objects.append(evidence_object)
                     slide_evidence.append({"title": slide.get("title"), "notes": slide.get("notes"), "learningObjectives": slide.get("learningObjectives", []), "objects": objects})
                 item["content"].append({"type": "slideshow", "title": block.get("title"), "slides": slide_evidence})
             else:

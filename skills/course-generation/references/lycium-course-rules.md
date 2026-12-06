@@ -63,7 +63,7 @@ Backend LLM experiments should return `quality_report.evals` before persistence.
    Prefer structured source handoffs in this order when available: benchmark requirements, source-packet decisions, document maps/TOCs for long files, then prompt-derived fallback concepts. Do not let raw prompt tokens become the primary structure when a better concept or source-structure handoff exists.
 
 3. Choose the learner-facing pacing label.
-   Select exactly one label for the whole course: `Module` or `Week`. Record it in `metadata.pacingLabel` and use it consistently in module titles, summary titles, progress-facing names, and summary concept-card titles. Do not mix `Module` and `Week` in learner-facing titles in the same course.
+   Select exactly one label for the whole course: `Module` or `Week`. Record it in `metadata.pacingLabel` and use it consistently in module titles and progress-facing names. Any legacy summary titles and concept-card titles should follow the same label. Do not mix `Module` and `Week` in learner-facing titles in the same course.
 
 4. Plan 4-15 units per module/week.
    A unit is one focused learner-facing lesson or assessment target. Units should be ordered by prerequisite relationship and conceptual difficulty.
@@ -78,16 +78,14 @@ Backend LLM experiments should return `quality_report.evals` before persistence.
    Map accepted sources to required concepts before drafting. Course-level source records are the full inventory, but section and block `sourceIds` should only be added for sources actually used by that page or block.
    For uploaded files or long source documents, use bounded, stage-relevant excerpts for lesson, quiz, media, and summary prompts. Do not pass full extracted documents into every staged model call.
 
-7. Draft instruction.
-   Turn sub-units into teachable content blocks with examples, transitions, practice prompts, and source references.
-   Use the same atomic block grammar the editor creates so generated courses are easy for humans to tweak later.
-   Do not write lesson pages as prompts, outlines, or instructions for a future model. The rendered course must teach the learner directly.
+7. Author independent instructional artifacts.
+   For a new V1 course, author the complete instruction in a Slideshow document. The course Learn section contains exactly one Slideshow reference with a stable artifact ID and revision; during generation, a validated working document may be carried transiently until it is persisted. Do not put prose, equations, worked examples, diagrams, readings, practice, or standalone tools in the course section. Use the slide notes as substantive teaching scripts, not captions.
 
-8. Draft assessment.
-   Create Apply sections after relevant instruction by first planning the assessment type, coverage scope, and minimum content coverage ratio, then routing to quiz/test or project generation. Default coverage is at least 70% of the selected coverage universe. Questions must test previously taught or sourced ideas through realistic calculations, classifications, interpretations, predictions, or applications. Quiz sections must remain quiz-only. Apply assessment sections should persist the compact assessment plan in section metadata, but should not include section/block `sourceIds`; they assess course content and should not render source footers.
+8. Draft an independent assignment or assessment.
+   Create an Assessment V1 document after the relevant instruction and readings. The Apply section contains exactly one versioned `assessmentActivity` reference. Put all task directions and learner-facing content in that document. Assess only previously taught or assigned material; use actual preceding slides, scripts, readings, and prior assignments as inputs. Assessment task counts follow the plan; legacy quiz-block rules do not constrain Assessment V1 documents.
 
-9. Draft module/week concept inventories.
-   End every module/week with a summary section that aggregates the raw concept names introduced on that module/week's Learn pages. Do not turn the summary into interpretive prose categories.
+9. Preserve concepts and competencies as metadata.
+   Keep concept definitions, objective relationships, competencies, prerequisites, and provenance available for planning, search, and assessment alignment. They are not standalone learner-facing course blocks. A summary section is optional; when useful, deliver its learner-facing content as a Slideshow or Assessment artifact.
 
 10. Validate the course.
    Check continuity, source coverage, missing prerequisites, repetition, pacing, assessment alignment, and JSON validity.
@@ -158,13 +156,13 @@ The renderer can ignore planning metadata. It exists so agents do not lose the s
 - Do not allow catalog-visible courses to contain placeholder prose such as "learners should study", "the model should explain", or section text that merely describes what content should be generated later.
 - Prefer coherent depth over broad but shallow coverage.
 
-## Content Blocks
+## Legacy Course Block Compatibility
 
-Use `packages/contracts/course-content-formats.json` as the authoritative list of renderer-backed formats, teaching use cases, constraints, and examples. Generation loads it at prompt construction time and filters it by workflow. Quizzes and projects remain in separate assessment workflows; do not emit planned but unsupported formats.
+`packages/contracts/course-content-formats.json` is the authoritative list of renderer-backed course block formats for legacy documents and compatibility workflows. New artifact-first V1 generation uses only the independent Slideshow and Assessment formats in that catalog. The block definitions below describe legacy material that may need to be read or repaired; they are not permission to emit those blocks in new course sections.
 
 - `text`: instructional prose in `value`, optionally with `heading`.
 - `heading`: standalone section/block label such as `Concepts introduced`.
-- `conceptCard`: one raw concept card with `title` or `name`, `description`, optional `sourceSectionId`, and local `sourceIds`.
+- `conceptCard`: legacy rendered concept card; keep new concept data in non-rendering course metadata.
 - `equation`: standalone formula or symbolic relationship lines. Use `equation` or `equations`, optional `notation`, optional `caption`, and local `sourceIds` when applicable. Use readable ASCII math for now.
 - `workedExample`: quantitative, formal, technical, or procedural worked problem with `problem`, `given`, `find`, `steps`, `workedAnswer`, and `check`/`checks`. Do not use this block for interpretive humanities or social-science analysis, historical causation, literary interpretation, ethics discussion, or source-analysis prompts; write those as regular explanatory/practice text.
 - `image` / `visual`: instructional image, chart, or diagram. Use `url` or `src`, required `alt`, optional `caption`, optional `credit`, optional `license`, optional `generatedBy`, and local `sourceIds`.
@@ -174,9 +172,9 @@ Use `packages/contracts/course-content-formats.json` as the authoritative list o
 - `project`: applied work such as a project, lab, simulation, portfolio task, or practical exam. Use one canonical `submissionType`, such as `text`, `link`, `doc`, `image`, or `file`; if that type supports multiple methods, record those separately as `submissionMethods`.
 - `game`: hands-on practice placeholder or project-like activity.
 - `conceptCards`: legacy render-compatible concept stack. Do not generate this for new courses unless preserving or repairing a legacy course.
-- `summary`: not a block type. Use a section marked `sectionType: "summary"` and represent reviewed concepts with `heading` plus one `conceptCard` block per concept.
+- `summary`: not a block type. A new summary section is optional and, if used, contains one independent artifact reference.
 
-Canonical Learn-page concept-card block:
+Legacy Learn-page concept-card example (do not generate for new V1 courses):
 
 ```json
 {
@@ -190,7 +188,7 @@ Canonical Learn-page concept-card block:
 }
 ```
 
-Canonical module/week-summary concept-card block:
+Legacy module/week-summary concept-card example (do not generate for new V1 courses):
 
 ```json
 {
@@ -205,23 +203,22 @@ Canonical module/week-summary concept-card block:
 }
 ```
 
-## Page Type Rules
+## New V1 Artifact-First Page Rules
 
 - Learn pages use `pageType: "learn"`.
 - Apply pages use `pageType: "apply"`.
-- Learn pages contain instructional material, summaries, examples, readings, videos, labs, or projects.
-- Apply pages contain quizzes, assessment, practice, or other learner action checkpoints.
-- A page that contains quiz blocks should not also contain instructional blocks. Split mixed pages into a Learn page followed by an Apply page.
-- Every non-assessment Learn page should end with a `heading` block titled `Concepts introduced`, followed by at least one `conceptCard` block naming the raw concepts introduced on that page.
-- Do not add concept cards to quiz-only Apply pages.
-- Concept cards are raw concept inventories, not prose summaries, interpretations, advice, or explanations.
-- Concept names should read like bullet-list terms: `HTTP request`, `CSS specificity`, `Training-serving skew`, `Gradient synchronization`.
-- Concept descriptions should be concise definitions of the concept, not prose summaries of the page.
-- Do not put paragraph-length teaching content in concept cards.
+- Every newly generated Learn section contains exactly one versioned Slideshow artifact reference.
+- Every newly generated Apply section contains exactly one versioned Assessment artifact reference.
+- Do not render section descriptions, objectives, or concept metadata as learner-facing instruction.
+- Legacy course sections remain renderable and may retain their historical blocks; new generation, regeneration, and publication must not use legacy blocks as a fallback.
+- During staged generation, a validated working document may travel transiently in its matching artifact block until it is persisted. Published wrappers use the stable artifact ID and exact revision, not an inline working snapshot.
+- Course-generated artifacts are not publicly discoverable by default. Public access through a known course reference is separate from adding an artifact to a public catalog.
+- Use the registered application and content-format catalogs for real capabilities. Prefer a native clean export for a domain-specific static visual, or the shared iframe route when interaction adds learning value. Preserve the native source document and rendering provenance.
 
-## Assessment Rules
+## Legacy Quiz Rules
 
-- Quizzes must be assessment-only sections.
+- These rules apply only to legacy course quiz blocks. New V1 assessments are standalone Assessment documents.
+- Legacy quizzes must be assessment-only sections.
 - A quiz section must contain quiz blocks only.
 - Do not include instructional text, readings, videos, source summaries, examples, labs, or remediation inside a quiz section.
 - Put the lesson section first, then add a following `Quiz: ...` section.
@@ -230,7 +227,9 @@ Canonical module/week-summary concept-card block:
 - Quiz questions should assess concepts taught or sourced in prior lesson sections through realistic content tasks. Avoid generic meta-questions that ask which answer "demonstrates mastery" of a concept without requiring the learner to use the concept.
 - Generated Apply sections should persist compact `metadata.assessmentPlan` values for rebuilds, including assessment kind, scale, coverage scope, minimum content coverage ratio, target section IDs, target concept IDs, target coverage item IDs, and the quiz/project spec used to generate the block.
 
-## Quiz Item Rules
+## Legacy Quiz Item Rules
+
+These question-bank rules apply to legacy inline course quizzes. New V1 assessments use standalone Assessment V1 tasks and follow their validated contract and assessment plan.
 
 - Use `questions` for quizzes that contain more than one question.
 - Treat `questions` or `questionBank` as the total question bank.
@@ -253,9 +252,11 @@ Canonical module/week-summary concept-card block:
 - Do not put explanations or instructional paragraphs inside quiz prompts.
 - Keep one submit button per quiz block; do not model submit controls in JSON.
 
-## Module/Week Summary Rules
+## Legacy Module/Week Summary Rules
 
-- Every module should end with a summary section that aggregates the module's raw concepts.
+These rules apply only when reading or repairing pre-artifact legacy courses. New V1 courses use the artifact-first policy above; a summary is optional and must reference a Slideshow or Assessment artifact.
+
+- Legacy courses may end with a summary section that aggregates the module's raw concepts.
 - Mark module summaries with `sectionType: "summary"` when authoring JSON or backend-generated sections.
 - Mark module summaries with `pageType: "learn"`.
 - Summary sections are instructional Learn pages, not assessments.
@@ -298,7 +299,7 @@ Canonical module/week-summary concept-card block:
 
 ## Multimedia lecture composition
 
-- Lecture sections may use a verified Slideshow as their primary instructional medium; choose it for educational value, not to meet a component quota.
+- New V1 Learn sections use a versioned Slideshow artifact as their instructional medium. Choose its structure and media for educational value, not to meet a component quota.
 - Use the existing slide `notes` as the canonical explanatory script and transcript. Scripts explain the visual and do not simply repeat visible slide content. Keep surrounding text concise and do not duplicate a complete lecture article.
 - Pin verified presentation references and revisions. Include snapshots only when a production workflow validates and stores them with the course revision.
 - Use native instruments for focused demonstrations only when their real embedded configurations fit the intended learning objective. Use Quick Tools for temporary utilities instead of permanent lesson cards.
@@ -319,15 +320,11 @@ Canonical module/week-summary concept-card block:
 
 - Scope metadata exists for substantial generated courses.
 - Modules, units, and ideas have been planned before full content is drafted.
-- No section mixes quiz blocks with non-quiz blocks.
-- Every assessment section contains quiz blocks only.
+- New course sections contain only the matching independent artifact; no loose learner-facing content is allowed.
 - Every section has a clear `pageType` of `learn` or `apply`.
-- Every quiz-only assessment section is an Apply page.
-- Every instructional section is a Learn page.
-- Every module ends with a summary section.
-- Every summary section uses editable `conceptCard` blocks to aggregate raw concepts from the module's Learn pages.
-- Every non-assessment Learn page ends with `Concepts introduced` plus at least one `conceptCard` block naming introduced raw concepts.
-- Summary sections contain no quiz blocks.
+- New V1 courses use only versioned Slideshow references in Learn sections and Assessment references in Apply sections; optional summaries are artifacts too.
+- Legacy concept-card and quiz requirements apply only when validating or repairing legacy courses.
+- Artifact-only generation rejects loose section blocks and missing artifact revisions before the course can be published.
 - Every source ID referenced by a course exists in `sourceRecords/`.
 - Generated and remote course entries are rejected before catalog insertion if referenced source IDs do not resolve.
 - Sparse-source drafts use `metadata.sourceCoveragePolicy`, `metadata.sourceGaps`, optional `metadata.sourceGapSuggestions`, and lifecycle status `needs_sources`.

@@ -1,6 +1,10 @@
-import { ATOM_EXAMPLES, atomicProperties, shellTotals, type AtomicDocument } from "../Atom/atomicModel";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { ATOM_EXAMPLES, atomicProperties, type AtomicDocument } from "../Atom/atomicModel";
 import { MOLECULE_EXAMPLES, type MoleculeDocument } from "../Molecule/moleculeModel";
-import { moleculeDiagramGeometry } from "../Molecule/moleculeDiagramGeometry";
+import { molecularFormula } from "../Molecule/moleculeChemistry";
+import MoleculeDiagram from "../Molecule/MoleculeDiagram";
+import AtomicDiagram from "../Atom/AtomicDiagram";
 import { REACTION_EXAMPLES, type ReactionDocument } from "../Reaction/reactionModel";
 import type { GraphDocument } from "../Tools/graphDocument";
 import { graphExpressionCurve } from "../Tools/graphExpressions";
@@ -16,16 +20,17 @@ export type InstrumentCaptureDocument={molecule:MoleculeDocument;atom:AtomicDocu
 type Capture={title:string;width:number;height:number;svg:string;renderOptions:Record<string,unknown>};
 
 function molecule(document:MoleculeDocument):Capture{
-  const width=520,height=300,geometry=moleculeDiagramGeometry(document,"model"),{bounds}=geometry,scale=Math.min(400/Math.max(1,bounds.maxX-bounds.minX),220/Math.max(1,bounds.maxY-bounds.minY)),tx=260-(bounds.minX+bounds.maxX)/2*scale,ty=150-(bounds.minY+bounds.maxY)/2*scale,p=(value:number,offset:number)=>value*scale+offset;
-  const bonds=geometry.bonds.map(line=>`<line x1="${p(line.x1,tx)}" y1="${p(line.y1,ty)}" x2="${p(line.x2,tx)}" y2="${p(line.y2,ty)}" stroke="#64748b" stroke-width="${Math.max(2,4*scale)}" stroke-linecap="round"/>`).join("");
-  const atoms=geometry.atoms.map(({atom,visual})=>{const x=p(atom.x,tx),y=p(atom.y,ty),r=visual.radius*scale;return `<g><circle cx="${x}" cy="${y}" r="${r}" fill="${visual.color}" stroke="#334155" stroke-width="2"/><circle cx="${x-r*.3}" cy="${y-r*.35}" r="${r*.23}" fill="white" opacity=".3"/><text x="${x}" y="${y+1}" text-anchor="middle" dominant-baseline="central" font-size="${Math.max(13,r*.9)}" font-weight="700" fill="${visual.labelColor}">${esc(atom.element)}</text></g>`}).join("");
-  return{title:"Water molecule",width,height,svg:svg(bonds+atoms,width,height),renderOptions:{displayMode:"model",background:"transparent",renderer:"molecule-document-v1"}};
+  const width=520,height=300,formula=molecularFormula(document);
+  const rendered=renderToStaticMarkup(createElement(MoleculeDiagram,{document,label:`${formula} molecular structure`,displayMode:"model"}));
+  const styles=`<style>.molecule-diagram{display:block;width:100%;height:100%;overflow:visible}.molecule-diagram-bond line{stroke:#334155;stroke-width:3;stroke-linecap:round}.molecule-diagram-body{fill:color-mix(in srgb,var(--atom-color) 76%,#e2e8f0);stroke:color-mix(in srgb,var(--atom-color) 72%,#111827);stroke-width:1.5}.molecule-diagram-atom text{fill:var(--atom-label-color);font:650 22px Arial,sans-serif;pointer-events:none}.scientific-particle-sphere{filter:drop-shadow(0 1.4px 1.6px rgb(2 6 23/.35))}.scientific-particle-specular{fill:rgb(255 255 255/.7);filter:blur(.45px)}</style>`;
+  const body=rendered.replace(/^<svg\b/,`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"`).replace("</svg>",`${styles}</svg>`);
+  return{title:`${formula} molecular structure`,width,height,svg:body,renderOptions:{displayMode:"model",background:"transparent",renderer:"molecule-studio:MoleculeDiagram",sourceSchema:"lycium-molecule-v1"}};
 }
 function atom(document:AtomicDocument):Capture{
-  const width=520,height=300,cx=260,cy=150,props=atomicProperties(document),totals=shellTotals(document.orbitals);
-  const shells=totals.map((n,i)=>{const r=52+(i+1)/Math.max(1,totals.length)*78,e=Array.from({length:n},(_,j)=>{const a=-Math.PI/2+j*Math.PI*2/n;return `<circle cx="${cx+Math.cos(a)*r}" cy="${cy+Math.sin(a)*r}" r="${Math.max(3,7-totals.length*.45)}" fill="#3b82f6" stroke="#1d4ed8"/>`}).join("");return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#93c5fd" stroke-width="2" stroke-dasharray="6 7"/>${e}`}).join("");
-  const total=document.protons+document.neutrons,nucleonRadius=Math.max(2.5,Math.min(10,34/(Math.sqrt(total||1)+.5))),nucleons=Array.from({length:total},(_,i)=>{const a=i*2.39996,r=Math.sqrt(i)*nucleonRadius*1.65,x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;return `<circle cx="${x}" cy="${y}" r="${nucleonRadius}" fill="${i<document.protons?"#ef6464":"#64748b"}" stroke="#334155" stroke-width="${Math.max(.5,nucleonRadius*.12)}"/><circle cx="${x-nucleonRadius*.3}" cy="${y-nucleonRadius*.3}" r="${nucleonRadius*.28}" fill="white" opacity=".35"/>`}).join("");
-  const title=props.element?`${props.element.name} · ${props.massNumber}`:"Atomic structure";return{title,width,height,svg:svg(`${shells}<circle cx="${cx}" cy="${cy}" r="42" fill="#e2e8f0" fill-opacity=".75" stroke="#94a3b8"/>${nucleons}<text x="22" y="32" font-size="18" font-weight="700">${esc(title)}</text>`,width,height),renderOptions:{representation:"shell-model",background:"transparent",renderer:"atomic-document-v1"}};
+  const width=520,height=300,props=atomicProperties(document);
+  const diagram=renderToStaticMarkup(createElement("svg",{xmlns:"http://www.w3.org/2000/svg",width,height,viewBox:"0 0 520 300",role:"img","aria-label":props.element?`${props.element.name} ${props.massNumber}`:"Atomic structure"},createElement("style",null,`.atom-position{transform:translate(var(--atom-x),var(--atom-y))}.atom-shell{fill:none;stroke:#94a3b8;stroke-width:1.4;stroke-dasharray:5 6}.atom-nucleus-field{fill:#dbeafe;fill-opacity:.6;stroke:#94a3b8;stroke-width:1.5}.atom-proton .atom-particle,.atom-particle.atom-proton{fill:#d97745;stroke:#7c2d12}.atom-neutron .atom-particle,.atom-particle.atom-neutron{fill:#4b5563;stroke:#111827}.atom-electron{fill:#5146e5;stroke:#312e81}.atom-particle{stroke-width:1.1;filter:drop-shadow(0 1px 1px rgb(0 0 0/.2))}.atom-native-nucleon text{fill:white;text-anchor:middle;dominant-baseline:central;font:700 8px Arial,sans-serif;pointer-events:none}.scientific-particle-sphere{filter:drop-shadow(0 1.4px 1.6px rgb(2 6 23/.35))}.scientific-particle-specular{fill:rgb(255 255 255/.7);filter:blur(.45px)}`),createElement("g",{transform:"translate(260 150) scale(.58)"},createElement(AtomicDiagram,{document}))));
+  const title=props.element?`${props.element.name} · ${props.massNumber}`:"Atomic structure";
+  return{title,width,height,svg:diagram,renderOptions:{representation:"shell-model",background:"transparent",renderer:"atom-studio:AtomicDiagram",sourceSchema:"lycium-atom-v1"}};
 }
 const species=(v:ReactionDocument["reactants"][number])=>`${v.coefficient===1?"":v.coefficient}${v.formula}${v.charge?`${Math.abs(v.charge)===1?"":Math.abs(v.charge)}${v.charge>0?"+":"−"}`:""}`;
 function reaction(document:ReactionDocument):Capture{const width=620,height=260,left=document.reactants.map(species).join(" + "),right=document.products.map(species).join(" + "),equation=`${left} → ${right}`,tiles=(items:typeof document.reactants,start:number)=>items.map((v,i)=>`<g><rect x="${start+i*92-34}" y="145" width="68" height="54" rx="12" fill="#dbeafe" stroke="#93c5fd"/><text x="${start+i*92}" y="173" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700">${esc(v.formula)}</text></g>`).join("");return{title:"Reaction equation",width,height,svg:svg(`<text x="310" y="72" text-anchor="middle" font-size="28" font-weight="700">${esc(equation)}</text>${tiles(document.reactants,90)}<path d="M280 172h60" stroke="#1d4ed8" stroke-width="5"/><path d="m340 172-15-10v20z" fill="#1d4ed8"/>${tiles(document.products,430)}`,width,height),renderOptions:{view:"equation-and-particles",background:"transparent",renderer:"reaction-document-v1"}}}

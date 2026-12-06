@@ -10,21 +10,31 @@ describe("Supabase educational artifact repository", () => {
     expect(new Headers(fetcher.mock.calls[0]?.[1]?.headers).get("authorization")).toBe("Bearer session-token");
   });
 
+  it("lists only public artifacts explicitly marked discoverable", async () => {
+    const fetcher = vi.fn(async (_url: string | URL | Request) => Response.json([]));
+    const repository = createSupabaseEducationalArtifactRepository({ url: "https://example.supabase.co", publishableKey: "publishable", fetcher });
+    await repository.listPublic("slideshow");
+    expect(String(fetcher.mock.calls[0]?.[0])).toContain("visibility=eq.public");
+    expect(String(fetcher.mock.calls[0]?.[0])).toContain("discoverable=eq.true");
+    expect(String(fetcher.mock.calls[0]?.[0])).toContain("artifact_type=eq.slideshow");
+  });
+
   it("persists draft documents through the authenticated RPC and returns its draft revision", async () => {
     const fetcher = vi.fn(async (_url: string | URL | Request, _init?: RequestInit) => Response.json(3));
     const repository = createSupabaseEducationalArtifactRepository({ url: "https://example.supabase.co", publishableKey: "publishable", fetcher });
     const revision = await repository.saveDraft({ id: "assessment-a", type: "assessment", title: "Atomic structure", description: "Practice", document: { format: "lycium-assessment" } }, "session-token");
     expect(revision).toBe(3);
-    expect(JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body))).toMatchObject({ p_id: "assessment-a", p_artifact_type: "assessment" });
+    expect(JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body))).toMatchObject({ p_id: "assessment-a", p_artifact_type: "assessment", p_discoverable: false });
   });
 
   it("retrieves the selected immutable revision for public readers", async () => {
     const fetcher = vi.fn()
-      .mockResolvedValueOnce(Response.json([{ id: "presentation-a", artifact_type: "slideshow", title: "Lecture", description: "", visibility: "public", source_references: [], metadata: {}, published_revision: 2, created_at: "", updated_at: "" }]))
+      .mockResolvedValueOnce(Response.json([{ id: "presentation-a", artifact_type: "slideshow", title: "Lecture", description: "", visibility: "public", discoverable: false, source_references: [], metadata: {}, published_revision: 2, created_at: "", updated_at: "" }]))
       .mockResolvedValueOnce(Response.json([{ revision: 1, document: { version: 1, id: "presentation-a" }, source_references: [], metadata: {}, published_at: "2026-12-01" }]));
     const repository = createSupabaseEducationalArtifactRepository({ url: "https://example.supabase.co", publishableKey: "publishable", fetcher });
     const result = await repository.get("presentation-a", 1);
     expect(result).toMatchObject({ revision: 1, document: { id: "presentation-a" }, isDraft: false });
+    expect(String(fetcher.mock.calls[0]?.[0])).not.toContain("discoverable=");
     expect(String(fetcher.mock.calls[1]?.[0])).toContain("revision=eq.1");
   });
 
@@ -36,7 +46,7 @@ describe("Supabase educational artifact repository", () => {
     try {
       const result = await getPublishedEducationalArtifact("assessment-static", 2);
       expect(fetcher).toHaveBeenCalledWith("/Lycium/educational-artifacts/assessment-static/2.json", expect.any(Object));
-      expect(result).toMatchObject({ artifact: { visibility: "public", published_revision: 2 }, revision: 2, document, isDraft: false });
+      expect(result).toMatchObject({ artifact: { visibility: "public", discoverable: false, published_revision: 2 }, revision: 2, document, isDraft: false });
     } finally {
       vi.unstubAllGlobals();
     }

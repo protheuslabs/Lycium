@@ -22,7 +22,7 @@ from app.course_agent_source_context import build_source_context_index, compact_
 from app.file_input_reader import read_generation_input_files
 from app.course_outline_from_source_packet import build_outline_from_source_packet
 from app.course_source_gaps import _attach_source_index_suggestions
-from app.course_quality_evals import _eval_instructional_substance, run_course_quality_evals
+from app.course_quality_evals import _eval_instructional_substance, _eval_vertical_understanding, run_course_quality_evals
 from app.source_packet_quality_gate import source_packet_quality_gate
 from app.source_corpus import SourceCorpusPreflight, compile_generation_source_corpus
 from tests.course_generation_fixture_builders import (
@@ -488,3 +488,52 @@ def test_artifact_only_script_review_rejects_caption_like_notes_without_word_quo
 
     assert caption["metrics"]["scriptCoverageRatio"] == 0
     assert explanation["metrics"]["scriptCoverageRatio"] == 1
+
+
+def test_artifact_only_script_review_recognizes_explanatory_calculation_language() -> None:
+    course = {
+        "metadata": {"contentComposition": "independent-artifacts-v1"},
+        "modules": [{"sections": [{
+            "pageType": "learn",
+            "content": [{"type": "slideshow", "presentationDocument": {"slides": [{
+                "notes": "Balanced-equation coefficients represent relative mole amounts. First convert the given quantity, then use the ratio to calculate the requested amount.",
+                "objects": [{"type": "equation", "latex": "n_1/n_2"}],
+            }]}}],
+        }]}],
+    }
+
+    substance = _eval_instructional_substance(course)
+
+    assert substance["metrics"]["scriptCoverageRatio"] == 1
+
+
+def test_vertical_understanding_reads_resolved_artifact_instruction_and_assessment_evidence() -> None:
+    course = {
+        "prerequisites": ["Use multiplication and division"],
+        "metadata": {"contentComposition": "independent-artifacts-v1", "sourceSlots": [{"primarySourceId": "source-1"}]},
+        "modules": [{"title": "Foundations to reaction quantities", "sections": [
+            {
+                "pageType": "learn",
+                "title": "Build a calculation from a balanced equation",
+                "learningObjectives": ["Calculate quantities and explain each conversion."],
+                "content": [{"type": "slideshow", "presentationDocument": {"slides": [{
+                    "title": "Then use the mole ratio",
+                    "notes": "First convert the mass, then compare the available quantities and explain the result.",
+                }]}}],
+            },
+            {
+                "pageType": "apply",
+                "title": "Practice and self-study assessment",
+                "content": [{"type": "assessmentActivity", "assessmentDocument": {
+                    "title": "Mastery evidence",
+                    "tasks": [{"type": "quiz", "title": "Assess reaction stoichiometry"}],
+                }}],
+            },
+        ]}],
+    }
+
+    vertical = _eval_vertical_understanding(course)
+
+    assert vertical["metrics"]["hasProgressionSignal"] == 1
+    assert vertical["metrics"]["hasPracticeSignal"] == 1
+    assert vertical["metrics"]["hasMasterySignal"] == 1

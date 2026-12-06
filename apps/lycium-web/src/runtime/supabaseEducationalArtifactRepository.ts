@@ -6,6 +6,8 @@ export type EducationalArtifact = {
   title: string;
   description: string;
   visibility: ArtifactVisibility;
+  /** Public discoverability is separate from access by a known course artifact reference. */
+  discoverable: boolean;
   source_references: unknown[];
   metadata: Record<string, unknown>;
   published_revision: number | null;
@@ -32,6 +34,7 @@ type StaticArtifactVersion = {
   document: unknown;
   source_references?: unknown[];
   metadata?: Record<string, unknown>;
+  discoverable?: boolean;
   published_at?: string;
 };
 
@@ -58,6 +61,7 @@ export async function getPublishedEducationalArtifact(id: string, revision?: num
     const artifact: EducationalArtifact = {
       id, artifact_type: value.artifact_type, title: value.title,
       description: value.description ?? "", visibility: "public",
+      discoverable: value.discoverable === true,
       source_references: value.source_references ?? [], metadata: value.metadata ?? {},
       published_revision: staticRevision, created_at: publishedAt, updated_at: publishedAt,
     };
@@ -69,7 +73,7 @@ export type SupabaseEducationalArtifactRepository = {
   listPublic(type?: EducationalArtifactType): Promise<EducationalArtifact[]>;
   listOwned(userId: string, accessToken: string): Promise<EducationalArtifact[]>;
   get(id: string, revision?: number, accessToken?: string): Promise<EducationalArtifactVersion | null>;
-  saveDraft(input: { id: string; type: EducationalArtifactType; title: string; description: string; document: unknown; sourceReferences?: unknown[]; metadata?: Record<string, unknown> }, accessToken: string): Promise<number>;
+  saveDraft(input: { id: string; type: EducationalArtifactType; title: string; description: string; document: unknown; sourceReferences?: unknown[]; metadata?: Record<string, unknown>; discoverable?: boolean }, accessToken: string): Promise<number>;
   publish(id: string, visibility: ArtifactVisibility, accessToken: string): Promise<number>;
 };
 
@@ -91,11 +95,11 @@ export function createSupabaseEducationalArtifactRepository({ url, publishableKe
     if (response.status === 204) return undefined as T;
     return response.json() as Promise<T>;
   };
-  const artifactSelect = "id,artifact_type,title,description,visibility,source_references,metadata,published_revision,created_at,updated_at";
+  const artifactSelect = "id,artifact_type,title,description,visibility,discoverable,source_references,metadata,published_revision,created_at,updated_at";
   return {
     async listPublic(type) {
       const filter = type ? `&artifact_type=eq.${type}` : "";
-      return request<EducationalArtifact[]>(`lycium_educational_artifacts?select=${artifactSelect}&visibility=eq.public&published_revision=not.is.null${filter}&order=updated_at.desc`);
+      return request<EducationalArtifact[]>(`lycium_educational_artifacts?select=${artifactSelect}&visibility=eq.public&discoverable=eq.true&published_revision=not.is.null${filter}&order=updated_at.desc`);
     },
     async listOwned(userId, accessToken) {
       if (!accessToken || !userId) throw new Error("Listing artifact drafts requires an authenticated account.");
@@ -131,6 +135,7 @@ export function createSupabaseEducationalArtifactRepository({ url, publishableKe
           p_document: input.document,
           p_source_references: input.sourceReferences ?? [],
           p_metadata: input.metadata ?? {},
+          p_discoverable: input.discoverable ?? false,
         }),
       }, accessToken);
       return Number(Array.isArray(result) ? result[0] : result);

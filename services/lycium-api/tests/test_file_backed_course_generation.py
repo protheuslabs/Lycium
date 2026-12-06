@@ -9,7 +9,7 @@ from typing import Any
 from app.course_agent_staged import generate_course_with_agent_staged
 from app.file_input_reader import read_generation_input_files
 from app.source_extraction import dispatcher as dispatcher_module
-from tests.course_generation_fixture_builders import curriculum_model_fixture
+from tests.course_generation_fixture_builders import artifactize_module_fixture, curriculum_model_fixture
 
 
 def _quiz_questions() -> list[dict[str, Any]]:
@@ -177,7 +177,12 @@ def test_staged_generation_produces_valid_course_from_file_artifacts(monkeypatch
     monkeypatch.setattr("app.course_agent_staged.get_agent_provider", lambda _provider_id: {"id": "test", "defaultModel": "test"})
     monkeypatch.setattr("app.course_agent_staged.assess_agent_model_capability", lambda _provider, _model: {"status": "ok"})
     monkeypatch.setattr("app.course_agent_staged._model_json", model_fixture)
-    monkeypatch.setattr("app.course_agent_staged._generate_module_bundle", fake_module_bundle)
+    def artifact_bundle(**kwargs: Any) -> dict[str, Any]:
+        bundle = fake_module_bundle(**kwargs)
+        bundle["module"] = artifactize_module_fixture(bundle["module"])
+        return bundle
+
+    monkeypatch.setattr("app.course_agent_staged._generate_module_bundle", artifact_bundle)
 
     result = generate_course_with_agent_staged(
         prompt=(
@@ -224,4 +229,5 @@ def test_staged_generation_produces_valid_course_from_file_artifacts(monkeypatch
     assert first_source_record["evidenceChunkCount"] >= 1
     assert "text" not in first_source_record
     assert course["modules"][0]["sections"][0]["content"][0]["sourceIds"] == ["input-source-1"]
-    assert course["modules"][0]["sections"][1]["content"][0]["questions"][0]["answers"] == [0]
+    assessment = course["modules"][0]["sections"][1]["content"][0]["assessmentDocument"]
+    assert assessment["tasks"][0]["data"]["questions"][0]["answers"] == [0]

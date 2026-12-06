@@ -5,6 +5,7 @@ from typing import Any
 from app.course_agent_staged import generate_course_with_agent_staged
 from app.course_build_task_resume import apply_course_build_resume_inputs
 from app.course_quality_evals import run_course_quality_evals
+from tests.course_generation_fixture_builders import artifactize_module_fixture
 
 
 def _source_document(index: int, title: str, body: str) -> dict[str, str]:
@@ -215,7 +216,12 @@ def test_staged_agent_uses_resumed_program_course_shell_outline_before_llm(monke
     monkeypatch.setattr("app.course_agent_staged.get_agent_provider", lambda _provider_id: {"id": "test", "defaultModel": "test"})
     monkeypatch.setattr("app.course_agent_staged.assess_agent_model_capability", lambda _provider, _model: {"status": "ok"})
     monkeypatch.setattr("app.course_agent_staged._model_json", fail_plan_call)
-    monkeypatch.setattr("app.course_agent_staged._generate_module_bundle", fake_module_bundle)
+    def artifact_bundle(**kwargs: Any) -> dict[str, Any]:
+        bundle = fake_module_bundle(**kwargs)
+        bundle["module"] = artifactize_module_fixture(bundle["module"])
+        return bundle
+
+    monkeypatch.setattr("app.course_agent_staged._generate_module_bundle", artifact_bundle)
 
     result = generate_course_with_agent_staged(
         prompt="Create a pre-medical biology foundations course",
@@ -238,7 +244,10 @@ def test_staged_agent_uses_resumed_program_course_shell_outline_before_llm(monke
     assert result.trace["module_planning"]["source"] == "course_build_outline"
     assert result.trace["source_context"]["sourceCount"] == 3
     assert result.trace["generation_readiness"]["ready"] is True
-    assert result.trace["quality_evals"]["metrics"]["failedDimensionCount"] == 0
+    assert result.trace["quality_evals"]["metrics"]["failedDimensionCount"] == 0, [
+        {"key": dimension["key"], "findings": dimension["findings"], "metrics": dimension["metrics"]}
+        for dimension in result.trace["quality_evals"]["dimensions"] if dimension["status"] == "failed"
+    ]
     assert result.course["metadata"]["generationReadiness"] == result.trace["generation_readiness"]
     assert result.course["metadata"]["generationPlan"]["planningSource"] == "course_build_outline"
     assert result.course["metadata"]["courseBuildOutline"]["contractVersion"] == "course-outline-from-source-packet-v1"

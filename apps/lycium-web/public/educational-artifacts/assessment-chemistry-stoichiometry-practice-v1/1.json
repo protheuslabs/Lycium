@@ -1,0 +1,64 @@
+{
+  "id": "assessment-chemistry-stoichiometry-practice-v1",
+  "artifact_type": "assessment",
+  "title": "Practice: Reaction quantities and yield",
+  "description": "Ungraded self-study assignment with a Library reading, setup explanations, and calculations. Written responses are not machine-graded.",
+  "visibility": "public",
+  "discoverable": false,
+  "revision": 1,
+  "document": {
+    "format": "lycium-assessment",
+    "version": 1,
+    "id": "assessment-chemistry-stoichiometry-practice-v1",
+    "revision": 1,
+    "title": "Practice: Reaction quantities and yield",
+    "description": "Ungraded self-study assignment with a Library reading, setup explanations, and calculations. Written responses are not machine-graded.",
+    "grading": "ungraded",
+    "completionPolicy": "all_tasks",
+    "tasks": [
+      {
+        "id": "read-stoichiometry",
+        "type": "reader",
+        "title": "Read reaction stoichiometry and yields",
+        "instructions": "Read LOUIS General Chemistry §§7.3–7.4. Focus on the coefficient-to-mole relationship, mass-to-mass conversion, limiting reactants, theoretical yield, and percent yield. Treat extracted examples as source material to inspect; the exercises below use new values.",
+        "reference": {
+          "publicationId": "louis-general-chemistry-science-majors",
+          "editionId": "louis-general-chemistry-2022-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4",
+          "mode": "excerpt",
+          "startSection": "louis-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4-section-7-3",
+          "endSection": "louis-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4-section-7-4"
+        },
+        "required": true
+      },
+      {
+        "id": "setup-excess-reactant",
+        "type": "response",
+        "title": "Explain a mole-ratio setup",
+        "instructions": "Show units and explain why the chosen coefficient ratio is oriented this way.",
+        "prompt": "For N₂ + 3H₂ → 2NH₃, 4.50 mol H₂ reacts with excess N₂. Set up the conversion to moles NH₃ and calculate the result to three significant figures. Explain why this is a potential yield rather than a guarantee of recovered product.",
+        "required": true
+      },
+      {
+        "id": "limiting-yield-reasoning",
+        "type": "response",
+        "title": "Compare reactant product potentials",
+        "instructions": "Calculate the product potential from both reactants before selecting the limiter. State assumptions and units.",
+        "prompt": "For N₂ + 3H₂ → 2NH₃, a vessel begins with 1.50 mol N₂ and 3.00 mol H₂. Identify the limiting reactant, calculate theoretical moles NH₃, and determine the amount of excess reactant remaining. Then, if 1.95 mol NH₃ is isolated, calculate percent yield. Show the reasoning chain.",
+        "required": true
+      }
+    ]
+  },
+  "source_references": [
+    {
+      "sourceId": "library-source:section:louis-general-chemistry-section-7-3"
+    },
+    {
+      "sourceId": "library-source:section:louis-general-chemistry-section-7-4"
+    }
+  ],
+  "metadata": {
+    "authorship": "supervised-agent-authored",
+    "reviewStatus": "editorial-review-required",
+    "courseId": "general-chemistry-artifact-production-sample"
+  }
+}

@@ -14,7 +14,7 @@ from app.course_agent_staged import (
 )
 from app.file_input_reader import read_generation_input_files
 from app.source_corpus import SourceCorpusPreflight, compile_generation_source_corpus
-from tests.course_generation_fixture_builders import curriculum_model_fixture
+from tests.course_generation_fixture_builders import artifactize_module_fixture, curriculum_model_fixture
 
 
 EDITOR_NATIVE_BLOCK_TYPES = {"text", "heading", "conceptCard", "video", "iframe", "quiz"}
@@ -324,7 +324,12 @@ def test_staged_agent_plans_curriculum_from_source_packet_evidence(monkeypatch) 
     monkeypatch.setattr("app.course_agent_staged.get_agent_provider", lambda _provider_id: {"id": "test", "defaultModel": "test"})
     monkeypatch.setattr("app.course_agent_staged.assess_agent_model_capability", lambda _provider, _model: {"status": "ok"})
     monkeypatch.setattr("app.course_agent_staged._model_json", model_fixture)
-    monkeypatch.setattr("app.course_agent_staged._generate_module_bundle", fake_module_bundle)
+    def artifact_bundle(**kwargs: Any) -> dict[str, Any]:
+        bundle = fake_module_bundle(**kwargs)
+        bundle["module"] = artifactize_module_fixture(bundle["module"])
+        return bundle
+
+    monkeypatch.setattr("app.course_agent_staged._generate_module_bundle", artifact_bundle)
     checkpoints: list[dict[str, Any]] = []
 
     result = generate_course_with_agent_staged(
@@ -353,7 +358,6 @@ def test_staged_agent_plans_curriculum_from_source_packet_evidence(monkeypatch) 
         "course_module_outline_generation",
         "module_section_plan_generation",
         "section_fill_generation",
-        "module_assessment_planning",
         "module_apply_section_generation",
         "module_summary_section_generation",
         "module_assembly",
@@ -489,7 +493,12 @@ def test_staged_agent_generates_with_zero_sources(monkeypatch) -> None:
     monkeypatch.setattr("app.course_agent_staged.get_agent_provider", lambda _provider_id: {"id": "test", "defaultModel": "test"})
     monkeypatch.setattr("app.course_agent_staged.assess_agent_model_capability", lambda _provider, _model: {"status": "ok"})
     monkeypatch.setattr("app.course_agent_staged._model_json", fake_plan_call)
-    monkeypatch.setattr("app.course_agent_staged._generate_module_bundle", fake_module_bundle)
+    def artifact_bundle(**kwargs: Any) -> dict[str, Any]:
+        bundle = fake_module_bundle(**kwargs)
+        bundle["module"] = artifactize_module_fixture(bundle["module"])
+        return bundle
+
+    monkeypatch.setattr("app.course_agent_staged._generate_module_bundle", artifact_bundle)
 
     result = generate_course_with_agent_staged(
         prompt="Create an introductory macroeconomics course",

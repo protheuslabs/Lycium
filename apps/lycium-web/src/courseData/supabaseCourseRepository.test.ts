@@ -4,7 +4,7 @@ import courseData from "./persistentDemoCourse.json";
 import { createSupabaseCourseRepository } from "./supabaseCourseRepository";
 
 const course: LyciumCourseEntry = {
-  key: "chemistry-atomic-structure-demo",
+  key: "general-chemistry-artifact-production-sample",
   title: courseData.title,
   data: courseData as LyciumCourseEntry["data"],
   source: "remote",

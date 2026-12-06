@@ -7,9 +7,9 @@ import { getElement } from "../../chemistry-core";
 import type { AtomAssistance } from "./atomConfig";
 import { adjustManualElectronCount, atomicProperties, createAtomicDocument, groundStateOrbitals, orbitalElectronCount, shellTotals, type AtomicDocument } from "./atomicModel";
 import { clientDeltaToCanvas, zoomViewportFromWheel, type SandboxViewport } from "../Sandbox/sandboxViewport";
-import ScientificParticleShading from "../Sandbox/ScientificParticleShading";
 import SandboxCanvasBackground from "../Sandbox/SandboxCanvasBackground";
 import PeriodicElementTile from "../PeriodicTable/PeriodicElementTile";
+import AtomicDiagram, { nucleusLayout, nucleusParticles } from "./AtomicDiagram";
 
 export type AtomicParticle = "proton" | "neutron" | "electron";
 type Props = { document: AtomicDocument; assistance: AtomAssistance; readonly?: boolean; viewport: SandboxViewport; onViewportChange: (viewport: SandboxViewport) => void; onChange: (document: AtomicDocument) => void };
@@ -28,32 +28,6 @@ function withParticleCount(document: AtomicDocument, particle: AtomicParticle, d
   return next;
 }
 
-function nucleusLayout(count: number) {
-  const visibleCount = Math.min(48,count);
-  const maxRing = visibleCount <= 1 ? 0 : Math.ceil((Math.sqrt(12 * (visibleCount - 1) + 9) - 3) / 6);
-  const particleRadius = Math.max(5.8,Math.min(10,31 / Math.max(1,maxRing + .5)));
-  const positions = Array.from({ length:visibleCount },(_,index) => {
-    if (index === 0) return {x:0,y:0};
-    const ring = Math.ceil((Math.sqrt(12 * index + 9) - 3) / 6);
-    const firstInRing = 1 + 3 * (ring - 1) * ring;
-    const positionInRing = index - firstInRing;
-    const angle = positionInRing * Math.PI * 2 / (ring * 6) - Math.PI / 2 + ring * .19;
-    const radius = ring * particleRadius * 2.12;
-    return {x:Math.cos(angle)*radius,y:Math.sin(angle)*radius};
-  });
-  return {positions,particleRadius,boundaryRadius:Math.max(34,maxRing * particleRadius * 2.12 + particleRadius + 9)};
-}
-
-function nucleusParticles(protons: number, neutrons: number) {
-  const particles: ("proton" | "neutron")[] = [];
-  let protonCount = 0, neutronCount = 0;
-  while (protonCount < protons || neutronCount < neutrons) {
-    if (protonCount < protons) { particles.push("proton"); protonCount += 1; }
-    if (neutronCount < neutrons) { particles.push("neutron"); neutronCount += 1; }
-  }
-  return particles;
-}
-
 export default function AtomicConstruction({ document, assistance, readonly = false, viewport, onViewportChange, onChange }: Props) {
   const [tool, setTool] = useState<AtomicParticle | "remove" | "select" | "pan">("proton");
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -61,16 +35,7 @@ export default function AtomicConstruction({ document, assistance, readonly = fa
   const [canvasHovered,setCanvasHovered] = useState(false);
   const panRef = useRef<{x:number;y:number;panX:number;panY:number}|null>(null);
   const properties = useMemo(() => atomicProperties(document), [document]);
-  const shells = document.orbitalSource === "manual" ? shellTotals(document.orbitals) : groundStateOrbitals(document.protons, document.electrons).orbitals.length ? shellTotals(groundStateOrbitals(document.protons, document.electrons).orbitals) : [];
   const nucleons = nucleusParticles(document.protons,document.neutrons);
-  const nucleus = nucleusLayout(nucleons.length);
-  const visibleNucleons = nucleus.positions.map((point,index) => ({...point,kind:nucleons[index],sourceIndex:nucleons.slice(0,index).filter(kind => kind === nucleons[index]).length}));
-  const atomRadius = shells.length ? 92 + (shells.length - 1) * 54 + (assistance.displayParticleCounts ? 48 : 0) : nucleus.boundaryRadius;
-  const fitScale = Math.min(1,215 / Math.max(1,atomRadius));
-  const shellElectrons = shells.flatMap((count,shellIndex) => Array.from({length:count},(_,electronIndex) => {
-    const angle=electronIndex*Math.PI*2/count-Math.PI/2,radius=92+shellIndex*54;
-    return {id:`e-${shellIndex}-${electronIndex}`,shellIndex,x:Math.cos(angle)*radius,y:Math.sin(angle)*radius};
-  }));
   const previewNucleus = nucleusLayout(nucleons.length+1).positions.at(-1);
   const previewDocument = tool === "electron" ? withParticleCount(document,"electron",1,assistance) : null;
   const previewShells = previewDocument ? shellTotals(previewDocument.orbitals) : [];
@@ -78,7 +43,7 @@ export default function AtomicConstruction({ document, assistance, readonly = fa
   const change = (particle: AtomicParticle, delta: number) => !readonly && onChange(withParticleCount(document, particle, delta, assistance));
   const drop = (event: DragEvent<SVGSVGElement>) => { event.preventDefault(); const particle = event.dataTransfer.getData("application/x-atomic-particle") as AtomicParticle; if (["proton","neutron","electron"].includes(particle)) change(particle, 1); };
   const electronCount = orbitalElectronCount(document.orbitals);
-  const particleClick = (event: React.MouseEvent, particle: AtomicParticle, id: string) => { if (tool === "remove") { event.stopPropagation(); change(particle,-1); } else if (tool === "select") { event.stopPropagation(); setSelectedParticle(id); } };
+  const particleClick = (particle: AtomicParticle, id: string) => { if (tool === "remove") change(particle,-1); else if (tool === "select") setSelectedParticle(id); };
   const pointerDown = (event: PointerEvent<SVGSVGElement>) => { if (tool !== "pan") return; panRef.current={x:event.clientX,y:event.clientY,panX:viewport.panX,panY:viewport.panY};event.currentTarget.setPointerCapture(event.pointerId); };
   const pointerMove = (event: PointerEvent<SVGSVGElement>) => { if (!panRef.current) return; const delta=clientDeltaToCanvas({x:event.clientX-panRef.current.x,y:event.clientY-panRef.current.y},event.currentTarget.getBoundingClientRect(),{width:760,height:520});onViewportChange({...viewport,panX:panRef.current.panX+delta.x,panY:panRef.current.panY+delta.y}); };
   const wheel = (event: WheelEvent<SVGSVGElement>) => { event.preventDefault();onViewportChange(zoomViewportFromWheel(viewport,event.deltaY,{x:event.clientX,y:event.clientY},event.currentTarget.getBoundingClientRect(),{width:760,height:520})); };
@@ -92,15 +57,11 @@ export default function AtomicConstruction({ document, assistance, readonly = fa
     <div className="atom-canvas-wrap">
       <svg className="atom-canvas" viewBox="0 0 760 520" role="application" aria-label="Atomic construction canvas" onPointerEnter={() => setCanvasHovered(true)} onPointerLeave={() => setCanvasHovered(false)} onDragOver={event => event.preventDefault()} onDrop={drop} onWheel={wheel} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={() => {panRef.current=null}} onPointerCancel={() => {panRef.current=null}} onClick={() => (tool === "proton" || tool === "neutron" || tool === "electron") && change(tool, 1)}>
         <SandboxCanvasBackground width={760} height={520}/>
-        <g transform={`translate(${380+viewport.panX} ${260+viewport.panY}) scale(${viewport.zoom})`}><g transform={`scale(${fitScale})`}>
-          {shells.map((count,index) => {const radius=92+index*54;return <g key={index} className="atom-shell-group"><circle className="atom-shell" r={radius}/>{assistance.displayParticleCounts && <><text className="atom-shell-label" x={radius+9} y="-8">Shell {index+1}</text><text className="atom-shell-occupancy" x={radius+9} y="9">{count} e⁻</text></>}</g>})}
-          {shellElectrons.map(electron => <g key={electron.id} className="atom-particle-entry atom-position" style={{"--atom-x":`${electron.x}px`,"--atom-y":`${electron.y}px`} as CSSProperties}><circle data-selected={selectedParticle===electron.id} className="atom-particle atom-electron" r="7" onClick={event => particleClick(event,"electron",electron.id)} /><ScientificParticleShading radius={7}/></g>)}
-          <circle className="atom-nucleus-field" r={nucleus.boundaryRadius}/>
-          {visibleNucleons.map(point => {const id=`${point.kind[0]}-${point.sourceIndex}`;return <g key={id} className="atom-particle-entry atom-position" data-selected={selectedParticle===id} style={{"--atom-x":`${point.x}px`,"--atom-y":`${point.y}px`} as CSSProperties} onClick={event => particleClick(event,point.kind,id)}><circle className={`atom-particle atom-${point.kind}`} r={nucleus.particleRadius}/><ScientificParticleShading radius={nucleus.particleRadius}/><text>{point.kind === "proton" ? "+" : "n"}</text></g>})}
-          {document.protons + document.neutrons > visibleNucleons.length && <text className="atom-overflow-count" y="6">+{document.protons + document.neutrons - visibleNucleons.length}</text>}
+        <g transform={`translate(${380+viewport.panX} ${260+viewport.panY}) scale(${viewport.zoom})`}>
+          <AtomicDiagram document={document} showCounts={assistance.displayParticleCounts} selectedParticle={selectedParticle} onParticleClick={particleClick}/>
           {canvasHovered && (tool === "proton" || tool === "neutron") && previewNucleus && <circle className={`atom-placement-ghost atom-${tool}`} cx={previewNucleus.x} cy={previewNucleus.y} r={nucleusLayout(nucleons.length+1).particleRadius}/>}
           {canvasHovered && tool === "electron" && previewElectron && <circle className="atom-placement-ghost atom-electron" cx={previewElectron.x} cy={previewElectron.y} r="7"/>}
-        </g></g>
+        </g>
       </svg>
       <p>Educational shell diagram. Electron positions indicate occupancy, not literal circular trajectories.</p>
     </div>

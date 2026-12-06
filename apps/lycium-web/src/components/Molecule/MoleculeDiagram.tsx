@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import React, { type CSSProperties } from "react";
 import ScientificParticleShading from "../Sandbox/ScientificParticleShading";
 import type { MoleculeDisplayMode } from "./moleculeAppearance";
 import type { MoleculeDocument } from "./moleculeModel";

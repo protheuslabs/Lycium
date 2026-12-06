@@ -1,0 +1,1373 @@
+{
+  "id": "chemistry-atomic-identity-isotopes-v2",
+  "artifact_type": "slideshow",
+  "title": "Atomic Identity, Isotopes, and Ions",
+  "description": "Supervised-agent-authored lecture with substantive teaching scripts, native Atom Studio captures, and a constrained live Atom Studio embed.",
+  "visibility": "public",
+  "discoverable": false,
+  "revision": 1,
+  "document": {
+    "version": 1,
+    "id": "chemistry-atomic-identity-isotopes-v2",
+    "title": "Atomic Identity, Isotopes, and Ions",
+    "theme": "scientific-blue",
+    "slides": [
+      {
+        "id": "chemistry-atomic-identity-isotopes-v2-slide-01",
+        "title": "A count that identifies an element",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "Begin with the question an atomic model helps answer: what makes a carbon atom carbon? The answer is not its mass, its charge, or how many neutrons it contains. It is the number of protons in its nucleus. That count is the atomic number, Z. Every carbon atom has six protons; a sample can contain different carbon isotopes and ions, but those variations do not change the element. Today we will use particle counts to move between a symbolic description and a physical model. The goal is to keep three questions separate: which element is present, which isotope is present, and whether the atom is charged.",
+        "learningObjectives": [
+          "Relate atomic number to the proton count that defines an element."
+        ],
+        "transition": "instant",
+        "objects": [
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-01-eyebrow",
+            "type": "text",
+            "x": 64,
+            "y": 34,
+            "width": 1050,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#315b88",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 15,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "GENERAL CHEMISTRY  ·  INSTRUCTION",
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-01-eyebrow-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-01-eyebrow-lineage"
+          },
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-01-title",
+            "type": "text",
+            "x": 64,
+            "y": 76,
+            "width": 1145,
+            "height": 86,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "A count that identifies an element",
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-01-title-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-01-title-lineage"
+          },
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-01-lead",
+            "type": "text",
+            "x": 78,
+            "y": 205,
+            "width": 620,
+            "height": 110,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 32,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "Identity is fixed by the nucleus’s proton count.",
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-01-lead-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-01-lead-lineage"
+          },
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-01-questions",
+            "type": "text",
+            "x": 80,
+            "y": 360,
+            "width": 640,
+            "height": 200,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 27,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "Element?  → proton count\nIsotope?  → neutron count\nIon?  → electron count relative to protons",
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-01-questions-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-01-questions-lineage"
+          }
+        ]
+      },
+      {
+        "id": "chemistry-atomic-identity-isotopes-v2-slide-02",
+        "title": "Three particles, different roles",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "The nucleus contains positively charged protons and neutral neutrons. Electrons carry negative charge and occupy the region around the nucleus. Their masses differ greatly: a proton or neutron is about one unified atomic mass unit, while an electron is much lighter. A shell diagram is a bookkeeping model for electron count, not a literal picture of tiny planets tracing fixed paths. The nucleus is also drawn far larger than scale in this view so its particles can be seen. These limits matter: a useful model makes one relationship visible without being mistaken for a photograph.",
+        "learningObjectives": [
+          "Describe the relative charge and instructional role of subatomic particles."
+        ],
+        "transition": "instant",
+        "objects": [
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-02-eyebrow",
+            "type": "text",
+            "x": 64,
+            "y": 34,
+            "width": 1050,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#315b88",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 15,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "GENERAL CHEMISTRY  ·  INSTRUCTION",
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-02-eyebrow-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-02-eyebrow-lineage"
+          },
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-02-title",
+            "type": "text",
+            "x": 64,
+            "y": 76,
+            "width": 1145,
+            "height": 86,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "Three particles, different roles",
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-02-title-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-02-title-lineage"
+          },
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-02-roles",
+            "type": "text",
+            "x": 78,
+            "y": 215,
+            "width": 560,
+            "height": 220,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 25,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "Proton  +1 charge  ·  defines element\nNeutron  0 charge  ·  varies among isotopes\nElectron  −1 charge  ·  changes in ordinary ion formation",
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-02-roles-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-02-roles-lineage"
+          },
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-02-model-note",
+            "type": "text",
+            "x": 78,
+            "y": 535,
+            "width": 1060,
+            "height": 60,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#536b84",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 18,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "The picture is schematic; particle sizes and distances are not to scale.",
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-02-model-note-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-02-model-note-lineage"
+          }
+        ]
+      },
+      {
+        "id": "chemistry-atomic-identity-isotopes-v2-slide-03",
+        "title": "Carbon-12 and carbon-14",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "These two images were rendered from separate Atom Studio documents. Both nuclei contain six protons, so both atoms are carbon. The left document has six neutrons; the right has eight. Their mass numbers are therefore 12 and 14. The electrons are the same in these neutral examples, so the isotope change is isolated to the neutron count. This comparison makes a useful diagnostic: if a proposed isotope change alters proton count, it has also changed the element. Do not infer natural abundance or stability from the diagrams; they show particle counts, not how common an isotope is or how it decays.",
+        "learningObjectives": [
+          "Distinguish isotopes by neutron count while holding proton count constant."
+        ],
+        "transition": "instant",
+        "objects": [
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-03-eyebrow",
+            "type": "text",
+            "x": 64,
+            "y": 34,
+            "width": 1050,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#315b88",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 15,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "GENERAL CHEMISTRY  ·  INSTRUCTION",
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-03-eyebrow-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-03-eyebrow-lineage"
+          },
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-03-title",
+            "type": "text",
+            "x": 64,
+            "y": 76,
+            "width": 1145,
+            "height": 86,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "Carbon-12 and carbon-14",
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-03-title-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-03-title-lineage"
+          },
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-03-carbon12-visual",
+            "type": "instrument",
+            "x": 95,
+            "y": 220,
+            "width": 420,
+            "height": 242,
+            "rotation": 0,
+            "layer": 1,
+            "locked": true,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 30,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "assetId": "chemistry-atomic-identity-isotopes-v2-slide-03-carbon12-asset",
+            "toolType": "atom",
+            "documentVersion": 1,
+            "sourceDocument": {
+              "version": 1,
+              "protons": 6,
+              "neutrons": 6,
+              "electrons": 6,
+              "orbitals": [
+                {
+                  "subshell": "1s",
+                  "orbitals": [
+                    [
+                      "up",
+                      "down"
+                    ]
+                  ]
+                },
+                {
+                  "subshell": "2s",
+                  "orbitals": [
+                    [
+                      "up",
+                      "down"
+                    ]
+                  ]
+                },
+                {
+                  "subshell": "2p",
+                  "orbitals": [
+                    [
+                      "up"
+                    ],
+                    [
+                      "up"
+                    ],
+                    []
+                  ]
+                }
+              ],
+              "orbitalSource": "generated"
+            },
+            "renderOptions": {
+              "representation": "shell-model",
+              "background": "transparent",
+              "renderer": "atom-studio:AtomicDiagram",
+              "sourceSchema": "lycium-atom-v1"
+            },
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-03-carbon12-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-03-carbon12-lineage"
+          },
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-03-carbon14-visual",
+            "type": "instrument",
+            "x": 725,
+            "y": 220,
+            "width": 420,
+            "height": 242,
+            "rotation": 0,
+            "layer": 1,
+            "locked": true,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 30,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "assetId": "chemistry-atomic-identity-isotopes-v2-slide-03-carbon14-asset",
+            "toolType": "atom",
+            "documentVersion": 1,
+            "sourceDocument": {
+              "version": 1,
+              "protons": 6,
+              "neutrons": 8,
+              "electrons": 6,
+              "orbitals": [
+                {
+                  "subshell": "1s",
+                  "orbitals": [
+                    [
+                      "up",
+                      "down"
+                    ]
+                  ]
+                },
+                {
+                  "subshell": "2s",
+                  "orbitals": [
+                    [
+                      "up",
+                      "down"
+                    ]
+                  ]
+                },
+                {
+                  "subshell": "2p",
+                  "orbitals": [
+                    [
+                      "up"
+                    ],
+                    [
+                      "up"
+                    ],
+                    []
+                  ]
+                }
+              ],
+              "orbitalSource": "generated"
+            },
+            "renderOptions": {
+              "representation": "shell-model",
+              "background": "transparent",
+              "renderer": "atom-studio:AtomicDiagram",
+              "sourceSchema": "lycium-atom-v1"
+            },
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-03-carbon14-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-03-carbon14-lineage"
+          },
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-03-left-label",
+            "type": "text",
+            "x": 118,
+            "y": 475,
+            "width": 380,
+            "height": 46,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 22,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "Carbon-12 · 6 p, 6 n, 6 e",
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-03-left-label-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-03-left-label-lineage"
+          },
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-03-right-label",
+            "type": "text",
+            "x": 748,
+            "y": 475,
+            "width": 380,
+            "height": 46,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 22,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "Carbon-14 · 6 p, 8 n, 6 e",
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-03-right-label-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-03-right-label-lineage"
+          }
+        ]
+      },
+      {
+        "id": "chemistry-atomic-identity-isotopes-v2-slide-04",
+        "title": "Read nuclide notation as particle counts",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "In nuclide notation, the mass number A appears at upper left and the atomic number Z at lower left of the element symbol. For carbon-14, A is 14 and Z is 6. The element symbol confirms the same identity, but the two numbers let us calculate the particle counts: six protons and A − Z = 8 neutrons. The number 14 is not a neutron count and is not the periodic table’s average atomic weight. These labels describe one isotope. When notation is written inline as carbon-14, the element name followed by the mass number communicates the same isotope identity.",
+        "learningObjectives": [
+          "Use atomic number and mass number to determine element identity and isotope particle counts."
+        ],
+        "transition": "instant",
+        "objects": [
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-04-eyebrow",
+            "type": "text",
+            "x": 64,
+            "y": 34,
+            "width": 1050,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#315b88",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 15,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "GENERAL CHEMISTRY  ·  INSTRUCTION",
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-04-eyebrow-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-04-eyebrow-lineage"
+          },
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-04-title",
+            "type": "text",
+            "x": 64,
+            "y": 76,
+            "width": 1145,
+            "height": 86,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "Read nuclide notation as particle counts",
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-04-title-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-04-title-lineage"
+          },
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-04-notation",
+            "type": "equation",
+            "x": 90,
+            "y": 230,
+            "width": 470,
+            "height": 105,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#123969",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 50,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "latex": "{}^{14}_{6}\\mathrm{C}",
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-04-notation-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-04-notation-lineage"
+          },
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-04-decode",
+            "type": "text",
+            "x": 650,
+            "y": 218,
+            "width": 500,
+            "height": 190,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 28,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "Z = 6  →  6 protons\nA = 14  →  protons + neutrons\nNeutrons = A − Z = 8",
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-04-decode-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-04-decode-lineage"
+          },
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-04-warning",
+            "type": "text",
+            "x": 92,
+            "y": 510,
+            "width": 1030,
+            "height": 55,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#9a4d12",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 21,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "Mass number belongs to one isotope; average atomic mass describes a sample.",
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-04-warning-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-04-warning-lineage"
+          }
+        ]
+      },
+      {
+        "id": "chemistry-atomic-identity-isotopes-v2-slide-05",
+        "title": "Ions change electrons, not element identity",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "Atoms become ions when electrons are gained or lost. The nucleus’s proton count usually remains unchanged during this process, so the element remains the same. Net charge is the signed difference between proton and electron counts: positive charge means fewer electrons than protons; negative charge means more. For example, a neutral sodium atom has eleven protons and eleven electrons. A sodium ion with charge +1 still has eleven protons but ten electrons. State the sign explicitly: charge is not the total number of particles and cannot be calculated from neutron count.",
+        "learningObjectives": [
+          "Determine electron count and net charge for neutral atoms and monatomic ions."
+        ],
+        "transition": "instant",
+        "objects": [
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-05-eyebrow",
+            "type": "text",
+            "x": 64,
+            "y": 34,
+            "width": 1050,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#315b88",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 15,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "GENERAL CHEMISTRY  ·  INSTRUCTION",
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-05-eyebrow-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-05-eyebrow-lineage"
+          },
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-05-title",
+            "type": "text",
+            "x": 64,
+            "y": 76,
+            "width": 1145,
+            "height": 86,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "Ions change electrons, not element identity",
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-05-title-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-05-title-lineage"
+          },
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-05-charge",
+            "type": "equation",
+            "x": 80,
+            "y": 220,
+            "width": 570,
+            "height": 92,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#123969",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 34,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "latex": "\\text{charge} = p - e",
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-05-charge-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-05-charge-lineage"
+          },
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-05-example",
+            "type": "text",
+            "x": 690,
+            "y": 230,
+            "width": 480,
+            "height": 150,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 27,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "Na: 11 p, 11 e  →  0 charge\nNa⁺: 11 p, 10 e  →  +1 charge",
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-05-example-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-05-example-lineage"
+          },
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-05-invariant",
+            "type": "text",
+            "x": 82,
+            "y": 505,
+            "width": 1060,
+            "height": 55,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#315b88",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 22,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "Changing electrons changes charge; changing protons changes the element.",
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-05-invariant-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-05-invariant-lineage"
+          }
+        ]
+      },
+      {
+        "id": "chemistry-atomic-identity-isotopes-v2-slide-06",
+        "title": "A worked particle-count check",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "Suppose a species is written as chlorine-37 with a 1− charge. Chlorine’s atomic number is 17, so the species contains 17 protons. The mass number 37 gives 37 − 17 = 20 neutrons. A 1− charge means one more electron than proton, so there are 18 electrons. Check the result in reverse: protons minus electrons is 17 − 18 = −1, matching the written charge. This reverse check catches a common sign error. Neutrons do not enter the charge calculation, and electrons do not enter the mass-number sum used here.",
+        "learningObjectives": [
+          "Apply isotope and charge relationships in a multistep particle-count problem."
+        ],
+        "transition": "instant",
+        "objects": [
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-06-eyebrow",
+            "type": "text",
+            "x": 64,
+            "y": 34,
+            "width": 1050,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#315b88",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 15,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "GENERAL CHEMISTRY  ·  INSTRUCTION",
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-06-eyebrow-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-06-eyebrow-lineage"
+          },
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-06-title",
+            "type": "text",
+            "x": 64,
+            "y": 76,
+            "width": 1145,
+            "height": 86,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "A worked particle-count check",
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-06-title-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-06-title-lineage"
+          },
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-06-counting",
+            "type": "equation",
+            "x": 80,
+            "y": 215,
+            "width": 680,
+            "height": 90,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#123969",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 34,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "latex": "n = A-Z\\qquad e = p-q",
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-06-counting-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-06-counting-lineage"
+          },
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-06-answer",
+            "type": "text",
+            "x": 820,
+            "y": 205,
+            "width": 340,
+            "height": 245,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 27,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "Cl-37, 1−\n17 protons\n20 neutrons\n18 electrons",
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-06-answer-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-06-answer-lineage"
+          },
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-06-check",
+            "type": "text",
+            "x": 82,
+            "y": 520,
+            "width": 720,
+            "height": 55,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#315b88",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 23,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "Charge check: 17 − 18 = −1",
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-06-check-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-06-check-lineage"
+          }
+        ]
+      },
+      {
+        "id": "chemistry-atomic-identity-isotopes-v2-slide-07",
+        "title": "Atomic mass is not mass number",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "Mass number is an integer count of protons plus neutrons for one isotope. An element’s periodic-table atomic weight is typically a weighted mean across naturally occurring isotopes. The two quantities answer different questions. For a single carbon-14 atom, the mass number is 14; that does not mean every carbon sample has an average atomic mass of 14 u. The weighted average depends on isotope masses and their relative abundances. The next lesson develops that calculation using chlorine data, with every fractional abundance paired with the mass of its own isotope.",
+        "learningObjectives": [
+          "Distinguish isotope mass number from a sample’s average atomic mass."
+        ],
+        "transition": "instant",
+        "objects": [
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-07-eyebrow",
+            "type": "text",
+            "x": 64,
+            "y": 34,
+            "width": 1050,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#315b88",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 15,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "GENERAL CHEMISTRY  ·  INSTRUCTION",
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-07-eyebrow-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-07-eyebrow-lineage"
+          },
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-07-title",
+            "type": "text",
+            "x": 64,
+            "y": 76,
+            "width": 1145,
+            "height": 86,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "Atomic mass is not mass number",
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-07-title-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-07-title-lineage"
+          },
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-07-compare",
+            "type": "text",
+            "x": 90,
+            "y": 230,
+            "width": 1040,
+            "height": 120,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 29,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "One isotope: mass number A = p + n\nA natural sample: weighted mean of isotope masses",
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-07-compare-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-07-compare-lineage"
+          },
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-07-periodic-table",
+            "type": "slide-application",
+            "applicationId": "periodic-table",
+            "config": {
+              "selectedSymbols": [
+                "Cl"
+              ],
+              "initialTab": "properties"
+            },
+            "interactionMode": "readonly",
+            "permissions": {
+              "allowInteraction": false,
+              "allowAssistance": false
+            },
+            "x": 670,
+            "y": 405,
+            "width": 520,
+            "height": 280,
+            "rotation": 0,
+            "layer": 1,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 30,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-07-periodic-table-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-07-periodic-table-lineage"
+          },
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-07-caption",
+            "type": "text",
+            "x": 95,
+            "y": 485,
+            "width": 480,
+            "height": 70,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#536b84",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 20,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "Use the selected element’s atomic number to verify proton count.",
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-07-caption-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-07-caption-lineage"
+          }
+        ]
+      },
+      {
+        "id": "chemistry-atomic-identity-isotopes-v2-slide-08",
+        "title": "A repeatable method—and what it cannot claim",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "When a particle-count question appears, write down the known quantities before calculating: Z gives protons, A gives protons plus neutrons, and charge gives the proton–electron difference. Solve for one unknown at a time, then substitute the result back into the defining relationship. Atom Studio provides a manipulable model for checking particle counts; it does not make an atom’s nucleus physically to scale. For a graded course, a submitted browser model is still a self-study activity unless a secure assessment system verifies identity and work. For this module, the purpose is practice and explanation, not a credential.",
+        "learningObjectives": [
+          "Use a model and reverse checks to validate a particle-count solution."
+        ],
+        "transition": "instant",
+        "objects": [
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-08-eyebrow",
+            "type": "text",
+            "x": 64,
+            "y": 34,
+            "width": 1050,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#315b88",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 15,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "GENERAL CHEMISTRY  ·  INSTRUCTION",
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-08-eyebrow-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-08-eyebrow-lineage"
+          },
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-08-title",
+            "type": "text",
+            "x": 64,
+            "y": 76,
+            "width": 1145,
+            "height": 86,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "A repeatable method—and what it cannot claim",
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-08-title-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-08-title-lineage"
+          },
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-08-method",
+            "type": "text",
+            "x": 85,
+            "y": 195,
+            "width": 560,
+            "height": 255,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 25,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "1  Read Z, A, and charge\n2  Find p = Z\n3  Find n = A − Z\n4  Find e from q = p − e\n5  Substitute to check",
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-08-method-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-08-method-lineage"
+          },
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-08-atom-studio",
+            "type": "slide-application",
+            "applicationId": "atom-studio",
+            "config": {
+              "atomDocument": {
+                "version": 1,
+                "protons": 6,
+                "neutrons": 6,
+                "electrons": 6,
+                "orbitals": [
+                  {
+                    "subshell": "1s",
+                    "orbitals": [
+                      [
+                        "up",
+                        "down"
+                      ]
+                    ]
+                  },
+                  {
+                    "subshell": "2s",
+                    "orbitals": [
+                      [
+                        "up",
+                        "down"
+                      ]
+                    ]
+                  },
+                  {
+                    "subshell": "2p",
+                    "orbitals": [
+                      [
+                        "up"
+                      ],
+                      [
+                        "up"
+                      ],
+                      []
+                    ]
+                  }
+                ],
+                "orbitalSource": "generated"
+              },
+              "atomMode": "guided"
+            },
+            "interactionMode": "readonly",
+            "permissions": {
+              "allowInteraction": false,
+              "allowAssistance": false
+            },
+            "x": 690,
+            "y": 175,
+            "width": 510,
+            "height": 480,
+            "rotation": 0,
+            "layer": 1,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 30,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-08-atom-studio-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-08-atom-studio-lineage"
+          }
+        ]
+      },
+      {
+        "id": "chemistry-atomic-identity-isotopes-v2-slide-09",
+        "title": "Sources and retrieval limits",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "The atomic-structure instruction paraphrases LOUIS General Chemistry, section 2.3, especially its treatment of atomic number, isotope notation, and ionic charge. The separate average-mass lesson uses the same book’s isotope-abundance treatment and NIST chlorine isotopic-composition data. The diagram captures are generated by Lycium’s Atom Studio renderer from the source documents embedded in each visual object; they are reproducible rather than hand-positioned particle illustrations. Text extraction quality can vary, so citations point to stable section references and the original source remains available through Library. Figures whose redistribution terms are not separately cleared are intentionally not copied.",
+        "learningObjectives": [
+          "Locate the source evidence and identify the limits of the visualization."
+        ],
+        "transition": "instant",
+        "objects": [
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-09-eyebrow",
+            "type": "text",
+            "x": 64,
+            "y": 34,
+            "width": 1050,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#315b88",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 15,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "GENERAL CHEMISTRY  ·  INSTRUCTION",
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-09-eyebrow-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-09-eyebrow-lineage"
+          },
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-09-title",
+            "type": "text",
+            "x": 64,
+            "y": 76,
+            "width": 1145,
+            "height": 86,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "Sources and retrieval limits",
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-09-title-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-09-title-lineage"
+          },
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-09-sources",
+            "type": "text",
+            "x": 78,
+            "y": 220,
+            "width": 1050,
+            "height": 120,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 28,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "LOUIS General Chemistry · §2.3\nNIST Atomic Weights and Isotopic Compositions · chlorine",
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-09-sources-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-09-sources-lineage"
+          },
+          {
+            "id": "chemistry-atomic-identity-isotopes-v2-slide-09-provenance",
+            "type": "text",
+            "x": 78,
+            "y": 440,
+            "width": 1060,
+            "height": 70,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#536b84",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 21,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "text": "Atom Studio documents and renderer provenance are retained with the diagrams.",
+            "instanceId": "chemistry-atomic-identity-isotopes-v2-slide-09-provenance-instance",
+            "lineageId": "chemistry-atomic-identity-isotopes-v2-slide-09-provenance-lineage"
+          }
+        ]
+      }
+    ],
+    "assets": [
+      {
+        "id": "chemistry-atomic-identity-isotopes-v2-slide-03-carbon12-asset",
+        "mimeType": "image/svg+xml",
+        "dataUrl": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22520%22%20height%3D%22300%22%20viewBox%3D%220%200%20520%20300%22%20role%3D%22img%22%20aria-label%3D%22Carbon%2012%22%3E%3Cstyle%3E.atom-position%7Btransform%3Atranslate(var(--atom-x)%2Cvar(--atom-y))%7D.atom-shell%7Bfill%3Anone%3Bstroke%3A%2394a3b8%3Bstroke-width%3A1.4%3Bstroke-dasharray%3A5%206%7D.atom-nucleus-field%7Bfill%3A%23dbeafe%3Bfill-opacity%3A.6%3Bstroke%3A%2394a3b8%3Bstroke-width%3A1.5%7D.atom-proton%20.atom-particle%2C.atom-particle.atom-proton%7Bfill%3A%23d97745%3Bstroke%3A%237c2d12%7D.atom-neutron%20.atom-particle%2C.atom-particle.atom-neutron%7Bfill%3A%234b5563%3Bstroke%3A%23111827%7D.atom-electron%7Bfill%3A%235146e5%3Bstroke%3A%23312e81%7D.atom-particle%7Bstroke-width%3A1.1%3Bfilter%3Adrop-shadow(0%201px%201px%20rgb(0%200%200%2F.2))%7D.atom-native-nucleon%20text%7Bfill%3Awhite%3Btext-anchor%3Amiddle%3Bdominant-baseline%3Acentral%3Bfont%3A700%208px%20Arial%2Csans-serif%3Bpointer-events%3Anone%7D.scientific-particle-sphere%7Bfilter%3Adrop-shadow(0%201.4px%201.6px%20rgb(2%206%2023%2F.35))%7D.scientific-particle-specular%7Bfill%3Argb(255%20255%20255%2F.7)%3Bfilter%3Ablur(.45px)%7D%3C%2Fstyle%3E%3Cg%20transform%3D%22translate(260%20150)%20scale(.58)%22%3E%3Cg%20transform%3D%22scale(1)%22%3E%3Cg%20class%3D%22atom-shell-group%22%3E%3Ccircle%20class%3D%22atom-shell%22%20r%3D%2292%22%3E%3C%2Fcircle%3E%3C%2Fg%3E%3Cg%20class%3D%22atom-shell-group%22%3E%3Ccircle%20class%3D%22atom-shell%22%20r%3D%22146%22%3E%3C%2Fcircle%3E%3C%2Fg%3E%3Cg%20class%3D%22atom-particle-entry%20atom-position%22%20style%3D%22--atom-x%3A5.633375276077825e-15px%3B--atom-y%3A-92px%22%3E%3Ccircle%20data-selected%3D%22false%22%20class%3D%22atom-particle%20atom-electron%22%20r%3D%227%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_ha_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%227%22%20fill%3D%22url(%23particle-shading-_R_ha_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-2.24%22%20cy%3D%22-2.66%22%20rx%3D%221.54%22%20ry%3D%220.91%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20class%3D%22atom-particle-entry%20atom-position%22%20style%3D%22--atom-x%3A5.633375276077825e-15px%3B--atom-y%3A92px%22%3E%3Ccircle%20data-selected%3D%22false%22%20class%3D%22atom-particle%20atom-electron%22%20r%3D%227%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_ia_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%227%22%20fill%3D%22url(%23particle-shading-_R_ia_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-2.24%22%20cy%3D%22-2.66%22%20rx%3D%221.54%22%20ry%3D%220.91%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20class%3D%22atom-particle-entry%20atom-position%22%20style%3D%22--atom-x%3A8.939921633775678e-15px%3B--atom-y%3A-146px%22%3E%3Ccircle%20data-selected%3D%22false%22%20class%3D%22atom-particle%20atom-electron%22%20r%3D%227%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_ja_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%227%22%20fill%3D%22url(%23particle-shading-_R_ja_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-2.24%22%20cy%3D%22-2.66%22%20rx%3D%221.54%22%20ry%3D%220.91%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20class%3D%22atom-particle-entry%20atom-position%22%20style%3D%22--atom-x%3A146px%3B--atom-y%3A0px%22%3E%3Ccircle%20data-selected%3D%22false%22%20class%3D%22atom-particle%20atom-electron%22%20r%3D%227%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_ka_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%227%22%20fill%3D%22url(%23particle-shading-_R_ka_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-2.24%22%20cy%3D%22-2.66%22%20rx%3D%221.54%22%20ry%3D%220.91%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20class%3D%22atom-particle-entry%20atom-position%22%20style%3D%22--atom-x%3A8.939921633775678e-15px%3B--atom-y%3A146px%22%3E%3Ccircle%20data-selected%3D%22false%22%20class%3D%22atom-particle%20atom-electron%22%20r%3D%227%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_la_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%227%22%20fill%3D%22url(%23particle-shading-_R_la_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-2.24%22%20cy%3D%22-2.66%22%20rx%3D%221.54%22%20ry%3D%220.91%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20class%3D%22atom-particle-entry%20atom-position%22%20style%3D%22--atom-x%3A-146px%3B--atom-y%3A1.7879843267551357e-14px%22%3E%3Ccircle%20data-selected%3D%22false%22%20class%3D%22atom-particle%20atom-electron%22%20r%3D%227%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_ma_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%227%22%20fill%3D%22url(%23particle-shading-_R_ma_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-2.24%22%20cy%3D%22-2.66%22%20rx%3D%221.54%22%20ry%3D%220.91%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3C%2Fg%3E%3Ccircle%20class%3D%22atom-nucleus-field%22%20r%3D%2261.400000000000006%22%3E%3C%2Fcircle%3E%3Cg%20data-selected%3D%22false%22%20class%3D%22atom-particle-entry%20atom-position%20atom-native-nucleon%20atom-proton%22%20style%3D%22--atom-x%3A0px%3B--atom-y%3A0px%22%3E%3Ccircle%20class%3D%22atom-particle%20atom-proton%22%20r%3D%2210%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_11i_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%2210%22%20fill%3D%22url(%23particle-shading-_R_11i_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-3.2%22%20cy%3D%22-3.8%22%20rx%3D%222.2%22%20ry%3D%221.3%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3Ctext%3E%2B%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20data-selected%3D%22false%22%20class%3D%22atom-particle-entry%20atom-position%20atom-native-nucleon%20atom-neutron%22%20style%3D%22--atom-x%3A4.0038085735018125px%3B--atom-y%3A-20.818489784486133px%22%3E%3Ccircle%20class%3D%22atom-particle%20atom-neutron%22%20r%3D%2210%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_12i_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%2210%22%20fill%3D%22url(%23particle-shading-_R_12i_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-3.2%22%20cy%3D%22-3.8%22%20rx%3D%222.2%22%20ry%3D%221.3%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3Ctext%3En%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20data-selected%3D%22false%22%20class%3D%22atom-particle-entry%20atom-position%20atom-native-nucleon%20atom-proton%22%20style%3D%22--atom-x%3A20.031245308542722px%3B--atom-y%3A-6.941844955700563px%22%3E%3Ccircle%20class%3D%22atom-particle%20atom-proton%22%20r%3D%2210%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_13i_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%2210%22%20fill%3D%22url(%23particle-shading-_R_13i_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-3.2%22%20cy%3D%22-3.8%22%20rx%3D%222.2%22%20ry%3D%221.3%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3Ctext%3E%2B%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20data-selected%3D%22false%22%20class%3D%22atom-particle-entry%20atom-position%20atom-native-nucleon%20atom-neutron%22%20style%3D%22--atom-x%3A16.02743673504091px%3B--atom-y%3A13.876644828785567px%22%3E%3Ccircle%20class%3D%22atom-particle%20atom-neutron%22%20r%3D%2210%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_14i_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%2210%22%20fill%3D%22url(%23particle-shading-_R_14i_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-3.2%22%20cy%3D%22-3.8%22%20rx%3D%222.2%22%20ry%3D%221.3%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3Ctext%3En%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20data-selected%3D%22false%22%20class%3D%22atom-particle-entry%20atom-position%20atom-native-nucleon%20atom-proton%22%20style%3D%22--atom-x%3A-4.003808573501811px%3B--atom-y%3A20.818489784486133px%22%3E%3Ccircle%20class%3D%22atom-particle%20atom-proton%22%20r%3D%2210%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_15i_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%2210%22%20fill%3D%22url(%23particle-shading-_R_15i_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-3.2%22%20cy%3D%22-3.8%22%20rx%3D%222.2%22%20ry%3D%221.3%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3Ctext%3E%2B%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20data-selected%3D%22false%22%20class%3D%22atom-particle-entry%20atom-position%20atom-native-nucleon%20atom-neutron%22%20style%3D%22--atom-x%3A-20.03124530854272px%3B--atom-y%3A6.941844955700571px%22%3E%3Ccircle%20class%3D%22atom-particle%20atom-neutron%22%20r%3D%2210%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_16i_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%2210%22%20fill%3D%22url(%23particle-shading-_R_16i_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-3.2%22%20cy%3D%22-3.8%22%20rx%3D%222.2%22%20ry%3D%221.3%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3Ctext%3En%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20data-selected%3D%22false%22%20class%3D%22atom-particle-entry%20atom-position%20atom-native-nucleon%20atom-proton%22%20style%3D%22--atom-x%3A-16.027436735040908px%3B--atom-y%3A-13.876644828785574px%22%3E%3Ccircle%20class%3D%22atom-particle%20atom-proton%22%20r%3D%2210%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_17i_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%2210%22%20fill%3D%22url(%23particle-shading-_R_17i_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-3.2%22%20cy%3D%22-3.8%22%20rx%3D%222.2%22%20ry%3D%221.3%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3Ctext%3E%2B%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20data-selected%3D%22false%22%20class%3D%22atom-particle-entry%20atom-position%20atom-native-nucleon%20atom-neutron%22%20style%3D%22--atom-x%3A15.727027903110466px%3B--atom-y%3A-39.37538054844404px%22%3E%3Ccircle%20class%3D%22atom-particle%20atom-neutron%22%20r%3D%2210%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_18i_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%2210%22%20fill%3D%22url(%23particle-shading-_R_18i_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-3.2%22%20cy%3D%22-3.8%22%20rx%3D%222.2%22%20ry%3D%221.3%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3Ctext%3En%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20data-selected%3D%22false%22%20class%3D%22atom-particle-entry%20atom-position%20atom-native-nucleon%20atom-proton%22%20style%3D%22--atom-x%3A33.30769596434239px%3B--atom-y%3A-26.236565887076953px%22%3E%3Ccircle%20class%3D%22atom-particle%20atom-proton%22%20r%3D%2210%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_19i_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%2210%22%20fill%3D%22url(%23particle-shading-_R_19i_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-3.2%22%20cy%3D%22-3.8%22%20rx%3D%222.2%22%20ry%3D%221.3%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3Ctext%3E%2B%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20data-selected%3D%22false%22%20class%3D%22atom-particle-entry%20atom-position%20atom-native-nucleon%20atom-neutron%22%20style%3D%22--atom-x%3A41.96359379018741px%3B--atom-y%3A-6.067684584101646px%22%3E%3Ccircle%20class%3D%22atom-particle%20atom-neutron%22%20r%3D%2210%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_1ai_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%2210%22%20fill%3D%22url(%23particle-shading-_R_1ai_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-3.2%22%20cy%3D%22-3.8%22%20rx%3D%222.2%22%20ry%3D%221.3%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3Ctext%3En%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20data-selected%3D%22false%22%20class%3D%22atom-particle-entry%20atom-position%20atom-native-nucleon%20atom-proton%22%20style%3D%22--atom-x%3A39.37538054844404px%3B--atom-y%3A15.727027903110468px%22%3E%3Ccircle%20class%3D%22atom-particle%20atom-proton%22%20r%3D%2210%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_1bi_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%2210%22%20fill%3D%22url(%23particle-shading-_R_1bi_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-3.2%22%20cy%3D%22-3.8%22%20rx%3D%222.2%22%20ry%3D%221.3%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3Ctext%3E%2B%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20data-selected%3D%22false%22%20class%3D%22atom-particle-entry%20atom-position%20atom-native-nucleon%20atom-neutron%22%20style%3D%22--atom-x%3A26.236565887076953px%3B--atom-y%3A33.30769596434239px%22%3E%3Ccircle%20class%3D%22atom-particle%20atom-neutron%22%20r%3D%2210%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_1ci_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%2210%22%20fill%3D%22url(%23particle-shading-_R_1ci_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-3.2%22%20cy%3D%22-3.8%22%20rx%3D%222.2%22%20ry%3D%221.3%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3Ctext%3En%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+        "width": 520,
+        "height": 300
+      },
+      {
+        "id": "chemistry-atomic-identity-isotopes-v2-slide-03-carbon14-asset",
+        "mimeType": "image/svg+xml",
+        "dataUrl": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22520%22%20height%3D%22300%22%20viewBox%3D%220%200%20520%20300%22%20role%3D%22img%22%20aria-label%3D%22Carbon%2014%22%3E%3Cstyle%3E.atom-position%7Btransform%3Atranslate(var(--atom-x)%2Cvar(--atom-y))%7D.atom-shell%7Bfill%3Anone%3Bstroke%3A%2394a3b8%3Bstroke-width%3A1.4%3Bstroke-dasharray%3A5%206%7D.atom-nucleus-field%7Bfill%3A%23dbeafe%3Bfill-opacity%3A.6%3Bstroke%3A%2394a3b8%3Bstroke-width%3A1.5%7D.atom-proton%20.atom-particle%2C.atom-particle.atom-proton%7Bfill%3A%23d97745%3Bstroke%3A%237c2d12%7D.atom-neutron%20.atom-particle%2C.atom-particle.atom-neutron%7Bfill%3A%234b5563%3Bstroke%3A%23111827%7D.atom-electron%7Bfill%3A%235146e5%3Bstroke%3A%23312e81%7D.atom-particle%7Bstroke-width%3A1.1%3Bfilter%3Adrop-shadow(0%201px%201px%20rgb(0%200%200%2F.2))%7D.atom-native-nucleon%20text%7Bfill%3Awhite%3Btext-anchor%3Amiddle%3Bdominant-baseline%3Acentral%3Bfont%3A700%208px%20Arial%2Csans-serif%3Bpointer-events%3Anone%7D.scientific-particle-sphere%7Bfilter%3Adrop-shadow(0%201.4px%201.6px%20rgb(2%206%2023%2F.35))%7D.scientific-particle-specular%7Bfill%3Argb(255%20255%20255%2F.7)%3Bfilter%3Ablur(.45px)%7D%3C%2Fstyle%3E%3Cg%20transform%3D%22translate(260%20150)%20scale(.58)%22%3E%3Cg%20transform%3D%22scale(1)%22%3E%3Cg%20class%3D%22atom-shell-group%22%3E%3Ccircle%20class%3D%22atom-shell%22%20r%3D%2292%22%3E%3C%2Fcircle%3E%3C%2Fg%3E%3Cg%20class%3D%22atom-shell-group%22%3E%3Ccircle%20class%3D%22atom-shell%22%20r%3D%22146%22%3E%3C%2Fcircle%3E%3C%2Fg%3E%3Cg%20class%3D%22atom-particle-entry%20atom-position%22%20style%3D%22--atom-x%3A5.633375276077825e-15px%3B--atom-y%3A-92px%22%3E%3Ccircle%20data-selected%3D%22false%22%20class%3D%22atom-particle%20atom-electron%22%20r%3D%227%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_ha_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%227%22%20fill%3D%22url(%23particle-shading-_R_ha_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-2.24%22%20cy%3D%22-2.66%22%20rx%3D%221.54%22%20ry%3D%220.91%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20class%3D%22atom-particle-entry%20atom-position%22%20style%3D%22--atom-x%3A5.633375276077825e-15px%3B--atom-y%3A92px%22%3E%3Ccircle%20data-selected%3D%22false%22%20class%3D%22atom-particle%20atom-electron%22%20r%3D%227%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_ia_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%227%22%20fill%3D%22url(%23particle-shading-_R_ia_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-2.24%22%20cy%3D%22-2.66%22%20rx%3D%221.54%22%20ry%3D%220.91%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20class%3D%22atom-particle-entry%20atom-position%22%20style%3D%22--atom-x%3A8.939921633775678e-15px%3B--atom-y%3A-146px%22%3E%3Ccircle%20data-selected%3D%22false%22%20class%3D%22atom-particle%20atom-electron%22%20r%3D%227%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_ja_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%227%22%20fill%3D%22url(%23particle-shading-_R_ja_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-2.24%22%20cy%3D%22-2.66%22%20rx%3D%221.54%22%20ry%3D%220.91%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20class%3D%22atom-particle-entry%20atom-position%22%20style%3D%22--atom-x%3A146px%3B--atom-y%3A0px%22%3E%3Ccircle%20data-selected%3D%22false%22%20class%3D%22atom-particle%20atom-electron%22%20r%3D%227%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_ka_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%227%22%20fill%3D%22url(%23particle-shading-_R_ka_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-2.24%22%20cy%3D%22-2.66%22%20rx%3D%221.54%22%20ry%3D%220.91%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20class%3D%22atom-particle-entry%20atom-position%22%20style%3D%22--atom-x%3A8.939921633775678e-15px%3B--atom-y%3A146px%22%3E%3Ccircle%20data-selected%3D%22false%22%20class%3D%22atom-particle%20atom-electron%22%20r%3D%227%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_la_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%227%22%20fill%3D%22url(%23particle-shading-_R_la_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-2.24%22%20cy%3D%22-2.66%22%20rx%3D%221.54%22%20ry%3D%220.91%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20class%3D%22atom-particle-entry%20atom-position%22%20style%3D%22--atom-x%3A-146px%3B--atom-y%3A1.7879843267551357e-14px%22%3E%3Ccircle%20data-selected%3D%22false%22%20class%3D%22atom-particle%20atom-electron%22%20r%3D%227%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_ma_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%227%22%20fill%3D%22url(%23particle-shading-_R_ma_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-2.24%22%20cy%3D%22-2.66%22%20rx%3D%221.54%22%20ry%3D%220.91%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3C%2Fg%3E%3Ccircle%20class%3D%22atom-nucleus-field%22%20r%3D%2261.400000000000006%22%3E%3C%2Fcircle%3E%3Cg%20data-selected%3D%22false%22%20class%3D%22atom-particle-entry%20atom-position%20atom-native-nucleon%20atom-proton%22%20style%3D%22--atom-x%3A0px%3B--atom-y%3A0px%22%3E%3Ccircle%20class%3D%22atom-particle%20atom-proton%22%20r%3D%2210%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_11i_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%2210%22%20fill%3D%22url(%23particle-shading-_R_11i_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-3.2%22%20cy%3D%22-3.8%22%20rx%3D%222.2%22%20ry%3D%221.3%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3Ctext%3E%2B%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20data-selected%3D%22false%22%20class%3D%22atom-particle-entry%20atom-position%20atom-native-nucleon%20atom-neutron%22%20style%3D%22--atom-x%3A4.0038085735018125px%3B--atom-y%3A-20.818489784486133px%22%3E%3Ccircle%20class%3D%22atom-particle%20atom-neutron%22%20r%3D%2210%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_12i_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%2210%22%20fill%3D%22url(%23particle-shading-_R_12i_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-3.2%22%20cy%3D%22-3.8%22%20rx%3D%222.2%22%20ry%3D%221.3%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3Ctext%3En%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20data-selected%3D%22false%22%20class%3D%22atom-particle-entry%20atom-position%20atom-native-nucleon%20atom-proton%22%20style%3D%22--atom-x%3A20.031245308542722px%3B--atom-y%3A-6.941844955700563px%22%3E%3Ccircle%20class%3D%22atom-particle%20atom-proton%22%20r%3D%2210%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_13i_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%2210%22%20fill%3D%22url(%23particle-shading-_R_13i_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-3.2%22%20cy%3D%22-3.8%22%20rx%3D%222.2%22%20ry%3D%221.3%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3Ctext%3E%2B%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20data-selected%3D%22false%22%20class%3D%22atom-particle-entry%20atom-position%20atom-native-nucleon%20atom-neutron%22%20style%3D%22--atom-x%3A16.02743673504091px%3B--atom-y%3A13.876644828785567px%22%3E%3Ccircle%20class%3D%22atom-particle%20atom-neutron%22%20r%3D%2210%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_14i_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%2210%22%20fill%3D%22url(%23particle-shading-_R_14i_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-3.2%22%20cy%3D%22-3.8%22%20rx%3D%222.2%22%20ry%3D%221.3%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3Ctext%3En%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20data-selected%3D%22false%22%20class%3D%22atom-particle-entry%20atom-position%20atom-native-nucleon%20atom-proton%22%20style%3D%22--atom-x%3A-4.003808573501811px%3B--atom-y%3A20.818489784486133px%22%3E%3Ccircle%20class%3D%22atom-particle%20atom-proton%22%20r%3D%2210%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_15i_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%2210%22%20fill%3D%22url(%23particle-shading-_R_15i_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-3.2%22%20cy%3D%22-3.8%22%20rx%3D%222.2%22%20ry%3D%221.3%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3Ctext%3E%2B%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20data-selected%3D%22false%22%20class%3D%22atom-particle-entry%20atom-position%20atom-native-nucleon%20atom-neutron%22%20style%3D%22--atom-x%3A-20.03124530854272px%3B--atom-y%3A6.941844955700571px%22%3E%3Ccircle%20class%3D%22atom-particle%20atom-neutron%22%20r%3D%2210%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_16i_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%2210%22%20fill%3D%22url(%23particle-shading-_R_16i_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-3.2%22%20cy%3D%22-3.8%22%20rx%3D%222.2%22%20ry%3D%221.3%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3Ctext%3En%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20data-selected%3D%22false%22%20class%3D%22atom-particle-entry%20atom-position%20atom-native-nucleon%20atom-proton%22%20style%3D%22--atom-x%3A-16.027436735040908px%3B--atom-y%3A-13.876644828785574px%22%3E%3Ccircle%20class%3D%22atom-particle%20atom-proton%22%20r%3D%2210%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_17i_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%2210%22%20fill%3D%22url(%23particle-shading-_R_17i_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-3.2%22%20cy%3D%22-3.8%22%20rx%3D%222.2%22%20ry%3D%221.3%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3Ctext%3E%2B%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20data-selected%3D%22false%22%20class%3D%22atom-particle-entry%20atom-position%20atom-native-nucleon%20atom-neutron%22%20style%3D%22--atom-x%3A15.727027903110466px%3B--atom-y%3A-39.37538054844404px%22%3E%3Ccircle%20class%3D%22atom-particle%20atom-neutron%22%20r%3D%2210%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_18i_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%2210%22%20fill%3D%22url(%23particle-shading-_R_18i_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-3.2%22%20cy%3D%22-3.8%22%20rx%3D%222.2%22%20ry%3D%221.3%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3Ctext%3En%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20data-selected%3D%22false%22%20class%3D%22atom-particle-entry%20atom-position%20atom-native-nucleon%20atom-proton%22%20style%3D%22--atom-x%3A33.30769596434239px%3B--atom-y%3A-26.236565887076953px%22%3E%3Ccircle%20class%3D%22atom-particle%20atom-proton%22%20r%3D%2210%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_19i_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%2210%22%20fill%3D%22url(%23particle-shading-_R_19i_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-3.2%22%20cy%3D%22-3.8%22%20rx%3D%222.2%22%20ry%3D%221.3%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3Ctext%3E%2B%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20data-selected%3D%22false%22%20class%3D%22atom-particle-entry%20atom-position%20atom-native-nucleon%20atom-neutron%22%20style%3D%22--atom-x%3A41.96359379018741px%3B--atom-y%3A-6.067684584101646px%22%3E%3Ccircle%20class%3D%22atom-particle%20atom-neutron%22%20r%3D%2210%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_1ai_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%2210%22%20fill%3D%22url(%23particle-shading-_R_1ai_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-3.2%22%20cy%3D%22-3.8%22%20rx%3D%222.2%22%20ry%3D%221.3%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3Ctext%3En%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20data-selected%3D%22false%22%20class%3D%22atom-particle-entry%20atom-position%20atom-native-nucleon%20atom-proton%22%20style%3D%22--atom-x%3A39.37538054844404px%3B--atom-y%3A15.727027903110468px%22%3E%3Ccircle%20class%3D%22atom-particle%20atom-proton%22%20r%3D%2210%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_1bi_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%2210%22%20fill%3D%22url(%23particle-shading-_R_1bi_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-3.2%22%20cy%3D%22-3.8%22%20rx%3D%222.2%22%20ry%3D%221.3%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3Ctext%3E%2B%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20data-selected%3D%22false%22%20class%3D%22atom-particle-entry%20atom-position%20atom-native-nucleon%20atom-neutron%22%20style%3D%22--atom-x%3A26.236565887076953px%3B--atom-y%3A33.30769596434239px%22%3E%3Ccircle%20class%3D%22atom-particle%20atom-neutron%22%20r%3D%2210%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_1ci_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%2210%22%20fill%3D%22url(%23particle-shading-_R_1ci_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-3.2%22%20cy%3D%22-3.8%22%20rx%3D%222.2%22%20ry%3D%221.3%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3Ctext%3En%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20data-selected%3D%22false%22%20class%3D%22atom-particle-entry%20atom-position%20atom-native-nucleon%20atom-neutron%22%20style%3D%22--atom-x%3A6.067684584101643px%3B--atom-y%3A41.96359379018741px%22%3E%3Ccircle%20class%3D%22atom-particle%20atom-neutron%22%20r%3D%2210%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_1di_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%2210%22%20fill%3D%22url(%23particle-shading-_R_1di_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-3.2%22%20cy%3D%22-3.8%22%20rx%3D%222.2%22%20ry%3D%221.3%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3Ctext%3En%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20data-selected%3D%22false%22%20class%3D%22atom-particle-entry%20atom-position%20atom-native-nucleon%20atom-neutron%22%20style%3D%22--atom-x%3A-15.72702790311046px%3B--atom-y%3A39.37538054844404px%22%3E%3Ccircle%20class%3D%22atom-particle%20atom-neutron%22%20r%3D%2210%22%3E%3C%2Fcircle%3E%3Cg%20class%3D%22scientific-particle-shading%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22particle-shading-_R_1ei_%22%20cx%3D%2228%25%22%20cy%3D%2222%25%22%20r%3D%2278%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.82%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2218%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.42%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22white%22%20stop-opacity%3D%22.04%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%2278%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.12%22%3E%3C%2Fstop%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23020617%22%20stop-opacity%3D%22.5%22%3E%3C%2Fstop%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20class%3D%22scientific-particle-sphere%22%20r%3D%2210%22%20fill%3D%22url(%23particle-shading-_R_1ei_)%22%3E%3C%2Fcircle%3E%3Cellipse%20class%3D%22scientific-particle-specular%22%20cx%3D%22-3.2%22%20cy%3D%22-3.8%22%20rx%3D%222.2%22%20ry%3D%221.3%22%3E%3C%2Fellipse%3E%3C%2Fg%3E%3Ctext%3En%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+        "width": 520,
+        "height": 300
+      }
+    ],
+    "courseAssociation": {
+      "courseId": "general-chemistry-artifact-production-sample",
+      "lessonId": "module-atomic-identity-isotopes",
+      "resourceIds": [
+        "library-source:publication:louis-general-chemistry-science-majors",
+        "nist-isotopic-compositions-chlorine"
+      ]
+    }
+  },
+  "source_references": [
+    {
+      "sourceId": "library-source:publication:louis-general-chemistry-science-majors"
+    },
+    {
+      "sourceId": "nist-isotopic-compositions-chlorine"
+    }
+  ],
+  "metadata": {
+    "authorship": "supervised-agent-authored",
+    "reviewStatus": "editorial-review-required",
+    "courseId": "general-chemistry-artifact-production-sample"
+  }
+}

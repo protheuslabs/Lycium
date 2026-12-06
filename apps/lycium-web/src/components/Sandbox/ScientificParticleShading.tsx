@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import React, { useId } from "react";
 import "./scientificParticleShading.css";
 
 type Props = { radius: number; className?: string };

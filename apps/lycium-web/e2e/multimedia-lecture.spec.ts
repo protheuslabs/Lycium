@@ -1,77 +1,39 @@
 import { expect, test } from "@playwright/test";
-import demoCourse from "../src/courseData/persistentDemoCourse.json" with { type: "json" };
 
-const courseKey = "local-multimedia-lecture";
-const lectureSlug = `${demoCourse.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${courseKey}`;
+const courseSlug = "general-chemistry-i-atomic-identity-and-reaction-stoichiometry-general-chemistry-artifact-production-sample";
 
-test("lecture presentation, transcript, embedded table, and utility shortcut render responsively", async ({ page }, testInfo) => {
-  await page.addInitScript(({ data, key }) => {
-    const learnerData = { ...data, metadata: { ...data.metadata, editPolicy: { editable: false } } };
-    localStorage.setItem("lycium-local-course-drafts", JSON.stringify([{ key, title: data.title, data: learnerData, source: "local", status: "published" }]));
-  }, { data: demoCourse, key: courseKey });
-  await page.goto(`/Lycium/courses/${lectureSlug}`);
+async function openSection(page: import("@playwright/test").Page, label: RegExp) {
+  const section = page.getByRole("button", { name: label });
+  if (!(await section.isVisible())) {
+    await page.getByRole("button", { name: "Course outline", exact: true }).click();
+  }
+  await section.click();
+}
+
+test("artifact-first chemistry instruction and nested Atom Studio activity render responsively", async ({ page }) => {
+  await page.goto(`/Lycium/courses/${courseSlug}`);
   await page.getByRole("button", { name: "Start course" }).click();
-  const sectionLink = page.locator("button.sidebar-section-button").filter({ hasText: "Introductory average atomic mass" });
-  if (!(await sectionLink.isVisible())) await page.getByRole("button", { name: "Course outline" }).click();
-  await sectionLink.click();
-  const lectureFrame = page.frameLocator('iframe[title="Lecture: Average atomic mass: a worked visual lecture"]');
-  const lectureIframe = page.locator('iframe[title="Lecture: Average atomic mass: a worked visual lecture"]');
-  await lectureIframe.scrollIntoViewIfNeeded();
-  const lecture = lectureFrame.getByRole("region", { name: "Average atomic mass: a worked visual lecture presentation" });
-  await expect(lecture).toBeVisible({ timeout: 20_000 });
-  await expect(lecture.getByRole("navigation", { name: "Lecture slide navigation" })).toBeVisible();
-  await expect(lecture.getByRole("heading", { name: "Atomic mass is an isotope-weighted mean" })).toBeVisible();
-  await expect(lecture.getByLabel(/Transcript for Atomic mass/)).toContainText("Average atomic mass describes the sample");
-  await lectureIframe.screenshot({ path: testInfo.outputPath(`lecture-frame-${testInfo.project.name}.png`) });
-  await expect(lectureFrame.locator('iframe[title="Embedded Periodic Table"]')).toHaveCount(0);
-  await lecture.getByLabel("Choose slide").selectOption({ label: "6. Explore chlorine in the Periodic Table" });
-  const periodicFrame = lectureFrame.frameLocator('iframe[title="Embedded Periodic Table"]');
-  const chlorine = periodicFrame.getByRole("grid", { name: "Periodic table of elements" }).getByLabel("Chlorine, atomic number 17");
-  await expect(chlorine).toBeVisible();
-  await expect(periodicFrame.locator(".lycium-embed-page")).toBeVisible();
-  await periodicFrame.locator(".periodic-table").screenshot({ path: testInfo.outputPath(`periodic-table-in-slide-${testInfo.project.name}.png`) });
-  const sodium = periodicFrame.getByRole("grid", { name: "Periodic table of elements" }).getByLabel("Sodium, atomic number 11");
-  await sodium.click();
-  await expect(sodium).toHaveAttribute("aria-pressed", "true");
-  await expect(chlorine).toHaveAttribute("aria-pressed", "true");
-  await page.screenshot({ path: testInfo.outputPath(`multimedia-lecture-${testInfo.project.name}.png`) });
-  await lecture.getByRole("button", { name: "Next slide" }).click();
-  await expect(lecture.getByLabel(/Transcript for Check the abundance/)).toContainText("sum to one");
-  await lecture.getByRole("button", { name: "Quick Tools" }).click();
-  await expect(lectureFrame.getByRole("dialog", { name: "Quick Tools" })).toBeVisible();
-  await lectureFrame.locator("body").press("Escape");
-  await expect(lectureFrame.getByRole("dialog", { name: "Quick Tools" })).toHaveCount(0);
-  const structureSection = page.locator("button.sidebar-section-button").filter({ hasText: "Atomic structure and the three subatomic particles" });
-  if (!(await structureSection.isVisible())) await page.getByRole("button", { name: "Course outline" }).click();
-  await structureSection.click();
-  const structureIframe = page.locator('iframe[title="Lecture: Atomic Structure: From Nuclei to Ions"]');
-  await structureIframe.scrollIntoViewIfNeeded();
-  const structureFrame = page.frameLocator('iframe[title="Lecture: Atomic Structure: From Nuclei to Ions"]');
-  const structureLecture = structureFrame.getByRole("region", { name: "Atomic Structure: From Nuclei to Ions presentation" });
-  await expect(structureLecture).toBeVisible();
-  await structureLecture.getByLabel("Choose slide").selectOption({ label: "11. Explore an atom" });
-  const atomFrame = structureFrame.frameLocator('iframe[title="Embedded Atom Studio"]');
-  await expect(atomFrame.locator(".atom-studio")).toBeVisible();
-  await expect(atomFrame.getByRole("application", { name: "Atomic construction canvas" })).toBeVisible();
-  await atomFrame.locator(".atom-studio").screenshot({ path: testInfo.outputPath(`atom-studio-in-slide-${testInfo.project.name}.png`) });
-  await atomFrame.getByRole("button", { name: "Add neutron" }).click();
-  await expect(atomFrame.locator(".atom-count-controls")).toContainText("7");
+  await openSection(page, /1\.1 Atomic identity and subatomic particles/);
 
-  const assignmentLink = page.locator("button.sidebar-section-button").filter({ hasText: "Practice assignment: Build and explain atomic species" });
-  if (!(await assignmentLink.isVisible())) await page.getByRole("button", { name: "Course outline" }).click();
-  await assignmentLink.click();
-  const assignmentIframe = page.locator('iframe[title="Practice: Build and explain carbon-14"]');
-  await assignmentIframe.scrollIntoViewIfNeeded();
-  const assignmentFrame = page.frameLocator('iframe[title="Practice: Build and explain carbon-14"]');
-  await expect(assignmentFrame.getByRole("heading", { name: "Practice: Build and explain carbon-14" })).toBeVisible();
-  await expect(assignmentFrame.getByText("Ungraded assignment")).toBeVisible();
-  const readerTaskFrame = assignmentFrame.frameLocator('iframe[title="Assigned Library reading"]');
-  await expect(readerTaskFrame.getByRole("heading", { name: "2.3 Atomic Structure and Symbolism" })).toBeVisible({ timeout: 20_000 });
-  await expect(readerTaskFrame.getByRole("button", { name: "Next section" })).toBeDisabled();
-  await expect(readerTaskFrame.getByRole("link", { name: "Open full publication" })).toBeVisible();
-  await assignmentFrame.locator(".assessment-embedded-shell").evaluate(element => element.scrollTo(0, element.scrollHeight));
-  const atomTaskFrame = assignmentFrame.frameLocator('iframe[title="Atom Studio practical assessment"]');
-  await expect(atomTaskFrame.getByRole("application", { name: "Atomic construction canvas" })).toBeVisible();
+  const lecture = page.frameLocator('iframe[title="Lecture: Atomic identity and subatomic particles"]');
+  await expect(lecture.getByRole("region", { name: "Atomic Identity, Isotopes, and Ions presentation" })).toBeVisible();
+  await expect(lecture.getByRole("heading", { name: "Atomic Identity, Isotopes, and Ions" })).toBeVisible();
+  await expect(lecture.getByLabel(/Transcript for A count that identifies an element/)).toContainText("number of protons in its nucleus");
+  await lecture.getByLabel("Choose slide").selectOption({ label: "3. Carbon-12 and carbon-14" });
+  await expect(lecture.getByRole("img", { name: /Carbon-12 and carbon-14/ })).toBeVisible();
+
+  await openSection(page, /1\.5 Practice assignment: Build and explain carbon-14/);
+  const assignment = page.frameLocator('iframe[title="Practice assignment: Build and explain carbon-14"]');
+  await expect(assignment.getByRole("heading", { name: "Practice: Build and explain carbon-14" })).toBeVisible();
+  await expect(assignment.getByText("Ungraded assignment")).toBeVisible();
+  await assignment.locator(".assessment-embedded-shell").evaluate(element => element.scrollTo(0, element.scrollHeight));
+
+  const atom = assignment.frameLocator('iframe[title="Atom Studio practical assessment"]');
+  await expect(atom.getByRole("application", { name: "Atomic construction canvas" })).toBeVisible();
+  await expect(atom.getByRole("button", { name: "Add neutron" })).toBeVisible();
+  await atom.getByRole("button", { name: "Add neutron" }).click();
+  await expect(atom.locator(".atom-count-controls")).toContainText("7");
+
   const dimensions = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
   expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.viewport + 1);
 });

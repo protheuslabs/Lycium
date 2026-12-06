@@ -4,8 +4,9 @@ import { localCourses } from "./localCourses";
 import { localPrograms } from "./programs";
 
 describe("clean catalog baseline", () => {
-  it("does not ship committed sample courses or programs", () => {
-    expect(localCourses).toEqual([]);
+  it("keeps the production sample in review and does not expose it as a published catalog course", () => {
+    expect(localCourses).toHaveLength(1);
+    expect(localCourses[0]?.status).toBe("ready_for_review");
     expect(localPrograms).toEqual([]);
   });
 

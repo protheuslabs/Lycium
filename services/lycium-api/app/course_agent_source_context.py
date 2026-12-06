@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from heapq import nlargest
 from typing import Any
 
 SOURCE_CONTEXT_CONTRACT_VERSION = "course-generation-source-context-v1"
@@ -102,41 +103,39 @@ def source_context_index_summary(source_context_index: dict[str, dict[str, Any]]
     }
 
 
-def _chunks(text: str, *, chunk_chars: int = 900, overlap_chars: int = 120) -> list[str]:
+def _chunks(text: str, *, chunk_chars: int = 900, overlap_chars: int = 120):
     clean = re.sub(r"\s+", " ", text).strip()
     if not clean:
-        return []
-    chunks: list[str] = []
+        return
     start = 0
     while start < len(clean):
         chunk = clean[start : start + chunk_chars].strip()
         if chunk:
-            chunks.append(chunk)
+            yield chunk
         next_start = start + chunk_chars - overlap_chars
         if next_start <= start:
             break
         start = next_start
-        if len(chunks) >= 220:
-            break
-    return chunks
 
 
 def _best_excerpt(text: str, query_tokens: set[str], *, max_chars: int) -> tuple[str, list[str]]:
-    candidates = _chunks(text)
-    if not candidates:
-        return "", []
     if not query_tokens:
-        return candidates[0][:max_chars], []
-    scored: list[tuple[int, int, str, list[str]]] = []
-    for index, chunk in enumerate(candidates):
-        chunk_tokens = _tokens(chunk)
-        matched = sorted(query_tokens.intersection(chunk_tokens))
-        score = (len(matched) * 10) + min(len(chunk_tokens), 80)
-        scored.append((score, -index, chunk, matched[:10]))
-    scored.sort(reverse=True)
+        return next(iter(_chunks(text)), "")[:max_chars], []
+
+    def scored_chunks():
+        for index, chunk in enumerate(_chunks(text)):
+            chunk_tokens = _tokens(chunk)
+            matched = sorted(query_tokens.intersection(chunk_tokens))
+            score = (len(matched) * 10) + min(len(chunk_tokens), 80)
+            yield score, -index, chunk, matched[:10]
+
+    # Retain only the strongest few chunks while scanning the full source. A
+    # fixed front-of-document cutoff silently made later textbook chapters
+    # impossible to retrieve even when their content was present in the input.
+    scored = nlargest(3, scored_chunks(), key=lambda row: (row[0], row[1]))
     excerpt_parts: list[str] = []
     matched_terms: list[str] = []
-    for _score, _negative_index, chunk, matched in scored[:3]:
+    for _score, _negative_index, chunk, matched in scored:
         if sum(len(part) for part in excerpt_parts) + len(chunk) > max_chars:
             remaining = max_chars - sum(len(part) for part in excerpt_parts) - 4
             if remaining <= 120:

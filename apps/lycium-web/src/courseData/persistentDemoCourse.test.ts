@@ -2,62 +2,132 @@ import { describe, expect, it } from "vitest";
 import { validateLyciumCourseEntry } from "@lycium/contracts";
 import type { LyciumCourseEntry } from "@lycium/contracts";
 import courseData from "./persistentDemoCourse.json";
-import structureArtifact from "../../public/educational-artifacts/chemistry-atomic-structure-demo-v1/1.json";
-import averageMassArtifact from "../../public/educational-artifacts/chemistry-average-atomic-mass-v1/1.json";
-import practiceArtifact from "../../public/educational-artifacts/assessment-8bc2cc45b9db585a0b190d75b6b1c185/1.json";
-import assessmentArtifact from "../../public/educational-artifacts/assessment-1eb0f2438c44661d3acf78fd2076141c/1.json";
-import type { ContentBlock } from "../components/ContentView/contentViewTypes";
+import atomicArtifact from "../../public/educational-artifacts/chemistry-atomic-identity-isotopes-v2/1.json";
+import averageMassArtifact from "../../public/educational-artifacts/chemistry-average-atomic-mass-v1/2.json";
+import stoichiometryArtifact from "../../public/educational-artifacts/chemistry-stoichiometry-quantities-v1/1.json";
+import atomPracticeArtifact from "../../public/educational-artifacts/assessment-8bc2cc45b9db585a0b190d75b6b1c185/1.json";
+import atomAssessmentArtifact from "../../public/educational-artifacts/assessment-1eb0f2438c44661d3acf78fd2076141c/1.json";
+import stoichiometryPracticeArtifact from "../../public/educational-artifacts/assessment-chemistry-stoichiometry-practice-v1/1.json";
+import stoichiometryQuizArtifact from "../../public/educational-artifacts/assessment-chemistry-stoichiometry-check-v1/1.json";
 import { parseAssessmentDocument } from "../components/Assessments/assessmentModel";
 import { parseSlideshow } from "../components/Slideshow/slideshowModel";
 
-describe("persistent chemistry demonstration course", () => {
-  it("publishes a reference-only course backed by independently validated artifacts and hosted Library sources", () => {
-    const entry: LyciumCourseEntry = {
-      key: "chemistry-atomic-structure-demo",
-      title: courseData.title,
-      data: courseData as LyciumCourseEntry["data"],
-      source: "remote",
-      status: "published",
-    } as const;
-    expect(validateLyciumCourseEntry(entry, { requireSources: true })).toEqual({ valid: true, errors: [] });
+const courseEntry: LyciumCourseEntry = {
+  key: "general-chemistry-artifact-production-sample",
+  title: courseData.title,
+  data: courseData as LyciumCourseEntry["data"],
+  source: "local",
+  status: "ready_for_review",
+};
 
-    const sections = courseData.modules[0]?.sections ?? [];
-    expect(sections.filter(section => section.pageType === "learn")).toHaveLength(5);
-    expect(sections.filter(section => section.pageType === "apply")).toHaveLength(2);
-    const blocks = sections.flatMap(section => section.content as ContentBlock[]);
-    const slideshows = blocks.filter(block => block.type === "slideshow");
-    expect(slideshows).toHaveLength(2);
-    expect(slideshows.every(block => !block.presentationDocument && Number.isInteger(block.presentationVersion))).toBe(true);
+describe("artifact-first general chemistry production sample", () => {
+  it("uses only exact, independent Slideshow or Assessment references in every learner-facing section", () => {
+    expect(validateLyciumCourseEntry(courseEntry, { requireSources: true })).toEqual({ valid: true, errors: [] });
+    expect(courseData.metadata?.contentComposition).toBe("independent-artifacts-v1");
+    expect(courseData.modules).toHaveLength(2);
 
-    const structure = parseSlideshow(structureArtifact.document);
-    expect(structure.slides).toHaveLength(17);
-    expect(structure.slides.flatMap(slide => slide.objects).some(object => object.type === "slide-application" && object.applicationId === "atom-studio")).toBe(true);
-    expect(structure.slides.flatMap(slide => slide.objects).some(object => object.type === "slide-application" && object.applicationId === "periodic-table")).toBe(true);
+    for (const module of courseData.modules) {
+      expect(module.sections.at(-1)?.sectionType).toBe("summary");
+      for (const section of module.sections) {
+        expect(section.content).toHaveLength(1);
+        const artifact = section.content[0]!;
+        expect(section.content.some(block => ["text", "equation", "workedExample", "conceptCards", "quiz", "toolActivity"].includes(block.type))).toBe(false);
+        if (section.pageType === "learn") {
+          expect(artifact).toMatchObject({ type: "slideshow", presentationVersion: expect.any(Number) });
+          expect("presentationDocument" in artifact).toBe(false);
+        } else {
+          expect(artifact).toMatchObject({ type: "assessmentActivity", assessmentVersion: expect.any(Number) });
+          expect("assessmentDocument" in artifact).toBe(false);
+        }
+      }
+    }
+  });
+
+  it("rejects loose instructional blocks and unversioned artifact references in artifact-first courses", () => {
+    const firstModule = courseData.modules[0]!;
+    const firstLearn = firstModule.sections.find(section => section.pageType === "learn")!;
+    const looseContentEntry: LyciumCourseEntry = {
+      ...courseEntry,
+      data: {
+        ...courseData,
+        modules: courseData.modules.map(module => module.id !== firstModule.id ? module : {
+          ...module,
+          sections: module.sections.map(section => section.id !== firstLearn.id ? section : {
+            ...section,
+            content: [...section.content, { type: "workedExample", title: "Loose example", steps: [] }],
+          }),
+        }),
+      } as LyciumCourseEntry["data"],
+    };
+    const unversionedEntry: LyciumCourseEntry = {
+      ...courseEntry,
+      data: {
+        ...courseData,
+        modules: courseData.modules.map(module => module.id !== firstModule.id ? module : {
+          ...module,
+          sections: module.sections.map(section => section.id !== firstLearn.id ? section : {
+            ...section,
+            content: [{ ...section.content[0]!, presentationVersion: undefined }],
+          }),
+        }),
+      } as LyciumCourseEntry["data"],
+    };
+
+    expect(validateLyciumCourseEntry(looseContentEntry).errors.join(" ")).toContain("exactly one independent learning artifact");
+    expect(validateLyciumCourseEntry(looseContentEntry).errors.join(" ")).toContain("loose course content is not allowed");
+    expect(validateLyciumCourseEntry(unversionedEntry).errors.join(" ")).toContain("versioned presentation reference");
+  });
+
+  it("validates native Atom Studio and Molecule Studio renderer exports with reproducible source documents", () => {
+    const atomic = parseSlideshow(atomicArtifact.document);
+    expect(atomic.slides).toHaveLength(9);
+    const atomCaptures = atomic.slides.flatMap(slide => slide.objects).filter((object): object is Extract<typeof object, { type: "instrument" }> => object.type === "instrument" && object.toolType === "atom");
+    expect(atomCaptures.map(item => [(item.sourceDocument as { protons: number }).protons, (item.sourceDocument as { neutrons: number }).neutrons])).toEqual([[6, 6], [6, 8]]);
+    expect(atomCaptures.every(item => item.renderOptions.renderer === "atom-studio:AtomicDiagram")).toBe(true);
+    expect(atomic.slides.flatMap(slide => slide.objects)).toContainEqual(expect.objectContaining({ type: "slide-application", applicationId: "atom-studio" }));
+
     const averageMass = parseSlideshow(averageMassArtifact.document);
-    expect(averageMass.slides).toHaveLength(13);
-    expect(averageMass.slides.flatMap(slide => slide.objects).some(object => object.type === "slide-application" && object.applicationId === "periodic-table")).toBe(true);
+    expect(averageMassArtifact.revision).toBe(2);
+    const chlorine = averageMass.slides.flatMap(slide => slide.objects).filter((object): object is Extract<typeof object, { type: "instrument" }> => object.type === "instrument" && object.toolType === "atom");
+    expect(chlorine.some(item => (item.sourceDocument as { protons: number; neutrons: number }).protons === 17 && (item.sourceDocument as { protons: number; neutrons: number }).neutrons === 18)).toBe(true);
+    expect(chlorine.some(item => (item.sourceDocument as { protons: number; neutrons: number }).protons === 17 && (item.sourceDocument as { protons: number; neutrons: number }).neutrons === 20)).toBe(true);
 
-    const assignment = sections.find(section => section.id === "atomic-identity-isotopes-assignment");
-    const practiceRef = assignment?.content.find(block => block.type === "assessmentActivity");
-    expect(practiceRef).toMatchObject({ assessmentRef: practiceArtifact.id, assessmentVersion: 1 });
-    expect(assignment?.content.some(block => block.type === "toolActivity")).toBe(false);
-    const practice = parseAssessmentDocument(practiceArtifact.document);
+    const stoichiometry = parseSlideshow(stoichiometryArtifact.document);
+    expect(stoichiometry.slides).toHaveLength(11);
+    const molecules = stoichiometry.slides.flatMap(slide => slide.objects).filter((object): object is Extract<typeof object, { type: "instrument" }> => object.type === "instrument" && object.toolType === "molecule");
+    expect(molecules).toHaveLength(1);
+    expect(molecules[0]?.renderOptions.renderer).toBe("molecule-studio:MoleculeDiagram");
+    expect(molecules[0]?.sourceDocument).toBeTruthy();
+  });
+
+  it("contains substantive speaker scripts, source references, assignments, and a deterministic self-study assessment", () => {
+    for (const artifact of [atomicArtifact, averageMassArtifact, stoichiometryArtifact]) {
+      const document = parseSlideshow(artifact.document);
+      expect(document.slides.every(slide => slide.notes.trim().split(/\s+/).length >= 45)).toBe(true);
+      expect(artifact.visibility).toBe("public");
+      expect(artifact.discoverable).toBe(false);
+      expect(artifact.source_references.length).toBeGreaterThan(0);
+    }
+
+    const atomPractice = parseAssessmentDocument(atomPracticeArtifact.document);
+    expect(atomPractice.grading).toBe("ungraded");
+    expect(atomPractice.tasks.map(task => task.type)).toEqual(["reader", "atom", "response"]);
+    const atomQuiz = parseAssessmentDocument(atomAssessmentArtifact.document);
+    expect(atomQuiz.grading).toBe("graded");
+    expect(atomQuiz.tasks[0]?.type).toBe("quiz");
+
+    const practice = parseAssessmentDocument(stoichiometryPracticeArtifact.document);
     expect(practice.grading).toBe("ungraded");
-    expect(practice.tasks.map(task => task.type)).toEqual(["reader", "atom", "response"]);
-    const atomTask = practice.tasks.find(task => task.type === "atom");
-    expect(atomTask).toMatchObject({ requirements: { protons: 6, neutrons: 8, electrons: 6, elementSymbol: "C", massNumber: 14, charge: 0 } });
-    const readerTask = practice.tasks.find(task => task.type === "reader");
-    expect(readerTask).toMatchObject({ reference: { publicationId: "louis-general-chemistry-science-majors", editionId: expect.stringContaining("louis-general-chemistry-2022"), startSection: expect.stringContaining("section-2-3"), endSection: expect.stringContaining("section-2-3"), mode: "excerpt" } });
+    expect(practice.tasks.map(task => task.type)).toEqual(["reader", "response", "response"]);
+    const quiz = parseAssessmentDocument(stoichiometryQuizArtifact.document);
+    expect(quiz.grading).toBe("graded");
+    expect(quiz.tasks[0]?.type).toBe("quiz");
+    if (quiz.tasks[0]?.type === "quiz") expect(quiz.tasks[0].data.questions).toHaveLength(10);
+    expect(stoichiometryQuizArtifact.document.description).toContain("not independently verified academic results");
 
-    const assessment = sections.find(section => section.id === "atomic-identity-isotopes-quiz");
-    expect(assessment?.content).toEqual([expect.objectContaining({ type: "assessmentActivity", assessmentRef: assessmentArtifact.id, assessmentVersion: 1 })]);
-    expect(parseAssessmentDocument(assessmentArtifact.document)).toMatchObject({ grading: "graded", tasks: [{ type: "quiz" }] });
-    expect(blocks.some(block => block.type === "quiz")).toBe(false);
-    expect(courseData.sourceRecords?.[0]?.url).toContain("book=louis-general-chemistry-science-majors");
-    expect(courseData.sourceRecords?.[0]?.url).toContain("section=louis-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4-section-2-3");
+    expect(courseData.sourceRecords?.find(source => source.id.endsWith("section-7-3"))?.sectionId).toContain("section-7-3");
+    expect(courseData.sourceRecords?.find(source => source.id.endsWith("section-7-4"))?.sectionId).toContain("section-7-4");
     expect(courseData.sourceRecords?.[0]?.attribution).toContain("CC BY 4.0");
-
-    const reviewedRevision = { ...courseData, metadata: { ...courseData.metadata, reviewRevision: 2, reviewNote: "Verified against BYU CHEM 105 curriculum evidence for partial topic alignment." } } as LyciumCourseEntry["data"];
-    expect(validateLyciumCourseEntry({ ...entry, data: reviewedRevision }, { requireSources: true })).toEqual({ valid: true, errors: [] });
+    expect(courseData.metadata?.scope?.limitations).toContain("Representative production sample, not a complete semester course.");
   });
 });

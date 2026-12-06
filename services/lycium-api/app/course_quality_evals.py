@@ -98,7 +98,9 @@ def _script_quality_signal(slide: dict[str, Any]) -> tuple[bool, str | None]:
         return False, "repeats-visible-text"
     explanatory = re.compile(
         r"\b(because|therefore|so that|which means|in contrast|for example|notice|compare|"
-        r"reason|derive|interpret|predict|assume|consequence|in other words|step|check)\b",
+        r"reason|derive|interpret|predict|assume|consequence|in other words|step|check|"
+        r"means?|represents?|converts?|convert|multiply|divides?|calculate|distinguish|"
+        r"identify|estimate|substitute|results? in|leads? to|first|then)\b",
         re.IGNORECASE,
     )
     if not explanatory.search(notes):
@@ -562,7 +564,29 @@ def _eval_vertical_understanding(course: dict[str, Any]) -> dict[str, Any]:
         for section in _sections(module)
         if section.get("pageType") == "learn" and not _is_summary(section)
     ]
-    all_text = "\n".join(_section_text(section).lower() for section in learn_sections)
+    evidence: list[str] = []
+    for module in modules:
+        evidence.extend(str(module.get(key) or "") for key in ("title", "description"))
+        evidence.extend(str(value) for value in module.get("learningObjectives", []) if isinstance(value, str))
+        for section in _sections(module):
+            evidence.append(_section_text(section))
+            evidence.extend(str(section.get(key) or "") for key in ("title", "description"))
+            evidence.extend(str(value) for value in section.get("learningObjectives", []) if isinstance(value, str))
+            for block in _content(section):
+                evidence.extend(str(block.get(key) or "") for key in ("title", "prompt", "instructions", "description"))
+                presentation = block.get("presentationDocument")
+                if isinstance(presentation, dict):
+                    for slide in presentation.get("slides", []) if isinstance(presentation.get("slides"), list) else []:
+                        if isinstance(slide, dict):
+                            evidence.extend(str(slide.get(key) or "") for key in ("title", "notes"))
+                            evidence.extend(str(value) for value in slide.get("learningObjectives", []) if isinstance(value, str))
+                assessment = block.get("assessmentDocument")
+                if isinstance(assessment, dict):
+                    evidence.extend(str(assessment.get(key) or "") for key in ("title", "instructions", "description"))
+                    for task in assessment.get("tasks", []) if isinstance(assessment.get("tasks"), list) else []:
+                        if isinstance(task, dict):
+                            evidence.extend(str(task.get(key) or "") for key in ("type", "title", "prompt", "instructions", "description"))
+    all_text = "\n".join(evidence).lower()
     metadata = course.get("metadata") if isinstance(course.get("metadata"), dict) else {}
     prerequisites = course.get("prerequisites") if isinstance(course.get("prerequisites"), list) else []
     requirement_origins = metadata.get("requirementOrigins") if isinstance(metadata.get("requirementOrigins"), list) else []

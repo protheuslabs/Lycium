@@ -3,8 +3,13 @@ import { validateCourseTaxonomy } from "@lycium/contracts";
 import { localCourses } from "./localCourses";
 
 describe("local course registry", () => {
-  it("starts with no seeded sample courses", () => {
-    expect(localCourses).toEqual([]);
+  it("exposes the artifact-first production sample for direct review", () => {
+    expect(localCourses).toHaveLength(1);
+    expect(localCourses[0]).toMatchObject({
+      key: "general-chemistry-artifact-production-sample",
+      status: "ready_for_review",
+    });
+    expect(localCourses[0]?.data.metadata?.contentComposition).toBe("independent-artifacts-v1");
   });
 
   it("keeps course keys unique", () => {

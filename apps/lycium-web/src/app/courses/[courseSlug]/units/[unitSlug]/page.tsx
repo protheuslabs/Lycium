@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import LyciumClientShell from "../../../../LyciumClientShell";
 import { localCourses } from "../../../../../courseData/localCourses";
 import { getCoursePathSlug, getFlatCourseSections, getSectionPathSlug } from "../../../../../utils/courseRouting";
@@ -21,5 +22,9 @@ type CourseUnitPageProps = {
 
 export default async function CourseUnitPage({ params }: CourseUnitPageProps) {
   const resolvedParams = await params;
-  return <LyciumClientShell initialPath={`/Lycium/courses/${resolvedParams.courseSlug}/units/${resolvedParams.unitSlug}`} />;
+  return (
+    <Suspense fallback={null}>
+      <LyciumClientShell initialPath={`/Lycium/courses/${resolvedParams.courseSlug}/units/${resolvedParams.unitSlug}`} />
+    </Suspense>
+  );
 }

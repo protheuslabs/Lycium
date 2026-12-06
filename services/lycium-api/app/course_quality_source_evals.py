@@ -93,6 +93,25 @@ def _outline_keyword_is_covered(keyword: str, section_text: str) -> bool:
     return all(token in section_text for token in tokens)
 
 
+def _instructional_artifact_text(section: dict[str, Any]) -> str:
+    """Read Slideshow scripts and visible text when validating artifact-first sections."""
+    parts: list[str] = [_section_text(section)]
+    for block in _content(section):
+        if not isinstance(block, dict) or block.get("type") != "slideshow":
+            continue
+        document = block.get("presentationDocument")
+        slides = document.get("slides") if isinstance(document, dict) else []
+        for slide in slides if isinstance(slides, list) else []:
+            if not isinstance(slide, dict):
+                continue
+            parts.append(str(slide.get("title") or ""))
+            parts.append(str(slide.get("notes") or ""))
+            for obj in slide.get("objects", []) if isinstance(slide.get("objects"), list) else []:
+                if isinstance(obj, dict):
+                    parts.extend(str(obj.get(key) or "") for key in ("text", "value", "latex"))
+    return " ".join(parts)
+
+
 def _outline_source_ids(value: Any) -> set[str]:
     if isinstance(value, list):
         return {
@@ -202,7 +221,7 @@ def _eval_generation_outline_coverage(course: dict[str, Any]) -> dict[str, Any]:
             if not planned_keywords:
                 continue
 
-            text = _normalize_outline_term(_section_text(section))
+            text = _normalize_outline_term(_instructional_artifact_text(section))
             missing: list[str] = []
             for keyword in planned_keywords:
                 planned_keyword_count += 1

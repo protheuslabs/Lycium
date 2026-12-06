@@ -1,0 +1,189 @@
+{
+  "id": "assessment-chemistry-stoichiometry-check-v1",
+  "artifact_type": "assessment",
+  "title": "Self-check: Reaction Stoichiometry and Yield",
+  "description": "A deterministic self-study assessment of mole ratios, mass conversions, limiting reactants, theoretical yield, and percent yield. Scores are not independently verified academic results.",
+  "visibility": "public",
+  "discoverable": false,
+  "revision": 1,
+  "document": {
+    "format": "lycium-assessment",
+    "version": 1,
+    "id": "assessment-chemistry-stoichiometry-check-v1",
+    "revision": 1,
+    "title": "Self-check: Reaction Stoichiometry and Yield",
+    "description": "A deterministic self-study assessment of mole ratios, mass conversions, limiting reactants, theoretical yield, and percent yield. Scores are not independently verified academic results.",
+    "grading": "graded",
+    "passingScore": 70,
+    "completionPolicy": "all_tasks",
+    "tasks": [
+      {
+        "id": "reaction-stoichiometry-quiz",
+        "type": "quiz",
+        "title": "Reaction quantity and yield check",
+        "instructions": "Choose the best answer. This is a deterministic self-study check, not a proctored or independently verified academic result.",
+        "data": {
+          "questionsPerAttempt": 10,
+          "maxAttempts": 3,
+          "passPercentage": 70,
+          "showAnswers": false,
+          "questions": [
+            {
+              "id": "stoq-1",
+              "question": "For N₂ + 3H₂ → 2NH₃, what mole ratio converts H₂ to NH₃?",
+              "options": [
+                "3 mol H₂ / 2 mol NH₃",
+                "2 mol NH₃ / 3 mol H₂",
+                "1 mol NH₃ / 1 mol H₂",
+                "2 mol H₂ / 3 mol NH₃"
+              ],
+              "answers": [
+                1
+              ],
+              "feedback": "The requested NH₃ unit belongs in the numerator; H₂ cancels."
+            },
+            {
+              "id": "stoq-2",
+              "question": "If 6.00 mol H₂ reacts with excess N₂, what potential amount of NH₃ forms?",
+              "options": [
+                "2.00 mol",
+                "4.00 mol",
+                "6.00 mol",
+                "9.00 mol"
+              ],
+              "answers": [
+                1
+              ],
+              "feedback": "6.00 × (2/3) = 4.00 mol NH₃."
+            },
+            {
+              "id": "stoq-3",
+              "question": "Why must grams usually be converted to moles before applying reaction coefficients?",
+              "options": [
+                "Coefficients relate particles or moles, not mass directly",
+                "Molar mass is always equal for reactants",
+                "Grams are not conserved",
+                "Coefficients are measured in grams"
+              ],
+              "answers": [
+                0
+              ],
+              "feedback": "Balanced-equation coefficients give mole ratios."
+            },
+            {
+              "id": "stoq-4",
+              "question": "For 2Mg + O₂ → 2MgO, with oxygen in excess, what is the Mg:MgO mole ratio?",
+              "options": [
+                "2:1",
+                "1:2",
+                "1:1",
+                "2:3"
+              ],
+              "answers": [
+                2
+              ],
+              "feedback": "Both coefficients are 2, so the mole ratio is 1:1."
+            },
+            {
+              "id": "stoq-5",
+              "question": "For N₂ + 3H₂ → 2NH₃, which reactant limits when 2.00 mol N₂ and 3.00 mol H₂ are supplied?",
+              "options": [
+                "N₂",
+                "H₂",
+                "Neither; exact stoichiometric amounts",
+                "Cannot be determined without masses"
+              ],
+              "answers": [
+                1
+              ],
+              "feedback": "N₂ could produce 4.00 mol NH₃, while H₂ could produce 2.00 mol; H₂ limits."
+            },
+            {
+              "id": "stoq-6",
+              "question": "Theoretical yield is best described as",
+              "options": [
+                "the mass actually isolated",
+                "the amount calculated from the limiting reactant under the reaction model",
+                "the amount of excess reactant left over",
+                "the maximum measured purity"
+              ],
+              "answers": [
+                1
+              ],
+              "feedback": "Theoretical yield is a stoichiometric prediction assuming complete conversion as specified."
+            },
+            {
+              "id": "stoq-7",
+              "question": "A reaction has 12.0 g theoretical yield and gives 9.00 g actual product. What is percent yield?",
+              "options": [
+                "25.0%",
+                "75.0%",
+                "133%",
+                "3.00%"
+              ],
+              "answers": [
+                1
+              ],
+              "feedback": "9.00/12.0 × 100% = 75.0%."
+            },
+            {
+              "id": "stoq-8",
+              "question": "Which calculation order is appropriate for a mass-to-mass problem?",
+              "options": [
+                "grams → coefficient ratio → grams",
+                "grams → moles → coefficient ratio → moles → grams",
+                "moles → grams → coefficient ratio → grams",
+                "grams → percent yield → moles"
+              ],
+              "answers": [
+                1
+              ],
+              "feedback": "Convert both sides through moles and use coefficients only as a mole ratio."
+            },
+            {
+              "id": "stoq-9",
+              "question": "A percent yield above 100% most directly signals",
+              "options": [
+                "that matter was created",
+                "a likely issue with purity, measurement, or the theoretical-yield setup",
+                "that coefficients should be multiplied by 100",
+                "that the reaction was definitely complete"
+              ],
+              "answers": [
+                1
+              ],
+              "feedback": "An apparent yield above 100% suggests product contamination, measurement error, or a calculation error."
+            },
+            {
+              "id": "stoq-10",
+              "question": "If a coefficient ratio is inverted, which check can reveal the problem?",
+              "options": [
+                "The final unit does not match the requested quantity",
+                "The balanced equation becomes unbalanced",
+                "Molar masses change",
+                "The reactant becomes an isotope"
+              ],
+              "answers": [
+                0
+              ],
+              "feedback": "Unit cancellation exposes an incorrectly oriented conversion factor."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "source_references": [
+    {
+      "sourceId": "library-source:section:louis-general-chemistry-section-7-3"
+    },
+    {
+      "sourceId": "library-source:section:louis-general-chemistry-section-7-4"
+    }
+  ],
+  "metadata": {
+    "authorship": "supervised-agent-authored",
+    "reviewStatus": "editorial-review-required",
+    "courseId": "general-chemistry-artifact-production-sample"
+  }
+}

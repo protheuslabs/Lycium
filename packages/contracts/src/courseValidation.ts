@@ -192,6 +192,7 @@ function validateSection(
   pacingLabel: string,
   referencedSourceIds: Set<string>,
   errors: string[],
+  artifactOnly = false,
 ) {
   if (!isNonEmptyString(section.id)) {
     errors.push(`${sectionLocation} is missing id.`);
@@ -213,6 +214,35 @@ function validateSection(
   addSourceIds(referencedSourceIds, section.sourceIds);
 
   if (section.sectionType === "source-gap") {
+    return;
+  }
+
+  if (artifactOnly) {
+    if (section.content.length !== 1) {
+      errors.push(`${sectionLocation} must reference exactly one independent learning artifact.`);
+    }
+    for (const [blockIndex, block] of section.content.entries()) {
+      addSourceIds(referencedSourceIds, block.sourceIds);
+      const location = `${sectionLocation} content[${blockIndex + 1}]`;
+      if (block.type === "slideshow") {
+        const hasSnapshot = Boolean(block.presentationDocument && typeof block.presentationDocument === "object");
+        const hasReference = isNonEmptyString(block.presentationRef)
+          && Number.isInteger(block.presentationVersion) && (block.presentationVersion ?? 0) >= 1;
+        if (!hasSnapshot && !hasReference) errors.push(`${location} slideshow must include a document or a versioned presentation reference.`);
+        if (section.pageType !== "learn") errors.push(`${location} slideshow content must use pageType learn.`);
+      } else if (block.type === "assessmentActivity") {
+        const hasSnapshot = Boolean(block.assessmentDocument && typeof block.assessmentDocument === "object");
+        const hasReference = isNonEmptyString(block.assessmentRef)
+          && Number.isInteger(block.assessmentVersion) && (block.assessmentVersion ?? 0) >= 1;
+        if (!hasSnapshot && !hasReference) errors.push(`${location} assessment must include a document or a versioned assessment reference.`);
+        if (section.pageType !== "apply") errors.push(`${location} assessment content must use pageType apply.`);
+      } else {
+        errors.push(`${location} must reference an independent Slideshow or Assessment artifact; loose course content is not allowed.`);
+      }
+    }
+    if (section.sectionType === "summary" && section.pageType !== "learn") {
+      errors.push(`${sectionLocation} summary artifact must use pageType learn.`);
+    }
     return;
   }
 
@@ -291,6 +321,7 @@ function validateModule(
   pacingLabel: string,
   referencedSourceIds: Set<string>,
   errors: string[],
+  artifactOnly = false,
 ) {
   if (!isNonEmptyString(module.id)) {
     errors.push(`${moduleLocation} is missing id.`);
@@ -310,7 +341,7 @@ function validateModule(
   const isSourceGapModule = module.sections.every((section) => section.sectionType === "source-gap");
   if (isSourceGapModule) {
     module.sections.forEach((section, sectionIndex) =>
-      validateSection(section, `${moduleLocation} section ${sectionIndex + 1}`, pacingLabel, referencedSourceIds, errors)
+      validateSection(section, `${moduleLocation} section ${sectionIndex + 1}`, pacingLabel, referencedSourceIds, errors, artifactOnly)
     );
     return;
   }
@@ -321,7 +352,7 @@ function validateModule(
   }
 
   module.sections.forEach((section, sectionIndex) =>
-    validateSection(section, `${moduleLocation} section ${sectionIndex + 1}`, pacingLabel, referencedSourceIds, errors)
+    validateSection(section, `${moduleLocation} section ${sectionIndex + 1}`, pacingLabel, referencedSourceIds, errors, artifactOnly)
   );
 }
 
@@ -361,6 +392,7 @@ export function validateLyciumCourseEntry(
   const declaredSourceIds = getDeclaredSourceIds(course, options.centralSourceRecords ?? []);
   const hasSourceGaps = Array.isArray(course.metadata?.sourceGaps) && course.metadata.sourceGaps.length > 0;
   const isNeedsSources = courseEntry.status === "needs_sources" || course.metadata?.status === "needs_sources" || hasSourceGaps;
+  const artifactOnly = course.metadata?.contentComposition === "independent-artifacts-v1";
 
   if (!isNonEmptyString(course.title)) {
     errors.push("Course is missing title.");
@@ -384,7 +416,7 @@ export function validateLyciumCourseEntry(
   addSourceIds(referencedSourceIds, course.sourceIds);
 
   course.modules.forEach((module, moduleIndex) =>
-    validateModule(module, `module ${moduleIndex + 1}`, pacingLabel, referencedSourceIds, errors)
+    validateModule(module, `module ${moduleIndex + 1}`, pacingLabel, referencedSourceIds, errors, artifactOnly)
   );
 
   if (options.requireSources && referencedSourceIds.size === 0 && !isNeedsSources) {
