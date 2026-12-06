@@ -1,7 +1,11 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+
 const root = (process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").replace(/\/$/, "");
 const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
 const courseId = "chemistry-atomic-structure-isotopes-demo";
 if (!root.startsWith("https://") || !key) throw new Error("Verification requires the public Supabase URL and publishable key.");
+const seed = JSON.parse(await readFile(path.join(process.cwd(), "supabase/seed/academic-directory-utah-chemistry-2026.json"), "utf8"));
 
 async function publicGet(resource) {
   const response = await fetch(`${root}/rest/v1/${resource}`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
@@ -17,8 +21,19 @@ const [institutions, catalogs, catalogCourses, evidence, courseRows, mappings] =
   publicGet(`lycium_courses?select=id,title,status,published_version&id=eq.${encodeURIComponent(courseId)}&status=eq.published`),
   publicGet(`academic_course_mappings?select=id,catalog_course_id,lycium_course_id,mapping_status,verification_status&id=eq.mapping-byu-chem-105-atomic-structure-demo`),
 ]);
-if (institutions.length !== 3 || catalogs.length !== 3 || catalogCourses.length !== 11 || evidence.length !== 3) {
-  throw new Error(`Unexpected hosted directory counts: institutions=${institutions.length}, catalogs=${catalogs.length}, courses=${catalogCourses.length}, evidence=${evidence.length}.`);
+for (const [label, actual, expected] of [
+  ["institutions", institutions, seed.institutions],
+  ["catalogs", catalogs, seed.catalogs],
+  ["courses", catalogCourses, seed.courses],
+  ["evidence", evidence, seed.courseEvidence],
+]) {
+  const actualIds = new Set(actual.map(row => row.id));
+  const missing = expected.map(row => row.id).filter(id => !actualIds.has(id));
+  if (missing.length) throw new Error(`Hosted Academic Directory is missing seeded ${label}: ${missing.join(", ")}.`);
+}
+const utahEvidence = evidence.find(row => row.id === "utah-chem-1210-catalog-description-2026-2027");
+if (utahEvidence?.catalog_course_id !== "utah-chem-1210-2026-2027" || utahEvidence.verification_status !== "verified") {
+  throw new Error("Verified University of Utah CHEM 1210 catalog evidence is not publicly readable.");
 }
 const published = courseRows[0];
 if (!published?.published_version) throw new Error("The demonstration course is not anonymously visible as published.");
