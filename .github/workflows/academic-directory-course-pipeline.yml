@@ -8,6 +8,8 @@ on:
       - "supabase/seed/academic-directory-utah-chemistry-2026.json"
       - "supabase/migrations/**"
       - "scripts/import-academic-directory.mjs"
+      - "scripts/verify-academic-directory-course-pipeline.mjs"
+      - "scripts/lib/group-json-rows-by-shape.mjs"
       - "apps/lycium-web/scripts/publish-demo-course.mjs"
       - "apps/lycium-web/src/courseData/persistentDemoCourse.json"
       - ".github/workflows/academic-directory-course-pipeline.yml"
