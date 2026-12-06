@@ -1,29 +1,33 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Minus, Plus } from "lucide-react";
 
 type PdfDocument = import("pdfjs-dist").PDFDocumentProxy;
 type PdfLoadingTask = import("pdfjs-dist").PDFDocumentLoadingTask;
+type PdfPage = import("pdfjs-dist").PDFPageProxy;
 type PdfTextLayer = { render(): Promise<void>; cancel(): void };
 type PdfDisplayModule = { TextLayer: new(options: { textContentSource: unknown; container: HTMLDivElement; viewport: unknown }) => PdfTextLayer };
+type FitMode = "width" | "page" | "custom";
 
 export default function LibraryPdfViewer({ source, pageNumber, onPageChange, label, startPage, endPage, preferenceKey }: { source: string; pageNumber: number; onPageChange: (page: number) => void; label: string; startPage?: number; endPage?: number; preferenceKey?: string }) {
   const [document, setDocument] = useState<PdfDocument | null>(null);
   const [pageCount, setPageCount] = useState(0);
   const [scale, setScale] = useState(1);
-  const [fitMode, setFitMode] = useState<"width" | "page" | "custom">("width");
+  const [fitMode, setFitMode] = useState<FitMode>("width");
   const [containerWidth, setContainerWidth] = useState(0);
   const [containerHeight, setContainerHeight] = useState(0);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(true);
+  const [estimatedRatio, setEstimatedRatio] = useState(8.5 / 11);
   const firstPage = Math.max(1, Math.floor(startPage ?? 1));
   const lastPage = Math.min(pageCount || Number.MAX_SAFE_INTEGER, Math.max(firstPage, Math.floor(endPage ?? pageCount ?? Number.MAX_SAFE_INTEGER)));
   const frameRef = useRef<HTMLDivElement | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const textLayerRef = useRef<HTMLDivElement | null>(null);
   const fitScaleRef = useRef(1);
+  const activePageRef = useRef(0);
+  const lastRequestedPageRef = useRef(0);
   const loadedPreferenceKey = useRef("");
+  const handlePageError = useCallback((message: string) => setError(message), []);
 
   useEffect(() => {
     if (!preferenceKey || loadedPreferenceKey.current === preferenceKey) return;
@@ -47,10 +51,14 @@ export default function LibraryPdfViewer({ source, pageNumber, onPageChange, lab
   useEffect(() => {
     const frame = frameRef.current;
     if (!frame) return;
-    const observer = new ResizeObserver(entries => { setContainerWidth(entries[0]?.contentRect.width ?? 0); setContainerHeight(entries[0]?.contentRect.height ?? 0); });
+    const observer = new ResizeObserver(entries => {
+      setContainerWidth(entries[0]?.contentRect.width ?? 0);
+      setContainerHeight(entries[0]?.contentRect.height ?? 0);
+    });
     observer.observe(frame);
     return () => observer.disconnect();
   }, []);
+
   useEffect(() => {
     let live = true;
     let loadingTask: PdfLoadingTask | null = null;
@@ -70,48 +78,71 @@ export default function LibraryPdfViewer({ source, pageNumber, onPageChange, lab
     }).catch(reason => { if (live) { setError(reason instanceof Error ? reason.message : "The original PDF could not be opened."); setBusy(false); } });
     return () => { live = false; void loadingTask?.destroy(); };
   }, [source]);
+
+  const goToPage = useCallback((requestedPage: number) => {
+    const target = Math.max(firstPage, Math.min(lastPage, Math.floor(requestedPage) || firstPage));
+    activePageRef.current = target;
+    lastRequestedPageRef.current = target;
+    onPageChange(target);
+    const frame = frameRef.current;
+    const page = frame?.querySelector<HTMLElement>(`[data-pdf-page="${target}"]`);
+    if (frame && page) {
+      const frameTop = frame.getBoundingClientRect().top;
+      frame.scrollTo({ top: frame.scrollTop + page.getBoundingClientRect().top - frameTop - 12, behavior: "auto" });
+    }
+  }, [firstPage, lastPage, onPageChange]);
+
   useEffect(() => {
-    if (!document || !containerWidth || !canvasRef.current || !textLayerRef.current) return;
+    if (busy || !document) return;
+    if (!lastRequestedPageRef.current) {
+      goToPage(pageNumber);
+      return;
+    }
+    if (pageNumber !== activePageRef.current) goToPage(pageNumber);
+  }, [busy, document, goToPage, pageNumber]);
+
+  const updateVisiblePage = useCallback(() => {
+    const frame = frameRef.current;
+    if (!frame) return;
+    const bounds = frame.getBoundingClientRect();
+    const targetY = bounds.top + Math.min(bounds.height * .35, 180);
+    const pages = Array.from(frame.querySelectorAll<HTMLElement>("[data-pdf-page]"));
+    const page = pages.find(candidate => {
+      const rect = candidate.getBoundingClientRect();
+      return rect.top <= targetY && rect.bottom > targetY;
+    }) ?? pages.find(candidate => candidate.getBoundingClientRect().top > targetY);
+    const pageNumberValue = Number(page?.dataset.pdfPage);
+    if (Number.isInteger(pageNumberValue) && pageNumberValue >= firstPage && pageNumberValue <= lastPage && activePageRef.current !== pageNumberValue) {
+      activePageRef.current = pageNumberValue;
+      lastRequestedPageRef.current = pageNumberValue;
+      onPageChange(pageNumberValue);
+    }
+  }, [firstPage, lastPage, onPageChange]);
+
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame) return;
+    let animationFrame = 0;
+    const schedule = () => {
+      cancelAnimationFrame(animationFrame);
+      animationFrame = requestAnimationFrame(updateVisiblePage);
+    };
+    frame.addEventListener("scroll", schedule, { passive: true });
+    return () => { frame.removeEventListener("scroll", schedule); cancelAnimationFrame(animationFrame); };
+  }, [updateVisiblePage]);
+
+  useEffect(() => {
+    if (!document || !containerWidth) return;
     let live = true;
-    let renderTask: { cancel(): void; promise: Promise<unknown> } | null = null;
-    let textLayer: PdfTextLayer | null = null;
-    void document.getPage(Math.min(lastPage, Math.max(firstPage, pageNumber))).then(async page => {
-      if (!live || !canvasRef.current || !textLayerRef.current) return;
+    void document.getPage(firstPage).then(page => {
+      if (!live) return;
       const base = page.getViewport({ scale: 1 });
+      setEstimatedRatio(base.width / base.height);
       const fitWidth = Math.max(.2, (containerWidth - 32) / base.width);
-      const fittedScale = fitMode === "page" ? Math.max(.2, Math.min(fitWidth, (containerHeight - 32) / base.height)) : fitWidth;
-      fitScaleRef.current = fittedScale;
-      const viewport = page.getViewport({ scale: fitMode === "custom" ? scale : fittedScale });
-      const canvas = canvasRef.current;
-      const context = canvas.getContext("2d", { alpha: false });
-      if (!context) throw new Error("Canvas rendering is unavailable in this browser.");
-      const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.ceil(viewport.width * pixelRatio);
-      canvas.height = Math.ceil(viewport.height * pixelRatio);
-      canvas.style.width = String(viewport.width) + "px";
-      canvas.style.height = String(viewport.height) + "px";
-      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-      const textContainer = textLayerRef.current;
-      textContainer.replaceChildren();
-      textContainer.style.width = String(viewport.width) + "px";
-      textContainer.style.height = String(viewport.height) + "px";
-      renderTask = page.render({ canvas, canvasContext: context, viewport, background: "#ffffff" });
-      // A page/zoom change can cancel rendering while getTextContent is still
-      // pending. Attach rejection handling now so PDF.js cancellation cannot
-      // surface as an unhandled browser rejection.
-      const renderPromise = renderTask.promise.catch(reason => {
-        if ((reason as { name?: string })?.name === "RenderingCancelledException") return;
-        throw reason;
-      });
-      const content = await page.getTextContent();
-      if (!live || !textLayerRef.current) return;
-      const pdfjs = await import("pdfjs-dist/build/pdf.mjs") as unknown as PdfDisplayModule;
-      const currentTextLayer = new pdfjs.TextLayer({ textContentSource: content, container: textContainer, viewport });
-      textLayer = currentTextLayer;
-      await Promise.all([renderPromise, currentTextLayer.render()]);
-    }).catch(reason => { if (live && (reason as { name?: string })?.name !== "RenderingCancelledException") setError(reason instanceof Error ? reason.message : "This PDF page could not be rendered."); });
-    return () => { live = false; renderTask?.cancel(); textLayer?.cancel(); };
-  }, [document, pageCount, pageNumber, scale, fitMode, containerWidth, containerHeight, firstPage, lastPage]);
+      fitScaleRef.current = fitMode === "page" ? Math.max(.2, Math.min(fitWidth, (containerHeight - 32) / base.height)) : fitWidth;
+    }).catch(() => { /* The visible page provides the actionable rendering error. */ });
+    return () => { live = false; };
+  }, [containerHeight, containerWidth, document, firstPage, fitMode]);
 
   const changeFit = (value: string) => {
     if (value === "width" || value === "page") { setFitMode(value); setScale(1); }
@@ -123,9 +154,9 @@ export default function LibraryPdfViewer({ source, pageNumber, onPageChange, lab
     <div className="library-pdf-toolbar">
       <span>{label}</span>
       <div className="library-pdf-controls">
-        <button aria-label="Previous PDF page" disabled={pageNumber <= firstPage} onClick={() => onPageChange(Math.max(firstPage, pageNumber - 1))}><ArrowLeft size={16}/></button>
-        <label><span className="visually-hidden">PDF page number</span><input aria-label="PDF page number" type="number" min={firstPage} max={lastPage === Number.MAX_SAFE_INTEGER ? pageCount || undefined : lastPage} value={pageNumber} onChange={event => onPageChange(Math.min(lastPage, Math.max(firstPage, Number(event.target.value) || firstPage)))}/><span> / {pageCount || "…"}</span></label>
-        <button aria-label="Next PDF page" disabled={pageNumber >= lastPage} onClick={() => onPageChange(Math.min(lastPage, pageNumber + 1))}><ArrowRight size={16}/></button>
+        <button aria-label="Previous PDF page" disabled={pageNumber <= firstPage} onClick={() => goToPage(pageNumber - 1)}><ArrowLeft size={16}/></button>
+        <label><span className="visually-hidden">PDF page number</span><input aria-label="PDF page number" type="number" min={firstPage} max={lastPage === Number.MAX_SAFE_INTEGER ? pageCount || undefined : lastPage} value={pageNumber} onChange={event => goToPage(Number(event.target.value) || firstPage)}/><span> / {pageCount || "…"}</span></label>
+        <button aria-label="Next PDF page" disabled={pageNumber >= lastPage} onClick={() => goToPage(pageNumber + 1)}><ArrowRight size={16}/></button>
         <span className="library-pdf-separator"/>
         <label className="library-pdf-fit"><span className="visually-hidden">PDF sizing</span><select aria-label="PDF sizing" value={fitMode === "custom" && scale === 1 ? "actual" : fitMode} onChange={event => changeFit(event.target.value)}><option value="width">Fit width</option><option value="page">Fit page</option><option value="actual">Actual size</option><option value="custom">Custom zoom</option></select></label>
         <button aria-label="Zoom out original PDF" onClick={() => zoom(1 / 1.15)}><Minus size={15}/></button>
@@ -134,11 +165,70 @@ export default function LibraryPdfViewer({ source, pageNumber, onPageChange, lab
       </div>
     </div>
     {error ? <p className="library-pdf-error" role="alert">{error}</p> : busy ? <p role="status" className="library-pdf-loading">Loading original document…</p> : null}
-    <div className="library-pdf-frame" ref={frameRef}>
-      <div className="library-pdf-page" style={{ visibility: busy || error ? "hidden" : "visible" }}>
-        <canvas ref={canvasRef} aria-hidden="true"/>
-        <div ref={textLayerRef} className="library-pdf-text-layer textLayer" aria-label={"Text on page " + pageNumber}/>
-      </div>
+    <div className="library-pdf-frame" ref={frameRef} aria-label="Scrollable original document pages">
+      {document && !busy && <div className="library-pdf-page-list" style={{ "--pdf-page-ratio": estimatedRatio } as React.CSSProperties}>
+        {Array.from({ length: Math.max(0, lastPage - firstPage + 1) }, (_, index) => firstPage + index).map(number => <PdfPageView key={`${source}:${number}`} document={document} pageNumber={number} containerWidth={containerWidth} containerHeight={containerHeight} fitMode={fitMode} scale={scale} onError={handlePageError}/>) }
+      </div>}
     </div>
   </section>;
+}
+
+function PdfPageView({ document, pageNumber, containerWidth, containerHeight, fitMode, scale, onError }: { document: PdfDocument; pageNumber: number; containerWidth: number; containerHeight: number; fitMode: FitMode; scale: number; onError: (message: string) => void }) {
+  const [nearViewport, setNearViewport] = useState(false);
+  const [size, setSize] = useState<{ width: number; height: number } | null>(null);
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const textLayerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const node = wrapperRef.current;
+    const root = node?.closest(".library-pdf-frame") ?? null;
+    if (!node || !root) return;
+    const observer = new IntersectionObserver(entries => setNearViewport(Boolean(entries[0]?.isIntersecting)), { root, rootMargin: "900px 0px", threshold: 0 });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const canvas = canvasRef.current, textContainer = textLayerRef.current;
+    if (!nearViewport || !containerWidth || !canvas || !textContainer) return;
+    let live = true;
+    let renderTask: { cancel(): void; promise: Promise<unknown> } | null = null;
+    let textLayer: PdfTextLayer | null = null;
+    void document.getPage(pageNumber).then(async (page: PdfPage) => {
+      if (!live || !canvasRef.current || !textLayerRef.current) return;
+      const base = page.getViewport({ scale: 1 });
+      const fitWidth = Math.max(.2, (containerWidth - 32) / base.width);
+      const pageFit = containerHeight > 0 ? Math.max(.2, Math.min(fitWidth, (containerHeight - 32) / base.height)) : fitWidth;
+      const viewport = page.getViewport({ scale: fitMode === "custom" ? scale : fitMode === "page" ? pageFit : fitWidth });
+      setSize({ width: viewport.width, height: viewport.height });
+      const context = canvas.getContext("2d", { alpha: false });
+      if (!context) throw new Error("Canvas rendering is unavailable in this browser.");
+      const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.ceil(viewport.width * pixelRatio);
+      canvas.height = Math.ceil(viewport.height * pixelRatio);
+      canvas.style.width = `${viewport.width}px`;
+      canvas.style.height = `${viewport.height}px`;
+      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      textContainer.replaceChildren();
+      textContainer.style.width = `${viewport.width}px`;
+      textContainer.style.height = `${viewport.height}px`;
+      renderTask = page.render({ canvas, canvasContext: context, viewport, background: "#ffffff" });
+      const renderPromise = renderTask.promise.catch(reason => {
+        if ((reason as { name?: string })?.name === "RenderingCancelledException") return;
+        throw reason;
+      });
+      const content = await page.getTextContent();
+      if (!live || !textLayerRef.current) return;
+      const pdfjs = await import("pdfjs-dist/build/pdf.mjs") as unknown as PdfDisplayModule;
+      textLayer = new pdfjs.TextLayer({ textContentSource: content, container: textContainer, viewport });
+      await Promise.all([renderPromise, textLayer.render()]);
+    }).catch(reason => { if (live && (reason as { name?: string })?.name !== "RenderingCancelledException") onError(reason instanceof Error ? reason.message : `PDF page ${pageNumber} could not be rendered.`); });
+    return () => { live = false; renderTask?.cancel(); textLayer?.cancel(); };
+  }, [containerHeight, containerWidth, document, fitMode, nearViewport, onError, pageNumber, scale]);
+
+  const style = size ? { width: size.width, height: size.height } : { aspectRatio: "var(--pdf-page-ratio)", width: "min(100%, 850px)" };
+  return <div ref={wrapperRef} className="library-pdf-page" data-pdf-page={pageNumber} style={style} aria-label={`PDF page ${pageNumber}`}>
+    {nearViewport && <><canvas ref={canvasRef} aria-hidden="true"/><div ref={textLayerRef} className="library-pdf-text-layer textLayer" aria-label={`Text on page ${pageNumber}`}/></>}
+  </div>;
 }

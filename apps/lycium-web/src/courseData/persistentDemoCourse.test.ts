@@ -11,7 +11,7 @@ import stoichiometryPracticeArtifact from "../../public/educational-artifacts/as
 import stoichiometryQuizArtifact from "../../public/educational-artifacts/assessment-chemistry-stoichiometry-check-v1/1.json";
 import electronicStructureArtifact from "../../public/educational-artifacts/chem1210-electronic-structure-periodicity-v1/1.json";
 import electronicStructureAssessmentArtifact from "../../public/educational-artifacts/assessment-chem1210-electronic-structure-periodicity-v1/1.json";
-import electronicStructureReadingArtifact from "../../public/educational-artifacts/assessment-chem1210-electronic-structure-reading-v1/1.json";
+import electronicStructureReadingArtifact from "../../public/educational-artifacts/assessment-chem1210-electronic-structure-reading-v1/2.json";
 import electronicStructurePracticalArtifact from "../../public/educational-artifacts/assessment-chem1210-electronic-structure-practical-v1/1.json";
 import electronicStructureWrittenArtifact from "../../public/educational-artifacts/assessment-chem1210-electronic-structure-written-v1/1.json";
 import electronicStructureCheckArtifact from "../../public/educational-artifacts/assessment-chem1210-electronic-structure-check-v1/1.json";
@@ -141,6 +141,8 @@ describe("artifact-first general chemistry production sample", () => {
     const lecture = parseSlideshow(electronicStructureArtifact.document);
     const assessment = parseAssessmentDocument(electronicStructureAssessmentArtifact.document);
     const reading = parseAssessmentDocument(electronicStructureReadingArtifact.document);
+    expect(electronicStructureReadingArtifact.revision).toBe(2);
+    expect(reading.tasks[0]).toMatchObject({ type: "reader", reference: { startSection: expect.any(String), endSection: expect.any(String), mode: "excerpt" } });
     const practicalAssessment = parseAssessmentDocument(electronicStructurePracticalArtifact.document);
     const written = parseAssessmentDocument(electronicStructureWrittenArtifact.document);
     const knowledgeCheck = parseAssessmentDocument(electronicStructureCheckArtifact.document);

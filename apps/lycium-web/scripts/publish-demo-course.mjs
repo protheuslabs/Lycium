@@ -7,7 +7,7 @@ const coursePath = path.join(root, "apps/lycium-web/src/courseData/persistentDem
 const courseData = JSON.parse(await readFile(coursePath, "utf8"));
 const artifactPaths = [
   "apps/lycium-web/public/educational-artifacts/chem1210-electronic-structure-periodicity-v1/1.json",
-  "apps/lycium-web/public/educational-artifacts/assessment-chem1210-electronic-structure-reading-v1/1.json",
+  "apps/lycium-web/public/educational-artifacts/assessment-chem1210-electronic-structure-reading-v1/2.json",
   "apps/lycium-web/public/educational-artifacts/assessment-chem1210-electronic-structure-practical-v1/1.json",
   "apps/lycium-web/public/educational-artifacts/assessment-chem1210-electronic-structure-written-v1/1.json",
   "apps/lycium-web/public/educational-artifacts/assessment-chem1210-electronic-structure-check-v1/1.json",

@@ -32,8 +32,16 @@ test("licensed original PDF mode is local, selectable, paginated, and zoomable",
   await page.getByRole("button", { name: "Original PDF", exact: true }).click();
   await expect(page.getByRole("region", { name: "Original PDF: General Chemistry" })).toBeVisible();
   await expect(page.getByText("Lycium Library PDF viewer fixture").first()).toBeVisible();
-  const textLayer = page.locator(".library-pdf-text-layer");
+  const textLayer = page.locator(".library-pdf-text-layer").first();
   await expect(textLayer.getByText("Selectable source text").first()).toBeAttached();
+  await expect(page.locator(".library-pdf-page[data-pdf-page]")).toHaveCount(2);
+  await expect.poll(() => page.locator('.library-pdf-page[data-pdf-page="2"] canvas').count()).toBe(1);
+  await expect.poll(() => page.locator(".library-pdf-frame").evaluate(node => node.scrollHeight > node.clientHeight)).toBe(true);
+  await page.locator(".library-pdf-frame").evaluate(node => { node.scrollTop = node.scrollHeight; });
+  await expect(page.getByRole("spinbutton", { name: "PDF page number" })).toHaveValue("2");
+  await expect(page.getByText("Second page of the licensed test fixture")).toBeVisible();
+  await page.locator(".library-pdf-frame").evaluate(node => { node.scrollTop = 0; });
+  await expect(page.getByRole("spinbutton", { name: "PDF page number" })).toHaveValue("1");
   await textLayer.evaluate(node => {
     const range = document.createRange();
     range.selectNodeContents(node.querySelector("span")!);
@@ -58,6 +66,59 @@ test("licensed original PDF mode is local, selectable, paginated, and zoomable",
   await expect(page.getByRole("spinbutton", { name: "PDF page number" })).toHaveValue("2");
   await expect(page.getByRole("combobox", { name: "PDF sizing" })).toHaveValue("custom");
   await expect(page.getByLabel("PDF zoom percentage")).toBeVisible();
+});
+
+test("embedded structured reading flows through only its assigned section range", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium", "Run the structured excerpt workflow once in Chromium.");
+  test.setTimeout(60_000);
+  await page.goto("/Lycium/");
+  await page.evaluate(() => {
+    document.body.innerHTML = '<iframe id="reader-host" title="Test reader host" src="/Lycium/embed/library-reader?build=development" style="display:block;width:100%;height:560px;border:0"></iframe>';
+  });
+  await expect(page.locator("#reader-host")).toBeVisible();
+  await expect(page.frameLocator("#reader-host").locator(".lycium-embed-page")).toBeVisible();
+  await page.evaluate(() => new Promise<void>(resolve => {
+    const onMessage = (event: MessageEvent) => {
+      if (event.data?.type === "ready" && event.data?.applicationId === "library-reader") {
+        window.removeEventListener("message", onMessage);
+        resolve();
+      }
+    };
+    window.addEventListener("message", onMessage);
+  }));
+  const reference = await page.evaluate(async () => {
+    const manifest = await (await fetch("/Lycium/library-data/manifest.json")).json();
+    const publication = manifest.publications.find((item: { id: string }) => item.id === "louis-general-chemistry-science-majors");
+    const edition = manifest.editions.find((item: { id: string }) => item.id === publication.editionIds[0]);
+    type Node = { id: string; title: string; children?: Node[] };
+    const flatten = (nodes: Node[]): Node[] => nodes.flatMap(node => [node, ...flatten(node.children ?? [])]);
+    const sections = flatten(edition.content);
+    return {
+      publicationId: publication.id,
+      editionId: edition.id,
+      startSection: sections.find(node => node.title.startsWith("3.4 "))?.id,
+      endSection: sections.find(node => node.title.startsWith("3.5 "))?.id,
+    };
+  });
+  expect(reference.startSection).toBeTruthy();
+  expect(reference.endSection).toBeTruthy();
+  await page.evaluate(config => {
+    const frame = document.querySelector<HTMLIFrameElement>("#reader-host")!;
+    frame.contentWindow!.postMessage({ protocol: 1, type: "initialize", applicationId: "library-reader", config: { applicationLayout: "responsive", libraryReference: { ...config, mode: "excerpt" } }, permissions: { allowInteraction: true, allowAssistance: false }, theme: "light" }, window.location.origin);
+  }, reference);
+  const reader = page.frameLocator("#reader-host").locator(".library-reader");
+  await expect(reader).toBeVisible();
+  await expect(reader.locator(".library-assigned-section")).toHaveCount(2);
+  await expect(reader.locator(".library-toc-item")).toHaveCount(2);
+  await expect(reader.getByRole("heading", { name: /^3\.4 / })).toBeVisible();
+  await expect(reader.getByRole("heading", { name: /^3\.5 / })).toBeAttached();
+  await expect.poll(() => reader.locator(".library-toc-item.is-active").textContent()).toMatch(/^3\.4 /);
+  const readingPane = reader.locator(".library-assigned-excerpt");
+  await expect.poll(() => readingPane.evaluate(node => node.scrollHeight > node.clientHeight)).toBe(true);
+  await readingPane.hover();
+  await page.mouse.wheel(0, 20_000);
+  await expect.poll(() => reader.locator(".library-toc-item.is-active").textContent()).toMatch(/^3\.5 /);
+  await expect(reader.locator(".library-assigned-section")).toHaveCount(2);
 });
 
 test("Library reads and searches the Lycium-hosted textbook without its publisher", async ({ page }, testInfo) => {

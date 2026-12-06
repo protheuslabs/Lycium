@@ -1,6 +1,6 @@
 "use client";
 
-import { createElement, useEffect, useMemo, useRef, useState } from "react";
+import { createElement, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Bookmark, BookOpen, Check, ChevronDown, ChevronRight, ExternalLink, PanelLeftClose, PanelLeftOpen, Search, Type } from "lucide-react";
 import type { LibraryContentBlock, LibraryContentNode, LibraryEdition, LibraryPublication, LibraryStructuredListItem } from "@lycium/contracts";
 import type { LibrarySearchHit } from "@lycium/data-access";
@@ -93,6 +93,7 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
   const [searchResultMode, setSearchResultMode] = useState<"all" | "publications" | "passages">("all");
   const [sectionId, setSectionId] = useState("");
   const [sectionContent, setSectionContent] = useState<LibraryContentNode | null>(null);
+  const [sectionContents, setSectionContents] = useState<Record<string, LibraryContentNode>>({});
   const [sectionLoading, setSectionLoading] = useState(false);
   const [fontScale, setFontScale] = useState(1);
   const [bookmark, setBookmark] = useState(false);
@@ -105,6 +106,7 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
   const [readingMode, setReadingMode] = useState<"normalized" | "original">("normalized");
   const [pdfPageNumber, setPdfPageNumber] = useState(1);
   const readingPaneRef = useRef<HTMLElement | null>(null);
+  const scrollDrivenSectionRef = useRef(false);
   const initialSearchParamsRef = useRef<URLSearchParams | null>(null);
   const readerCompletedRef = useRef(false);
   const deepLinkAppliedRef = useRef(false);
@@ -120,6 +122,7 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
     if (start < 0 || end < 0 || end < start) return readingNodes;
     return readingNodes.slice(start, end + 1);
   }, [embedConfig?.endSection, embedConfig?.mode, embedConfig?.startSection, readingNodes]);
+  const continuousSectionExcerpt = embedConfig?.mode === "excerpt" && Boolean(embedConfig.startSection && embedConfig.endSection);
 
   useEffect(() => {
     if (window.matchMedia("(max-width: 480px)").matches) setContentsOpen(false);
@@ -255,6 +258,15 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
   }, [sectionId]);
 
   useEffect(() => {
+    if (!continuousSectionExcerpt || !readerOpen || readingMode !== "normalized") { setSectionContents({}); return; }
+    let live = true;
+    void Promise.all(boundedReadingNodes.map(async node => [node.id, await libraryRepository.getSection(node.id)] as const))
+      .then(entries => { if (live) setSectionContents(Object.fromEntries(entries.filter((entry): entry is readonly [string, LibraryContentNode] => Boolean(entry[1])))); })
+      .catch(error => { if (live) setLoadError(error instanceof Error ? error.message : "Assigned reading sections could not be loaded."); });
+    return () => { live = false; };
+  }, [boundedReadingNodes, continuousSectionExcerpt, readerOpen, readingMode]);
+
+  useEffect(() => {
     if (!embedConfig || !readerOpen) return;
     const pageStart = Math.max(1, embedConfig.startPdfPage ?? 1), pageEnd = Math.max(pageStart, embedConfig.endPdfPage ?? edition?.importReport.sourcePageCount ?? pdfPageNumber);
     const progress = readingMode === "original"
@@ -279,8 +291,32 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
 
   useEffect(() => {
     if (!readerOpen) return;
-    readingPaneRef.current?.scrollTo({ top: 0, behavior: "auto" });
-  }, [sectionId, readerOpen]);
+    const pane = readingPaneRef.current;
+    if (!pane) return;
+    if (scrollDrivenSectionRef.current) { scrollDrivenSectionRef.current = false; return; }
+    if (!continuousSectionExcerpt) { pane.scrollTo({ top: 0, behavior: "auto" }); return; }
+    const target = Array.from(pane.querySelectorAll<HTMLElement>("[data-library-section-id]")).find(node => node.dataset.librarySectionId === sectionId);
+    if (target) pane.scrollTo({ top: pane.scrollTop + target.getBoundingClientRect().top - pane.getBoundingClientRect().top - 12, behavior: "auto" });
+  }, [continuousSectionExcerpt, sectionContents, sectionId, readerOpen]);
+
+  const updateActiveExcerptSection = (event: React.UIEvent<HTMLElement>) => {
+    const pane = event.currentTarget;
+    const paneBounds = pane.getBoundingClientRect();
+    const markerY = paneBounds.top + Math.min(36, paneBounds.height / 4);
+    const sections = Array.from(pane.querySelectorAll<HTMLElement>("[data-library-section-id]"));
+    const activeSection = sections.find(node => {
+      const bounds = node.getBoundingClientRect();
+      return bounds.top <= markerY && bounds.bottom > markerY;
+    }) ?? sections.find(node => node.getBoundingClientRect().top > markerY);
+    const visibleSectionId = activeSection?.dataset.librarySectionId;
+    if (visibleSectionId && visibleSectionId !== sectionId) { scrollDrivenSectionRef.current = true; setSectionId(visibleSectionId); }
+  };
+
+  const handlePdfPageChange = useCallback((page: number) => {
+    const start = embedConfig?.mode === "excerpt" ? embedConfig.startPdfPage ?? 1 : 1;
+    const end = embedConfig?.mode === "excerpt" ? embedConfig.endPdfPage ?? edition?.importReport.sourcePageCount ?? Number.MAX_SAFE_INTEGER : edition?.importReport.sourcePageCount ?? Number.MAX_SAFE_INTEGER;
+    setPdfPageNumber(Math.max(start, Math.min(end, page)));
+  }, [edition?.importReport.sourcePageCount, embedConfig?.endPdfPage, embedConfig?.mode, embedConfig?.startPdfPage]);
 
   useEffect(() => {
     if (!focusAnchor || !sectionContent?.blocks?.some(block => block.id === focusAnchor)) return;
@@ -390,8 +426,24 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
         </div>
       </header>
       <div className="library-reader-body">
-        {contentsOpen && <aside className="library-toc" aria-label="Table of contents"><h2>Contents</h2>{toc.map(chapter => <div className="library-toc-group" key={chapter.id}><div className="library-toc-row"><button className="library-toc-expander" aria-label={`${expanded.includes(chapter.id) ? "Collapse" : "Expand"} ${chapter.title}`} onClick={() => setExpanded(items => items.includes(chapter.id) ? items.filter(item => item !== chapter.id) : [...items, chapter.id])}>{expanded.includes(chapter.id) ? <ChevronDown size={14}/> : <ChevronRight size={14}/>}</button><button className={`library-toc-item is-chapter ${chapter.id === sectionId ? "is-active" : ""}`} onClick={() => openNode(chapter)}>{chapter.title}</button></div>{expanded.includes(chapter.id) && chapter.children?.map(child => <div className="library-toc-subgroup" key={child.id}><button className={`library-toc-item is-child ${child.id === sectionId ? "is-active" : ""}`} onClick={() => openNode(child)}><span className="library-toc-dot"/><span>{child.title}</span></button>{child.children?.map(subsection => <button className={`library-toc-item is-grandchild ${subsection.id === sectionId ? "is-active" : ""}`} key={subsection.id} onClick={() => openNode(subsection)}>{subsection.title}</button>)}</div>)}</div>)}</aside>}
-        {readingMode === "original" && edition.originalDocumentPath ? <><div className="library-reading-progress" role="progressbar" aria-label="Assigned reading progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(Math.max(0, Math.min(1, (pdfPageNumber - (embedConfig?.startPdfPage ?? 1) + 1) / Math.max(1, (embedConfig?.endPdfPage ?? edition.importReport.sourcePageCount ?? pdfPageNumber) - (embedConfig?.startPdfPage ?? 1) + 1))) * 100)}><span style={{ width: `${Math.max(0, Math.min(100, (pdfPageNumber - (embedConfig?.startPdfPage ?? 1) + 1) / Math.max(1, (embedConfig?.endPdfPage ?? edition.importReport.sourcePageCount ?? pdfPageNumber) - (embedConfig?.startPdfPage ?? 1) + 1) * 100))}%` }}/></div><LibraryPdfViewer key={edition.id} source={libraryAssetUrl(edition.originalDocumentPath)} pageNumber={pdfPageNumber} onPageChange={page => { const start = embedConfig?.mode === "excerpt" ? embedConfig.startPdfPage ?? 1 : 1; const end = embedConfig?.mode === "excerpt" ? embedConfig.endPdfPage ?? edition.importReport.sourcePageCount ?? Number.MAX_SAFE_INTEGER : edition.importReport.sourcePageCount ?? Number.MAX_SAFE_INTEGER; setPdfPageNumber(Math.max(start, Math.min(end, page))); }} startPage={embedConfig?.mode === "excerpt" ? embedConfig.startPdfPage : undefined} endPage={embedConfig?.mode === "excerpt" ? embedConfig.endPdfPage : undefined} preferenceKey={`lycium-library-pdf-view:v1:${publication.id}:${edition.id}`} label={publication.title}/></> : <article ref={readingPaneRef} className="library-reading-pane" style={{ "--library-reading-scale": fontScale } as React.CSSProperties}>
+        {contentsOpen && <aside className="library-toc" aria-label="Table of contents"><h2>Contents</h2>{continuousSectionExcerpt ? boundedReadingNodes.map(node => <button className={`library-toc-item is-child ${node.id === sectionId ? "is-active" : ""}`} key={node.id} onClick={() => openNode(node)}>{node.title}</button>) : toc.map(chapter => <div className="library-toc-group" key={chapter.id}><div className="library-toc-row"><button className="library-toc-expander" aria-label={`${expanded.includes(chapter.id) ? "Collapse" : "Expand"} ${chapter.title}`} onClick={() => setExpanded(items => items.includes(chapter.id) ? items.filter(item => item !== chapter.id) : [...items, chapter.id])}>{expanded.includes(chapter.id) ? <ChevronDown size={14}/> : <ChevronRight size={14}/>}</button><button className={`library-toc-item is-chapter ${chapter.id === sectionId ? "is-active" : ""}`} onClick={() => openNode(chapter)}>{chapter.title}</button></div>{expanded.includes(chapter.id) && chapter.children?.map(child => <div className="library-toc-subgroup" key={child.id}><button className={`library-toc-item is-child ${child.id === sectionId ? "is-active" : ""}`} onClick={() => openNode(child)}><span className="library-toc-dot"/><span>{child.title}</span></button>{child.children?.map(subsection => <button className={`library-toc-item is-grandchild ${subsection.id === sectionId ? "is-active" : ""}`} key={subsection.id} onClick={() => openNode(subsection)}>{subsection.title}</button>)}</div>)}</div>)}</aside>}
+        {readingMode === "original" && edition.originalDocumentPath ? <><div className="library-reading-progress" role="progressbar" aria-label="Assigned reading progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(Math.max(0, Math.min(1, (pdfPageNumber - (embedConfig?.startPdfPage ?? 1) + 1) / Math.max(1, (embedConfig?.endPdfPage ?? edition.importReport.sourcePageCount ?? pdfPageNumber) - (embedConfig?.startPdfPage ?? 1) + 1))) * 100)}><span style={{ width: `${Math.max(0, Math.min(100, (pdfPageNumber - (embedConfig?.startPdfPage ?? 1) + 1) / Math.max(1, (embedConfig?.endPdfPage ?? edition.importReport.sourcePageCount ?? pdfPageNumber) - (embedConfig?.startPdfPage ?? 1) + 1) * 100))}%` }}/></div><LibraryPdfViewer key={edition.id} source={libraryAssetUrl(edition.originalDocumentPath)} pageNumber={pdfPageNumber} onPageChange={handlePdfPageChange} startPage={embedConfig?.mode === "excerpt" ? embedConfig.startPdfPage : undefined} endPage={embedConfig?.mode === "excerpt" ? embedConfig.endPdfPage : undefined} preferenceKey={`lycium-library-pdf-view:v1:${publication.id}:${edition.id}`} label={publication.title}/></> : continuousSectionExcerpt ? <article ref={readingPaneRef} className="library-reading-pane library-assigned-excerpt" onScroll={updateActiveExcerptSection} style={{ "--library-reading-scale": fontScale } as React.CSSProperties}>
+          <div className="library-content-column">
+            {boundedReadingNodes.map(node => {
+              const content = sectionContents[node.id];
+              return <section className="library-assigned-section" data-library-section-id={node.id} key={node.id}>
+                <div className="library-reading-kicker">{node.kind === "section" ? "SECTION" : node.kind?.toUpperCase()} · {publication.subjects.join(" / ")}</div>
+                <h1>{node.title}</h1>
+                <p className="library-reader-meta">{publication.publisher} · {edition.publishedAt ?? edition.version}</p>
+                {!content && sectionLoading && <p role="status">Loading this section from Lycium…</p>}
+                {content?.blocks?.map(block => <div className="library-content-block" key={block.id}><ContentBlock block={block} assets={edition.assets}/>{edition.originalDocumentPath && block.sourcePage && <button className="library-source-page-link" onClick={() => openSourcePage(block.sourcePage!)}>View original PDF · page {block.sourcePage}</button>}</div>)}
+                {content && !content.blocks?.length && <p className="library-empty-section">This contents entry has no body text in the imported edition.</p>}
+              </section>;
+            })}
+            <div className="library-attribution"><span>Source and license</span><p>{publication.license.attribution}</p><a href={publication.license.url} target="_blank" rel="noreferrer">{publication.license.name}</a>{edition.originalDocumentPath && <p><a href={libraryAssetUrl(edition.originalDocumentPath)} target="_blank" rel="noreferrer">View original PDF stored by Lycium <ExternalLink size={14}/></a></p>}<a href={selectedNode?.sourceUrl ?? publication.sourceUrl} target="_blank" rel="noreferrer">Original source record <ExternalLink size={14}/></a></div>
+            <div className="library-reader-footer"><button disabled={!previous} onClick={() => previous && openNode(previous)}><ArrowLeft size={15}/> Previous section</button><button onClick={() => void copyCitation()}>{citationCopied ? <Check size={15}/> : null}{citationCopied ? "Citation copied" : "Copy citation"}</button><button disabled={!next} onClick={() => next && openNode(next)}>Next section <ArrowRight size={15}/></button></div>
+          </div>
+        </article> : <article ref={readingPaneRef} className="library-reading-pane" style={{ "--library-reading-scale": fontScale } as React.CSSProperties}>
           <div className="library-content-column">
             <div className="library-reading-kicker">{selectedNode?.kind === "section" ? "SECTION" : selectedNode?.kind?.toUpperCase()} · {publication.subjects.join(" / ")}</div>
             <h1>{selectedNode?.title}</h1>
