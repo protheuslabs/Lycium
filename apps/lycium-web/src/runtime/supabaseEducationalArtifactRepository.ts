@@ -103,7 +103,7 @@ export function createSupabaseEducationalArtifactRepository({ url, publishableKe
     },
     async listOwned(userId, accessToken) {
       if (!accessToken || !userId) throw new Error("Listing artifact drafts requires an authenticated account.");
-      return request<EducationalArtifact[]>("rpc/list_my_lycium_educational_artifacts", { method: "POST", body: "{}" }, accessToken);
+      return request<EducationalArtifact[]>("rpc/list_my_lycium_educational_artifacts_v2", { method: "POST", body: "{}" }, accessToken);
     },
     async get(id, revision, accessToken) {
       const rows = await request<EducationalArtifact[]>(`lycium_educational_artifacts?select=${artifactSelect}&id=eq.${encodeURIComponent(id)}&limit=1`, {}, accessToken);

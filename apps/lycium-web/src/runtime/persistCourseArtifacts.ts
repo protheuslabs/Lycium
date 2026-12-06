@@ -44,6 +44,7 @@ export async function persistCourseArtifactsForPublication(
           const withId = { ...parsed, id };
           const normalized = kind === "slideshow" ? parseSlideshow(withId) : parseAssessmentDocument(withId);
           if (kind === "slideshow") {
+            sourceReferences.push(...((normalized as SlideshowDocument).sourceReferences ?? []));
             sourceReferences.push(...(normalized as SlideshowDocument).courseAssociation.resourceIds.map(sourceId => ({ sourceId })));
           }
           const uniqueSourceReferences = [...new Map(sourceReferences.map(reference => [JSON.stringify(reference), reference])).values()];

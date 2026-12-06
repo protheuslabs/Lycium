@@ -5,7 +5,7 @@ export type SlideInstrumentObject = { id: string; type: "slide-instrument"; x: n
 export type SlideApplicationObject = { id: string; type: "slide-application"; applicationId: "periodic-table" | "atom-studio"; config: Record<string, unknown>; interactionMode: "interactive" | "readonly"; permissions: { allowInteraction: boolean; allowAssistance: boolean }; x: number; y: number; width: number; height: number; rotation: number; layer: number; locked: boolean; groupId?: string; style: BlackboardStyle; instanceId: string; lineageId: string };
 export type SlideshowObject = (BlackboardObject | SlideInstrumentObject | SlideApplicationObject) & { instanceId: string; lineageId: string };
 export type SlideshowSlide = { id: string; title: string; layout: SlideLayout; background: string; notes: string; learningObjectives: string[]; transition?: "instant" | "fade"; objects: SlideshowObject[] };
-export type SlideshowDocument = { version: 1; id: string; title: string; theme: "scientific-blue" | "midnight" | "paper"; slides: SlideshowSlide[]; assets: BlackboardAsset[]; courseAssociation: { courseId: string; lessonId: string; resourceIds: string[] } };
+export type SlideshowDocument = { version: 1; id: string; title: string; theme: "scientific-blue" | "midnight" | "paper"; slides: SlideshowSlide[]; assets: BlackboardAsset[]; courseAssociation: { courseId: string; lessonId: string; resourceIds: string[] }; sourceReferences?: unknown[]; authoringMetadata?: Record<string, unknown> };
 export type SlideshowBounds = { x: number; y: number; width: number; height: number };
 export type SlideshowClipboard = { objects: SlideshowObject[]; assets: BlackboardAsset[] };
 export const SLIDE_SIZE = { width: 1280, height: 720 } as const;
@@ -121,8 +121,11 @@ export function createSlideshowDocument(title = "Untitled presentation"): Slides
 export function parseSlideshow(value: unknown): SlideshowDocument {
   if (!value || typeof value !== "object") throw new Error("Invalid Slideshow document.");
   const doc = value as Partial<SlideshowDocument>;
-  if (doc.version !== 1 || typeof doc.id !== "string" || typeof doc.title !== "string" || !["scientific-blue", "midnight", "paper"].includes(doc.theme as string) || !Array.isArray(doc.slides) || !Array.isArray(doc.assets) || !doc.courseAssociation) throw new Error("Unsupported Slideshow document.");
-  if (doc.title.length > 200 || doc.slides.length > 500 || doc.assets.length > 250 || typeof doc.courseAssociation.courseId !== "string" || typeof doc.courseAssociation.lessonId !== "string" || !Array.isArray(doc.courseAssociation.resourceIds) || doc.courseAssociation.resourceIds.length > 500) throw new Error("Presentation exceeds supported limits or has invalid course links.");
+  if (doc.version !== 1 || typeof doc.id !== "string" || typeof doc.title !== "string" || !["scientific-blue", "midnight", "paper"].includes(doc.theme as string) || !Array.isArray(doc.slides) || !Array.isArray(doc.assets)) throw new Error("Unsupported Slideshow document.");
+  const association = doc.courseAssociation ?? { courseId: "", lessonId: "", resourceIds: [] };
+  if (doc.title.length > 200 || doc.slides.length > 500 || doc.assets.length > 250 || typeof association.courseId !== "string" || typeof association.lessonId !== "string" || !Array.isArray(association.resourceIds) || association.resourceIds.length > 500) throw new Error("Presentation exceeds supported limits or has invalid course links.");
+  if (doc.sourceReferences !== undefined && (!Array.isArray(doc.sourceReferences) || doc.sourceReferences.length > 100)) throw new Error("Presentation source references are invalid.");
+  if (doc.authoringMetadata !== undefined && (!doc.authoringMetadata || typeof doc.authoringMetadata !== "object" || Array.isArray(doc.authoringMetadata))) throw new Error("Presentation authoring metadata is invalid.");
   const slideIds = new Set<string>();
   const objectIds = new Set<string>(), instanceIds = new Set<string>();
   for (const slide of doc.slides) {
@@ -142,7 +145,7 @@ export function parseSlideshow(value: unknown): SlideshowDocument {
     const ordinary = slide.objects.filter(object => object.type !== "slide-instrument" && object.type !== "slide-application");
     parseBlackboard({ ...board, id: slide.id, title: slide.title, objects: ordinary, assets: doc.assets, settings: board.settings });
   }
-  return structuredClone(doc as SlideshowDocument);
+  return structuredClone({ ...doc, courseAssociation: association } as SlideshowDocument);
 }
 
 export const serializeSlideshow = (document: SlideshowDocument) => JSON.stringify(parseSlideshow(document), null, 2);

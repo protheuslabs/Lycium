@@ -1630,7 +1630,7 @@ def _validate_generated_presentation(value: Any) -> str | None:
     if value.get("theme") not in ("scientific-blue", "midnight", "paper"):
         return "Generated Slideshow snapshot uses an unsupported theme."
     slides, assets = value.get("slides"), value.get("assets")
-    association = value.get("courseAssociation")
+    association = value.get("courseAssociation") or {"courseId": "", "lessonId": "", "resourceIds": []}
     if not isinstance(slides, list) or not 1 <= len(slides) <= 500 or not isinstance(assets, list) or len(assets) > 250:
         return "Generated Slideshow snapshot must contain 1–500 slides and at most 250 assets."
     asset_ids: set[str] = set()

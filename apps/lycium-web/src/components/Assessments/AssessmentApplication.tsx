@@ -11,6 +11,8 @@ import NativeApplicationEmbed from "../Embedding/NativeApplicationEmbed";
 import { EMPTY_ATOM, type AtomicDocument } from "../Atom/atomicModel";
 import { hostedSupabaseLearnerRecordsRepository } from "../../runtime/supabaseLearnerRecordsRepository";
 import { getPublishedEducationalArtifact, hostedSupabaseEducationalArtifactRepository } from "../../runtime/supabaseEducationalArtifactRepository";
+import { generateEducationalArtifact } from "../../runtime/educationalArtifactAuthoring";
+import ArtifactAuthoringPanel from "../Sandbox/ArtifactAuthoringPanel";
 import type { EmbedPermissions } from "../Embedding/embedProtocol";
 import "./assessments.css";
 
@@ -28,6 +30,9 @@ export default function AssessmentApplication({ embedded = false, documentValue,
   const [document, setDocument] = useState<AssessmentDocument | null>(null);
   const [mode, setMode] = useState<"home" | "edit" | "play">(embedded ? "play" : "home");
   const [message, setMessage] = useState("");
+  const [authoringBusy, setAuthoringBusy] = useState(false);
+  const sourceReferences = useRef(new Map<string, unknown[]>());
+  const authoringMetadata = useRef(new Map<string, Record<string, unknown>>());
   const fileRef = useRef<HTMLInputElement>(null);
   const refresh = useCallback(async () => {
     const local = await listAssessments();
@@ -38,6 +43,8 @@ export default function AssessmentApplication({ embedded = false, documentValue,
       const hosted = await Promise.all(owned.filter(item => item.artifact_type === "assessment").map(async item => {
         const saved = await repository.get(item.id, undefined, session.accessToken);
         if (!saved) return null;
+        sourceReferences.current.set(item.id, saved.source_references);
+        authoringMetadata.current.set(item.id, saved.metadata);
         try { const parsed = parseAssessmentDocument(saved.document); return { id: item.id, title: item.title, updatedAt: item.updated_at, document: parsed } satisfies SavedAssessment; }
         catch { return null; }
       }));
@@ -78,7 +85,7 @@ export default function AssessmentApplication({ embedded = false, documentValue,
     const next = createAssessmentDocument();
     next.tasks = [{ id: taskId(), type: "quiz", title: "Knowledge check", instructions: "Choose the best answer.", data: starterQuiz() }];
     const saved = await saveAssessment(next);
-    if (auth.session && hostedSupabaseEducationalArtifactRepository) await hostedSupabaseEducationalArtifactRepository.saveDraft({ id: saved.id, type: "assessment", title: saved.title, description: saved.description, document: saved }, auth.session.accessToken).catch(() => setMessage("Saved locally. Sign-in sync is unavailable right now."));
+    if (auth.session && hostedSupabaseEducationalArtifactRepository) await hostedSupabaseEducationalArtifactRepository.saveDraft({ id: saved.id, type: "assessment", title: saved.title, description: saved.description, document: saved, sourceReferences: sourceReferences.current.get(saved.id), metadata: authoringMetadata.current.get(saved.id), discoverable: false }, auth.session.accessToken).catch(() => setMessage("Saved locally. Sign-in sync is unavailable right now."));
     await refresh(); openDocument(saved, "edit");
   };
   const update = (patch: Partial<AssessmentDocument>) => setDocument(current => current ? { ...current, ...patch } : current);
@@ -87,7 +94,7 @@ export default function AssessmentApplication({ embedded = false, documentValue,
     if (!document) return;
     try {
       const saved = await saveAssessment(parseAssessmentDocument(document)); setDocument(saved);
-      if (auth.session && hostedSupabaseEducationalArtifactRepository) await hostedSupabaseEducationalArtifactRepository.saveDraft({ id: saved.id, type: "assessment", title: saved.title, description: saved.description, document: saved }, auth.session.accessToken);
+      if (auth.session && hostedSupabaseEducationalArtifactRepository) await hostedSupabaseEducationalArtifactRepository.saveDraft({ id: saved.id, type: "assessment", title: saved.title, description: saved.description, document: saved, sourceReferences: sourceReferences.current.get(saved.id), metadata: authoringMetadata.current.get(saved.id), discoverable: false }, auth.session.accessToken);
       await refresh(); setMessage(auth.session ? `Saved revision ${saved.revision} to this device and your account.` : "Saved revision " + saved.revision + " on this device.");
     }
     catch (error) { setMessage(error instanceof Error ? error.message : "Assessment could not be saved."); }
@@ -96,12 +103,28 @@ export default function AssessmentApplication({ embedded = false, documentValue,
     if (!document || !auth.session || !hostedSupabaseEducationalArtifactRepository) return;
     try {
       const saved = await saveAssessment(parseAssessmentDocument(document));
-      await hostedSupabaseEducationalArtifactRepository.saveDraft({ id: saved.id, type: "assessment", title: saved.title, description: saved.description, document: saved }, auth.session.accessToken);
+      await hostedSupabaseEducationalArtifactRepository.saveDraft({ id: saved.id, type: "assessment", title: saved.title, description: saved.description, document: saved, sourceReferences: sourceReferences.current.get(saved.id), metadata: authoringMetadata.current.get(saved.id), discoverable: false }, auth.session.accessToken);
       const revision = await hostedSupabaseEducationalArtifactRepository.publish(saved.id, "public", auth.session.accessToken);
       const published = parseAssessmentDocument({ ...saved, revision });
       await saveAssessment(published); setDocument(published); await refresh();
       setMessage(`Published public assessment revision ${revision}.`);
     } catch (error) { setMessage(error instanceof Error ? error.message : "Assessment could not be published."); }
+  };
+  const generateAssessment = async (request: string) => {
+    setAuthoringBusy(true); setMessage("");
+    try {
+      const generated = await generateEducationalArtifact<unknown>("assessment", request);
+      const authored = parseAssessmentDocument(generated.document);
+      sourceReferences.current.set(authored.id, generated.sourceReferences);
+      authoringMetadata.current.set(authored.id, { authorship: "agent-assisted", reviewStatus: "needs-human-review", provider: generated.provider, model: generated.model });
+      const saved = await saveAssessment(authored);
+      if (auth.session && hostedSupabaseEducationalArtifactRepository) {
+        await hostedSupabaseEducationalArtifactRepository.saveDraft({ id: saved.id, type: "assessment", title: saved.title, description: saved.description, document: saved, sourceReferences: generated.sourceReferences, metadata: authoringMetadata.current.get(saved.id), discoverable: false }, auth.session.accessToken);
+      }
+      await refresh(); openDocument(saved, "edit");
+      setMessage(auth.session ? `Generated a reviewable draft using ${generated.evidenceCount} Library passages.` : `Generated a local draft using ${generated.evidenceCount} Library passages. Sign in to sync it to your account.`);
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Assessment generation failed."); }
+    finally { setAuthoringBusy(false); }
   };
   const exportDocument = (value = document) => {
     if (!value) return;
@@ -123,6 +146,7 @@ export default function AssessmentApplication({ embedded = false, documentValue,
     <header className="assessment-app-header"><Link href="/tools">Lycium Tools</Link><strong>Assessments</strong><span>{auth.session ? "Signed in as " + auth.session.email : auth.restoring ? "Restoring account…" : "Self-study results"}</span></header>
     {mode === "home" ? <section className="assessment-library">
       <div className="assessment-page-heading"><div><h1>Assessments</h1><p>Create independent assessments and assignments with reusable Lycium instruments.</p></div><button type="button" onClick={() => void create()}><FilePlus2 size={17}/> New assessment</button></div>
+      <ArtifactAuthoringPanel artifact="assessment" busy={authoringBusy} onGenerate={request => void generateAssessment(request)}/>
       <div className="assessment-library-actions"><button type="button" onClick={() => fileRef.current?.click()}><Upload size={16}/> Import assessment</button><input ref={fileRef} hidden type="file" accept=".json,application/json" onChange={event => { const file = event.target.files?.[0]; if (file) void importFile(file); event.target.value = ""; }}/></div>
       {documents.length ? <div className="assessment-document-grid">{documents.map(item => <article key={item.id} className="assessment-document-card"><button type="button" className="assessment-document-open" onClick={() => openDocument(item.document, "play")}><span className="assessment-card-icon"><FilePlus2/></span><strong>{item.title}</strong><span>{item.document.tasks.length} tasks · Revision {item.document.revision}</span><small>Updated {new Date(item.updatedAt).toLocaleDateString()}</small></button><div><button type="button" onClick={() => openDocument(item.document, "edit")}>Edit</button><button type="button" onClick={() => exportDocument(item.document)}>Export</button><button type="button" onClick={() => { if (confirm("Delete this assessment and its local revision history?")) void deleteAssessment(item.id).then(refresh); }}>Delete</button></div></article>)}</div> : <div className="assessment-empty"><h2>Create your first assessment</h2><p>Combine validated quiz questions, written responses, and interactive scientific tasks.</p><button type="button" onClick={() => void create()}><Plus size={17}/> Create assessment</button></div>}
       <p className="assessment-feedback" role="status">{message}</p>

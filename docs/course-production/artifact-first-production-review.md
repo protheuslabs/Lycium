@@ -4,13 +4,15 @@
 
 The repository now enforces and demonstrates the artifact-first composition path for newly generated V1 course content. The review course is a supervised, two-module production sample in `ready_for_review`; it is not a complete semester course, a live-model generation run, or a public course publication.
 
+> **Status update — 2026-12-05:** The independent-artifact authoring checkpoint in [`independent-artifact-authoring.md`](../independent-artifact-authoring.md) supersedes the earlier hosted-infrastructure and live-inference blockers below. The discoverability migration was applied; referenced artifact revisions were restored and the published course v12 integrity assertion passed. The shared authoring routes also completed bounded live-model generation of independent hosted presentation and assessment revision 1. The new artifacts were not attached to a new authenticated course draft because no author session was available; the earlier published course's references remain intact. The rest of this review's two-module sample, human-review, curriculum-evidence, and full-course limitations remain applicable.
+
 ## Existing pipeline reused
 
 This work extends Lycium's existing curriculum and source-packet planning, staged section fill, Assessment V1 authoring, Slideshow document model, artifact persistence/publication path, course quality evaluator, reader, iframe host, and instrument document/renderers. No second generation engine or instrument renderer was introduced.
 
 New V1 course validation requires one independent Slideshow reference for Learn sections and one independent Assessment V1 reference for Apply sections. Loose learner-facing section blocks are rejected for the new composition mode. Legacy course formats remain renderable. Objective, concept, competency, source, and curriculum mappings stay in wrapper metadata for planning, retrieval, and traceability.
 
-The stage source-context selector now examines all supplied source text and keeps only the strongest bounded excerpts for a model call. A regression test places the only relevant passage after the former 220-chunk cutoff. Retrieval still depends on source records supplied to the run; it does not itself query the hosted Library.
+The stage source-context selector examines all supplied source text and keeps only the strongest bounded excerpts for a model call. A regression test places the only relevant passage after the former 220-chunk cutoff. That selector itself does not query the hosted Library; the independent artifact-authoring workflow now separately searches the hosted Library for objectives and focused queries (see the 2026-12-05 update below).
 
 Atom Studio's construction view and Blackboard/Slideshow static capture now share the real Atom Studio renderer. Molecule snapshots use the real Molecule Diagram component and original structured molecule document. Static captures preserve source documents and tool provenance; interactive embeds remain available through the existing iframe infrastructure.
 

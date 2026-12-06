@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { createObject, type BlackboardAsset } from "../Blackboard/blackboardModel";
-import { addBulletsToText, captureSlideshowClipboard, createSlide, orderSlideshowObjects, pasteSlideshowClipboard, preserveLockedSlideshowObjects, reconcileTextRuns, resizeSlideshowObjectFromHandle, type SlideshowObject } from "./slideshowModel";
+import { addBulletsToText, captureSlideshowClipboard, createSlide, createSlideshowDocument, orderSlideshowObjects, parseSlideshow, pasteSlideshowClipboard, preserveLockedSlideshowObjects, reconcileTextRuns, resizeSlideshowObjectFromHandle, type SlideshowObject } from "./slideshowModel";
 import { commitHistory, createHistory, undoHistory } from "../Sandbox/documentHistory";
 
 describe("Slideshow editing model", () => {
+  it("normalizes standalone documents without course association metadata", () => {
+    const { courseAssociation: _association, ...standalone } = createSlideshowDocument("Independent review");
+    expect(parseSlideshow(standalone).courseAssociation).toEqual({ courseId: "", lessonId: "", resourceIds: [] });
+  });
+
   it("keeps unaffected rich text runs and gives inserted text default formatting", () => {
     expect(reconcileTextRuns("bold plain", "bold new plain", [{ text: "bold", bold: true }, { text: " plain" }])).toEqual([
       { text: "bold", bold: true }, { text: " " }, { text: "new " }, { text: "plain" },

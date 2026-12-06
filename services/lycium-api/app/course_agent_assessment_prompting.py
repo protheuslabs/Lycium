@@ -73,7 +73,12 @@ def _instructional_artifacts_from_sections(sections: list[dict]) -> list[dict]:
                                 evidence_object.update({"sourceTool": obj.get("sourceTool"), "sourceDocument": obj.get("sourceDocument"), "renderOptions": obj.get("renderOptions")})
                             objects.append(evidence_object)
                     slide_evidence.append({"title": slide.get("title"), "notes": slide.get("notes"), "learningObjectives": slide.get("learningObjectives", []), "objects": objects})
-                item["content"].append({"type": "slideshow", "title": block.get("title"), "slides": slide_evidence})
+                item["content"].append({
+                    "type": "slideshow",
+                    "title": block.get("title"),
+                    "slides": slide_evidence,
+                    "sourceReferences": presentation.get("sourceReferences", [])[:24] if isinstance(presentation, dict) and isinstance(presentation.get("sourceReferences"), list) else [],
+                })
             else:
                 # Preserve authored lesson text, readings, worked examples, equations, and tool instructions.
                 compact = {key: value for key, value in block.items() if key not in {"sourceIds", "assets", "dataUrl", "imageData"}}

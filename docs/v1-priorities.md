@@ -42,6 +42,14 @@ The shared iframe host remains the integration mechanism for course → Slidesho
 
 ## Current implementation facts
 
+### Independent artifact authoring update — 2026-12-05
+
+- Separate presentation and assessment authoring routes and focused skills now reuse the configured model provider, hosted Library search, renderer validators, and independent artifact repository. The course workflow delegates slide and assessment authoring to those same callables.
+- The hosted discoverability migration has been applied, the previously missing revisions used by published chemistry course v12 are restored, and its artifact-reference integrity assertion passes.
+- Independent limiting-reactants review artifacts exist as hosted public-but-nondiscoverable revision 1: one Slideshow and one Assessment. The assessment was browser-completed for 6/6 (100%) and clearly recorded as unverified self-study. Live generation was available; response usage metadata was empty.
+- A newly authenticated course draft pinning those two new artifact IDs/revisions has not been created. Owner-only draft persistence correctly requires an author session. The existing published course was not altered.
+- See [`independent-artifact-authoring.md`](independent-artifact-authoring.md) for implementation, human edits, verification, and remaining blockers.
+
 - GitHub Pages deploys the static Next.js frontend; the hosted Library reads publication data and licensed original artifacts from Supabase.
 - The Academic Directory schema and source-backed generation, course editing, scientific tools, Blackboard, Slideshow, practice, and assessment components already exist in varying levels of completion.
 - Local course catalogs are normally empty; the artifact-first General Chemistry production sample is an explicit `ready_for_review` exception and must not be treated as a published course.

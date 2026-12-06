@@ -14,10 +14,12 @@ from app.course_agent_assembly import (
     _partial_course_from_stages,
     _source_ids_from_outline,
 )
-from app.course_agent_assessment_prompting import _staged_quiz_messages, _staged_summary_messages
-from app.course_agent_lesson_prompting import _staged_lesson_messages, _staged_media_messages
+from app.course_agent_assessment_prompting import _prior_assignment_summaries, _staged_summary_messages
+from app.course_agent_lesson_prompting import _staged_media_messages
 from app.course_agent_source_context import compact_source_context_for_stage
 from app.course_agent_types import CourseAgentError
+from app.educational_artifact_authoring import ArtifactAuthoringRequest, generate_educational_artifact
+from app.course_agent_assessment_prompting import _instructional_artifacts_from_sections
 
 DEFAULT_MODULE_PARALLELISM = 2
 
@@ -376,25 +378,37 @@ def _generate_module_bundle(
             query_values=[plan.get("title"), module_title, module_outline, lesson_title, lesson_outline],
         )
         try:
-            section, section_response = _model_json(
-                provider=provider,
-                api_key=api_key,
-                adapter=adapter,
-                model=selected_model,
-                stage=stage,
-                timeout_seconds=max_stage_timeout_seconds,
-                messages=_staged_lesson_messages(
-                    plan=plan,
-                    module_outline=module_outline,
-                    module_number=module_number,
-                    lesson_number=lesson_index,
-                    lesson_title=lesson_title,
-                    lesson_outline=lesson_outline,
-                    available_source_ids=lesson_source_ids,
-                    source_urls=source_urls,
+            objectives = lesson_outline.get("plannedLearningObjectives") or lesson_outline.get("learningObjectives") or []
+            if not isinstance(objectives, list):
+                objectives = []
+            authored = generate_educational_artifact(
+                kind="slideshow",
+                request=ArtifactAuthoringRequest(
+                    request=f"Create the instructional presentation for {lesson_title}. Teach the planned learning objectives using the supplied evidence.",
+                    title=lesson_title,
+                    academic_level=str(level or plan.get("level") or ""),
+                    purpose="instruction",
+                    objectives=[str(item) for item in objectives if str(item).strip()][:40],
+                    source_queries=[lesson_title, module_title, str(plan.get("title") or "")],
                     source_context=lesson_source_context,
+                    course_context={"courseTitle": plan.get("title"), "module": module_outline, "sectionOutline": lesson_outline},
                 ),
+                provider_id=str(provider.get("id") or "openai"),
+                api_key=api_key,
+                model=selected_model,
             )
+            presentation = authored["document"]
+            presentation["sourceReferences"] = authored["sourceReferences"]
+            section = {
+                "id": f"module-{module_number}-lesson-{lesson_index}",
+                "title": lesson_title,
+                "pageType": "learn",
+                "sectionType": "lesson",
+                "learningObjectives": [str(item) for item in objectives if str(item).strip()],
+                "sourceIds": lesson_source_ids,
+                "content": [{"type": "slideshow", "title": lesson_title, "presentationDocument": presentation}],
+            }
+            section_response = {"usage": authored.get("usage", {}), "authoring": {"evidenceCount": authored.get("evidenceCount", 0)}}
         except CourseAgentError as exc:
             partial_module = {"id": module_id, "title": module_title, "sourceIds": module_source_ids, "sections": sections}
             partial_course = _partial_course_from_stages(
@@ -513,24 +527,41 @@ def _generate_module_bundle(
         query_values=[plan.get("title"), module_title, module_outline, sections],
     )
     try:
-        quiz_section, quiz_response = _model_json(
-            provider=provider,
-            api_key=api_key,
-            adapter=adapter,
-            model=selected_model,
-            stage=quiz_stage,
-            timeout_seconds=max_stage_timeout_seconds,
-            messages=_staged_quiz_messages(
-                plan=plan,
-                module_outline=module_outline,
-                module_number=module_number,
-                lesson_sections=sections,
-                available_source_ids=module_source_ids,
-                source_urls=source_urls,
+        assessment_evidence = _instructional_artifacts_from_sections(sections)
+        assessment_objectives = [
+            str(item).strip()
+            for section in sections
+            for item in (section.get("learningObjectives") if isinstance(section.get("learningObjectives"), list) else [])
+            if str(item).strip()
+        ]
+        authored_assessment = generate_educational_artifact(
+            kind="assessment",
+            request=ArtifactAuthoringRequest(
+                request=f"Create the Apply assessment for module {module_title}. Assess only objectives actually taught in the supplied instructional artifacts.",
+                title=f"Apply: {module_title}",
+                academic_level=str(level or plan.get("level") or ""),
+                purpose="practice and assessment",
+                objectives=assessment_objectives[:40],
+                source_queries=[module_title, *assessment_objectives[:5]],
                 source_context=quiz_source_context,
-                previous_modules=existing_modules,
+                instructional_artifacts=assessment_evidence,
+                prior_assignments=_prior_assignment_summaries(existing_modules),
+                course_context={"courseTitle": plan.get("title"), "module": module_outline, "priorModules": existing_modules[-4:]},
             ),
+            provider_id=str(provider.get("id") or "openai"),
+            api_key=api_key,
+            model=selected_model,
         )
+        quiz_section = {
+            "id": f"module-{module_number}-quiz",
+            "title": f"Apply: {module_title}",
+            "pageType": "apply",
+            "sectionType": "assessment",
+            "sourceIds": [],
+            "sourceReferences": authored_assessment["sourceReferences"],
+            "assessmentDocument": authored_assessment["document"],
+        }
+        quiz_response = {"usage": authored_assessment.get("usage", {}), "authoring": {"evidenceCount": authored_assessment.get("evidenceCount", 0)}}
     except CourseAgentError as exc:
         partial_module = {"id": module_id, "title": module_title, "sourceIds": module_source_ids, "sections": sections}
         partial_course = _partial_course_from_stages(
