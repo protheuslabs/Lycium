@@ -12,7 +12,7 @@ import PeriodicElementTile from "../PeriodicTable/PeriodicElementTile";
 import AtomicDiagram, { nucleusLayout, nucleusParticles } from "./AtomicDiagram";
 
 export type AtomicParticle = "proton" | "neutron" | "electron";
-type Props = { document: AtomicDocument; assistance: AtomAssistance; readonly?: boolean; viewport: SandboxViewport; onViewportChange: (viewport: SandboxViewport) => void; onChange: (document: AtomicDocument) => void };
+type Props = { document: AtomicDocument; assistance: AtomAssistance; readonly?: boolean; viewport: SandboxViewport; onViewportChange: (viewport: SandboxViewport) => void; onChange: (document: AtomicDocument) => void; transitionFrom?: AtomicDocument | null };
 
 function withParticleCount(document: AtomicDocument, particle: AtomicParticle, delta: number, assistance: AtomAssistance) {
   const key = particle === "proton" ? "protons" : particle === "neutron" ? "neutrons" : "electrons";
@@ -28,7 +28,7 @@ function withParticleCount(document: AtomicDocument, particle: AtomicParticle, d
   return next;
 }
 
-export default function AtomicConstruction({ document, assistance, readonly = false, viewport, onViewportChange, onChange }: Props) {
+export default function AtomicConstruction({ document, assistance, readonly = false, viewport, onViewportChange, onChange, transitionFrom }: Props) {
   const [tool, setTool] = useState<AtomicParticle | "remove" | "select" | "pan">("proton");
   const [pickerOpen, setPickerOpen] = useState(false);
   const [selectedParticle, setSelectedParticle] = useState<string | null>(null);
@@ -58,7 +58,7 @@ export default function AtomicConstruction({ document, assistance, readonly = fa
       <svg className="atom-canvas" viewBox="0 0 760 520" role="application" aria-label="Atomic construction canvas" onPointerEnter={() => setCanvasHovered(true)} onPointerLeave={() => setCanvasHovered(false)} onDragOver={event => event.preventDefault()} onDrop={drop} onWheel={wheel} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={() => {panRef.current=null}} onPointerCancel={() => {panRef.current=null}} onClick={() => (tool === "proton" || tool === "neutron" || tool === "electron") && change(tool, 1)}>
         <SandboxCanvasBackground width={760} height={520}/>
         <g transform={`translate(${380+viewport.panX} ${260+viewport.panY}) scale(${viewport.zoom})`}>
-          <AtomicDiagram document={document} showCounts={assistance.displayParticleCounts} selectedParticle={selectedParticle} onParticleClick={particleClick}/>
+          <AtomicDiagram document={document} transitionFrom={transitionFrom} showCounts={assistance.displayParticleCounts} selectedParticle={selectedParticle} onParticleClick={particleClick}/>
           {canvasHovered && (tool === "proton" || tool === "neutron") && previewNucleus && <circle className={`atom-placement-ghost atom-${tool}`} cx={previewNucleus.x} cy={previewNucleus.y} r={nucleusLayout(nucleons.length+1).particleRadius}/>}
           {canvasHovered && tool === "electron" && previewElectron && <circle className="atom-placement-ghost atom-electron" cx={previewElectron.x} cy={previewElectron.y} r="7"/>}
         </g>

@@ -19,20 +19,36 @@ import "./atomPolish.css";
 export type AtomStudioProps = {
   mode?: AtomWorkspaceMode;
   initialDocument?: AtomicDocument;
+  transitionDocument?: AtomicDocument;
+  transitionSequence?: number;
   initialView?: "construction" | "configuration";
   assistance?: AtomAssistancePreset | Partial<AtomAssistance>;
   onChange?: (document: AtomicDocument) => void;
 };
 
-export default function AtomStudio({ mode = "standalone", initialDocument, initialView = "construction", assistance: assistanceOption, onChange }: AtomStudioProps) {
+export default function AtomStudio({ mode = "standalone", initialDocument, transitionDocument, transitionSequence, initialView = "construction", assistance: assistanceOption, onChange }: AtomStudioProps) {
   const readonly = mode === "readonly";
   const assistance = resolveAtomAssistance(mode, assistanceOption);
   const history = useDocumentHistory(initialDocument??(mode==="standalone"?(consumeStagedInstrumentDocument("atom") as AtomicDocument|null)??EMPTY_ATOM:EMPTY_ATOM), { onChange });
+  const historyRef = useRef(history); historyRef.current = history;
   const [view, setView] = useState(initialView);
+  const [transitionFrom, setTransitionFrom] = useState<AtomicDocument | null>(null);
+  const lastTransition = useRef(transitionSequence);
   const [status, setStatus] = useState("");
   const [viewport,setViewport]=useState(DEFAULT_SANDBOX_VIEWPORT);
   const workspaceRef = useRef<HTMLElement>(null), fileRef = useRef<HTMLInputElement>(null);
   const documentProviderRef = useRef(history.document); documentProviderRef.current = history.document;
+  useEffect(() => {
+    if (transitionSequence === undefined || transitionSequence === lastTransition.current || !transitionDocument) return;
+    let target: AtomicDocument;
+    try { target = parseAtomicDocument(transitionDocument); } catch { return; }
+    lastTransition.current = transitionSequence;
+    const from = historyRef.current.document;
+    setTransitionFrom(from);
+    historyRef.current.commit(target);
+    const timer = window.setTimeout(() => setTransitionFrom(null), 560);
+    return () => window.clearTimeout(timer);
+  }, [transitionDocument, transitionSequence]);
   useEffect(()=>mode === "standalone" ? registerInstrumentDocumentProvider("atom",()=>documentProviderRef.current) : undefined,[mode]);
   useEffect(()=>{if(mode==="standalone")publishInstrumentDocument("atom",history.document)},[history.document,mode]);
   const clear = () => !readonly && history.commit(EMPTY_ATOM);
@@ -47,7 +63,7 @@ export default function AtomStudio({ mode = "standalone", initialDocument, initi
       {assistance.allowImportExport && <><input hidden ref={fileRef} type="file" accept="application/json,.json" onChange={event => { const file=event.target.files?.[0];if(file)void importDocument(file);event.target.value="";}}/><SandboxFileActions topbar={mode==="standalone"} importOptions={[{label:"Import atom JSON",onSelect:()=>fileRef.current?.click()}]} exportOptions={history.document.protons+history.document.neutrons+history.document.electrons>0?[{label:"Export atom JSON",onSelect:exportDocument}]:[]}/></>}
       {view === "construction" && <SandboxCommandGroup><button aria-label="Zoom out" onClick={()=>setViewport(current=>zoomViewportBy(current,1/1.18,{width:760,height:520}))}><Minus size={16}/></button><button aria-label="Zoom in" onClick={()=>setViewport(current=>zoomViewportBy(current,1.18,{width:760,height:520}))}><Plus size={16}/></button><button aria-label="Fit atom" title="Fit atom" onClick={()=>setViewport(DEFAULT_SANDBOX_VIEWPORT)}><Focus size={16}/></button></SandboxCommandGroup>}
     </SandboxCommandBar>
-    <main className="atom-studio-main">{view === "construction" ? <AtomicConstruction document={history.document} assistance={assistance} readonly={readonly} viewport={viewport} onViewportChange={setViewport} onChange={history.commit}/> : <ElectronConfiguration document={history.document} assistance={assistance} readonly={readonly} onChange={history.commit}/>}</main>
+    <main className="atom-studio-main">{view === "construction" ? <AtomicConstruction document={history.document} transitionFrom={transitionFrom} assistance={assistance} readonly={readonly} viewport={viewport} onViewportChange={setViewport} onChange={history.commit}/> : <ElectronConfiguration document={history.document} assistance={assistance} readonly={readonly} onChange={history.commit}/>}</main>
     <SandboxStatus>{status}</SandboxStatus>
   </section>;
 }

@@ -9,6 +9,9 @@
   animation: atom-particle-enter .22s cubic-bezier(.2,.8,.2,1);
 }
 
+.atom-particle-exit { transform:translate(var(--atom-x),var(--atom-y)); transform-box:fill-box; transform-origin:center; pointer-events:none; animation:atom-particle-exit .34s ease-in forwards; }
+@keyframes atom-particle-exit { to { opacity:0; scale:.2; } }
+
 .atom-position {
   transform: translate(var(--atom-x), var(--atom-y));
   transition: transform .28s cubic-bezier(.2,.8,.2,1);
@@ -148,6 +151,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .atom-particle-entry,
+  .atom-particle-exit,
   .atom-placement-ghost { animation: none; }
   .atom-position,
   .atom-nucleus-field,

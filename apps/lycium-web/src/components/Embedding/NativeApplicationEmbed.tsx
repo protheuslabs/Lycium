@@ -56,6 +56,10 @@ export default function NativeApplicationEmbed({ applicationId, config = {}, per
     initialized.current = true;
     send({ protocol: EMBED_PROTOCOL_VERSION, type: "initialize", applicationId, config: normalizedConfig, permissions: normalizedPermissions, theme });
   }, [applicationId, normalizedConfig, normalizedPermissions, theme, send]);
+  const initializeRef = useRef(initialize);
+  initializeRef.current = initialize;
+
+  const previousConfig = useRef(normalizedConfig);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -85,8 +89,14 @@ export default function NativeApplicationEmbed({ applicationId, config = {}, per
   }, [applicationId, initialize, onComplete, onStateChange, responsiveLayout, resetKey]);
 
   useEffect(() => {
-    if (initialized.current) initialize();
-  }, [initialize]);
+    if (!initialized.current || previousConfig.current === normalizedConfig) { previousConfig.current = normalizedConfig; return; }
+    if (applicationId === "atom-studio" || applicationId === "blackboard") {
+      send({ protocol: EMBED_PROTOCOL_VERSION, type: "transition-to", applicationId, config: normalizedConfig, transitionId: `${Date.now()}-${resetKey}` });
+    } else initialize();
+    previousConfig.current = normalizedConfig;
+  }, [applicationId, initialize, normalizedConfig, resetKey, send]);
+
+  useEffect(() => { if (initialized.current) initializeRef.current(); }, [permissionKey, theme]);
 
   useEffect(() => {
     if (requestStateToken !== undefined && initialized.current) send({ protocol: EMBED_PROTOCOL_VERSION, type: "get-state", applicationId });

@@ -1,6 +1,6 @@
 export const EMBED_PROTOCOL_VERSION = 1 as const;
 
-export type EmbedApplicationId = "periodic-table" | "atom-studio" | "molecule-studio" | "slideshow" | "assessment" | "library-reader" | "video-player";
+export type EmbedApplicationId = "periodic-table" | "atom-studio" | "molecule-studio" | "blackboard" | "slideshow" | "assessment" | "library-reader" | "video-player";
 export type EmbedPermissions = { allowInteraction: boolean; allowAssistance: boolean };
 export type EmbedTheme = "light" | "dark" | "auto";
 
@@ -13,6 +13,7 @@ export type EmbedConfig = {
   initialTab?: "properties" | "electrons" | "trends" | "compare";
   atomDocument?: unknown;
   atomMode?: "guided" | "independent" | "assessment";
+  blackboardDocument?: unknown;
   moleculeDocument?: unknown;
   presentationLayout?: "fixed" | "responsive";
   applicationLayout?: "fixed" | "responsive";
@@ -30,6 +31,7 @@ export type EmbedConfig = {
 
 export type HostToEmbedMessage =
   | { protocol: 1; type: "initialize"; applicationId: EmbedApplicationId; config: EmbedConfig; permissions: EmbedPermissions; theme: EmbedTheme }
+  | { protocol: 1; type: "transition-to"; applicationId: "atom-studio" | "blackboard"; config: EmbedConfig; transitionId: string }
   | { protocol: 1; type: "reset"; applicationId: EmbedApplicationId }
   | { protocol: 1; type: "get-state"; applicationId: EmbedApplicationId };
 
@@ -43,6 +45,7 @@ export const EMBED_APPLICATIONS: Record<EmbedApplicationId, { title: string; vie
   "periodic-table": { title: "Periodic Table", viewport: { width: 1440, height: 900 } },
   "atom-studio": { title: "Atom Studio", viewport: { width: 1280, height: 820 } },
   "molecule-studio": { title: "Molecule Studio", viewport: { width: 1280, height: 820 } },
+  blackboard: { title: "Blackboard", viewport: { width: 1280, height: 820 } },
   slideshow: { title: "Slideshow", viewport: { width: 1280, height: 980 } },
   assessment: { title: "Assessment", viewport: { width: 1280, height: 900 } },
   "library-reader": { title: "Library Reader", viewport: { width: 1440, height: 980 } },
@@ -76,6 +79,10 @@ export function isHostToEmbedMessage(value: unknown, expectedApplication: EmbedA
       && typeof (message.permissions as Record<string, unknown>).allowInteraction === "boolean"
       && typeof (message.permissions as Record<string, unknown>).allowAssistance === "boolean"
       && ["light", "dark", "auto"].includes(message.theme as string));
+  }
+  if (message.type === "transition-to") {
+    if (expectedApplication !== "atom-studio" && expectedApplication !== "blackboard") return false;
+    try { return typeof message.transitionId === "string" && message.transitionId.length <= 120 && Boolean(message.config && typeof message.config === "object" && !Array.isArray(message.config)) && JSON.stringify(message.config).length <= 2_000_000; } catch { return false; }
   }
   return message.type === "reset" || message.type === "get-state";
 }

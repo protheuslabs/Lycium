@@ -9,12 +9,14 @@ const CourseSlideshowBlock = dynamic(() => import("../ContentView/CourseSlidesho
 const AssessmentApplication = dynamic(() => import("../Assessments/AssessmentApplication"), { ssr: false });
 const LibraryWorkspace = dynamic(() => import("../Library/LibraryWorkspace"), { ssr: false });
 const VideoPlayerApplication = dynamic(() => import("../Video/VideoPlayerApplication"), { ssr: false });
+const BlackboardEmbedView = dynamic(() => import("../Blackboard/BlackboardEmbedView"), { ssr: false });
 import { EMPTY_ATOM, parseAtomicDocument, type AtomicDocument } from "../Atom/atomicModel";
 import { resolveAtomAssistance } from "../Atom/atomConfig";
 import { EMPTY_MOLECULE, parseMoleculeDocument, STARTER_MOLECULE, type MoleculeDocument } from "../Molecule/moleculeModel";
 import type { PeriodicTableTab } from "../PeriodicTable/PeriodicTable";
 import { getElement } from "../../chemistry-core";
 import { getPublishedEducationalArtifact } from "../../runtime/supabaseEducationalArtifactRepository";
+import { parseBlackboard } from "../Blackboard/blackboardModel";
 import ProportionalViewport from "./ProportionalViewport";
 import { EMBED_APPLICATIONS, EMBED_PROTOCOL_VERSION, isEmbedApplicationId, isHostToEmbedMessage, type EmbedApplicationId, type EmbedConfig, type EmbedPermissions, type EmbedTheme, type HostToEmbedMessage } from "./embedProtocol";
 import "./embedding.css";
@@ -37,6 +39,8 @@ export default function EmbedApplicationPage({ applicationId: requestedId }: { a
   const [permissions, setPermissions] = useState<EmbedPermissions>({ allowInteraction: true, allowAssistance: true });
   const [theme, setTheme] = useState<EmbedTheme>("auto");
   const [instanceKey, setInstanceKey] = useState(0);
+  const [transitionSequence, setTransitionSequence] = useState(0);
+  const [transitionId, setTransitionId] = useState<string | undefined>();
   const [queryConfig, setQueryConfig] = useState<EmbedConfig>({});
   const [remoteAssessment, setRemoteAssessment] = useState<unknown>(null);
   const [assessmentLoading, setAssessmentLoading] = useState(false);
@@ -76,6 +80,7 @@ export default function EmbedApplicationPage({ applicationId: requestedId }: { a
           stateRef.current = { selectedSymbols: symbols.length ? symbols : ["C"], tab: ["properties", "electrons", "trends", "compare"].includes(String(publicConfig.initialTab)) ? publicConfig.initialTab : "properties", trend: "atomicMass", query: "" };
         } else if (applicationId === "atom-studio") stateRef.current = safeAtomDocument(message.config.atomDocument);
         else if (applicationId === "molecule-studio") stateRef.current = safeMoleculeDocument(message.config.moleculeDocument);
+        else if (applicationId === "blackboard") { try { stateRef.current = parseBlackboard(message.config.blackboardDocument); } catch { stateRef.current = null; } }
         else stateRef.current = null;
         setConfig(message.config);
         setPermissions(message.permissions);
@@ -85,6 +90,16 @@ export default function EmbedApplicationPage({ applicationId: requestedId }: { a
           document.documentElement.style.colorScheme = message.theme;
         }
         setInstanceKey(value => value + 1);
+      } else if (message.type === "transition-to") {
+        try {
+          if (applicationId === "atom-studio") stateRef.current = parseAtomicDocument(message.config.atomDocument);
+          else if (applicationId === "blackboard") stateRef.current = parseBlackboard(message.config.blackboardDocument);
+          else return;
+        } catch { return; }
+        configRef.current = message.config;
+        setConfig(message.config);
+        setTransitionId(message.transitionId);
+        setTransitionSequence(value => value + 1);
       } else if (message.type === "reset") {
         stateRef.current = null;
         slideshowPosition.current = null;
@@ -151,7 +166,9 @@ export default function EmbedApplicationPage({ applicationId: requestedId }: { a
       : applicationId === "video-player"
         ? <VideoPlayerApplication reference={effectiveConfig.videoReference} onProgress={state => { stateRef.current = state; send("state", state); }} onComplete={result => send("completed", result)} />
     : applicationId === "atom-studio"
-      ? <AtomStudio key={instanceKey} mode={!permissions.allowInteraction ? "readonly" : effectiveConfig.atomMode === "assessment" ? "assessment" : "embedded"} initialDocument={safeAtomDocument(effectiveConfig.atomDocument)} assistance={resolveAtomAssistance(!permissions.allowInteraction ? "readonly" : effectiveConfig.atomMode === "assessment" ? "assessment" : "embedded", effectiveConfig.atomMode === "independent" || !permissions.allowAssistance ? "independent" : "guided")} onChange={state => { stateRef.current = state; send("state", state); }} />
+      ? <AtomStudio key={instanceKey} mode={!permissions.allowInteraction ? "readonly" : effectiveConfig.atomMode === "assessment" ? "assessment" : "embedded"} initialDocument={safeAtomDocument(effectiveConfig.atomDocument)} transitionDocument={transitionSequence ? safeAtomDocument(effectiveConfig.atomDocument) : undefined} transitionSequence={transitionSequence} assistance={resolveAtomAssistance(!permissions.allowInteraction ? "readonly" : effectiveConfig.atomMode === "assessment" ? "assessment" : "embedded", effectiveConfig.atomMode === "independent" || !permissions.allowAssistance ? "independent" : "guided")} onChange={state => { stateRef.current = state; send("state", state); }} />
+      : applicationId === "blackboard"
+        ? <BlackboardEmbedView key={instanceKey} value={effectiveConfig.blackboardDocument} transitionId={transitionId}/>
       : applicationId === "molecule-studio"
         ? <MoleculeStudio key={instanceKey} mode={permissions.allowInteraction ? "embedded" : "readonly"} initialDocument={safeMoleculeDocument(effectiveConfig.moleculeDocument)} assistance={permissions.allowAssistance ? "guided" : "independent"} allowImportExport={false} allowTemplates={permissions.allowInteraction && permissions.allowAssistance} onChange={state => { stateRef.current = state; send("state", state); }} />
         : <CourseSlideshowBlock key={instanceKey} presentationDocument={effectiveConfig.presentationDocument} presentationRef={effectiveConfig.presentationRef} presentationVersion={effectiveConfig.presentationVersion} slideIndices={effectiveConfig.slideIndices} utilityInitialInput={effectiveConfig.utilityInitialInput} interactiveApplications={permissions.allowInteraction} applicationPermissions={permissions} onStateChange={state => { slideshowPosition.current = state; stateRef.current = { slide: slideshowPosition.current, applications: nestedApplicationStates.current }; send("state", stateRef.current); }} onApplicationStateChange={(objectId, state) => { nestedApplicationStates.current = { ...nestedApplicationStates.current, [objectId]: state }; stateRef.current = { slide: slideshowPosition.current, applications: nestedApplicationStates.current }; send("state", stateRef.current); }} />;
