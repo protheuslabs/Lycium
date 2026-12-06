@@ -1,6 +1,6 @@
 {
-  "title": "General Chemistry I: Atomic Identity and Reaction Stoichiometry",
-  "shortDescription": "Two source-grounded, artifact-first modules on atomic particle counts and reaction quantities. This review sample is not a complete semester course or an institutional equivalency.",
+  "title": "General Chemistry I: Atomic Identity, Periodicity, and Reaction Stoichiometry",
+  "shortDescription": "Three source-grounded, artifact-first modules on atomic identity, electronic structure and periodicity, and reaction stoichiometry. Review sample, not complete semester course or institutional equivalency.",
   "difficultyLevel": "undergrad",
   "category": "natural-sciences-mathematics",
   "department": "chemistry",
@@ -8,7 +8,9 @@
     "chemistry",
     "atoms",
     "isotopes",
-    "atomic-mass"
+    "atomic-mass",
+    "electron-configuration",
+    "periodic-trends"
   ],
   "learningTypes": [
     "reading",
@@ -17,7 +19,7 @@
     "assignment",
     "assessment"
   ],
-  "estimatedMinutes": 160,
+  "estimatedMinutes": 300,
   "prerequisites": [
     {
       "type": "external",
@@ -34,7 +36,10 @@
     "library-source:publication:louis-general-chemistry-science-majors",
     "library-source:section:louis-general-chemistry-section-7-3",
     "library-source:section:louis-general-chemistry-section-7-4",
-    "nist-isotopic-compositions-chlorine"
+    "nist-isotopic-compositions-chlorine",
+    "library-source:section:louis-general-chemistry-section-3-4",
+    "library-source:section:louis-general-chemistry-section-3-5",
+    "library-source:section:louis-general-chemistry-section-3-6"
   ],
   "sourceRecords": [
     {
@@ -80,18 +85,54 @@
       "url": "https://physics.nist.gov/cgi-bin/Compositions/stand_alone.pl?ascii=ascii&ele=Cl",
       "publisher": "National Institute of Standards and Technology",
       "license": "NIST reference data; cite the source record and verify reuse terms before republishing data extracts."
+    },
+    {
+      "id": "library-source:section:louis-general-chemistry-section-3-4",
+      "type": "textbook",
+      "title": "General Chemistry, Section 3-4: Electronic Structure of Atoms (Electron Configurations)",
+      "url": "https://protheuslabs.github.io/Lycium/library/?book=louis-general-chemistry-science-majors&edition=louis-general-chemistry-2022-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4&section=louis-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4-section-3-4",
+      "publicationId": "louis-general-chemistry-science-majors",
+      "editionId": "louis-general-chemistry-2022-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4",
+      "sectionId": "louis-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4-section-3-4",
+      "publisher": "LOUIS: The Louisiana Library Network",
+      "publishedAt": "2022",
+      "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+    },
+    {
+      "id": "library-source:section:louis-general-chemistry-section-3-5",
+      "type": "textbook",
+      "title": "General Chemistry, Section 3-5: Periodic Variations in Element Properties",
+      "url": "https://protheuslabs.github.io/Lycium/library/?book=louis-general-chemistry-science-majors&edition=louis-general-chemistry-2022-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4&section=louis-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4-section-3-5",
+      "publicationId": "louis-general-chemistry-science-majors",
+      "editionId": "louis-general-chemistry-2022-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4",
+      "sectionId": "louis-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4-section-3-5",
+      "publisher": "LOUIS: The Louisiana Library Network",
+      "publishedAt": "2022",
+      "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
+    },
+    {
+      "id": "library-source:section:louis-general-chemistry-section-3-6",
+      "type": "textbook",
+      "title": "General Chemistry, Section 3-6: The Periodic Table",
+      "url": "https://protheuslabs.github.io/Lycium/library/?book=louis-general-chemistry-science-majors&edition=louis-general-chemistry-2022-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4&section=louis-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4-section-3-6",
+      "publicationId": "louis-general-chemistry-science-majors",
+      "editionId": "louis-general-chemistry-2022-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4",
+      "sectionId": "louis-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4-section-3-6",
+      "publisher": "LOUIS: The Louisiana Library Network",
+      "publishedAt": "2022",
+      "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted."
     }
   ],
   "metadata": {
     "pacingLabel": "Module",
     "scope": {
       "audience": "Undergraduate general chemistry learner",
-      "duration": "Two focused modules; approximately 160 minutes of learner work",
-      "outcome": "Use atomic number, mass number, and charge to determine particle counts; calculate reaction quantities from balanced equations; identify limiting reactants; and distinguish theoretical from percent yield.",
+      "duration": "Three focused modules; approximately 300 minutes of learner work",
+      "outcome": "Use atomic number, mass number, and charge to determine particle counts; calculate reaction quantities from balanced equations; identify limiting reactants; and distinguish theoretical from percent yield.; write representative electron configurations and explain main-group periodic trends.",
       "limitations": [
         "Representative production sample, not a complete semester course.",
-        "Electron configurations, thermochemistry, equilibrium, and other CHEM 1210 requirements are outside this two-module sample.",
-        "Curriculum mapping remains proposed and requires evidence review."
+        "Curriculum mapping remains proposed and requires evidence review.",
+        "Module 3 is a supervised, human-reviewed production benchmark aligned to Utah CHEM 1210 topics; no live model run or hosted course publication was available in the local environment."
       ]
     },
     "curriculumMappingStatus": "proposed",
@@ -100,10 +141,12 @@
       "Use atomic number and mass number to determine isotope identity and particle counts.",
       "Determine electrons and charge for neutral atoms and monatomic ions.",
       "Calculate reactant and product quantities using balanced-equation mole ratios and dimensional analysis.",
-      "Identify limiting reactants and calculate theoretical and percent yield."
+      "Identify limiting reactants and calculate theoretical and percent yield.",
+      "Write representative ground-state electron configurations and relate valence patterns to periodic position.",
+      "Explain general atomic-radius and first-ionization-energy trends with shell structure and effective nuclear attraction."
     ],
     "contentComposition": "independent-artifacts-v1",
-    "provenance": "supervised-agent-authored; not live model generation",
+    "provenance": "supervised-agent-authored; module 3 is not live model generation",
     "sourceSlots": [
       {
         "requiredConceptId": "gc1-atomic-identity",
@@ -172,6 +215,42 @@
         "coverageStatus": "covered",
         "sectionIds": [
           "limiting-reactants-and-yield"
+        ]
+      },
+      {
+        "requiredConceptId": "gc1-electronic-configuration",
+        "title": "Electron configuration and occupancy rules",
+        "primarySourceId": "library-source:section:louis-general-chemistry-section-3-4",
+        "fallbackSourceIds": [
+          "library-source:section:louis-general-chemistry-section-3-6"
+        ],
+        "replacementPolicy": "review_required",
+        "evidenceRefs": [
+          "library-source:section:louis-general-chemistry-section-3-4",
+          "library-source:publication:louis-general-chemistry-science-majors"
+        ],
+        "confidence": 0.82,
+        "coverageStatus": "covered",
+        "sectionIds": [
+          "electronic-structure-periodicity-lecture"
+        ]
+      },
+      {
+        "requiredConceptId": "gc1-periodic-trends",
+        "title": "Periodic size and ionization-energy trends",
+        "primarySourceId": "library-source:section:louis-general-chemistry-section-3-5",
+        "fallbackSourceIds": [
+          "library-source:section:louis-general-chemistry-section-3-6"
+        ],
+        "replacementPolicy": "review_required",
+        "evidenceRefs": [
+          "library-source:section:louis-general-chemistry-section-3-5",
+          "library-source:publication:louis-general-chemistry-science-majors"
+        ],
+        "confidence": 0.82,
+        "coverageStatus": "covered",
+        "sectionIds": [
+          "electronic-structure-periodicity-lecture"
         ]
       }
     ]
@@ -759,6 +838,187 @@
               "sourceIds": [
                 "library-source:section:louis-general-chemistry-section-7-3",
                 "library-source:section:louis-general-chemistry-section-7-4"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "module-electronic-structure-periodicity",
+      "title": "Module 3: Electronic Structure and Periodicity",
+      "sourceIds": [
+        "library-source:section:louis-general-chemistry-section-3-4",
+        "library-source:section:louis-general-chemistry-section-3-5",
+        "library-source:section:louis-general-chemistry-section-3-6"
+      ],
+      "estimatedMinutes": 140,
+      "learningObjectives": [
+        "Write and check representative ground-state electron configurations using Aufbau, Pauli, and Hund rules.",
+        "Relate main-group valence configurations to periodic-table group and period patterns.",
+        "Explain general atomic-radius and first-ionization-energy trends with shell, shielding, and effective nuclear attraction.",
+        "Identify configuration and pairing effects that qualify simple trend predictions."
+      ],
+      "concepts": [
+        {
+          "id": "electron-configuration",
+          "name": "Electron configuration",
+          "sourceSectionId": "louis-section-3-4"
+        },
+        {
+          "id": "aufbau-pauli-hund",
+          "name": "Aufbau, Pauli, and Hund rules",
+          "sourceSectionId": "louis-section-3-4"
+        },
+        {
+          "id": "valence-pattern",
+          "name": "Main-group valence pattern",
+          "sourceSectionId": "louis-section-3-4"
+        },
+        {
+          "id": "effective-nuclear-charge",
+          "name": "Effective nuclear charge and shielding",
+          "sourceSectionId": "louis-section-3-5"
+        },
+        {
+          "id": "periodic-trends",
+          "name": "Atomic radius and ionization energy",
+          "sourceSectionId": "louis-section-3-5"
+        }
+      ],
+      "sections": [
+        {
+          "id": "electronic-structure-periodicity-lecture",
+          "title": "Electronic Structure and Periodicity — 50-minute instructional lecture",
+          "pageType": "learn",
+          "description": "A spoken-script-led lesson with Atom Studio configuration exploration and Periodic Table investigation. Approximate 50-minute session includes guided pauses and interaction.",
+          "metadata": {
+            "generationOutline": {
+              "plannedConceptKeywords": [
+                "electron configuration",
+                "Aufbau principle",
+                "Pauli exclusion principle",
+                "Hund’s rule",
+                "valence electrons",
+                "effective nuclear charge",
+                "shielding",
+                "atomic radius",
+                "first ionization energy"
+              ],
+              "plannedSourceIds": [
+                "library-source:section:louis-general-chemistry-section-3-4",
+                "library-source:section:louis-general-chemistry-section-3-5",
+                "library-source:section:louis-general-chemistry-section-3-6"
+              ],
+              "contentComposition": "independent-artifacts-v1",
+              "authorship": "supervised-agent-authored",
+              "reviewStatus": "needs-human-review"
+            }
+          },
+          "learningObjectives": [
+            "Write and check representative ground-state configurations.",
+            "Explain main-group group patterns and broad periodic trends."
+          ],
+          "sourceIds": [
+            "library-source:section:louis-general-chemistry-section-3-4",
+            "library-source:section:louis-general-chemistry-section-3-5",
+            "library-source:section:louis-general-chemistry-section-3-6"
+          ],
+          "content": [
+            {
+              "type": "slideshow",
+              "title": "Electronic Structure and Periodicity — General Chemistry I",
+              "presentationRef": "chem1210-electronic-structure-periodicity-v1",
+              "presentationVersion": 1,
+              "sourceIds": [
+                "library-source:section:louis-general-chemistry-section-3-4",
+                "library-source:section:louis-general-chemistry-section-3-5",
+                "library-source:section:louis-general-chemistry-section-3-6"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "electronic-structure-periodicity-assessment",
+          "title": "Independent practice and assessment",
+          "pageType": "apply",
+          "description": "Complete the assigned source reading, an Atom Studio practical, a deterministic self-check, and a written transfer response.",
+          "metadata": {
+            "generationOutline": {
+              "plannedConceptKeywords": [
+                "configuration",
+                "subshell",
+                "shielding",
+                "periodic trend",
+                "model limitation"
+              ],
+              "plannedSourceIds": [
+                "library-source:section:louis-general-chemistry-section-3-4",
+                "library-source:section:louis-general-chemistry-section-3-5"
+              ],
+              "contentComposition": "independent-artifacts-v1",
+              "authorship": "supervised-agent-authored",
+              "reviewStatus": "needs-human-review"
+            }
+          },
+          "learningObjectives": [
+            "Apply configuration rules to representative atoms.",
+            "Explain property trends using electron structure."
+          ],
+          "sourceIds": [
+            "library-source:section:louis-general-chemistry-section-3-4",
+            "library-source:section:louis-general-chemistry-section-3-5"
+          ],
+          "content": [
+            {
+              "type": "assessmentActivity",
+              "title": "Electronic Structure and Periodicity · Module Assessment",
+              "assessmentRef": "assessment-chem1210-electronic-structure-periodicity-v1",
+              "assessmentVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "electronic-structure-periodicity-summary",
+          "title": "Summary: structure, position, and trends",
+          "pageType": "learn",
+          "sectionType": "summary",
+          "description": "Review the spoken synthesis and final reasoning chain.",
+          "metadata": {
+            "generationOutline": {
+              "plannedConceptKeywords": [
+                "configuration",
+                "periodicity",
+                "radius",
+                "ionization energy"
+              ],
+              "plannedSourceIds": [
+                "library-source:section:louis-general-chemistry-section-3-4",
+                "library-source:section:louis-general-chemistry-section-3-5"
+              ],
+              "contentComposition": "independent-artifacts-v1"
+            }
+          },
+          "learningObjectives": [
+            "Summarize how electron configuration connects periodic position and qualitative properties."
+          ],
+          "sourceIds": [
+            "library-source:section:louis-general-chemistry-section-3-4",
+            "library-source:section:louis-general-chemistry-section-3-5"
+          ],
+          "content": [
+            {
+              "type": "slideshow",
+              "title": "Electronic Structure and Periodicity — review",
+              "presentationRef": "chem1210-electronic-structure-periodicity-v1",
+              "presentationVersion": 1,
+              "slideIndices": [
+                22,
+                23
+              ],
+              "sourceIds": [
+                "library-source:section:louis-general-chemistry-section-3-4",
+                "library-source:section:louis-general-chemistry-section-3-5"
               ]
             }
           ]

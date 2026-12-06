@@ -93,7 +93,7 @@ export default function CourseSlideshowBlock({ presentationRef, presentationVers
           <marker id={`course-arrow-start-${presentation.id}-${active.slide.id}`} markerWidth="10" markerHeight="10" refX="0" refY="3" orient="auto-start-reverse"><path d="M8 0L0 3L8 6Z" fill="context-stroke" /></marker>
         </defs>
         <rect width="1280" height="720" fill={active.slide.background} />
-        {orderSlideshowObjects(active.slide.objects).map(item => <SlideObjectView key={item.id} object={item} asset={presentation.assets.find(asset => asset.id === ("assetId" in item ? item.assetId : ""))} allowEmbeddedInteraction={interactiveApplications} parentApplicationPermissions={applicationPermissions} onApplicationState={onApplicationStateChange} />)}
+        {orderSlideshowObjects(active.slide.objects).map(item => <SlideObjectView key={item.type === "slide-application" ? `application-${item.lineageId}` : item.id} object={item} asset={presentation.assets.find(asset => asset.id === ("assetId" in item ? item.assetId : ""))} allowEmbeddedInteraction={interactiveApplications} parentApplicationPermissions={applicationPermissions} onApplicationState={onApplicationStateChange} />)}
       </svg>
     </div>
     <nav className="course-slideshow-controls" aria-label="Lecture slide navigation">

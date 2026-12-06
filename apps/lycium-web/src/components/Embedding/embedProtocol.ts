@@ -13,6 +13,7 @@ export type EmbedConfig = {
   initialTab?: "properties" | "electrons" | "trends" | "compare";
   atomDocument?: unknown;
   atomMode?: "guided" | "independent" | "assessment";
+  atomView?: "construction" | "configuration";
   blackboardDocument?: unknown;
   moleculeDocument?: unknown;
   presentationLayout?: "fixed" | "responsive";

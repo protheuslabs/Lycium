@@ -9,6 +9,8 @@ import atomPracticeArtifact from "../../public/educational-artifacts/assessment-
 import atomAssessmentArtifact from "../../public/educational-artifacts/assessment-1eb0f2438c44661d3acf78fd2076141c/1.json";
 import stoichiometryPracticeArtifact from "../../public/educational-artifacts/assessment-chemistry-stoichiometry-practice-v1/1.json";
 import stoichiometryQuizArtifact from "../../public/educational-artifacts/assessment-chemistry-stoichiometry-check-v1/1.json";
+import electronicStructureArtifact from "../../public/educational-artifacts/chem1210-electronic-structure-periodicity-v1/1.json";
+import electronicStructureAssessmentArtifact from "../../public/educational-artifacts/assessment-chem1210-electronic-structure-periodicity-v1/1.json";
 import { parseAssessmentDocument } from "../components/Assessments/assessmentModel";
 import { parseSlideshow } from "../components/Slideshow/slideshowModel";
 
@@ -24,7 +26,7 @@ describe("artifact-first general chemistry production sample", () => {
   it("uses only exact, independent Slideshow or Assessment references in every learner-facing section", () => {
     expect(validateLyciumCourseEntry(courseEntry, { requireSources: true })).toEqual({ valid: true, errors: [] });
     expect(courseData.metadata?.contentComposition).toBe("independent-artifacts-v1");
-    expect(courseData.modules).toHaveLength(2);
+    expect(courseData.modules).toHaveLength(3);
 
     for (const module of courseData.modules) {
       expect(module.sections.at(-1)?.sectionType).toBe("summary");
@@ -130,4 +132,43 @@ describe("artifact-first general chemistry production sample", () => {
     expect(courseData.sourceRecords?.[0]?.attribution).toContain("CC BY 4.0");
     expect(courseData.metadata?.scope?.limitations).toContain("Representative production sample, not a complete semester course.");
   });
+
+  it("validates the Utah CHEM 1210 electronic-structure production benchmark and its independent artifacts", () => {
+    const lecture = parseSlideshow(electronicStructureArtifact.document);
+    const assessment = parseAssessmentDocument(electronicStructureAssessmentArtifact.document);
+    const module = courseData.modules.find(item => item.id === "module-electronic-structure-periodicity");
+    expect(module).toBeDefined();
+    expect(module?.sections.at(-1)?.sectionType).toBe("summary");
+    expect(module?.sections.map(section => section.content[0]?.type)).toEqual(["slideshow", "assessmentActivity", "slideshow"]);
+    expect(lecture.slides).toHaveLength(24);
+    expect(lecture.authoringMetadata).toMatchObject({ targetInstructionalMinutes: 50, reviewStatus: "needs-human-review" });
+    expect(lecture.sourceReferences).toEqual(expect.arrayContaining([
+      expect.objectContaining({ publicationId: "louis-general-chemistry-science-majors", editionId: expect.stringContaining("-r4"), sectionId: expect.stringContaining("section-3-4"), pages: [228, 243], license: "CC-BY-4.0" }),
+      expect.objectContaining({ sectionId: expect.stringContaining("section-3-5"), pages: [244, 254] }),
+    ]));
+    expect(lecture.slides.every(slide => slide.notes.trim().split(/\s+/).length >= 130)).toBe(true);
+    const spokenWords = lecture.slides.reduce((sum, slide) => sum + slide.notes.trim().split(/\s+/).length, 0);
+    expect(spokenWords).toBeGreaterThanOrEqual(3850);
+    expect(lecture.slides.flatMap(slide => slide.objects).filter(object => object.type === "slide-application" && object.applicationId === "atom-studio")).toHaveLength(5);
+    expect(lecture.slides.flatMap(slide => slide.objects).some(object => object.type === "slide-application" && object.applicationId === "periodic-table")).toBe(true);
+    const atomInstances = lecture.slides.flatMap(slide => slide.objects).filter(object => object.type === "slide-application" && object.applicationId === "atom-studio");
+    expect(new Set(atomInstances.map(object => object.lineageId)).size).toBe(1);
+    expect(atomInstances.every(object => object.type === "slide-application" && object.config.atomView === "configuration")).toBe(true);
+    const blackboardInstances = lecture.slides.slice(15, 17).map(slide => slide.objects.find(object => object.type === "slide-application" && object.applicationId === "blackboard"));
+    expect(blackboardInstances.every(object => object?.type === "slide-application" && object.lineageId === "es-blackboard-progressive")).toBe(true);
+    const boardStates = blackboardInstances.map(object => object?.type === "slide-application" ? object.config.blackboardDocument as { objects: Array<{ id: string; type: string }> } : null);
+    expect(boardStates[0]?.objects.some(object => object.type === "stroke")).toBe(false);
+    expect(boardStates[1]?.objects.filter(object => object.type === "stroke").map(object => object.id)).toEqual([
+      "phosphorus-3p-electron-1", "phosphorus-3p-electron-2", "phosphorus-3p-electron-3",
+    ]);
+    expect(boardStates[0]?.objects.map(object => object.id)).toEqual(expect.arrayContaining(boardStates[1]?.objects.filter(object => object.type !== "stroke").map(object => object.id) ?? []));
+    const practical = assessment.tasks.find(task => task.id === "chlorine-37-atom-practical");
+    expect(practical).toMatchObject({ type: "atom", requirements: { protons: 17, neutrons: 20, electrons: 17, requireGroundState: true } });
+    expect(assessmentArtifactMetadata(electronicStructureArtifact)).toMatchObject({ authorship: "supervised-human-agent-authored", model: "none; live provider unavailable" });
+    expect(electronicStructureAssessmentArtifact.document.description).toContain("not independently verified academic results");
+  });
 });
+
+function assessmentArtifactMetadata(value: typeof electronicStructureArtifact) {
+  return value.metadata as Record<string, unknown>;
+}

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const courseSlug = "general-chemistry-i-atomic-identity-and-reaction-stoichiometry-general-chemistry-artifact-production-sample";
+const courseSlug = "general-chemistry-i-atomic-identity-periodicity-and-reaction-stoichiometry-general-chemistry-artifact-production-sample";
 
 async function openSection(page: import("@playwright/test").Page, label: RegExp) {
   const section = page.getByRole("button", { name: label });
@@ -50,4 +50,46 @@ test("artifact-first chemistry instruction and nested Atom Studio activity rende
   const mobileDimensions = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
   expect(mobileDimensions.scroll).toBeLessThanOrEqual(mobileDimensions.viewport + 1);
   await expect(lecture.getByLabel(/Transcript for A count that identifies an element/)).toBeVisible();
+});
+
+test("CHEM 1210 electronic structure lecture, native explorations, and assessment render in course context", async ({ page }) => {
+  await page.goto(`/Lycium/courses/${courseSlug}`);
+  await page.getByRole("button", { name: "Start course" }).click();
+  await page.getByRole("button", { name: /Module 3: Electronic Structure and Periodicity/ }).click();
+  await openSection(page, /Electronic Structure and Periodicity — 50-minute instructional lecture/);
+
+  const presentationFrame = page.locator('iframe[title="Lecture: Electronic Structure and Periodicity — General Chemistry I"]');
+  await expect(presentationFrame).toHaveAttribute("src", /\/Lycium\/embed\/slideshow\?layout=responsive/);
+  const lecture = page.frameLocator('iframe[title="Lecture: Electronic Structure and Periodicity — General Chemistry I"]');
+  await expect(lecture.getByRole("heading", { name: "Electronic Structure and Periodicity — General Chemistry I" })).toBeVisible();
+  await expect(lecture.getByLabel(/Transcript for Electronic structure and periodicity/)).toContainText("electron arrangements of atoms");
+  await lecture.getByLabel("Choose slide").selectOption({ label: "7. Atom Studio: compare carbon and oxygen" });
+  const atom = lecture.frameLocator('iframe[title="Embedded Atom Studio"]');
+  await expect(atom.getByRole("button", { name: "Electron Configuration" })).toBeVisible();
+  await expect(atom.locator(".orbital-diagram")).toBeVisible();
+  const atomTimeOrigin = await atom.locator("body").evaluate(() => performance.timeOrigin);
+  await lecture.getByLabel("Choose slide").selectOption({ label: "16. Configuration connects to the table" });
+  await expect(atom.locator(".orbital-diagram")).toBeVisible();
+  expect(await atom.locator("body").evaluate(() => performance.timeOrigin)).toBe(atomTimeOrigin);
+  const board = lecture.frameLocator('iframe[title="Embedded Blackboard"]');
+  await expect(board.getByRole("img", { name: "Phosphorus electron filling: 3p" })).toBeVisible();
+  const boardTimeOrigin = await board.locator("body").evaluate(() => performance.timeOrigin);
+  await lecture.getByLabel("Choose slide").selectOption({ label: "17. Worked example: phosphorus" });
+  await expect(board.getByRole("img", { name: "Phosphorus electron filling: 3p" })).toBeVisible();
+  expect(await board.locator("body").evaluate(() => performance.timeOrigin)).toBe(boardTimeOrigin);
+  await expect(board.locator("g.blackboard-transition-stroke")).toHaveCount(3);
+  await expect(board.locator("g.blackboard-transition-stroke").first()).toBeVisible();
+  await lecture.getByLabel("Choose slide").selectOption({ label: "21. Explore group patterns in the Periodic Table" });
+  await expect(lecture.frameLocator('iframe[title="Embedded Periodic Table"]').getByRole("grid", { name: /Periodic table/ })).toBeVisible();
+
+  await openSection(page, /3\.2 Independent practice and assessment/);
+  const assessment = page.frameLocator('iframe[title="Electronic Structure and Periodicity · Module Assessment"]');
+  await expect(assessment.getByText("Graded self-study")).toBeVisible();
+  await expect(assessment.getByText("not independently verified academic results")).toBeVisible();
+  const practicalAtom = assessment.frameLocator('iframe[title="Atom Studio practical assessment"]');
+  await expect(practicalAtom.getByRole("application", { name: "Atomic construction canvas" })).toBeVisible();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const dimensions = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
+  expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.viewport + 1);
 });
