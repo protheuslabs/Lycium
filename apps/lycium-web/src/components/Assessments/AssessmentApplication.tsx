@@ -143,7 +143,7 @@ export default function AssessmentApplication({ embedded = false, documentValue,
   const addVideo = () => document && update({ grading: "ungraded", tasks: [...document.tasks, starterVideo()] });
 
   if (embedded) return document ? <main className="assessment-embedded-shell"><AssessmentPlayer document={document} permissions={permissions} onComplete={onComplete} authSession={auth.session}/></main> : <main className="assessment-embed-error" role="alert">{message || "Loading assessment…"}</main>;
-  return <>
+  return <div className="app-root assessment-workspace">
     <TopBar currentPage="assessments" auth={auth}/>
     <main id="main-content" className="assessment-app" tabIndex={-1}>
     {mode === "home" ? <section className="assessment-library">
@@ -161,7 +161,7 @@ export default function AssessmentApplication({ embedded = false, documentValue,
       <div className="assessment-add-task"><button type="button" onClick={addQuiz}><Plus size={16}/> Quiz task</button><button type="button" onClick={addAtom}><Plus size={16}/> Atom Studio task</button><button type="button" onClick={addResponse}><Plus size={16}/> Written response</button><button type="button" onClick={addReader}><Plus size={16}/> Library reading</button><button type="button" onClick={addVideo}><Plus size={16}/> Video viewing</button></div><p className="assessment-feedback" role="status">{message}</p>
     </section> : <section className="assessment-play-shell"><div className="assessment-editor-toolbar"><button type="button" onClick={() => setMode("home")}><ArrowLeft size={16}/> Assessments</button><div><button type="button" onClick={() => setMode("edit")}>Edit</button><button type="button" onClick={() => exportDocument()}><Download size={16}/> Export</button></div></div><AssessmentPlayer key={document.id + ":" + document.revision} document={document} permissions={{ allowInteraction: true, allowAssistance: true }} authSession={auth.session}/></section>}
     </main>
-  </>;
+  </div>;
 }
 
 function AtomTaskEditor({ task, onChange }: { task: Extract<AssessmentTask, { type: "atom" }>; onChange: (patch: Partial<AssessmentTask>) => void }) {

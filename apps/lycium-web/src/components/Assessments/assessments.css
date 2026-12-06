@@ -1,4 +1,4 @@
-.assessment-app{min-height:calc(100dvh - var(--lycium-topbar-height,4.5rem));box-sizing:border-box;background:var(--lycium-page,#f5f7fb);color:var(--lycium-text,#182332);padding:0 24px 48px}
+.assessment-workspace{min-height:100dvh}.assessment-app{flex:1;min-height:0;overflow-y:auto;box-sizing:border-box;background:var(--lycium-page,#f5f7fb);color:var(--lycium-text,#182332);padding:0 24px 48px}
 .assessment-library,.assessment-editor,.assessment-play-shell{max-width:1040px;margin:34px auto 0}
 .assessment-page-heading{display:flex;align-items:center;justify-content:space-between;gap:24px}.assessment-page-heading h1{font-size:30px;margin:0 0 7px}.assessment-page-heading p{margin:0;color:var(--lycium-muted,#64748b)}
 .assessment-app button{font:inherit;cursor:pointer;border:1px solid var(--lycium-border,#d1dae8);border-radius:8px;background:var(--lycium-surface,#fff);padding:9px 13px;display:inline-flex;align-items:center;justify-content:center;gap:8px}

@@ -16,6 +16,7 @@ test("AI artifact authoring requires sign-in while local document creation stays
   page.on("request", request => { if (request.url().includes("/v1/authoring/")) authoringRequests += 1; });
   await page.goto("/Lycium/assessments");
   await expect(page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Assessments" })).toHaveAttribute("aria-current", "page");
+  await expect(page.locator(".app-root.assessment-workspace > .top-bar")).toBeVisible();
   await expect(page.getByRole("button", { name: "Generate assessment with AI" })).toBeDisabled();
   await page.getByRole("button", { name: "New assessment" }).click();
   await expect(page.getByLabel("Assessment title")).toBeVisible();
