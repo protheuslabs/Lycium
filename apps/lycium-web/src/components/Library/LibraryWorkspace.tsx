@@ -435,19 +435,20 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
           const bookEdition = catalogEditions[book.id]?.[0];
           if (!bookEdition) return null;
           const startNode = allNodes(bookEdition.content).find(node => node.kind === "chapter") ?? bookEdition.content[0];
-          const date = bookEdition.publishedAt ?? bookEdition.version;
           const cover = book.coverAssetId ? bookEdition.assets.find(asset => asset.id === book.coverAssetId) : undefined;
           const authorLine = book.authors.length > 2 ? `${book.authors.slice(0, 2).join(", ")} et al.` : book.authors.join(", ");
           const subject = book.subjects[0] ?? "Lycium Library";
           const coverTone = /chemistry/i.test(subject) ? "tone-chemistry" : /education|library science/i.test(subject) ? "tone-education" : /mathematics/i.test(subject) ? "tone-mathematics" : "tone-reference";
           const publicationFormat = bookEdition.originalDocumentPath ? "Original PDF" : "Structured digital edition";
           return <article className="library-book-card" key={book.id}>
-            <button className="library-book-open" onClick={() => openPublication(book, bookEdition, startNode)} aria-label={`Open ${book.title}`}>
-              <div className={`library-book-cover ${cover ? "has-cover-image" : `is-fallback ${coverTone}`}`}>
-                {cover ? <img src={libraryAssetUrl(cover.path)} alt="" loading="lazy"/> : <><span className="library-cover-subject">{subject}</span><span className="library-cover-rings" aria-hidden="true"><i/><i/><i/></span><small>{book.publisher}</small></>}
+            <button className="library-book-open" onClick={() => openPublication(book, bookEdition, startNode)} aria-label={`Open ${book.title}, by ${authorLine || "author not listed"} · ${publicationFormat}`}>
+              <div className="library-book-model">
+                <span className="library-book-pages" aria-hidden="true"/>
+                <div className={`library-book-cover ${cover ? "has-cover-image" : `is-fallback ${coverTone}`}`}>
+                  {cover ? <img src={libraryAssetUrl(cover.path)} alt="" loading="lazy"/> : <><span className="library-cover-subject">{subject}</span><span className="library-cover-rings" aria-hidden="true"><i/><i/><i/></span><strong className="library-cover-title">{book.title}</strong><small>{book.publisher}</small></>}
+                </div>
               </div>
-              <div className="library-book-info"><span className="library-book-format">{publicationFormat}</span><strong>{book.title}</strong>{book.subtitle && <span className="library-book-subtitle">{book.subtitle}</span>}<span>{authorLine}</span><span>{book.publisher} · {date}</span><span className="library-book-license">{book.license.identifier}</span></div>
-              <div className="library-book-actions"><span className="library-open-button">Read in Lycium <ArrowRight size={15}/></span></div>
+              <div className="library-book-info"><strong>{book.title}</strong><span>{authorLine || "Author not listed"}</span></div>
             </button>
           </article>;
         })}</div> : <div className="library-empty"><BookOpen size={24}/><strong>No matching books</strong><span>Try a different search or subject.</span></div>}

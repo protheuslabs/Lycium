@@ -206,26 +206,33 @@
 .library-book-open { text-decoration:none; }
 .library-book-open:focus-visible { outline:3px solid var(--lycium-color-focus); outline-offset:-3px; }
 .library-book-cover { aspect-ratio:2 / 3; }
-.library-book-cover.is-fallback { isolation:isolate; align-items:stretch; justify-content:space-between; gap:1rem; padding:clamp(1rem,3vw,1.35rem); background:linear-gradient(155deg,#315b7e,#244968 72%,#183550); }
+.library-book-model { position:relative; width:100%; margin-right:5px; perspective:1000px; transition:transform 160ms ease; }
+.library-book-open:hover .library-book-model { transform:translateY(-3px) rotateY(-3deg); }
+.library-book-pages { position:absolute; z-index:0; top:4px; right:-4px; bottom:4px; width:9px; border-radius:0 3px 3px 0; background:repeating-linear-gradient(180deg,#f7f5ef 0 2px,#d9d5ca 2px 3px); box-shadow:2px 2px 4px rgb(15 30 45 / 18%); }
+.library-book-cover { z-index:1; transform:rotateY(-3deg); transform-origin:left center; box-shadow:4px 5px 12px rgb(15 30 45 / 24%); }
+.library-book-cover::before { position:absolute; z-index:3; inset:0 auto 0 0; width:10px; border-right:1px solid rgb(255 255 255 / 20%); background:linear-gradient(90deg,rgb(0 0 0 / 32%),rgb(255 255 255 / 13%) 38%,rgb(0 0 0 / 9%)); content:""; pointer-events:none; }
+.library-book-cover.has-cover-image img { object-fit:cover; }
+.library-book-cover.is-fallback { isolation:isolate; align-items:stretch; justify-content:space-between; gap:1rem; padding:1.1rem 1rem 1rem 1.35rem; background:linear-gradient(155deg,#315b7e,#244968 72%,#183550); }
 .library-book-cover.tone-chemistry { background:linear-gradient(155deg,#397d82,#28636d 72%,#1e4d5d); }
 .library-book-cover.tone-education { background:linear-gradient(155deg,#59668a,#434f74 72%,#343e66); }
 .library-book-cover.tone-mathematics { background:linear-gradient(155deg,#74628f,#594b79 72%,#40375f); }
 .library-book-cover.tone-reference { background:linear-gradient(155deg,#647286,#4b5b72 72%,#35465d); }
 .library-book-cover.is-fallback .library-cover-subject { color:rgb(255 255 255 / 92%); font-size:.62rem; font-weight:750; letter-spacing:.09em; text-transform:uppercase; }
-.library-cover-rings { position:absolute; top:51%; left:50%; width:32%; aspect-ratio:1; transform:translate(-50%,-50%); }
-.library-cover-rings i { position:absolute; inset:0; border:1px solid rgb(239 248 255 / 56%); border-radius:50%; }
-.library-cover-rings i:nth-child(2) { inset:-18%; }
-.library-cover-rings i:nth-child(3) { inset:-36%; }
-.library-book-cover.is-fallback>small { z-index:1; margin-top:auto; color:rgb(255 255 255 / 82%); font-size:.7rem; font-weight:650; }
+.library-cover-rings { position:absolute; top:49%; left:50%; width:84%; height:48%; transform:translate(-50%,-50%); }
+.library-cover-rings i { position:absolute; inset:23% 0; border:1px solid rgb(239 248 255 / 72%); border-radius:50%; }
+.library-cover-rings i:nth-child(2) { transform:rotate(56deg); }
+.library-cover-rings i:nth-child(3) { transform:rotate(-56deg); }
+.library-book-cover.is-fallback .library-cover-title { position:absolute; z-index:2; top:50%; left:1rem; right:.8rem; transform:translateY(-50%); color:#fff; font-size:clamp(1rem,1.5vw,1.3rem); font-weight:800; line-height:1.1; letter-spacing:-.025em; text-shadow:0 1px 3px rgb(0 0 0 / 28%); }
+.library-book-cover.is-fallback>small { z-index:1; margin-top:auto; color:rgb(255 255 255 / 84%); font-size:.68rem; font-weight:750; letter-spacing:.08em; text-transform:uppercase; }
 .library-book-grid { max-width:960px; margin-inline:auto; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.5rem; }
 .library-book-grid.is-double { max-width:500px; grid-template-columns:repeat(2,minmax(0,1fr)); }
 .library-book-grid.is-single { max-width:250px; grid-template-columns:minmax(0,1fr); }
 .library-book-card { overflow:visible; border:0; border-radius:0; background:transparent; box-shadow:none; }
 .library-book-card:hover { transform:translateY(-2px); border-color:transparent; box-shadow:none; }
-.library-book-cover { border-radius:3px 8px 8px 3px; box-shadow:3px 4px 10px rgb(15 30 45 / 18%); }
-.library-book-open:hover .library-book-cover { box-shadow:5px 8px 16px rgb(15 30 45 / 24%); }
-.library-book-info { gap:.28rem; padding:.7rem 0 .35rem; }
-.library-book-info>strong { font-size:.94rem; }
+.library-book-cover { border-radius:3px 7px 7px 3px; }
+.library-book-info { gap:.22rem; padding:.7rem 0 .35rem; }
+.library-book-info>strong { font-size:.95rem; }
+.library-book-info>span { font-size:.78rem; }
 .library-book-info .library-book-format { font-size:.64rem; }
 .library-book-actions { padding:0; }
 .library-open-button { min-height:32px; padding:.35rem 0; border:0; border-radius:0; color:var(--lycium-color-accent); background:transparent; }

@@ -171,6 +171,16 @@ test("Library catalog keeps portrait covers and readable cards on mobile", async
   expect(layout.documentWidth).toBeLessThanOrEqual(layout.viewport + 1);
   expect(layout.columns).toBe(2);
   expect(layout.coverRatio).toBeCloseTo(2 / 3, 1);
+  const firstCard = cards.first();
+  await expect(firstCard.locator(".library-book-info > *")).toHaveCount(2);
+  const orbitGeometry = await firstCard.locator(".library-cover-rings i").evaluateAll(nodes => nodes.map(node => {
+    const bounds = node.getBoundingClientRect();
+    return { ratio: bounds.width / bounds.height, transform: getComputedStyle(node).transform };
+  }));
+  expect(orbitGeometry).toHaveLength(3);
+  expect(orbitGeometry[0]!.ratio).toBeGreaterThan(1.8);
+  expect(orbitGeometry[1]!.transform).not.toBe("none");
+  expect(orbitGeometry[2]!.transform).not.toBe(orbitGeometry[1]!.transform);
   await cards.getByRole("button", { name: "Open General Chemistry" }).click();
   await expect(page.getByRole("button", { name: "Library" })).toBeVisible();
 });
