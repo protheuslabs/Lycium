@@ -43,9 +43,27 @@ const [versionRows, privateDraftRows, historicalVersionRows] = await Promise.all
   publicGet(`lycium_course_versions?select=course_id,version&course_id=eq.${encodeURIComponent(courseId)}&version=lt.${published.published_version}`),
 ]);
 const version = versionRows[0];
-if (!version || version.validation?.valid !== true || !version.document?.modules?.length || privateDraftRows.length || historicalVersionRows.length) {
+if (!version || version.validation?.valid !== true || version.document?.modules?.length !== 3 || privateDraftRows.length || historicalVersionRows.length) {
   throw new Error("Published-version retrieval or draft privacy verification failed.");
 }
+const electronicStructureModule = version.document.modules.find(module => module.id === "module-electronic-structure-periodicity");
+if (!electronicStructureModule) throw new Error("The published course is missing the electronic-structure lecture module.");
+const requiredArtifacts = [
+  { id: "chem1210-electronic-structure-periodicity-v1", type: "slideshow", revision: 1 },
+  { id: "assessment-chem1210-electronic-structure-periodicity-v1", type: "assessment", revision: 1 },
+];
+const artifactResults = await Promise.all(requiredArtifacts.map(async artifact => {
+  const [rows, versions] = await Promise.all([
+    publicGet(`lycium_educational_artifacts?select=id,artifact_type,visibility,published_revision&id=eq.${encodeURIComponent(artifact.id)}`),
+    publicGet(`lycium_educational_artifact_versions?select=artifact_id,revision,document&artifact_id=eq.${encodeURIComponent(artifact.id)}&revision=eq.${artifact.revision}`),
+  ]);
+  if (rows[0]?.artifact_type !== artifact.type || rows[0]?.visibility !== "public" || rows[0]?.published_revision < artifact.revision || versions[0]?.revision !== artifact.revision || versions[0]?.document?.id !== artifact.id) {
+    throw new Error(`Public hosted ${artifact.type} ${artifact.id} revision ${artifact.revision} is missing or invalid.`);
+  }
+  return { id: artifact.id, type: artifact.type, revision: artifact.revision };
+}));
+const electronicArtifactIds = new Set(electronicStructureModule.sections.flatMap(section => section.content.flatMap(block => [block.presentationRef, block.assessmentRef].filter(Boolean))));
+if (requiredArtifacts.some(artifact => !electronicArtifactIds.has(artifact.id))) throw new Error("The published electronic-structure module does not reference its separately persisted artifacts.");
 const mapping = mappings[0];
 if (!mapping || mapping.catalog_course_id !== "byu-chem-105-as-of-2026-12-02" || mapping.lycium_course_id !== courseId || mapping.mapping_status !== "proposed") {
   throw new Error("The proposed BYU CHEM 105 curriculum mapping is not publicly readable.");
@@ -66,4 +84,4 @@ const deniedWrite = await fetch(`${root}/rest/v1/academic_institutions?id=eq.uni
 });
 if (deniedWrite.ok) throw new Error("Anonymous catalog writes were unexpectedly allowed.");
 
-console.log(JSON.stringify({ institutions: institutions.length, catalogs: catalogs.length, courses: catalogCourses.length, evidence: evidence.length, publishedCourseId: courseId, publishedVersion: published.published_version, mappingId: mapping.id, anonymousDraftReadCount: privateDraftRows.length, unpublishedRevisionReadCount: historicalVersionRows.length, anonymousPublishDenied: true, anonymousWriteDenied: true, libraryCitation: librarySource.url }, null, 2));
+console.log(JSON.stringify({ institutions: institutions.length, catalogs: catalogs.length, courses: catalogCourses.length, evidence: evidence.length, publishedCourseId: courseId, publishedVersion: published.published_version, publishedModules: version.document.modules.length, publishedArtifacts: artifactResults, mappingId: mapping.id, anonymousDraftReadCount: privateDraftRows.length, unpublishedRevisionReadCount: historicalVersionRows.length, anonymousPublishDenied: true, anonymousWriteDenied: true, libraryCitation: librarySource.url }, null, 2));
