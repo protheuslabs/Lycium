@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { groupJsonRowsByShape } from "./lib/group-json-rows-by-shape.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const seedPath = path.join(root, "supabase/seed/academic-directory-utah-chemistry-2026.json");
@@ -72,13 +73,15 @@ async function request(table, options = {}) {
 // Preflight every destination before any write, so a pending migration cannot leave a partial seed.
 for (const [table] of batches) await request(`${table}?select=id&limit=0`);
 for (const [table, rows] of batches) {
-  for (let offset = 0; offset < rows.length; offset += 100) {
-    const chunk = rows.slice(offset, offset + 100);
-    await request(`${table}?on_conflict=id`, {
-      method: "POST",
-      headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
-      body: JSON.stringify(chunk),
-    });
+  for (const shapeGroup of groupJsonRowsByShape(rows)) {
+    for (let offset = 0; offset < shapeGroup.length; offset += 100) {
+      const chunk = shapeGroup.slice(offset, offset + 100);
+      await request(`${table}?on_conflict=id`, {
+        method: "POST",
+        headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+        body: JSON.stringify(chunk),
+      });
+    }
   }
   console.log(`Upserted ${rows.length} ${table} rows.`);
 }
