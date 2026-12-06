@@ -1,8 +1,20 @@
 from __future__ import annotations
 
+import pytest
+
 from app import db
 from app.course_source_gaps import create_needs_sources_course_snapshot
 from app.models import CourseSnapshot
+
+
+@pytest.fixture(autouse=True)
+def deterministic_agent_profile(monkeypatch: pytest.MonkeyPatch) -> None:
+    # These cases exercise source-readiness and queue handoffs. Their initial
+    # drafts intentionally short-circuit before any model request is run.
+    monkeypatch.setattr(
+        "app.routes.course_outline_routes.require_verified_active_agent_profile",
+        lambda: {"provider_id": "local-model", "model": "source-gap-test", "agent_api_key": "test-only"},
+    )
 
 
 def _job_after_background(client, response):

@@ -3,12 +3,24 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from app import db
 from app.local_store import save_course_snapshot
 from app.models import CourseSnapshot
 
 
 FIXTURE_DIR = Path(__file__).resolve().parents[3] / "packages" / "contracts" / "fixtures"
+
+
+@pytest.fixture(autouse=True)
+def deterministic_agent_profile(monkeypatch: pytest.MonkeyPatch) -> None:
+    # This workflow tests source-gap readiness and queue persistence, not live
+    # inference. An under-sourced initial request is handled deterministically.
+    monkeypatch.setattr(
+        "app.routes.course_outline_routes.require_verified_active_agent_profile",
+        lambda: {"provider_id": "local-model", "model": "mvp-test-model", "agent_api_key": "test-only"},
+    )
 
 
 def _read_fixture(name: str) -> dict:
