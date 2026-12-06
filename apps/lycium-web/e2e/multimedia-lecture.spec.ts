@@ -93,3 +93,59 @@ test("CHEM 1210 electronic structure lecture, native explorations, and assessmen
   const dimensions = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
   expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.viewport + 1);
 });
+
+test("lecture narration reads the slide script, resumes, and advances automatically", async ({ page }) => {
+  await page.addInitScript(() => {
+    type MockUtterance = { text: string; rate: number; volume: number; onend: (() => void) | null; onboundary: ((event: { charIndex: number }) => void) | null };
+    const spoken: MockUtterance[] = [];
+    class MockSpeechUtterance {
+      rate = 1;
+      volume = 1;
+      lang = "en-US";
+      onend: (() => void) | null = null;
+      onboundary: ((event: { charIndex: number }) => void) | null = null;
+      constructor(readonly text: string) {}
+    }
+    let paused = false;
+    Object.defineProperty(window, "SpeechSynthesisUtterance", { value: MockSpeechUtterance });
+    Object.defineProperty(window, "speechSynthesis", { value: {
+      get paused() { return paused; },
+      cancel: () => { paused = false; },
+      speak: (utterance: MockUtterance) => { spoken.push(utterance); },
+      pause: () => { paused = true; },
+      resume: () => { paused = false; },
+    } });
+    Object.defineProperty(window, "__lectureSpeech", { value: {
+      spoken,
+      finish: () => spoken.at(-1)?.onend?.(),
+      boundary: (charIndex: number) => spoken.at(-1)?.onboundary?.({ charIndex }),
+    } });
+  });
+
+  await page.goto(`/Lycium/courses/${courseSlug}`);
+  await page.getByRole("button", { name: "Start course" }).click();
+  await page.getByRole("button", { name: /Module 3: Electronic Structure and Periodicity/ }).click();
+  await openSection(page, /Electronic Structure and Periodicity — 50-minute instructional lecture/);
+  const lecture = page.frameLocator('iframe[title="Lecture: Electronic Structure and Periodicity — General Chemistry I"]');
+  await expect(lecture.getByRole("slider", { name: "Narration volume" })).toBeVisible();
+  await lecture.getByLabel("Narration speed").selectOption("1.25");
+  const volume = lecture.getByLabel("Narration volume");
+  await volume.evaluate((node: HTMLInputElement) => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(node, "0.5");
+    node.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await expect(volume).toHaveValue("0.5");
+  await lecture.getByRole("button", { name: "Play narration" }).click();
+  const first = await lecture.locator("body").evaluate(node => (node.ownerDocument.defaultView as Window & { __lectureSpeech: { spoken: Array<{ text: string; rate: number; volume: number }> } }).__lectureSpeech.spoken[0]);
+  expect(first.text).toContain("Welcome. Today we will connect the electron arrangements");
+  expect(first).toMatchObject({ rate: 1.25, volume: 0.5 });
+
+  await lecture.locator("body").evaluate(node => (node.ownerDocument.defaultView as Window & { __lectureSpeech: { boundary: (index: number) => void; finish: () => void } }).__lectureSpeech.boundary(180));
+  await expect(lecture.getByRole("slider", { name: "Seek within narration script" })).not.toHaveValue("0");
+  await lecture.locator("body").evaluate(node => (node.ownerDocument.defaultView as Window & { __lectureSpeech: { finish: () => void } }).__lectureSpeech.finish());
+  await expect(lecture.getByLabel("Choose slide")).toHaveValue("1");
+  await expect(lecture.getByLabel(/Transcript for Today’s map: arrangement to properties/)).toContainText("subshell receiving the differentiating electron");
+  await expect(lecture.getByRole("button", { name: "Pause narration" })).toBeVisible();
+  await lecture.getByRole("button", { name: "Pause narration" }).click();
+  await expect(lecture.getByRole("button", { name: "Play narration" })).toBeVisible();
+});

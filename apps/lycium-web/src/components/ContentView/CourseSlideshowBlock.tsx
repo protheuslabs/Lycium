@@ -9,6 +9,7 @@ import QuickToolsLauncher from "../Utilities/QuickToolsLauncher";
 import type { SlideshowDocument, SlideshowSlide } from "../Slideshow/slideshowModel";
 import type { EmbedPermissions } from "../Embedding/embedProtocol";
 import { getPublishedEducationalArtifact } from "../../runtime/supabaseEducationalArtifactRepository";
+import LectureNarrationControls from "./LectureNarrationControls";
 import "../Slideshow/slideshow.css";
 
 const LEGACY_CHEMISTRY_PRESENTATION = "chemistry-atomic-structure-demo";
@@ -105,6 +106,14 @@ export default function CourseSlideshowBlock({ presentationRef, presentationVers
       <button type="button" aria-label={showTranscript ? "Hide transcript" : "Show transcript"} aria-expanded={showTranscript} onClick={() => setShowTranscript(value => !value)}><FileText size={16}/><span>{showTranscript ? "Hide transcript" : "Transcript"}</span></button>
       <button type="button" aria-label="Next slide" disabled={activeIndex === slides.length - 1} onClick={() => go(activeIndex + 1)}><span>Next</span><ArrowRight size={17}/></button>
     </nav>
+    <LectureNarrationControls
+      slideId={active.slide.id}
+      script={active.slide.notes}
+      hasPrevious={activeIndex > 0}
+      hasNext={activeIndex < slides.length - 1}
+      onPrevious={() => go(activeIndex - 1)}
+      onNext={() => go(activeIndex + 1)}
+    />
     {showTranscript && <section className="course-slideshow-transcript" aria-label={`Transcript for ${active.slide.title}`}>
       <h4>{active.slide.title} · Instructional script</h4>
       {active.slide.notes.trim() ? <p>{active.slide.notes}</p> : <p className="course-slideshow-no-script">No instructional script is available for this slide.</p>}

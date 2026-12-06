@@ -236,6 +236,51 @@ def test_independent_authoring_rejects_anonymous_callers_before_reading_provider
     assert response.status_code == 401
 
 
+def test_narration_uses_only_server_side_openai_credentials_and_returns_audio(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    import httpx
+    from app.routes import educational_authoring_routes as routes
+
+    monkeypatch.setattr(routes, "_authenticated_supabase_user", lambda authorization: "authenticated-user" if authorization == "Bearer session" else None)
+    monkeypatch.setattr(routes, "require_verified_active_agent_profile", lambda: {"provider_id": "openai", "agent_api_key": "server-only-secret"})
+    monkeypatch.setattr(routes, "_consume_narration_quota", lambda _user_id: None)
+    requests: list[dict] = []
+
+    def fake_post(url, *, headers, json, timeout):
+        requests.append({"url": url, "headers": headers, "json": json, "timeout": timeout})
+        return httpx.Response(200, content=b"mp3-bytes", headers={"content-type": "audio/mpeg"}, request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(routes.httpx, "post", fake_post)
+    response = client.post("/v1/authoring/narration", headers={"Authorization": "Bearer session"}, json={"text": "Explain the filling order."})
+    assert response.status_code == 200
+    assert response.content == b"mp3-bytes"
+    assert response.headers["content-type"] == "audio/mpeg"
+    assert response.headers["cache-control"] == "private, no-store"
+    assert requests[0]["url"] == "https://api.openai.com/v1/audio/speech"
+    assert requests[0]["headers"]["Authorization"] == "Bearer server-only-secret"
+    assert requests[0]["json"] == {"model": "gpt-4o-mini-tts", "voice": "marin", "input": "Explain the filling order.", "response_format": "mp3"}
+
+
+def test_narration_rejects_anonymous_callers_before_reading_provider_credentials(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    from fastapi import HTTPException
+    from app.routes import educational_authoring_routes as routes
+
+    monkeypatch.setattr(routes, "_authenticated_supabase_user", lambda _authorization: (_ for _ in ()).throw(HTTPException(status_code=401)))
+    monkeypatch.setattr(routes, "require_verified_active_agent_profile", lambda: pytest.fail("provider profile must not be read for anonymous requests"))
+    response = client.post("/v1/authoring/narration", json={"text": "A public slide script."})
+    assert response.status_code == 401
+
+
+def test_narration_rejects_unsupported_provider_and_oversized_scripts(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.routes import educational_authoring_routes as routes
+
+    monkeypatch.setattr(routes, "_authenticated_supabase_user", lambda _authorization: "authenticated-user")
+    monkeypatch.setattr(routes, "require_verified_active_agent_profile", lambda: {"provider_id": "openrouter", "agent_api_key": "secret"})
+    unsupported = client.post("/v1/authoring/narration", headers={"Authorization": "Bearer session"}, json={"text": "A short script."})
+    assert unsupported.status_code == 409
+    oversized = client.post("/v1/authoring/narration", headers={"Authorization": "Bearer session"}, json={"text": "x" * 4097})
+    assert oversized.status_code == 422
+
+
 def test_independent_authoring_quota_is_shared_across_calls_and_scopes(monkeypatch: pytest.MonkeyPatch) -> None:
     from datetime import UTC, datetime
     from fastapi import HTTPException
