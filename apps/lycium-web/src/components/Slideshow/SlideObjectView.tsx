@@ -34,14 +34,14 @@ export default function SlideObjectView({ object, asset, selected = false, prima
   if (object.type === "slide-application") {
     if (thumbnail) return <g data-object-id={object.id} transform={transform}>
       <rect width={object.width} height={object.height} rx="18" fill="#eff4fa" stroke="#9aaec4" strokeWidth="3"/>
-      <text x={object.width / 2} y={object.height / 2 - 10} textAnchor="middle" fill="#18345a" fontSize="30" fontWeight="700">{object.applicationId === "periodic-table" ? "Periodic Table" : "Atom Studio"}</text>
+      <text x={object.width / 2} y={object.height / 2 - 10} textAnchor="middle" fill="#18345a" fontSize="30" fontWeight="700">{object.applicationId === "periodic-table" ? "Periodic Table" : object.applicationId === "molecule-studio" ? "Molecule Studio" : "Atom Studio"}</text>
       <text x={object.width / 2} y={object.height / 2 + 34} textAnchor="middle" fill="#536174" fontSize="19">Interactive Lycium application</text>
     </g>;
     const permissions = constrainEmbedPermissions(parentApplicationPermissions ?? { allowInteraction: allowEmbeddedInteraction, allowAssistance: allowEmbeddedInteraction }, { allowInteraction: object.interactionMode === "interactive" && object.permissions.allowInteraction, allowAssistance: object.permissions.allowAssistance });
     return <g data-object-id={object.id} transform={transform} onPointerDown={allowEmbeddedInteraction ? undefined : onPointerDown} style={{ cursor: allowEmbeddedInteraction ? "default" : "move" }}>
       <foreignObject width={object.width} height={object.height} style={{ overflow: "hidden" }}>
         <div className="slideshow-native-application-frame" style={{ width: "100%", height: "100%" }}>
-          <NativeApplicationEmbed applicationId={object.applicationId as EmbedApplicationId} config={object.config as never} permissions={permissions} height={object.height} title={object.applicationId === "periodic-table" ? "Embedded Periodic Table" : "Embedded Atom Studio"} className={allowEmbeddedInteraction ? "" : "slideshow-embed-edit-preview"} onStateChange={state => onApplicationState?.(object.id, state)} />
+          <NativeApplicationEmbed applicationId={object.applicationId as EmbedApplicationId} config={object.config as never} permissions={permissions} height={object.height} title={`Embedded ${object.applicationId === "periodic-table" ? "Periodic Table" : object.applicationId === "molecule-studio" ? "Molecule Studio" : "Atom Studio"}`} className={allowEmbeddedInteraction ? "" : "slideshow-embed-edit-preview"} onStateChange={state => onApplicationState?.(object.id, state)} />
         </div>
       </foreignObject>
       {selected && <CanvasSelectionOverlay width={object.width} height={object.height} locked={object.locked} primary={primary} fullResizeHandles onResize={onResize} onRotate={onRotate}/>}

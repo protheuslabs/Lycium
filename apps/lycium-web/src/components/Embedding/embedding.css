@@ -12,12 +12,29 @@
 .slideshow-embed-edit-preview iframe,.slideshow-embed-edit-preview .lycium-application-embed-controls { pointer-events:none!important;opacity:0!important; }
 .slideshow-native-application-frame { overflow:hidden; }
 .lycium-embed-page { position:fixed;inset:0;overflow:hidden;background:var(--lycium-color-surface,#fff); }
-.lycium-embed-periodic { width:1440px;height:900px; }
-.lycium-embed-periodic .periodic-table { width:100%;height:100%;min-height:0;flex:none; }
-.lycium-embed-atom { width:1280px;height:820px; }
+.lycium-embed-periodic-table { width:1440px;height:900px; }
+.lycium-embed-periodic-table .periodic-table { width:100%;height:100%;min-height:0;flex:none; }
+.lycium-embed-atom-studio { width:1280px;height:820px; }
+.lycium-embed-molecule-studio { width:1280px;height:820px; }
 .lycium-embed-slideshow { width:1280px;height:980px; }
 .lycium-embed-slideshow .course-slideshow { box-sizing:border-box;height:100%;min-height:0;grid-template-rows:auto minmax(0,1fr) auto auto;overflow:hidden; }
 .lycium-embed-slideshow .course-slideshow-stage { display:grid;place-items:center;min-height:0; }
 .lycium-embed-slideshow .course-slideshow-stage>svg { width:100%;height:auto;max-width:100%;max-height:100%; }
 .lycium-embed-assessment .assessment-embedded-shell { height:100%; }
+.lycium-embed-page[data-presentation-layout="responsive"] { position:relative;inset:auto;width:100%;height:auto;min-height:0;overflow:visible; }
+.lycium-embed-page[data-presentation-layout="responsive"] .course-slideshow { box-sizing:border-box;width:100%;height:auto;min-height:0;overflow:visible;grid-template-rows:auto auto auto auto;padding:clamp(.75rem,2vw,1.25rem); }
+.lycium-embed-page[data-presentation-layout="responsive"] .course-slideshow-stage { min-height:0; }
+.lycium-embed-page[data-presentation-layout="responsive"] .course-slideshow-stage>svg { width:100%;height:auto;max-height:none; }
+.lycium-embed-page[data-presentation-layout="responsive"] .course-slideshow-controls { font-size:1rem;gap:.5rem; }
+.lycium-embed-page[data-presentation-layout="responsive"] .course-slideshow-controls button { min-height:2.5rem; }
+.lycium-embed-page[data-presentation-layout="responsive"] .course-slideshow-transcript { font-size:1rem; }
+.lycium-embed-page[data-presentation-layout="responsive"] .course-slideshow-transcript h4 { font-size:1rem; }
+.lycium-embed-page[data-embed-layout="responsive"] { position:relative;inset:auto;width:100%;height:auto;min-height:0;overflow:visible; }
+.lycium-embed-page[data-embed-layout="responsive"] .assessment-embedded-shell { width:100%;height:auto;min-height:0;overflow:visible; }
+.lycium-embed-page[data-embed-layout="responsive"] .assessment-player { box-sizing:border-box;width:100%;max-width:none;margin:0;padding:clamp(1rem,2.4vw,2rem);border:0;border-radius:0; }
+.lycium-embed-page[data-embed-layout="responsive"] .atom-studio { width:100%;height:auto;min-height:0;grid-template-rows:auto auto auto; }
+.lycium-embed-page[data-embed-layout="responsive"] .atom-studio-main { height:auto;min-height:0; }
+.lycium-embed-page[data-embed-layout="responsive"] .atom-construction-layout { height:auto;min-height:0;grid-template-rows:minmax(28rem,auto) auto; }
+.lycium-embed-page[data-embed-layout="responsive"] .atom-canvas-wrap { min-height:28rem; }
+.lycium-application-embed--responsive { overflow:hidden; }
 @media (prefers-reduced-motion:reduce) { .lycium-application-embed-controls { transition:none; } }

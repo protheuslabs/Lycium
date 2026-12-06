@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Lycium Embed", robots: { index: fals
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return (["periodic-table", "atom-studio", "slideshow", "assessment", "library-reader", "video-player"] satisfies EmbedApplicationId[]).map(applicationId => ({ applicationId }));
+  return (["periodic-table", "atom-studio", "molecule-studio", "slideshow", "assessment", "library-reader", "video-player"] satisfies EmbedApplicationId[]).map(applicationId => ({ applicationId }));
 }
 
 export default async function NativeEmbedRoute({ params }: { params: Promise<{ applicationId: string }> }) {

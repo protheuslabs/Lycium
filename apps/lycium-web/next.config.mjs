@@ -8,7 +8,10 @@ const nextConfig = {
   basePath,
   output: staticExport ? "export" : undefined,
   trailingSlash: staticExport ? true : undefined,
-  distDir: process.env.LYCIUM_NEXT_DIST_DIR ?? ".next",
+  // Keep the long-running development server's manifests and chunks isolated
+  // from production builds, which also write to .next by default. A build
+  // during dev used to leave pages referring to chunks that had been replaced.
+  distDir: process.env.LYCIUM_NEXT_DIST_DIR ?? (process.env.NODE_ENV === "development" ? ".next-dev" : ".next"),
   typedRoutes: false,
   reactStrictMode: true,
   allowedDevOrigins: ["127.0.0.1", "localhost"],

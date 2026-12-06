@@ -182,3 +182,68 @@
   .library-reader-footer { justify-content:flex-start; }
 }
 .library-reading-progress{height:4px;background:var(--lycium-border,#d9e1eb);overflow:hidden}.library-reading-progress>span{display:block;height:100%;background:var(--lycium-accent,#315da8);transition:width .2s}.library-open-full{display:inline-flex;align-items:center;gap:5px;color:var(--lycium-accent,#315da8);font-size:.8rem;white-space:nowrap}
+
+/* Search stays in document flow so results remain attached to the catalog. */
+.library-search-results { position:static; width:auto; max-height:none; margin:0 0 1.5rem; padding:1rem; box-shadow:none; }
+.library-search-results-heading { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:.75rem; }
+.library-search-results-heading h2 { margin:.25rem 0 0; font-size:1.05rem; }
+.library-search-result-tabs { display:flex; gap:.25rem; padding:.2rem; border:1px solid var(--lycium-color-border); border-radius:8px; background:var(--lycium-color-surface); }
+.library-search-result-tabs button { min-height:34px; padding:.35rem .65rem; border:0; border-radius:6px; color:var(--lycium-color-text-muted); background:transparent; font:inherit; font-size:.75rem; cursor:pointer; }
+.library-search-result-tabs button[aria-pressed="true"] { color:var(--lycium-color-accent); background:var(--lycium-color-accent-soft); font-weight:700; }
+.library-search-publication-results { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:.5rem; margin:.5rem 0 .75rem; }
+.library-search-publication-results>button { display:flex; align-items:center; gap:.65rem; min-width:0; min-height:54px; padding:.65rem; border:1px solid var(--lycium-color-border); border-radius:7px; text-align:left; color:var(--lycium-color-text); background:var(--lycium-color-surface); cursor:pointer; }
+.library-search-publication-results>button>span { display:grid; flex:1; gap:.2rem; min-width:0; }
+.library-search-publication-results strong { overflow:hidden; padding:0; text-overflow:ellipsis; white-space:nowrap; }
+.library-search-publication-results small { overflow:hidden; color:var(--lycium-color-text-muted); text-overflow:ellipsis; white-space:nowrap; }
+.library-search-failure { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.8rem; border:1px solid color-mix(in srgb,var(--lycium-color-danger,#b42318) 35%,var(--lycium-color-border)); border-radius:7px; background:var(--lycium-color-surface); }
+.library-search-failure p { margin:.25rem 0 0; color:var(--lycium-color-text-muted); font-size:.8rem; overflow-wrap:anywhere; }
+.library-search-failure>button,.library-search-more { min-height:36px; padding:.4rem .7rem; border:1px solid var(--lycium-color-border); border-radius:6px; color:var(--lycium-color-text); background:var(--lycium-color-surface-raised); font:inherit; font-size:.75rem; cursor:pointer; }
+.library-search-no-results { color:var(--lycium-color-text-muted); font-size:.85rem; }
+.library-reader { position:relative; }
+.library-reader .library-search-results { position:absolute; z-index:6; top:54px; right:.75rem; width:min(420px,calc(100vw - 1.5rem)); max-height:65vh; overflow:auto; margin:0; box-shadow:var(--lycium-shadow-raised); }
+.library-pdf-toolbar>span:first-child { display:none; }
+.library-pdf-fit select { min-height:32px; padding:0 .45rem; border:1px solid var(--lycium-color-border); border-radius:5px; color:var(--lycium-color-text); background:var(--lycium-color-surface-raised); font:inherit; font-size:.72rem; }
+.library-book-open { text-decoration:none; }
+.library-book-open:focus-visible { outline:3px solid var(--lycium-color-focus); outline-offset:-3px; }
+.library-book-cover { aspect-ratio:2 / 3; }
+.library-book-cover.is-fallback { isolation:isolate; align-items:stretch; justify-content:space-between; gap:1rem; padding:clamp(1rem,3vw,1.35rem); background:linear-gradient(155deg,#315b7e,#244968 72%,#183550); }
+.library-book-cover.tone-chemistry { background:linear-gradient(155deg,#397d82,#28636d 72%,#1e4d5d); }
+.library-book-cover.tone-education { background:linear-gradient(155deg,#59668a,#434f74 72%,#343e66); }
+.library-book-cover.tone-mathematics { background:linear-gradient(155deg,#74628f,#594b79 72%,#40375f); }
+.library-book-cover.tone-reference { background:linear-gradient(155deg,#647286,#4b5b72 72%,#35465d); }
+.library-book-cover.is-fallback .library-cover-subject { color:rgb(255 255 255 / 92%); font-size:.62rem; font-weight:750; letter-spacing:.09em; text-transform:uppercase; }
+.library-cover-rings { position:absolute; top:51%; left:50%; width:32%; aspect-ratio:1; transform:translate(-50%,-50%); }
+.library-cover-rings i { position:absolute; inset:0; border:1px solid rgb(239 248 255 / 56%); border-radius:50%; }
+.library-cover-rings i:nth-child(2) { inset:-18%; }
+.library-cover-rings i:nth-child(3) { inset:-36%; }
+.library-book-cover.is-fallback>small { z-index:1; margin-top:auto; color:rgb(255 255 255 / 82%); font-size:.7rem; font-weight:650; }
+.library-book-grid { max-width:960px; margin-inline:auto; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.5rem; }
+.library-book-grid.is-double { max-width:500px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.library-book-grid.is-single { max-width:250px; grid-template-columns:minmax(0,1fr); }
+.library-book-card { overflow:visible; border:0; border-radius:0; background:transparent; box-shadow:none; }
+.library-book-card:hover { transform:translateY(-2px); border-color:transparent; box-shadow:none; }
+.library-book-cover { border-radius:3px 8px 8px 3px; box-shadow:3px 4px 10px rgb(15 30 45 / 18%); }
+.library-book-open:hover .library-book-cover { box-shadow:5px 8px 16px rgb(15 30 45 / 24%); }
+.library-book-info { gap:.28rem; padding:.7rem 0 .35rem; }
+.library-book-info>strong { font-size:.94rem; }
+.library-book-info .library-book-format { font-size:.64rem; }
+.library-book-actions { padding:0; }
+.library-open-button { min-height:32px; padding:.35rem 0; border:0; border-radius:0; color:var(--lycium-color-accent); background:transparent; }
+.library-book-actions .library-open-button { display:flex; }
+.library-reader-body:has(.library-toc) { position:relative; }
+@media(max-width:700px) {
+  .library-book-grid,.library-book-grid.is-double { max-width:560px; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
+  .library-book-grid.is-single { max-width:250px; grid-template-columns:minmax(0,1fr); }
+}
+@media(max-width:370px) {
+  .library-book-grid,.library-book-grid.is-double,.library-book-grid.is-single { max-width:250px; grid-template-columns:minmax(0,1fr); }
+}
+@media(max-width:480px) {
+  .library-book-cover { aspect-ratio:2 / 3; }
+  .library-search-results-heading { align-items:flex-start; flex-direction:column; }
+  .library-search-result-tabs { width:100%; }
+  .library-search-result-tabs button { flex:1; }
+  .library-reader-body .library-toc { position:absolute; z-index:4; inset:0 auto 0 0; width:min(82vw,320px); max-width:calc(100vw - 56px); box-shadow:var(--lycium-shadow-raised); }
+  .library-reader-body:not(:has(.library-toc)) .library-reading-pane,.library-reader-body:not(:has(.library-toc)) .library-pdf-viewer { width:100%; }
+  .library-pdf-toolbar { flex-direction:row; align-items:center; justify-content:center; }
+}

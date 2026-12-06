@@ -44,7 +44,7 @@ export default function CourseAssessmentEmbed({ block, editing, onChange, activi
   </div>;
   const permissions: EmbedPermissions = { allowInteraction: true, allowAssistance: false };
   if (!documentValue && !block.assessmentRef) return <p className="source-missing">This course revision does not include its referenced assessment artifact.</p>;
-  return <NativeApplicationEmbed applicationId="assessment" title={block.title || "Course assessment"} maxWidth={1000} height={650} config={{ ...(documentValue ? { assessmentDocument: documentValue } : {}), ...(block.assessmentRef ? { assessmentRef: block.assessmentRef, assessmentVersion: block.assessmentVersion } : {}) }} permissions={permissions} onComplete={result => {
+  return <NativeApplicationEmbed applicationId="assessment" responsiveContent title={block.title || "Course assessment"} maxWidth={1100} height={650} config={{ applicationLayout: "responsive", ...(documentValue ? { assessmentDocument: documentValue } : {}), ...(block.assessmentRef ? { assessmentRef: block.assessmentRef, assessmentVersion: block.assessmentVersion } : {}) }} permissions={permissions} onComplete={result => {
     const value = result && typeof result === "object" ? result as { scorePercentage?: unknown } : {};
     const score = typeof value.scorePercentage === "number" ? value.scorePercentage : null;
     onSubmissionChange(activityId, true);

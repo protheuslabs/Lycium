@@ -1,6 +1,6 @@
 export const EMBED_PROTOCOL_VERSION = 1 as const;
 
-export type EmbedApplicationId = "periodic-table" | "atom-studio" | "slideshow" | "assessment" | "library-reader" | "video-player";
+export type EmbedApplicationId = "periodic-table" | "atom-studio" | "molecule-studio" | "slideshow" | "assessment" | "library-reader" | "video-player";
 export type EmbedPermissions = { allowInteraction: boolean; allowAssistance: boolean };
 export type EmbedTheme = "light" | "dark" | "auto";
 
@@ -13,6 +13,9 @@ export type EmbedConfig = {
   initialTab?: "properties" | "electrons" | "trends" | "compare";
   atomDocument?: unknown;
   atomMode?: "guided" | "independent" | "assessment";
+  moleculeDocument?: unknown;
+  presentationLayout?: "fixed" | "responsive";
+  applicationLayout?: "fixed" | "responsive";
   presentationDocument?: unknown;
   presentationRef?: string;
   presentationVersion?: number;
@@ -32,12 +35,14 @@ export type HostToEmbedMessage =
 
 export type EmbedToHostMessage =
   | { protocol: 1; type: "ready"; applicationId: EmbedApplicationId }
+  | { protocol: 1; type: "resize"; applicationId: EmbedApplicationId; height: number }
   | { protocol: 1; type: "state"; applicationId: EmbedApplicationId; state: unknown }
   | { protocol: 1; type: "completed"; applicationId: EmbedApplicationId; result?: unknown };
 
 export const EMBED_APPLICATIONS: Record<EmbedApplicationId, { title: string; viewport: { width: number; height: number } }> = {
   "periodic-table": { title: "Periodic Table", viewport: { width: 1440, height: 900 } },
   "atom-studio": { title: "Atom Studio", viewport: { width: 1280, height: 820 } },
+  "molecule-studio": { title: "Molecule Studio", viewport: { width: 1280, height: 820 } },
   slideshow: { title: "Slideshow", viewport: { width: 1280, height: 980 } },
   assessment: { title: "Assessment", viewport: { width: 1280, height: 900 } },
   "library-reader": { title: "Library Reader", viewport: { width: 1440, height: 980 } },
@@ -54,6 +59,7 @@ export function isEmbedToHostMessage(value: unknown): value is EmbedToHostMessag
   const message = value as Record<string, unknown>;
   if (message.protocol !== EMBED_PROTOCOL_VERSION || !isEmbedApplicationId(message.applicationId)) return false;
   if (message.type === "ready") return true;
+  if (message.type === "resize") return typeof message.height === "number" && Number.isFinite(message.height) && message.height >= 240 && message.height <= 4096;
   if (message.type === "state") return Object.hasOwn(message, "state");
   if (message.type === "completed") return true;
   return false;

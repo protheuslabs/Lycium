@@ -265,10 +265,11 @@ export default function ContentView({
 
   const sectionSources = getSectionSources(section, sources, courseSourceIndex);
   const pageType = getPageType(section);
+  const hasWideLearningArtifact = section.content.some(block => ["slideshow", "assessmentActivity", "toolActivity", "tool_activity"].includes(block.type));
 
   
   return (
-    <main className={`content-view content-view--${pageType}`} data-module-index={moduleIndex} id="main-content" tabIndex={-1}>
+    <main className={`content-view content-view--${pageType}${hasWideLearningArtifact ? " content-view--artifact" : ""}`} data-module-index={moduleIndex} id="main-content" tabIndex={-1}>
       <ReaderHeader
         courseKey={courseKey}
         courseTitle={courseTitle}

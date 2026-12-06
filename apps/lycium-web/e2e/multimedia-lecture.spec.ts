@@ -16,9 +16,17 @@ test("artifact-first chemistry instruction and nested Atom Studio activity rende
   await openSection(page, /1\.1 Atomic identity and subatomic particles/);
 
   const lecture = page.frameLocator('iframe[title="Lecture: Atomic identity and subatomic particles"]');
+  await expect(page.locator('iframe[title="Lecture: Atomic identity and subatomic particles"]')).toHaveAttribute("src", /\/Lycium\/embed\/slideshow\?layout=responsive/);
+  await expect(page.locator(".content-view--artifact")).toBeVisible();
+  const initialViewportWidth = page.viewportSize()?.width ?? 1280;
+  const initialArtifactWidth = await page.locator(".content-view--artifact").evaluate(node => node.getBoundingClientRect().width);
+  if (initialViewportWidth >= 760) expect(initialArtifactWidth).toBeGreaterThan(760);
+  else expect(initialArtifactWidth).toBeGreaterThan(initialViewportWidth * 0.75);
   await expect(lecture.getByRole("region", { name: "Atomic Identity, Isotopes, and Ions presentation" })).toBeVisible();
   await expect(lecture.getByRole("heading", { name: "Atomic Identity, Isotopes, and Ions" })).toBeVisible();
   await expect(lecture.getByLabel(/Transcript for A count that identifies an element/)).toContainText("number of protons in its nucleus");
+  expect(await lecture.locator(".course-slideshow-transcript").evaluate(node => Number.parseFloat(getComputedStyle(node).fontSize))).toBeGreaterThanOrEqual(16);
+  expect(await lecture.getByRole("button", { name: "Next slide" }).evaluate(node => node.getBoundingClientRect().height)).toBeGreaterThanOrEqual(40);
   await lecture.getByLabel("Choose slide").selectOption({ label: "3. Carbon-12 and carbon-14" });
   await expect(lecture.getByRole("img", { name: /Carbon-12 and carbon-14/ })).toBeVisible();
 
@@ -36,4 +44,10 @@ test("artifact-first chemistry instruction and nested Atom Studio activity rende
 
   const dimensions = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
   expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.viewport + 1);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openSection(page, /1\.1 Atomic identity and subatomic particles/);
+  await expect(page.locator(".content-view--artifact")).toBeVisible();
+  const mobileDimensions = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
+  expect(mobileDimensions.scroll).toBeLessThanOrEqual(mobileDimensions.viewport + 1);
+  await expect(lecture.getByLabel(/Transcript for A count that identifies an element/)).toBeVisible();
 });

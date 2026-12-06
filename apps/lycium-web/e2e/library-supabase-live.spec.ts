@@ -39,7 +39,7 @@ test("hosted Library searches, navigates, and renders Lycium-hosted assets", asy
   await page.goto("/Lycium/library/");
   await expect(page.getByRole("heading", { name: "Library", exact: true })).toBeVisible();
   await page.getByRole("searchbox", { name: "Search books, topics, authors, and subjects" }).fill("potential energy hydrogen atoms");
-  await expect(page.getByText(/full-text matches/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Results for/ })).toBeVisible();
   const firstSearchResult = page.locator(".library-search-result > button").first();
   await expect(firstSearchResult).toBeVisible();
   await firstSearchResult.click();

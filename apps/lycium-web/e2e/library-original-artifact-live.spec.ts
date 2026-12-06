@@ -104,7 +104,8 @@ test("deployed Library opens, navigates, searches, and cites the stored OpenStax
   await expect(pageInput).toHaveValue("2");
   await expect.poll(() => reader.locator(".library-pdf-text-layer").evaluate(element => element.textContent ?? "")).toContain("Download for free at");
   await reader.getByRole("button", { name: "Zoom in original PDF" }).click();
-  await expect(reader.getByText("115%")).toBeVisible();
+  await expect(reader.getByRole("combobox", { name: "PDF sizing" })).toHaveValue("custom");
+  await expect(reader.getByLabel("PDF zoom percentage")).toBeVisible();
 
   const chapterTwo = page.getByRole("button", { name: "Chapter 2. Atoms, Molecules, and Ions", exact: true });
   await chapterTwo.click();

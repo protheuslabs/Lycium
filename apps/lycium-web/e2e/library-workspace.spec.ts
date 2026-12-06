@@ -31,9 +31,9 @@ test("licensed original PDF mode is local, selectable, paginated, and zoomable",
   await page.getByRole("button", { name: "Open General Chemistry" }).click();
   await page.getByRole("button", { name: "Original PDF", exact: true }).click();
   await expect(page.getByRole("region", { name: "Original PDF: General Chemistry" })).toBeVisible();
-  await expect(page.getByText("Lycium Library PDF viewer fixture")).toBeVisible();
+  await expect(page.getByText("Lycium Library PDF viewer fixture").first()).toBeVisible();
   const textLayer = page.locator(".library-pdf-text-layer");
-  await expect(textLayer.getByText("Selectable source text")).toBeAttached();
+  await expect(textLayer.getByText("Selectable source text").first()).toBeAttached();
   await textLayer.evaluate(node => {
     const range = document.createRange();
     range.selectNodeContents(node.querySelector("span")!);
@@ -44,7 +44,8 @@ test("licensed original PDF mode is local, selectable, paginated, and zoomable",
   await page.getByRole("spinbutton", { name: "PDF page number" }).fill("2");
   await expect(page.getByText("Second page of the licensed test fixture")).toBeVisible();
   await page.getByRole("button", { name: "Zoom in original PDF" }).click();
-  await expect(page.getByText("115%")).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "PDF sizing" })).toHaveValue("custom");
+  await expect(page.getByLabel("PDF zoom percentage")).toBeVisible();
   await page.getByRole("button", { name: "Text", exact: true }).click();
   await page.locator(".library-source-page-link").first().click();
   await expect(page.getByRole("spinbutton", { name: "PDF page number" })).toHaveValue("2");
@@ -52,6 +53,11 @@ test("licensed original PDF mode is local, selectable, paginated, and zoomable",
   await page.getByRole("textbox", { name: "Search this book" }).fill("iodine mass number");
   await page.locator(".library-search-pdf-link").first().click();
   await expect(page.getByRole("spinbutton", { name: "PDF page number" })).toHaveValue("2");
+  await page.getByRole("button", { name: "Library" }).click();
+  await page.getByRole("button", { name: "Open General Chemistry" }).click();
+  await expect(page.getByRole("spinbutton", { name: "PDF page number" })).toHaveValue("2");
+  await expect(page.getByRole("combobox", { name: "PDF sizing" })).toHaveValue("custom");
+  await expect(page.getByLabel("PDF zoom percentage")).toBeVisible();
 });
 
 test("Library reads and searches the Lycium-hosted textbook without its publisher", async ({ page }, testInfo) => {
@@ -69,7 +75,7 @@ test("Library reads and searches the Lycium-hosted textbook without its publishe
   await expect(page.getByRole("button", { name: "Open General Chemistry" })).toBeVisible();
 
   await page.getByRole("searchbox", { name: "Search books, topics, authors, and subjects" }).fill("iodine mass number");
-  await expect(page.getByText(/full-text matches/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Results for/ })).toBeVisible();
   await expect(page.getByText(/number of neutrons is 74/).first()).toBeVisible();
   await page.getByRole("button", { name: /2\.3 Atomic Structure and Symbolism/ }).first().click();
   await expect(page.getByRole("heading", { name: "2.3 Atomic Structure and Symbolism" })).toBeVisible();
@@ -117,7 +123,7 @@ test("Library reads and searches the Lycium-hosted textbook without its publishe
   await page.goto("/Lycium/library/");
   await expect(page.getByRole("heading", { name: "Library", exact: true })).toBeVisible();
   await page.getByRole("searchbox", { name: "Search books, topics, authors, and subjects" }).fill("Creative Commons Attribution");
-  await expect(page.getByText(/full-text matches/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Results for/ })).toBeVisible();
   await page.getByRole("button", { name: /Copyright.*MacEwan Open Textbook Authoring Guide Copyright/ }).first().click();
   await expect(page.locator(".library-reading-pane").getByText(/MacEwan Open Textbook Authoring Guide Copyright/)).toBeVisible();
   await expect(page.locator(".library-reading-pane").getByText(/MacEwan University Library is licensed under a Creative Commons Attribution 4.0/)).toBeVisible();
@@ -143,4 +149,28 @@ test("historical section URLs resolve to and retain their original edition", asy
   await expect(page.getByRole("heading", { name: "2.3 Atomic Structure and Symbolism" })).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`[?&]edition=${historic.editionId}`));
   await expect(page.locator(".library-reading-pane")).toBeVisible();
+});
+
+test("Library catalog keeps portrait covers and readable cards on mobile", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile-chrome", "Mobile catalog layout is verified in the mobile Chromium project.");
+  await page.goto("/Lycium/library/");
+  await expect(page.getByRole("heading", { name: "Library", exact: true })).toBeVisible();
+  const cards = page.locator(".library-book-card");
+  await expect(cards.first()).toBeVisible();
+  const layout = await page.evaluate(() => {
+    const grid = document.querySelector<HTMLElement>(".library-book-grid")!;
+    const cover = grid.querySelector<HTMLElement>(".library-book-cover")!;
+    const bounds = cover.getBoundingClientRect();
+    return {
+      viewport: document.documentElement.clientWidth,
+      documentWidth: document.documentElement.scrollWidth,
+      columns: getComputedStyle(grid).gridTemplateColumns.split(" ").length,
+      coverRatio: bounds.width / bounds.height,
+    };
+  });
+  expect(layout.documentWidth).toBeLessThanOrEqual(layout.viewport + 1);
+  expect(layout.columns).toBe(2);
+  expect(layout.coverRatio).toBeCloseTo(2 / 3, 1);
+  await cards.getByRole("button", { name: "Open General Chemistry" }).click();
+  await expect(page.getByRole("button", { name: "Library" })).toBeVisible();
 });

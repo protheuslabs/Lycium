@@ -12,6 +12,7 @@ dist
 dist-ssr
 out
 .next
+apps/lycium-web/.next-dev
 apps/lycium-web/.next-e2e-*
 .svelte-kit
 *.tsbuildinfo

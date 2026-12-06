@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 const AtomStudio = dynamic(() => import("../Atom/AtomStudio"), { ssr: false });
+const MoleculeStudio = dynamic(() => import("../Molecule/MoleculeStudio"), { ssr: false });
 const PeriodicTable = dynamic(() => import("../PeriodicTable/PeriodicTable"), { ssr: false });
 const CourseSlideshowBlock = dynamic(() => import("../ContentView/CourseSlideshowBlock"), { ssr: false });
 const AssessmentApplication = dynamic(() => import("../Assessments/AssessmentApplication"), { ssr: false });
@@ -10,6 +11,7 @@ const LibraryWorkspace = dynamic(() => import("../Library/LibraryWorkspace"), { 
 const VideoPlayerApplication = dynamic(() => import("../Video/VideoPlayerApplication"), { ssr: false });
 import { EMPTY_ATOM, parseAtomicDocument, type AtomicDocument } from "../Atom/atomicModel";
 import { resolveAtomAssistance } from "../Atom/atomConfig";
+import { EMPTY_MOLECULE, parseMoleculeDocument, STARTER_MOLECULE, type MoleculeDocument } from "../Molecule/moleculeModel";
 import type { PeriodicTableTab } from "../PeriodicTable/PeriodicTable";
 import { getElement } from "../../chemistry-core";
 import { getPublishedEducationalArtifact } from "../../runtime/supabaseEducationalArtifactRepository";
@@ -18,7 +20,11 @@ import { EMBED_APPLICATIONS, EMBED_PROTOCOL_VERSION, isEmbedApplicationId, isHos
 import "./embedding.css";
 
 function parseInitialPublicConfig(applicationId: EmbedApplicationId): EmbedConfig {
-  if (applicationId !== "periodic-table" || typeof window === "undefined") return {};
+  if (typeof window === "undefined") return {};
+  const responsive = new URLSearchParams(window.location.search).get("layout") === "responsive";
+  if (applicationId === "slideshow") return { presentationLayout: responsive ? "responsive" : "fixed", applicationLayout: responsive ? "responsive" : "fixed" };
+  if (responsive) return { applicationLayout: "responsive" };
+  if (applicationId !== "periodic-table") return {};
   const symbols = (new URLSearchParams(window.location.search).get("element") ?? "C").split(",").filter(value => getElement(value)).slice(0, 3);
   return { selectedSymbols: symbols.length ? symbols : ["C"], initialTab: "properties" };
 }
@@ -42,12 +48,13 @@ export default function EmbedApplicationPage({ applicationId: requestedId }: { a
   useEffect(() => { if (applicationId) setQueryConfig(parseInitialPublicConfig(applicationId)); }, [applicationId]);
   useEffect(() => { configRef.current = config; }, [config]);
 
-  const send = useCallback((type: "ready" | "state" | "completed", state?: unknown) => {
+  const send = useCallback((type: "ready" | "state" | "completed" | "resize", state?: unknown) => {
     if (window.parent === window || !applicationId) return;
     // Learner-created state is available to the Lycium parent, never to a third-party embedding site.
     if (type !== "ready" && parentOrigin.current !== window.location.origin) return;
     const message = type === "ready"
       ? { protocol: EMBED_PROTOCOL_VERSION, type, applicationId }
+      : type === "resize" ? { protocol: EMBED_PROTOCOL_VERSION, type, applicationId, height: state }
       : type === "state" ? { protocol: EMBED_PROTOCOL_VERSION, type, applicationId, state } : { protocol: EMBED_PROTOCOL_VERSION, type, applicationId, result: state };
     try {
       if (JSON.stringify(message).length <= 24_000) window.parent.postMessage(message, parentOrigin.current ?? "*");
@@ -68,6 +75,7 @@ export default function EmbedApplicationPage({ applicationId: requestedId }: { a
           const symbols = Array.isArray(publicConfig.selectedSymbols) ? publicConfig.selectedSymbols.filter(symbol => typeof symbol === "string" && getElement(symbol)).slice(0, 3) : ["C"];
           stateRef.current = { selectedSymbols: symbols.length ? symbols : ["C"], tab: ["properties", "electrons", "trends", "compare"].includes(String(publicConfig.initialTab)) ? publicConfig.initialTab : "properties", trend: "atomicMass", query: "" };
         } else if (applicationId === "atom-studio") stateRef.current = safeAtomDocument(message.config.atomDocument);
+        else if (applicationId === "molecule-studio") stateRef.current = safeMoleculeDocument(message.config.moleculeDocument);
         else stateRef.current = null;
         setConfig(message.config);
         setPermissions(message.permissions);
@@ -93,6 +101,29 @@ export default function EmbedApplicationPage({ applicationId: requestedId }: { a
   }, [applicationId, send]);
 
   const effectiveConfig = useMemo(() => ({ ...queryConfig, ...config }), [config, queryConfig]);
+  const responsiveSlideshow = applicationId === "slideshow" && effectiveConfig.presentationLayout === "responsive";
+  const responsiveContent = responsiveSlideshow || effectiveConfig.applicationLayout === "responsive";
+  useEffect(() => {
+    if (!responsiveContent) return;
+    const page = document.querySelector<HTMLElement>(".lycium-embed-page[data-embed-layout=responsive]");
+    if (!page) return;
+    const previousBodyMinHeight = document.body.style.minHeight;
+    document.body.style.minHeight = "0";
+    let frame = 0;
+    const reportHeight = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => send("resize", page.scrollHeight));
+    };
+    const observer = new ResizeObserver(reportHeight);
+    observer.observe(page);
+    observer.observe(document.body);
+    reportHeight();
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      document.body.style.minHeight = previousBodyMinHeight;
+    };
+  }, [responsiveContent, send]);
   useEffect(() => {
     let live = true;
     if (applicationId !== "assessment" || effectiveConfig.assessmentDocument || !effectiveConfig.assessmentRef || !effectiveConfig.assessmentVersion) {
@@ -121,13 +152,19 @@ export default function EmbedApplicationPage({ applicationId: requestedId }: { a
         ? <VideoPlayerApplication reference={effectiveConfig.videoReference} onProgress={state => { stateRef.current = state; send("state", state); }} onComplete={result => send("completed", result)} />
     : applicationId === "atom-studio"
       ? <AtomStudio key={instanceKey} mode={!permissions.allowInteraction ? "readonly" : effectiveConfig.atomMode === "assessment" ? "assessment" : "embedded"} initialDocument={safeAtomDocument(effectiveConfig.atomDocument)} assistance={resolveAtomAssistance(!permissions.allowInteraction ? "readonly" : effectiveConfig.atomMode === "assessment" ? "assessment" : "embedded", effectiveConfig.atomMode === "independent" || !permissions.allowAssistance ? "independent" : "guided")} onChange={state => { stateRef.current = state; send("state", state); }} />
-      : <CourseSlideshowBlock key={instanceKey} presentationDocument={effectiveConfig.presentationDocument} presentationRef={effectiveConfig.presentationRef} presentationVersion={effectiveConfig.presentationVersion} slideIndices={effectiveConfig.slideIndices} utilityInitialInput={effectiveConfig.utilityInitialInput} interactiveApplications={permissions.allowInteraction} applicationPermissions={permissions} onStateChange={state => { slideshowPosition.current = state; stateRef.current = { slide: slideshowPosition.current, applications: nestedApplicationStates.current }; send("state", stateRef.current); }} onApplicationStateChange={(objectId, state) => { nestedApplicationStates.current = { ...nestedApplicationStates.current, [objectId]: state }; stateRef.current = { slide: slideshowPosition.current, applications: nestedApplicationStates.current }; send("state", stateRef.current); }} />;
+      : applicationId === "molecule-studio"
+        ? <MoleculeStudio key={instanceKey} mode={permissions.allowInteraction ? "embedded" : "readonly"} initialDocument={safeMoleculeDocument(effectiveConfig.moleculeDocument)} assistance={permissions.allowAssistance ? "guided" : "independent"} allowImportExport={false} allowTemplates={permissions.allowInteraction && permissions.allowAssistance} onChange={state => { stateRef.current = state; send("state", state); }} />
+        : <CourseSlideshowBlock key={instanceKey} presentationDocument={effectiveConfig.presentationDocument} presentationRef={effectiveConfig.presentationRef} presentationVersion={effectiveConfig.presentationVersion} slideIndices={effectiveConfig.slideIndices} utilityInitialInput={effectiveConfig.utilityInitialInput} interactiveApplications={permissions.allowInteraction} applicationPermissions={permissions} onStateChange={state => { slideshowPosition.current = state; stateRef.current = { slide: slideshowPosition.current, applications: nestedApplicationStates.current }; send("state", stateRef.current); }} onApplicationStateChange={(objectId, state) => { nestedApplicationStates.current = { ...nestedApplicationStates.current, [objectId]: state }; stateRef.current = { slide: slideshowPosition.current, applications: nestedApplicationStates.current }; send("state", stateRef.current); }} />;
 
-  return <main className={`lycium-embed-page lycium-embed-${applicationId}`} data-embed-theme={theme}>
-    <ProportionalViewport width={viewport.width} height={viewport.height}>{frame}</ProportionalViewport>
+  return <main className={`lycium-embed-page lycium-embed-${applicationId}`} data-embed-theme={theme} data-presentation-layout={responsiveSlideshow ? "responsive" : undefined} data-embed-layout={responsiveContent ? "responsive" : undefined}>
+    {responsiveContent ? frame : <ProportionalViewport width={viewport.width} height={viewport.height}>{frame}</ProportionalViewport>}
   </main>;
 }
 
 function safeAtomDocument(value: unknown): AtomicDocument {
   try { return value === undefined ? EMPTY_ATOM : parseAtomicDocument(value); } catch { return EMPTY_ATOM; }
+}
+
+function safeMoleculeDocument(value: unknown): MoleculeDocument {
+  try { return value === undefined ? STARTER_MOLECULE : parseMoleculeDocument(value); } catch { return EMPTY_MOLECULE; }
 }

@@ -18,7 +18,7 @@ export type SlideshowCommand =
   | { operation: "unlockObject"; slideId: string; objectId: string }
   | { operation: "deleteObject"; slideId: string; objectId: string }
   | { operation: "insertInstrument"; slideId: string; tool: SnapshotTool; sourceDocument: unknown; x?: number; y?: number }
-  | { operation: "insertApplication"; slideId: string; applicationId: "periodic-table" | "atom-studio"; config: Record<string, unknown>; x?: number; y?: number; width?: number; height?: number; interactionMode?: "interactive" | "readonly"; permissions?: { allowInteraction: boolean; allowAssistance: boolean } }
+  | { operation: "insertApplication"; slideId: string; applicationId: "periodic-table" | "atom-studio" | "molecule-studio"; config: Record<string, unknown>; x?: number; y?: number; width?: number; height?: number; interactionMode?: "interactive" | "readonly"; permissions?: { allowInteraction: boolean; allowAssistance: boolean } }
   | { operation: "insertSourceVisual"; slideId: string; sourceTool: "blackboard" | "periodic-table"; title: string; sourceDocument: unknown; svg: string; width: number; height: number; x?: number; y?: number }
   | { operation: "alignObjects"; slideId: string; objectIds: string[]; layout: Parameters<typeof arrange>[2] }
   | { operation: "setSpeakerNotes"; slideId: string; notes: string }
@@ -129,7 +129,7 @@ function validateCommand(value: unknown): asserts value is SlideshowCommand {
   if (command.operation === "setPresentationTheme" && !["scientific-blue", "midnight", "paper"].includes(String(command.theme))) throw new Error("Presentation theme is unsupported.");
   if (command.operation === "setSlideTransition" && !["instant", "fade"].includes(String(command.transition))) throw new Error("Slide transition must be instant or fade.");
   if (command.operation === "insertApplication" && (
-    !(command.applicationId === "periodic-table" || command.applicationId === "atom-studio")
+    !(command.applicationId === "periodic-table" || command.applicationId === "atom-studio" || command.applicationId === "molecule-studio")
     || !command.config || typeof command.config !== "object" || Array.isArray(command.config)
     || ![command.x ?? 70, command.y ?? 7, command.width ?? 1140, command.height ?? 706].every(value => typeof value === "number" && Number.isFinite(value))
     || (command.permissions !== undefined && (!command.permissions || typeof command.permissions !== "object" || Array.isArray(command.permissions) || typeof (command.permissions as Record<string, unknown>).allowInteraction !== "boolean" || typeof (command.permissions as Record<string, unknown>).allowAssistance !== "boolean"))

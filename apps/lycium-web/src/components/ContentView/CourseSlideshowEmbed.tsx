@@ -9,8 +9,10 @@ export default function CourseSlideshowEmbed({ block, interactiveApplications = 
     : typeof block.title === "string" ? block.title : "";
   return <NativeApplicationEmbed
     applicationId="slideshow"
+    responsivePresentation
+    height={640}
     title={presentationTitle ? `Lecture: ${presentationTitle.slice(0, 180)}` : "Course lecture presentation"}
-    config={{ presentationDocument: block.presentationDocument, presentationRef: block.presentationRef, presentationVersion: block.presentationVersion, slideIndices: block.slideIndices, utilityInitialInput: block.utilityInitialInput }}
+    config={{ presentationDocument: block.presentationDocument, presentationRef: block.presentationRef, presentationVersion: block.presentationVersion, slideIndices: block.slideIndices, utilityInitialInput: block.utilityInitialInput, applicationLayout: "responsive" }}
     permissions={{ allowInteraction: interactiveApplications, allowAssistance: interactiveApplications }}
   />;
 }

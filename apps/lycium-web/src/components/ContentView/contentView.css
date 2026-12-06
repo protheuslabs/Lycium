@@ -11,6 +11,16 @@
   color: var(--lycium-color-text);
   overflow-wrap: anywhere;
 }
+.content-view--artifact {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 88rem;
+  padding-inline: clamp(1rem, 2.5vw, 2.5rem);
+}
+.content-view--artifact .section-content { max-width: 84rem; }
+.content-view--artifact .course-slideshow { width: 100%; }
+.content-view--artifact .reader-header { margin-bottom: 1rem; padding-bottom: .75rem; }
+.content-view--artifact .reader-header h1 { margin-block: .5rem; font-size: clamp(1.5rem, 2.5vw, 2rem); }
 .reader-header {
   margin-bottom: 2.5rem;
   padding-bottom: 1.5rem;

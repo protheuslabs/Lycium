@@ -39,6 +39,16 @@ describe("Slideshow agent lock enforcement", () => {
     expect(result.document.assets).toHaveLength(1);
   });
 
+  it("inserts Molecule Studio as an interactive native application with a reproducible document", () => {
+    const document = createSlideshowDocument(), slideId = document.slides[0]!.id, api = new SlideshowApi(document);
+    const moleculeDocument = { version: 1, atoms: [{ id: "h-1", element: "H", formalCharge: 0, lonePairs: 0, x: 0, y: 0 }], bonds: [] };
+    const inserted = api.execute({ operation: "insertApplication", slideId, applicationId: "molecule-studio", config: { moleculeDocument } });
+    expect(inserted.ok).toBe(true);
+    expect(inserted.document.slides[0]!.objects.find(object => object.type === "slide-application")).toMatchObject({ applicationId: "molecule-studio", interactionMode: "interactive", config: { moleculeDocument } });
+    const invalid = api.execute({ operation: "insertApplication", slideId, applicationId: "molecule-studio", config: {}, interactionMode: "unknown" as "interactive" });
+    expect(invalid.ok).toBe(false);
+  });
+
   it("rejects updates and deletion of locked slide backgrounds", () => {
     const document = createSlideshowDocument(), slide = createSlide("blank");
     const background = { ...createObject("image", { x: 0, y: 0, width: 1280, height: 720, assetId: "pdf-page", locked: true }), id: "locked-page", instanceId: "locked-instance", lineageId: "locked-lineage" };
