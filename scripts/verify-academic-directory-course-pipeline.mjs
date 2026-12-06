@@ -50,7 +50,10 @@ const electronicStructureModule = version.document.modules.find(module => module
 if (!electronicStructureModule) throw new Error("The published course is missing the electronic-structure lecture module.");
 const requiredArtifacts = [
   { id: "chem1210-electronic-structure-periodicity-v1", type: "slideshow", revision: 1 },
-  { id: "assessment-chem1210-electronic-structure-periodicity-v1", type: "assessment", revision: 1 },
+  { id: "assessment-chem1210-electronic-structure-reading-v1", type: "assessment", revision: 1 },
+  { id: "assessment-chem1210-electronic-structure-practical-v1", type: "assessment", revision: 1 },
+  { id: "assessment-chem1210-electronic-structure-written-v1", type: "assessment", revision: 1 },
+  { id: "assessment-chem1210-electronic-structure-check-v1", type: "assessment", revision: 1 },
 ];
 const artifactResults = await Promise.all(requiredArtifacts.map(async artifact => {
   const [rows, versions] = await Promise.all([

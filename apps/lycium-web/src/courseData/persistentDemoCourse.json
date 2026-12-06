@@ -939,10 +939,27 @@
           ]
         },
         {
-          "id": "electronic-structure-periodicity-assessment",
-          "title": "Independent practice and assessment",
           "pageType": "apply",
-          "description": "Complete the assigned source reading, an Atom Studio practical, a deterministic self-check, and a written transfer response.",
+          "sourceIds": [
+            "library-source:section:louis-general-chemistry-section-3-4",
+            "library-source:section:louis-general-chemistry-section-3-5"
+          ],
+          "id": "electronic-structure-reading",
+          "title": "Assigned Reading — Electron Configuration",
+          "sectionType": "assignment",
+          "estimatedMinutes": 15,
+          "description": "Read the assigned sections on electron configuration and periodic trends.",
+          "learningObjectives": [
+            "Explain electron-configuration patterns using the assigned source."
+          ],
+          "content": [
+            {
+              "type": "assessmentActivity",
+              "title": "Assigned Reading — Electron Configuration",
+              "assessmentRef": "assessment-chem1210-electronic-structure-reading-v1",
+              "assessmentVersion": 1
+            }
+          ],
           "metadata": {
             "generationOutline": {
               "plannedConceptKeywords": [
@@ -959,24 +976,156 @@
               "contentComposition": "independent-artifacts-v1",
               "authorship": "supervised-agent-authored",
               "reviewStatus": "needs-human-review"
+            },
+            "assessmentComposition": {
+              "mode": "single-activity",
+              "activityType": "reader",
+              "authorship": "supervised-agent-authored",
+              "reviewStatus": "needs-human-review"
             }
-          },
-          "learningObjectives": [
-            "Apply configuration rules to representative atoms.",
-            "Explain property trends using electron structure."
-          ],
+          }
+        },
+        {
+          "pageType": "apply",
           "sourceIds": [
             "library-source:section:louis-general-chemistry-section-3-4",
             "library-source:section:louis-general-chemistry-section-3-5"
           ],
+          "id": "electronic-structure-practical",
+          "title": "Practical — Construct Chlorine-37",
+          "sectionType": "assignment",
+          "estimatedMinutes": 15,
+          "description": "Construct and verify a neutral chlorine-37 atom in Atom Studio.",
+          "learningObjectives": [
+            "Apply configuration rules to a representative atom."
+          ],
           "content": [
             {
               "type": "assessmentActivity",
-              "title": "Electronic Structure and Periodicity · Module Assessment",
-              "assessmentRef": "assessment-chem1210-electronic-structure-periodicity-v1",
+              "title": "Practical — Construct Chlorine-37",
+              "assessmentRef": "assessment-chem1210-electronic-structure-practical-v1",
               "assessmentVersion": 1
             }
-          ]
+          ],
+          "metadata": {
+            "generationOutline": {
+              "plannedConceptKeywords": [
+                "configuration",
+                "subshell",
+                "shielding",
+                "periodic trend",
+                "model limitation"
+              ],
+              "plannedSourceIds": [
+                "library-source:section:louis-general-chemistry-section-3-4",
+                "library-source:section:louis-general-chemistry-section-3-5"
+              ],
+              "contentComposition": "independent-artifacts-v1",
+              "authorship": "supervised-agent-authored",
+              "reviewStatus": "needs-human-review"
+            },
+            "assessmentComposition": {
+              "mode": "single-activity",
+              "activityType": "atom",
+              "authorship": "supervised-agent-authored",
+              "reviewStatus": "needs-human-review"
+            }
+          }
+        },
+        {
+          "pageType": "apply",
+          "sourceIds": [
+            "library-source:section:louis-general-chemistry-section-3-4",
+            "library-source:section:louis-general-chemistry-section-3-5"
+          ],
+          "id": "electronic-structure-written-assignment",
+          "title": "Written Assignment — Explain Periodic Trends",
+          "sectionType": "assignment",
+          "estimatedMinutes": 15,
+          "description": "Explain periodic trends using shell number, shielding, and valence-electron attraction.",
+          "learningObjectives": [
+            "Explain property trends using electron structure."
+          ],
+          "content": [
+            {
+              "type": "assessmentActivity",
+              "title": "Written Assignment — Explain Periodic Trends",
+              "assessmentRef": "assessment-chem1210-electronic-structure-written-v1",
+              "assessmentVersion": 1
+            }
+          ],
+          "metadata": {
+            "generationOutline": {
+              "plannedConceptKeywords": [
+                "configuration",
+                "subshell",
+                "shielding",
+                "periodic trend",
+                "model limitation"
+              ],
+              "plannedSourceIds": [
+                "library-source:section:louis-general-chemistry-section-3-4",
+                "library-source:section:louis-general-chemistry-section-3-5"
+              ],
+              "contentComposition": "independent-artifacts-v1",
+              "authorship": "supervised-agent-authored",
+              "reviewStatus": "needs-human-review"
+            },
+            "assessmentComposition": {
+              "mode": "single-activity",
+              "activityType": "response",
+              "authorship": "supervised-agent-authored",
+              "reviewStatus": "needs-human-review"
+            }
+          }
+        },
+        {
+          "pageType": "apply",
+          "sourceIds": [
+            "library-source:section:louis-general-chemistry-section-3-4",
+            "library-source:section:louis-general-chemistry-section-3-5"
+          ],
+          "id": "electronic-structure-knowledge-check",
+          "title": "Knowledge Check — Electronic Structure",
+          "sectionType": "assessment",
+          "estimatedMinutes": 10,
+          "description": "Check understanding of electron configuration and periodic trends with deterministic self-study questions.",
+          "learningObjectives": [
+            "Apply configuration rules to representative atoms.",
+            "Explain property trends using electron structure."
+          ],
+          "content": [
+            {
+              "type": "assessmentActivity",
+              "title": "Knowledge Check — Electronic Structure",
+              "assessmentRef": "assessment-chem1210-electronic-structure-check-v1",
+              "assessmentVersion": 1
+            }
+          ],
+          "metadata": {
+            "generationOutline": {
+              "plannedConceptKeywords": [
+                "configuration",
+                "subshell",
+                "shielding",
+                "periodic trend",
+                "model limitation"
+              ],
+              "plannedSourceIds": [
+                "library-source:section:louis-general-chemistry-section-3-4",
+                "library-source:section:louis-general-chemistry-section-3-5"
+              ],
+              "contentComposition": "independent-artifacts-v1",
+              "authorship": "supervised-agent-authored",
+              "reviewStatus": "needs-human-review"
+            },
+            "assessmentComposition": {
+              "mode": "single-activity",
+              "activityType": "quiz",
+              "authorship": "supervised-agent-authored",
+              "reviewStatus": "needs-human-review"
+            }
+          }
         },
         {
           "id": "electronic-structure-periodicity-summary",

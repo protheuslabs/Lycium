@@ -1,0 +1,53 @@
+{
+  "id": "assessment-chem1210-electronic-structure-written-v1",
+  "artifact_type": "assessment",
+  "title": "Written Assignment — Explain Periodic Trends",
+  "description": "Explain periodic trends from electron structure.",
+  "visibility": "public",
+  "discoverable": false,
+  "revision": 1,
+  "document": {
+    "format": "lycium-assessment",
+    "version": 1,
+    "id": "assessment-chem1210-electronic-structure-written-v1",
+    "revision": 1,
+    "title": "Written Assignment — Explain Periodic Trends",
+    "description": "Explain periodic trends from electron structure.",
+    "grading": "ungraded",
+    "completionPolicy": "all_tasks",
+    "tasks": [
+      {
+        "id": "written-transfer",
+        "type": "response",
+        "title": "Explain a trend from structure",
+        "instructions": "Write a short causal explanation, not only the direction of a memorized trend.",
+        "prompt": "Compare the general atomic-radius and first-ionization-energy trends down a main-group column. Explain both using shell number, shielding, and the attraction on a valence electron. Name one reason a local exception may occur.",
+        "required": true
+      }
+    ]
+  },
+  "source_references": [
+    {
+      "publicationId": "louis-general-chemistry-science-majors",
+      "editionId": "louis-general-chemistry-2022-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4",
+      "sectionId": "louis-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4-section-3-5",
+      "pages": [
+        244,
+        254
+      ],
+      "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+      "license": "CC-BY-4.0",
+      "evidenceBlockIds": [
+        "block-2b571436dd4ae9bf7316"
+      ]
+    }
+  ],
+  "metadata": {
+    "authorship": "supervised-human-agent-authored",
+    "reviewStatus": "needs-human-review",
+    "workflow": "course-production-benchmark-v1",
+    "model": "none; live provider unavailable",
+    "activityType": "response",
+    "splitFrom": "assessment-chem1210-electronic-structure-periodicity-v1"
+  }
+}

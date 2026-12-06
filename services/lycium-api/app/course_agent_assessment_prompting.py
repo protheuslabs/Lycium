@@ -138,7 +138,7 @@ def _staged_quiz_messages(
             "role": "system",
             "content": (
                 f"{load_behavioral_contract('module_quiz_assessment')}\n\n"
-                "Return one JSON object for one Apply section. Prefer a standalone Assessment V1 document in the top-level assessmentDocument property, composed from supported task types (quiz, atom, response, reader, video) as educationally appropriate. "
+                "Return one JSON object for one coherent Apply activity. Use supported Assessment V1 task types (quiz, atom, response, reader, video) as appropriate, but ordinary course assignments must not combine different activity types in one section: the course workflow will split heterogeneous task groups into independently navigable sections. Keep multiple questions or exercises of the same activity type together. "
                 "Keep written response, reading, and video activities ungraded unless an implemented deterministic grader exists. Native-tool tasks must use the registered tool's validated initial document and supported deterministic requirements. "
                 "Return the complete validated Assessment V1 document only as the assessmentDocument working artifact; the course wrapper will contain only its versioned reference. "
                 "Assess only what the actual supplied instructional artifacts teach. When project, lab, simulation, portfolio, or submission grading is required, use the existing project-section workflow instead."
@@ -167,7 +167,7 @@ def _staged_quiz_messages(
                         "quiz block, or questions; the assessment references the course content itself and should not render a source footer."
                     ),
                     "assessment_scope_rule": (
-                        "Choose among implemented Assessment V1 task types according to the planned objectives and learner activity. "
+                        "Choose among implemented Assessment V1 task types according to the planned objectives and learner activity. A normal assignment section contains only one task type. Multiple task types are permitted only for an intentionally integrated examination, multipart problem, practical, or project; such a decision requires an explicit pedagogical rationale in assessmentComposition.mode='integrated' and assessmentComposition.rationale. Never use an integrated document to bundle unrelated activities. "
                         "If a desired rubric grader or instrument mode is unsupported, use an honest ungraded response/practice alternative or record a capability gap. Do not claim unsupported grading."
                     ),
                     "instructional_artifact_rule": (
@@ -192,9 +192,6 @@ def _staged_quiz_messages(
                             "completionPolicy": "all_tasks",
                             "tasks": [
                                 {"id": "quiz-1", "type": "quiz", "title": "Knowledge check", "instructions": "Apply the taught method.", "data": {"questions": [{"id": "q1", "question": "Question taught in the supplied lesson", "options": ["Correct", "Plausible distractor"], "answers": [0]}]}},
-                                {"id": "response-1", "type": "response", "title": "Explain", "instructions": "Explain your reasoning.", "prompt": "Explain the result.", "required": True},
-                                {"id": "reading-1", "type": "reader", "title": "Assigned reading", "instructions": "Read the assigned excerpt.", "reference": {"publicationId": "verified-publication-id", "mode": "excerpt", "startPdfPage": 10, "endPdfPage": 12}, "required": True},
-                                {"id": "video-1", "type": "video", "title": "Demonstration", "instructions": "Watch the assigned clip.", "reference": {"url": "https://example.org/verified-video", "mode": "excerpt", "startSeconds": 30, "endSeconds": 90}, "required": True},
                             ],
                         },
                         "content": [],

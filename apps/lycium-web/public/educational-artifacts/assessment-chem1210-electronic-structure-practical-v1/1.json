@@ -1,0 +1,67 @@
+{
+  "id": "assessment-chem1210-electronic-structure-practical-v1",
+  "artifact_type": "assessment",
+  "title": "Practical — Construct Chlorine-37",
+  "description": "Build and verify a neutral chlorine-37 atom in Atom Studio.",
+  "visibility": "public",
+  "discoverable": false,
+  "revision": 1,
+  "document": {
+    "format": "lycium-assessment",
+    "version": 1,
+    "id": "assessment-chem1210-electronic-structure-practical-v1",
+    "revision": 1,
+    "title": "Practical — Construct Chlorine-37",
+    "description": "Build and verify a neutral chlorine-37 atom in Atom Studio.",
+    "grading": "ungraded",
+    "completionPolicy": "all_tasks",
+    "tasks": [
+      {
+        "id": "chlorine-37-atom-practical",
+        "type": "atom",
+        "title": "Construct chlorine-37",
+        "instructions": "In Atom Studio, construct a neutral chlorine-37 atom. Set the nucleus and electron count; use the ground-state configuration view to check your arrangement. Then explain separately why changing only neutron count would not change the element.",
+        "initialDocument": {
+          "version": 1,
+          "protons": 0,
+          "neutrons": 0,
+          "electrons": 0,
+          "orbitals": [],
+          "orbitalSource": "generated"
+        },
+        "requirements": {
+          "protons": 17,
+          "neutrons": 20,
+          "electrons": 17,
+          "requireGroundState": true
+        }
+      }
+    ]
+  },
+  "source_references": [
+    {
+      "publicationId": "louis-general-chemistry-science-majors",
+      "editionId": "louis-general-chemistry-2022-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4",
+      "sectionId": "louis-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4-section-3-4",
+      "pages": [
+        228,
+        243
+      ],
+      "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+      "license": "CC-BY-4.0",
+      "evidenceBlockIds": [
+        "block-edf5eea5c20b64efbeda",
+        "block-2993fadbfc8abb08877b",
+        "block-bc59e8a89b849b1de5fd"
+      ]
+    }
+  ],
+  "metadata": {
+    "authorship": "supervised-human-agent-authored",
+    "reviewStatus": "needs-human-review",
+    "workflow": "course-production-benchmark-v1",
+    "model": "none; live provider unavailable",
+    "activityType": "atom",
+    "splitFrom": "assessment-chem1210-electronic-structure-periodicity-v1"
+  }
+}

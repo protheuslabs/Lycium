@@ -7,7 +7,10 @@ const coursePath = path.join(root, "apps/lycium-web/src/courseData/persistentDem
 const courseData = JSON.parse(await readFile(coursePath, "utf8"));
 const artifactPaths = [
   "apps/lycium-web/public/educational-artifacts/chem1210-electronic-structure-periodicity-v1/1.json",
-  "apps/lycium-web/public/educational-artifacts/assessment-chem1210-electronic-structure-periodicity-v1/1.json",
+  "apps/lycium-web/public/educational-artifacts/assessment-chem1210-electronic-structure-reading-v1/1.json",
+  "apps/lycium-web/public/educational-artifacts/assessment-chem1210-electronic-structure-practical-v1/1.json",
+  "apps/lycium-web/public/educational-artifacts/assessment-chem1210-electronic-structure-written-v1/1.json",
+  "apps/lycium-web/public/educational-artifacts/assessment-chem1210-electronic-structure-check-v1/1.json",
 ];
 const artifactManifests = await Promise.all(artifactPaths.map(async (relativePath) => JSON.parse(await readFile(path.join(root, relativePath), "utf8"))));
 const baseUrl = (process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").replace(/\/$/, "");
@@ -30,7 +33,8 @@ async function request(resource, options = {}) {
 if (!/^https:\/\//.test(baseUrl) || !secret) throw new Error("Course publishing requires the hosted Supabase URL and server-side secret key.");
 
 // Course publication checks that each pinned artifact revision already exists
-// in the hosted repository. Publish these two checked-in revisions first.
+// in the hosted repository. Publish the checked-in slideshow and four
+// single-activity assessment revisions before the course wrapper.
 // The author UUID is inherited from the existing, user-owned course artifact;
 // service-role publication must not invent a second owner identity.
 const existingAuthorRows = await request("lycium_educational_artifacts?select=owner_user_id&id=eq.chemistry-stoichiometry-quantities-v1&limit=1");

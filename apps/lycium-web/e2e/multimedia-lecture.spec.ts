@@ -107,11 +107,14 @@ test("CHEM 1210 electronic structure lecture, native explorations, and assessmen
   }
   await page.setViewportSize({ width: 1280, height: 800 });
 
-  await openSection(page, /3\.2 Independent practice and assessment/);
-  const assessment = page.frameLocator('iframe[title="Electronic Structure and Periodicity · Module Assessment"]');
+  await openSection(page, /3\.5 Knowledge Check — Electronic Structure/);
+  const assessment = page.frameLocator('iframe[title="Knowledge Check — Electronic Structure"]');
   await expect(assessment.getByText("Graded self-study")).toBeVisible();
   await expect(assessment.getByText("not independently verified academic results")).toBeVisible();
-  const practicalAtom = assessment.frameLocator('iframe[title="Atom Studio practical assessment"]');
+  await openSection(page, /3\.3 Practical — Construct Chlorine-37/);
+  const practical = page.frameLocator('iframe[title="Practical — Construct Chlorine-37"]');
+  await expect(practical.getByText("Ungraded assignment")).toBeVisible();
+  const practicalAtom = practical.frameLocator('iframe[title="Atom Studio practical assessment"]');
   await expect(practicalAtom.getByRole("application", { name: "Atomic construction canvas" })).toBeVisible();
 
   await page.setViewportSize({ width: 390, height: 844 });

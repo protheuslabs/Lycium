@@ -107,6 +107,7 @@ Use this skill to make Lycium courses that are teachable, source-backed, and ren
    - Slide notes are the substantive, source-grounded spoken teaching script and learner transcript. Explain reasoning, terminology, examples, misconceptions, and relationships. Notes must complement visible slide content, not repeat it. Do not use brief presenter reminders, arbitrary word counts, or filler.
 9. Generate independent Assessments from actual instruction.
    - Stage 3 should receive the actual preceding slides and scripts, assigned readings, worked examples, prerequisites, objectives, and prior assignments. Retrieve more relevant Library passages when the current source packet is insufficient; do not assess unsupported material.
+   - Plan reading, practical, written, and knowledge-check assignments as independent sections with separate completion state. Ordinary Assessment artifacts contain one activity type; the generation workflow splits heterogeneous task groups. Preserve mixed task types only for explicitly justified integrated assessments.
    - Use only implemented Assessment task types and validation. Distinguish self-study scores from independently verified academic grades.
 10. Preserve concept and summary information as metadata.
    - Do not require standalone concept-card blocks or article-style course content. Keep competency and objective mappings available for generation, search, and assessment alignment.

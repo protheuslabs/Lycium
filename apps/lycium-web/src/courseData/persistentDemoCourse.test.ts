@@ -11,6 +11,10 @@ import stoichiometryPracticeArtifact from "../../public/educational-artifacts/as
 import stoichiometryQuizArtifact from "../../public/educational-artifacts/assessment-chemistry-stoichiometry-check-v1/1.json";
 import electronicStructureArtifact from "../../public/educational-artifacts/chem1210-electronic-structure-periodicity-v1/1.json";
 import electronicStructureAssessmentArtifact from "../../public/educational-artifacts/assessment-chem1210-electronic-structure-periodicity-v1/1.json";
+import electronicStructureReadingArtifact from "../../public/educational-artifacts/assessment-chem1210-electronic-structure-reading-v1/1.json";
+import electronicStructurePracticalArtifact from "../../public/educational-artifacts/assessment-chem1210-electronic-structure-practical-v1/1.json";
+import electronicStructureWrittenArtifact from "../../public/educational-artifacts/assessment-chem1210-electronic-structure-written-v1/1.json";
+import electronicStructureCheckArtifact from "../../public/educational-artifacts/assessment-chem1210-electronic-structure-check-v1/1.json";
 import { parseAssessmentDocument } from "../components/Assessments/assessmentModel";
 import { parseSlideshow } from "../components/Slideshow/slideshowModel";
 
@@ -136,10 +140,20 @@ describe("artifact-first general chemistry production sample", () => {
   it("validates the Utah CHEM 1210 electronic-structure production benchmark and its independent artifacts", () => {
     const lecture = parseSlideshow(electronicStructureArtifact.document);
     const assessment = parseAssessmentDocument(electronicStructureAssessmentArtifact.document);
+    const reading = parseAssessmentDocument(electronicStructureReadingArtifact.document);
+    const practicalAssessment = parseAssessmentDocument(electronicStructurePracticalArtifact.document);
+    const written = parseAssessmentDocument(electronicStructureWrittenArtifact.document);
+    const knowledgeCheck = parseAssessmentDocument(electronicStructureCheckArtifact.document);
     const module = courseData.modules.find(item => item.id === "module-electronic-structure-periodicity");
     expect(module).toBeDefined();
     expect(module?.sections.at(-1)?.sectionType).toBe("summary");
-    expect(module?.sections.map(section => section.content[0]?.type)).toEqual(["slideshow", "assessmentActivity", "slideshow"]);
+    expect(module?.sections.map(section => section.content[0]?.type)).toEqual(["slideshow", "assessmentActivity", "assessmentActivity", "assessmentActivity", "assessmentActivity", "slideshow"]);
+    expect(module?.sections.slice(1, 5).map(section => section.title)).toEqual([
+      "Assigned Reading — Electron Configuration", "Practical — Construct Chlorine-37",
+      "Written Assignment — Explain Periodic Trends", "Knowledge Check — Electronic Structure",
+    ]);
+    expect(module?.sections.slice(1, 5).map(section => "estimatedMinutes" in section ? section.estimatedMinutes : undefined)).toEqual([15, 15, 15, 10]);
+    expect([reading, practicalAssessment, written, knowledgeCheck].map(document => document.tasks.map(task => task.type))).toEqual([["reader"], ["atom"], ["response"], ["quiz"]]);
     expect(lecture.slides).toHaveLength(24);
     expect(lecture.authoringMetadata).toMatchObject({ targetInstructionalMinutes: 50, reviewStatus: "needs-human-review" });
     expect(lecture.sourceReferences).toEqual(expect.arrayContaining([
@@ -162,10 +176,11 @@ describe("artifact-first general chemistry production sample", () => {
       "phosphorus-3p-electron-1", "phosphorus-3p-electron-2", "phosphorus-3p-electron-3",
     ]);
     expect(boardStates[0]?.objects.map(object => object.id)).toEqual(expect.arrayContaining(boardStates[1]?.objects.filter(object => object.type !== "stroke").map(object => object.id) ?? []));
-    const practical = assessment.tasks.find(task => task.id === "chlorine-37-atom-practical");
+    const practical = practicalAssessment.tasks.find(task => task.id === "chlorine-37-atom-practical");
     expect(practical).toMatchObject({ type: "atom", requirements: { protons: 17, neutrons: 20, electrons: 17, requireGroundState: true } });
     expect(assessmentArtifactMetadata(electronicStructureArtifact)).toMatchObject({ authorship: "supervised-human-agent-authored", model: "none; live provider unavailable" });
-    expect(electronicStructureAssessmentArtifact.document.description).toContain("not independently verified academic results");
+    expect(knowledgeCheck.description).toContain("not independently verified academic results");
+    expect(assessment.tasks.map(task => task.type)).toEqual(["quiz", "atom", "reader", "response"]); // retained historical revision
   });
 });
 

@@ -46,15 +46,54 @@ def test_generated_quiz_is_packaged_as_a_standalone_assessment_reference() -> No
         "content": [{"type": "quiz", "title": "Mole relationships", "questions": [{"id": "q1", "question": "What is one mole?", "options": ["A counting unit", "A mass unit"], "answers": [0]}]}],
     }
     wrapped = _course_assessment_reference(section, plan={"id": "chem-101"}, module_id="module-2", module_title="Stoichiometry")
-    assert len(wrapped["content"]) == 1
-    activity = wrapped["content"][0]
+    assert len(wrapped) == 1
+    activity = wrapped[0]["content"][0]
     assert activity["type"] == "assessmentActivity"
     assessment = activity["assessmentDocument"]
     assert activity["assessmentRef"] == assessment["id"]
     assert activity["assessmentVersion"] == assessment["revision"] == 1
     assert assessment["format"] == "lycium-assessment"
     assert assessment["tasks"][0]["data"]["questions"] == section["content"][0]["questions"]
-    assert "quiz" not in {block["type"] for block in wrapped["content"]}
+    assert "quiz" not in {block["type"] for block in wrapped[0]["content"]}
+
+
+def test_ordinary_heterogeneous_assessment_is_split_into_one_activity_per_course_section() -> None:
+    section = {
+        "id": "module-3-apply",
+        "title": "Apply: Electronic Structure",
+        "pageType": "apply",
+        "sectionType": "assessment",
+        "assessmentDocument": {
+            "format": "lycium-assessment", "version": 1, "id": "draft-m3", "revision": 1,
+                "title": "Apply: Electronic Structure", "description": "Apply the lesson.", "grading": "graded", "passingScore": 70,
+            "completionPolicy": "all_tasks", "tasks": [
+                {"id": "read", "type": "reader", "title": "Read", "instructions": "Read the assigned sections.", "reference": {"publicationId": "open-book"}, "required": True},
+                {"id": "atom", "type": "atom", "title": "Build chlorine-37", "instructions": "Construct the isotope.", "initialDocument": {"version": 1, "protons": 0, "neutrons": 0, "electrons": 0, "orbitals": [], "orbitalSource": "generated"}, "requirements": {"protons": 17, "neutrons": 20, "electrons": 17}},
+                {"id": "write", "type": "response", "title": "Explain a trend", "instructions": "Explain the cause.", "prompt": "Explain the trend.", "required": True},
+                {"id": "quiz", "type": "quiz", "title": "Check", "instructions": "Choose an answer.", "data": {"questions": [{"question": "Which rule?", "options": ["Hund", "Pauli"], "answers": [0]}]}},
+            ],
+        },
+    }
+    sections = _course_assessment_reference(section, plan={"id": "chem-101"}, module_id="module-3", module_title="Electronic Structure")
+    assert [item["metadata"]["assessmentComposition"]["activityType"] for item in sections] == ["reader", "atom", "response", "quiz"]
+    assert [item["sectionType"] for item in sections] == ["assignment", "assessment", "assignment", "assessment"]
+    assert len({item["content"][0]["assessmentRef"] for item in sections}) == 4
+    assert all(len(item["content"][0]["assessmentDocument"]["tasks"]) == 1 for item in sections)
+
+
+def test_explicit_integrated_assessment_may_retain_heterogeneous_tasks() -> None:
+    section = {
+        "id": "integrated-final", "metadata": {"assessmentComposition": {"mode": "integrated", "rationale": "Learners build a model and explain the same integrated case."}},
+        "assessmentDocument": {
+            "format": "lycium-assessment", "version": 1, "id": "integrated-final", "revision": 1,
+            "title": "Integrated final", "description": "One integrated case.", "grading": "ungraded", "completionPolicy": "all_tasks",
+            "tasks": [{"id": "read", "type": "reader", "title": "Inspect data", "instructions": "Read.", "reference": {"publicationId": "open-book"}, "required": True}, {"id": "response", "type": "response", "title": "Explain", "instructions": "Explain.", "prompt": "Explain the case.", "required": True}],
+        },
+    }
+    sections = _course_assessment_reference(section, plan={"id": "chem-101"}, module_id="module-final", module_title="Integrated Final")
+    assert len(sections) == 1
+    assert sections[0]["metadata"]["assessmentComposition"]["mode"] == "integrated"
+    assert [task["type"] for task in sections[0]["content"][0]["assessmentDocument"]["tasks"]] == ["reader", "response"]
 
 
 def test_standalone_assessment_identity_is_stable_and_namespaced_by_course_and_module() -> None:
@@ -106,3 +145,20 @@ def test_quality_evaluation_reads_question_evidence_from_standalone_assessments(
     assert report["metrics"]["questionCount"] == 1
     assert report["metrics"]["validQuestionRatio"] == 1
     assert report["metrics"]["masteryEvidenceCoverage"] == 1
+
+
+def test_quality_evaluation_rejects_unjustified_mixed_tasks_in_new_course_sections() -> None:
+    assessment = {
+        "format": "lycium-assessment", "version": 1, "id": "mixed", "revision": 1,
+        "title": "Mixed", "description": "", "grading": "ungraded", "completionPolicy": "all_tasks",
+        "tasks": [
+            {"id": "r", "type": "reader", "title": "Read", "instructions": "Read.", "reference": {"publicationId": "book"}, "required": True},
+            {"id": "w", "type": "response", "title": "Explain", "instructions": "Explain.", "prompt": "Explain.", "required": True},
+        ],
+    }
+    course = {"metadata": {"contentComposition": "independent-artifacts-v1"}, "modules": [{"sections": [{"pageType": "apply", "content": [{"type": "assessmentActivity", "assessmentDocument": assessment}]}]}]}
+    report = _eval_assessment(course)
+    assert any("heterogeneous Assessment tasks" in finding["message"] for finding in report["findings"])
+    course["modules"][0]["sections"][0]["metadata"] = {"assessmentComposition": {"mode": "integrated", "rationale": "Learners read and respond to one integrated evidence case."}}
+    report = _eval_assessment(course)
+    assert not any("heterogeneous Assessment tasks" in finding["message"] for finding in report["findings"])

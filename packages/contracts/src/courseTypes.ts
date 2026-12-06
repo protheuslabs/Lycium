@@ -232,6 +232,7 @@ export type LyciumCourseSection = {
   sectionType?: LyciumSectionType;
   estimatedMinutes?: number;
   estimatedHours?: number;
+  metadata?: Record<string, unknown>;
 };
 
 export type LyciumCourseModule = {

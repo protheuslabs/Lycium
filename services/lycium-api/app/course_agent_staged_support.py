@@ -32,7 +32,12 @@ def _assessment_document_for_course_section(section: dict, *, plan: dict, module
     """Accept a directly authored Assessment V1 document, with the legacy quiz packager as fallback."""
     authored = section.get("assessmentDocument")
     if isinstance(authored, dict):
-        error = _validate_generated_assessment_document(authored)
+        authored_tasks = authored.get("tasks") if isinstance(authored.get("tasks"), list) else []
+        authored_types = {task.get("type") for task in authored_tasks if isinstance(task, dict)}
+        metadata = section.get("metadata") if isinstance(section.get("metadata"), dict) else {}
+        composition = metadata.get("assessmentComposition") if isinstance(metadata.get("assessmentComposition"), dict) else {}
+        may_split = len(authored_types) > 1 and composition.get("mode") != "integrated"
+        error = None if may_split else _validate_generated_assessment_document(authored)
         if error:
             raise ValueError(error)
         assessment = dict(authored)
@@ -106,21 +111,59 @@ def _validate_generated_assessment_document(value: dict) -> str | None:
     return None
 
 
-def _course_assessment_reference(section: dict, *, plan: dict, module_id: str, module_title: str) -> dict:
+def _course_assessment_reference(section: dict, *, plan: dict, module_id: str, module_title: str) -> list[dict]:
     assessment = _assessment_document_for_course_section(section, plan=plan, module_id=module_id, module_title=module_title)
     if assessment is None:
-        return section
-    return {
-        **section,
-        "content": [{
+        return [section]
+
+    tasks = assessment["tasks"]
+    task_types = list(dict.fromkeys(task["type"] for task in tasks))
+    metadata = section.get("metadata") if isinstance(section.get("metadata"), dict) else {}
+    composition = metadata.get("assessmentComposition") if isinstance(metadata.get("assessmentComposition"), dict) else {}
+    integrated = composition.get("mode") == "integrated" and isinstance(composition.get("rationale"), str) and len(composition["rationale"].strip()) >= 30
+    groups = [tasks] if len(task_types) <= 1 or integrated else [[task for task in tasks if task["type"] == task_type] for task_type in task_types]
+    labels = {"reader": "Assigned reading", "atom": "Practical", "response": "Written assignment", "quiz": "Knowledge check", "video": "Assigned video"}
+    sections = []
+    for group in groups:
+        task_type = group[0]["type"]
+        activity_label = labels.get(task_type, "Assignment")
+        group_document = {**assessment, "tasks": group}
+        if task_type in {"reader", "video", "response"}:
+            group_document["grading"] = "ungraded"
+            group_document.pop("passingScore", None)
+        error = _validate_generated_assessment_document(group_document)
+        if error:
+            raise ValueError(error)
+        is_split = len(groups) > 1
+        section_id = f"{section.get('id') or module_id}-{task_type}" if is_split else str(section.get("id") or f"{module_id}-apply")
+        section_title = f"{activity_label} — {module_title}" if is_split else str(section.get("title") or assessment["title"])
+        group_document["title"] = section_title
+        if is_split:
+            group_document["description"] = f"{activity_label} activity for {module_title}. {str(assessment.get('description') or '').strip()}".strip()
+        course_identity = str(plan.get("id") or plan.get("courseId") or plan.get("title") or "course")
+        identity_material = json.dumps([course_identity, str(module_id), section_id], ensure_ascii=False, separators=(",", ":"))
+        group_document["id"] = "assessment-" + hashlib.sha256(identity_material.encode("utf-8")).hexdigest()[:32]
+        group_document["revision"] = 1
+        activity = {
             "type": "assessmentActivity",
-            "title": assessment["title"],
-            "assessmentRef": assessment["id"],
-            "assessmentVersion": assessment["revision"],
-            # Legacy/generated working snapshot; publication persists it independently and removes it from the course wrapper.
-            "assessmentDocument": assessment,
-        }],
-    }
+            "title": section_title,
+            "assessmentRef": group_document["id"],
+            "assessmentVersion": group_document["revision"],
+            # The publisher persists this working snapshot as its own immutable revision.
+            "assessmentDocument": group_document,
+        }
+        sections.append({
+            **section,
+            "id": section_id,
+            "title": section_title,
+            "sectionType": "assessment" if group_document["grading"] == "graded" else "assignment",
+            "metadata": {
+                **metadata,
+                **({} if not is_split else {"assessmentComposition": {"mode": "single-activity", "activityType": task_type}}),
+            },
+            "content": [activity],
+        })
+    return sections
 
 
 def _with_generation_outline_metadata(
@@ -613,9 +656,9 @@ def _generate_module_bundle(
             f"Generated standalone assessment failed validation: {exc}",
             trace={"stages": [*stages, {"stage": quiz_stage, "status": "failed_validation", "error": str(exc)}]},
         ) from exc
-    sections.append(quiz_section)
+    sections.extend(quiz_section)
     module_usage.append({"stage": quiz_stage, "usage": quiz_response.get("usage", {})})
-    stages.append({"stage": quiz_stage, "status": "passed", "section_id": quiz_section.get("id"), **_source_context_stats(quiz_source_context)})
+    stages.append({"stage": quiz_stage, "status": "passed", "section_ids": [section.get("id") for section in quiz_section], **_source_context_stats(quiz_source_context)})
 
     summary_stage = f"module_{module_number}_summary"
     summary_source_context = compact_source_context_for_stage(

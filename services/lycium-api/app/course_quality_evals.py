@@ -263,6 +263,16 @@ def _eval_assessment(course: dict[str, Any]) -> dict[str, Any]:
                     else:
                         standalone_assessment_count += 1
                         module_standalone_count += 1
+                        task_types = {task.get("type") for task in tasks if isinstance(task, dict)}
+                        composition = (section.get("metadata") or {}).get("assessmentComposition") if isinstance(section.get("metadata"), dict) else None
+                        explicitly_integrated = (
+                            isinstance(composition, dict)
+                            and composition.get("mode") == "integrated"
+                            and isinstance(composition.get("rationale"), str)
+                            and len(composition["rationale"].strip()) >= 30
+                        )
+                        if artifact_only and len(task_types) > 1 and not explicitly_integrated:
+                            findings.append(_finding("error", "Ordinary course sections must keep heterogeneous Assessment tasks in separate activity sections; integrated assessments require an explicit pedagogical rationale.", f"modules[{module_index}].sections[{section_index}].metadata.assessmentComposition"))
                         for task_index, task in enumerate(tasks, start=1):
                             if not isinstance(task, dict) or task.get("type") not in {"quiz", "atom", "response", "reader", "video"}:
                                 findings.append(_finding("error", "Standalone assessment contains an unsupported task type.", f"modules[{module_index}].sections[{section_index}].assessmentDocument.tasks[{task_index}]"))
