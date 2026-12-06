@@ -54,6 +54,11 @@ def test_standalone_authoring_request_does_not_require_course_or_artifact_ids() 
     assert request.objectives == ["Identify the limiting reactant"]
 
 
+def test_authoring_request_bounds_combined_context_payload() -> None:
+    with pytest.raises(ValueError, match="120 KB"):
+        ArtifactAuthoringRequest(request="Create a science lesson", instructional_artifacts=[{"content": "x" * 125_000}])
+
+
 def test_presentation_contract_accepts_independent_slideshow_document() -> None:
     document = {
         "version": 1,
@@ -149,12 +154,13 @@ def test_authoring_repairs_one_invalid_document_using_deterministic_validation(m
         {"choices": [{"message": {"content": json.dumps({**valid, "slides": [{**valid["slides"][0], "layout": "unsupported"}]})}}], "usage": {"total_tokens": 12}},
         {"choices": [{"message": {"content": json.dumps(valid)}}], "usage": {"total_tokens": 9}},
     ])
-    calls = []
+    calls: list[dict] = []
     monkeypatch.setattr(authoring, "_library_evidence", lambda _request: [])
     monkeypatch.setattr(authoring, "get_agent_provider", lambda _provider: {"defaultModel": "test", "generationAdapter": "openai-chat-completions"})
-    monkeypatch.setattr(authoring, "call_agent_model", lambda *_args, **_kwargs: (calls.append(True), next(responses))[1])
+    monkeypatch.setattr(authoring, "call_agent_model", lambda *_args, **kwargs: (calls.append(kwargs), next(responses))[1])
     result = generate_educational_artifact(kind="slideshow", request=request, provider_id="test", api_key="safe", model=None)
     assert len(calls) == 2
+    assert all(call == {"max_output_tokens": 12000} for call in calls)
     assert result["document"]["id"] == "review"
     assert result["usage"]["total_tokens"] == 21
 
@@ -163,6 +169,8 @@ def test_independent_authoring_routes_use_shared_provider_and_return_reviewable_
     from app import educational_artifact_authoring
     from app.routes import educational_authoring_routes
 
+    monkeypatch.setattr(educational_authoring_routes, "_authenticated_supabase_user", lambda _authorization: "authenticated-user")
+    monkeypatch.setattr(educational_authoring_routes, "_consume_authoring_quota", lambda _user_id: None)
     monkeypatch.setattr(educational_authoring_routes, "require_verified_active_agent_profile", lambda: {"provider_id": "fake", "agent_api_key": "test-secret", "model": "test-model"})
     monkeypatch.setattr(educational_artifact_authoring, "get_agent_provider", lambda _provider: {"id": "fake", "defaultModel": "test-model", "generationAdapter": "openai-chat-completions"})
     monkeypatch.setattr(educational_artifact_authoring, "_library_evidence", lambda _request: [{"citation": {"publicationId": "book-1"}, "text": "Evidence"}])
@@ -171,10 +179,42 @@ def test_independent_authoring_routes_use_shared_provider_and_return_reviewable_
     pending = iter([slideshow, assessment])
     monkeypatch.setattr(educational_artifact_authoring, "call_agent_model", lambda *_args, **_kwargs: {"choices": [{"message": {"content": json.dumps(next(pending))}}]})
 
-    slide_response = client.post("/v1/authoring/presentations", json={"request": "Create a short limiting-reactants review."})
-    assessment_response = client.post("/v1/authoring/assessments", json={"request": "Assess limiting reactants.", "grading": "graded"})
+    headers = {"Authorization": "Bearer user-session"}
+    slide_response = client.post("/v1/authoring/presentations", headers=headers, json={"request": "Create a short limiting-reactants review."})
+    assessment_response = client.post("/v1/authoring/assessments", headers=headers, json={"request": "Assess limiting reactants.", "grading": "graded"})
     assert slide_response.status_code == 200
     assert assessment_response.status_code == 200
     assert slide_response.json()["document"]["id"] == "independent-slides"
     assert assessment_response.json()["document"]["id"] == "independent-assessment"
     assert slide_response.json()["sourceReferences"][0]["publicationId"] == "book-1"
+
+
+def test_independent_authoring_rejects_anonymous_callers_before_reading_provider_credentials(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.routes import educational_authoring_routes
+
+    monkeypatch.setattr(educational_authoring_routes, "_authenticated_supabase_user", lambda _authorization: (_ for _ in ()).throw(__import__("fastapi").HTTPException(status_code=401)))
+    monkeypatch.setattr(educational_authoring_routes, "require_verified_active_agent_profile", lambda: pytest.fail("provider profile must not be read for anonymous requests"))
+    response = client.post("/v1/authoring/presentations", json={"request": "Create a concise review presentation."})
+    assert response.status_code == 401
+
+
+def test_independent_authoring_quota_is_shared_across_calls_and_scopes(monkeypatch: pytest.MonkeyPatch) -> None:
+    from datetime import UTC, datetime
+    from fastapi import HTTPException
+    from app.routes import educational_authoring_routes as routes
+
+    now = datetime(2026, 12, 5, 12, tzinfo=UTC)
+    for _ in range(3):
+        routes._consume_authoring_quota("quota-user", now)
+    with pytest.raises(HTTPException) as error:
+        routes._consume_authoring_quota("quota-user", now)
+    assert error.value.status_code == 429
+    # The rejected fourth request is rolled back from every quota scope.
+    with pytest.raises(HTTPException):
+        routes._consume_authoring_quota("quota-user", now)
+
+    for index in range(27):
+        routes._consume_authoring_quota(f"other-user-{index}", now)
+    with pytest.raises(HTTPException) as global_error:
+        routes._consume_authoring_quota("global-overflow-user", now)
+    assert global_error.value.status_code == 429

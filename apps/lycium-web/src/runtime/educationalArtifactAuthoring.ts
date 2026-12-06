@@ -10,9 +10,9 @@ export type ArtifactAuthoringResponse<T> = {
   model: string;
 };
 
-export async function generateEducationalArtifact<T>(type: "slideshow" | "assessment", request: string): Promise<ArtifactAuthoringResponse<T>> {
+export async function generateEducationalArtifact<T>(type: "slideshow" | "assessment", request: string, accessToken: string): Promise<ArtifactAuthoringResponse<T>> {
   const response = await fetch(`${API_BASE}/v1/authoring/${type === "slideshow" ? "presentations" : "assessments"}`, {
-    method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+    method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json", Authorization: `Bearer ${accessToken}` },
     body: JSON.stringify({ request }),
   });
   const payload = await response.json().catch(() => ({})) as Record<string, unknown>;

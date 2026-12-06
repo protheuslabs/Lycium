@@ -25,6 +25,16 @@ def utcnow() -> datetime:
     return datetime.now(UTC)
 
 
+class ArtifactAuthoringQuota(Base):
+    __tablename__ = "artifact_authoring_quotas"
+    __table_args__ = (UniqueConstraint("scope", "window_start", name="uq_artifact_authoring_quota_window"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    scope: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
+    window_start: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    request_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+
+
 class Learner(Base):
     __tablename__ = "learners"
 

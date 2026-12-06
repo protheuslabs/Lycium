@@ -448,6 +448,37 @@
       ],
       "verification_status": "verified",
       "status": "published"
+    },
+    {
+      "id": "utah-chem-1210-catalog-description-2026-2027",
+      "catalog_course_id": "utah-chem-1210-2026-2027",
+      "evidence_type": "catalog-detail",
+      "source_record_id": "catalog-source:university-of-utah-2026",
+      "academic_term": "2026-2027 catalog edition",
+      "learning_objectives": [],
+      "topic_coverage": [
+        "Atomic theory",
+        "Chemical bonding",
+        "Nomenclature",
+        "Periodicity",
+        "Stoichiometry",
+        "Gas laws",
+        "Thermochemistry",
+        "Intermolecular forces, especially liquids and solids",
+        "Introduction to aqueous solutions",
+        "Problem-solving strategies using mathematics and conceptual reasoning"
+      ],
+      "required_materials": [],
+      "verification_status": "verified",
+      "metadata": {
+        "courseFormat": "Three lectures and two discussions weekly",
+        "credits": 4,
+        "prerequisitesListed": false,
+        "catalogDoesNotListSpecificLearningObjectives": true,
+        "textbookNotSpecifiedInCatalog": true,
+        "catalogCourseUrl": "https://catalog.utah.edu/courses/2037531"
+      },
+      "status": "published"
     }
   ]
 }

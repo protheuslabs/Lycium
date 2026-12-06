@@ -4,7 +4,7 @@
 
 The repository now enforces and demonstrates the artifact-first composition path for newly generated V1 course content. The review course is a supervised, two-module production sample in `ready_for_review`; it is not a complete semester course, a live-model generation run, or a public course publication.
 
-> **Status update — 2026-12-05:** The independent-artifact authoring checkpoint in [`independent-artifact-authoring.md`](../independent-artifact-authoring.md) supersedes the earlier hosted-infrastructure and live-inference blockers below. The discoverability migration was applied; referenced artifact revisions were restored and the published course v12 integrity assertion passed. The shared authoring routes also completed bounded live-model generation of independent hosted presentation and assessment revision 1. The new artifacts were not attached to a new authenticated course draft because no author session was available; the earlier published course's references remain intact. The rest of this review's two-module sample, human-review, curriculum-evidence, and full-course limitations remain applicable.
+> **Status update — 2026-12-06:** The independent-artifact authoring checkpoint in [`independent-artifact-authoring.md`](../independent-artifact-authoring.md) supersedes earlier hosted-infrastructure blockers. The discoverability migration was applied; referenced artifact revisions were restored and the published course v12 integrity assertion passed. Shared authoring routes completed bounded live-model generation of independent hosted presentation and assessment revision 1. The Utah CHEM 1210 2026–27 catalog-detail evidence is now present in the Academic Directory; no current syllabus or catalog-defined measurable outcomes are claimed. The new artifacts were not attached to a new authenticated course draft because an owner session was unavailable; the earlier published course's references remain intact. The rest of this review's two-module sample, human-review, and full-course limitations remain applicable.
 
 ## Existing pipeline reused
 
@@ -56,7 +56,7 @@ The final local checks for this checkpoint passed:
 ## Not completed / publication blockers
 
 - No configured inference provider credentials were available, so artifacts were supervised Codex-authored from selected source evidence and deterministic validators—not output from a live course-generation model. No model/token/cost figures are claimed.
-- Academic Directory production records were not retrieved in this environment. The Utah benchmark is documented as a proposed, source-record-dependent target; benchmark-derived requirement origins remain an evaluator finding.
+- University of Utah CHEM 1210 catalog metadata and topic coverage are now recorded in the hosted Academic Directory from its official 2026–27 course listing. No current syllabus, granular official learning objectives, or required textbook is recorded; benchmark-derived syllabus requirement origins therefore remain unresolved.
 - The local Supabase migration adding artifact discoverability support was not applied to the hosted project, and artifacts/course draft were not persisted or published through production Supabase. Files in the repository are versioned local/static artifacts marked `discoverable: false`.
 - The full 14-module chemistry course is not produced. The two-module sample demonstrates the integration path only.
 - Human chemistry/editorial review and a configured live generation run remain required before production publication.

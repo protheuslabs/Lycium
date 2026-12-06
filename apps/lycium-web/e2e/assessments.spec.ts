@@ -11,6 +11,20 @@ const atomAssessment = {
   }],
 };
 
+test("AI artifact authoring requires sign-in while local document creation stays available", async ({ page }) => {
+  let authoringRequests = 0;
+  page.on("request", request => { if (request.url().includes("/v1/authoring/")) authoringRequests += 1; });
+  await page.goto("/Lycium/assessments");
+  await expect(page.getByRole("button", { name: "Generate assessment with AI" })).toBeDisabled();
+  await page.getByRole("button", { name: "New assessment" }).click();
+  await expect(page.getByLabel("Assessment title")).toBeVisible();
+  expect(authoringRequests).toBe(0);
+
+  await page.goto("/Lycium/tools/slideshow");
+  await expect(page.getByRole("button", { name: "Generate presentation with AI" })).toBeDisabled();
+  expect(authoringRequests).toBe(0);
+});
+
 test("authors, saves, and completes a standalone Atom Studio practical", async ({ page }) => {
   await page.goto("/Lycium/assessments");
   await page.getByRole("button", { name: "New assessment" }).click();

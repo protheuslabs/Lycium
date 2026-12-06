@@ -7,7 +7,7 @@ from uuid import uuid4
 
 import httpx
 from jsonschema import Draft202012Validator
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.config import SETTINGS
 from app.course_agent_providers import call_agent_model, get_agent_provider
@@ -45,6 +45,12 @@ class ArtifactAuthoringRequest(BaseModel):
         if value is not None and len(json.dumps(value, ensure_ascii=False)) > 80_000:
             raise ValueError("Authoring context must be 80 KB or smaller.")
         return value
+
+    @model_validator(mode="after")
+    def bounded_total_context(self) -> "ArtifactAuthoringRequest":
+        if len(json.dumps(self.model_dump(), ensure_ascii=False)) > 120_000:
+            raise ValueError("The complete AI authoring request must be 120 KB or smaller.")
+        return self
 
 
 def _library_evidence(request: ArtifactAuthoringRequest) -> list[dict[str, Any]]:
@@ -253,7 +259,7 @@ def generate_educational_artifact(
     document: dict[str, Any] = {}
     validation: dict[str, Any] = {"valid": False, "errors": ["No generation attempt completed."]}
     for attempt in range(2):
-        response = call_agent_model(provider, api_key, messages, str(selected_model))
+        response = call_agent_model(provider, api_key, messages, str(selected_model), max_output_tokens=12000)
         try:
             parsed = json_from_model_text(extract_message_content(response, adapter))
         except (CourseAgentError, ValueError) as exc:

@@ -522,6 +522,7 @@ def _call_openai_chat_completions(
     model: str,
     *,
     timeout_seconds: float | None = None,
+    max_output_tokens: int | None = None,
 ) -> dict[str, Any]:
     payload: dict[str, Any] = {
         "model": model,
@@ -529,6 +530,8 @@ def _call_openai_chat_completions(
         "temperature": 0.2,
         "response_format": {"type": "json_object"},
     }
+    if max_output_tokens is not None:
+        payload["max_tokens"] = max_output_tokens
     return _post_json(provider, api_key, _provider_url(provider, "chatCompletionsPath"), payload, timeout_seconds=timeout_seconds)
 
 
@@ -539,12 +542,13 @@ def _call_anthropic_messages(
     model: str,
     *,
     timeout_seconds: float | None = None,
+    max_output_tokens: int | None = None,
 ) -> dict[str, Any]:
     system_content = "\n\n".join(message["content"] for message in messages if message["role"] == "system")
     user_messages = [message for message in messages if message["role"] != "system"]
     payload: dict[str, Any] = {
         "model": model,
-        "max_tokens": 16000,
+        "max_tokens": max_output_tokens or 16000,
         "temperature": 0.2,
         "system": system_content,
         "messages": user_messages,
@@ -559,6 +563,7 @@ def _call_gemini_generate_content(
     model: str,
     *,
     timeout_seconds: float | None = None,
+    max_output_tokens: int | None = None,
 ) -> dict[str, Any]:
     system_content = "\n\n".join(message["content"] for message in messages if message["role"] == "system")
     user_content = "\n\n".join(message["content"] for message in messages if message["role"] != "system")
@@ -566,7 +571,7 @@ def _call_gemini_generate_content(
     payload: dict[str, Any] = {
         "systemInstruction": {"parts": [{"text": system_content}]},
         "contents": [{"role": "user", "parts": [{"text": user_content}]}],
-        "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json"},
+        "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json", **({"maxOutputTokens": max_output_tokens} if max_output_tokens is not None else {})},
     }
     url = f"{str(provider.get('baseUrl') or '').rstrip('/')}/{model_path}:generateContent"
     return _post_json(provider, api_key, url, payload, timeout_seconds=timeout_seconds)
@@ -579,6 +584,7 @@ def _call_ollama_chat(
     model: str,
     *,
     timeout_seconds: float | None = None,
+    max_output_tokens: int | None = None,
 ) -> dict[str, Any]:
     base_url = _local_endpoint(provider, model_or_endpoint)
     selected_model = str(model or provider.get("defaultModel") or "").strip()
@@ -590,7 +596,7 @@ def _call_ollama_chat(
         "messages": messages,
         "stream": False,
         "format": "json",
-        "options": {"temperature": 0.2},
+        "options": {"temperature": 0.2, **({"num_predict": max_output_tokens} if max_output_tokens is not None else {})},
     }
     url = f"{base_url}/{str(provider.get('chatPath') or '/api/chat').lstrip('/')}"
     return _post_json(provider, "", url, payload, timeout_seconds=timeout_seconds)
@@ -603,6 +609,7 @@ def _call_local_agent_runtime(
     model: str,
     *,
     timeout_seconds: float | None = None,
+    max_output_tokens: int | None = None,
 ) -> dict[str, Any]:
     parts = _runtime_command_parts(runtime_command, provider)
     label = str(provider.get("label") or provider.get("id") or "Agent runtime")
@@ -616,6 +623,8 @@ def _call_local_agent_runtime(
         "responseFormat": "json_object",
         "temperature": 0.2,
     }
+    if max_output_tokens is not None:
+        payload["maxOutputTokens"] = max_output_tokens
     try:
         result = subprocess.run(
             parts,
@@ -706,17 +715,18 @@ def call_agent_model(
     model: str,
     *,
     timeout_seconds: float | None = None,
+    max_output_tokens: int | None = None,
 ) -> dict[str, Any]:
     adapter = provider.get("generationAdapter")
     if adapter == "ollama-chat":
-        return _call_ollama_chat(provider, api_key, messages, model, timeout_seconds=timeout_seconds)
+        return _call_ollama_chat(provider, api_key, messages, model, timeout_seconds=timeout_seconds, max_output_tokens=max_output_tokens)
     if adapter == "local-agent-runtime":
-        return _call_local_agent_runtime(provider, api_key, messages, model, timeout_seconds=timeout_seconds)
+        return _call_local_agent_runtime(provider, api_key, messages, model, timeout_seconds=timeout_seconds, max_output_tokens=max_output_tokens)
     if adapter == "anthropic-messages":
-        return _call_anthropic_messages(provider, api_key, messages, model, timeout_seconds=timeout_seconds)
+        return _call_anthropic_messages(provider, api_key, messages, model, timeout_seconds=timeout_seconds, max_output_tokens=max_output_tokens)
     if adapter == "gemini-generate-content":
-        return _call_gemini_generate_content(provider, api_key, messages, model, timeout_seconds=timeout_seconds)
-    return _call_openai_chat_completions(provider, api_key, messages, model, timeout_seconds=timeout_seconds)
+        return _call_gemini_generate_content(provider, api_key, messages, model, timeout_seconds=timeout_seconds, max_output_tokens=max_output_tokens)
+    return _call_openai_chat_completions(provider, api_key, messages, model, timeout_seconds=timeout_seconds, max_output_tokens=max_output_tokens)
 
 
 def validate_agent_api_key(

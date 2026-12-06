@@ -113,7 +113,8 @@ export default function AssessmentApplication({ embedded = false, documentValue,
   const generateAssessment = async (request: string) => {
     setAuthoringBusy(true); setMessage("");
     try {
-      const generated = await generateEducationalArtifact<unknown>("assessment", request);
+      if (!auth.session) throw new Error("Sign in to generate an assessment with AI.");
+      const generated = await generateEducationalArtifact<unknown>("assessment", request, auth.session.accessToken);
       const authored = parseAssessmentDocument(generated.document);
       sourceReferences.current.set(authored.id, generated.sourceReferences);
       authoringMetadata.current.set(authored.id, { authorship: "agent-assisted", reviewStatus: "needs-human-review", provider: generated.provider, model: generated.model });
@@ -146,7 +147,7 @@ export default function AssessmentApplication({ embedded = false, documentValue,
     <header className="assessment-app-header"><Link href="/tools">Lycium Tools</Link><strong>Assessments</strong><span>{auth.session ? "Signed in as " + auth.session.email : auth.restoring ? "Restoring account…" : "Self-study results"}</span></header>
     {mode === "home" ? <section className="assessment-library">
       <div className="assessment-page-heading"><div><h1>Assessments</h1><p>Create independent assessments and assignments with reusable Lycium instruments.</p></div><button type="button" onClick={() => void create()}><FilePlus2 size={17}/> New assessment</button></div>
-      <ArtifactAuthoringPanel artifact="assessment" busy={authoringBusy} onGenerate={request => void generateAssessment(request)}/>
+      <ArtifactAuthoringPanel artifact="assessment" busy={authoringBusy} authenticated={Boolean(auth.session)} onGenerate={request => void generateAssessment(request)}/>
       <div className="assessment-library-actions"><button type="button" onClick={() => fileRef.current?.click()}><Upload size={16}/> Import assessment</button><input ref={fileRef} hidden type="file" accept=".json,application/json" onChange={event => { const file = event.target.files?.[0]; if (file) void importFile(file); event.target.value = ""; }}/></div>
       {documents.length ? <div className="assessment-document-grid">{documents.map(item => <article key={item.id} className="assessment-document-card"><button type="button" className="assessment-document-open" onClick={() => openDocument(item.document, "play")}><span className="assessment-card-icon"><FilePlus2/></span><strong>{item.title}</strong><span>{item.document.tasks.length} tasks · Revision {item.document.revision}</span><small>Updated {new Date(item.updatedAt).toLocaleDateString()}</small></button><div><button type="button" onClick={() => openDocument(item.document, "edit")}>Edit</button><button type="button" onClick={() => exportDocument(item.document)}>Export</button><button type="button" onClick={() => { if (confirm("Delete this assessment and its local revision history?")) void deleteAssessment(item.id).then(refresh); }}>Delete</button></div></article>)}</div> : <div className="assessment-empty"><h2>Create your first assessment</h2><p>Combine validated quiz questions, written responses, and interactive scientific tasks.</p><button type="button" onClick={() => void create()}><Plus size={17}/> Create assessment</button></div>}
       <p className="assessment-feedback" role="status">{message}</p>

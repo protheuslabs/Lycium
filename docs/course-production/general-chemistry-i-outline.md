@@ -4,11 +4,11 @@
 
 **Proposed canonical Lycium course:** General Chemistry I, introductory university level. This is a Lycium course proposal, not an institutional course or credit-equivalency claim.
 
-The working benchmark is the University of Utah **CHEM 1210**, 2026–2027 catalog edition. Its official catalog describes the introductory sequence and its listed scope includes atomic theory, bonding, nomenclature, periodicity, stoichiometry, gases, thermochemistry, intermolecular forces, and aqueous chemistry. A Fall 2026 syllabus is recorded in the Academic Directory seed. Catalog and syllabus are curriculum evidence; neither is an endorsement of Lycium. The official course record and source URLs should be retrieved from the Academic Directory when materializing a course draft.
+The working benchmark is the University of Utah **CHEM 1210**, 2026–2027 catalog edition ([official course record](https://catalog.utah.edu/courses/2037531)). The catalog lists atomic theory, bonding, nomenclature, periodicity, stoichiometry, gas laws, thermochemistry, intermolecular forces (especially liquids and solids), and introduction to aqueous solutions. It states four credits and a weekly format of three lectures and two discussions. It lists no prerequisite, specific course learning objectives, or textbook. A current syllabus was not found in the available Academic Directory evidence; a 2023 syllabus located during research is historical and is not treated as current course policy. Catalog evidence is not an endorsement of Lycium.
 
-Cross-checks: Utah Valley University CHEM 1210 provides a second introductory general-chemistry benchmark. BYU CHEM 105 is a useful local comparison but covers a narrower scope and is not used alone as the full-course target. Differences between institutional sequences should be retained as mappings and evidence, not silently flattened into asserted requirements.
+Cross-checks: Utah Valley University **CHEM 1210** ([official Chemistry catalog](https://catalog.uvu.edu/courses/chem/)) is a separate four-credit course covering atoms, molecules, reactions, stoichiometry, bonding, thermochemistry, and gas laws. UVU lists a math placement/prerequisite and CHEM 1215 as a corequisite, while the University of Utah catalog record lists no prerequisite and does not specify a lab corequisite. Those UVU requirements must not be copied to the Utah benchmark. BYU CHEM 105 remains a narrower local comparison. Preserve differences in institutional mappings rather than flattening them into asserted universal requirements.
 
-**Verified vs proposed:** The institutional course code/title, published description, listed topics, prerequisite statements, and any syllabus outcomes are verified only to the extent recorded in the selected catalog/syllabus source records. The module sequence, objectives below, instructional methods, and workload distribution are Lycium's proposed design decisions. Any unrecorded prerequisite or workload is explicitly unresolved and must not be invented.
+**Verified vs proposed:** The University of Utah catalog metadata and topic list above are source-backed. The catalog does not provide granular measurable outcomes, a required textbook, or a prerequisite. The module sequence, objectives, competency relationships, and instructional methods below are Lycium's proposed design decisions, not official Utah outcomes. Four catalog credits and meeting frequency are not converted to estimated independent-study hours. The available catalog evidence does not establish total learner workload.
 
 **Workload:** follow the selected catalog and syllabus records. Where those records do not state expected student effort, mark it “not established by available evidence” until verified; do not infer credit hours into contact or independent-study hours.
 
@@ -41,17 +41,51 @@ These are proposed Lycium outcomes to be checked against the source-recorded ins
 | 10. Thermochemistry | Heat, calorimetry, enthalpy and reaction energy | Energy diagrams and worked calculations |
 | 11. Intermolecular forces and phases | Structure-property relationships, phase behavior and heating/cooling | Comparative diagrams and explanations |
 | 12. Solutions | Concentration, preparation, dilution and solution behavior | Parameterized concentration practice |
-| 13. Aqueous reactions | Precipitation, acid-base and redox foundations where supported by the benchmark | Reaction representations and interactive tasks when available |
+| 13. Aqueous solutions and reactions | Introductory solution behavior and aqueous reaction representations; keep acid-base/redox depth as a separately evidenced extension | Reaction representations and interactive tasks when available |
 | 14. Integrated chemical reasoning | Select models, connect representations, check quantitative answers and explain assumptions | Cumulative case problems and a separate assessment artifact |
 
 The sequence is a planning proposal, not a claim that every listed topic has equal depth or appears in this exact order at the benchmark institution. Confirm catalog and syllabus evidence before publication.
 
+## Proposed competency identifiers and prerequisite relationships
+
+These stable Lycium identifiers organize the proposed learning progression; they are not institutional competency IDs or Utah prerequisite requirements.
+
+| ID | Competency | Proposed prerequisites |
+|---|---|---|
+| `genchem.measurement` | Use units, significant figures, and dimensional analysis | — |
+| `genchem.atomic-identity` | Interpret atomic number, isotopes, ions, and periodic-table data | `genchem.measurement` |
+| `genchem.electronic-structure` | Represent introductory electron configurations and relate valence patterns to periodic organization | `genchem.atomic-identity` |
+| `genchem.periodic-trends` | Compare qualitative periodic trends and explain them with effective nuclear charge and electron-shell structure | `genchem.electronic-structure` |
+| `genchem.compounds` | Relate composition, formula, and nomenclature | `genchem.atomic-identity`, `genchem.measurement` |
+| `genchem.bonding-structure` | Explain bonding, molecular structure, and polarity using supported representations | `genchem.electronic-structure`, `genchem.compounds` |
+| `genchem.reaction-representation` | Represent and balance reactions and connect symbolic and particulate views | `genchem.compounds`, `genchem.measurement` |
+| `genchem.amount` | Relate entities, amount, and mass through the mole and molar mass | `genchem.measurement`, `genchem.atomic-identity` |
+| `genchem.stoichiometry` | Use balanced equations and amount relationships to solve reaction quantity problems | `genchem.reaction-representation`, `genchem.amount` |
+| `genchem.gases` | Apply gas relationships and state model assumptions | `genchem.measurement`, `genchem.amount` |
+| `genchem.thermochemistry` | Relate heat, energy transfer, and reaction quantities | `genchem.measurement`, `genchem.amount` |
+| `genchem.interactions-phases` | Explain intermolecular behavior and phase properties using molecular structure | `genchem.bonding-structure` |
+| `genchem.solutions` | Interpret concentration and introductory aqueous solution behavior | `genchem.measurement`, `genchem.amount`, `genchem.reaction-representation` |
+
 ## Sources and retrieval plan
 
-- **University of Utah CHEM 1210 catalog and syllabus:** primary curriculum evidence; preserve source record IDs, access dates, exact URLs, and page/section evidence in each generated source packet.
-- **Lycium Library, OpenStax Chemistry:** redistribution-cleared textbook artifact and structured/search passages. Use targeted chapter passages and original PDF page references, not entire-book prompts. Relevant stoichiometry evidence includes Chapter 4, §4.3.
+- **University of Utah CHEM 1210 catalog:** primary curriculum evidence; the current seed records its catalog description, topics, credits, delivery format, and explicitly absent catalog prerequisites/objectives/textbook. No current syllabus is verified. Preserve source record IDs, access dates, exact URLs, and page/section evidence in generated source packets.
+- **Lycium Library, OpenStax Chemistry (2015):** redistribution-cleared original textbook and structured/search passages. Its full current edition is indexed (1,393 source pages), so later chapters are available; bounded search results must not be mistaken for the end of book coverage. Target relevant sections and original PDF page references instead of sending whole-book content to generation. Mapped coverage includes Chapters 1–7 for measurement through stoichiometry, Chapters 9–11 for gases, thermochemistry, and intermolecular forces/phases, Chapter 12 for solids, and Chapter 13 for solutions. Search results identify Chapter 4 §§4.3–4.4 for stoichiometry/limiting reactants, Chapter 6 §§6.4–6.5 for electronic structure and periodic variation (source pages 323 and 332 in the indexed edition), Chapter 9 §§9.2 and 9.6 for gas relationships/kinetic theory, Chapter 5 for thermochemistry, Chapter 10 §10.1 for intermolecular forces, and Chapter 13 for solutions. Topic coverage is present; query precision varies, so generation should inspect the exact section and retrieve additional targeted passages as needed.
 - **Lycium Library, General Chemistry (LOUIS):** use only passages/assets cleared under their recorded license and asset exceptions. Relevant stoichiometry coverage includes Chapter 7, §7.3. Do not treat its source PDF as redistributable unless the artifact-level rights record explicitly permits it.
 - Resolve evidence per objective across the full publication, including later chapters. A retrieval limit is not evidence of a coverage gap. If accessible evidence remains insufficient, record the specific gap and acquire a lawful authoritative source.
+
+## Representative production brief: Module 3
+
+**Title:** Electron Configurations Explain Periodic Patterns
+
+**Objectives:** (1) Write introductory ground-state configurations for representative main-group atoms using subshell notation; (2) explain how valence-electron configurations relate to element groups; (3) compare atomic size and first-ionization-energy trends across a period and down a group using shell size and effective nuclear charge; (4) identify that periodic trends are general patterns with exceptions, not exact numerical laws.
+
+**Prerequisites:** `genchem.atomic-identity`; Module 1 dimensional language only as needed. This ordering is Lycium's proposal.
+
+**Instruction design:** use a sequence of explanation and worked reasoning in slide notes, then a clean visual built from the existing Periodic Table or Atom Studio document/renderers where the renderer's actual supported configuration fits. The table is a useful interactive comparison surface; do not represent it as an electron-configuration grader unless the current tool exposes deterministic checking. Keep learner interaction in an iframe activity only when its current configuration and assistance permissions can deliver the task. Use the assessment artifact for scored objective questions, and label ungraded explanation as self-study.
+
+**Library evidence retrieved from the hosted current edition:** OpenStax Chemistry §6.4 begins at source page 323, node `openstax-chemistry-2015-a2637ddf9f3a89f568bfc0af9b9b1f99a02e2ecd811009148145c9fc81bd730f-r1-toc-323-47-6-4-electronic-structure-of-atoms-electron-configurations`; passage `openstax-chemistry-2015-a2637ddf9f3a89f568bfc0af9b9b1f99a02e2ecd811009148145c9fc81bd730f-r1-page-323` includes section outcomes and configuration context. Section §6.5 starts at source page 332, node `openstax-chemistry-2015-a2637ddf9f3a89f568bfc0af9b9b1f99a02e2ecd811009148145c9fc81bd730f-r1-toc-332-48-6-5-periodic-variations-in-element-properties`. Correctly associated passages include page 333 on periodic organization, pages 334–335 on atomic radii and effective nuclear charge, pages 337–339 on ionization energy and exceptions. (For example, page 334 passage ID `openstax-chemistry-2015-a2637ddf9f3a89f568bfc0af9b9b1f99a02e2ecd811009148145c9fc81bd730f-r1-page-334`; page 337 passage ID `openstax-chemistry-2015-a2637ddf9f3a89f568bfc0af9b9b1f99a02e2ecd811009148145c9fc81bd730f-r1-page-337`.) Search can also rank glossary/contents pages or passages associated with the wrong node, so authoring must inspect node IDs and use correctly associated section passages, not cite by rank alone. These passages carry the edition's CC BY 4.0 attribution and original page references.
+
+**Known source/production limitation:** the current hosted search has useful term-matching but weak precision for broad multi-concept queries. An exact section query successfully returned the relevant section nodes and page passages; a broad “periodic trend” query returned no results. This is a retrieval-query precision issue, not missing textbook coverage. Build authoring prompts from focused section names/terms and verify returned node IDs and pages.
 
 ## Production and review policy
 
