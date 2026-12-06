@@ -377,6 +377,9 @@ def _generate_module_bundle(
             source_ids=lesson_source_ids,
             query_values=[plan.get("title"), module_title, module_outline, lesson_title, lesson_outline],
         )
+        if lesson_source_context is None:
+            lesson_source_context = {}
+        lesson_source_context["librarySections"] = lesson_outline.get("librarySections", [])
         try:
             objectives = lesson_outline.get("plannedLearningObjectives") or lesson_outline.get("learningObjectives") or []
             if not isinstance(objectives, list):
@@ -392,6 +395,7 @@ def _generate_module_bundle(
                     source_queries=[lesson_title, module_title, str(plan.get("title") or "")],
                     source_context=lesson_source_context,
                     course_context={"courseTitle": plan.get("title"), "module": module_outline, "sectionOutline": lesson_outline},
+                    instructional_duration_minutes=(lesson_outline.get("instructionalBudget") or {}).get("minutes") if isinstance(lesson_outline.get("instructionalBudget"), dict) else None,
                 ),
                 provider_id=str(provider.get("id") or "openai"),
                 api_key=api_key,
@@ -399,6 +403,11 @@ def _generate_module_bundle(
             )
             presentation = authored["document"]
             presentation["sourceReferences"] = authored["sourceReferences"]
+            if isinstance(authored.get("review"), dict) and isinstance(authored["review"].get("instructionalScriptBudget"), dict):
+                presentation["authoringMetadata"] = {
+                    **(presentation.get("authoringMetadata") if isinstance(presentation.get("authoringMetadata"), dict) else {}),
+                    "instructionalScriptBudget": authored["review"]["instructionalScriptBudget"],
+                }
             section = {
                 "id": f"module-{module_number}-lesson-{lesson_index}",
                 "title": lesson_title,

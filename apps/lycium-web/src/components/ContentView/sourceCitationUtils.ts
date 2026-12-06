@@ -31,6 +31,27 @@ export function sourceRecordMeta(source: SourceRecord) {
   return [source.author, source.publisher, filename, source.mimeType || source.type].filter(Boolean).join(" | ");
 }
 
+export type CourseBibliographyEntry = { id: string; publicationId?: string; editionId?: string; title: string; records: SourceRecord[] };
+
+export function groupCourseBibliography(sources: SourceRecord[]): CourseBibliographyEntry[] {
+  const groups = new Map<string, CourseBibliographyEntry>();
+  for (const source of sources) {
+    const citation = source.citation ?? {};
+    const publicationId = source.publicationId ?? (typeof citation.publicationId === "string" ? citation.publicationId : undefined);
+    const editionId = source.editionId ?? (typeof citation.editionId === "string" ? citation.editionId : undefined);
+    const stable = publicationId && editionId ? `${publicationId}\u0000${editionId}` : undefined;
+    const key = stable ?? `source:${source.id}`;
+    const existing = groups.get(key);
+    if (existing) {
+      existing.records.push(source);
+      continue;
+    }
+    const citationTitle = typeof citation.publicationTitle === "string" ? citation.publicationTitle : undefined;
+    groups.set(key, { id: key, publicationId, editionId, title: citationTitle || source.title, records: [source] });
+  }
+  return [...groups.values()];
+}
+
 export function getSourcesByIds(sourceIds: string[] | undefined, sources: SourceRecord[], courseSourceIndex?: CourseSourceIndex) {
   if (!Array.isArray(sourceIds) || sourceIds.length === 0) {
     return [];

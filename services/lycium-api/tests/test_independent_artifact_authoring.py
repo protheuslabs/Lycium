@@ -48,10 +48,48 @@ def test_library_retrieval_preserves_publication_edition_page_and_license(monkey
     }
 
 
+def test_explicit_library_section_retrieval_walks_descendants_and_keeps_precise_passage_refs(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app import educational_artifact_authoring as authoring
+
+    class FakeResponse:
+        def __init__(self, rows): self.rows = rows
+        def raise_for_status(self): pass
+        def json(self): return self.rows
+
+    class FakeClient:
+        def __init__(self, **_kwargs): pass
+        def __enter__(self): return self
+        def __exit__(self, *_args): return False
+        def get(self, url, **_kwargs):
+            if url.endswith("/library_content_nodes"):
+                return FakeResponse([
+                    {"id": "chapter-6", "parent_node_id": None, "title": "Electronic structure", "kind": "chapter", "sort_order": 1},
+                    {"id": "section-6-4", "parent_node_id": "chapter-6", "title": "Electron configurations", "kind": "section", "sort_order": 2},
+                ])
+            return FakeResponse([{"id": "passage-323", "content_node_id": "section-6-4", "passage_text": "Configurations describe electron distribution.", "source_page": 323, "source_url": "https://book.example/page/323", "attribution": "Open Textbook", "license": {"spdx": "CC-BY-4.0"}}])
+
+    monkeypatch.setattr(authoring, "SETTINGS", SimpleNamespace(supabase_url="https://database.example", supabase_publishable_key="public-test-key"))
+    monkeypatch.setattr(authoring.httpx, "Client", FakeClient)
+    req = ArtifactAuthoringRequest(request="Teach electron configurations", source_context={"librarySections": [{"publicationId": "chem", "publicationTitle": "Chemistry", "editionId": "edition-1", "contentNodeId": "chapter-6"}]})
+    rows = authoring._library_section_evidence(req)
+    assert len(rows) == 1
+    assert rows[0]["text"].startswith("Configurations describe")
+    assert rows[0]["citation"]["sourcePage"] == 323
+    assert rows[0]["citation"]["contentNodeId"] == "section-6-4"
+    assert rows[0]["citation"]["editionId"] == "edition-1"
+
+
 def test_standalone_authoring_request_does_not_require_course_or_artifact_ids() -> None:
     request = ArtifactAuthoringRequest(request="Review limiting reactants for an exam.", objectives=["Identify the limiting reactant"])
     assert request.course_context is None
     assert request.objectives == ["Identify the limiting reactant"]
+
+
+def test_instructional_script_budget_is_derived_from_duration_and_reported_without_becoming_a_quota() -> None:
+    request = ArtifactAuthoringRequest(request="Teach this topic", instructional_duration_minutes=50)
+    serialized = "\n".join(message["content"] for message in _messages("slideshow", request, []))
+    assert '"targetScriptWordRange"' in serialized and "3850" in serialized and "5250" in serialized
+    assert "Planning signal, not a quota" in serialized
 
 
 def test_authoring_request_bounds_combined_context_payload() -> None:

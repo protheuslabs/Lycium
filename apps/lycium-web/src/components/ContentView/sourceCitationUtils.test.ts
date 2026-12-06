@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Section, SourceRecord } from "./contentViewTypes";
-import { buildCourseSourceIndex, getSectionSources } from "./sourceCitationUtils";
+import { buildCourseSourceIndex, getSectionSources, groupCourseBibliography } from "./sourceCitationUtils";
 
 const sources: SourceRecord[] = [
   { id: "source-1", type: "web", title: "First source" },
@@ -51,5 +51,18 @@ describe("getSectionSources", () => {
         courseSourceIndex,
       ),
     ).toEqual([]);
+  });
+});
+
+describe("groupCourseBibliography", () => {
+  it("groups only records with matching stable publication and edition IDs", () => {
+    const rows = groupCourseBibliography([
+      { id: "a", type: "library", title: "General Chemistry §2.3", citation: { publicationId: "book", editionId: "ed1", publicationTitle: "General Chemistry" } },
+      { id: "b", type: "library", title: "General Chemistry §7.3", citation: { publicationId: "book", editionId: "ed1", publicationTitle: "General Chemistry" } },
+      { id: "c", type: "library", title: "General Chemistry §7.3", citation: { publicationId: "book", editionId: "ed2", publicationTitle: "General Chemistry" } },
+      { id: "d", type: "web", title: "Unidentified reference" },
+    ]);
+    expect(rows.map((row) => row.records.map((source) => source.id))).toEqual([["a", "b"], ["c"], ["d"]]);
+    expect(rows[0].title).toBe("General Chemistry");
   });
 });

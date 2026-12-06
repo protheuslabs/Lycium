@@ -286,6 +286,8 @@ The course wrapper's renderer-facing content references independent Slideshow or
 - All learner-facing instructions and content belong in those artifacts. The course wrapper retains structural and alignment metadata without rendering it as lesson content.
 - Use a native educational application's validated document and rendering/export capabilities for a domain-specific visualization when a suitable application exists. Preserve the structured source; select clean static output when supported or an interactive embed when learners benefit from manipulating it. Generic slide shapes are for conceptual illustration and unsupported visualization types.
 - Slide notes are the substantive spoken teaching script. They should teach the objective with grounded reasoning, examples, terminology, misconceptions, and conceptual relationships. Avoid arbitrary word counts and filler; ensure notes add to the visible slide rather than repeat it.
+- Keep classroom-equivalent instructional minutes distinct from total learner workload. Allocate a requested or evidence-labelled planning budget course → module → section with deterministic integer reconciliation; default credit estimates are assumptions, not equivalency claims. Pass duration and a configurable narration word range (default 70% × 110–150 wpm) to Slideshow authoring as a review target, never as a quota.
+- Use the available complete current-edition Library table of contents when planning course coverage. Choose stable Library section IDs for lesson readings and retrieve those passages directly, with page and license provenance, before generating the lesson artifact.
 
 ## Tutor, Grader, and Analytics Rules
 

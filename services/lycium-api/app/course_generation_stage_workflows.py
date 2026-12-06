@@ -28,7 +28,7 @@ from app.course_outline_from_source_packet import (
     build_outline_from_source_packet,
 )
 from app.course_block_policy import supports_worked_example
-from app.course_planning_contracts import CourseCurriculum
+from app.course_planning_contracts import CourseCurriculum, allocate_instructional_minutes
 from app.course_generation_stage_registry import (
     APPLY_NESTED_REPORT_ARTIFACT_KEYS,
     CLUSTER_GENERATION_CONTRACT,
@@ -1192,6 +1192,13 @@ def run_module_section_plan_workflow(
                 "capabilityGaps": _items(lesson_outline.get("capabilityGaps")),
             }
         )
+    module_budget = module_outline.get("instructionalBudget") if isinstance(module_outline.get("instructionalBudget"), dict) else None
+    if module_budget and isinstance(module_budget.get("minutes"), int) and section_plans:
+        section_minutes = allocate_instructional_minutes(module_budget["minutes"], section_plans)
+        module_budget["sections"] = []
+        for section_plan, minutes in zip(section_plans, section_minutes, strict=True):
+            section_plan["instructionalBudget"] = {"minutes": minutes, "origin": module_budget.get("origin", "estimated")}
+            module_budget["sections"].append({"sectionId": section_plan["id"], **section_plan["instructionalBudget"]})
     issues: list[dict[str, Any]] = []
     if not section_plans:
         issues.append(_issue("error", "Module section planning did not produce lesson section plans.", "sections"))
@@ -1262,6 +1269,7 @@ def run_module_section_plan_workflow(
                 ),
                 "candidateSourceIds": planned_source_ids,
                 "instructionalMethods": section_plan.get("instructionalMethods", []),
+                "instructionalBudget": section_plan.get("instructionalBudget"),
                 "capabilityGaps": section_plan.get("capabilityGaps", []),
                 "assignedCoverageItemIds": _strings(section_plan.get("assignedCoverageItemIds")),
                 "coverageItemId": str(section_plan.get("coverageItemId") or ""),

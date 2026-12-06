@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import re
 from typing import Any, Literal
 from uuid import uuid4
 
@@ -28,6 +29,10 @@ class ArtifactAuthoringRequest(BaseModel):
     audience: str = Field(default="", max_length=500)
     academic_level: str = Field(default="", max_length=120)
     purpose: str = Field(default="instruction", max_length=120)
+    instructional_duration_minutes: int | None = Field(default=None, ge=1, le=120_000)
+    narration_proportion: float = Field(default=0.7, ge=0.1, le=1.0)
+    speaking_rate_min: int = Field(default=110, ge=60, le=240)
+    speaking_rate_max: int = Field(default=150, ge=60, le=240)
     objectives: list[str] = Field(default_factory=list, max_length=40)
     prerequisites: list[str] = Field(default_factory=list, max_length=30)
     prior_assignments: list[dict[str, Any]] = Field(default_factory=list, max_length=24)
@@ -48,6 +53,8 @@ class ArtifactAuthoringRequest(BaseModel):
 
     @model_validator(mode="after")
     def bounded_total_context(self) -> "ArtifactAuthoringRequest":
+        if self.speaking_rate_min > self.speaking_rate_max:
+            raise ValueError("Minimum speaking rate cannot exceed maximum speaking rate.")
         if len(json.dumps(self.model_dump(), ensure_ascii=False)) > 120_000:
             raise ValueError("The complete AI authoring request must be 120 KB or smaller.")
         return self
@@ -56,9 +63,10 @@ class ArtifactAuthoringRequest(BaseModel):
 def _library_evidence(request: ArtifactAuthoringRequest) -> list[dict[str, Any]]:
     if not SETTINGS.supabase_url or not SETTINGS.supabase_publishable_key:
         return []
-    queries = list(dict.fromkeys([*request.source_queries, *request.objectives, request.request]))[:8]
+    queries = list(dict.fromkeys([*request.source_queries, *request.objectives, request.request]))[:12]
     evidence: list[dict[str, Any]] = []
     seen: set[str] = set()
+    char_count = 0
     url = SETTINGS.supabase_url.rstrip("/") + "/rest/v1/rpc/search_library"
     headers = {"apikey": SETTINGS.supabase_publishable_key, "Authorization": f"Bearer {SETTINGS.supabase_publishable_key}"}
     try:
@@ -72,7 +80,7 @@ def _library_evidence(request: ArtifactAuthoringRequest) -> list[dict[str, Any]]
                     "p_publication_id": None,
                     "p_edition_id": None,
                     "p_include_historical": False,
-                    "p_result_limit": 4,
+                    "p_result_limit": 8,
                     "p_result_offset": 0,
                 })
                 response.raise_for_status()
@@ -95,7 +103,7 @@ def _library_evidence(request: ArtifactAuthoringRequest) -> list[dict[str, Any]]
                         continue
                     seen.add(identity)
                     license_value = passage.get("license") or node.get("license") or publication.get("license") or {}
-                    evidence.append({
+                    row_value = {
                         "query": query,
                         "text": text[:7000],
                         "score": row.get("score"),
@@ -111,13 +119,80 @@ def _library_evidence(request: ArtifactAuthoringRequest) -> list[dict[str, Any]]
                             "attribution": passage.get("attribution") or node.get("attribution") or publication.get("attribution"),
                             "license": license_value,
                         },
-                    })
-                    if len(evidence) >= 16:
+                    }
+                    if char_count + len(row_value["text"]) > 42_000:
+                        return evidence
+                    char_count += len(row_value["text"])
+                    evidence.append(row_value)
+                    if len(evidence) >= 48:
                         return evidence
     except (httpx.HTTPError, ValueError):
         # Library enrichment is best-effort; the authoring response reports that none was retrieved.
         return evidence
     return evidence
+
+
+def _library_section_evidence(request: ArtifactAuthoringRequest) -> list[dict[str, Any]]:
+    """Retrieve full selected Library sections and descendants when callers supply stable refs."""
+    refs = request.source_context.get("librarySections", []) if isinstance(request.source_context, dict) else []
+    if not isinstance(refs, list) or not refs or not SETTINGS.supabase_url or not SETTINGS.supabase_publishable_key:
+        return []
+    headers = {"apikey": SETTINGS.supabase_publishable_key, "Authorization": f"Bearer {SETTINGS.supabase_publishable_key}"}
+    base = SETTINGS.supabase_url.rstrip("/") + "/rest/v1"
+    result: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    remaining = 42_000
+    try:
+        with httpx.Client(timeout=25) as client:
+            for ref in refs[:12]:
+                if not isinstance(ref, dict):
+                    continue
+                edition_id, root_id = str(ref.get("editionId") or ""), str(ref.get("contentNodeId") or ref.get("sectionId") or "")
+                if not edition_id or not root_id or not all(re.fullmatch(r"[A-Za-z0-9._:-]{1,240}", value) for value in (edition_id, root_id)):
+                    continue
+                nodes_response = client.get(base + "/library_content_nodes", headers=headers, params={"edition_id": f"eq.{edition_id}", "select": "id,parent_node_id,title,kind,sort_order,source_url,blocks,attribution,license", "order": "sort_order.asc", "limit": "3000"})
+                nodes_response.raise_for_status()
+                nodes = nodes_response.json()
+                if not isinstance(nodes, list):
+                    continue
+                children: dict[str, list[dict[str, Any]]] = {}
+                by_id = {str(node.get("id")): node for node in nodes if isinstance(node, dict)}
+                for node in by_id.values():
+                    children.setdefault(str(node.get("parent_node_id") or ""), []).append(node)
+                if root_id not in by_id:
+                    continue
+                pending, selected = [root_id], []
+                while pending and len(selected) < 80:
+                    node_id = pending.pop(0)
+                    node = by_id[node_id]
+                    selected.append(node)
+                    pending.extend(str(child.get("id")) for child in children.get(node_id, []))
+                passage_ids = [str(node["id"]) for node in selected]
+                in_filter = "(" + ",".join(passage_ids) + ")"
+                passage_response = client.get(base + "/library_passages", headers=headers, params={"edition_id": f"eq.{edition_id}", "content_node_id": "in." + in_filter, "select": "id,content_node_id,stable_anchor,passage_text,source_page,source_url,attribution,license", "order": "source_page.asc", "limit": "300"})
+                passage_response.raise_for_status()
+                passages = passage_response.json()
+                by_node: dict[str, list[dict[str, Any]]] = {}
+                for passage in passages if isinstance(passages, list) else []:
+                    if isinstance(passage, dict):
+                        by_node.setdefault(str(passage.get("content_node_id")), []).append(passage)
+                for node in selected:
+                    for passage in by_node.get(str(node["id"]), []):
+                        passage_id = str(passage.get("id") or "")
+                        text = str(passage.get("passage_text") or "").strip()
+                        if not text or passage_id in seen:
+                            continue
+                        if remaining <= 0:
+                            return result
+                        seen.add(passage_id)
+                        excerpt = text[:remaining]
+                        remaining -= len(excerpt)
+                        result.append({"query": f"full Library section {node.get('title')}", "text": excerpt, "citation": {"publicationId": ref.get("publicationId"), "publicationTitle": ref.get("publicationTitle"), "editionId": edition_id, "contentNodeId": node.get("id"), "sectionTitle": node.get("title"), "passageId": passage_id, "sourcePage": passage.get("source_page"), "sourceUrl": passage.get("source_url") or node.get("source_url"), "attribution": passage.get("attribution"), "license": passage.get("license")}})
+                        if remaining <= 0:
+                            return result
+    except (httpx.HTTPError, ValueError):
+        return result
+    return result
 
 
 def _presentation_validation(document: dict[str, Any]) -> dict[str, Any]:
@@ -222,6 +297,16 @@ def _messages(kind: Literal["slideshow", "assessment"], request: ArtifactAuthori
             {"id": "atom-studio", "capabilities": ["inspect atomic structure", "configure protons, neutrons, and electrons"], "supported_config": {"atomDocument": "validated atom document v1", "atomMode": ["guided", "independent", "assessment"]}},
         ],
     }
+    if kind == "slideshow" and request.instructional_duration_minutes is not None:
+        low = round(request.instructional_duration_minutes * request.narration_proportion * request.speaking_rate_min)
+        high = round(request.instructional_duration_minutes * request.narration_proportion * request.speaking_rate_max)
+        context["instructional_script_budget"] = {
+            "instructionalMinutes": request.instructional_duration_minutes,
+            "narrationProportion": request.narration_proportion,
+            "speakingRateWordsPerMinute": [request.speaking_rate_min, request.speaking_rate_max],
+            "targetScriptWordRange": [low, high],
+            "rule": "Planning signal, not a quota. Use a suitable share for explanations and preserve time for demonstrations, calculations, interactions and reflection. Avoid filler. Do not cap slide count to fit one response; if necessary, make coherent successive authoring passes and assemble them.",
+        }
     if kind == "slideshow":
         context["required_document_shape"] = {
             "version": 1, "id": "stable-non-empty-id", "title": request.title or "Presentation title",
@@ -249,7 +334,10 @@ def generate_educational_artifact(
     *, kind: Literal["slideshow", "assessment"], request: ArtifactAuthoringRequest,
     provider_id: str, api_key: str, model: str | None = None,
 ) -> dict[str, Any]:
-    evidence = _library_evidence(request)
+    evidence = _library_section_evidence(request)
+    search_evidence = _library_evidence(request)
+    seen_evidence = {str(row.get("citation", {}).get("passageId")) for row in evidence if isinstance(row.get("citation"), dict)}
+    evidence.extend(row for row in search_evidence if not (isinstance(row.get("citation"), dict) and str(row["citation"].get("passageId")) in seen_evidence))
     provider = get_agent_provider(provider_id)
     selected_model = model or provider.get("defaultModel") or SETTINGS.agent_model
     adapter = str(provider.get("generationAdapter") or "openai-chat-completions")
@@ -258,8 +346,11 @@ def generate_educational_artifact(
     response: dict[str, Any] = {}
     document: dict[str, Any] = {}
     validation: dict[str, Any] = {"valid": False, "errors": ["No generation attempt completed."]}
+    output_budget = 12_000
+    if kind == "slideshow" and request.instructional_duration_minutes is not None:
+        output_budget = min(32_000, max(output_budget, round(request.instructional_duration_minutes * 480)))
     for attempt in range(2):
-        response = call_agent_model(provider, api_key, messages, str(selected_model), max_output_tokens=12000)
+        response = call_agent_model(provider, api_key, messages, str(selected_model), max_output_tokens=output_budget)
         try:
             parsed = json_from_model_text(extract_message_content(response, adapter))
         except (CourseAgentError, ValueError) as exc:
@@ -287,12 +378,19 @@ def generate_educational_artifact(
         raise CourseAgentError(f"Generated {kind} failed document validation after one repair attempt: " + "; ".join(validation["errors"][:8]))
     title = str(document.get("title") or request.title or "Untitled")
     source_references = _source_references(request, evidence)
+    script_report = None
+    if kind == "slideshow" and request.instructional_duration_minutes is not None:
+        notes = [str(slide.get("notes") or "") for slide in document.get("slides", []) if isinstance(slide, dict)]
+        word_count = sum(len(re.findall(r"\b[\w’'-]+\b", note)) for note in notes)
+        low = round(request.instructional_duration_minutes * request.narration_proportion * request.speaking_rate_min)
+        high = round(request.instructional_duration_minutes * request.narration_proportion * request.speaking_rate_max)
+        script_report = {"instructionalMinutes": request.instructional_duration_minutes, "targetWordRange": [low, high], "actualNoteWords": word_count, "withinPlanningRange": low <= word_count <= high}
     return {
         "artifactType": kind,
         "document": document,
         "sourceReferences": source_references,
         "evidenceCount": len(evidence),
-        "review": {"status": "needs_human_review", "documentValidation": validation, "title": title},
+        "review": {"status": "needs_human_review", "documentValidation": validation, "title": title, **({"instructionalScriptBudget": script_report} if script_report else {})},
         "usage": total_usage,
         "provider": provider_id,
         "model": str(selected_model),

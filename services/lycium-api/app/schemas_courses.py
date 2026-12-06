@@ -80,6 +80,7 @@ class GenerateCourseRequest(BaseModel):
     department: str | None = None
     desired_module_count: int = Field(default=3, ge=1, le=20)
     expected_duration_minutes: int | None = Field(default=None, ge=30)
+    instructional_duration_minutes: int | None = Field(default=None, ge=30, le=120_000)
     credits: float | None = Field(default=None, gt=0)
     credit_system: str | None = Field(default=None, min_length=1, max_length=100)
     curriculum_context: dict[str, Any] | None = None

@@ -32,6 +32,55 @@ class CourseWorkload(PlanningRecord):
         return self
 
 
+def allocate_instructional_minutes(total_minutes: int, rows: list[dict], *, weight_key: str = "instructionalWeight") -> list[int]:
+    """Allocate a parent teaching budget by authored complexity; exact integer reconciliation."""
+    if total_minutes < 0:
+        raise ValueError("Instructional time cannot be negative.")
+    if not rows:
+        return []
+    weights, fixed = [], []
+    for row in rows:
+        explicit_minutes = row.get("instructionalMinutes")
+        fixed.append(int(explicit_minutes) if isinstance(explicit_minutes, int) and not isinstance(explicit_minutes, bool) and explicit_minutes >= 0 else None)
+        explicit = row.get(weight_key)
+        if isinstance(explicit, (int, float)) and not isinstance(explicit, bool) and explicit > 0:
+            weights.append(float(explicit))
+            continue
+        objectives = row.get("learningObjectives") or row.get("learning_objectives") or []
+        concepts = row.get("coverageMustTeach") or row.get("mustTeach") or row.get("conceptKeywords") or []
+        methods = row.get("instructionalMethods") or []
+        weights.append(float(1 + len(objectives) + len(concepts) + len(methods)))
+    weight_sum = sum(weights)
+    if sum(value or 0 for value in fixed) > total_minutes:
+        raise ValueError("Explicit instructional section allocations exceed their parent budget.")
+    open_rows = [i for i, value in enumerate(fixed) if value is None]
+    remainder = total_minutes - sum(value or 0 for value in fixed)
+    if not open_rows and remainder:
+        raise ValueError("Explicit instructional allocations must reconcile exactly with their parent budget.")
+    open_weight = sum(weights[i] for i in open_rows) or 1
+    exact = [remainder * weights[i] / open_weight if i in open_rows else float(fixed[i] or 0) for i in range(len(rows))]
+    allocations = [int(value) if fixed[i] is None else int(fixed[i] or 0) for i, value in enumerate(exact)]
+    left = total_minutes - sum(allocations)
+    order = sorted(open_rows, key=lambda i: (exact[i] - allocations[i], weights[i], -i), reverse=True)
+    for index in order[:left]:
+        allocations[index] += 1
+    return allocations
+
+
+def course_instructional_budget(*, minutes: int | None, credits: float | None) -> dict | None:
+    if minutes is not None:
+        return {"minutes": minutes, "origin": "requested", "basis": "Explicitly supplied classroom-equivalent instructional duration."}
+    if credits is None:
+        return None
+    estimated = round(credits * 15 * 50)
+    return {
+        "minutes": estimated,
+        "origin": "estimated_from_credits",
+        "basis": "Planning estimate: 15 instructional weeks × 50 classroom-equivalent minutes per credit. Not an institutional workload or equivalency claim.",
+        "assumptions": {"weeks": 15, "minutesPerCreditPerWeek": 50},
+    }
+
+
 class CurriculumTopic(PlanningRecord):
     title: PlanningText
     outcome: PlanningText
@@ -92,6 +141,9 @@ class PlannedModule(PlanningRecord):
     conceptKeywords: list[PlanningText] = Field(min_length=1, max_length=16)
     assignedCoverageItemIds: list[PlanningText] = Field(min_length=1)
     sourceIds: list[PlanningText] = Field(default_factory=list)
+    librarySectionIds: list[PlanningText] = Field(default_factory=list, max_length=40)
+    instructionalMinutes: int | None = Field(default=None, ge=0)
+    instructionalWeight: float | None = Field(default=None, gt=0, le=100)
 
 
 class CourseModulePlan(PlanningRecord):
@@ -143,6 +195,9 @@ class PlannedSection(PlanningRecord):
     objective: PlanningText
     assignedCoverageItemIds: list[PlanningText] = Field(min_length=1)
     mustTeach: list[PlanningText] = Field(min_length=1)
+    librarySectionIds: list[PlanningText] = Field(default_factory=list, max_length=20)
+    instructionalMinutes: int | None = Field(default=None, ge=0)
+    instructionalWeight: float | None = Field(default=None, gt=0, le=100)
 
 
 class ModuleSectionPlan(PlanningRecord):
@@ -180,6 +235,9 @@ class ModuleSectionPlan(PlanningRecord):
                 "assignedCoverageItemIds": section.assignedCoverageItemIds,
                 "coverageMustTeach": section.mustTeach,
                 "instructionalMethods": section.instructionalMethods,
+                "librarySectionIds": section.librarySectionIds,
+                "instructionalMinutes": section.instructionalMinutes,
+                "instructionalWeight": section.instructionalWeight,
                 "sourceIds": list(dict.fromkeys(
                     source for ref in section.assignedCoverageItemIds for source in items[ref]["sourceIds"]
                 )),
@@ -198,4 +256,16 @@ class CourseSectionPlans(PlanningRecord):
         if Counter(plan.moduleId for plan in self.modules) != Counter(module["id"] for module in modules):
             raise ValueError("Return one section plan for every supplied module ID.")
         by_id = {module["id"]: module for module in modules}
-        return {plan.moduleId: plan.materialize(by_id[plan.moduleId]) for plan in self.modules}
+        result = {}
+        for plan in self.modules:
+            module = by_id[plan.moduleId]
+            outlines = plan.materialize(module)
+            available = module.get("availableLibrarySections") if isinstance(module.get("availableLibrarySections"), list) else []
+            available_by_id = {str(ref.get("contentNodeId")): ref for ref in available if isinstance(ref, dict)}
+            for outline in outlines:
+                section_ids = outline.pop("librarySectionIds", [])
+                if any(section_id not in available_by_id for section_id in section_ids):
+                    raise ValueError("Section planning selected a Library node outside the supplied publication structure.")
+                outline["librarySections"] = [available_by_id[section_id] for section_id in section_ids]
+            result[plan.moduleId] = outlines
+        return result

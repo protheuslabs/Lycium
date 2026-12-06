@@ -35,6 +35,7 @@ from app.course_agent_staged_outline import (
     _source_packet_for_outline,
 )
 from app.course_agent_types import CourseAgentError, CourseAgentResult
+from app.course_agent_library_retrieval import published_library_structures
 from app.course_coverage_checklists import build_course_coverage_checklist_from_source_packet
 from app.course_generation_readiness import build_generation_readiness_report
 from app.course_generation_service import validate_generation_taxonomy_input
@@ -255,6 +256,7 @@ def generate_course_with_agent_staged(
     source_policy: str,
     desired_module_count: int,
     expected_duration_minutes: int | None = None,
+    instructional_duration_minutes: int | None = None,
     credits: float | None = None,
     credit_system: str | None = None,
     curriculum_context: dict | None = None,
@@ -403,12 +405,14 @@ def generate_course_with_agent_staged(
         source_documents=source_corpus.source_documents,
         source_records=source_records,
     )
+    library_structures = published_library_structures()
     planning_request = {
         "prompt": prompt,
         "level": level,
         "language": language,
         "desired_module_count": desired_module_count,
         "expected_duration_minutes": expected_duration_minutes,
+        "instructional_duration_minutes": instructional_duration_minutes,
         "source_policy": source_policy,
         "category": category,
         "department": department,
@@ -450,6 +454,7 @@ def generate_course_with_agent_staged(
                         str(item["title"]) for item in benchmark_context.get("requirementOrigins", [])
                         if item.get("importance") == "required" and item.get("title")
                     ],
+                    library_structures=library_structures,
                 ),
                 lambda payload: CourseCurriculum.model_validate(payload).preserve_workload(
                     minutes=expected_duration_minutes, credits=credits, credit_system=credit_system,
@@ -524,7 +529,7 @@ def generate_course_with_agent_staged(
         )
         plan = plan_with_model(
             "course_plan",
-            _staged_plan_messages(**planning_request, course_template=course_template),
+            _staged_plan_messages(**planning_request, course_template=course_template, library_structures=library_structures),
             lambda payload: CourseModulePlan.model_validate(payload).materialize(
                 course_template, module_limit=desired_module_count,
             ),
@@ -566,6 +571,27 @@ def generate_course_with_agent_staged(
         benchmark_context=None if course_build_outline_plan or model_curriculum else benchmark_context,
     )
     module_outlines = _apply_course_template_coverage_to_modules(module_outlines, course_template)
+    available_library_sections = []
+    if library_structures.get("status") == "available":
+        for publication_row in library_structures.get("publications", []):
+            publication = publication_row.get("publication", {})
+            edition = publication_row.get("edition", {})
+            for node in publication_row.get("tableOfContents", []):
+                if node.get("kind") in {"chapter", "section", "subsection"}:
+                    available_library_sections.append({"publicationId": publication.get("id"), "publicationTitle": publication.get("title"), "editionId": edition.get("id"), "contentNodeId": node.get("id"), "sectionTitle": node.get("title"), "kind": node.get("kind"), "sourceUrl": edition.get("source_url") or publication.get("source_url")})
+        for module in module_outlines:
+            module["availableLibrarySections"] = available_library_sections
+    plan["libraryStructureReport"] = {key: library_structures.get(key) for key in ("status", "characterCount", "truncated", "warning") if key in library_structures}
+    from app.course_planning_contracts import allocate_instructional_minutes, course_instructional_budget
+    instructional_budget = course_instructional_budget(minutes=instructional_duration_minutes, credits=credits)
+    if instructional_budget:
+        module_minutes = allocate_instructional_minutes(instructional_budget["minutes"], module_outlines)
+        instructional_budget["modules"] = []
+        for module_outline, minutes in zip(module_outlines, module_minutes, strict=True):
+            allocation = {"minutes": minutes, "origin": instructional_budget["origin"]}
+            module_outline["instructionalBudget"] = allocation
+            instructional_budget["modules"].append({"moduleId": module_outline.get("id"), **allocation})
+        plan["instructionalBudget"] = instructional_budget
     for module_outline in module_outlines:
         module_outline["contentComposition"] = "independent-artifacts-v1"
     module_planning_source = (
@@ -645,6 +671,12 @@ def generate_course_with_agent_staged(
             )
             for module in unplanned:
                 outlines = section_plans[module["id"]]
+                budget = module.get("instructionalBudget") if isinstance(module.get("instructionalBudget"), dict) else None
+                if budget and isinstance(budget.get("minutes"), int) and outlines:
+                    from app.course_planning_contracts import allocate_instructional_minutes
+                    allocated = allocate_instructional_minutes(budget["minutes"], outlines)
+                    for outline, minutes in zip(outlines, allocated, strict=True):
+                        outline["instructionalBudget"] = {"minutes": minutes, "origin": budget.get("origin", "estimated")}
                 module.update({
                     "sectionPlanHints": outlines,
                     "lessonTitles": [outline["title"] for outline in outlines],

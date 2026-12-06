@@ -102,6 +102,7 @@ def _course_curriculum_messages(
     evidence: dict | None,
     source_topics: list[dict],
     benchmark_topics: list[str],
+    library_structures: dict | None = None,
 ) -> list[dict[str, str]]:
     return _planning_messages(
         "Plan the scope and required coverage of one course. Resolve its role, learner, entry prerequisites, "
@@ -133,6 +134,7 @@ def _course_curriculum_messages(
             "benchmark_topics": benchmark_topics,
             "document_topics": source_topics,
             "source_evidence": evidence,
+            "published_library_structure": library_structures or {"status": "not supplied", "publications": []},
             "response_schema": CourseCurriculum.model_json_schema(),
         },
     )
@@ -156,6 +158,8 @@ def _staged_plan_messages(
     category: str | None,
     department: str | None,
     course_template: dict,
+    instructional_duration_minutes: int | None = None,
+    library_structures: dict | None = None,
 ) -> list[dict[str, str]]:
     topics = course_template["courseCoverageChecklist"]["requiredItems"]
     return _planning_messages(
@@ -173,6 +177,7 @@ def _staged_plan_messages(
             "language": language,
             "desired_module_count": desired_module_count,
             "expected_duration_minutes": expected_duration_minutes,
+            "instructional_duration_minutes": instructional_duration_minutes,
             "source_policy": source_policy,
             "category": category,
             "department": department,
@@ -182,6 +187,7 @@ def _staged_plan_messages(
             },
             "title": course_template["title"],
             "scope": course_template["scope"],
+            "published_library_structure": library_structures or {"status": "not supplied", "publications": []},
             "available_source_ids": course_template["sourceIds"],
             "required_topics": [
                 {
@@ -208,6 +214,7 @@ def _module_section_plan_messages(*, scope: dict, modules: list[dict]) -> list[d
         "its prerequisite ideas, procedures, or applications need separate explanation and practice. "
         "Preserve the parent skills across focused sections rather than combining them into one long objective. "
         "Select instructionalMethods that help learners achieve each objective, such as explanation, reading, diagram, worked example, or guided practice. "
+        "Use only supplied Library contentNodeId values in librarySectionIds, selecting the most relevant assigned reading sections for this lesson. "
         "Choose methods for educational value without quotas. Tool and presentation methods require supported configurations and available artifacts at section fill. "
         "Use no more than six sections per module. "
         "Do not write lesson content, assessments, or summaries. Return only JSON matching the supplied schema.",

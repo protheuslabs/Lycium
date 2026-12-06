@@ -189,6 +189,8 @@ export type SourceRecord = {
   fetchStatus?: string;
   trustBaseline?: Record<string, unknown>;
   citation?: Record<string, unknown>;
+  publicationId?: string;
+  editionId?: string;
   snapshot?: Record<string, unknown>;
   extractor?: Record<string, unknown>;
   reader?: Record<string, unknown>;
