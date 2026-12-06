@@ -1,6 +1,13 @@
 export type SandboxViewport = { zoom: number; panX: number; panY: number };
 export type SandboxPoint = { x: number; y: number };
 export type SandboxSize = { width: number; height: number };
+export type CanvasWheelAction = "none" | "zoom" | "pan-horizontal";
+
+/** Preserve ordinary page scrolling and Ctrl/Meta browser zoom; Alt opts into canvas control. */
+export function canvasWheelAction(modifiers: Pick<WheelEvent, "altKey" | "shiftKey" | "ctrlKey" | "metaKey">): CanvasWheelAction {
+  if (!modifiers.altKey || modifiers.ctrlKey || modifiers.metaKey) return "none";
+  return modifiers.shiftKey ? "pan-horizontal" : "zoom";
+}
 export type SandboxBounds = { minX: number; minY: number; maxX: number; maxY: number };
 
 export const DEFAULT_SANDBOX_VIEWPORT: SandboxViewport = { zoom: 1, panX: 0, panY: 0 };

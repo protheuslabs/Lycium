@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clientPointToCanvas, fitViewport, screenToWorld, worldToScreen, zoomAtPoint, zoomViewportFromWheel } from "./sandboxViewport";
+import { canvasWheelAction, clientPointToCanvas, fitViewport, screenToWorld, worldToScreen, zoomAtPoint, zoomViewportFromWheel } from "./sandboxViewport";
 import { commitHistory, createHistory, redoHistory, undoHistory } from "./documentHistory";
 import { workspaceKeyHandler } from "./useWorkspaceKeyboard";
 
@@ -27,6 +27,12 @@ describe("sandbox viewport", () => {
     const next=zoomViewportFromWheel(viewport,-80,client,bounds,size);
     expect(worldToScreen(world,next,size).x).toBeCloseTo(anchor.x);
     expect(worldToScreen(world,next,size).y).toBeCloseTo(anchor.y);
+  });
+  it("leaves normal scrolling and browser zoom alone while reserving Alt for canvas gestures",()=>{
+    expect(canvasWheelAction({altKey:false,shiftKey:false,ctrlKey:false,metaKey:false})).toBe("none");
+    expect(canvasWheelAction({altKey:false,shiftKey:false,ctrlKey:true,metaKey:false})).toBe("none");
+    expect(canvasWheelAction({altKey:true,shiftKey:false,ctrlKey:false,metaKey:false})).toBe("zoom");
+    expect(canvasWheelAction({altKey:true,shiftKey:true,ctrlKey:false,metaKey:false})).toBe("pan-horizontal");
   });
 });
 

@@ -63,10 +63,20 @@ test("CHEM 1210 electronic structure lecture, native explorations, and assessmen
   const lecture = page.frameLocator('iframe[title="Lecture: Electronic Structure and Periodicity — General Chemistry I"]');
   await expect(lecture.getByRole("heading", { name: "Electronic Structure and Periodicity — General Chemistry I" })).toBeVisible();
   await expect(lecture.getByLabel(/Transcript for Electronic structure and periodicity/)).toContainText("electron arrangements of atoms");
+  const stageBounds = await lecture.locator(".course-slideshow-stage").boundingBox();
+  expect(stageBounds).not.toBeNull();
+  expect(Math.abs((stageBounds!.width / stageBounds!.height) - (16 / 9))).toBeLessThan(.03);
+  await expect(lecture.locator(".course-slideshow-transcript")).toHaveCSS("overflow-y", "auto");
   await lecture.getByLabel("Choose slide").selectOption({ label: "7. Atom Studio: compare carbon and oxygen" });
   const atom = lecture.frameLocator('iframe[title="Embedded Atom Studio"]');
   await expect(atom.getByRole("button", { name: "Electron Configuration" })).toBeVisible();
   await expect(atom.locator(".orbital-diagram")).toBeVisible();
+  await expect(lecture.locator('iframe[title="Embedded Atom Studio"]')).toHaveAttribute("tabindex", "-1");
+  await expect(lecture.locator(".slideshow-passive-presentation .lycium-application-embed-controls")).toHaveCount(0);
+  const scrollBefore = await page.locator(".course-content-host").evaluate(node => ({ top: node.scrollTop, height: node.scrollHeight, client: node.clientHeight }));
+  await lecture.locator("[data-passive-presentation='true'] > rect").first().hover();
+  await page.mouse.wheel(0, 180);
+  await expect.poll(() => page.locator(".course-content-host").evaluate(node => node.scrollTop)).toBeGreaterThan(scrollBefore.top);
   const atomTimeOrigin = await atom.locator("body").evaluate(() => performance.timeOrigin);
   await lecture.getByLabel("Choose slide").selectOption({ label: "16. Configuration connects to the table" });
   await expect(atom.locator(".orbital-diagram")).toBeVisible();
@@ -81,6 +91,21 @@ test("CHEM 1210 electronic structure lecture, native explorations, and assessmen
   await expect(board.locator("g.blackboard-transition-stroke").first()).toBeVisible();
   await lecture.getByLabel("Choose slide").selectOption({ label: "21. Explore group patterns in the Periodic Table" });
   await expect(lecture.frameLocator('iframe[title="Embedded Periodic Table"]').getByRole("grid", { name: /Periodic table/ })).toBeVisible();
+
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 1280, height: 800 }, { width: 768, height: 1024 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(viewport);
+    const layout = lecture.locator(".course-slideshow-learning-layout");
+    const geometry = await layout.evaluate(node => {
+      const stage = node.querySelector(".course-slideshow-stage")!.getBoundingClientRect();
+      const transcript = node.querySelector(".course-slideshow-transcript")!.getBoundingClientRect();
+      return { width: node.getBoundingClientRect().width, innerWidth: window.innerWidth, ratio: stage.width / stage.height, stageRight: stage.right, transcriptLeft: transcript.left, stageBottom: stage.bottom, transcriptTop: transcript.top };
+    });
+    expect(Math.abs(geometry.ratio - 16 / 9)).toBeLessThan(.03);
+    expect(geometry.stageRight).toBeLessThanOrEqual(geometry.innerWidth + 1);
+    if (geometry.width >= 900) expect(geometry.transcriptLeft).toBeGreaterThanOrEqual(geometry.stageRight - 1);
+    else expect(geometry.transcriptTop).toBeGreaterThanOrEqual(geometry.stageBottom - 1);
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
 
   await openSection(page, /3\.2 Independent practice and assessment/);
   const assessment = page.frameLocator('iframe[title="Electronic Structure and Periodicity · Module Assessment"]');

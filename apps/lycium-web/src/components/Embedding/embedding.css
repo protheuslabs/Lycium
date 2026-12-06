@@ -10,6 +10,7 @@
 .lycium-application-embed:fullscreen .lycium-application-embed-controls { opacity:1; }
 .lycium-application-embed:fullscreen .lycium-application-embed-controls button { width:2.5rem;height:2.5rem; }
 .slideshow-embed-edit-preview iframe,.slideshow-embed-edit-preview .lycium-application-embed-controls { pointer-events:none!important;opacity:0!important; }
+.slideshow-passive-presentation .lycium-application-embed-controls { display:none!important; }
 .slideshow-native-application-frame { overflow:hidden; }
 .lycium-embed-page { position:fixed;inset:0;overflow:hidden;background:var(--lycium-color-surface,#fff); }
 .lycium-embed-periodic-table { width:1440px;height:900px; }

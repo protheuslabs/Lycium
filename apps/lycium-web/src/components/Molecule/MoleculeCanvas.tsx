@@ -5,7 +5,7 @@ import { cleanMoleculeLayout, connectedAtomIds, type BondOrder, type MoleculeAss
 import { atomVisual, lonePairPositions, type MoleculeDisplayMode } from "./moleculeAppearance";
 import { atomBondAvailability, canSetBondOrder, defaultLonePairs } from "./moleculeChemistry";
 import { snapBondPosition } from "./moleculeGeometry";
-import { screenToWorld, zoomViewportFromWheel } from "../Sandbox/sandboxViewport";
+import { canvasWheelAction, screenToWorld, zoomViewportFromWheel } from "../Sandbox/sandboxViewport";
 import ScientificParticleShading from "../Sandbox/ScientificParticleShading";
 import SandboxCanvasBackground from "../Sandbox/SandboxCanvasBackground";
 
@@ -188,9 +188,9 @@ export default function MoleculeCanvas({ document, tool, element, selectedAtomId
     setDragOffset(null);
   };
   const position = (atom: MoleculeDocument["atoms"][number]) => dragOffset?.atomIds.includes(atom.id) ? { x: atom.x + dragOffset.dx, y: atom.y + dragOffset.dy } : atom;
-  const wheel=(event:WheelEvent<SVGSVGElement>)=>{event.preventDefault();const next=zoomViewportFromWheel({zoom,panX:pan.x,panY:pan.y},event.deltaY,{x:event.clientX,y:event.clientY},event.currentTarget.getBoundingClientRect(),{width:800,height:520});onZoomChange(next.zoom);onPanChange({x:next.panX,y:next.panY});};
+  const wheel=(event:WheelEvent<SVGSVGElement>)=>{const action=canvasWheelAction(event);if(action==="none"||readonly)return;event.preventDefault();if(action==="pan-horizontal"){onPanChange({x:pan.x-event.deltaY,y:pan.y});return;}const next=zoomViewportFromWheel({zoom,panX:pan.x,panY:pan.y},event.deltaY,{x:event.clientX,y:event.clientY},event.currentTarget.getBoundingClientRect(),{width:800,height:520});onZoomChange(next.zoom);onPanChange({x:next.panX,y:next.panY});};
   return <svg ref={svgRef} className="molecule-canvas" data-display-mode={displayMode} data-snap-animating={snapAnimating} viewBox="0 0 800 520" role="application" aria-label="Molecule construction canvas"
-    onWheel={wheel} onPointerDown={handleBackgroundDown} onPointerMove={handleMove} onPointerUp={event => finishDrag(event)} onPointerCancel={event => finishDrag(event, true)}>
+    onWheel={readonly?undefined:wheel} onPointerDown={handleBackgroundDown} onPointerMove={handleMove} onPointerUp={event => finishDrag(event)} onPointerCancel={event => finishDrag(event, true)}>
     <SandboxCanvasBackground width={800} height={520}/>
     <g transform={`translate(${400 + pan.x} ${260 + pan.y}) scale(${zoom})`}>
       {document.bonds.map(bond => {

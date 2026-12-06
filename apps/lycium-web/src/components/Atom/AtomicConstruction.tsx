@@ -6,7 +6,7 @@ import ElementPickerDialog from "../PeriodicTable/ElementPickerDialog";
 import { getElement } from "../../chemistry-core";
 import type { AtomAssistance } from "./atomConfig";
 import { adjustManualElectronCount, atomicProperties, createAtomicDocument, groundStateOrbitals, orbitalElectronCount, shellTotals, type AtomicDocument } from "./atomicModel";
-import { clientDeltaToCanvas, zoomViewportFromWheel, type SandboxViewport } from "../Sandbox/sandboxViewport";
+import { canvasWheelAction, clientDeltaToCanvas, zoomViewportFromWheel, type SandboxViewport } from "../Sandbox/sandboxViewport";
 import SandboxCanvasBackground from "../Sandbox/SandboxCanvasBackground";
 import PeriodicElementTile from "../PeriodicTable/PeriodicElementTile";
 import AtomicDiagram, { nucleusLayout, nucleusParticles } from "./AtomicDiagram";
@@ -46,7 +46,7 @@ export default function AtomicConstruction({ document, assistance, readonly = fa
   const particleClick = (particle: AtomicParticle, id: string) => { if (tool === "remove") change(particle,-1); else if (tool === "select") setSelectedParticle(id); };
   const pointerDown = (event: PointerEvent<SVGSVGElement>) => { if (tool !== "pan") return; panRef.current={x:event.clientX,y:event.clientY,panX:viewport.panX,panY:viewport.panY};event.currentTarget.setPointerCapture(event.pointerId); };
   const pointerMove = (event: PointerEvent<SVGSVGElement>) => { if (!panRef.current) return; const delta=clientDeltaToCanvas({x:event.clientX-panRef.current.x,y:event.clientY-panRef.current.y},event.currentTarget.getBoundingClientRect(),{width:760,height:520});onViewportChange({...viewport,panX:panRef.current.panX+delta.x,panY:panRef.current.panY+delta.y}); };
-  const wheel = (event: WheelEvent<SVGSVGElement>) => { event.preventDefault();onViewportChange(zoomViewportFromWheel(viewport,event.deltaY,{x:event.clientX,y:event.clientY},event.currentTarget.getBoundingClientRect(),{width:760,height:520})); };
+  const wheel = (event: WheelEvent<SVGSVGElement>) => { const action=canvasWheelAction(event);if(action==="none"||readonly)return;event.preventDefault();if(action==="pan-horizontal"){onViewportChange({...viewport,panX:viewport.panX-event.deltaY});return;}onViewportChange(zoomViewportFromWheel(viewport,event.deltaY,{x:event.clientX,y:event.clientY},event.currentTarget.getBoundingClientRect(),{width:760,height:520})); };
   return <div className="atom-construction-layout">
     <nav className="atom-particle-tools" aria-label="Atomic construction tools">
       <button type="button" data-active={tool === "select"} onClick={() => setTool("select")}><MousePointer2 size={15}/>Select</button>

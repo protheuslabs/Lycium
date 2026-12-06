@@ -23,9 +23,10 @@ type Props = {
   requestStateToken?: string | number;
   responsivePresentation?: boolean;
   responsiveContent?: boolean;
+  showControls?: boolean;
 };
 
-export default function NativeApplicationEmbed({ applicationId, config = {}, permissions = { allowInteraction: true, allowAssistance: true }, theme = "auto", height, maxWidth, title, className = "", onStateChange, onComplete, requestStateToken, responsivePresentation = false, responsiveContent = false }: Props) {
+export default function NativeApplicationEmbed({ applicationId, config = {}, permissions = { allowInteraction: true, allowAssistance: true }, theme = "auto", height, maxWidth, title, className = "", onStateChange, onComplete, requestStateToken, responsivePresentation = false, responsiveContent = false, showControls = true }: Props) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const initialized = useRef(false);
@@ -57,6 +58,23 @@ export default function NativeApplicationEmbed({ applicationId, config = {}, per
     try { encodeEmbedMessage(message); frame.contentWindow.postMessage(message, window.location.origin); } catch { /* Invalid or oversized embed configuration is ignored. */ }
   }, []);
 
+  const forwardPassiveScroll = useCallback((deltaY: number) => {
+    let node = rootRef.current?.parentElement ?? null;
+    while (node && node !== document.body && node !== document.documentElement) {
+      const style = getComputedStyle(node);
+      if ((style.overflowY === "auto" || style.overflowY === "scroll" || style.overflowY === "overlay") && node.scrollHeight > node.clientHeight + 1) {
+        node.scrollBy({ top: deltaY, behavior: "auto" });
+        return;
+      }
+      node = node.parentElement;
+    }
+    if (document.documentElement.scrollHeight > window.innerHeight + 1) {
+      window.scrollBy({ top: deltaY, behavior: "auto" });
+      return;
+    }
+    if (window.parent !== window) window.parent.postMessage({ protocol: EMBED_PROTOCOL_VERSION, type: "scroll", applicationId: "slideshow", deltaY }, window.location.origin);
+  }, []);
+
   const initialize = useCallback(() => {
     initialized.current = true;
     send({ protocol: EMBED_PROTOCOL_VERSION, type: "initialize", applicationId, config: normalizedConfig, permissions: normalizedPermissions, theme });
@@ -85,13 +103,14 @@ export default function NativeApplicationEmbed({ applicationId, config = {}, per
     const onMessage = (event: MessageEvent<unknown>) => {
       if (event.source !== frame.contentWindow || event.origin !== new URL(frame.src, window.location.href).origin || !isEmbedToHostMessage(event.data) || event.data.applicationId !== applicationId) return;
       if (event.data.type === "ready") initialize();
+      if (event.data.type === "scroll") forwardPassiveScroll(event.data.deltaY);
       if (event.data.type === "resize" && responsiveLayout) setReportedHeight(Math.round(event.data.height));
       if (event.data.type === "state") onStateChange?.(event.data.state);
       if (event.data.type === "completed") onComplete?.(event.data.result);
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [applicationId, initialize, onComplete, onStateChange, responsiveLayout, resetKey]);
+  }, [applicationId, forwardPassiveScroll, initialize, onComplete, onStateChange, responsiveLayout, resetKey]);
 
   useEffect(() => {
     if (!initialized.current || previousConfig.current === normalizedConfig) { previousConfig.current = normalizedConfig; return; }
@@ -137,12 +156,13 @@ export default function NativeApplicationEmbed({ applicationId, config = {}, per
       allow="fullscreen; clipboard-read; clipboard-write"
       allowFullScreen
       referrerPolicy="strict-origin-when-cross-origin"
+      tabIndex={permissions.allowInteraction ? 0 : -1}
       onLoad={() => { initialized.current = false; }}
       style={responsiveLayout ? { position: "absolute", inset: 0, width: "100%", height: "100%", border: 0 } : { position: "absolute", width: descriptor.viewport.width, height: descriptor.viewport.height, left: fit.left, top: fit.top, transform: `scale(${fit.scale})`, transformOrigin: "top left", visibility: fit.scale > 0 ? "visible" : "hidden" }}
     />
-    <div className="lycium-application-embed-controls">
+    {showControls && <div className="lycium-application-embed-controls">
       <button type="button" onClick={reset} aria-label={`Reset ${title ?? descriptor.title}`} title="Reset application"><RotateCcw size={15}/></button>
       <button type="button" onClick={() => void expand()} aria-label={expanded ? "Exit expanded application" : `Expand ${title ?? descriptor.title}`} title={expanded ? "Exit expanded view" : "Expand application"}><Maximize2 size={15}/></button>
-    </div>
+    </div>}
   </div>;
 }

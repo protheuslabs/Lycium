@@ -40,7 +40,8 @@ export type EmbedToHostMessage =
   | { protocol: 1; type: "ready"; applicationId: EmbedApplicationId }
   | { protocol: 1; type: "resize"; applicationId: EmbedApplicationId; height: number }
   | { protocol: 1; type: "state"; applicationId: EmbedApplicationId; state: unknown }
-  | { protocol: 1; type: "completed"; applicationId: EmbedApplicationId; result?: unknown };
+  | { protocol: 1; type: "completed"; applicationId: EmbedApplicationId; result?: unknown }
+  | { protocol: 1; type: "scroll"; applicationId: "slideshow"; deltaY: number };
 
 export const EMBED_APPLICATIONS: Record<EmbedApplicationId, { title: string; viewport: { width: number; height: number } }> = {
   "periodic-table": { title: "Periodic Table", viewport: { width: 1440, height: 900 } },
@@ -66,6 +67,7 @@ export function isEmbedToHostMessage(value: unknown): value is EmbedToHostMessag
   if (message.type === "resize") return typeof message.height === "number" && Number.isFinite(message.height) && message.height >= 240 && message.height <= 4096;
   if (message.type === "state") return Object.hasOwn(message, "state");
   if (message.type === "completed") return true;
+  if (message.type === "scroll") return message.applicationId === "slideshow" && typeof message.deltaY === "number" && Number.isFinite(message.deltaY) && Math.abs(message.deltaY) <= 1200;
   return false;
 }
 

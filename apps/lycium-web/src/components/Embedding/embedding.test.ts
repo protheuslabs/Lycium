@@ -29,6 +29,9 @@ describe("native application embedding", () => {
     expect(isEmbedToHostMessage({ protocol: 1, type: "resize", applicationId: "slideshow", height: 640 })).toBe(true);
     expect(isEmbedToHostMessage({ protocol: 1, type: "resize", applicationId: "slideshow", height: 10 })).toBe(false);
     expect(isEmbedToHostMessage({ protocol: 1, type: "resize", applicationId: "slideshow", height: Number.POSITIVE_INFINITY })).toBe(false);
+    expect(isEmbedToHostMessage({ protocol: 1, type: "scroll", applicationId: "slideshow", deltaY: 640 })).toBe(true);
+    expect(isEmbedToHostMessage({ protocol: 1, type: "scroll", applicationId: "slideshow", deltaY: 1201 })).toBe(false);
+    expect(isEmbedToHostMessage({ protocol: 1, type: "scroll", applicationId: "atom-studio", deltaY: 120 })).toBe(false);
     expect(isEmbedToHostMessage({ protocol: 1, type: "unknown", applicationId: "atom-studio" })).toBe(false);
   });
 

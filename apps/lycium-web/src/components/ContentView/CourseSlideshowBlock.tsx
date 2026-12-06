@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ArrowLeft, ArrowRight, FileText, Maximize2, Minimize2, RotateCcw } from "lucide-react";
 import { createChemistryDemoLecture } from "../Slideshow/chemistryDemoLecture";
 import { orderSlideshowObjects, parseSlideshow } from "../Slideshow/slideshowModel";
@@ -54,7 +54,9 @@ export default function CourseSlideshowBlock({ presentationRef, presentationVers
   const [activeIndex, setActiveIndex] = useState(0);
   const [showTranscript, setShowTranscript] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [stageMaxHeight, setStageMaxHeight] = useState<number | null>(null);
   const rootRef = useRef<HTMLElement>(null);
+  const transcriptRef = useRef<HTMLElement>(null);
   const active = slides[activeIndex];
 
   useEffect(() => {
@@ -66,6 +68,30 @@ export default function CourseSlideshowBlock({ presentationRef, presentationVers
     window.addEventListener("fullscreenchange", update);
     return () => window.removeEventListener("fullscreenchange", update);
   }, []);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    let frame = 0;
+    const measure = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const top = root.getBoundingClientRect().top;
+        const heading = root.querySelector<HTMLElement>(".course-slideshow-heading")?.getBoundingClientRect().height ?? 0;
+        const controls = root.querySelector<HTMLElement>(".course-slideshow-controls")?.getBoundingClientRect().height ?? 0;
+        const available = Math.max(220, window.innerHeight - top - heading - controls - 48);
+        setStageMaxHeight(current => current !== null && Math.abs(current - available) < 2 ? current : available);
+      });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(root);
+    window.addEventListener("resize", measure);
+    window.addEventListener("scroll", measure, true);
+    return () => { cancelAnimationFrame(frame); observer.disconnect(); window.removeEventListener("resize", measure); window.removeEventListener("scroll", measure, true); };
+  }, []);
+
+  useEffect(() => { if (transcriptRef.current) transcriptRef.current.scrollTop = 0; }, [active?.slide.id]);
 
   if (!presentation || !active) return <p className="source-missing">This presentation is not available in this course revision.</p>;
   const go = (next: number) => setActiveIndex(Math.max(0, Math.min(slides.length - 1, next)));
@@ -87,15 +113,21 @@ export default function CourseSlideshowBlock({ presentationRef, presentationVers
       <div><span>Lecture presentation{presentationVersion ? ` · revision ${presentationVersion}` : ""}</span><h3>{presentation.title}</h3></div>
       <button type="button" aria-label={isFullscreen ? "Exit expanded presentation" : "Expand presentation"} title={isFullscreen ? "Exit expanded presentation" : "Expand presentation"} onClick={() => void toggleFullscreen()}>{isFullscreen ? <Minimize2 size={18}/> : <Maximize2 size={18}/>}</button>
     </header>
-    <div className="course-slideshow-stage" aria-live="polite">
-      <svg viewBox="0 0 1280 720" role="img" aria-label={active.slide.title}>
-        <defs>
-          <marker id={`course-arrow-${presentation.id}-${active.slide.id}`} markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0L8 3L0 6Z" fill="context-stroke" /></marker>
-          <marker id={`course-arrow-start-${presentation.id}-${active.slide.id}`} markerWidth="10" markerHeight="10" refX="0" refY="3" orient="auto-start-reverse"><path d="M8 0L0 3L8 6Z" fill="context-stroke" /></marker>
-        </defs>
-        <rect width="1280" height="720" fill={active.slide.background} />
-        {orderSlideshowObjects(active.slide.objects).map(item => <SlideObjectView key={item.type === "slide-application" ? `application-${item.lineageId}` : item.id} object={item} asset={presentation.assets.find(asset => asset.id === ("assetId" in item ? item.assetId : ""))} allowEmbeddedInteraction={interactiveApplications} parentApplicationPermissions={applicationPermissions} onApplicationState={onApplicationStateChange} />)}
-      </svg>
+    <div className="course-slideshow-learning-layout" style={{ "--course-slide-max-height": `${stageMaxHeight ?? 680}px` } as CSSProperties}>
+      <div className="course-slideshow-stage" aria-live="polite">
+        <svg viewBox="0 0 1280 720" role="img" aria-label={active.slide.title}>
+          <defs>
+            <marker id={`course-arrow-${presentation.id}-${active.slide.id}`} markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0L8 3L0 6Z" fill="context-stroke" /></marker>
+            <marker id={`course-arrow-start-${presentation.id}-${active.slide.id}`} markerWidth="10" markerHeight="10" refX="0" refY="3" orient="auto-start-reverse"><path d="M8 0L0 3L8 6Z" fill="context-stroke" /></marker>
+          </defs>
+          <rect width="1280" height="720" fill={active.slide.background} />
+          {orderSlideshowObjects(active.slide.objects).map(item => <SlideObjectView key={item.type === "slide-application" ? `application-${item.lineageId}` : item.id} object={item} asset={presentation.assets.find(asset => asset.id === ("assetId" in item ? item.assetId : ""))} allowEmbeddedInteraction={interactiveApplications} passivePresentation parentApplicationPermissions={applicationPermissions} onApplicationState={onApplicationStateChange} />)}
+        </svg>
+      </div>
+      {showTranscript && <section ref={transcriptRef} key={active.slide.id} className="course-slideshow-transcript" aria-label={`Transcript for ${active.slide.title}`} tabIndex={0}>
+        <h4>{active.slide.title} · Instructional script</h4>
+        {active.slide.notes.trim() ? active.slide.notes.split(/\n\s*\n/).map((paragraph, index) => <p key={index}>{paragraph}</p>) : <p className="course-slideshow-no-script">No instructional script is available for this slide.</p>}
+      </section>}
     </div>
     <nav className="course-slideshow-controls" aria-label="Lecture slide navigation">
       <button type="button" aria-label="Previous slide" disabled={activeIndex === 0} onClick={() => go(activeIndex - 1)}><ArrowLeft size={17}/><span>Previous</span></button>
@@ -114,9 +146,5 @@ export default function CourseSlideshowBlock({ presentationRef, presentationVers
       onPrevious={() => go(activeIndex - 1)}
       onNext={() => go(activeIndex + 1)}
     />
-    {showTranscript && <section className="course-slideshow-transcript" aria-label={`Transcript for ${active.slide.title}`}>
-      <h4>{active.slide.title} · Instructional script</h4>
-      {active.slide.notes.trim() ? <p>{active.slide.notes}</p> : <p className="course-slideshow-no-script">No instructional script is available for this slide.</p>}
-    </section>}
   </section>;
 }
