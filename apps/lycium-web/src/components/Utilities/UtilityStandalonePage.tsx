@@ -3,10 +3,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import TopBar from "../TopBar/TopBar";
+import { useSupabaseCourseAuth } from "../../hooks/useSupabaseCourseAuth";
 import { getUtility, UTILITY_REGISTRY } from "./utilityRegistry";
 import type { UnitCategory } from "./utilityModel";
 
 export function UtilityStandalonePage({ utilityId }: { utilityId: string }) {
+  const auth = useSupabaseCourseAuth();
   const utility = getUtility(utilityId);
   const [initialInput, setInitialInput] = useState("");
   const [initialCategory, setInitialCategory] = useState<UnitCategory | undefined>();
@@ -18,11 +20,11 @@ export function UtilityStandalonePage({ utilityId }: { utilityId: string }) {
     if (category) setInitialCategory(category);
   }, []);
 
-  if (!utility) return <div className="utility-page"><TopBar currentPage="tools"/><main className="utility-page-main" id="main-content"><h1>Utility not found</h1><Link href="/tools">Browse tools</Link></main></div>;
+  if (!utility) return <div className="utility-page"><TopBar currentPage="tools" auth={auth}/><main className="utility-page-main" id="main-content"><h1>Utility not found</h1><Link href="/tools">Browse tools</Link></main></div>;
   const related = UTILITY_REGISTRY.filter(item => item.id !== utility.id && item.subject === utility.subject);
 
   return <div className="utility-page">
-    <TopBar currentPage="tools" />
+    <TopBar currentPage="tools" auth={auth} />
     <main id="main-content" className="utility-page-main" tabIndex={-1}>
       <div className="utility-page-content">
         <nav className="utility-breadcrumb" aria-label="Breadcrumb"><Link href="/tools">Tools</Link><span aria-hidden="true">/</span><Link href="/tools?category=utilities">Utilities</Link><span aria-hidden="true">/</span><span aria-current="page">{utility.name}</span></nav>

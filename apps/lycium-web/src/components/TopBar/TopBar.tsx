@@ -58,10 +58,8 @@ export default function TopBar({ onOpenCatalog, onOpenSettings, currentPage, aut
           <div className="top-bar-search"><SiteSearch /></div>
           <div className="top-bar-actions">
             <button className="top-bar-tool top-bar-search-toggle" type="button" aria-label="Search courses" aria-haspopup="dialog" onClick={() => setIsSearchOpen(true)} title="Search courses"><Search size={21} aria-hidden="true" /></button>
-            {!auth?.restoring && auth?.session && <>
-              <Link href={userNavigation.href} className="top-bar-nav-link top-bar-user-link" aria-label={userNavigation.ariaLabel} aria-current={userNavigation.active ? "page" : undefined}><NotebookTabs size={17} aria-hidden="true"/><span>My Learning</span></Link>
-              <QuickToolsLauncher className="top-bar-tool" />
-            </>}
+            {!auth?.restoring && auth?.session && <Link href={userNavigation.href} className="top-bar-nav-link top-bar-user-link" aria-label={userNavigation.ariaLabel} aria-current={userNavigation.active ? "page" : undefined}><NotebookTabs size={17} aria-hidden="true"/><span>My Learning</span></Link>}
+            {!auth?.restoring && auth && <QuickToolsLauncher className="top-bar-tool" />}
             {!auth?.restoring && auth && <button className="top-bar-login" type="button" onClick={requestAccountOpen}>{auth.session ? <UserRound size={17} aria-hidden="true" /> : <LogIn size={17} aria-hidden="true" />}{auth.session ? "Account" : "Log in"}</button>}
             {auth && !auth.restoring && <SiteOptions onOpenSettings={onOpenSettings} auth={auth} />}
           </div>

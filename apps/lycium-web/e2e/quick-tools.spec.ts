@@ -32,6 +32,7 @@ test("Quick Tools runs a utility without leaving the current workspace", async (
 test("standalone utility routes accept direct links and prefilled input", async ({ page }) => {
   await page.goto("/Lycium/utilities/scientific-calculator?value=sin%2830%29");
   await expect(page.getByRole("heading", { name: "Scientific Calculator" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Quick Tools" })).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Calculator expression" })).toHaveValue("sin(30)");
   await expect(page.getByText("Calculator expression", { exact: true })).not.toBeVisible();
   if ((page.viewportSize()?.width ?? 0) > 900) await expect(page.getByRole("navigation", { name: "Primary navigation" })).toBeVisible();
