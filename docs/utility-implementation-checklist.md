@@ -1,0 +1,77 @@
+# Utility implementation checklist
+
+Tracks the [Utility Expansion Initiative](../tool-development.md). Items are checked only after domain tests, registration/discovery, standalone route verification, and responsive browser review. Utilities remain compact, browser-local tools; they are not automatically embeddable course activities.
+
+## Mathematics
+
+- [x] Fraction calculator — arithmetic, simplification, mixed numbers and decimal conversion.
+- [x] Percentage calculator — percentage of a value, percentage change and reverse percentages.
+- [x] Scientific notation converter — standard, scientific and engineering notation.
+- [x] Significant figures calculator — counting, rounding and operation-specific precision rules.
+- [x] Quadratic equation solver — real and complex roots with discriminant.
+- [ ] Simultaneous equation solver — small systems of linear equations.
+- [ ] Matrix calculator — arithmetic, determinant, transpose and inverse.
+- [ ] Vector calculator — magnitude, normalization, dot product, cross product and angle.
+- [ ] Descriptive statistics calculator — mean, median, mode, variance, standard deviation and quartiles.
+- [ ] Probability distribution calculator — common discrete and continuous distributions.
+
+## Verified batches
+
+- **Chemistry batch 1:** Molar mass calculator, mole-to-mass converter, molarity calculator, dilution calculator, and chemical equation balancer. Verified through deterministic domain tests, standalone routes, Quick Tools discovery/use, and desktop/mobile browser checks on 2026-12-07.
+- **Mathematics batch 1:** Fraction calculator, percentage calculator, scientific notation converter, significant figures calculator, and quadratic equation solver. Verified through deterministic domain tests, direct routes, Quick Tools popup search/use, and desktop/mobile responsive browser checks on 2026-12-07.
+
+## Chemistry and Physics
+
+- [x] Molar mass calculator — formula parsing, elemental composition and molar mass.
+- [x] Mole-to-mass converter — mass, moles and particle count.
+- [x] Molarity calculator — concentration, solute quantity and solution volume.
+- [x] Dilution calculator — C₁V₁ = C₂V₂.
+- [x] Chemical equation balancer — integer stoichiometric coefficients and conservation validation.
+- [ ] Empirical formula calculator — elemental masses or percentages to simplest mole ratios, with transparent rounding assumptions.
+- [ ] Ideal gas law calculator — solve for pressure, volume, amount or temperature.
+- [ ] pH calculator — pH, pOH, hydrogen ion and hydroxide ion concentrations, with applicable assumptions stated.
+- [ ] Half-life calculator — initial quantity, remaining quantity, elapsed time and half-life.
+- [ ] Physical constants reference — searchable scientific constants, units and provenance.
+
+## Engineering
+
+- [ ] Ohm's law calculator — voltage, current and resistance.
+- [ ] Resistor color code decoder — common four-, five- and six-band resistors.
+- [ ] Resistance calculator — series and parallel resistance.
+- [ ] Voltage divider calculator — output voltage and resistor relationships under stated circuit assumptions.
+- [ ] Electrical power calculator — power, current, voltage and resistance.
+- [ ] Kinematics calculator — constant-acceleration equations.
+- [ ] Torque calculator — force, lever arm and angle.
+- [ ] Stress and strain calculator — mechanical stress, strain and elastic modulus.
+- [ ] Reynolds number calculator — density, velocity, characteristic length and viscosity.
+- [ ] Number base converter — binary, octal, decimal and hexadecimal.
+
+## Academic Productivity
+
+- [ ] GPA calculator — configurable grading scales and credit weighting.
+- [ ] Weighted grade calculator — assignments, categories and weights.
+- [ ] Final exam grade calculator — required score for a target course grade.
+- [ ] Word and character counter — words, characters, sentences and paragraphs.
+- [ ] Reading and speaking time estimator — configurable words-per-minute rates.
+- [ ] Citation formatter — common citation styles using user-supplied bibliographic metadata.
+- [ ] LaTeX equation editor — input, rendered preview and copyable expression.
+- [ ] Mathematical symbol picker — searchable mathematical, scientific and Greek symbols.
+- [ ] Pomodoro timer — configurable study and break intervals.
+- [ ] Random picker — randomly select students, questions or entries from a supplied list.
+
+## Business, Finance and Data
+
+- [ ] Compound interest calculator — initial balance, contributions, interest rate and compounding frequency.
+- [ ] Loan calculator — payment calculation and amortization schedule.
+- [ ] Break-even calculator — fixed costs, variable costs and selling price.
+- [ ] Profit margin and markup calculator.
+- [ ] Net present value calculator — discounted cash flows.
+- [ ] Return on investment calculator.
+- [ ] Inflation calculator — purchasing power using user-supplied inflation rates.
+- [ ] CSV and JSON converter — bidirectional conversion with clear formatting controls.
+- [ ] Random dataset generator — seeded generation with configurable distributions.
+- [ ] Correlation and regression calculator — Pearson correlation and simple linear regression.
+
+## Deferred or blocked items
+
+No items deferred. If an implementation requires disproportionate effort, dependencies, or external infrastructure, record the reason here and continue with the next suitable item.

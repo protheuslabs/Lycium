@@ -1,0 +1,65 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import type { UtilityComponentProps } from "./utilityRegistry";
+import { convertScientificNotation, countSignificantFigures, formatFraction, fractionDecimal, fractionOperation, percentageChange, percentageOf, reversePercentage, roundSignificantFigures, significantFigureOperation, solveQuadratic } from "./mathUtilityModel";
+
+function MathField({ label, value, onChange, placeholder }: { label: string; value: string; onChange: (value: string) => void; placeholder?: string }) {
+  return <label className="utility-chem-field"><span>{label}</span><input value={value} onChange={event => onChange(event.target.value)} placeholder={placeholder ?? "0"}/></label>;
+}
+function MathValue({ label, value }: { label: string; value: string }) { return <div className="utility-math-value"><span>{label}</span><output>{value || "—"}</output></div>; }
+function MathResult({ children }: { children: string }) { return <div className="utility-chem-result"><output aria-live="polite">{children}</output></div>; }
+function MathError({ children }: { children: string }) { return children ? <p role="alert">{children}</p> : null; }
+
+export function FractionCalculatorUtility() {
+  const [left, setLeft] = useState("1 1/2"), [right, setRight] = useState("3/4"), [operation, setOperation] = useState<"+"|"−"|"×"|"÷">("+");
+  let result = "—", error = "";
+  try { const fraction = fractionOperation(left, right, operation); result = `${formatFraction(fraction)} = ${fractionDecimal(fraction)}`; } catch (cause) { error = cause instanceof Error ? cause.message : "Check the fraction inputs."; }
+  return <div className="utility-chemistry"><MathField label="First fraction" value={left} onChange={setLeft} placeholder="e.g. 1 1/2"/><label className="utility-chem-field"><span>Operation</span><select value={operation} onChange={event => setOperation(event.target.value as typeof operation)}><option>+</option><option>−</option><option>×</option><option>÷</option></select></label><MathField label="Second fraction" value={right} onChange={setRight} placeholder="e.g. 3/4"/><MathResult>{result}</MathResult><MathError>{error}</MathError><small>Enter integers, fractions (3/4), or mixed numbers (1 1/2). Results are simplified.</small></div>;
+}
+
+type PercentageMode = "of" | "change" | "reverse";
+export function PercentageCalculatorUtility() {
+  const [mode, setMode] = useState<PercentageMode>("of"), [first, setFirst] = useState("100"), [second, setSecond] = useState("15");
+  let result = "—", error = "";
+  try {
+    const a = Number(first), b = Number(second);
+    const value = mode === "of" ? percentageOf(a, b) : mode === "change" ? percentageChange(a, b) : reversePercentage(a, b);
+    result = mode === "change" ? `${value.toFixed(2)}%` : String(Number(value.toPrecision(10)));
+  } catch (cause) { error = cause instanceof Error ? cause.message : "Check the values."; }
+  const labels = mode === "of" ? ["Value", "Percentage (%)"] : mode === "change" ? ["Starting value", "Ending value"] : ["Part", "Percentage (%)"];
+  return <div className="utility-chemistry"><label className="utility-chem-field"><span>Calculation</span><select value={mode} onChange={event => setMode(event.target.value as PercentageMode)}><option value="of">Percentage of a value</option><option value="change">Percentage change</option><option value="reverse">Find the original value</option></select></label><MathField label={labels[0]!} value={first} onChange={setFirst}/><MathField label={labels[1]!} value={second} onChange={setSecond}/><MathResult>{result}</MathResult><MathError>{error}</MathError><small>{mode === "of" ? "Result = value × percentage ÷ 100." : mode === "change" ? "Change is measured relative to the starting value." : "Original value = part ÷ (percentage ÷ 100)."}</small></div>;
+}
+
+export function ScientificNotationUtility({ initialInput = "0.00042" }: UtilityComponentProps) {
+  const [input, setInput] = useState(initialInput || "0.00042");
+  useEffect(() => setInput(initialInput || "0.00042"), [initialInput]);
+  let values: ReturnType<typeof convertScientificNotation> | null = null, error = "";
+  try { values = convertScientificNotation(input); } catch (cause) { error = cause instanceof Error ? cause.message : "Enter a finite number."; }
+  return <div className="utility-chemistry"><MathField label="Number" value={input} onChange={setInput} placeholder="e.g. 0.00042"/><div className="utility-chem-grid utility-math-values"><MathValue label="Standard notation" value={values?.standard ?? ""}/><MathValue label="Scientific notation" value={values?.scientific ?? ""}/><MathValue label="Engineering notation" value={values?.engineering ?? ""}/></div><MathError>{error}</MathError><small>Scientific notation uses a coefficient from 1 to less than 10; engineering exponents are multiples of three.</small></div>;
+}
+
+type SigMode = "count" | "round" | "+" | "−" | "×" | "÷";
+export function SignificantFiguresUtility() {
+  const [mode, setMode] = useState<SigMode>("round"), [first, setFirst] = useState("1.2345"), [second, setSecond] = useState("2.1"), [figures, setFigures] = useState("3");
+  let result = "—", error = "";
+  try {
+    if (mode === "count") result = `${countSignificantFigures(first)} significant figures`;
+    else if (mode === "round") result = roundSignificantFigures(Number(first), Number(figures));
+    else result = String(significantFigureOperation(Number(first), Number(second), mode, first, second));
+  } catch (cause) { error = cause instanceof Error ? cause.message : "Check the values."; }
+  return <div className="utility-chemistry"><label className="utility-chem-field"><span>Operation</span><select value={mode} onChange={event => setMode(event.target.value as SigMode)}><option value="count">Count significant figures</option><option value="round">Round to significant figures</option><option value="+">Add</option><option value="−">Subtract</option><option value="×">Multiply</option><option value="÷">Divide</option></select></label><MathField label="First value" value={first} onChange={setFirst}/>{mode !== "count" && mode !== "round" && <MathField label="Second value" value={second} onChange={setSecond}/>}{mode === "round" && <MathField label="Significant figures (1–15)" value={figures} onChange={setFigures}/>}<MathResult>{result}</MathResult><MathError>{error}</MathError><small>Addition and subtraction follow decimal-place precision; multiplication and division follow significant-figure precision.</small></div>;
+}
+
+export function QuadraticSolverUtility() {
+  const [a, setA] = useState("1"), [b, setB] = useState("-5"), [c, setC] = useState("6");
+  let result = "—", error = "";
+  try {
+    const solution = solveQuadratic(Number(a), Number(b), Number(c));
+    result = solution.kind === "all" ? "Every real number is a solution."
+      : solution.kind === "none" ? "No solution."
+      : solution.kind === "complex" ? solution.roots.map(root => `${root.real.toPrecision(6)} ${root.imaginary < 0 ? "−" : "+"} ${Math.abs(root.imaginary).toPrecision(6)}i`).join("; ")
+      : solution.roots.map(root => `x = ${Number(root.real.toPrecision(10))}`).join("; ");
+  } catch (cause) { error = cause instanceof Error ? cause.message : "Check the coefficients."; }
+  return <div className="utility-chemistry"><p className="utility-equation-preview">ax² + bx + c = 0</p><div className="utility-chem-grid"><MathField label="a" value={a} onChange={setA}/><MathField label="b" value={b} onChange={setB}/><MathField label="c" value={c} onChange={setC}/></div><MathResult>{result}</MathResult><MathError>{error}</MathError><small>Supports real and complex roots, linear equations when a = 0, and degenerate cases.</small></div>;
+}

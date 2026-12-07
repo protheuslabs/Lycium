@@ -1,0 +1,163 @@
+export type Fraction = { numerator: bigint; denominator: bigint };
+
+function gcd(a: bigint, b: bigint): bigint {
+  a = a < 0n ? -a : a;
+  b = b < 0n ? -b : b;
+  while (b) [a, b] = [b, a % b];
+  return a || 1n;
+}
+
+export function simplifyFraction(numerator: bigint, denominator: bigint): Fraction {
+  if (denominator === 0n) throw new Error("The denominator cannot be zero.");
+  const sign = denominator < 0n ? -1n : 1n;
+  const divisor = gcd(numerator, denominator);
+  return { numerator: numerator / divisor * sign, denominator: denominator / divisor * sign };
+}
+
+export function parseFraction(input: string): Fraction {
+  const value = input.trim();
+  if (!value || value.length > 80) throw new Error("Enter an integer, fraction, or mixed number.");
+  const mixed = value.match(/^([+-]?)\s*(\d+)\s+(\d+)\/(\d+)$/);
+  const fraction = value.match(/^([+-]?\d+)\s*\/\s*([+-]?\d+)$/);
+  const integer = value.match(/^[+-]?\d+$/);
+  if (mixed) {
+    const sign = mixed[1] === "-" ? -1n : 1n;
+    const whole = BigInt(mixed[2]!);
+    const part = BigInt(mixed[3]!);
+    const denominator = BigInt(mixed[4]!);
+    if (part >= denominator) throw new Error("The fractional part of a mixed number must be less than one.");
+    return simplifyFraction(sign * (whole * denominator + part), denominator);
+  }
+  if (fraction) return simplifyFraction(BigInt(fraction[1]!), BigInt(fraction[2]!));
+  if (integer) return simplifyFraction(BigInt(value), 1n);
+  throw new Error("Enter an integer, fraction, or mixed number.");
+}
+
+export function fractionOperation(leftInput: string, rightInput: string, operation: "+" | "−" | "×" | "÷") {
+  const left = parseFraction(leftInput), right = parseFraction(rightInput);
+  if (operation === "÷" && right.numerator === 0n) throw new Error("Cannot divide by zero.");
+  const numerator = operation === "+" ? left.numerator * right.denominator + right.numerator * left.denominator
+    : operation === "−" ? left.numerator * right.denominator - right.numerator * left.denominator
+    : operation === "×" ? left.numerator * right.numerator : left.numerator * right.denominator;
+  const denominator = operation === "×" ? left.denominator * right.denominator
+    : operation === "÷" ? left.denominator * right.numerator : left.denominator * right.denominator;
+  return simplifyFraction(numerator, denominator);
+}
+
+export function formatFraction(value: Fraction) {
+  const { numerator, denominator } = simplifyFraction(value.numerator, value.denominator);
+  const sign = numerator < 0n ? "−" : "";
+  const absolute = numerator < 0n ? -numerator : numerator;
+  const whole = absolute / denominator, remainder = absolute % denominator;
+  if (remainder === 0n) return `${sign}${whole}`;
+  if (whole === 0n) return `${sign}${remainder}/${denominator}`;
+  return `${sign}${whole} ${remainder}/${denominator}`;
+}
+
+export function fractionDecimal(value: Fraction) {
+  const decimal = Number(value.numerator) / Number(value.denominator);
+  return Number.isFinite(decimal) ? decimal.toPrecision(10).replace(/(?:\.0+|(?:(\.\d*?)0+))(e|$)/, "$1$2") : "Outside decimal range";
+}
+
+function finite(value: number, label: string) {
+  if (!Number.isFinite(value)) throw new Error(`${label} must be a finite number.`);
+}
+
+export function percentageOf(value: number, percentage: number) {
+  finite(value, "Value"); finite(percentage, "Percentage");
+  return value * percentage / 100;
+}
+
+export function percentageChange(from: number, to: number) {
+  finite(from, "Starting value"); finite(to, "Ending value");
+  if (from === 0) throw new Error("Percentage change is undefined when the starting value is zero.");
+  return (to - from) / Math.abs(from) * 100;
+}
+
+export function reversePercentage(part: number, percentage: number) {
+  finite(part, "Part"); finite(percentage, "Percentage");
+  if (percentage === 0) throw new Error("A zero percent rate cannot produce a nonzero part.");
+  return part * 100 / percentage;
+}
+
+export function convertScientificNotation(input: string) {
+  const value = Number(input.trim());
+  if (!input.trim() || !Number.isFinite(value)) throw new Error("Enter a finite number.");
+  if (value === 0) return { standard: "0", scientific: "0 × 10⁰", engineering: "0 × 10⁰" };
+  const [mantissa, exponentText] = value.toExponential(10).split("e");
+  const exponent = Number(exponentText);
+  const scientificMantissa = Number(mantissa);
+  const engineeringExponent = Math.floor(exponent / 3) * 3;
+  const engineeringMantissa = value / 10 ** engineeringExponent;
+  const trim = (number: number) => number.toPrecision(10).replace(/(?:\.0+|(?:(\.\d*?)0+))$/, "$1");
+  return {
+    standard: value.toLocaleString("en-US", { useGrouping: false, maximumSignificantDigits: 12 }),
+    scientific: `${trim(scientificMantissa)} × 10${toSuperscript(exponent)}`,
+    engineering: `${trim(engineeringMantissa)} × 10${toSuperscript(engineeringExponent)}`,
+  };
+}
+
+function toSuperscript(value: number) {
+  return String(value).replace(/-/g, "⁻").replace(/\d/g, digit => "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(digit)]!);
+}
+
+export function countSignificantFigures(input: string) {
+  const value = input.trim().replace(/,/g, "");
+  if (!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(value)) throw new Error("Enter a number, optionally using scientific notation.");
+  const mantissa = value.split(/e/i)[0]!.replace(/^[+-]/, "");
+  const digits = mantissa.replace(".", "");
+  const nonzero = digits.search(/[1-9]/);
+  if (nonzero < 0) return mantissa.includes(".") ? Math.max(1, mantissa.length - mantissa.indexOf(".") - 1) : 1;
+  const significant = digits.slice(nonzero);
+  return mantissa.includes(".") ? significant.length : significant.replace(/0+$/, "").length;
+}
+
+export function roundSignificantFigures(input: number, figures: number) {
+  finite(input, "Value");
+  if (!Number.isInteger(figures) || figures < 1 || figures > 15) throw new Error("Use between 1 and 15 significant figures.");
+  if (input === 0) return (0).toPrecision(figures);
+  return input.toPrecision(figures);
+}
+
+export function significantFigureOperation(a: number, b: number, operation: "+" | "−" | "×" | "÷", aText: string, bText: string) {
+  finite(a, "First value"); finite(b, "Second value");
+  if (operation === "÷" && b === 0) throw new Error("Cannot divide by zero.");
+  const raw = operation === "+" ? a + b : operation === "−" ? a - b : operation === "×" ? a * b : a / b;
+  finite(raw, "Result");
+  if (operation === "×" || operation === "÷") return roundSignificantFigures(raw, Math.min(countSignificantFigures(aText), countSignificantFigures(bText)));
+  const places = Math.min(decimalPlaces(aText), decimalPlaces(bText));
+  if (places > 100 || places < -100) throw new Error("Input precision is outside the supported range.");
+  const rounded = Number(raw.toFixed(Math.max(0, places)));
+  return places < 0 ? String(Math.round(raw / 10 ** -places) * 10 ** -places) : rounded.toFixed(places);
+}
+
+function decimalPlaces(input: string) {
+  const [mantissa, exponent = "0"] = input.toLowerCase().split("e");
+  return (mantissa!.split(".")[1]?.length ?? 0) - Number(exponent);
+}
+
+export type QuadraticSolution = {
+  discriminant: number;
+  kind: "two-real" | "repeated" | "complex" | "linear" | "none" | "all";
+  roots: Array<{ real: number; imaginary: number }>;
+};
+
+export function solveQuadratic(a: number, b: number, c: number): QuadraticSolution {
+  finite(a, "Coefficient a"); finite(b, "Coefficient b"); finite(c, "Coefficient c");
+  if (a === 0) {
+    if (b !== 0) return { discriminant: Number.NaN, kind: "linear", roots: [{ real: -c / b, imaginary: 0 }] };
+    return { discriminant: Number.NaN, kind: c === 0 ? "all" : "none", roots: [] };
+  }
+  const discriminant = b * b - 4 * a * c;
+  finite(discriminant, "Discriminant");
+  if (discriminant < 0) {
+    const rawReal = -b / (2 * a), real = Object.is(rawReal, -0) ? 0 : rawReal, imaginary = Math.sqrt(-discriminant) / (2 * a);
+    return { discriminant, kind: "complex", roots: [{ real, imaginary }, { real, imaginary: -imaginary }] };
+  }
+  if (discriminant === 0) return { discriminant, kind: "repeated", roots: [{ real: -b / (2 * a), imaginary: 0 }] };
+  const root = Math.sqrt(discriminant);
+  const q = -0.5 * (b + Math.sign(b || 1) * root);
+  const roots = [q / a, c / q].map(real => ({ real, imaginary: 0 })).sort((left, right) => left.real - right.real);
+  if (roots.some(item => !Number.isFinite(item.real))) throw new Error("The roots are outside the supported numeric range.");
+  return { discriminant, kind: "two-real", roots: roots.map(item => ({ ...item, real: Object.is(item.real, -0) ? 0 : item.real })) };
+}
