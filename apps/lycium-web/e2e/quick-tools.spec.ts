@@ -60,6 +60,16 @@ test("standalone utility routes accept direct links and prefilled input", async 
   await expect(page.locator(".utility-calculator-answer output")).toHaveText("0.25");
 });
 
+test("Quick Tools offers its standalone utility in a new tab", async ({ page }) => {
+  await page.goto("/Lycium/tools/molecule/");
+  await page.getByRole("button", { name: "Quick Tools" }).click();
+  await page.getByRole("button", { name: "Open Scientific Calculator", exact: true }).click();
+  const standaloneLink = page.getByRole("link", { name: "Open Scientific Calculator in a new tab" });
+  await expect(standaloneLink).toHaveAttribute("target", "_blank");
+  await expect(standaloneLink).toHaveAttribute("rel", "noopener noreferrer");
+  await expect(standaloneLink).toHaveAttribute("href", /\/utilities\/scientific-calculator$/);
+});
+
 test("engineering utilities are discoverable in the Tools directory", async ({ page }) => {
   await page.goto("/Lycium/tools/");
   const engineering = page.getByRole("region", { name: "Engineering" });

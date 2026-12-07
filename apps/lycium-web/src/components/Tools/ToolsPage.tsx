@@ -4,8 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Search } from "lucide-react";
 import Link from "next/link";
 import CatalogFooter from "../CatalogFooter/CatalogFooter";
-import { DEFAULT_QUICK_TOOLS_PREFERENCES, orderQuickTools, readQuickToolsPreferences, type QuickToolsPreferences } from "../Utilities/quickToolsPreferences";
-import { UTILITY_REGISTRY } from "../Utilities/utilityRegistry";
 import { TOOL_REGISTRY, type ToolClassification } from "./toolRegistry";
 import ToolPreview from "./ToolPreview";
 
@@ -13,7 +11,17 @@ const SUBJECTS = ["All subjects", "Mathematics", "Chemistry", "Engineering", "Bu
 type SubjectFilter = (typeof SUBJECTS)[number];
 type ListingFilter = "all" | ToolClassification;
 const FEATURED_STUDIO_IDS = ["orvane", "molecule", "periodic-table"];
-const QUICK_UTILITY_IDS = ["scientific-calculator", "unit-converter", "element-lookup"];
+const LAUNCHER_TOOLS = [
+  { id: "pomodoro-timer", label: "Focus Timer" },
+  { id: "flashcards", label: "Flashcards" },
+  { id: "orvane", label: "Graphing Calculator" },
+  { id: "molecule", label: "Molecule Studio" },
+  { id: "gpa-calculator", label: "GPA Calculator" },
+  { id: "equation-balancer", label: "Equation Balancer" },
+  { id: "periodic-table", label: "Periodic Table" },
+  { id: "study-radio", label: "Study Radio" },
+  { id: "scientific-calculator", label: "Scientific Calculator" },
+] as const;
 
 function subjectsForTool(subject: string): string[] {
   if (subject === "Science") return ["General"];
@@ -25,18 +33,8 @@ export default function ToolsPage() {
   const [subject, setSubject] = useState<SubjectFilter>("All subjects");
   const [classification, setClassification] = useState<ListingFilter>("all");
   const [query, setQuery] = useState("");
-  const [preferences, setPreferences] = useState<QuickToolsPreferences>(DEFAULT_QUICK_TOOLS_PREFERENCES);
-
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("category") === "utilities") setClassification("utility");
-    const refresh = () => setPreferences(readQuickToolsPreferences(UTILITY_REGISTRY.map(item => item.id)));
-    refresh();
-    window.addEventListener("storage", refresh);
-    window.addEventListener("lycium:quicktoolschange", refresh);
-    return () => {
-      window.removeEventListener("storage", refresh);
-      window.removeEventListener("lycium:quicktoolschange", refresh);
-    };
   }, []);
 
   const normalizedQuery = query.trim().toLowerCase();
@@ -51,17 +49,11 @@ export default function ToolsPage() {
     .map(id => TOOL_REGISTRY.find(item => item.id === id))
     .filter((item): item is (typeof TOOL_REGISTRY)[number] => Boolean(item && matches.some(match => match.id === item.id)));
 
-  const orderedQuickUtilities = orderQuickTools(
-    UTILITY_REGISTRY.map(item => item.id),
-    preferences,
-    QUICK_UTILITY_IDS,
-  );
-  const quickUtilityIds = [...orderedQuickUtilities, ...QUICK_UTILITY_IDS.filter(id => !orderedQuickUtilities.includes(id))].slice(0, 3);
-  const quickUtilities = quickUtilityIds
-    .map(id => UTILITY_REGISTRY.find(item => item.id === id))
-    .filter((item): item is (typeof UTILITY_REGISTRY)[number] => Boolean(item && matches.some(match => match.id === item.id)));
   const showQuickAccess = classification === "all" && subject === "All subjects" && !normalizedQuery;
-  const quickStudio = TOOL_REGISTRY.find(item => item.id === "orvane");
+  const launcherTools = LAUNCHER_TOOLS.map(launcher => ({
+    ...launcher,
+    tool: TOOL_REGISTRY.find(item => item.id === launcher.id),
+  })).filter((item): item is typeof item & { tool: (typeof TOOL_REGISTRY)[number] } => Boolean(item.tool));
   const groupedTools = SUBJECTS.slice(1).map(group => ({
     name: group,
     tools: matches.filter(item => subjectsForTool(item.subject).includes(group)),
@@ -70,30 +62,21 @@ export default function ToolsPage() {
   return (
     <div className="learner-page-shell">
       <main id="main-content" tabIndex={-1} className="learner-page-inner learner-directory-page tools-page">
-        <header className="tools-page-heading">
-          <h1 className="learner-display-heading">Tools</h1>
-          <p>Your workspace for learning, calculation, and exploration.</p>
-        </header>
-
-        <label className="tools-directory-search tools-page-search">
-          <Search size={17} aria-hidden="true" />
-          <input type="search" aria-label="Search tools" placeholder="Search educational tools…" value={query} onChange={event => setQuery(event.target.value)} />
-        </label>
-
-        {showQuickAccess && <section className="tools-quick-access" aria-labelledby="tools-quick-title">
-          <div className="tools-section-heading tools-quick-heading">
-            <h2 id="tools-quick-title">Quick access</h2>
-            <span>Everyday utilities</span>
-          </div>
-          <div className="tools-quick-grid">
-            {quickUtilities.map(item => <Link href={item.route} className="tools-quick-link" key={item.id}>
-              <item.icon size={16} aria-hidden="true" /><span>{item.name}</span>
+        <section className="tools-launcher" aria-labelledby="tools-launcher-title">
+          <p className="tools-launcher-kicker">LYCIUM</p>
+          <h1 id="tools-launcher-title" className="learner-display-heading">Everything you need to study.</h1>
+          <p className="tools-launcher-description">Free calculators, scientific simulations, flashcards, focus timers, and academic tools. All in one place.</p>
+          <label className="tools-directory-search tools-page-search">
+            <Search size={17} aria-hidden="true" />
+            <input type="search" aria-label="Search tools" placeholder="Find a study tool…" value={query} onChange={event => setQuery(event.target.value)} />
+          </label>
+          {showQuickAccess && <nav className="tools-launcher-grid" aria-label="Popular study tools">
+            {launcherTools.map(({ id, label, tool }) => <Link href={tool.route} className="tools-launcher-link" key={id}>
+              <tool.icon size={19} aria-hidden="true" /><span>{label}</span>
             </Link>)}
-            {quickStudio && <Link href={quickStudio.route} className="tools-quick-link">
-              <quickStudio.icon size={16} aria-hidden="true" /><span>{quickStudio.name}</span>
-            </Link>}
-          </div>
-        </section>}
+          </nav>}
+          {showQuickAccess && <p className="tools-launcher-footnote">Free · No account required for public tools</p>}
+        </section>
 
         {visibleFeatured.length > 0 && classification !== "utility" && <section className="tools-featured-section" aria-labelledby="tools-featured-title">
           <div className="tools-section-heading"><h2 id="tools-featured-title">Featured studios</h2></div>
