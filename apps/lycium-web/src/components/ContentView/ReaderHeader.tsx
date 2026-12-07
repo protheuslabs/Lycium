@@ -5,6 +5,8 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { getCoursePath } from "../../utils/courseRouting";
 import { sectionLearningType } from "../../utils/coursePresentation";
+import QuickToolsLauncher from "../Utilities/QuickToolsLauncher";
+import LessonNotes from "../LearnerNotes/LessonNotes";
 
 type ReaderHeaderProps = {
   courseKey: string;
@@ -12,6 +14,8 @@ type ReaderHeaderProps = {
   moduleTitle: string;
   moduleIndex: number;
   section: Section;
+  sectionId: string;
+  utilityInitialInput?: string;
   pageType: string;
   isEditMode: boolean;
   onCourseTitleChange?: (title: string) => void;
@@ -25,6 +29,8 @@ export default function ReaderHeader({
   moduleTitle,
   moduleIndex,
   section,
+  sectionId,
+  utilityInitialInput,
   isEditMode,
   onCourseTitleChange,
   onModuleTitleChange,
@@ -34,6 +40,7 @@ export default function ReaderHeader({
 
   return (
     <header className="reader-header">
+      <div className="reader-header-top">
       <nav className="reader-breadcrumb" aria-label="Course breadcrumb">
         <ol>
           <li>
@@ -51,6 +58,11 @@ export default function ReaderHeader({
           </li>
         </ol>
       </nav>
+      <div className="reader-header-course-tools" aria-label="Course tools">
+        <QuickToolsLauncher initialInput={utilityInitialInput} recommendations={utilityInitialInput ? ["scientific-calculator"] : []} />
+        <LessonNotes courseKey={courseKey} sectionId={sectionId} />
+      </div>
+      </div>
       <p className="reader-section-label">
         {sectionLabel} {section.displayNumber}
       </p>

@@ -33,18 +33,19 @@ test("artifact-first chemistry instruction and nested Atom Studio activity rende
   else expect(initialArtifactWidth).toBeGreaterThan(initialViewportWidth * 0.75);
   await expect(lecture.getByRole("region", { name: "Atomic Identity, Isotopes, and Ions presentation" })).toBeVisible();
   await expect(lecture.getByRole("heading", { name: "Atomic Identity, Isotopes, and Ions" })).toBeVisible();
+  await lecture.getByRole("button", { name: "Show transcript" }).click();
   await expect(lecture.getByLabel(/Transcript for A count that identifies an element/)).toContainText("number of protons in its nucleus");
   const narration = lecture.getByRole("region", { name: "Narrated lecture playback" });
-  await narration.getByRole("button", { name: "Next sentence" }).click();
+  await lecture.getByRole("list", { name: "Lecture sentences" }).getByRole("button").nth(1).click();
   const activeSentence = lecture.locator('.course-slideshow-sentences button[aria-current="step"]');
   await expect(activeSentence).toContainText("The answer is not its mass");
   await expect(lecture.getByRole("button", { name: "Turn captions off" })).toHaveAttribute("aria-pressed", "true");
   await expect(lecture.locator(".course-slideshow-caption")).toContainText("The answer is not its mass");
-  await narration.getByRole("button", { name: "Previous sentence" }).click();
+  await lecture.getByRole("list", { name: "Lecture sentences" }).getByRole("button").nth(0).click();
   await expect(lecture.locator('.course-slideshow-sentences button[aria-current="step"]')).toContainText("Begin with the question");
   expect(await lecture.locator(".course-slideshow-transcript").evaluate(node => Number.parseFloat(getComputedStyle(node).fontSize))).toBeGreaterThanOrEqual(16);
-  expect(await lecture.getByRole("button", { name: "Next slide" }).evaluate(node => node.getBoundingClientRect().height)).toBeGreaterThanOrEqual(40);
-  await lecture.getByLabel("Choose slide").selectOption({ label: "3. Carbon-12 and carbon-14" });
+  expect(await lecture.getByRole("button", { name: "Next chapter" }).evaluate(node => node.getBoundingClientRect().height)).toBeGreaterThanOrEqual(40);
+  await lecture.getByLabel("Choose chapter").selectOption({ label: "3. Carbon-12 and carbon-14" });
   await expect(lecture.getByRole("img", { name: /Carbon-12 and carbon-14/ })).toBeVisible();
 
   await openSection(page, /1\.5 Practice assignment: Build and explain carbon-14/);
@@ -63,13 +64,14 @@ test("artifact-first chemistry instruction and nested Atom Studio activity rende
   expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.viewport + 1);
   await page.setViewportSize({ width: 390, height: 844 });
   await openSection(page, /1\.1 Atomic identity and subatomic particles/);
+  await lecture.getByRole("button", { name: "Show transcript" }).click();
   await expect(page.locator(".content-view--artifact")).toBeVisible();
   const mobileDimensions = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
   expect(mobileDimensions.scroll).toBeLessThanOrEqual(mobileDimensions.viewport + 1);
   await expect(lecture.getByLabel(/Transcript for A count that identifies an element/)).toBeVisible();
 });
 
-test("CHEM 1210 electronic structure lecture, native explorations, and assessment render in course context", async ({ page }, testInfo) => {
+test("CHEM 1210 electronic structure lecture, passive demonstrations, and assessment render in course context", async ({ page }, testInfo) => {
   await page.goto(`/Lycium/courses/${courseSlug}`);
   await page.getByRole("button", { name: "Start course" }).click();
   await openModule(page, /Module 3: Electronic Structure and Periodicity/);
@@ -79,37 +81,40 @@ test("CHEM 1210 electronic structure lecture, native explorations, and assessmen
   await expect(presentationFrame).toHaveAttribute("src", /\/Lycium\/embed\/slideshow\?build=[^&]+&layout=responsive/);
   const lecture = page.frameLocator('iframe[title="Lecture: Electronic Structure and Periodicity — General Chemistry I"]');
   await expect(lecture.getByRole("heading", { name: "Electronic Structure and Periodicity — General Chemistry I" })).toBeVisible();
+  await lecture.getByRole("button", { name: "Show transcript" }).click();
   await expect(lecture.getByLabel(/Transcript for Electronic structure and periodicity/)).toContainText("electron arrangements of atoms");
   const stageBounds = await lecture.locator(".course-slideshow-stage").boundingBox();
   expect(stageBounds).not.toBeNull();
   expect(Math.abs((stageBounds!.width / stageBounds!.height) - (16 / 9))).toBeLessThan(.03);
   await expect(lecture.locator(".course-slideshow-transcript")).toHaveCSS("overflow-y", "auto");
-  await lecture.getByLabel("Choose slide").selectOption({ label: "7. Atom Studio: compare carbon and oxygen" });
+  await lecture.getByLabel("Choose chapter").selectOption({ label: "7. Atom Studio: compare carbon and oxygen" });
   const atom = lecture.frameLocator('iframe[title="Embedded Atom Studio"]');
   await expect(atom.locator(".orbital-diagram")).toBeVisible();
   await expect(atom.getByRole("button", { name: "Electron Configuration" })).toBeVisible();
   await lecture.locator(".course-slideshow-stage").screenshot({ path: resolve(process.cwd(), `../../docs/course-production/fixtures/benchmark-electronic-structure-atom-${testInfo.project.name}.png`) });
   await expect(lecture.locator('iframe[title="Embedded Atom Studio"]')).toHaveAttribute("tabindex", "-1");
   await expect(lecture.locator(".slideshow-passive-presentation .lycium-application-embed-controls")).toHaveCount(0);
+  await lecture.getByRole("button", { name: "Hide transcript" }).click();
   const scrollBefore = await page.locator(".course-content-host").evaluate(node => ({ top: node.scrollTop, height: node.scrollHeight, client: node.clientHeight }));
   await lecture.locator("[data-passive-presentation='true'] > rect").first().hover();
   await page.mouse.wheel(0, 180);
   await expect.poll(() => page.locator(".course-content-host").evaluate(node => node.scrollTop)).toBeGreaterThan(scrollBefore.top);
   const atomTimeOrigin = await atom.locator("body").evaluate(() => performance.timeOrigin);
-  await lecture.getByLabel("Choose slide").selectOption({ label: "16. Configuration connects to the table" });
+  await lecture.getByLabel("Choose chapter").selectOption({ label: "16. Configuration connects to the table" });
   await expect(atom.locator(".orbital-diagram")).toBeVisible();
   expect(await atom.locator("body").evaluate(() => performance.timeOrigin)).toBe(atomTimeOrigin);
   const board = lecture.frameLocator('iframe[title="Embedded Blackboard"]');
   await expect(board.getByRole("img", { name: "Phosphorus electron filling: 3p" })).toBeVisible();
   const boardTimeOrigin = await board.locator("body").evaluate(() => performance.timeOrigin);
-  await lecture.getByLabel("Choose slide").selectOption({ label: "17. Worked example: phosphorus" });
+  await lecture.getByLabel("Choose chapter").selectOption({ label: "17. Worked example: phosphorus" });
   await expect(board.getByRole("img", { name: "Phosphorus electron filling: 3p" })).toBeVisible();
   expect(await board.locator("body").evaluate(() => performance.timeOrigin)).toBe(boardTimeOrigin);
   await expect(board.locator("g.blackboard-transition-stroke")).toHaveCount(3);
   await expect(board.locator("g.blackboard-transition-stroke").first()).toBeVisible();
   await lecture.locator(".course-slideshow-stage").screenshot({ path: resolve(process.cwd(), `../../docs/course-production/fixtures/benchmark-electronic-structure-blackboard-${testInfo.project.name}.png`) });
-  await lecture.getByLabel("Choose slide").selectOption({ label: "21. Explore group patterns in the Periodic Table" });
+  await lecture.getByLabel("Choose chapter").selectOption({ label: "21. Explore group patterns in the Periodic Table" });
   await expect(lecture.frameLocator('iframe[title="Embedded Periodic Table"]').getByRole("grid", { name: /Periodic table/ })).toBeVisible();
+  await lecture.getByRole("button", { name: "Show transcript" }).click();
 
   for (const viewport of [{ width: 1440, height: 900 }, { width: 1280, height: 800 }, { width: 768, height: 1024 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport);
@@ -117,12 +122,13 @@ test("CHEM 1210 electronic structure lecture, native explorations, and assessmen
     const geometry = await layout.evaluate(node => {
       const stage = node.querySelector(".course-slideshow-stage")!.getBoundingClientRect();
       const transcript = node.querySelector(".course-slideshow-transcript")!.getBoundingClientRect();
-      return { width: node.getBoundingClientRect().width, innerWidth: window.innerWidth, ratio: stage.width / stage.height, stageRight: stage.right, transcriptLeft: transcript.left, stageBottom: stage.bottom, transcriptTop: transcript.top };
+      return { width: node.getBoundingClientRect().width, innerWidth: window.innerWidth, ratio: stage.width / stage.height, stageLeft: stage.left, stageRight: stage.right, transcriptLeft: transcript.left, transcriptRight: transcript.right, transcriptBottom: transcript.bottom, stageBottom: stage.bottom, transcriptTop: transcript.top };
     });
     expect(Math.abs(geometry.ratio - 16 / 9)).toBeLessThan(.03);
     expect(geometry.stageRight).toBeLessThanOrEqual(geometry.innerWidth + 1);
-    if (geometry.width >= 900) expect(geometry.transcriptLeft).toBeGreaterThanOrEqual(geometry.stageRight - 1);
-    else expect(geometry.transcriptTop).toBeGreaterThanOrEqual(geometry.stageBottom - 1);
+    expect(geometry.transcriptLeft).toBeGreaterThanOrEqual(geometry.stageLeft - 1);
+    expect(geometry.transcriptRight).toBeLessThanOrEqual(geometry.stageRight + 1);
+    expect(geometry.transcriptBottom).toBeLessThanOrEqual(geometry.stageBottom + 1);
   }
   await page.setViewportSize({ width: 1280, height: 800 });
 
@@ -176,6 +182,7 @@ test("lecture narration reads the slide script, resumes, and advances automatica
   const lecture = page.frameLocator('iframe[title="Lecture: Electronic Structure and Periodicity — General Chemistry I"]');
   const lectureFrame = page.locator('iframe[title="Lecture: Electronic Structure and Periodicity — General Chemistry I"]');
   await expect(lectureFrame).toHaveAttribute("src", /build=/);
+  await lecture.getByRole("button", { name: "Show transcript" }).click();
   await expect(lecture.getByRole("slider", { name: "Narration volume" })).toBeVisible();
   await lecture.getByLabel("Narration speed").selectOption("1.25");
   const volume = lecture.getByLabel("Narration volume");
@@ -190,9 +197,9 @@ test("lecture narration reads the slide script, resumes, and advances automatica
   expect(first).toMatchObject({ rate: 1.25, volume: 0.5 });
 
   await lecture.locator("body").evaluate(node => (node.ownerDocument.defaultView as Window & { __lectureSpeech: { boundary: (index: number) => void; finish: () => void } }).__lectureSpeech.boundary(180));
-  await expect(lecture.getByRole("slider", { name: "Seek within narration script" })).not.toHaveValue("0");
+  await expect(lecture.locator(".course-slideshow-sentences button[aria-current=step]")).toBeVisible();
   await lecture.locator("body").evaluate(node => (node.ownerDocument.defaultView as Window & { __lectureSpeech: { finish: () => void } }).__lectureSpeech.finish());
-  await expect(lecture.getByLabel("Choose slide")).toHaveValue("1");
+  await expect(lecture.getByLabel("Choose chapter")).toHaveValue("1");
   await expect(lecture.getByLabel(/Transcript for Today’s map: arrangement to properties/)).toContainText("subshell receiving the differentiating electron");
   await expect(lecture.getByRole("button", { name: "Pause narration" })).toBeVisible();
   await lecture.getByRole("button", { name: "Pause narration" }).click();

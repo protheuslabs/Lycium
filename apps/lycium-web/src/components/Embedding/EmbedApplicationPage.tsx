@@ -46,6 +46,7 @@ export default function EmbedApplicationPage({ applicationId: requestedId }: { a
   const [transitionId, setTransitionId] = useState<string | undefined>();
   const [transitionInstant, setTransitionInstant] = useState(false);
   const [videoSeekTarget, setVideoSeekTarget] = useState<number | undefined>();
+  const [videoPlaybackCommand, setVideoPlaybackCommand] = useState<{ operation: "play" | "pause" | "captions-on" | "captions-off"; token: string }>();
   const [reactionCommand, setReactionCommand] = useState<{ operation: "play" | "pause" | "reset" | "complete"; token: string } | undefined>();
   const [queryConfig, setQueryConfig] = useState<EmbedConfig>({});
   const [remoteAssessment, setRemoteAssessment] = useState<unknown>(null);
@@ -118,6 +119,9 @@ export default function EmbedApplicationPage({ applicationId: requestedId }: { a
       } else if (message.type === "seek-video" && applicationId === "video-player") {
         if (event.origin !== window.location.origin || parentOrigin.current !== window.location.origin) return;
         setVideoSeekTarget(message.seconds);
+      } else if (message.type === "video-playback" && applicationId === "video-player") {
+        if (event.origin !== window.location.origin || parentOrigin.current !== window.location.origin) return;
+        setVideoPlaybackCommand({ operation: message.operation, token: message.token });
       } else if (message.type === "reaction-command" && applicationId === "reaction-studio") {
         if (event.origin !== window.location.origin || parentOrigin.current !== window.location.origin) return;
         setReactionCommand({ operation: message.operation, token: message.token });
@@ -187,7 +191,7 @@ export default function EmbedApplicationPage({ applicationId: requestedId }: { a
     : applicationId === "library-reader"
       ? <LibraryWorkspace embedConfig={effectiveConfig.libraryReference} onProgress={state => { stateRef.current = state; send("state", state); }} onComplete={result => send("completed", result)} />
       : applicationId === "video-player"
-        ? <VideoPlayerApplication reference={effectiveConfig.videoReference} seekTarget={videoSeekTarget} onProgress={reportVideoProgress} onPosition={reportVideoPosition} onComplete={reportVideoComplete} />
+        ? <VideoPlayerApplication reference={effectiveConfig.videoReference} seekTarget={videoSeekTarget} playbackCommand={videoPlaybackCommand} controlledPlayback={effectiveConfig.controlledPlayback === true} onProgress={reportVideoProgress} onPosition={reportVideoPosition} onComplete={reportVideoComplete} />
     : applicationId === "atom-studio"
       ? <AtomStudio key={instanceKey} mode={!permissions.allowInteraction ? "readonly" : effectiveConfig.atomMode === "assessment" ? "assessment" : "embedded"} initialDocument={safeAtomDocument(effectiveConfig.atomDocument)} initialView={effectiveConfig.atomView === "configuration" ? "configuration" : "construction"} transitionDocument={transitionSequence ? safeAtomDocument(effectiveConfig.atomDocument) : undefined} transitionSequence={transitionSequence} transitionInstant={transitionInstant} assistance={resolveAtomAssistance(!permissions.allowInteraction ? "readonly" : effectiveConfig.atomMode === "assessment" ? "assessment" : "embedded", effectiveConfig.atomMode === "independent" || !permissions.allowAssistance ? "independent" : "guided")} onChange={state => { stateRef.current = state; send("state", state); }} />
       : applicationId === "blackboard"
@@ -195,7 +199,7 @@ export default function EmbedApplicationPage({ applicationId: requestedId }: { a
       : applicationId === "molecule-studio"
         ? <MoleculeStudio key={instanceKey} mode={permissions.allowInteraction ? "embedded" : "readonly"} initialDocument={safeMoleculeDocument(effectiveConfig.moleculeDocument)} transitionDocument={transitionSequence ? safeMoleculeDocument(effectiveConfig.moleculeDocument) : undefined} transitionSequence={transitionSequence} transitionInstant={transitionInstant} assistance={permissions.allowAssistance ? "guided" : "independent"} allowImportExport={false} allowTemplates={permissions.allowInteraction && permissions.allowAssistance} onChange={state => { stateRef.current = state; send("state", state); }} />
         : applicationId === "reaction-studio" ? <ReactionStudio key={instanceKey} mode={permissions.allowInteraction ? "embedded" : "readonly"} initialDocument={safeReactionDocument(effectiveConfig.reactionDocument)} playbackCommand={reactionCommand} onPlaybackComplete={token => send("completed", { operation: "reaction-playback", token })} onChange={state => {stateRef.current=state;send("state",state);}} />
-        : <CourseSlideshowBlock key={instanceKey} presentationDocument={effectiveConfig.presentationDocument} presentationRef={effectiveConfig.presentationRef} presentationVersion={effectiveConfig.presentationVersion} slideIndices={effectiveConfig.slideIndices} utilityInitialInput={effectiveConfig.utilityInitialInput} interactiveApplications={permissions.allowInteraction} applicationPermissions={permissions} onStateChange={state => { slideshowPosition.current = state; stateRef.current = { slide: slideshowPosition.current, applications: nestedApplicationStates.current }; send("state", stateRef.current); }} onApplicationStateChange={(objectId, state) => { nestedApplicationStates.current = { ...nestedApplicationStates.current, [objectId]: state }; stateRef.current = { slide: slideshowPosition.current, applications: nestedApplicationStates.current }; send("state", stateRef.current); }} />;
+        : <CourseSlideshowBlock key={instanceKey} presentationDocument={effectiveConfig.presentationDocument} presentationRef={effectiveConfig.presentationRef} presentationVersion={effectiveConfig.presentationVersion} slideIndices={effectiveConfig.slideIndices} applicationPermissions={permissions} onStateChange={state => { slideshowPosition.current = state; stateRef.current = { slide: slideshowPosition.current, applications: nestedApplicationStates.current }; send("state", stateRef.current); }} onApplicationStateChange={(objectId, state) => { nestedApplicationStates.current = { ...nestedApplicationStates.current, [objectId]: state }; stateRef.current = { slide: slideshowPosition.current, applications: nestedApplicationStates.current }; send("state", stateRef.current); }} />;
 
   return <main className={`lycium-embed-page lycium-embed-${applicationId}`} data-embed-theme={theme} data-presentation-layout={responsiveSlideshow ? "responsive" : undefined} data-embed-layout={responsiveContent ? "responsive" : undefined} data-reader-layout={applicationId === "library-reader" ? "scrollable" : undefined}>
     {responsiveContent ? frame : <ProportionalViewport width={viewport.width} height={viewport.height}>{frame}</ProportionalViewport>}

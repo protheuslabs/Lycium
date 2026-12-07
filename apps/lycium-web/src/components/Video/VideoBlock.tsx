@@ -20,9 +20,11 @@ type VideoBlockProps = {
   onPosition?: (positionSeconds: number, durationSeconds: number | null) => void;
   onComplete?: () => void;
   seekTarget?: number;
+  playbackCommand?: { operation: "play" | "pause" | "captions-on" | "captions-off"; token: string };
+  controlledPlayback?: boolean;
 };
 
-export default function VideoBlock({ url, title = "Video content", clip, courseKey, sectionId, videoKey, transcript, transcriptUrl, captionTracks = [], onProgress, onPosition, onComplete, seekTarget }: VideoBlockProps) {
+export default function VideoBlock({ url, title = "Video content", clip, courseKey, sectionId, videoKey, transcript, transcriptUrl, captionTracks = [], onProgress, onPosition, onComplete, seekTarget, playbackCommand, controlledPlayback = false }: VideoBlockProps) {
   const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
   const loaded = loadedUrl === url;
   const mounted = useClientMounted();
@@ -37,6 +39,7 @@ export default function VideoBlock({ url, title = "Video content", clip, courseK
       const parsed = new URL(clippedUrl);
       parsed.searchParams.set("enablejsapi", "1");
       parsed.searchParams.set("playsinline", "1");
+      if (controlledPlayback) parsed.searchParams.set("controls", "0");
       if (mounted) parsed.searchParams.set("origin", window.location.origin);
       return parsed.toString();
     } catch {
@@ -55,6 +58,22 @@ export default function VideoBlock({ url, title = "Video content", clip, courseK
     try { iframe.contentWindow.postMessage(JSON.stringify({ event: "command", func: "seekTo", args: [seekTarget, true] }), new URL(playerUrl).origin); } catch { /* Provider is not seekable until its API is ready. */ }
   }, [isNative, loaded, playerUrl, seekTarget]);
 
+  useEffect(() => {
+    if (!loaded || !playbackCommand) return;
+    if (playbackCommand.operation === "captions-on" || playbackCommand.operation === "captions-off") {
+      if (isNative) for (const track of Array.from(nativeRef.current?.textTracks ?? [])) track.mode = playbackCommand.operation === "captions-on" ? "showing" : "hidden";
+      else if (iframeRef.current?.contentWindow) try { iframeRef.current.contentWindow.postMessage(JSON.stringify({ event: "command", func: playbackCommand.operation === "captions-on" ? "showCaption" : "hideCaption", args: [] }), new URL(playerUrl).origin); } catch { /* Provider may not be ready yet. */ }
+      return;
+    }
+    if (isNative && nativeRef.current) {
+      if (playbackCommand.operation === "play") void nativeRef.current.play().catch(() => {});
+      else nativeRef.current.pause();
+      return;
+    }
+    const iframe = iframeRef.current;
+    if (iframe?.contentWindow) try { iframe.contentWindow.postMessage(JSON.stringify({ event: "command", func: playbackCommand.operation === "play" ? "playVideo" : "pauseVideo", args: [] }), new URL(playerUrl).origin); } catch { /* Provider may not be ready yet. */ }
+  }, [isNative, loaded, playbackCommand, playerUrl]);
+
   return (
     <div className="video-shell" data-host-seek-target={seekTarget ?? "none"} data-media-ready={loaded}>
       <div className="video-wrapper">
@@ -64,7 +83,7 @@ export default function VideoBlock({ url, title = "Video content", clip, courseK
             ref={nativeRef}
             className={`video-native ${loaded ? "video-iframe-visible" : ""}`}
             src={url}
-            controls
+            controls={!controlledPlayback}
             crossOrigin={captionTracks.length ? "anonymous" : undefined}
             preload="metadata"
             aria-label={title}

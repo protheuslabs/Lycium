@@ -21,7 +21,7 @@ Authoring accepts focused Library search terms, objectives, source context, read
 
 Focused operational instructions live in `skills/presentation-generation/SKILL.md` and `skills/assessment-generation/SKILL.md`. The course-generation skill delegates format-specific authoring to them. The quiz generator uses the canonical renderer format (`task.data.questions` and zero-based `answers` indexes), and deterministic validation rejects unsupported legacy question shapes.
 
-Review generated presentations in the learner player against the [lecture quality standard](course-production/lecture-quality-standard.md) before describing their instructional quality or readiness. Use the actual scene sequence and record which dimensions have rendered, narrated, or interactive evidence.
+Review generated presentations in the passive lecture player against the [lecture quality standard](course-production/lecture-quality-standard.md) before describing their instructional quality or readiness. Use the actual scene sequence and record which dimensions have rendered or narrated evidence. Evaluate learner interactivity in assignments and practical exercises; a lecture must teach its objectives without viewer manipulation.
 
 ## Demonstration artifacts
 

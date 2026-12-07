@@ -32,6 +32,7 @@ export type EmbedConfig = {
   assessmentVersion?: number;
   libraryReference?: { publicationId: string; editionId?: string; startSection?: string; endSection?: string; startPdfPage?: number; endPdfPage?: number; startPrintedPageLabel?: string; endPrintedPageLabel?: string; mode?: "full" | "position" | "excerpt" };
   videoReference?: VideoReference;
+  controlledPlayback?: boolean;
   particleDocument?: unknown;
   particleSequence?: unknown[];
 };
@@ -42,6 +43,7 @@ export type HostToEmbedMessage =
   | { protocol: 1; type: "reset"; applicationId: EmbedApplicationId }
   | { protocol: 1; type: "get-state"; applicationId: EmbedApplicationId }
   | { protocol: 1; type: "seek-video"; applicationId: "video-player"; seconds: number }
+  | { protocol: 1; type: "video-playback"; applicationId: "video-player"; operation: "play" | "pause" | "captions-on" | "captions-off"; token: string }
   | { protocol: 1; type: "reaction-command"; applicationId: "reaction-studio"; operation: "play" | "pause" | "reset" | "complete"; token: string };
 
 export type EmbedToHostMessage =
@@ -107,6 +109,7 @@ export function isHostToEmbedMessage(value: unknown, expectedApplication: EmbedA
     } catch { return false; }
   }
   if (message.type === "seek-video") return expectedApplication === "video-player" && typeof message.seconds === "number" && Number.isFinite(message.seconds) && message.seconds >= 0 && message.seconds <= 86_400;
+  if (message.type === "video-playback") return expectedApplication === "video-player" && ["play", "pause", "captions-on", "captions-off"].includes(String(message.operation)) && typeof message.token === "string" && /^[A-Za-z0-9._:-]{1,120}$/.test(message.token);
   if (message.type === "reaction-command") return expectedApplication === "reaction-studio" && ["play", "pause", "reset", "complete"].includes(String(message.operation)) && typeof message.token === "string" && /^[A-Za-z0-9._:-]{1,120}$/.test(message.token);
   return message.type === "reset" || message.type === "get-state";
 }

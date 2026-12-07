@@ -18,6 +18,8 @@ Protocol version 1 supports `initialize`, `reset`, and `get-state` from the host
 
 Interaction and assistance permissions are intersected at every nesting boundary. A child cannot restore a permission denied by its parent. Slideshow slide applications are limited to Periodic Table and Atom Studio, preventing recursive Slideshow composition. Only the active presentation slide mounts its application frames; slide previews use a static application card.
 
+Embedding permissions are mode-specific while sharing one Slideshow document: authoring enables document and tool configuration, live presentation may operate embedded applications within parent permissions, and learner lecture playback forces embedded interaction and assistance off. The playback frame intercepts pointer and wheel input so tools cannot capture lecture-player or page gestures. Assignments and standalone tool routes retain their own permission contracts.
+
 Embed routes do not load the authenticated course/session providers or read saved private documents. A host must pass an explicitly public, validated snapshot as initial configuration. Published course Slideshow snapshots are stored with their course revision; browser-local drafts are not used to satisfy a public course reference.
 
 ## Public embedding

@@ -28,11 +28,12 @@ type Props = {
   showControls?: boolean;
   instantTransitions?: boolean;
   seekTarget?: number;
+  videoPlaybackCommand?: { operation: "play" | "pause" | "captions-on" | "captions-off"; token: string };
   reactionCommand?: { operation: "play" | "pause" | "reset" | "complete"; token: string };
   onMediaPosition?: (positionSeconds: number, durationSeconds: number | null) => void;
 };
 
-export default function NativeApplicationEmbed({ applicationId, config = {}, permissions = { allowInteraction: true, allowAssistance: true }, theme = "auto", height, maxWidth, title, className = "", onStateChange, onComplete, onMediaPosition, requestStateToken, responsivePresentation = false, responsiveContent = false, showControls = true, instantTransitions = false, seekTarget, reactionCommand }: Props) {
+export default function NativeApplicationEmbed({ applicationId, config = {}, permissions = { allowInteraction: true, allowAssistance: true }, theme = "auto", height, maxWidth, title, className = "", onStateChange, onComplete, onMediaPosition, requestStateToken, responsivePresentation = false, responsiveContent = false, showControls = true, instantTransitions = false, seekTarget, videoPlaybackCommand, reactionCommand }: Props) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const initialized = useRef(false);
@@ -90,8 +91,17 @@ export default function NativeApplicationEmbed({ applicationId, config = {}, per
     initialized.current = true;
     send({ protocol: EMBED_PROTOCOL_VERSION, type: "initialize", applicationId, config: normalizedConfig, permissions: normalizedPermissions, theme });
     if (applicationId === "video-player" && seekTarget !== undefined && Number.isFinite(seekTarget)) send({ protocol: EMBED_PROTOCOL_VERSION, type: "seek-video", applicationId, seconds: seekTarget });
+    if (applicationId === "video-player" && videoPlaybackCommand) send({ protocol: EMBED_PROTOCOL_VERSION, type: "video-playback", applicationId, ...videoPlaybackCommand });
     if (applicationId === "reaction-studio" && reactionCommand) send({ protocol: EMBED_PROTOCOL_VERSION, type: "reaction-command", applicationId, ...reactionCommand });
-  }, [applicationId, normalizedConfig, normalizedPermissions, theme, seekTarget, reactionCommand, send]);
+  }, [applicationId, normalizedConfig, normalizedPermissions, theme, seekTarget, reactionCommand, videoPlaybackCommand, send]);
+
+  const previousVideoCommand = useRef(videoPlaybackCommand?.token);
+  useEffect(() => {
+    if (applicationId === "video-player" && initialized.current && videoPlaybackCommand && videoPlaybackCommand.token !== previousVideoCommand.current) {
+      send({ protocol: EMBED_PROTOCOL_VERSION, type: "video-playback", applicationId, ...videoPlaybackCommand });
+    }
+    previousVideoCommand.current = videoPlaybackCommand?.token;
+  }, [applicationId, send, videoPlaybackCommand]);
   const initializeRef = useRef(initialize);
   initializeRef.current = initialize;
 
@@ -129,17 +139,19 @@ export default function NativeApplicationEmbed({ applicationId, config = {}, per
   useEffect(() => {
     const frame = iframeRef.current;
     if (!frame) return;
+    const onLoad = () => { initialized.current = false; };
     const onMessage = (event: MessageEvent<unknown>) => {
       if (event.source !== frame.contentWindow || event.origin !== new URL(frame.src, window.location.href).origin || !isEmbedToHostMessage(event.data) || event.data.applicationId !== applicationId) return;
-      if (event.data.type === "ready") initialize();
+      if (event.data.type === "ready" && !initialized.current) initialize();
       if (event.data.type === "scroll") forwardPassiveScroll(event.data.deltaY);
       if (event.data.type === "resize" && responsiveLayout) setReportedHeight(Math.round(event.data.height));
       if (event.data.type === "state") onStateChange?.(event.data.state);
       if (event.data.type === "completed") onComplete?.(event.data.result);
       if (event.data.type === "media-position") onMediaPosition?.(event.data.positionSeconds, event.data.durationSeconds);
     };
+    frame.addEventListener("load", onLoad);
     window.addEventListener("message", onMessage);
-    return () => window.removeEventListener("message", onMessage);
+    return () => { frame.removeEventListener("load", onLoad); window.removeEventListener("message", onMessage); };
   }, [applicationId, forwardPassiveScroll, initialize, onComplete, onMediaPosition, onStateChange, responsiveLayout, resetKey]);
 
   useEffect(() => {

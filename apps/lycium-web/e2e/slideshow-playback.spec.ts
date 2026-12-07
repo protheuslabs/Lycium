@@ -31,6 +31,20 @@ test("presentation playback supports keyboard navigation, fade transitions, and 
   await expect.poll(() => presenter.isClosed()).toBe(true);
 });
 
+test("live presentation keeps authored native tools operable", async ({ page }) => {
+  await page.goto("/Lycium/tools/slideshow");
+  await page.getByRole("button", { name: /Blank presentation/ }).click();
+  await page.locator(".slideshow-insert-menu summary").click();
+  await page.locator(".slideshow-insert-menu").getByRole("button", { name: "Atom Studio", exact: true }).click();
+  await page.getByRole("button", { name: "Present from beginning" }).click();
+
+  const atom = page.frameLocator('iframe[title="Embedded Atom Studio"]');
+  await expect(atom.getByRole("application", { name: "Atomic construction canvas" })).toBeVisible();
+  await expect(atom.getByRole("button", { name: "Add proton" })).toBeEnabled();
+  await atom.getByRole("button", { name: "Add proton" }).click();
+  await expect(atom.getByRole("complementary").getByText("Nitrogen", { exact: true })).toBeVisible();
+});
+
 test("Slideshow editor creates read-only Reaction play cues from sentence scripts", async ({ page }) => {
   await page.goto("/Lycium/tools/slideshow");
   await page.getByRole("button", { name: /Blank presentation/ }).click();

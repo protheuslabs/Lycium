@@ -9,6 +9,15 @@ describe("native application transition messages", () => {
     expect(isHostToEmbedMessage({ ...seek, seconds: -1 }, "video-player")).toBe(false);
     expect(isHostToEmbedMessage({ ...seek, seconds: 86_401 }, "video-player")).toBe(false);
   });
+  it("accepts only tokenized player commands for video embeds", () => {
+    const command = { protocol: 1, type: "video-playback", applicationId: "video-player", operation: "play", token: "slide-1:cmd:1" };
+    expect(isHostToEmbedMessage(command, "video-player")).toBe(true);
+    expect(isHostToEmbedMessage({ ...command, operation: "pause" }, "video-player")).toBe(true);
+    expect(isHostToEmbedMessage({ ...command, operation: "captions-off" }, "video-player")).toBe(true);
+    expect(isHostToEmbedMessage({ ...command, applicationId: "slideshow" }, "slideshow")).toBe(false);
+    expect(isHostToEmbedMessage({ ...command, operation: "toggle" }, "video-player")).toBe(false);
+    expect(isHostToEmbedMessage({ ...command, token: "x".repeat(121) }, "video-player")).toBe(false);
+  });
   it("accepts bounded validated-document transitions for supported native apps", () => {
     const atom = { protocol: 1, type: "transition-to", applicationId: "atom-studio", config: { atomDocument: { version: 1 } }, transitionId: "slide-2" };
     expect(isHostToEmbedMessage(atom, "atom-studio")).toBe(true);

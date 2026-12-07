@@ -13,7 +13,7 @@ export default function LessonNotes({ courseKey, sectionId }: { courseKey: strin
   }, [courseKey, sectionId]);
 
   return (
-    <details className="lesson-notes">
+    <details className="lesson-notes lesson-notes--header">
       <summary><NotebookPen size={17} aria-hidden="true" /><span>Notes</span></summary>
       <label>
         <span className="sr-only">Lesson notes</span>

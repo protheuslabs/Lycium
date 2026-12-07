@@ -16,7 +16,6 @@ import { createBlockTemplate } from "../CourseEditing/courseEditPrimitives";
 import { useSectionQuizStatus } from "./useSectionQuizStatus";
 import { hasSubmittedProject, projectKeyFor } from "./projectSubmissionStatus";
 import { ChevronDown, Info } from "lucide-react";
-import LessonNotes from "../LearnerNotes/LessonNotes";
 import type { SupabaseCourseSession } from "../../courseTypes";
 
 export type { SourceRecord } from "./contentViewTypes";
@@ -276,6 +275,8 @@ export default function ContentView({
         moduleTitle={moduleTitle}
         moduleIndex={moduleIndex}
         section={section}
+        sectionId={section.id}
+        utilityInitialInput={section.content.find(block => typeof block.utilityInitialInput === "string")?.utilityInitialInput}
         pageType={pageType}
         isEditMode={isEditMode}
         onCourseTitleChange={onCourseTitleChange}
@@ -315,8 +316,6 @@ export default function ContentView({
       ) : (
         <div className="section-content"><p>{section.content}</p></div>
       )}
-
-      <LessonNotes courseKey={courseKey} sectionId={section.id} />
 
       <CourseNav
         centerControls={(

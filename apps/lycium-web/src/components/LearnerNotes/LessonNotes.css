@@ -3,3 +3,8 @@
 .lesson-notes summary svg { color: var(--lycium-color-accent); }
 .lesson-notes textarea { box-sizing: border-box; width: 100%; resize: vertical; padding: .75rem; border: 1px solid var(--lycium-color-border); border-radius: var(--lycium-radius-control); background: var(--lycium-color-surface-raised); color: var(--lycium-color-text); font: inherit; font-size: .9rem; line-height: 1.6; }
 .lesson-notes > p { margin: .4rem 0 .75rem; color: var(--lycium-color-text-muted); font-size: .75rem; }
+.lesson-notes--header { margin: 0; border: 0; position: relative; }
+.lesson-notes--header summary { min-height: 2.4rem; padding: 0 .55rem; border: 1px solid var(--lycium-color-border); border-radius: var(--lycium-radius-control); }
+.lesson-notes--header[open] { position: absolute; z-index: 8; right: 0; top: calc(100% + .35rem); width: min(24rem, calc(100vw - 2rem)); padding: .75rem; border: 1px solid var(--lycium-color-border); border-radius: .65rem; background: var(--lycium-color-surface-raised); box-shadow: 0 12px 30px rgb(0 0 0 / 16%); }
+.lesson-notes--header[open] summary { border: 0; padding-inline: 0; }
+.lesson-notes--header textarea { max-height: 45vh; }
