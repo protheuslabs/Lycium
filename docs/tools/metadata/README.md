@@ -64,6 +64,7 @@ One compact file per registered tool. Registry identity, route, classification, 
 | [Exam Countdown](exam-countdown.md) | utility | Study & Teaching | High | reviewed |
 | [Timeboxing Planner](timeboxing-planner.md) | utility | Study & Teaching | High | reviewed |
 | [Habit Tracker](habit-tracker.md) | utility | Study & Teaching | High | reviewed |
+| [Goal Tracker](goal-tracker.md) | utility | Study & Teaching | High | reviewed |
 | [Random Picker](random-picker.md) | utility | Study & Teaching | High | cataloged; implementation audit pending |
 | [Compound Interest Calculator](compound-interest.md) | utility | Business & Finance | Standard | cataloged; implementation audit pending |
 | [Loan Calculator](loan-calculator.md) | utility | Business & Finance | Standard | cataloged; implementation audit pending |

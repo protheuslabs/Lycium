@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { Activity, Atom, Calculator, Ruler, FlaskConical, Scale, Percent, Divide, Sigma, Superscript, SquareFunction, Triangle, Wind, TestTube2, Timer, LibraryBig, Zap, Cable, ArrowLeftRight, Gauge, Rotate3D, Binary, GraduationCap, AlignLeft, BookText, Dices, TrendingUp, ChartNoAxesCombined, FileJson, Database, BadgeDollarSign, Headphones, AudioLines, ListTodo, CalendarClock, CalendarRange, Flame } from "lucide-react";
+import { Activity, Atom, Calculator, Ruler, FlaskConical, Scale, Percent, Divide, Sigma, Superscript, SquareFunction, Triangle, Wind, TestTube2, Timer, LibraryBig, Zap, Cable, ArrowLeftRight, Gauge, Rotate3D, Binary, GraduationCap, AlignLeft, BookText, Dices, TrendingUp, ChartNoAxesCombined, FileJson, Database, BadgeDollarSign, Headphones, AudioLines, ListTodo, CalendarClock, CalendarRange, Flame, Flag } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import ScientificCalculator from "./ScientificCalculator";
 import UnitConverter from "./UnitConverter";
@@ -18,6 +18,7 @@ import { StudyTaskManagerUtility } from "./StudyTaskManager";
 import { ExamCountdownUtility } from "./ExamCountdown";
 import { TimeboxingPlannerUtility } from "./TimeboxingPlanner";
 import { HabitTrackerUtility } from "./HabitTracker";
+import { GoalTrackerUtility } from "./GoalTracker";
 import { BreakEvenUtility, CompoundInterestUtility, LoanCalculatorUtility, MarginMarkupUtility, NpvUtility } from "./FinanceUtilities";
 import { CorrelationUtility, CsvJsonUtility, InflationUtility, RandomDatasetUtility, RoiUtility } from "./DataUtilities";
 
@@ -87,6 +88,7 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "exam-countdown", name: "Exam Countdown", description: "Track time remaining until upcoming exams and important study dates.", subject: "Study & Teaching", route: "/utilities/exam-countdown", icon: CalendarClock, component: ExamCountdownUtility, recommendations: ["practice"] },
   { id: "timeboxing-planner", name: "Timeboxing Planner", description: "Plan a focused daily schedule with saved, non-overlapping time blocks.", subject: "Study & Teaching", route: "/utilities/timeboxing-planner", icon: CalendarRange, component: TimeboxingPlannerUtility, recommendations: ["practice"] },
   { id: "habit-tracker", name: "Habit Tracker", description: "Build daily study routines with check-ins, weekly history, and streaks.", subject: "Study & Teaching", route: "/utilities/habit-tracker", icon: Flame, component: HabitTrackerUtility, recommendations: ["practice"] },
+  { id: "goal-tracker", name: "Goal Tracker", description: "Track measurable study and personal goals with progress and target dates.", subject: "Study & Teaching", route: "/utilities/goal-tracker", icon: Flag, component: GoalTrackerUtility, recommendations: ["practice"] },
   { id: "random-picker", name: "Random Picker", description: "Select one random entry from a supplied list of names, questions, or choices.", subject: "Study & Teaching", route: "/utilities/random-picker", icon: Dices, component: RandomPickerUtility, recommendations: ["practice"] },
   { id: "compound-interest", name: "Compound Interest Calculator", description: "Project a balance with regular end-of-period contributions and compound interest.", subject: "Business & Finance", route: "/utilities/compound-interest", icon: Percent, component: CompoundInterestUtility, recommendations: ["practice"] },
   { id: "loan-calculator", name: "Loan Calculator", description: "Estimate fixed-rate monthly payments, total interest, and amortization.", subject: "Business & Finance", route: "/utilities/loan-calculator", icon: Scale, component: LoanCalculatorUtility, recommendations: ["practice"] },

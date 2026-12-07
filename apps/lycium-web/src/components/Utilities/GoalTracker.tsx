@@ -1,0 +1,47 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { CheckCircle2, Flag, Trash2 } from "lucide-react";
+import { addStudyGoal, DEFAULT_STUDY_GOALS, isStudyGoalComplete, removeStudyGoal, setStudyGoalProgress, studyGoalProgress } from "./goalModel";
+import type { StudyGoalData } from "./goalModel";
+
+const STORAGE_KEY = "lycium-study-goals-v1";
+function readGoals(): StudyGoalData {
+  try {
+    const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") as Partial<StudyGoalData> | null;
+    if (!value || !Array.isArray(value.goals)) return DEFAULT_STUDY_GOALS;
+    return { goals: value.goals.filter(goal => goal && typeof goal.id === "string" && typeof goal.title === "string" && Number.isFinite(goal.current) && Number.isFinite(goal.target) && typeof goal.unit === "string" && typeof goal.dueDate === "string" && Number.isFinite(goal.createdAt)) };
+  } catch { return DEFAULT_STUDY_GOALS; }
+}
+function todayKey() { const date = new Date(); return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`; }
+
+export function GoalTrackerUtility() {
+  const [data, setData] = useState<StudyGoalData>(DEFAULT_STUDY_GOALS);
+  const [loaded, setLoaded] = useState(false);
+  const [title, setTitle] = useState(""); const [target, setTarget] = useState("10"); const [unit, setUnit] = useState("sessions"); const [dueDate, setDueDate] = useState("");
+  useEffect(() => { setData(readGoals()); setLoaded(true); }, []);
+  useEffect(() => { if (loaded) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch { /* Keep this tab usable if storage is unavailable. */ } } }, [data, loaded]);
+  useEffect(() => { const sync = (event: StorageEvent) => { if (event.key === STORAGE_KEY) setData(readGoals()); }; window.addEventListener("storage", sync); return () => window.removeEventListener("storage", sync); }, []);
+
+  const submit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const next = addStudyGoal(data, { id: crypto.randomUUID(), title, current: 0, target: Number(target), unit, dueDate, createdAt: Date.now() });
+    if (next !== data) { setData(next); setTitle(""); setDueDate(""); }
+  };
+
+  return <section className="goal-tracker" aria-label="Goal Tracker" aria-busy={!loaded}>
+    <header><div><span><Flag size={18}/> Measurable goals</span><p>Set an outcome, track your progress, and keep the next step clear.</p></div></header>
+    <form className="goal-create" onSubmit={submit}>
+      <label><span>Goal</span><input aria-label="Goal title" placeholder="Complete biology review" value={title} onChange={event => setTitle(event.target.value)} required maxLength={100}/></label>
+      <label><span>Target</span><input aria-label="Goal target" type="number" min="0.1" step="any" value={target} onChange={event => setTarget(event.target.value)} required/></label>
+      <label><span>Unit</span><input aria-label="Goal unit" placeholder="chapters" value={unit} onChange={event => setUnit(event.target.value)} required maxLength={30}/></label>
+      <label><span>Due date (optional)</span><input aria-label="Goal due date" type="date" value={dueDate} onChange={event => setDueDate(event.target.value)}/></label>
+      <button type="submit">Add goal</button>
+    </form>
+    {!loaded ? <p role="status">Loading your goals…</p> : data.goals.length === 0 ? <div className="goal-empty"><Flag size={20}/><p>No goals yet. Add a clear outcome you want to reach.</p></div> : <div className="goal-list" aria-live="polite">{data.goals.map(goal => {
+      const complete = isStudyGoalComplete(goal); const progress = studyGoalProgress(goal); const overdue = !!goal.dueDate && goal.dueDate < todayKey() && !complete;
+      return <article key={goal.id} className={`goal-card${complete ? " is-complete" : ""}`}><div className="goal-card-heading"><div><h3>{goal.title}</h3>{goal.dueDate && <p className={overdue ? "is-overdue" : ""}>{overdue ? "Past due · " : "Due "}{new Date(`${goal.dueDate}T12:00:00`).toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" })}</p>}</div>{complete && <span className="goal-complete-label"><CheckCircle2 size={15}/> Complete</span>}<button type="button" aria-label={`Delete ${goal.title}`} onClick={() => setData(current => removeStudyGoal(current, goal.id))}><Trash2 size={15}/></button></div><div className="goal-progress-line"><progress aria-label={`${goal.title} progress`} max="100" value={progress}/><strong>{progress}%</strong></div><div className="goal-progress-controls"><label><span>Progress</span><input aria-label={`${goal.title} progress value`} type="number" min="0" max={goal.target} step="any" value={goal.current} onChange={event => setData(current => setStudyGoalProgress(current, goal.id, Number(event.target.value)))}/></label><span>of {goal.target} {goal.unit}</span></div></article>;
+    })}</div>}
+    <footer>Goals are saved on this device. Use Task Manager to organize the actions that move each goal forward; Pomodoro tracks focused study minutes.</footer>
+  </section>;
+}
