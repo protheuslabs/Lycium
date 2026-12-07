@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import FlashcardsApp from "../../../components/Flashcards/FlashcardsApp";
+import StandaloneStudioShell from "../../../components/Tools/StandaloneStudioShell";
 
 export const metadata: Metadata = {
   title: "Flashcards | Lycium",
@@ -8,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function FlashcardsPage() {
-  return <FlashcardsApp />;
+  return <StandaloneStudioShell><FlashcardsApp /></StandaloneStudioShell>;
 }

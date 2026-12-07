@@ -12,6 +12,6 @@ export default function ToolWorkspaceHeader({ title, backHref = "/tools", backLa
     <h1>{title}</h1>
     {(documentNavigation || documentTitle || saveStatus) && <div className="tool-workspace-document-controls">{documentNavigation}{documentTitle}{saveStatus}</div>}
     {description}
-    <div className="tool-workspace-header-actions" data-tool-workspace-actions>{actions}{standaloneHref && <ToolOpenInNewTab href={standaloneHref} name={title}/>}<QuickToolsLauncher className="tool-workspace-quick-tools" /></div>
+    <div className="tool-workspace-header-actions" data-tool-workspace-actions>{actions}{standaloneHref && <ToolOpenInNewTab href={standaloneHref} name={title} />}{!standaloneHref && <QuickToolsLauncher className="tool-workspace-quick-tools" />}</div>
   </header>;
 }

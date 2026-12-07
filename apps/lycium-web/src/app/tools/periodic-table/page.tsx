@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import PeriodicTableTool from "../../../components/PeriodicTable/PeriodicTableTool";
 import ToolFrame from "../../../components/Tools/ToolFrame";
 import ToolWorkspaceHeader from "../../../components/Tools/ToolWorkspaceHeader";
+import StandaloneStudioShell from "../../../components/Tools/StandaloneStudioShell";
 
 export const metadata: Metadata = {
   title: "Interactive Periodic Table | Lycium",
@@ -9,5 +10,5 @@ export const metadata: Metadata = {
 };
 
 export default function PeriodicTablePage() {
-  return <div className="periodic-tool-workspace"><ToolWorkspaceHeader title="Periodic Table" standaloneHref="/tools/periodic-table" /><main id="main-content"><ToolFrame fill><PeriodicTableTool /></ToolFrame></main></div>;
+  return <StandaloneStudioShell><div className="periodic-tool-workspace"><ToolWorkspaceHeader title="Periodic Table" standaloneHref="/tools/periodic-table" /><main id="main-content"><ToolFrame fill><PeriodicTableTool /></ToolFrame></main></div></StandaloneStudioShell>;
 }

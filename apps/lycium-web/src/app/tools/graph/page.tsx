@@ -3,6 +3,7 @@ import GraphingStudio from "../../../components/Tools/GraphingStudio";
 import ToolFrame from "../../../components/Tools/ToolFrame";
 import ToolWorkspaceHeader from "../../../components/Tools/ToolWorkspaceHeader";
 import InstrumentReturnButton from "../../../components/Sandbox/InstrumentReturnButton";
+import StandaloneStudioShell from "../../../components/Tools/StandaloneStudioShell";
 
 const siteRoot = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://protheuslabs.github.io/Lycium").replace(/\/$/, "");
 const basePath = (process.env.NEXT_PUBLIC_LYCIUM_BASE_PATH ?? "/Lycium").replace(/\/$/, "");
@@ -37,7 +38,7 @@ export const metadata: Metadata = {
 
 export default function GraphPage() {
   return (
-    <div className="graphing-workspace">
+    <StandaloneStudioShell><div className="graphing-workspace">
       <a className="skip-link" href="#main-content">Skip to graphing workspace</a>
       <InstrumentReturnButton tool="graph"/><ToolWorkspaceHeader title="Orvane" standaloneHref="/tools/graph" className="graphing-workspace-header" description={<p className="graphing-workspace-description">An interactive online graphing calculator for functions, datasets, and regression.</p>} actions={<div id="graphing-workspace-actions" />} />
       <main id="main-content" tabIndex={-1} className="graphing-workspace-main">
@@ -62,6 +63,6 @@ export default function GraphPage() {
           }),
         }}
       />
-    </div>
+    </div></StandaloneStudioShell>
   );
 }
