@@ -62,10 +62,18 @@ Task Manager verification (2026-12-07): model tests (4) pass; TypeScript, metada
 
 Exam Countdown verification (2026-12-07): deterministic model tests (3) pass; Playwright desktop/mobile (2) pass for empty state, adding and sorting multiple exams, countdown display, reload persistence, Quick Tools discovery and viewport bounds, and light/dark screenshots. The full TypeScript check reports two unrelated existing lecture narration errors in `CourseSlideshowBlock.tsx` and `LectureNarrationControls.tsx`; no errors point to the Exam Countdown changes. Metadata parity verifies 67 registered tools.
 
+## Active backlog batch — Timeboxing Planner
+
+- [x] Audit existing calendar, schedule, and time-blocking capabilities; none exist in the web utility registry.
+- [x] Implement a browser-local daily schedule with editable time blocks, overlap prevention, completion state, and persistence.
+- [x] Verify model, registry, direct route, Quick Tools, desktop/mobile, themes, persistence, and rendered UI.
+
+Timeboxing Planner verification (2026-12-07): three deterministic model tests pass; Playwright desktop/mobile (2) pass for block creation, overlap rejection, completion, selected-day and block persistence, Quick Tools, and desktop/mobile light/dark screenshots. Full TypeScript check currently reports errors in unrelated lecture narration and embedded application files; no diagnostics point to the Timeboxing Planner changes. Those unrelated worktree files remain unstaged.
+
 ## Additional backlog
 
 - [x] Exam Countdown (multiple persistent exam deadlines).
-- [ ] Timeboxing Planner.
+- [x] Timeboxing Planner (local daily time blocks).
 - [x] Task Manager (to-do lists, checklists, priorities, due dates, and Eisenhower view).
 - [ ] Academic Planner (deadlines, schedule, weekly and semester planning, calendar).
 - [ ] Habit Tracker and Goal Tracker.
@@ -87,6 +95,7 @@ Exam Countdown verification (2026-12-07): deterministic model tests (3) pass; Pl
 - [x] Batch 3: refine and visually verify generated ambient sound mix/presets.
 - [x] Batch 4: implement and verify Task Manager on direct route and Quick Tools, desktop/mobile, and light/dark themes.
 - [x] Batch 5: implement and verify Exam Countdown on direct route and Quick Tools, desktop/mobile, and light/dark themes.
+- [x] Batch 6: implement and verify Timeboxing Planner on direct route and Quick Tools, desktop/mobile, and light/dark themes.
 - [ ] Batch 4+: implement backlog products in coherent groups after audits.
 
 Do not build a Study Desk dashboard until its underlying tools have proven independent value.

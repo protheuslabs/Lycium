@@ -1,0 +1,34 @@
+export type Timebox = { id: string; title: string; date: string; startMinute: number; endMinute: number; done: boolean };
+export type TimeboxData = { blocks: Timebox[] };
+
+export const DEFAULT_TIMEBOX_DATA: TimeboxData = { blocks: [] };
+
+export function addTimebox(data: TimeboxData, block: Timebox): TimeboxData {
+  if (!block.title.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(block.date) || block.startMinute < 0 || block.endMinute > 1440 || block.endMinute <= block.startMinute) return data;
+  if (data.blocks.some(item => item.date === block.date && block.startMinute < item.endMinute && block.endMinute > item.startMinute)) return data;
+  return { blocks: [...data.blocks, { ...block, title: block.title.trim() }].sort((a, b) => a.date.localeCompare(b.date) || a.startMinute - b.startMinute) };
+}
+
+export function toggleTimebox(data: TimeboxData, id: string): TimeboxData {
+  return { blocks: data.blocks.map(block => block.id === id ? { ...block, done: !block.done } : block) };
+}
+
+export function removeTimebox(data: TimeboxData, id: string): TimeboxData {
+  return { blocks: data.blocks.filter(block => block.id !== id) };
+}
+
+export function selectTimeboxes(data: TimeboxData, date: string) {
+  return data.blocks.filter(block => block.date === date).sort((a, b) => a.startMinute - b.startMinute);
+}
+
+export function parseTimeInput(value: string): number | null {
+  const match = /^(\d{2}):(\d{2})$/.exec(value);
+  if (!match) return null;
+  const hours = Number(match[1]); const minutes = Number(match[2]);
+  return hours < 24 && minutes < 60 ? hours * 60 + minutes : null;
+}
+
+export function formatTimeboxMinute(value: number) {
+  const hour = Math.floor(value / 60); const minute = value % 60;
+  return `${String(hour % 12 || 12)}:${String(minute).padStart(2, "0")} ${hour < 12 ? "AM" : "PM"}`;
+}
