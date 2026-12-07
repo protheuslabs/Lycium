@@ -1,0 +1,98 @@
+---
+tool: atom
+name: "Atom Studio"
+classification: studio
+subject: "Chemistry"
+route: /tools/atom
+priority: flagship-candidate
+review_status: cataloged-implementation-review-pending
+last_substantive_review: not-recorded
+---
+
+# Atom Studio
+
+## Purpose and users
+
+Construct atoms, isotopes, ions, and orbital diagrams. Primary users are learners and educators; confirm any narrower audience during the implementation review.
+
+## Development priority
+
+Flagship candidate. This is a provisional initiative priority, not an adoption ranking. Review against user value, frequency, quality gaps, educational importance, distribution potential, reuse, effort, and regression risk.
+
+## External references
+
+- [PhET chemistry simulations](https://phet.colorado.edu/en/simulations/filter?subjects=chemistry&type=html) — Study concept-centered controls, model assumptions, inclusive features, and instructional prompts; use as a teaching reference, not a source of copied assets.
+- [NIST Fundamental Physical Constants](https://pml.nist.gov/cuu/Constants/index.html) — Use as an authoritative reference for constants, units, uncertainty, and adjustment/version dates; never silently present stale values as current.
+
+## Verified baseline
+
+- Registered as a studio with a direct route and discoverable metadata in the shared tool catalog.
+- Current implementation strengths, user-facing limitations, persistence details, and candidate code changes have not yet been individually audited; do not infer a defect from this pending status.
+
+## Candidate first-pass improvement
+
+Check whether units, significant-figure behavior, and chemical-model assumptions are visible next to results; improve the least clear one if evidence supports it. This is a review hypothesis, not a known deficiency.
+
+## Review focus and constraints
+
+- **Review focus:** Check formulas against independent reference cases, dimensional consistency, validation, and instructional clarity.
+- **Correctness constraints:** State chemical model assumptions, units, significant figures, and applicable charge/stoichiometric constraints; do not imply a simplified model is experimental truth.
+- **Architecture:** Reuse the current Studio route, document model, and shared tool workspace infrastructure; keep public core use independent of authentication where the tool permits.
+
+## Existing test coverage
+
+- `apps/lycium-web/e2e/assessments.spec.ts`
+- `apps/lycium-web/e2e/atom-studio.spec.ts`
+- `apps/lycium-web/e2e/course-enrollment.spec.ts`
+- `apps/lycium-web/e2e/learner-persistence.spec.ts`
+- `apps/lycium-web/e2e/lecture-timeline.spec.ts`
+- `apps/lycium-web/e2e/library-original-artifact-live.spec.ts`
+- `apps/lycium-web/e2e/library-supabase-live.spec.ts`
+- `apps/lycium-web/e2e/library-workspace.spec.ts`
+- `apps/lycium-web/e2e/manual-course-editing.spec.ts`
+- `apps/lycium-web/e2e/molecule-studio.spec.ts`
+- `apps/lycium-web/e2e/multimedia-lecture.spec.ts`
+- `apps/lycium-web/e2e/native-embedding.spec.ts`
+- `apps/lycium-web/e2e/native-slide-transitions.spec.ts`
+- `apps/lycium-web/e2e/periodic-table.spec.ts`
+- `apps/lycium-web/e2e/quick-tools.spec.ts`
+- `apps/lycium-web/e2e/reaction-studio.spec.ts`
+- `apps/lycium-web/e2e/slideshow-editing.spec.ts`
+- `apps/lycium-web/e2e/slideshow-playback.spec.ts`
+- `apps/lycium-web/e2e/slideshow-scientific-content.spec.ts`
+- `apps/lycium-web/e2e/tool-workspace-header.spec.ts`
+- `apps/lycium-web/src/chemistry-core/chemistryCore.test.ts`
+- `apps/lycium-web/src/components/Assessments/assessmentModel.test.ts`
+- `apps/lycium-web/src/components/Atom/atomicModel.test.ts`
+- `apps/lycium-web/src/components/Blackboard/blackboardModel.test.ts`
+- `apps/lycium-web/src/components/Blackboard/instrumentSnapshots.test.ts`
+- `apps/lycium-web/src/components/CourseEditing/courseEditPrimitives.test.ts`
+- `apps/lycium-web/src/components/Embedding/embedProtocol.test.ts`
+- `apps/lycium-web/src/components/Embedding/embedding.test.ts`
+- `apps/lycium-web/src/components/Flashcards/flashcardAgent.test.ts`
+- `apps/lycium-web/src/components/Library/libraryRepository.test.ts`
+- `apps/lycium-web/src/components/Library/supabaseLibraryRepository.test.ts`
+- `apps/lycium-web/src/components/Molecule/compoundLibrary.test.ts`
+- `apps/lycium-web/src/components/Molecule/moleculeModel.test.ts`
+- `apps/lycium-web/src/components/Molecule/moleculeTransition.test.ts`
+- `apps/lycium-web/src/components/Reaction/reactionModel.test.ts`
+- `apps/lycium-web/src/components/Sandbox/instrumentWorkspace.test.ts`
+- `apps/lycium-web/src/components/Sandbox/sandbox.test.ts`
+- `apps/lycium-web/src/components/Slideshow/chemistryAverageMassLecture.test.ts`
+- `apps/lycium-web/src/components/Slideshow/slideshowApi.test.ts`
+- `apps/lycium-web/src/components/Slideshow/slideshowModel.test.ts`
+- `apps/lycium-web/src/components/Utilities/AcademicUtilityModel.test.ts`
+- `apps/lycium-web/src/components/Utilities/chemistryReferenceUtilityModel.test.ts`
+- `apps/lycium-web/src/courseData/persistentDemoCourse.test.ts`
+- `apps/lycium-web/src/courseData/supabaseCourseRepository.test.ts`
+- `apps/lycium-web/src/runtime/supabaseEducationalArtifactRepository.test.ts`
+
+Coverage mapping is provisional. A matching path is not proof of complete behavior coverage; inspect the tests and run the relevant subset during a substantive review.
+
+## Improvement history
+
+No per-tool history was reconstructed before this metadata baseline. Record only meaningful, verified improvements here; include date, problem, evidence/reference, verification, remaining limit, and next candidate.
+
+## Next review
+
+Inspect the actual desktop and mobile tool, light and dark themes, primary interaction, direct route, embedded/Quick Tools presentation when applicable, persistence, accessibility, and existing tests. Choose one bounded improvement only when evidence supports it.

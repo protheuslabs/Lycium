@@ -1,0 +1,95 @@
+# Tool development metadata
+
+One compact file per registered tool. Registry identity, route, classification, subject, and description are sourced from `STUDIO_REGISTRY` / `UTILITY_REGISTRY`; this metadata is for development agents and is not imported into the browser bundle.
+
+## Index
+
+| Tool | Type | Subject | Priority | Metadata |
+|---|---|---|---|---|
+| [Orvane](orvane.md) | studio | Mathematics | Flagship candidate | cataloged; implementation audit pending |
+| [Flashcards](flashcards.md) | studio | Study | Flagship candidate | cataloged; implementation audit pending |
+| [Molecule Studio](molecule.md) | studio | Chemistry | Flagship candidate | cataloged; implementation audit pending |
+| [Periodic Table](periodic-table.md) | studio | Chemistry | Flagship candidate | cataloged; implementation audit pending |
+| [Atom Studio](atom.md) | studio | Chemistry | Flagship candidate | cataloged; implementation audit pending |
+| [Reaction Studio](reaction.md) | studio | Chemistry | Flagship candidate | cataloged; implementation audit pending |
+| [Particle Studio](particle.md) | studio | Chemistry | Flagship candidate | cataloged; implementation audit pending |
+| [Blackboard](blackboard.md) | studio | Creative | Flagship candidate | cataloged; implementation audit pending |
+| [Slideshow](slideshow.md) | studio | Creative | Flagship candidate | cataloged; implementation audit pending |
+| [Practice Studio](practice.md) | studio | Learning | Flagship candidate | cataloged; implementation audit pending |
+| [Scientific Calculator](scientific-calculator.md) | utility | Mathematics | Standard | cataloged; implementation audit pending |
+| [Unit Converter](unit-converter.md) | utility | Science | Standard | cataloged; implementation audit pending |
+| [Element Lookup](element-lookup.md) | utility | Chemistry | Standard | cataloged; implementation audit pending |
+| [Molar Mass](molar-mass.md) | utility | Chemistry | Standard | cataloged; implementation audit pending |
+| [Mole and Mass Converter](mole-mass.md) | utility | Chemistry | Standard | cataloged; implementation audit pending |
+| [Molarity Calculator](molarity.md) | utility | Chemistry | Standard | cataloged; implementation audit pending |
+| [Dilution Calculator](dilution.md) | utility | Chemistry | Standard | cataloged; implementation audit pending |
+| [Equation Balancer](equation-balancer.md) | utility | Chemistry | Standard | cataloged; implementation audit pending |
+| [Fraction Calculator](fraction-calculator.md) | utility | Mathematics | Standard | cataloged; implementation audit pending |
+| [Percentage Calculator](percentage-calculator.md) | utility | Mathematics | Standard | cataloged; implementation audit pending |
+| [Scientific Notation Converter](scientific-notation.md) | utility | Mathematics | Standard | cataloged; implementation audit pending |
+| [Significant Figures Calculator](significant-figures.md) | utility | Mathematics | Standard | cataloged; implementation audit pending |
+| [Quadratic Equation Solver](quadratic-solver.md) | utility | Mathematics | Standard | cataloged; implementation audit pending |
+| [Simultaneous Equation Solver](simultaneous-equations.md) | utility | Mathematics | Standard | cataloged; implementation audit pending |
+| [Matrix Calculator](matrix-calculator.md) | utility | Mathematics | Standard | cataloged; implementation audit pending |
+| [Vector Calculator](vector-calculator.md) | utility | Mathematics | Standard | cataloged; implementation audit pending |
+| [Descriptive Statistics Calculator](descriptive-statistics.md) | utility | Mathematics | Standard | cataloged; implementation audit pending |
+| [Probability Distribution Calculator](probability-distributions.md) | utility | Mathematics | Standard | cataloged; implementation audit pending |
+| [Empirical Formula Calculator](empirical-formula.md) | utility | Chemistry | Standard | cataloged; implementation audit pending |
+| [Ideal Gas Law Calculator](ideal-gas-law.md) | utility | Chemistry | Standard | cataloged; implementation audit pending |
+| [pH Calculator](ph-calculator.md) | utility | Chemistry | Standard | cataloged; implementation audit pending |
+| [Half-life Calculator](half-life-calculator.md) | utility | Chemistry | Standard | cataloged; implementation audit pending |
+| [Physical Constants Reference](physical-constants.md) | utility | Science | Standard | cataloged; implementation audit pending |
+| [Ohm’s Law Calculator](ohms-law.md) | utility | Engineering | Standard | cataloged; implementation audit pending |
+| [Resistor Color Code Decoder](resistor-color-code.md) | utility | Engineering | Standard | cataloged; implementation audit pending |
+| [Series and Parallel Resistance Calculator](resistance-calculator.md) | utility | Engineering | Standard | cataloged; implementation audit pending |
+| [Voltage Divider Calculator](voltage-divider.md) | utility | Engineering | Standard | cataloged; implementation audit pending |
+| [Electrical Power Calculator](electrical-power.md) | utility | Engineering | Standard | cataloged; implementation audit pending |
+| [Kinematics Calculator](kinematics-calculator.md) | utility | Engineering | Standard | cataloged; implementation audit pending |
+| [Torque Calculator](torque-calculator.md) | utility | Engineering | Standard | cataloged; implementation audit pending |
+| [Stress and Strain Calculator](stress-strain-calculator.md) | utility | Engineering | Standard | cataloged; implementation audit pending |
+| [Reynolds Number Calculator](reynolds-number.md) | utility | Engineering | Standard | cataloged; implementation audit pending |
+| [Number Base Converter](number-base-converter.md) | utility | Mathematics | Standard | cataloged; implementation audit pending |
+| [GPA Calculator](gpa-calculator.md) | utility | Study & Teaching | High | cataloged; implementation audit pending |
+| [Weighted Grade Calculator](weighted-grade-calculator.md) | utility | Study & Teaching | High | cataloged; implementation audit pending |
+| [Final Exam Grade Calculator](final-exam-grade-calculator.md) | utility | Study & Teaching | High | cataloged; implementation audit pending |
+| [Word and Character Counter](word-counter.md) | utility | Study & Teaching | High | cataloged; implementation audit pending |
+| [Reading and Speaking Time Estimator](reading-time-estimator.md) | utility | Study & Teaching | High | cataloged; implementation audit pending |
+| [Citation Formatter](citation-formatter.md) | utility | Study & Teaching | High | cataloged; implementation audit pending |
+| [LaTeX Equation Editor](latex-equation-editor.md) | utility | Mathematics | Standard | cataloged; implementation audit pending |
+| [Mathematical Symbol Picker](math-symbol-picker.md) | utility | Mathematics | Standard | cataloged; implementation audit pending |
+| [Pomodoro Timer](pomodoro-timer.md) | utility | Study & Teaching | Flagship candidate | cataloged; implementation audit pending |
+| [Study Radio](study-radio.md) | utility | Study & Teaching | Flagship candidate | cataloged; implementation audit pending |
+| [Ambient Sound Mixer](ambient-sound-mixer.md) | utility | Study & Teaching | Flagship candidate | cataloged; implementation audit pending |
+| [Random Picker](random-picker.md) | utility | Study & Teaching | High | cataloged; implementation audit pending |
+| [Compound Interest Calculator](compound-interest.md) | utility | Business & Finance | Standard | cataloged; implementation audit pending |
+| [Loan Calculator](loan-calculator.md) | utility | Business & Finance | Standard | cataloged; implementation audit pending |
+| [Break-even Calculator](break-even-calculator.md) | utility | Business & Finance | Standard | cataloged; implementation audit pending |
+| [Profit Margin and Markup Calculator](profit-margin-calculator.md) | utility | Business & Finance | Standard | cataloged; implementation audit pending |
+| [Net Present Value Calculator](net-present-value.md) | utility | Business & Finance | Standard | cataloged; implementation audit pending |
+| [Return on Investment Calculator](roi-calculator.md) | utility | Business & Finance | Standard | cataloged; implementation audit pending |
+| [Inflation Calculator](inflation-calculator.md) | utility | Business & Finance | Standard | cataloged; implementation audit pending |
+| [CSV and JSON Converter](csv-json-converter.md) | utility | Data & Analysis | Standard | cataloged; implementation audit pending |
+| [Random Dataset Generator](random-dataset-generator.md) | utility | Data & Analysis | Standard | cataloged; implementation audit pending |
+| [Correlation and Regression Calculator](correlation-regression.md) | utility | Data & Analysis | Standard | cataloged; implementation audit pending |
+
+## Reference research notes
+
+Reference links are starting points, not endorsement or permission to reuse code/assets. Validate terms and current behavior before integration. The linked official product pages and help materials were checked on 2026-12-07 for the curated references; provider-specific permission details remain tracked in the productivity checklist.
+
+- Desmos describes expression-list graphing, settings, keyboard resources, and share/export workflows; compare these interaction patterns with Orvane while retaining Lycium’s teaching context.
+- GeoGebra separates graph, algebra, tools, and table views; assess which coordinated views help learners and which would overcomplicate Orvane.
+- PhET offers concept-specific simulations and inclusive-feature notes; use it to review model assumptions and learning objectives for scientific Studios, not to copy visuals.
+- Ptable highlights responsive property layouts, trends, keyboard access, deep links, and data provenance; its web application/branding are copyrighted, so use only as an interaction reference.
+- Anki centers on recall ratings and scheduled reviews; Quizlet documents card orientation, shuffle, and keyboard/touch interaction. Compare these against Lycium’s existing spaced-repetition model.
+- Calculator.net groups free calculators and gives contextual assumptions; its own site states its calculators are individually implemented. Treat it as a UX/reference destination, not a dependency or source to copy.
+- All About Circuits explains Ohm’s Law and voltage divider assumptions with worked examples; use for explanatory constraints, then verify formulas independently.
+- Zotero’s docs distinguish quick formatted output from a full reference-management workflow and use CSL styles; the existing Citation Formatter remains intentionally narrower.
+- Flow, Pomofocus, and Flocus document phase/cycle, configurable modes, task integration, and focus presentation. Study their information hierarchy; do not claim equivalent operating-system alarms in the browser.
+- MolView/Avogadro document molecule sketching and editing; separate 2D/3D depiction from energetics or validated prediction.
+- Noisli documents independent sound layers and saved combinations; compare the workflow while keeping Lycium audio procedurally generated and local.
+
+## Audit state
+
+- All 65 registered entries now have a metadata file and appear in the index.
+- Registry identity and route fields are copied from the current source registry as of 2026-12-07; run the metadata coverage check after registry changes.
+- The initial pass is catalog metadata, not a substitute for a full per-tool interaction/scientific audit. Tool-specific limitations and improvement histories remain explicitly pending until inspected.

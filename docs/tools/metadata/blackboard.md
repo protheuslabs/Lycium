@@ -1,0 +1,68 @@
+---
+tool: blackboard
+name: "Blackboard"
+classification: studio
+subject: "Creative"
+route: /tools/blackboard
+priority: flagship-candidate
+review_status: cataloged-implementation-review-pending
+last_substantive_review: not-recorded
+---
+
+# Blackboard
+
+## Purpose and users
+
+Draw and arrange scientific illustrations. Primary users are learners and educators; confirm any narrower audience during the implementation review.
+
+## Development priority
+
+Flagship candidate. This is a provisional initiative priority, not an adoption ranking. Review against user value, frequency, quality gaps, educational importance, distribution potential, reuse, effort, and regression risk.
+
+## External references
+
+- [Excalidraw getting started](https://plus.excalidraw.com/how-to-start) — Study shortcut discoverability, fast canvas creation, and low-friction export/share; do not copy visual assets or conflate collaboration with local documents.
+- [tldraw editor docs](https://tldraw.dev/sdk-features/editor) — Study semantic editor operations, selection/history, and document APIs before building custom canvas behavior.
+
+## Verified baseline
+
+- Registered as a studio with a direct route and discoverable metadata in the shared tool catalog.
+- Current implementation strengths, user-facing limitations, persistence details, and candidate code changes have not yet been individually audited; do not infer a defect from this pending status.
+
+## Candidate first-pass improvement
+
+Check editing shortcuts, document round-trip, and export clarity; improve the weakest demonstrated workflow. This is a review hypothesis, not a known deficiency.
+
+## Review focus and constraints
+
+- **Review focus:** Check document round-tripping, shortcuts, selection/focus, responsive canvas, and reduced motion.
+- **Correctness constraints:** Preserve editable source documents and avoid implying a rendered preview is a lossless export.
+- **Architecture:** Reuse the current Studio route, document model, and shared tool workspace infrastructure; keep public core use independent of authentication where the tool permits.
+
+## Existing test coverage
+
+- `apps/lycium-web/e2e/blackboard.spec.ts`
+- `apps/lycium-web/e2e/lecture-timeline.spec.ts`
+- `apps/lycium-web/e2e/multimedia-lecture.spec.ts`
+- `apps/lycium-web/e2e/native-slide-transitions.spec.ts`
+- `apps/lycium-web/e2e/slideshow-scientific-content.spec.ts`
+- `apps/lycium-web/e2e/tool-workspace-header.spec.ts`
+- `apps/lycium-web/src/components/Blackboard/blackboardApi.test.ts`
+- `apps/lycium-web/src/components/Blackboard/blackboardAuthoringExperiments.test.ts`
+- `apps/lycium-web/src/components/Blackboard/blackboardExport.test.ts`
+- `apps/lycium-web/src/components/Blackboard/blackboardModel.test.ts`
+- `apps/lycium-web/src/components/Embedding/embedProtocol.test.ts`
+- `apps/lycium-web/src/components/Slideshow/scientificVisuals.test.ts`
+- `apps/lycium-web/src/components/Slideshow/slideshowApi.test.ts`
+- `apps/lycium-web/src/components/Slideshow/slideshowModel.test.ts`
+- `apps/lycium-web/src/courseData/persistentDemoCourse.test.ts`
+
+Coverage mapping is provisional. A matching path is not proof of complete behavior coverage; inspect the tests and run the relevant subset during a substantive review.
+
+## Improvement history
+
+No per-tool history was reconstructed before this metadata baseline. Record only meaningful, verified improvements here; include date, problem, evidence/reference, verification, remaining limit, and next candidate.
+
+## Next review
+
+Inspect the actual desktop and mobile tool, light and dark themes, primary interaction, direct route, embedded/Quick Tools presentation when applicable, persistence, accessibility, and existing tests. Choose one bounded improvement only when evidence supports it.

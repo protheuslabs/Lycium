@@ -14,6 +14,7 @@
     "build": "corepack pnpm build:web",
     "build:web": "corepack pnpm --filter @lycium/web build",
     "check:boundaries": "node scripts/check-import-boundaries.mjs",
+    "check:tool-metadata": "node scripts/check-tool-development-metadata.mjs",
     "check:seed-content": "node scripts/check-seed-content.mjs",
     "check:readiness": "node scripts/check-professional-readiness.mjs",
     "docs:contracts": "corepack pnpm --filter @lycium/contracts docs:schemas",
