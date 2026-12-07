@@ -21,7 +21,8 @@ test("draws, inserts an instrument, navigates history, and preserves the board",
   await page.getByRole("button",{name:"Redo"}).click();
   await expect(page.locator(".blackboard-object")).toHaveCount(2);
   await page.getByLabel("Board name").fill("Chemistry explanation");
-  await page.getByRole("button",{name:"Save board"}).click();
+  await page.getByLabel("Download",{exact:true}).click();
+  await page.getByRole("button",{name:"Save board locally"}).click();
   await expect(page.locator(".blackboard-status")).toHaveText("Board saved locally.");
   await expect(page.getByLabel("Board name")).toHaveValue("Chemistry explanation");
 });

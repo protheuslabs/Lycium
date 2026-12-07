@@ -5,7 +5,7 @@ test("Quick Tools runs a utility without leaving the current workspace", async (
   await page.goto("/Lycium/tools/molecule/");
   await expect.poll(() => page.evaluate(() => document.documentElement.getAttribute("data-theme"))).toBe("dark");
   await page.getByRole("button", { name: "Quick Tools" }).click();
-  await page.getByRole("button", { name: "Scientific Calculator", exact: true }).click();
+  await page.getByRole("button", { name: "Open Scientific Calculator", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Scientific Calculator" });
   const dialogBox = await dialog.boundingBox();
   const viewport = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
@@ -23,7 +23,7 @@ test("Quick Tools runs a utility without leaving the current workspace", async (
   await page.getByRole("button", { name: "2", exact: true }).click();
   await page.getByRole("button", { name: "Equals", exact: true }).click();
   await expect(page.locator(".utility-calculator-answer output")).toHaveText("3");
-  await expect(page).toHaveURL(/\/Lycium\/tools\/molecule\/$/);
+  await expect(page).toHaveURL(/\/Lycium\/tools\/molecule\/?$/);
   await page.keyboard.press("Escape");
   await expect(dialog).not.toBeVisible();
   await expect(page.getByRole("button", { name: "Quick Tools" })).toBeFocused();
@@ -32,6 +32,7 @@ test("Quick Tools runs a utility without leaving the current workspace", async (
 test("standalone utility routes accept direct links and prefilled input", async ({ page }) => {
   await page.goto("/Lycium/utilities/scientific-calculator?value=sin%2830%29");
   await expect(page.getByRole("heading", { name: "Scientific Calculator" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Quick Tools" })).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Calculator expression" })).toHaveValue("sin(30)");
   await expect(page.getByText("Calculator expression", { exact: true })).not.toBeVisible();
   if ((page.viewportSize()?.width ?? 0) > 900) await expect(page.getByRole("navigation", { name: "Primary navigation" })).toBeVisible();
@@ -86,7 +87,7 @@ test("element lookup reuses periodic-table element data", async ({ page }) => {
 });
 
 test("Quick Tools customization persists an explicit pin order", async ({ page }) => {
-  await page.goto("/Lycium/utilities/scientific-calculator/");
+  await page.goto("/Lycium/tools/molecule/");
   await page.getByRole("button", { name: "Quick Tools" }).click();
   await page.getByRole("button", { name: "Customize" }).click();
   const preferences = page.getByRole("group", { name: "Pin and order utilities" });

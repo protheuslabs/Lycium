@@ -22,7 +22,7 @@ test("forked courses expose stable edit-mode controls", async ({ page }) => {
   const forkUrl = page.url();
   const forkCourseName = (await page.locator(".course-name").innerText()).trim();
   expect(forkCourseName.toLowerCase()).toMatch(/^fork of /);
-  await page.reload();
+  await page.reload({ waitUntil: "domcontentloaded" });
   await expect(page).toHaveURL(forkUrl);
   await expect.poll(async () => (await page.locator(".course-name").innerText()).trim().toLowerCase()).toBe(
     forkCourseName.toLowerCase(),

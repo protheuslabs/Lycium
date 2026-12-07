@@ -1,4 +1,11 @@
 import { expect,type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { mockLocalUiApi } from "./fixtures/localUiApi";
+
+const generationCourseFixture = JSON.parse(readFileSync(
+  new URL("../../../packages/contracts/fixtures/valid-course.json", import.meta.url),
+  "utf8",
+)) as Record<string, any>;
 
 export async function chooseDropdownOption(page: Page, label: string, optionName: string | RegExp) {
   const trigger = page.getByLabel(label);
@@ -26,6 +33,7 @@ export async function openCreateCourseDialog(page: Page) {
 }
 
 export async function mockVerifiedAiConnection(page: Page) {
+  let generatedCourseRecord: Record<string, unknown> | null = null;
   await page.route("**/v1/local/ai/providers", async (route) => {
     await route.fulfill({
       contentType: "application/json",
@@ -59,6 +67,55 @@ export async function mockVerifiedAiConnection(page: Page) {
           },
         ],
       }),
+    });
+  });
+  await page.route("**/v1/agent/courses/jobs", async (route) => {
+    if (route.request().method() !== "POST") {
+      await route.fallback();
+      return;
+    }
+    const request = await route.request().postDataJSON() as { prompt?: string };
+    const title = request.prompt?.trim() || "Generated E2E Course";
+    const sourceGap = {
+      id: "e2e-primary-source-gap",
+      scopeType: "course",
+      scopeId: "e2e-generated-course",
+      title: "Primary source coverage",
+      severity: "blocking",
+      currentSourceCount: 0,
+      description: "Add a primary source before relying on this course.",
+    };
+    const course = {
+      ...generationCourseFixture,
+      title,
+      shortDescription: "A deterministic course-generation response for the E2E workflow.",
+      metadata: {
+        ...generationCourseFixture.metadata,
+        generationReadiness: { ready: false },
+        sourceGaps: [sourceGap],
+      },
+    };
+    generatedCourseRecord = {
+      id: "e2e-generated-course",
+      title,
+      structure: course,
+      status: "needs_sources",
+    };
+    await route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({
+        id: "e2e-generation-job",
+        status: "ready",
+        request,
+        course,
+        course_snapshot: { id: "e2e-generated-course", title, status: "needs_sources", structure: course },
+      }),
+    });
+  });
+  await page.route("**/v1/courses?**", async (route) => {
+    await route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify(generatedCourseRecord ? [generatedCourseRecord] : []),
     });
   });
 }
@@ -183,6 +240,10 @@ export async function seedReadyForReviewCourse(page: Page) {
     const existingCourses = JSON.parse(window.localStorage.getItem("lycium-local-course-drafts") ?? "[]");
     window.localStorage.setItem("lycium-local-course-drafts", JSON.stringify([readyCourse, publishedCourse, ...existingCourses.filter((course: { key?: string }) => course.key !== readyCourse.key && course.key !== publishedCourse.key)]));
   });
+  // CourseCatalog reads local drafts during initialization. Mutating localStorage
+  // in the already-mounted page does not notify the same document, so reload to
+  // make the seeded course visible to the real catalog experience.
+  await page.reload();
 }
 
 export async function seedCatalogProgram(page: Page) {
@@ -214,9 +275,11 @@ export async function seedCatalogProgram(page: Page) {
     };
     window.localStorage.setItem("lycium-local-program-drafts", JSON.stringify([program]));
   });
+  await page.reload();
 }
 
 export async function preparePage({ page }: { page: Page }) {
+  await mockLocalUiApi(page);
   await page.addInitScript(() => {
     if (window.sessionStorage.getItem("lycium-e2e-storage-cleared") === "1") {
       return;
