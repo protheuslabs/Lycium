@@ -34,6 +34,11 @@ test("under-sourced AI creation remains openable with an incomplete-sources noti
   const createButton = page.getByRole("dialog", { name: "Create Course" }).getByRole("button", { name: /^Create course$/i });
   await expect(createButton).toBeEnabled();
   await createButton.click();
+  await expect(page).toHaveURL(/\/Lycium\/courses\//);
+  await expect(page.locator(".course-source-notice")).toContainText("Source coverage for this course is incomplete");
+  await expect(page.locator(".course-source-notice")).toContainText("Uncited claims have not been verified");
+
+  await page.goto("/Lycium/studio");
   const sourceGatedCard = page.locator(".course-card").filter({ hasText: "Lifecycle Course" }).first();
   await expect(sourceGatedCard).toBeVisible();
   await expect(sourceGatedCard.locator(".course-lifecycle-badge-source")).toHaveCount(0);
@@ -41,8 +46,10 @@ test("under-sourced AI creation remains openable with an incomplete-sources noti
   await expect(sourceGatedCard).not.toContainText("Needs sources");
   await sourceGatedCard.click();
   await expect(page).toHaveURL(/\/Lycium\/courses\//);
-  await expect(page.locator(".course-source-notice")).toContainText("Sources incomplete");
-  await expect(page.locator(".course-source-notice")).toContainText("You can still use the course");
+  await page.getByRole("button", { name: "Resume course", exact: true }).click();
+  await expect(page.locator(".content-view")).toBeVisible();
+  await expect(page.locator(".course-source-notice")).toContainText("Source coverage for this course is incomplete");
+  await expect(page.locator(".course-source-notice")).toContainText("Uncited claims have not been verified");
 });
 
 test("catalog lifecycle badges expose review-ready and published states", async ({ page }) => {
@@ -160,7 +167,7 @@ test("create-course modal reflects locked and unlocked AI states", async ({ page
   await page.reload();
   await openSiteSettings(page);
   await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
-  await expect(page.locator(".settings-key-preview").getByText("http://localhost:11434")).toBeVisible();
+  await expect(page.getByPlaceholder("Local Path")).toHaveValue("http://localhost:11434");
   await page.getByRole("button", { name: /close settings/i }).click();
   await expect(page.getByRole("dialog", { name: "Settings" })).toHaveCount(0);
   await openCreateCourseDialog(page);

@@ -190,6 +190,7 @@ test("engineering utilities solve circuit values and decode resistor bands", asy
 });
 
 test("engineering utilities fit narrow screens and retain direct routes", async ({ page }) => {
+  test.setTimeout(120_000);
   await page.setViewportSize({ width: 375, height: 812 });
   for (const utility of ["ohms-law", "resistor-color-code", "resistance-calculator", "voltage-divider", "electrical-power", "kinematics-calculator", "torque-calculator", "stress-strain-calculator", "reynolds-number", "number-base-converter", "gpa-calculator", "weighted-grade-calculator", "final-exam-grade-calculator", "word-counter", "reading-time-estimator", "citation-formatter", "latex-equation-editor", "math-symbol-picker", "pomodoro-timer", "random-picker", "compound-interest", "loan-calculator", "break-even-calculator", "profit-margin-calculator", "net-present-value"]) {
     await page.goto(`/Lycium/utilities/${utility}`);

@@ -61,7 +61,16 @@ test("site search opens shareable catalog results and supports a second search",
   const header = page.locator(".top-bar");
   await expect(page.locator(".top-bar-inner")).toHaveCSS("padding-left", "16px");
   await expect(page.locator(".my-learning")).toHaveCSS("padding-left", "24px");
-  await expect(header).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  const canvasColor = await page.locator("html").evaluate((element) => getComputedStyle(element).getPropertyValue("--lycium-color-canvas").trim());
+  const resolvedCanvasColor = await page.evaluate((color) => {
+    const probe = document.createElement("div");
+    probe.style.backgroundColor = color;
+    document.body.append(probe);
+    const resolved = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return resolved;
+  }, canvasColor);
+  await expect(header).toHaveCSS("background-color", resolvedCanvasColor);
   await expect(header.locator(".site-search")).toHaveCSS("border-radius", "999px");
   await expect(page.locator(".top-bar-search")).toHaveCSS("max-width", "none");
   await header.getByRole("searchbox", { name: "Search all courses", exact: true }).fill(completedTitle);
@@ -84,7 +93,7 @@ test("site search opens shareable catalog results and supports a second search",
 
 test("settings uses the utility disclosure", async ({ page }, info) => {
   await page.goto("/Lycium/");
-  await expect(page.getByRole("button", { name: "Log in", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Log in", exact: true })).toBeVisible();
   const trigger = page.getByRole("button", { name: "More options", exact: true });
   const options = page.getByRole("navigation", { name: "Site options", exact: true });
   await expect(options).not.toBeVisible();

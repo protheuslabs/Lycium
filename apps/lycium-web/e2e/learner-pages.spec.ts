@@ -7,12 +7,15 @@ import { activeTitle,completedTitle,freshTitle,followPrimaryNavigation,makeCours
 
 test.beforeEach(preparePage);
 
-test("unavailable account actions stay out of the local-learning experience", async ({
+test("guest learners can open account access and continue into local learning", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 750 });
   await page.goto("/Lycium/");
-  await expect(page.getByRole("button", { name: "Log in", exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Log in", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Sign in to Lycium" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "Sign in to Lycium" })).toHaveCount(0);
   await page.getByRole("button", { name: "Open navigation", exact: true }).click();
   await page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "My Learning", exact: true }).click();
   await expect(page).toHaveURL(/\/my-learning$/);
