@@ -37,20 +37,32 @@ export default function AssessmentApplication({ embedded = false, documentValue,
   const sourceReferences = useRef(new Map<string, unknown[]>());
   const authoringMetadata = useRef(new Map<string, Record<string, unknown>>());
   const fileRef = useRef<HTMLInputElement>(null);
+  const refreshVersion = useRef(0);
   const refresh = useCallback(async () => {
-    setDocumentsLoading(current => current && documents.length === 0);
+    const version = ++refreshVersion.current;
+    const isCurrent = () => version === refreshVersion.current;
     setDocumentsError("");
     let local: SavedAssessment[];
     try { local = await listAssessments(); }
-    catch (error) { setDocumentsError(error instanceof Error ? error.message : "Could not load assessments."); setDocumentsLoading(false); return; }
-    setDocuments(local);
-    if (!auth.session || !hostedSupabaseEducationalArtifactRepository) { setDocumentsLoading(false); return; }
+    catch (error) {
+      if (isCurrent()) {
+        setDocumentsError(error instanceof Error ? error.message : "Could not load assessments.");
+        setDocumentsLoading(false);
+      }
+      return;
+    }
+    if (!isCurrent()) return;
+    if (!auth.session || !hostedSupabaseEducationalArtifactRepository) {
+      setDocuments(local);
+      setDocumentsLoading(false);
+      return;
+    }
     try {
       const repository = hostedSupabaseEducationalArtifactRepository, session = auth.session;
       const owned = await repository.listOwned(session.userId, session.accessToken);
       const hosted = await Promise.all(owned.filter(item => item.artifact_type === "assessment").map(async item => {
         const saved = await repository.get(item.id, undefined, session.accessToken);
-        if (!saved) return null;
+        if (!saved || !isCurrent()) return null;
         sourceReferences.current.set(item.id, saved.source_references);
         authoringMetadata.current.set(item.id, saved.metadata);
         try { const parsed = parseAssessmentDocument(saved.document); return { id: item.id, title: item.title, updatedAt: item.updated_at, document: parsed } satisfies SavedAssessment; }
@@ -58,10 +70,13 @@ export default function AssessmentApplication({ embedded = false, documentValue,
       }));
       const merged = new Map(local.map(item => [item.id, item]));
       hosted.filter((item): item is SavedAssessment => Boolean(item)).forEach(item => merged.set(item.id, item));
-      setDocuments([...merged.values()].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)));
-    } catch { setDocuments(local); }
-    finally { setDocumentsLoading(false); }
-  }, [auth.session, documents.length]);
+      if (isCurrent()) setDocuments([...merged.values()].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)));
+    } catch {
+      if (isCurrent()) setDocuments(local);
+    } finally {
+      if (isCurrent()) setDocumentsLoading(false);
+    }
+  }, [auth.session]);
 
   useEffect(() => {
     if (embedded) {
@@ -70,6 +85,7 @@ export default function AssessmentApplication({ embedded = false, documentValue,
       return;
     }
     void refresh().catch(error => setMessage(error instanceof Error ? error.message : "Could not load assessments."));
+    return () => { refreshVersion.current += 1; };
   }, [documentValue, embedded, refresh]);
   useEffect(() => {
     if (embedded) return;
