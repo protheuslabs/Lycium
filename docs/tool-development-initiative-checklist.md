@@ -41,12 +41,13 @@ This checklist tracks the continuing tool improvement and public distribution wo
 - [x] Consolidate Open in New Tab into a shared link used by all standalone utility pages, all ten Studios, and the Quick Tools utility view; embedded workspace headers opt out.
 - [x] Verify the shared action in rendered Studio and utility pages and add desktop/mobile Playwright checks for destination, secure `rel`, and embedded absence.
 - [x] Add the shared Lycium `TopBar` to all ten standalone Studio routes, while utility pages continue to use the same site topbar; keep workspace headers as the second row for return navigation, document controls, and tool actions.
-- [ ] Complete the shared shell and tab identity audit, including tool switching, document-title updates, favicon behavior, and timestamp-based Pomodoro title behavior. Embedded content remains outside standalone chrome; Slideshow's random preview IDs produce an existing hydration warning observed during route verification.
+- [ ] Complete the shared shell and tab identity audit, including tool switching, document-title updates, favicon behavior, and timestamp-based Pomodoro title behavior. Embedded content remains outside standalone chrome.
 - [x] Verify all ten standalone Studio routes for one site topbar, one Quick Tools control, the Open in New Tab action, and no horizontal overflow on desktop and mobile; verify embedded Atom remains outside standalone chrome.
 - [ ] Tool presentation contexts and agent-friendly operations where they improve real workflows.
 - [ ] Public access, metadata, structured discovery, and search indexing for eligible tools.
 - [ ] Privacy-conscious usage analysis and sharing workflows.
 - [ ] Quality gates: meaningful deterministic checks and actual rendered review for each release batch.
+- [ ] Slideshow follow-ups found during shell and hydration review: desktop live Atom embed did not expose its canvas in the browser test; mobile PDF import did not produce the expected editable object; speaker-note controls were covered by the mobile inspector. Investigate and fix these as separate user-facing issues.
 - [ ] Commit coherent, verified batches and update this checklist with evidence.
 
 ## Delivery notes
@@ -58,3 +59,4 @@ This checklist tracks the continuing tool improvement and public distribution wo
 | 2026-12-07 | Static route/export audit | `NEXT_OUTPUT=export NEXT_PUBLIC_LYCIUM_BASE_PATH=/Lycium pnpm --filter @lycium/web build`, `pnpm verify:pages-export`, and `pnpm check:tool-metadata` pass; export verifier found all 10 Studios, 55 utilities, native embeds, and checksum-verified hosted library assets. |
 | 2026-12-07 | Shared Open in New Tab action | Shared accessible component is used by utility pages, Quick Tools, and standalone Studio headers. Typecheck passed; 24 Playwright tests passed across desktop/mobile, including target, `rel`, canonical routes, and embedded Atom isolation. Local browser inspection confirmed the action renders in Atom Studio and Ohm’s Law Calculator. |
 | 2026-12-07 | Standalone Studio application shell | Added the shared Lycium topbar to all 10 standalone Studios and avoided duplicate Quick Tools by keeping it in the site bar. Typecheck passed; all four desktop/mobile shell tests passed, covering all 10 routes, horizontal overflow, and embedded Atom isolation. Browser review confirmed correct desktop sizing. Existing Slideshow preview UUID hydration warnings were observed and remain in its audit backlog. |
+| 2026-12-07 | Slideshow deterministic preview identities | Template and thumbnail previews now derive stable slide/object/instance/lineage/group IDs without changing saved documents. All 503 unit tests passed; typecheck passed; the new hydration regression passed on desktop and mobile. The broader 16-case Slideshow E2E run had 11 passes, 1 skip, and 4 failures in native Atom rendering, mobile PDF import, and mobile speaker-note interaction; those are tracked above. |

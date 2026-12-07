@@ -111,6 +111,26 @@ export function createSlide(layout: SlideLayout = "title-content", title = "Unti
   return { id: uid("slide"), title, layout, background: "#ffffff", notes: "", learningObjectives: [], transition: "instant", objects };
 }
 
+export function stabilizeSlidePreview(slide: SlideshowSlide, previewKey: string): SlideshowSlide {
+  const prefix = `preview-${previewKey}`;
+  const groups = new Map<string, string>();
+  return {
+    ...slide,
+    id: `${prefix}-slide`,
+    objects: slide.objects.map((object, index) => {
+      const groupId = object.groupId ? groups.get(object.groupId) ?? `${prefix}-group-${groups.size}` : undefined;
+      if (object.groupId && groupId) groups.set(object.groupId, groupId);
+      return {
+        ...object,
+        id: `${prefix}-object-${index}`,
+        instanceId: `${prefix}-instance-${index}`,
+        lineageId: `${prefix}-lineage-${index}`,
+        ...(groupId ? { groupId } : {}),
+      } as SlideshowObject;
+    }),
+  };
+}
+
 export function applySlideLayout(slide: SlideshowSlide, layout: SlideLayout): SlideshowSlide {
   const template = createSlide(layout, slide.title), slots = template.objects.filter((object): object is Extract<SlideshowObject, { type: "text" }> => object.type === "text");
   let slotIndex = 0;

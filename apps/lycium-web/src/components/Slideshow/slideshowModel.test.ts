@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createObject, type BlackboardAsset } from "../Blackboard/blackboardModel";
-import { addBulletsToText, captureSlideshowClipboard, createSlide, createSlideshowDocument, orderSlideshowObjects, parseSlideshow, pasteSlideshowClipboard, preserveLockedSlideshowObjects, reconcileTextRuns, resizeSlideshowObjectFromHandle, type SlideshowObject } from "./slideshowModel";
+import { addBulletsToText, captureSlideshowClipboard, createSlide, createSlideshowDocument, orderSlideshowObjects, parseSlideshow, pasteSlideshowClipboard, preserveLockedSlideshowObjects, reconcileTextRuns, resizeSlideshowObjectFromHandle, stabilizeSlidePreview, type SlideshowObject } from "./slideshowModel";
 import { commitHistory, createHistory, undoHistory } from "../Sandbox/documentHistory";
 import { resolveLectureApplicationConfig } from "./lectureScene";
 import { STARTER_MOLECULE } from "../Molecule/moleculeModel";
@@ -10,6 +10,14 @@ describe("Slideshow editing model", () => {
   it("normalizes standalone documents without course association metadata", () => {
     const { courseAssociation: _association, ...standalone } = createSlideshowDocument("Independent review");
     expect(parseSlideshow(standalone).courseAssociation).toEqual({ courseId: "", lessonId: "", resourceIds: [] });
+  });
+
+  it("stabilizes preview identities across independently generated template slides", () => {
+    const first = createSlide("title-content", "A lesson"), second = createSlide("title-content", "A lesson");
+    expect(first.id).not.toBe(second.id);
+    const firstPreview = stabilizeSlidePreview(first, "academic"), secondPreview = stabilizeSlidePreview(second, "academic");
+    expect(firstPreview).toEqual(secondPreview);
+    expect(firstPreview.objects.map(object => object.id)).toEqual(["preview-academic-object-0", "preview-academic-object-1"]);
   });
 
   it("keeps unaffected rich text runs and gives inserted text default formatting", () => {
