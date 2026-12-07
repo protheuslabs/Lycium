@@ -70,13 +70,24 @@ Exam Countdown verification (2026-12-07): deterministic model tests (3) pass; Pl
 
 Timeboxing Planner verification (2026-12-07): three deterministic model tests pass; Playwright desktop/mobile (2) pass for block creation, overlap rejection, completion, selected-day and block persistence, Quick Tools, and desktop/mobile light/dark screenshots. Full TypeScript check currently reports errors in unrelated lecture narration and embedded application files; no diagnostics point to the Timeboxing Planner changes. Those unrelated worktree files remain unstaged.
 
+## Active backlog batch — Habit Tracker
+
+- [x] Audit habit and goal tracking: Pomodoro already calculates logged focus minutes against a daily study goal; no habit recurrence/logging exists.
+- [x] Implement browser-local daily habits, per-date check-ins, and streak/history summaries.
+- [x] Verify deterministic streak/date logic, registry, direct route, Quick Tools, desktop/mobile, themes, persistence, and rendered UI.
+- [x] Reuse Pomodoro's existing session-based daily focus goal rather than registering a duplicate focus-goal calculator.
+
+Habit Tracker verification (2026-12-07): four deterministic model tests pass; Playwright desktop/mobile (2) pass for habit creation, date check-in/undo, streak and weekly totals, reload persistence, Quick Tools, and responsive layout. Screenshots reviewed in light/dark at desktop and mobile sizes. Pomodoro remains the single source for session-based daily focus goals.
+
 ## Additional backlog
 
 - [x] Exam Countdown (multiple persistent exam deadlines).
 - [x] Timeboxing Planner (local daily time blocks).
 - [x] Task Manager (to-do lists, checklists, priorities, due dates, and Eisenhower view).
 - [ ] Academic Planner (deadlines, schedule, weekly and semester planning, calendar).
-- [ ] Habit Tracker and Goal Tracker.
+- [x] Habit Tracker (daily check-ins and streaks).
+- [x] Study-time goals (existing Pomodoro daily goal, measured from focus session history).
+- [ ] Goal Tracker (broader measurable personal/course goals; audit Task Manager and Pomodoro integration before implementing).
 - [ ] Kanban Board.
 - [ ] Notebook; investigate integration with existing lesson notes (Cornell, Markdown, outline, active recall, Feynman modes).
 - [ ] Speed Reader and Reading Ruler.
@@ -96,6 +107,7 @@ Timeboxing Planner verification (2026-12-07): three deterministic model tests pa
 - [x] Batch 4: implement and verify Task Manager on direct route and Quick Tools, desktop/mobile, and light/dark themes.
 - [x] Batch 5: implement and verify Exam Countdown on direct route and Quick Tools, desktop/mobile, and light/dark themes.
 - [x] Batch 6: implement and verify Timeboxing Planner on direct route and Quick Tools, desktop/mobile, and light/dark themes.
+- [x] Batch 7: implement and verify Habit Tracker without duplicating Pomodoro's study-time goal.
 - [ ] Batch 4+: implement backlog products in coherent groups after audits.
 
 Do not build a Study Desk dashboard until its underlying tools have proven independent value.

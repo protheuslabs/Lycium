@@ -1,0 +1,51 @@
+export type Habit = { id: string; title: string; createdAt: number; completedDates: string[] };
+export type HabitData = { habits: Habit[] };
+export const DEFAULT_HABIT_DATA: HabitData = { habits: [] };
+
+export function localDateKey(date: Date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+export function addHabit(data: HabitData, title: string, id: string, createdAt: number): HabitData {
+  if (!title.trim()) return data;
+  return { habits: [...data.habits, { id, title: title.trim(), createdAt, completedDates: [] }] };
+}
+
+export function toggleHabitDate(data: HabitData, id: string, date: string): HabitData {
+  return { habits: data.habits.map(habit => {
+    if (habit.id !== id) return habit;
+    const completed = new Set(habit.completedDates);
+    if (completed.has(date)) completed.delete(date); else completed.add(date);
+    return { ...habit, completedDates: [...completed].sort() };
+  }) };
+}
+
+export function removeHabit(data: HabitData, id: string): HabitData {
+  return { habits: data.habits.filter(habit => habit.id !== id) };
+}
+
+export function getHabitStreak(habit: Habit, today: string) {
+  const completed = new Set(habit.completedDates.filter(date => date <= today));
+  const cursor = new Date(`${completed.has(today) ? today : addLocalDays(today, -1)}T12:00:00`);
+  let streak = 0;
+  while (completed.has(localDateKey(cursor))) {
+    streak++;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return streak;
+}
+
+function addLocalDays(date: string, amount: number) {
+  const result = new Date(`${date}T12:00:00`);
+  result.setDate(result.getDate() + amount);
+  return localDateKey(result);
+}
+
+export function getHabitWeekCount(habit: Habit, today: string) {
+  const end = new Date(`${today}T12:00:00`);
+  const start = new Date(end);
+  const daysSinceMonday = (start.getDay() + 6) % 7;
+  start.setDate(start.getDate() - daysSinceMonday);
+  const from = localDateKey(start);
+  return habit.completedDates.filter(date => date >= from && date <= today).length;
+}

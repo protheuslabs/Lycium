@@ -1,0 +1,35 @@
+import { expect, test } from "@playwright/test";
+
+test("Habit Tracker records daily check-ins and restores streak history", async ({ page }) => {
+  await page.addInitScript(() => { if (!localStorage.getItem("lycium-theme-mode")) localStorage.setItem("lycium-theme-mode", "dark"); });
+  await page.goto("/Lycium/utilities/habit-tracker");
+  const tracker = page.locator(".habit-tracker");
+  await expect(page.getByRole("heading", { name: "Habit Tracker" })).toBeVisible();
+  await tracker.getByLabel("New habit").fill("Review flashcards");
+  await tracker.getByRole("button", { name: "Add habit" }).click();
+  const todayLabel = await page.evaluate(() => new Date().toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" }));
+  const todayButton = tracker.getByRole("button", { name: `Mark Review flashcards ${todayLabel}` });
+  await todayButton.click();
+  await expect(tracker.getByRole("button", { name: `Undo Review flashcards ${todayLabel}` })).toHaveAttribute("aria-pressed", "true");
+  const yesterday = await page.evaluate(() => { const date = new Date(); date.setDate(date.getDate() - 1); return date.toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" }); });
+  await tracker.getByRole("button", { name: `Mark Review flashcards ${yesterday}` }).click();
+  await expect(tracker).toContainText("2d");
+  await expect.poll(() => tracker.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
+  await page.screenshot({ path: `test-results/habit-tracker-dark-${page.viewportSize()?.width}.png`, fullPage: true });
+  await page.reload();
+  await expect(page.locator(".habit-tracker").getByRole("button", { name: `Undo Review flashcards ${todayLabel}` })).toHaveAttribute("aria-pressed", "true");
+  await page.goto("/Lycium/tools/molecule");
+  await page.getByRole("button", { name: "Quick Tools" }).click();
+  const quick = page.getByRole("dialog", { name: "Quick Tools" });
+  await quick.getByRole("textbox", { name: "Search utilities" }).fill("Habit Tracker");
+  await quick.getByRole("button", { name: "Open Habit Tracker" }).click();
+  const popup = page.getByRole("dialog", { name: "Habit Tracker" });
+  await expect(popup.locator(".habit-tracker")).toContainText("Review flashcards");
+  await page.screenshot({ path: `test-results/habit-tracker-quick-tools-${page.viewportSize()?.width}.png`, fullPage: true });
+  await page.goto("/Lycium/utilities/habit-tracker");
+  await page.evaluate(() => localStorage.setItem("lycium-theme-mode", "light"));
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator(".habit-tracker")).toContainText("Review flashcards");
+  await page.screenshot({ path: `test-results/habit-tracker-light-${page.viewportSize()?.width}.png`, fullPage: true });
+});

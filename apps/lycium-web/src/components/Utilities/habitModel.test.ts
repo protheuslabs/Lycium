@@ -1,0 +1,33 @@
+import { describe, expect, it } from "vitest";
+import { addHabit, DEFAULT_HABIT_DATA, getHabitStreak, getHabitWeekCount, removeHabit, toggleHabitDate } from "./habitModel";
+
+describe("habit model", () => {
+  it("adds habits with trimmed names and rejects blank entries", () => {
+    const data = addHabit(DEFAULT_HABIT_DATA, " Read daily ", "a", 1);
+    expect(data.habits[0].title).toBe("Read daily");
+    expect(addHabit(data, "  ", "b", 2)).toBe(data);
+  });
+
+  it("toggles a date without changing other habits or duplicate dates", () => {
+    const data = addHabit(addHabit(DEFAULT_HABIT_DATA, "Read", "a", 1), "Walk", "b", 2);
+    const once = toggleHabitDate(data, "a", "2026-12-07");
+    const twice = toggleHabitDate(once, "a", "2026-12-07");
+    expect(once.habits[0].completedDates).toEqual(["2026-12-07"]);
+    expect(twice.habits[0].completedDates).toEqual([]);
+    expect(once.habits[1]).toEqual(data.habits[1]);
+  });
+
+  it("calculates consecutive streaks and current week check-ins", () => {
+    const base = addHabit(DEFAULT_HABIT_DATA, "Read", "a", 1);
+    const habit = { ...base.habits[0], completedDates: ["2026-12-01", "2026-12-05", "2026-12-06", "2026-12-07", "2026-12-09"] };
+    expect(getHabitStreak(habit, "2026-12-07")).toBe(3);
+    expect(getHabitStreak(habit, "2026-12-08")).toBe(3);
+    expect(getHabitWeekCount(habit, "2026-12-07")).toBe(1);
+    expect(getHabitStreak({ ...habit, completedDates: ["2026-12-01"] }, "2026-12-07")).toBe(0);
+  });
+
+  it("removes a habit", () => {
+    const data = addHabit(DEFAULT_HABIT_DATA, "Read", "a", 1);
+    expect(removeHabit(data, "a")).toEqual(DEFAULT_HABIT_DATA);
+  });
+});
