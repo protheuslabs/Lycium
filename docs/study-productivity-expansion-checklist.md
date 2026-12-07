@@ -88,12 +88,20 @@ Habit Tracker verification (2026-12-07): four deterministic model tests pass; Pl
 
 Goal Tracker verification (2026-12-07): three deterministic model tests pass; Playwright desktop/mobile (2) pass for goal creation, progress updates/completion, reload persistence, Quick Tools discovery and bounds, and responsive rendering. Light/dark desktop/mobile screenshots reviewed. Pomodoro remains the focus-minute tracker; Task Manager remains the action/checklist tool.
 
+## Active backlog batch — Academic Planner
+
+- [x] Audit existing Task Manager, Exam Countdown, and Timeboxing Planner; keep their checklist, countdown, and daily-block workflows distinct.
+- [x] Implement a browser-local semester calendar for classes, deadlines, and study sessions with timed or all-day events.
+- [x] Verify model, direct route, Quick Tools, persistence, desktop/mobile, themes, and rendered UI.
+
+Academic Planner verification (2026-12-07): four deterministic model tests pass; Playwright passed desktop/mobile for calendar navigation, timed class creation, event and semester persistence, selected-date persistence, Quick Tools discovery, viewport overflow, and light/dark rendering. Desktop and mobile screenshots were reviewed. Metadata parity verifies 71 registered tools.
+
 ## Additional backlog
 
 - [x] Exam Countdown (multiple persistent exam deadlines).
 - [x] Timeboxing Planner (local daily time blocks).
 - [x] Task Manager (to-do lists, checklists, priorities, due dates, and Eisenhower view).
-- [ ] Academic Planner (deadlines, schedule, weekly and semester planning, calendar).
+- [x] Academic Planner (semester calendar, class schedule, and deadlines; daily timeboxing and task lists remain integrated links to existing utilities).
 - [x] Habit Tracker (daily check-ins and streaks).
 - [x] Study-time goals (existing Pomodoro daily goal, measured from focus session history).
 - [x] Goal Tracker (measurable outcomes with progress and optional deadlines).
@@ -118,6 +126,7 @@ Goal Tracker verification (2026-12-07): three deterministic model tests pass; Pl
 - [x] Batch 6: implement and verify Timeboxing Planner on direct route and Quick Tools, desktop/mobile, and light/dark themes.
 - [x] Batch 7: implement and verify Habit Tracker without duplicating Pomodoro's study-time goal.
 - [x] Batch 8: implement and verify Goal Tracker for measurable outcomes while retaining existing Pomodoro and Task Manager responsibilities.
+- [x] Batch 9: implement and verify Academic Planner calendar with semester dates, class schedule, deadlines, and study events.
 - [ ] Batch 4+: implement backlog products in coherent groups after audits.
 
 Do not build a Study Desk dashboard until its underlying tools have proven independent value.
