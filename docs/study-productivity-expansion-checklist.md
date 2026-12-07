@@ -1,0 +1,71 @@
+# Study Productivity Expansion Checklist
+
+This is the persistent implementation tracker for the Study Productivity Expansion Initiative. Existing utilities are reused and extended; no duplicate utility is to be registered. Items are checked only after deterministic tests, registry/direct-route checks where applicable, and rendered desktop/mobile review.
+
+## Existing capabilities audit
+
+- [x] GPA, weighted grade, and final exam grade calculators exist.
+- [x] Word/character counter and reading/speaking time estimator exist.
+- [x] Citation formatter, LaTeX editor, symbol picker, and random picker exist.
+- [x] Flashcards include spaced repetition; lesson-specific notes exist.
+- [x] Pomodoro is already registered as one utility and was expanded with break modes, cycles, themes, tasks, and basic stats.
+- [x] Pomodoro persistent shared state, session history, daily goal, completion sounds/notifications, automatic cycling preferences, Flowmodoro/stopwatch/countdown, themes, and fullscreen are implemented; compact and standalone views use the same utility component.
+
+## Priority 1 — Pomodoro focus application
+
+- [x] Audit and reuse existing utility registry, Quick Tools, route shell, browser storage, and accessible control styles.
+- [x] Create a shared browser-local timestamp state model for timer configuration, active phase, remaining time, tasks, sessions, goals, and preferences.
+- [x] Persist timer state across refreshes and share it between Quick Tools and standalone route; listen for cross-tab storage updates.
+- [x] Add Flowmodoro, stopwatch, countdown, cycle length, auto-cycle, sound, notification, and daily-goal options.
+- [x] Keep one Pomodoro product exposed from the existing Quick Tools and standalone registry entry.
+- [x] Add session history and deterministic daily-focus calculations.
+- [x] Add immersive fullscreen and theme options; no decorative motion is used.
+- [ ] Add full deterministic route/registry/Quick Tools interaction coverage; model tests are present, Quick Tools interaction and mobile/light-dark review remain.
+- [ ] Inspect rendered desktop/mobile, light/dark, popup and standalone modes (desktop standalone route visually inspected; mobile/theme/popup review remains).
+
+## Priority 2 — Study Radio
+
+- [x] Verify current provider embed documentation and shortlist alternatives.
+- [x] Implement the official DataMind FM iframe and postMessage controls with exact-origin and frame-source checks, attribution, play/stop, mute/volume, and now-playing state.
+- [ ] Confirm audible playback/volume behavior in browser; the rendered player and controls loaded, but no sound was started during inspection and codec/bitrate are not documented.
+- [x] Keep provider iframe mounted in the persistent app layout and expose it from the Quick Tools/standalone utility.
+- [x] Add optional lecture-narration pause coordination; radio mutes during Lycium narration and restores only when it had been playing unmuted.
+- [ ] Add deterministic adapter tests and rendered desktop/mobile review.
+
+Provider research (2026-12-07): [DataMind FM's official embed documentation](https://datamind.fm/embed/) says its player is free to embed, every variant retains a “Powered by DataMind FM” link, and the embed origin is `https://embed.datamind.fm`. Its documented `postMessage` API supports play, stop, mute/unmute, volume, and state/now-playing events; it asks embedders to validate both origin and frame source. The provider says the plain audio stream can continue with the screen locked and its player uses no cookies, while cookieless analytics include the embedding hostname. Autoplay requires a user gesture in normal browser conditions. The documentation reviewed does not state a bitrate/codec, so audio quality must be assessed by listening and checking browser media behavior before release.
+
+Lofi Cafe's [official embed instructions](https://loficafe.net/embed/studying) provide an iframe for its Studying station with a play button, volume control, and a link to the Lofi Cafe app. Its site says embeds are supported and listeners choose when to play; it describes the Sleeping station as low-bitrate but gives no codec or bitrate figure. DataMind FM is used initially because its official embed API supports external play/stop, mute, volume, and now-playing updates. [`btahir/open-lofi`](https://github.com/btahir/open-lofi) publishes creator-donated tracks under CC0 1.0 with no attribution requirement and a machine-readable manifest; it is a permissively licensed fallback library, not a radio service or hosted playback API. The “Open Lo-fi” audio plugin is a separate GPL software product and is not the music catalog.
+
+## Priority 3 — Ambient Sound Mixer
+
+- [x] Use procedural browser Web Audio noise textures; document that synthesis is local and creates no external audio requests.
+- [x] Provide independent source volume, combinations, saved browser-local presets, and stop-all.
+- [x] Preserve playback across internal navigation through one persistent host; keep ambient and radio state separate.
+- [ ] Add rendered desktop/mobile review; deterministic tests cover volume state, presets, and stop-all.
+
+## Additional backlog
+
+- [ ] Exam Countdown.
+- [ ] Timeboxing Planner.
+- [ ] Task Manager (to-do, checklists, priorities, optional Eisenhower view).
+- [ ] Academic Planner (deadlines, schedule, weekly and semester planning, calendar).
+- [ ] Habit Tracker and Goal Tracker.
+- [ ] Kanban Board.
+- [ ] Notebook; investigate integration with existing lesson notes (Cornell, Markdown, outline, active recall, Feynman modes).
+- [ ] Speed Reader and Reading Ruler.
+- [ ] Text-to-Speech Reader.
+- [ ] Reference Manager reusing Citation Formatter models.
+- [ ] Reading Progress Tracker.
+- [ ] Mind Map and Concept Map using one shared mapping implementation.
+- [ ] Memorization Trainer and Vocabulary Builder, integrated with Flashcards/spaced repetition where suitable.
+- [ ] Grade Tracker reusing current grade calculation models.
+- [ ] Degree Planner and Study Workload Calculator.
+
+## Delivery batches
+
+- [ ] Batch 1: complete and verify Pomodoro on Quick Tools/mobile/light and dark themes.
+- [ ] Batch 2: verify audible Study Radio playback and narration pause coordination.
+- [ ] Batch 3: refine and visually verify generated ambient sound mix/presets.
+- [ ] Batch 4+: implement backlog products in coherent groups after audits.
+
+Do not build a Study Desk dashboard until its underlying tools have proven independent value.

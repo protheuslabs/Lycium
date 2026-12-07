@@ -22,6 +22,7 @@ import "../components/CourseCard/courseCard.css";
 import "../styles/mainPageControls.css";
 import "../components/Tools/tools.css";
 import "../components/Utilities/quickTools.css";
+import { ProductivityAudioHost } from "../components/Utilities/FocusProductivityUtilities";
 
 export const metadata: Metadata = {
   title: "Lycium",
@@ -64,6 +65,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       <body data-build-sha={buildSha}>
         {children}
+        <ProductivityAudioHost />
       </body>
     </html>
   );

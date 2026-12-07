@@ -95,13 +95,14 @@ const LectureNarrationControls = forwardRef<LecturePlaybackHandle, Props>(functi
       positionRef.current = normalizedScript.length;
       setPosition(normalizedScript.length);
       if (hasNext) onNext();
-      else { playingRef.current = false; setPlaying(false); }
+      else { playingRef.current = false; setPlaying(false); window.dispatchEvent(new CustomEvent("lycium:narration-state", { detail: { active: false } })); }
     };
     utterance.onerror = event => {
       if (id !== utteranceId.current || event.error === "canceled" || event.error === "interrupted") return;
       playingRef.current = false;
       setPlaying(false);
       setMessage("Narration could not start. Continue with the script or try another browser.");
+      window.dispatchEvent(new CustomEvent("lycium:narration-state", { detail: { active: false } }));
     };
     window.speechSynthesis.speak(utterance);
     return true;
@@ -153,6 +154,7 @@ const LectureNarrationControls = forwardRef<LecturePlaybackHandle, Props>(functi
     return () => {
       generationController.current?.abort();
       cancelDeviceSpeech();
+      window.dispatchEvent(new CustomEvent("lycium:narration-state", { detail: { active: false } }));
       if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
     };
   }, [cancelDeviceSpeech]);
@@ -205,6 +207,7 @@ const LectureNarrationControls = forwardRef<LecturePlaybackHandle, Props>(functi
       pendingAudioPlay.current = false;
       audioRef.current?.pause();
       window.speechSynthesis?.pause();
+      window.dispatchEvent(new CustomEvent("lycium:narration-state", { detail: { active: false } }));
       return;
     }
     if (!suspensionActive.current) return;
@@ -213,6 +216,7 @@ const LectureNarrationControls = forwardRef<LecturePlaybackHandle, Props>(functi
     resumeAfterSuspension.current = false;
     playingRef.current = true;
     setPlaying(true);
+    window.dispatchEvent(new CustomEvent("lycium:narration-state", { detail: { active: true } }));
     if (audioUrl && audioRef.current) void audioRef.current.play().catch(() => startNarration());
     else if (!speakDeviceFrom(positionRef.current)) void startNarration();
   }, [audioUrl, generating, speakDeviceFrom, startNarration, suspended]);
@@ -225,6 +229,7 @@ const LectureNarrationControls = forwardRef<LecturePlaybackHandle, Props>(functi
       playingRef.current = false;
       setPlaying(false);
       setGenerating(false);
+      window.dispatchEvent(new CustomEvent("lycium:narration-state", { detail: { active: false } }));
       return false;
     }
     if (playing) {
@@ -233,10 +238,12 @@ const LectureNarrationControls = forwardRef<LecturePlaybackHandle, Props>(functi
       audioRef.current?.pause();
       window.speechSynthesis?.pause();
       pendingAudioPlay.current = false;
+      window.dispatchEvent(new CustomEvent("lycium:narration-state", { detail: { active: false } }));
       return false;
     }
     playingRef.current = true;
     setPlaying(true);
+    window.dispatchEvent(new CustomEvent("lycium:narration-state", { detail: { active: true } }));
     const audio = audioRef.current;
     if (audioUrl && audio) void audio.play().catch(() => startNarration());
     else void startNarration();
@@ -260,7 +267,7 @@ const LectureNarrationControls = forwardRef<LecturePlaybackHandle, Props>(functi
       positionRef.current = normalizedScript.length;
       setPosition(normalizedScript.length);
       if (playingRef.current && hasNext) onNext();
-      else { playingRef.current = false; setPlaying(false); }
+      else { playingRef.current = false; setPlaying(false); window.dispatchEvent(new CustomEvent("lycium:narration-state", { detail: { active: false } })); }
     }} />
     <div className="lecture-narration-controls">
       <div className="lecture-narration-transport">
