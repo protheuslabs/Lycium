@@ -9,7 +9,7 @@ import atomPracticeArtifact from "../../public/educational-artifacts/assessment-
 import atomAssessmentArtifact from "../../public/educational-artifacts/assessment-1eb0f2438c44661d3acf78fd2076141c/1.json";
 import stoichiometryPracticeArtifact from "../../public/educational-artifacts/assessment-chemistry-stoichiometry-practice-v1/1.json";
 import stoichiometryQuizArtifact from "../../public/educational-artifacts/assessment-chemistry-stoichiometry-check-v1/1.json";
-import electronicStructureArtifact from "../../public/educational-artifacts/chem1210-electronic-structure-periodicity-v1/1.json";
+import electronicStructureArtifact from "../../public/educational-artifacts/chem1210-electronic-structure-periodicity-v1/2.json";
 import electronicStructureAssessmentArtifact from "../../public/educational-artifacts/assessment-chem1210-electronic-structure-periodicity-v1/1.json";
 import electronicStructureReadingArtifact from "../../public/educational-artifacts/assessment-chem1210-electronic-structure-reading-v1/2.json";
 import electronicStructurePracticalArtifact from "../../public/educational-artifacts/assessment-chem1210-electronic-structure-practical-v1/1.json";

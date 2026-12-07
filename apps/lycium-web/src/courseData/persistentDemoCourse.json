@@ -940,7 +940,7 @@
               "type": "slideshow",
               "title": "Electronic Structure and Periodicity — General Chemistry I",
               "presentationRef": "chem1210-electronic-structure-periodicity-v1",
-              "presentationVersion": 1,
+              "presentationVersion": 2,
               "sourceIds": [
                 "library-source:section:louis-general-chemistry-section-3-4",
                 "library-source:section:louis-general-chemistry-section-3-5",
@@ -1172,7 +1172,7 @@
               "type": "slideshow",
               "title": "Electronic Structure and Periodicity — review",
               "presentationRef": "chem1210-electronic-structure-periodicity-v1",
-              "presentationVersion": 1,
+              "presentationVersion": 2,
               "slideIndices": [
                 22,
                 23

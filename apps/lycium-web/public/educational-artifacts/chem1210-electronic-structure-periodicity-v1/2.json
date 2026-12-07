@@ -1,0 +1,3717 @@
+{
+  "id": "chem1210-electronic-structure-periodicity-v1",
+  "artifact_type": "slideshow",
+  "title": "Electronic Structure and Periodicity — General Chemistry I",
+  "description": "A source-grounded, approximately 50-minute instructional presentation with native Atom Studio and Periodic Table activities.",
+  "visibility": "public",
+  "discoverable": false,
+  "revision": 2,
+  "document": {
+    "version": 1,
+    "id": "chem1210-electronic-structure-periodicity-v1",
+    "title": "Electronic Structure and Periodicity — General Chemistry I",
+    "theme": "scientific-blue",
+    "slides": [
+      {
+        "id": "electronic-periodicity-slide-01",
+        "title": "Electronic structure and periodicity",
+        "layout": "blank",
+        "background": "#10243c",
+        "notes": "Welcome. Today we will connect the electron arrangements of atoms to the repeating structure of the periodic table, then use those arrangements to reason about atomic size and ionization energy. The focus is not memorizing a long sequence of symbols. It is learning a compact set of rules, applying them with the periodic table as a map, and checking where simple predictions need qualification. By the end, you should be able to write introductory ground-state configurations for representative main-group atoms, connect valence configurations with group patterns, and explain broad size and first-ionization-energy trends using shells, shielding, and nuclear charge. We will also look carefully at exceptions. Those exceptions are not mistakes in the periodic table; they show where orbital energies and electron interactions matter. Our route is: first, decode notation; second, build configurations; third, connect them to table regions; fourth, explain trends; and finally, practice retrieval and explanation. Keep a paper or note-taking space nearby. Pause at each prediction prompt before listening to its resolution. The interactive elements are models for reasoning rather than moving pictures of literal electron trajectories.",
+        "learningObjectives": [
+          "Write and interpret representative ground-state configurations.",
+          "Explain main-group valence patterns and periodic radius and first-ionization-energy trends."
+        ],
+        "transition": "instant",
+        "objects": [
+          {
+            "id": "es-1-obj-1",
+            "x": 64,
+            "y": 34,
+            "width": 1130,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#9ec5ff",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 14,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "GENERAL CHEMISTRY I · ELECTRONIC STRUCTURE  01/24",
+            "instanceId": "es-1-instance-1",
+            "lineageId": "es-1-lineage-1"
+          },
+          {
+            "id": "es-1-obj-2",
+            "x": 64,
+            "y": 84,
+            "width": 1140,
+            "height": 72,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#ffffff",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Electronic structure and periodicity",
+            "instanceId": "es-1-instance-2",
+            "lineageId": "es-1-lineage-2"
+          },
+          {
+            "id": "es-1-obj-3",
+            "x": 70,
+            "y": 210,
+            "width": 1100,
+            "height": 135,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#e4edf9",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 28,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Configurations are a map from electron count to occupancy.",
+            "instanceId": "es-1-instance-3",
+            "lineageId": "es-1-lineage-3"
+          }
+        ]
+      },
+      {
+        "id": "electronic-periodicity-slide-02",
+        "title": "Today’s map: arrangement to properties",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "Start by locating yourself on the periodic table. Atomic number increases one step at a time as you move through the table. The table’s blocks correspond broadly to the subshell receiving the differentiating electron: s on the left, d in the center, p on the right, and f in the separated rows. The order is not simply a left-to-right list of subshells with identical energies. The observed filling sequence reflects relative orbital energies in many-electron atoms. We will use the established filling order for introductory ground-state predictions, while remembering that it is a useful model, not a universal law derived from a single geometric rule. Periods correspond to principal-shell progression in a useful broad sense; groups often share related valence patterns, especially in the main group. That is why a table is more than an index of names: it encodes recurring electron arrangements. As we proceed, distinguish the position of an element from a complete explanation of every property. For instance, neighboring elements can share a broad trend while differing in a detail such as a paired electron or a subshell exception. The periodic table helps us predict and organize; measurements and more complete theory explain the details.",
+        "learningObjectives": [
+          "Write and interpret representative ground-state configurations.",
+          "Explain main-group valence patterns and periodic radius and first-ionization-energy trends."
+        ],
+        "transition": "fade",
+        "objects": [
+          {
+            "id": "es-2-obj-1",
+            "x": 64,
+            "y": 34,
+            "width": 1130,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 14,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "GENERAL CHEMISTRY I · ELECTRONIC STRUCTURE  02/24",
+            "instanceId": "es-2-instance-1",
+            "lineageId": "es-2-lineage-1"
+          },
+          {
+            "id": "es-2-obj-2",
+            "x": 64,
+            "y": 84,
+            "width": 1140,
+            "height": 72,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Today’s map: arrangement to properties",
+            "instanceId": "es-2-instance-2",
+            "lineageId": "es-2-lineage-2"
+          },
+          {
+            "id": "es-2-obj-3",
+            "x": 70,
+            "y": 210,
+            "width": 1100,
+            "height": 135,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#26384e",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 28,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Keep the count visible while applying each filling rule.",
+            "instanceId": "es-2-instance-3",
+            "lineageId": "es-2-lineage-3"
+          }
+        ]
+      },
+      {
+        "id": "electronic-periodicity-slide-03",
+        "title": "Reading electron configurations",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "Electron configurations summarize how electrons occupy atomic subshells. A symbol such as 2p⁴ says the electrons are in the p subshell of principal level two, and the superscript counts four electrons there. The superscript is not a charge and the leading number is not the number of electrons. Subshell labels arise from quantum descriptions; in this introductory course we can use the labels and capacities without deriving the quantum mechanics from first principles. An s subshell has one orbital and can contain two electrons. A p subshell has three orbitals and can contain six. A d subshell has five orbitals and can contain ten, while an f subshell has seven orbitals and can contain fourteen. These maximum capacities follow because each orbital can hold at most two electrons with opposite spin. A configuration lists occupied subshells, commonly in an order useful for showing filling. A shell groups subshells with the same principal quantum number n; a subshell is more specific. When comparing elements, the highest occupied n level often identifies the outermost shell for main-group atoms. Core electrons are inner electrons; valence electrons are the electrons most directly involved in many chemical interactions. Transition elements require more care when defining valence electrons, so do not overgeneralize the main-group shortcut.",
+        "learningObjectives": [
+          "Write and interpret representative ground-state configurations.",
+          "Explain main-group valence patterns and periodic radius and first-ionization-energy trends."
+        ],
+        "transition": "fade",
+        "objects": [
+          {
+            "id": "es-3-obj-1",
+            "x": 64,
+            "y": 34,
+            "width": 1130,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 14,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "GENERAL CHEMISTRY I · ELECTRONIC STRUCTURE  03/24",
+            "instanceId": "es-3-instance-1",
+            "lineageId": "es-3-lineage-1"
+          },
+          {
+            "id": "es-3-obj-2",
+            "x": 64,
+            "y": 84,
+            "width": 1140,
+            "height": 72,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Reading electron configurations",
+            "instanceId": "es-3-instance-2",
+            "lineageId": "es-3-lineage-2"
+          },
+          {
+            "id": "es-3-obj-3",
+            "x": 70,
+            "y": 210,
+            "width": 1100,
+            "height": 135,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#26384e",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 28,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "The superscript counts electrons in that subshell.",
+            "instanceId": "es-3-instance-3",
+            "lineageId": "es-3-lineage-3"
+          },
+          {
+            "id": "es-3-obj-4",
+            "x": 790,
+            "y": 235,
+            "width": 420,
+            "height": 180,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 28,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "1s → 2s → 2p → 3s → 3p → 4s → 3d → 4p",
+            "instanceId": "es-3-instance-4",
+            "lineageId": "es-3-lineage-4"
+          }
+        ]
+      },
+      {
+        "id": "electronic-periodicity-slide-04",
+        "title": "Three rules, three jobs",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "Three principles organize the introductory filling model. The Aufbau principle says electrons occupy lower-energy orbitals before higher-energy ones, according to the observed filling sequence. The Pauli exclusion principle says no two electrons in one atom have the same set of four quantum numbers; for the orbital diagrams we use, it means at most two electrons per orbital and their spins must be opposite. Hund’s rule says that within a set of equal-energy orbitals, electrons occupy separate orbitals with parallel spins before pairing. These rules answer different questions: Aufbau compares subshell energies, Pauli constrains occupancy of one orbital, and Hund distributes electrons among equal-energy orbitals. Applying one rule does not replace the others. A useful strategy is to count the electrons from the atomic number for a neutral atom, fill in the established sequence, enforce the maximum capacities, and use Hund’s rule for partially filled equal-energy sets. Then count the superscripts to verify that the total matches the atomic number. This last check catches omissions and accidental overfilling. We will use Atom Studio to inspect representative structures, but the construction display is a model and should not be interpreted as a scale drawing of the atom.",
+        "learningObjectives": [
+          "Write and interpret representative ground-state configurations.",
+          "Explain main-group valence patterns and periodic radius and first-ionization-energy trends."
+        ],
+        "transition": "fade",
+        "objects": [
+          {
+            "id": "es-4-obj-1",
+            "x": 64,
+            "y": 34,
+            "width": 1130,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 14,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "GENERAL CHEMISTRY I · ELECTRONIC STRUCTURE  04/24",
+            "instanceId": "es-4-instance-1",
+            "lineageId": "es-4-lineage-1"
+          },
+          {
+            "id": "es-4-obj-2",
+            "x": 64,
+            "y": 84,
+            "width": 1140,
+            "height": 72,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Three rules, three jobs",
+            "instanceId": "es-4-instance-2",
+            "lineageId": "es-4-lineage-2"
+          },
+          {
+            "id": "es-4-obj-3",
+            "x": 70,
+            "y": 210,
+            "width": 1100,
+            "height": 135,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#26384e",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 28,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Aufbau orders subshells; Pauli limits an orbital; Hund distributes equal-energy electrons.",
+            "instanceId": "es-4-instance-3",
+            "lineageId": "es-4-lineage-3"
+          },
+          {
+            "id": "es-4-obj-4",
+            "x": 790,
+            "y": 235,
+            "width": 420,
+            "height": 180,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 28,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "1s → 2s → 2p → 3s → 3p → 4s → 3d → 4p",
+            "instanceId": "es-4-instance-4",
+            "lineageId": "es-4-lineage-4"
+          }
+        ]
+      },
+      {
+        "id": "electronic-periodicity-slide-05",
+        "title": "Build the first two periods",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "Let us work two small examples before moving to the transition. Hydrogen has one electron, so its ground-state configuration is 1s¹. Helium has two electrons, filling that orbital as 1s². The next electron cannot be added to 1s because it is full, so lithium begins 2s and is 1s² 2s¹. Beryllium is 1s² 2s². Boron begins the 2p subshell, and carbon has two 2p electrons. Hund’s rule places those two electrons in separate p orbitals with parallel spins in an orbital diagram, rather than pairing them immediately. Nitrogen has three singly occupied 2p orbitals. Oxygen has four 2p electrons: three occupy separate orbitals first, and the fourth pairs in one. Notice that configurations and orbital diagrams are related but not identical representations. The configuration gives subshell counts; the orbital diagram makes the distribution among orbitals and spin pairing visible. After each example, check the sum: oxygen’s 1s² 2s² 2p⁴ has eight electrons, matching its atomic number. If you make a diagram, do not change the written configuration to accommodate a preferred picture. The orbital representation must reflect the same electron count and the same occupancy rules.",
+        "learningObjectives": [
+          "Write and interpret representative ground-state configurations.",
+          "Explain main-group valence patterns and periodic radius and first-ionization-energy trends."
+        ],
+        "transition": "fade",
+        "objects": [
+          {
+            "id": "es-5-obj-1",
+            "x": 64,
+            "y": 34,
+            "width": 1130,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 14,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "GENERAL CHEMISTRY I · ELECTRONIC STRUCTURE  05/24",
+            "instanceId": "es-5-instance-1",
+            "lineageId": "es-5-lineage-1"
+          },
+          {
+            "id": "es-5-obj-2",
+            "x": 64,
+            "y": 84,
+            "width": 1140,
+            "height": 72,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Build the first two periods",
+            "instanceId": "es-5-instance-2",
+            "lineageId": "es-5-lineage-2"
+          },
+          {
+            "id": "es-5-obj-3",
+            "x": 70,
+            "y": 210,
+            "width": 1100,
+            "height": 135,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#26384e",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 28,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Use atomic number, then check every subtotal.",
+            "instanceId": "es-5-instance-3",
+            "lineageId": "es-5-lineage-3"
+          },
+          {
+            "id": "es-5-obj-4",
+            "x": 790,
+            "y": 235,
+            "width": 420,
+            "height": 180,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 28,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "1s → 2s → 2p → 3s → 3p → 4s → 3d → 4p",
+            "instanceId": "es-5-instance-4",
+            "lineageId": "es-5-lineage-4"
+          }
+        ]
+      },
+      {
+        "id": "electronic-periodicity-slide-06",
+        "title": "Oxygen: count, fill, check",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "Pause and predict the configuration of oxygen before we reveal it. Oxygen has atomic number eight, so a neutral atom has eight electrons. Fill 1s with two, 2s with two, and place the remaining four in 2p. The configuration is 1s² 2s² 2p⁴. In the orbital diagram, the first three 2p electrons occupy separate orbitals with parallel spin; the fourth pairs in one orbital with opposite spin. This distribution satisfies Hund and Pauli. Atom Studio now shows a native model document for oxygen. Use its Electron Configuration view to compare the subshell summary with the orbital arrangement. Then move to carbon using the shared application embedded in the next example: the teaching point is that both electrons in carbon’s 2p subshell remain unpaired in separate orbitals, whereas oxygen has a pair. The transition is intentionally a change in the same instrument instance, so you can track exactly what changed. The nucleus gains two protons between carbon and oxygen, and two additional electrons are accommodated in the 2p subshell. The visualization communicates electron counts and occupancy; it does not show probability clouds, orbital shapes, or literal paths. Keep that model boundary clear when you explain what the display can and cannot establish.",
+        "learningObjectives": [
+          "Write and interpret representative ground-state configurations.",
+          "Explain main-group valence patterns and periodic radius and first-ionization-energy trends."
+        ],
+        "transition": "fade",
+        "objects": [
+          {
+            "id": "es-6-obj-1",
+            "x": 64,
+            "y": 34,
+            "width": 1130,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 14,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "GENERAL CHEMISTRY I · ELECTRONIC STRUCTURE  06/24",
+            "instanceId": "es-6-instance-1",
+            "lineageId": "es-6-lineage-1"
+          },
+          {
+            "id": "es-6-obj-2",
+            "x": 64,
+            "y": 84,
+            "width": 1140,
+            "height": 72,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Oxygen: count, fill, check",
+            "instanceId": "es-6-instance-2",
+            "lineageId": "es-6-lineage-2"
+          },
+          {
+            "id": "es-6-obj-3",
+            "x": 70,
+            "y": 210,
+            "width": 690,
+            "height": 135,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#26384e",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 28,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "1s² 2s² 2p⁴ · six valence electrons in n = 2.",
+            "instanceId": "es-6-instance-3",
+            "lineageId": "es-6-lineage-3"
+          },
+          {
+            "id": "es-6-obj-4",
+            "x": 790,
+            "y": 235,
+            "width": 420,
+            "height": 180,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 28,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "1s²  2s²  2p⁴",
+            "instanceId": "es-6-instance-4",
+            "lineageId": "es-6-lineage-4"
+          },
+          {
+            "id": "es-atom-5",
+            "type": "slide-application",
+            "applicationId": "atom-studio",
+            "config": {
+              "atomDocument": {
+                "version": 1,
+                "protons": 8,
+                "neutrons": 8,
+                "electrons": 8,
+                "orbitals": [
+                  {
+                    "subshell": "1s",
+                    "orbitals": [
+                      [
+                        "up",
+                        "down"
+                      ]
+                    ]
+                  },
+                  {
+                    "subshell": "2s",
+                    "orbitals": [
+                      [
+                        "up",
+                        "down"
+                      ]
+                    ]
+                  },
+                  {
+                    "subshell": "2p",
+                    "orbitals": [
+                      [
+                        "up",
+                        "down"
+                      ],
+                      [
+                        "up"
+                      ],
+                      [
+                        "up"
+                      ]
+                    ]
+                  }
+                ],
+                "orbitalSource": "generated"
+              },
+              "atomMode": "guided",
+              "atomView": "configuration"
+            },
+            "interactionMode": "interactive",
+            "permissions": {
+              "allowInteraction": true,
+              "allowAssistance": true
+            },
+            "x": 790,
+            "y": 400,
+            "width": 420,
+            "height": 285,
+            "rotation": 0,
+            "layer": 1,
+            "locked": false,
+            "style": {
+              "stroke": "transparent",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "instanceId": "es-atom-instance-5",
+            "lineageId": "es-atom-continuous-thread"
+          }
+        ]
+      },
+      {
+        "id": "electronic-periodicity-slide-07",
+        "title": "Atom Studio: compare carbon and oxygen",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "Compare carbon and oxygen by starting with atomic number, because proton count identifies an element while electron count sets a neutral atom’s configuration. Neutral carbon has six electrons: 1s² 2s² 2p². After filling 1s and 2s, its two 2p electrons enter different orbitals with parallel spins before any pairing, as Hund’s rule predicts. Neutral oxygen has eight electrons: 1s² 2s² 2p⁴. Its first three 2p electrons occupy the three equal-energy orbitals singly; the fourth pairs in one orbital. The paired electrons have opposite spins, as required by the Pauli exclusion principle. Compare the outer shells: carbon has four valence electrons, while oxygen has six. That difference changes how many electrons each atom tends to share or gain in common bonding patterns; it does not by itself determine every bond in a molecule. The Atom Studio state shown here is carbon, and oxygen’s configuration is written beside it, so distinguish the interactive model from the comparison rather than reading both as one atom. Together, these configurations connect orbital filling to periodic position and help predict, but do not fully specify, chemical behavior.",
+        "learningObjectives": [
+          "Write and interpret representative ground-state configurations.",
+          "Explain main-group valence patterns and periodic radius and first-ionization-energy trends."
+        ],
+        "transition": "fade",
+        "objects": [
+          {
+            "id": "es-7-obj-1",
+            "x": 64,
+            "y": 34,
+            "width": 1130,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 14,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "GENERAL CHEMISTRY I · ELECTRONIC STRUCTURE  07/24",
+            "instanceId": "es-7-instance-1",
+            "lineageId": "es-7-lineage-1"
+          },
+          {
+            "id": "es-7-obj-2",
+            "x": 64,
+            "y": 84,
+            "width": 1140,
+            "height": 72,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Atom Studio: compare carbon and oxygen",
+            "instanceId": "es-7-instance-2",
+            "lineageId": "es-7-lineage-2"
+          },
+          {
+            "id": "es-7-obj-3",
+            "x": 70,
+            "y": 210,
+            "width": 690,
+            "height": 135,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#26384e",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 28,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Native Atom Studio documents keep the particle and orbital state reproducible.",
+            "instanceId": "es-7-instance-3",
+            "lineageId": "es-7-lineage-3"
+          },
+          {
+            "id": "es-7-obj-4",
+            "x": 790,
+            "y": 235,
+            "width": 420,
+            "height": 180,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 28,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "1s²  2s²  2p⁴",
+            "instanceId": "es-7-instance-4",
+            "lineageId": "es-7-lineage-4"
+          },
+          {
+            "id": "es-atom-6",
+            "type": "slide-application",
+            "applicationId": "atom-studio",
+            "config": {
+              "atomDocument": {
+                "version": 1,
+                "protons": 6,
+                "neutrons": 6,
+                "electrons": 6,
+                "orbitals": [
+                  {
+                    "subshell": "1s",
+                    "orbitals": [
+                      [
+                        "up",
+                        "down"
+                      ]
+                    ]
+                  },
+                  {
+                    "subshell": "2s",
+                    "orbitals": [
+                      [
+                        "up",
+                        "down"
+                      ]
+                    ]
+                  },
+                  {
+                    "subshell": "2p",
+                    "orbitals": [
+                      [
+                        "up"
+                      ],
+                      [
+                        "up"
+                      ],
+                      []
+                    ]
+                  }
+                ],
+                "orbitalSource": "generated"
+              },
+              "atomMode": "guided",
+              "atomView": "configuration"
+            },
+            "interactionMode": "interactive",
+            "permissions": {
+              "allowInteraction": true,
+              "allowAssistance": true
+            },
+            "x": 790,
+            "y": 400,
+            "width": 420,
+            "height": 285,
+            "rotation": 0,
+            "layer": 1,
+            "locked": false,
+            "style": {
+              "stroke": "transparent",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "instanceId": "es-atom-instance-6",
+            "lineageId": "es-atom-continuous-thread"
+          }
+        ]
+      },
+      {
+        "id": "electronic-periodicity-slide-08",
+        "title": "Noble-gas shorthand",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "Configurations can be shortened with a noble-gas core. The bracketed symbol stands for the electron configuration of the preceding noble gas, allowing us to focus on the electrons beyond that core. Sodium has eleven electrons. The neon core accounts for ten, leaving one electron in 3s, so its shorthand is [Ne] 3s¹. Magnesium is [Ne] 3s². Aluminum begins the 3p subshell, [Ne] 3s² 3p¹. This notation is a compression of the same electron accounting, not a different chemical model. Check that the chosen noble gas has fewer electrons than the atom and that the remaining superscripts account for the difference. For main-group elements, the valence pattern is often visible in the outermost s and p subshells. Sodium and potassium both have an outer ns¹ pattern; the principal level differs, but each is in Group 1. Chlorine and fluorine both have ns² np⁵ outer patterns. Similar valence arrangements help explain recurring chemical behavior, though they do not mean the elements are identical. Size, core structure, and energy levels change down a group. The table groups related patterns while preserving differences that matter.",
+        "learningObjectives": [
+          "Write and interpret representative ground-state configurations.",
+          "Explain main-group valence patterns and periodic radius and first-ionization-energy trends."
+        ],
+        "transition": "fade",
+        "objects": [
+          {
+            "id": "es-8-obj-1",
+            "x": 64,
+            "y": 34,
+            "width": 1130,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 14,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "GENERAL CHEMISTRY I · ELECTRONIC STRUCTURE  08/24",
+            "instanceId": "es-8-instance-1",
+            "lineageId": "es-8-lineage-1"
+          },
+          {
+            "id": "es-8-obj-2",
+            "x": 64,
+            "y": 84,
+            "width": 1140,
+            "height": 72,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Noble-gas shorthand",
+            "instanceId": "es-8-instance-2",
+            "lineageId": "es-8-lineage-2"
+          },
+          {
+            "id": "es-8-obj-3",
+            "x": 70,
+            "y": 210,
+            "width": 1100,
+            "height": 135,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#26384e",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 28,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "[Ne] 3s¹ is the same eleven-electron count in compact form.",
+            "instanceId": "es-8-instance-3",
+            "lineageId": "es-8-lineage-3"
+          },
+          {
+            "id": "es-8-obj-4",
+            "x": 790,
+            "y": 235,
+            "width": 420,
+            "height": 180,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 28,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "[Ne] 3s¹",
+            "instanceId": "es-8-instance-4",
+            "lineageId": "es-8-lineage-4"
+          }
+        ]
+      },
+      {
+        "id": "electronic-periodicity-slide-09",
+        "title": "When predictions have exceptions",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "The familiar filling sequence has exceptions, so the word “predicted” matters. Chromium and copper are common introductory examples. A simple Aufbau application would predict one arrangement, but the observed ground-state configurations differ: chromium is [Ar] 3d⁵ 4s¹ rather than [Ar] 3d⁴ 4s², and copper is [Ar] 3d¹⁰ 4s¹ rather than [Ar] 3d⁹ 4s². The relative energies of these subshells are close, and the full explanation involves electron-electron interactions and the energies of the complete atom. Avoid replacing the evidence with the slogan that half-filled or filled d subshells are always “more stable”; that shortcut does not provide a universal predictive rule. For an introductory course, know the named cases and use the measured configuration when the problem supplies or expects it. The scope of this lecture emphasizes representative main-group patterns, while making the limits visible. If a question concerns an element whose configuration is flagged as irregular or unverified in the software, do not force the generic filling algorithm to invent certainty. State the boundary, consult an authoritative source, and continue with the concept the available evidence supports.",
+        "learningObjectives": [
+          "Write and interpret representative ground-state configurations.",
+          "Explain main-group valence patterns and periodic radius and first-ionization-energy trends."
+        ],
+        "transition": "fade",
+        "objects": [
+          {
+            "id": "es-9-obj-1",
+            "x": 64,
+            "y": 34,
+            "width": 1130,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 14,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "GENERAL CHEMISTRY I · ELECTRONIC STRUCTURE  09/24",
+            "instanceId": "es-9-instance-1",
+            "lineageId": "es-9-lineage-1"
+          },
+          {
+            "id": "es-9-obj-2",
+            "x": 64,
+            "y": 84,
+            "width": 1140,
+            "height": 72,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "When predictions have exceptions",
+            "instanceId": "es-9-instance-2",
+            "lineageId": "es-9-lineage-2"
+          },
+          {
+            "id": "es-9-obj-3",
+            "x": 70,
+            "y": 210,
+            "width": 1100,
+            "height": 135,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#26384e",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 28,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Use measured configurations for known exceptions.",
+            "instanceId": "es-9-instance-3",
+            "lineageId": "es-9-lineage-3"
+          },
+          {
+            "id": "es-9-obj-4",
+            "x": 790,
+            "y": 235,
+            "width": 420,
+            "height": 180,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 28,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Cr: [Ar] 3d⁵ 4s¹\nCu: [Ar] 3d¹⁰ 4s¹",
+            "instanceId": "es-9-instance-4",
+            "lineageId": "es-9-lineage-4"
+          }
+        ]
+      },
+      {
+        "id": "electronic-periodicity-slide-10",
+        "title": "Valence patterns organize groups",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "Now connect configurations to table groups. In the main group, elements in the same column often share the same number of valence electrons and a similar outer configuration. Group 1 commonly ends ns¹; Group 2 ns²; Group 17 ns² np⁵; and Group 18, except helium’s 1s², has a filled ns and np valence set. This pattern helps explain recurring bonding and ion formation tendencies. It is a relationship, not an identity: the same valence count does not make two atoms the same size or give them exactly equal energies. The periodic table’s blocks also show which subshell receives electrons across a region. For d-block elements, configurations and valence counting can become less straightforward because both ns and (n−1)d electrons may matter, and the transition series includes exceptions. Our learning objective focuses on representative main-group configurations, and the supplied Periodic Table lets you explore the symbol, atomic number, and group position while checking examples. Choose fluorine, chlorine, and bromine. Note the shared group and outer pattern, then identify the changing principal level. That difference will become crucial when explaining why atomic radius generally increases down a group.",
+        "learningObjectives": [
+          "Write and interpret representative ground-state configurations.",
+          "Explain main-group valence patterns and periodic radius and first-ionization-energy trends."
+        ],
+        "transition": "fade",
+        "objects": [
+          {
+            "id": "es-10-obj-1",
+            "x": 64,
+            "y": 34,
+            "width": 1130,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 14,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "GENERAL CHEMISTRY I · ELECTRONIC STRUCTURE  10/24",
+            "instanceId": "es-10-instance-1",
+            "lineageId": "es-10-lineage-1"
+          },
+          {
+            "id": "es-10-obj-2",
+            "x": 64,
+            "y": 84,
+            "width": 1140,
+            "height": 72,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Valence patterns organize groups",
+            "instanceId": "es-10-instance-2",
+            "lineageId": "es-10-lineage-2"
+          },
+          {
+            "id": "es-10-obj-3",
+            "x": 70,
+            "y": 210,
+            "width": 1100,
+            "height": 135,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#26384e",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 28,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Main-group valence patterns repeat by column.",
+            "instanceId": "es-10-instance-3",
+            "lineageId": "es-10-lineage-3"
+          },
+          {
+            "id": "es-10-obj-4",
+            "x": 790,
+            "y": 240,
+            "width": 420,
+            "height": 210,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 22,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "GROUP → related outer configuration\nPERIOD ↓ added shell",
+            "instanceId": "es-10-instance-4",
+            "lineageId": "es-10-lineage-4"
+          }
+        ]
+      },
+      {
+        "id": "electronic-periodicity-slide-11",
+        "title": "Nuclear charge, shielding, and Zeff",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "Before studying trends, separate three ideas: proton number, shielding, and effective nuclear charge. Proton number Z is the positive charge of the nucleus in units of the elementary charge. Inner electrons repel outer electrons and reduce the net attraction those outer electrons experience; this effect is called shielding. Effective nuclear charge, often represented Z effective, describes the net nuclear attraction felt by an electron after accounting for shielding and other interactions in a model. It is not generally found by simply subtracting one exact integer from Z in every case. Across a period, proton number rises while added electrons generally enter the same principal shell. Shielding does not increase enough to cancel the increased nuclear charge, so the outer electrons usually experience a stronger net pull. Down a group, a new principal shell is occupied. The valence electrons are, on average, farther from the nucleus and more shielded by inner shells. These comparisons are conceptual tools; detailed quantitative values require more careful quantum and experimental treatment. We will use the ideas to explain broad patterns, not to calculate an exact radius from Z alone. Whenever someone offers a trend with no mechanism, ask what changes in shell level, distance, or effective attraction.",
+        "learningObjectives": [
+          "Write and interpret representative ground-state configurations.",
+          "Explain main-group valence patterns and periodic radius and first-ionization-energy trends."
+        ],
+        "transition": "fade",
+        "objects": [
+          {
+            "id": "es-11-obj-1",
+            "x": 64,
+            "y": 34,
+            "width": 1130,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 14,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "GENERAL CHEMISTRY I · ELECTRONIC STRUCTURE  11/24",
+            "instanceId": "es-11-instance-1",
+            "lineageId": "es-11-lineage-1"
+          },
+          {
+            "id": "es-11-obj-2",
+            "x": 64,
+            "y": 84,
+            "width": 1140,
+            "height": 72,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Nuclear charge, shielding, and Zeff",
+            "instanceId": "es-11-instance-2",
+            "lineageId": "es-11-lineage-2"
+          },
+          {
+            "id": "es-11-obj-3",
+            "x": 70,
+            "y": 210,
+            "width": 690,
+            "height": 135,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#26384e",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 28,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Explain trends with shell, shielding, and effective attraction.",
+            "instanceId": "es-11-instance-3",
+            "lineageId": "es-11-lineage-3"
+          },
+          {
+            "id": "es-11-obj-4",
+            "x": 790,
+            "y": 240,
+            "width": 420,
+            "height": 210,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 22,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Z increases → Zeff generally increases\nDown group → n and shielding increase",
+            "instanceId": "es-11-instance-4",
+            "lineageId": "es-11-lineage-4"
+          }
+        ]
+      },
+      {
+        "id": "electronic-periodicity-slide-12",
+        "title": "What does atomic radius mean?",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "Atomic radius is not a hard boundary because an electron cloud does not end at a sharp edge. Chemists therefore use operational definitions such as covalent radius, based on half the distance between nuclei in a bonded pair of the same element under specified conditions. Different radius definitions can give different numerical values, so comparisons need consistent definitions. The broad periodic trend is that atomic size generally decreases from left to right across a period and increases down a group. Across a period, electrons are added to the same general outer shell while nuclear charge increases. The stronger effective attraction draws the electron cloud closer, leading to a smaller covalent radius in the usual comparison. Down a group, occupied shells increase and valence electrons reside at greater average distances; the added core shells also shield. The resulting atoms are generally larger. Trends are patterns across sets of elements, not a claim that every adjacent pair follows one perfectly smooth numerical curve under every radius definition. Consider the comparison as a controlled argument: specify the direction, identify what changes, and link those changes to the observed property. If a data table contains a surprising point, check whether the measurement uses the same radius definition and whether a structural distinction matters.",
+        "learningObjectives": [
+          "Write and interpret representative ground-state configurations.",
+          "Explain main-group valence patterns and periodic radius and first-ionization-energy trends."
+        ],
+        "transition": "fade",
+        "objects": [
+          {
+            "id": "es-12-obj-1",
+            "x": 64,
+            "y": 34,
+            "width": 1130,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 14,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "GENERAL CHEMISTRY I · ELECTRONIC STRUCTURE  12/24",
+            "instanceId": "es-12-instance-1",
+            "lineageId": "es-12-lineage-1"
+          },
+          {
+            "id": "es-12-obj-2",
+            "x": 64,
+            "y": 84,
+            "width": 1140,
+            "height": 72,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "What does atomic radius mean?",
+            "instanceId": "es-12-instance-2",
+            "lineageId": "es-12-lineage-2"
+          },
+          {
+            "id": "es-12-obj-3",
+            "x": 70,
+            "y": 210,
+            "width": 1100,
+            "height": 135,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#26384e",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 28,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Radius depends on an operational definition.",
+            "instanceId": "es-12-instance-3",
+            "lineageId": "es-12-lineage-3"
+          },
+          {
+            "id": "es-12-obj-4",
+            "x": 790,
+            "y": 240,
+            "width": 420,
+            "height": 210,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 22,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Atomic radius\nAcross → generally decreases\nDown → generally increases",
+            "instanceId": "es-12-instance-4",
+            "lineageId": "es-12-lineage-4"
+          }
+        ]
+      },
+      {
+        "id": "electronic-periodicity-slide-13",
+        "title": "Explain the size trend",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "Let us apply the radius explanation across Period 3. From sodium toward chlorine, proton number increases. Added electrons enter the same principal shell, while the core configuration remains broadly comparable. The net attraction on the valence region increases, so the covalent radii generally contract. Down Group 1, compare lithium, sodium, and potassium. Each begins with an ns¹ outer electron, but n increases from 2 to 3 to 4. That electron occupies a shell farther from the nucleus, and the inner electron count increases, so shielding is stronger. The atoms generally become larger. A common incorrect answer says “more protons always means smaller atoms.” That statement ignores shell changes and compares across directions without specifying the electron structure. More protons can increase attraction, but distance and shielding also change. Another mistake is to describe the radius as the path of an electron; it is an operational size measure for a spatially distributed electron cloud. Practice a complete explanation in one sentence: “Across this period, radius generally decreases because proton number increases while the added valence electrons occupy the same broad shell, increasing effective attraction.” Then write the analogous down-group statement with shell number and shielding. Explanations should identify the comparison, trend, and cause.",
+        "learningObjectives": [
+          "Write and interpret representative ground-state configurations.",
+          "Explain main-group valence patterns and periodic radius and first-ionization-energy trends."
+        ],
+        "transition": "fade",
+        "objects": [
+          {
+            "id": "es-13-obj-1",
+            "x": 64,
+            "y": 34,
+            "width": 1130,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 14,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "GENERAL CHEMISTRY I · ELECTRONIC STRUCTURE  13/24",
+            "instanceId": "es-13-instance-1",
+            "lineageId": "es-13-lineage-1"
+          },
+          {
+            "id": "es-13-obj-2",
+            "x": 64,
+            "y": 84,
+            "width": 1140,
+            "height": 72,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Explain the size trend",
+            "instanceId": "es-13-instance-2",
+            "lineageId": "es-13-lineage-2"
+          },
+          {
+            "id": "es-13-obj-3",
+            "x": 70,
+            "y": 210,
+            "width": 690,
+            "height": 135,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#26384e",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 28,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Across: generally smaller. Down: generally larger.",
+            "instanceId": "es-13-instance-3",
+            "lineageId": "es-13-lineage-3"
+          },
+          {
+            "id": "es-13-obj-4",
+            "x": 790,
+            "y": 240,
+            "width": 420,
+            "height": 210,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 22,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Atomic radius\nAcross → generally decreases\nDown → generally increases",
+            "instanceId": "es-13-instance-4",
+            "lineageId": "es-13-lineage-4"
+          }
+        ]
+      },
+      {
+        "id": "electronic-periodicity-slide-14",
+        "title": "First ionization energy",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "The first ionization energy is the energy required to remove one electron from each atom in a mole of gaseous neutral atoms, producing gaseous singly charged cations. The gas-phase definition matters: ionization energy is not the same as energy required to remove an electron from a solid metal or from a solution. First ionization energy is always positive because energy must be supplied to overcome attraction between the electron and nucleus. The broad trend is that first ionization energy generally increases across a period and decreases down a group. Across a period, increased effective nuclear attraction tends to hold valence electrons more tightly. Down a group, the outer electron is in a higher shell, farther from the nucleus, and more shielded, so removal generally requires less energy. This is the opposite directional pattern to the broad radius trend across a period, and that contrast is useful, but do not claim that radius alone determines ionization energy. Subshell identity and electron pairing also matter. The trend helps anticipate, while the measured values establish. If you’re asked to compare two elements, first locate their positions and identify whether the comparison is across or down. Then give the general prediction and state a known reason for any local exception.",
+        "learningObjectives": [
+          "Write and interpret representative ground-state configurations.",
+          "Explain main-group valence patterns and periodic radius and first-ionization-energy trends."
+        ],
+        "transition": "fade",
+        "objects": [
+          {
+            "id": "es-14-obj-1",
+            "x": 64,
+            "y": 34,
+            "width": 1130,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 14,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "GENERAL CHEMISTRY I · ELECTRONIC STRUCTURE  14/24",
+            "instanceId": "es-14-instance-1",
+            "lineageId": "es-14-lineage-1"
+          },
+          {
+            "id": "es-14-obj-2",
+            "x": 64,
+            "y": 84,
+            "width": 1140,
+            "height": 72,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "First ionization energy",
+            "instanceId": "es-14-instance-2",
+            "lineageId": "es-14-lineage-2"
+          },
+          {
+            "id": "es-14-obj-3",
+            "x": 70,
+            "y": 210,
+            "width": 1100,
+            "height": 135,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#26384e",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 28,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Energy required to remove an electron from a gaseous atom.",
+            "instanceId": "es-14-instance-3",
+            "lineageId": "es-14-lineage-3"
+          },
+          {
+            "id": "es-14-obj-4",
+            "x": 790,
+            "y": 240,
+            "width": 420,
+            "height": 210,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 22,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "First ionization energy\nAcross → generally increases\nDown → generally decreases",
+            "instanceId": "es-14-instance-4",
+            "lineageId": "es-14-lineage-4"
+          }
+        ]
+      },
+      {
+        "id": "electronic-periodicity-slide-15",
+        "title": "Why local reversals occur",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "A broad trend is not a perfectly monotonic law. First ionization energies include small reversals that reveal subshell and pairing effects. Compare Group 2 and Group 13 values in the same period: an electron in a p subshell can be easier to remove than one in an s subshell of the same principal level because the subshell energies differ. A second familiar reversal occurs between Group 15 and Group 16. Nitrogen’s three 2p electrons occupy three separate p orbitals; oxygen’s fourth p electron pairs in one orbital. Removing one paired electron from oxygen can relieve part of the electron-electron repulsion, making oxygen’s first ionization energy slightly lower than nitrogen’s despite the overall across-period increase. These explanations refine the general trend; they do not erase it. Avoid memorizing an exception list without a mechanism, but also avoid inventing an explanation from a single slogan. The reliable approach is to compare the actual subshell arrangements and then explain why the local configuration modifies the broad attraction trend. In the Atom Studio configuration view, compare nitrogen and oxygen. Identify which has a paired 2p orbital before listening further. Then explain why “more protons always means higher first ionization energy” is incomplete.",
+        "learningObjectives": [
+          "Write and interpret representative ground-state configurations.",
+          "Explain main-group valence patterns and periodic radius and first-ionization-energy trends."
+        ],
+        "transition": "fade",
+        "objects": [
+          {
+            "id": "es-15-obj-1",
+            "x": 64,
+            "y": 34,
+            "width": 1130,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 14,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "GENERAL CHEMISTRY I · ELECTRONIC STRUCTURE  15/24",
+            "instanceId": "es-15-instance-1",
+            "lineageId": "es-15-lineage-1"
+          },
+          {
+            "id": "es-15-obj-2",
+            "x": 64,
+            "y": 84,
+            "width": 1140,
+            "height": 72,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Why local reversals occur",
+            "instanceId": "es-15-instance-2",
+            "lineageId": "es-15-lineage-2"
+          },
+          {
+            "id": "es-15-obj-3",
+            "x": 70,
+            "y": 210,
+            "width": 1100,
+            "height": 135,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#26384e",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 28,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Local subshell and pairing effects refine the broad trend.",
+            "instanceId": "es-15-instance-3",
+            "lineageId": "es-15-lineage-3"
+          },
+          {
+            "id": "es-15-obj-4",
+            "x": 790,
+            "y": 240,
+            "width": 420,
+            "height": 210,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 22,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "First ionization energy\nAcross → generally increases\nDown → generally decreases",
+            "instanceId": "es-15-instance-4",
+            "lineageId": "es-15-lineage-4"
+          }
+        ]
+      },
+      {
+        "id": "electronic-periodicity-slide-16",
+        "title": "Configuration connects to the table",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "The electronic and periodic ideas reinforce one another. Electron configuration describes which subshells are occupied; the periodic table organizes repeating patterns in those occupancies; and periodic trends describe measured properties that result from nuclear attraction, shell structure, shielding, and electron interactions. Let’s rehearse the chain with chlorine. Atomic number 17 gives 17 electrons in a neutral atom. Its configuration is [Ne] 3s² 3p⁵. The outer configuration places it in Group 17 and indicates seven valence electrons for this main-group atom. Chlorine lies in Period 3, so its valence shell has n equal to 3. Compare it with fluorine above it: both have the same broad valence pattern, but chlorine has a higher occupied shell and greater shielding, so chlorine is generally larger and has lower first ionization energy. Compare chlorine across Period 3 with sodium: the increasing proton number and stronger effective attraction across the same principal shell help explain the broad decrease in radius and increase in first ionization energy, while local subshell effects create exceptions. Each comparison uses a different piece of evidence. Keep the reasoning explicit rather than treating the location on the table as a magic answer.",
+        "learningObjectives": [
+          "Write and interpret representative ground-state configurations.",
+          "Explain main-group valence patterns and periodic radius and first-ionization-energy trends."
+        ],
+        "transition": "fade",
+        "objects": [
+          {
+            "id": "es-16-obj-1",
+            "x": 64,
+            "y": 34,
+            "width": 1130,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 14,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "GENERAL CHEMISTRY I · ELECTRONIC STRUCTURE  16/24",
+            "instanceId": "es-16-instance-1",
+            "lineageId": "es-16-lineage-1"
+          },
+          {
+            "id": "es-16-obj-2",
+            "x": 64,
+            "y": 84,
+            "width": 1140,
+            "height": 72,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Configuration connects to the table",
+            "instanceId": "es-16-instance-2",
+            "lineageId": "es-16-lineage-2"
+          },
+          {
+            "id": "es-16-obj-3",
+            "x": 70,
+            "y": 210,
+            "width": 690,
+            "height": 135,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#26384e",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 28,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Group pattern plus period level explains similarities and differences.",
+            "instanceId": "es-16-instance-3",
+            "lineageId": "es-16-lineage-3"
+          },
+          {
+            "id": "es-16-obj-4",
+            "x": 790,
+            "y": 235,
+            "width": 420,
+            "height": 180,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 28,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Group + period",
+            "instanceId": "es-16-instance-4",
+            "lineageId": "es-16-lineage-4"
+          },
+          {
+            "id": "es-atom-15",
+            "type": "slide-application",
+            "applicationId": "atom-studio",
+            "config": {
+              "atomDocument": {
+                "version": 1,
+                "protons": 15,
+                "neutrons": 16,
+                "electrons": 15,
+                "orbitals": [
+                  {
+                    "subshell": "1s",
+                    "orbitals": [
+                      [
+                        "up",
+                        "down"
+                      ]
+                    ]
+                  },
+                  {
+                    "subshell": "2s",
+                    "orbitals": [
+                      [
+                        "up",
+                        "down"
+                      ]
+                    ]
+                  },
+                  {
+                    "subshell": "2p",
+                    "orbitals": [
+                      [
+                        "up",
+                        "down"
+                      ],
+                      [
+                        "up",
+                        "down"
+                      ],
+                      [
+                        "up",
+                        "down"
+                      ]
+                    ]
+                  },
+                  {
+                    "subshell": "3s",
+                    "orbitals": [
+                      [
+                        "up",
+                        "down"
+                      ]
+                    ]
+                  },
+                  {
+                    "subshell": "3p",
+                    "orbitals": [
+                      [
+                        "up"
+                      ],
+                      [
+                        "up"
+                      ],
+                      [
+                        "up"
+                      ]
+                    ]
+                  }
+                ],
+                "orbitalSource": "generated"
+              },
+              "atomMode": "guided",
+              "atomView": "configuration"
+            },
+            "interactionMode": "interactive",
+            "permissions": {
+              "allowInteraction": true,
+              "allowAssistance": true
+            },
+            "x": 790,
+            "y": 400,
+            "width": 420,
+            "height": 285,
+            "rotation": 0,
+            "layer": 1,
+            "locked": false,
+            "style": {
+              "stroke": "transparent",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "instanceId": "es-atom-instance-15",
+            "lineageId": "es-atom-continuous-thread"
+          },
+          {
+            "id": "es-blackboard-15",
+            "type": "slide-application",
+            "applicationId": "blackboard",
+            "config": {
+              "blackboardDocument": {
+                "version": 1,
+                "id": "chem1210-phosphorus-orbital-steps",
+                "title": "Phosphorus electron filling: 3p",
+                "objects": [
+                  {
+                    "id": "phosphorus-title",
+                    "type": "text",
+                    "x": 72,
+                    "y": 52,
+                    "width": 1080,
+                    "height": 50,
+                    "rotation": 0,
+                    "layer": 0,
+                    "locked": false,
+                    "style": {
+                      "stroke": "#18345a",
+                      "fill": "transparent",
+                      "strokeWidth": 3,
+                      "opacity": 1,
+                      "dash": "solid",
+                      "fontSize": 20,
+                      "fontWeight": 600,
+                      "fontFamily": "sans-serif",
+                      "textAlign": "left"
+                    },
+                    "text": "PHOSPHORUS · Z = 15"
+                  },
+                  {
+                    "id": "phosphorus-core",
+                    "type": "text",
+                    "x": 72,
+                    "y": 128,
+                    "width": 1080,
+                    "height": 60,
+                    "rotation": 0,
+                    "layer": 0,
+                    "locked": false,
+                    "style": {
+                      "stroke": "#18345a",
+                      "fill": "transparent",
+                      "strokeWidth": 3,
+                      "opacity": 1,
+                      "dash": "solid",
+                      "fontSize": 27,
+                      "fontWeight": 700,
+                      "fontFamily": "sans-serif",
+                      "textAlign": "left"
+                    },
+                    "text": "[Ne] 3s² 3p¹"
+                  },
+                  {
+                    "id": "orbital-3p-label",
+                    "type": "text",
+                    "x": 72,
+                    "y": 224,
+                    "width": 350,
+                    "height": 48,
+                    "rotation": 0,
+                    "layer": 0,
+                    "locked": false,
+                    "style": {
+                      "stroke": "#18345a",
+                      "fill": "transparent",
+                      "strokeWidth": 3,
+                      "opacity": 1,
+                      "dash": "solid",
+                      "fontSize": 20,
+                      "fontWeight": 600,
+                      "fontFamily": "sans-serif",
+                      "textAlign": "left"
+                    },
+                    "text": "3p · three equal-energy orbitals"
+                  },
+                  {
+                    "id": "phosphorus-3p-box-1",
+                    "type": "rectangle",
+                    "x": 510,
+                    "y": 210,
+                    "width": 100,
+                    "height": 90,
+                    "rotation": 0,
+                    "layer": 0,
+                    "locked": false,
+                    "style": {
+                      "stroke": "#18345a",
+                      "fill": "transparent",
+                      "strokeWidth": 2,
+                      "opacity": 1,
+                      "dash": "solid",
+                      "fontSize": 20,
+                      "fontWeight": 600,
+                      "fontFamily": "sans-serif",
+                      "textAlign": "left"
+                    },
+                    "rounded": false
+                  },
+                  {
+                    "id": "phosphorus-3p-box-2",
+                    "type": "rectangle",
+                    "x": 650,
+                    "y": 210,
+                    "width": 100,
+                    "height": 90,
+                    "rotation": 0,
+                    "layer": 0,
+                    "locked": false,
+                    "style": {
+                      "stroke": "#18345a",
+                      "fill": "transparent",
+                      "strokeWidth": 2,
+                      "opacity": 1,
+                      "dash": "solid",
+                      "fontSize": 20,
+                      "fontWeight": 600,
+                      "fontFamily": "sans-serif",
+                      "textAlign": "left"
+                    },
+                    "rounded": false
+                  },
+                  {
+                    "id": "phosphorus-3p-box-3",
+                    "type": "rectangle",
+                    "x": 790,
+                    "y": 210,
+                    "width": 100,
+                    "height": 90,
+                    "rotation": 0,
+                    "layer": 0,
+                    "locked": false,
+                    "style": {
+                      "stroke": "#18345a",
+                      "fill": "transparent",
+                      "strokeWidth": 2,
+                      "opacity": 1,
+                      "dash": "solid",
+                      "fontSize": 20,
+                      "fontWeight": 600,
+                      "fontFamily": "sans-serif",
+                      "textAlign": "left"
+                    },
+                    "rounded": false
+                  }
+                ],
+                "assets": [],
+                "settings": {
+                  "background": "whiteboard",
+                  "snapToGrid": false,
+                  "shapeRecognition": false,
+                  "gridSize": 24
+                }
+              }
+            },
+            "interactionMode": "interactive",
+            "permissions": {
+              "allowInteraction": true,
+              "allowAssistance": true
+            },
+            "x": 70,
+            "y": 375,
+            "width": 690,
+            "height": 330,
+            "rotation": 0,
+            "layer": 1,
+            "locked": false,
+            "style": {
+              "stroke": "transparent",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "instanceId": "es-blackboard-instance-15",
+            "lineageId": "es-blackboard-progressive"
+          }
+        ]
+      },
+      {
+        "id": "electronic-periodicity-slide-17",
+        "title": "Worked example: phosphorus",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "Work this configuration example aloud. Predict neutral phosphorus, atomic number 15. Count 15 electrons. Fill 1s², reaching 2; then 2s², reaching 4; then 2p⁶, reaching 10; then 3s², reaching 12; and place the remaining three in 3p. The result is 1s² 2s² 2p⁶ 3s² 3p³, or [Ne] 3s² 3p³. Check the superscripts: 2 + 2 + 6 + 2 + 3 equals 15. Hund’s rule means those three 3p electrons occupy separate orbitals before any pairing. The period is 3 because the highest occupied principal level is 3. The main-group valence count is five, from 3s²3p³. This gives a compact description that connects position, structure, and patterns, but it does not by itself provide a full prediction of every bond or physical property. The cross-check is valuable: if you accidentally wrote 3p⁴, the total would be 16 and correspond to sulfur, not phosphorus. If the electron count is right but you paired 3p electrons too early, the configuration is right but the orbital diagram violates Hund’s rule. Always check both levels of representation.",
+        "learningObjectives": [
+          "Write and interpret representative ground-state configurations.",
+          "Explain main-group valence patterns and periodic radius and first-ionization-energy trends."
+        ],
+        "transition": "fade",
+        "objects": [
+          {
+            "id": "es-17-obj-1",
+            "x": 64,
+            "y": 34,
+            "width": 1130,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 14,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "GENERAL CHEMISTRY I · ELECTRONIC STRUCTURE  17/24",
+            "instanceId": "es-17-instance-1",
+            "lineageId": "es-17-lineage-1"
+          },
+          {
+            "id": "es-17-obj-2",
+            "x": 64,
+            "y": 84,
+            "width": 1140,
+            "height": 72,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Worked example: phosphorus",
+            "instanceId": "es-17-instance-2",
+            "lineageId": "es-17-lineage-2"
+          },
+          {
+            "id": "es-17-obj-3",
+            "x": 70,
+            "y": 210,
+            "width": 1100,
+            "height": 135,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#26384e",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 28,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Count 15 electrons: [Ne] 3s² 3p³.",
+            "instanceId": "es-17-instance-3",
+            "lineageId": "es-17-lineage-3"
+          },
+          {
+            "id": "es-17-obj-4",
+            "x": 790,
+            "y": 235,
+            "width": 420,
+            "height": 180,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 28,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Z = 15\n1s² 2s² 2p⁶ 3s² 3p³\n[Ne] 3s² 3p³",
+            "instanceId": "es-17-instance-4",
+            "lineageId": "es-17-lineage-4"
+          },
+          {
+            "id": "es-atom-16",
+            "type": "slide-application",
+            "applicationId": "atom-studio",
+            "config": {
+              "atomDocument": {
+                "version": 1,
+                "protons": 15,
+                "neutrons": 16,
+                "electrons": 15,
+                "orbitals": [
+                  {
+                    "subshell": "1s",
+                    "orbitals": [
+                      [
+                        "up",
+                        "down"
+                      ]
+                    ]
+                  },
+                  {
+                    "subshell": "2s",
+                    "orbitals": [
+                      [
+                        "up",
+                        "down"
+                      ]
+                    ]
+                  },
+                  {
+                    "subshell": "2p",
+                    "orbitals": [
+                      [
+                        "up",
+                        "down"
+                      ],
+                      [
+                        "up",
+                        "down"
+                      ],
+                      [
+                        "up",
+                        "down"
+                      ]
+                    ]
+                  },
+                  {
+                    "subshell": "3s",
+                    "orbitals": [
+                      [
+                        "up",
+                        "down"
+                      ]
+                    ]
+                  },
+                  {
+                    "subshell": "3p",
+                    "orbitals": [
+                      [
+                        "up"
+                      ],
+                      [
+                        "up"
+                      ],
+                      [
+                        "up"
+                      ]
+                    ]
+                  }
+                ],
+                "orbitalSource": "generated"
+              },
+              "atomMode": "guided",
+              "atomView": "configuration"
+            },
+            "interactionMode": "interactive",
+            "permissions": {
+              "allowInteraction": true,
+              "allowAssistance": true
+            },
+            "x": 790,
+            "y": 400,
+            "width": 420,
+            "height": 285,
+            "rotation": 0,
+            "layer": 1,
+            "locked": false,
+            "style": {
+              "stroke": "transparent",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "instanceId": "es-atom-instance-16",
+            "lineageId": "es-atom-continuous-thread"
+          },
+          {
+            "id": "es-blackboard-16",
+            "type": "slide-application",
+            "applicationId": "blackboard",
+            "config": {
+              "blackboardDocument": {
+                "version": 1,
+                "id": "chem1210-phosphorus-orbital-steps",
+                "title": "Phosphorus electron filling: 3p",
+                "objects": [
+                  {
+                    "id": "phosphorus-title",
+                    "type": "text",
+                    "x": 72,
+                    "y": 52,
+                    "width": 1080,
+                    "height": 50,
+                    "rotation": 0,
+                    "layer": 0,
+                    "locked": false,
+                    "style": {
+                      "stroke": "#18345a",
+                      "fill": "transparent",
+                      "strokeWidth": 3,
+                      "opacity": 1,
+                      "dash": "solid",
+                      "fontSize": 20,
+                      "fontWeight": 600,
+                      "fontFamily": "sans-serif",
+                      "textAlign": "left"
+                    },
+                    "text": "PHOSPHORUS · Z = 15"
+                  },
+                  {
+                    "id": "phosphorus-core",
+                    "type": "text",
+                    "x": 72,
+                    "y": 128,
+                    "width": 1080,
+                    "height": 60,
+                    "rotation": 0,
+                    "layer": 0,
+                    "locked": false,
+                    "style": {
+                      "stroke": "#18345a",
+                      "fill": "transparent",
+                      "strokeWidth": 3,
+                      "opacity": 1,
+                      "dash": "solid",
+                      "fontSize": 27,
+                      "fontWeight": 700,
+                      "fontFamily": "sans-serif",
+                      "textAlign": "left"
+                    },
+                    "text": "[Ne] 3s² 3p¹"
+                  },
+                  {
+                    "id": "orbital-3p-label",
+                    "type": "text",
+                    "x": 72,
+                    "y": 224,
+                    "width": 350,
+                    "height": 48,
+                    "rotation": 0,
+                    "layer": 0,
+                    "locked": false,
+                    "style": {
+                      "stroke": "#18345a",
+                      "fill": "transparent",
+                      "strokeWidth": 3,
+                      "opacity": 1,
+                      "dash": "solid",
+                      "fontSize": 20,
+                      "fontWeight": 600,
+                      "fontFamily": "sans-serif",
+                      "textAlign": "left"
+                    },
+                    "text": "3p · three equal-energy orbitals"
+                  },
+                  {
+                    "id": "phosphorus-3p-box-1",
+                    "type": "rectangle",
+                    "x": 510,
+                    "y": 210,
+                    "width": 100,
+                    "height": 90,
+                    "rotation": 0,
+                    "layer": 0,
+                    "locked": false,
+                    "style": {
+                      "stroke": "#18345a",
+                      "fill": "transparent",
+                      "strokeWidth": 2,
+                      "opacity": 1,
+                      "dash": "solid",
+                      "fontSize": 20,
+                      "fontWeight": 600,
+                      "fontFamily": "sans-serif",
+                      "textAlign": "left"
+                    },
+                    "rounded": false
+                  },
+                  {
+                    "id": "phosphorus-3p-box-2",
+                    "type": "rectangle",
+                    "x": 650,
+                    "y": 210,
+                    "width": 100,
+                    "height": 90,
+                    "rotation": 0,
+                    "layer": 0,
+                    "locked": false,
+                    "style": {
+                      "stroke": "#18345a",
+                      "fill": "transparent",
+                      "strokeWidth": 2,
+                      "opacity": 1,
+                      "dash": "solid",
+                      "fontSize": 20,
+                      "fontWeight": 600,
+                      "fontFamily": "sans-serif",
+                      "textAlign": "left"
+                    },
+                    "rounded": false
+                  },
+                  {
+                    "id": "phosphorus-3p-box-3",
+                    "type": "rectangle",
+                    "x": 790,
+                    "y": 210,
+                    "width": 100,
+                    "height": 90,
+                    "rotation": 0,
+                    "layer": 0,
+                    "locked": false,
+                    "style": {
+                      "stroke": "#18345a",
+                      "fill": "transparent",
+                      "strokeWidth": 2,
+                      "opacity": 1,
+                      "dash": "solid",
+                      "fontSize": 20,
+                      "fontWeight": 600,
+                      "fontFamily": "sans-serif",
+                      "textAlign": "left"
+                    },
+                    "rounded": false
+                  },
+                  {
+                    "id": "phosphorus-3p-electron-1",
+                    "type": "stroke",
+                    "x": 550,
+                    "y": 236,
+                    "width": 12,
+                    "height": 42,
+                    "rotation": 0,
+                    "layer": 1,
+                    "locked": false,
+                    "style": {
+                      "stroke": "#3972b8",
+                      "fill": "transparent",
+                      "strokeWidth": 4,
+                      "opacity": 1,
+                      "dash": "solid",
+                      "fontSize": 20,
+                      "fontWeight": 600,
+                      "fontFamily": "sans-serif",
+                      "textAlign": "left"
+                    },
+                    "points": [
+                      {
+                        "x": 6,
+                        "y": 40
+                      },
+                      {
+                        "x": 6,
+                        "y": 3
+                      },
+                      {
+                        "x": 1,
+                        "y": 10
+                      },
+                      {
+                        "x": 6,
+                        "y": 3
+                      },
+                      {
+                        "x": 11,
+                        "y": 10
+                      }
+                    ]
+                  },
+                  {
+                    "id": "phosphorus-3p-electron-2",
+                    "type": "stroke",
+                    "x": 690,
+                    "y": 236,
+                    "width": 12,
+                    "height": 42,
+                    "rotation": 0,
+                    "layer": 1,
+                    "locked": false,
+                    "style": {
+                      "stroke": "#3972b8",
+                      "fill": "transparent",
+                      "strokeWidth": 4,
+                      "opacity": 1,
+                      "dash": "solid",
+                      "fontSize": 20,
+                      "fontWeight": 600,
+                      "fontFamily": "sans-serif",
+                      "textAlign": "left"
+                    },
+                    "points": [
+                      {
+                        "x": 6,
+                        "y": 40
+                      },
+                      {
+                        "x": 6,
+                        "y": 3
+                      },
+                      {
+                        "x": 1,
+                        "y": 10
+                      },
+                      {
+                        "x": 6,
+                        "y": 3
+                      },
+                      {
+                        "x": 11,
+                        "y": 10
+                      }
+                    ]
+                  },
+                  {
+                    "id": "phosphorus-3p-electron-3",
+                    "type": "stroke",
+                    "x": 830,
+                    "y": 236,
+                    "width": 12,
+                    "height": 42,
+                    "rotation": 0,
+                    "layer": 1,
+                    "locked": false,
+                    "style": {
+                      "stroke": "#3972b8",
+                      "fill": "transparent",
+                      "strokeWidth": 4,
+                      "opacity": 1,
+                      "dash": "solid",
+                      "fontSize": 20,
+                      "fontWeight": 600,
+                      "fontFamily": "sans-serif",
+                      "textAlign": "left"
+                    },
+                    "points": [
+                      {
+                        "x": 6,
+                        "y": 40
+                      },
+                      {
+                        "x": 6,
+                        "y": 3
+                      },
+                      {
+                        "x": 1,
+                        "y": 10
+                      },
+                      {
+                        "x": 6,
+                        "y": 3
+                      },
+                      {
+                        "x": 11,
+                        "y": 10
+                      }
+                    ]
+                  }
+                ],
+                "assets": [],
+                "settings": {
+                  "background": "whiteboard",
+                  "snapToGrid": false,
+                  "shapeRecognition": false,
+                  "gridSize": 24
+                }
+              }
+            },
+            "interactionMode": "interactive",
+            "permissions": {
+              "allowInteraction": true,
+              "allowAssistance": true
+            },
+            "x": 70,
+            "y": 375,
+            "width": 690,
+            "height": 330,
+            "rotation": 0,
+            "layer": 1,
+            "locked": false,
+            "style": {
+              "stroke": "transparent",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "instanceId": "es-blackboard-instance-16",
+            "lineageId": "es-blackboard-progressive"
+          }
+        ]
+      },
+      {
+        "id": "electronic-periodicity-slide-18",
+        "title": "Ions change electrons, not identity",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "Now consider a cation, where electron counting and filling require care. For main-group ions, begin with the neutral atom’s electron count, then remove or add electrons to match the charge. Sodium has 11 protons and, when neutral, 11 electrons. Na⁺ has lost one electron and therefore has ten: its configuration matches neon, 1s² 2s² 2p⁶. The proton number remains 11; losing an electron does not turn sodium into neon. The species has a different charge and electron configuration but the same element identity. For transition-metal cations, electrons are generally removed from the outermost principal shell first, which means the ns electrons are removed before the (n−1)d electrons in common introductory examples. Do not use the order in which subshells were filled as a shortcut for removal without checking the rule. This lecture’s assessment focuses on atoms and a sodium ion to keep the intended objective bounded. A useful error check is charge = proton count minus electron count. If you write a positive ion but count more electrons than protons, the sign is inconsistent. Particle count is a deterministic check that software can grade exactly.",
+        "learningObjectives": [
+          "Write and interpret representative ground-state configurations.",
+          "Explain main-group valence patterns and periodic radius and first-ionization-energy trends."
+        ],
+        "transition": "fade",
+        "objects": [
+          {
+            "id": "es-18-obj-1",
+            "x": 64,
+            "y": 34,
+            "width": 1130,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 14,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "GENERAL CHEMISTRY I · ELECTRONIC STRUCTURE  18/24",
+            "instanceId": "es-18-instance-1",
+            "lineageId": "es-18-lineage-1"
+          },
+          {
+            "id": "es-18-obj-2",
+            "x": 64,
+            "y": 84,
+            "width": 1140,
+            "height": 72,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Ions change electrons, not identity",
+            "instanceId": "es-18-instance-2",
+            "lineageId": "es-18-lineage-2"
+          },
+          {
+            "id": "es-18-obj-3",
+            "x": 70,
+            "y": 210,
+            "width": 1100,
+            "height": 135,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#26384e",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 28,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Na⁺ has ten electrons; its nucleus still has eleven protons.",
+            "instanceId": "es-18-instance-3",
+            "lineageId": "es-18-lineage-3"
+          },
+          {
+            "id": "es-18-obj-4",
+            "x": 790,
+            "y": 235,
+            "width": 420,
+            "height": 180,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 28,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Na: 11 p, 11 e\nNa⁺: 11 p, 10 e",
+            "instanceId": "es-18-instance-4",
+            "lineageId": "es-18-lineage-4"
+          }
+        ]
+      },
+      {
+        "id": "electronic-periodicity-slide-19",
+        "title": "What the model does not claim",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "A configuration is a compact model, not the whole atom. It describes an idealized ground-state arrangement using subshell notation and can predict useful patterns. It does not show orbital shapes, probability amplitudes, electron correlation, or the full energy calculation. Some configurations require experimentally established exceptions; multiple definitions of valence electrons can apply in transition chemistry; and excited states differ from ground states. Electron configurations also do not directly tell us that an atom is a tiny solar system with electrons circling on fixed tracks. The orbital diagram is a representation of allowed states and occupancy, not a photograph. When using a native instrument, preserve the structured source document so the visualization is reproducible, and explain the model’s intended meaning. When an element or ionic state is outside a tool’s verified range, label it as unsupported rather than letting an approximation look exact. This is a general scientific practice: models are useful because they simplify, and good instruction states what is retained, what is omitted, and where the model’s claims stop. You can still reason accurately with a bounded model, provided you do not ask it to answer a question it was not built to answer.",
+        "learningObjectives": [
+          "Write and interpret representative ground-state configurations.",
+          "Explain main-group valence patterns and periodic radius and first-ionization-energy trends."
+        ],
+        "transition": "fade",
+        "objects": [
+          {
+            "id": "es-19-obj-1",
+            "x": 64,
+            "y": 34,
+            "width": 1130,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 14,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "GENERAL CHEMISTRY I · ELECTRONIC STRUCTURE  19/24",
+            "instanceId": "es-19-instance-1",
+            "lineageId": "es-19-lineage-1"
+          },
+          {
+            "id": "es-19-obj-2",
+            "x": 64,
+            "y": 84,
+            "width": 1140,
+            "height": 72,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "What the model does not claim",
+            "instanceId": "es-19-instance-2",
+            "lineageId": "es-19-lineage-2"
+          },
+          {
+            "id": "es-19-obj-3",
+            "x": 70,
+            "y": 210,
+            "width": 1100,
+            "height": 135,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#26384e",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 28,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "A model supports a bounded claim, not every atomic property.",
+            "instanceId": "es-19-instance-3",
+            "lineageId": "es-19-lineage-3"
+          }
+        ]
+      },
+      {
+        "id": "electronic-periodicity-slide-20",
+        "title": "Retrieval: explain before you reveal",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "Let’s do a short retrieval sequence. Without looking back, write the ground-state configuration for neutral oxygen and identify its valence electrons. Then state the difference between the Aufbau principle and Hund’s rule. Next, predict whether atomic radius generally increases or decreases from left to right across a period and name the mechanism. Finally, compare lithium and potassium for radius and first ionization energy. Pause now and write your answers. Oxygen is 1s² 2s² 2p⁴; its six valence electrons are in n=2. Aufbau orders occupancy by relative energies, while Hund distributes electrons among equal-energy orbitals singly before pairing. Radius generally decreases across a period as the effective nuclear attraction on valence electrons increases. Potassium is generally larger and has lower first ionization energy than lithium because its valence electron is in a higher shell and is more shielded. If your answer only names the direction, add a mechanism. If it names a mechanism but no comparison, clarify which atoms and direction. Retrieval is most useful when you produce the explanation before hearing it, then compare and repair it. The independent assignment will ask you to apply these ideas in a new but bounded context.\n\nConsider how you would explain a trend to a peer who has memorized it backward. Avoid beginning with “the table says so.” For radius across a period, identify that proton number increases while electrons are added to the same broad outer shell. Then say that the net attraction tends to pull the electron cloud closer, making measured covalent radii generally smaller. For radius down a group, identify the new shell and increased shielding; the valence electron is farther away, and the atoms are generally larger. For first ionization energy, connect the direction to how tightly the outer electron is held. Stronger effective attraction tends to raise the energy required to remove it; greater distance and shielding tend to lower it. A comparison can therefore have two related properties moving in opposite directions, but do not infer one property exactly from the other. State “generally” because local subshell and pairing effects cause exceptions. These are short explanations, but each contains a comparison, structural change, and property mechanism. That three-part shape is a useful writing tool for many science topics: name what is being compared, identify the relevant structure, and connect it causally to the observation.",
+        "learningObjectives": [
+          "Write and interpret representative ground-state configurations.",
+          "Explain main-group valence patterns and periodic radius and first-ionization-energy trends."
+        ],
+        "transition": "fade",
+        "objects": [
+          {
+            "id": "es-20-obj-1",
+            "x": 64,
+            "y": 34,
+            "width": 1130,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 14,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "GENERAL CHEMISTRY I · ELECTRONIC STRUCTURE  20/24",
+            "instanceId": "es-20-instance-1",
+            "lineageId": "es-20-lineage-1"
+          },
+          {
+            "id": "es-20-obj-2",
+            "x": 64,
+            "y": 84,
+            "width": 1140,
+            "height": 72,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Retrieval: explain before you reveal",
+            "instanceId": "es-20-instance-2",
+            "lineageId": "es-20-lineage-2"
+          },
+          {
+            "id": "es-20-obj-3",
+            "x": 70,
+            "y": 210,
+            "width": 1100,
+            "height": 135,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#26384e",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 28,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Retrieve the rule and its mechanism from memory.",
+            "instanceId": "es-20-instance-3",
+            "lineageId": "es-20-lineage-3"
+          },
+          {
+            "id": "es-20-obj-4",
+            "x": 790,
+            "y": 240,
+            "width": 420,
+            "height": 210,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 22,
+              "fontWeight": 600,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "GROUP → related outer configuration\nPERIOD ↓ added shell",
+            "instanceId": "es-20-instance-4",
+            "lineageId": "es-20-lineage-4"
+          }
+        ]
+      },
+      {
+        "id": "electronic-periodicity-slide-21",
+        "title": "Explore group patterns in the Periodic Table",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "Use the Periodic Table now as an exploration rather than a lookup quiz. Select fluorine, chlorine, and bromine. Record each element’s period, group, and atomic number. Their shared Group 17 location signals a related outer-electron pattern; their changing period signals additional occupied shells. Compare a second set: lithium, sodium, and potassium in Group 1. Predict how size changes down each set, and explain your prediction using shell number and shielding. Then pick sodium and chlorine in Period 3 and predict the broad radius direction across that period. The embedded table reports position and identity; it does not automatically validate your trend explanation. Your explanation is your own evidence-based inference. The table can be reset by changing selections, and there is no hidden grade in this exploration. If your comparison crosses a period boundary or includes transition elements, say which part of the broad pattern you are applying and where added complexity may arise. The educational value is not in selecting the symbol; it is in connecting the displayed position to configuration and a reasoned property prediction.",
+        "learningObjectives": [
+          "Write and interpret representative ground-state configurations.",
+          "Explain main-group valence patterns and periodic radius and first-ionization-energy trends."
+        ],
+        "transition": "fade",
+        "objects": [
+          {
+            "id": "es-21-obj-1",
+            "x": 64,
+            "y": 34,
+            "width": 1130,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 14,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "GENERAL CHEMISTRY I · ELECTRONIC STRUCTURE  21/24",
+            "instanceId": "es-21-instance-1",
+            "lineageId": "es-21-lineage-1"
+          },
+          {
+            "id": "es-21-obj-2",
+            "x": 64,
+            "y": 84,
+            "width": 1140,
+            "height": 72,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Explore group patterns in the Periodic Table",
+            "instanceId": "es-21-instance-2",
+            "lineageId": "es-21-lineage-2"
+          },
+          {
+            "id": "es-21-obj-3",
+            "x": 70,
+            "y": 210,
+            "width": 690,
+            "height": 135,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#26384e",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 28,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Shared group, changing shell number.",
+            "instanceId": "es-21-instance-3",
+            "lineageId": "es-21-lineage-3"
+          },
+          {
+            "id": "es-periodic-table",
+            "type": "slide-application",
+            "applicationId": "periodic-table",
+            "config": {
+              "selectedSymbols": [
+                "F",
+                "Cl",
+                "Br",
+                "Li",
+                "Na",
+                "K"
+              ],
+              "initialTab": "properties"
+            },
+            "interactionMode": "interactive",
+            "permissions": {
+              "allowInteraction": true,
+              "allowAssistance": true
+            },
+            "x": 62,
+            "y": 370,
+            "width": 1155,
+            "height": 320,
+            "rotation": 0,
+            "layer": 1,
+            "locked": false,
+            "style": {
+              "stroke": "transparent",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "instanceId": "es-periodic-instance",
+            "lineageId": "es-periodic-table-exploration"
+          }
+        ]
+      },
+      {
+        "id": "electronic-periodicity-slide-22",
+        "title": "Practical task: construct chlorine-37",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "The course’s independent assessment includes an Atom Studio practical. You will build a chlorine-37 atom with 17 protons, 20 neutrons, and 17 electrons. Before interacting, predict the element, mass number, charge, and ground-state electron configuration. Chlorine’s atomic number is 17, so the proton count determines its identity. Mass number is protons plus neutrons, giving 37. Equal numbers of protons and electrons give a neutral charge. The configuration should be the ground-state arrangement for 17 electrons: 1s² 2s² 2p⁶ 3s² 3p⁵. Use the instrument to set the nucleus and electrons, then request deterministic validation. The grader checks supported requirements such as counts and ground-state configuration against the existing Atom Studio model. It does not grade the written explanation, and the local self-study score is not an independently verified academic result. If your atom has the correct counts but a manually altered orbital arrangement, the ground-state requirement should fail. If you change only the neutron count to 18, the element remains chlorine but the isotope becomes chlorine-35. This deliberate contrast tests whether you understand which particle count controls identity and which changes isotope identity.",
+        "learningObjectives": [
+          "Write and interpret representative ground-state configurations.",
+          "Explain main-group valence patterns and periodic radius and first-ionization-energy trends."
+        ],
+        "transition": "fade",
+        "objects": [
+          {
+            "id": "es-22-obj-1",
+            "x": 64,
+            "y": 34,
+            "width": 1130,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 14,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "GENERAL CHEMISTRY I · ELECTRONIC STRUCTURE  22/24",
+            "instanceId": "es-22-instance-1",
+            "lineageId": "es-22-lineage-1"
+          },
+          {
+            "id": "es-22-obj-2",
+            "x": 64,
+            "y": 84,
+            "width": 1140,
+            "height": 72,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Practical task: construct chlorine-37",
+            "instanceId": "es-22-instance-2",
+            "lineageId": "es-22-lineage-2"
+          },
+          {
+            "id": "es-22-obj-3",
+            "x": 70,
+            "y": 210,
+            "width": 690,
+            "height": 135,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#26384e",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 28,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Z = 17 · A = 37 · charge = 0.",
+            "instanceId": "es-22-instance-3",
+            "lineageId": "es-22-lineage-3"
+          },
+          {
+            "id": "es-22-obj-4",
+            "x": 790,
+            "y": 235,
+            "width": 420,
+            "height": 180,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 28,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "chlorine-37\n17 p · 20 n · 17 e",
+            "instanceId": "es-22-instance-4",
+            "lineageId": "es-22-lineage-4"
+          },
+          {
+            "id": "es-atom-21",
+            "type": "slide-application",
+            "applicationId": "atom-studio",
+            "config": {
+              "atomDocument": {
+                "version": 1,
+                "protons": 17,
+                "neutrons": 20,
+                "electrons": 17,
+                "orbitals": [
+                  {
+                    "subshell": "1s",
+                    "orbitals": [
+                      [
+                        "up",
+                        "down"
+                      ]
+                    ]
+                  },
+                  {
+                    "subshell": "2s",
+                    "orbitals": [
+                      [
+                        "up",
+                        "down"
+                      ]
+                    ]
+                  },
+                  {
+                    "subshell": "2p",
+                    "orbitals": [
+                      [
+                        "up",
+                        "down"
+                      ],
+                      [
+                        "up",
+                        "down"
+                      ],
+                      [
+                        "up",
+                        "down"
+                      ]
+                    ]
+                  },
+                  {
+                    "subshell": "3s",
+                    "orbitals": [
+                      [
+                        "up",
+                        "down"
+                      ]
+                    ]
+                  },
+                  {
+                    "subshell": "3p",
+                    "orbitals": [
+                      [
+                        "up",
+                        "down"
+                      ],
+                      [
+                        "up",
+                        "down"
+                      ],
+                      [
+                        "up"
+                      ]
+                    ]
+                  }
+                ],
+                "orbitalSource": "generated"
+              },
+              "atomMode": "guided",
+              "atomView": "configuration"
+            },
+            "interactionMode": "interactive",
+            "permissions": {
+              "allowInteraction": true,
+              "allowAssistance": true
+            },
+            "x": 790,
+            "y": 400,
+            "width": 420,
+            "height": 285,
+            "rotation": 0,
+            "layer": 1,
+            "locked": false,
+            "style": {
+              "stroke": "transparent",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 24,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "instanceId": "es-atom-instance-21",
+            "lineageId": "es-atom-continuous-thread"
+          }
+        ]
+      },
+      {
+        "id": "electronic-periodicity-slide-23",
+        "title": "Exceptions are evidence, not noise",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "A final note about exceptions and scientific honesty. The Aufbau sequence is a robust introductory guide, but actual configurations depend on the energies of the whole atom and are not generated by a simple universal filling mnemonic. Chromium and copper are well-known examples where measured ground states differ from naive filling predictions. Ion configurations need their own electron-removal reasoning. Periodic trends are similarly broad patterns: generally smaller radii across a period and generally larger radii down a group; generally higher first ionization energy across and lower down. Pairing and subshell energy create local reversals. The word “generally” does not make an explanation weak; it correctly marks the level of the model. Be precise about the property definition, comparison, and evidence. If a source passage’s extraction has a corrupted symbol or uncertain equation, consult the source page rather than silently repairing scientific notation. The readings linked in this module point to the exact LOUIS edition sections and page spans used to prepare this script. The source edition is licensed CC BY 4.0 except individually marked content that the Library excluded without verified rights. The visual diagrams in this deck are authored teaching aids or native application renderings, not copied textbook figures.",
+        "learningObjectives": [
+          "Write and interpret representative ground-state configurations.",
+          "Explain main-group valence patterns and periodic radius and first-ionization-energy trends."
+        ],
+        "transition": "fade",
+        "objects": [
+          {
+            "id": "es-23-obj-1",
+            "x": 64,
+            "y": 34,
+            "width": 1130,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 14,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "GENERAL CHEMISTRY I · ELECTRONIC STRUCTURE  23/24",
+            "instanceId": "es-23-instance-1",
+            "lineageId": "es-23-lineage-1"
+          },
+          {
+            "id": "es-23-obj-2",
+            "x": 64,
+            "y": 84,
+            "width": 1140,
+            "height": 72,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Exceptions are evidence, not noise",
+            "instanceId": "es-23-instance-2",
+            "lineageId": "es-23-lineage-2"
+          },
+          {
+            "id": "es-23-obj-3",
+            "x": 70,
+            "y": 210,
+            "width": 1100,
+            "height": 135,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#26384e",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 28,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Exceptions mark the limits of simplified predictions.",
+            "instanceId": "es-23-instance-3",
+            "lineageId": "es-23-lineage-3"
+          }
+        ]
+      },
+      {
+        "id": "electronic-periodicity-slide-24",
+        "title": "Close the reasoning loop",
+        "layout": "blank",
+        "background": "#ffffff",
+        "notes": "Summarize today’s reasoning in a chain. Start with atomic number to determine electron count for a neutral atom. Apply the filling order, capacities, Pauli, and Hund to construct the configuration and orbital diagram. Use valence configuration and table position to identify broad group relationships. To explain periodic trends, compare shell level, shielding, and effective nuclear attraction. Use the general pattern to make a prediction, then inspect local subshell or pairing effects where needed. In a written response, show the chain rather than presenting a table lookup as the explanation. The worked phosphorus example showed how to count and validate a configuration; oxygen and nitrogen showed why pairing and Hund matter; sodium and potassium showed how shell structure affects size and ionization; and chlorine provided an Atom Studio assessment case where isotope count and electron configuration can be checked deterministically. Revisit any step you could not reproduce without the slide. The assigned sections provide a fuller treatment, including additional examples and exceptions. The next course module will build on electron arrangements to explain periodic behavior and chemical bonding, while retaining the same discipline of stating model boundaries and grounding claims in evidence.",
+        "learningObjectives": [
+          "Write and interpret representative ground-state configurations.",
+          "Explain main-group valence patterns and periodic radius and first-ionization-energy trends."
+        ],
+        "transition": "fade",
+        "objects": [
+          {
+            "id": "es-24-obj-1",
+            "x": 64,
+            "y": 34,
+            "width": 1130,
+            "height": 28,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#3972b8",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 14,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "GENERAL CHEMISTRY I · ELECTRONIC STRUCTURE  24/24",
+            "instanceId": "es-24-instance-1",
+            "lineageId": "es-24-lineage-1"
+          },
+          {
+            "id": "es-24-obj-2",
+            "x": 64,
+            "y": 84,
+            "width": 1140,
+            "height": 72,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#18345a",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 38,
+              "fontWeight": 700,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Close the reasoning loop",
+            "instanceId": "es-24-instance-2",
+            "lineageId": "es-24-lineage-2"
+          },
+          {
+            "id": "es-24-obj-3",
+            "x": 70,
+            "y": 210,
+            "width": 1100,
+            "height": 135,
+            "rotation": 0,
+            "layer": 0,
+            "locked": false,
+            "style": {
+              "stroke": "#26384e",
+              "fill": "transparent",
+              "strokeWidth": 0,
+              "opacity": 1,
+              "dash": "solid",
+              "fontSize": 28,
+              "fontWeight": 400,
+              "fontFamily": "sans-serif",
+              "textAlign": "left"
+            },
+            "type": "text",
+            "text": "Configuration → periodic position → property reasoning.",
+            "instanceId": "es-24-instance-3",
+            "lineageId": "es-24-lineage-3"
+          }
+        ]
+      }
+    ],
+    "assets": [],
+    "courseAssociation": {
+      "courseId": "general-chemistry-artifact-production-sample",
+      "lessonId": "electronic-structure-periodicity-lecture",
+      "resourceIds": [
+        "library-source:publication:louis-general-chemistry-science-majors",
+        "library-source:section:louis-general-chemistry-science-majors:3-4",
+        "library-source:section:louis-general-chemistry-science-majors:3-5",
+        "library-source:section:louis-general-chemistry-science-majors:3-6"
+      ]
+    },
+    "sourceReferences": [
+      {
+        "publicationId": "louis-general-chemistry-science-majors",
+        "editionId": "louis-general-chemistry-2022-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4",
+        "sectionId": "louis-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4-section-3-4",
+        "pages": [
+          228,
+          243
+        ],
+        "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+        "license": "CC-BY-4.0",
+        "evidenceBlockIds": [
+          "block-edf5eea5c20b64efbeda",
+          "block-2993fadbfc8abb08877b",
+          "block-bc59e8a89b849b1de5fd"
+        ]
+      },
+      {
+        "publicationId": "louis-general-chemistry-science-majors",
+        "editionId": "louis-general-chemistry-2022-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4",
+        "sectionId": "louis-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4-section-3-5",
+        "pages": [
+          244,
+          254
+        ],
+        "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+        "license": "CC-BY-4.0",
+        "evidenceBlockIds": [
+          "block-2b571436dd4ae9bf7316"
+        ]
+      },
+      {
+        "publicationId": "louis-general-chemistry-science-majors",
+        "editionId": "louis-general-chemistry-2022-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4",
+        "sectionId": "louis-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4-section-3-6",
+        "pages": [
+          255,
+          260
+        ],
+        "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+        "license": "CC-BY-4.0",
+        "evidenceBlockIds": [
+          "block-df6cb9a173e125f0a357"
+        ]
+      }
+    ],
+    "authoringMetadata": {
+      "authorship": "supervised-human-agent-authored",
+      "reviewStatus": "needs-human-review",
+      "workflow": "course-production-benchmark-v1",
+      "model": "none; live provider unavailable",
+      "targetInstructionalMinutes": 50,
+      "provenanceNote": "Not represented as live model generation."
+    }
+  },
+  "source_references": [
+    {
+      "publicationId": "louis-general-chemistry-science-majors",
+      "editionId": "louis-general-chemistry-2022-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4",
+      "sectionId": "louis-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4-section-3-4",
+      "pages": [
+        228,
+        243
+      ],
+      "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+      "license": "CC-BY-4.0",
+      "evidenceBlockIds": [
+        "block-edf5eea5c20b64efbeda",
+        "block-2993fadbfc8abb08877b",
+        "block-bc59e8a89b849b1de5fd"
+      ]
+    },
+    {
+      "publicationId": "louis-general-chemistry-science-majors",
+      "editionId": "louis-general-chemistry-2022-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4",
+      "sectionId": "louis-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4-section-3-5",
+      "pages": [
+        244,
+        254
+      ],
+      "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+      "license": "CC-BY-4.0",
+      "evidenceBlockIds": [
+        "block-2b571436dd4ae9bf7316"
+      ]
+    },
+    {
+      "publicationId": "louis-general-chemistry-science-majors",
+      "editionId": "louis-general-chemistry-2022-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4",
+      "sectionId": "louis-7522fe2bf68a59bc338c834f6cd27d5a5f68584e69e54d81673d9288cc222605-r4-section-3-6",
+      "pages": [
+        255,
+        260
+      ],
+      "attribution": "General Chemistry. Copyright © 2022 by LOUIS: The Louisiana Library Network. Licensed under CC BY 4.0, except where otherwise noted.",
+      "license": "CC-BY-4.0",
+      "evidenceBlockIds": [
+        "block-df6cb9a173e125f0a357"
+      ]
+    }
+  ],
+  "metadata": {
+    "authorship": "supervised-human-agent-authored",
+    "reviewStatus": "needs-human-review",
+    "workflow": "course-production-benchmark-v1",
+    "model": "none; live provider unavailable",
+    "targetInstructionalMinutes": 50,
+    "provenanceNote": "Not represented as live model generation."
+  }
+}
