@@ -1,15 +1,14 @@
 "use client";
 
 import { useState, type MouseEvent } from "react";
-import { BookOpen, ClipboardCheck, Library, LogIn, Menu, NotebookPen, NotebookTabs, Search, UserRound, Wrench } from "lucide-react";
+import { BookOpen, ClipboardCheck, LayoutDashboard, Library, Menu, NotebookPen, Search, Wrench } from "lucide-react";
 import Link from "next/link";
 import Modal from "../Modal/Modal";
 import SiteSearch from "./SiteSearch";
 import SiteOptions from "./SiteOptions";
 import QuickToolsLauncher from "../Utilities/QuickToolsLauncher";
-import { ASSESSMENTS_PATH, COURSE_CATALOG_PATH, LIBRARY_PATH, LYCIUM_ROUTE_ROOT, MY_LEARNING_PATH, PRACTICE_PATH, TOOLS_PATH } from "../../utils/courseRouting";
+import { ASSESSMENTS_PATH, COURSE_CATALOG_PATH, DASHBOARD_PATH, LIBRARY_PATH, LYCIUM_ROUTE_ROOT, PRACTICE_PATH, TOOLS_PATH } from "../../utils/courseRouting";
 import type { LyciumAccountAuth, RouteInfo } from "../../courseTypes";
-import { requestAccountOpen } from "../../utils/accountEvents";
 
 type TopBarProps = {
   onOpenCatalog?: () => void;
@@ -27,8 +26,8 @@ export default function TopBar({ onOpenCatalog, onOpenSettings, currentPage, aut
     { label: "Practice", ariaLabel: "Practice", href: PRACTICE_PATH, active: currentPage === "practice", icon: NotebookPen },
     { label: "Assessments", ariaLabel: "Assessments", href: ASSESSMENTS_PATH, active: currentPage === "assessments", icon: ClipboardCheck },
     { label: "Tools", ariaLabel: "Tools", href: TOOLS_PATH, active: currentPage === "tools", icon: Wrench },
+    { label: "Dashboard", ariaLabel: "Dashboard", href: DASHBOARD_PATH, active: currentPage === "learning", icon: LayoutDashboard },
   ];
-  const userNavigation = { label: "My Learning", ariaLabel: "My Learning", href: MY_LEARNING_PATH, active: currentPage === "learning", icon: NotebookTabs };
   const openCatalog = (event: MouseEvent<HTMLAnchorElement>) => {
     if (onOpenCatalog && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
       event.preventDefault();
@@ -58,9 +57,7 @@ export default function TopBar({ onOpenCatalog, onOpenSettings, currentPage, aut
           <div className="top-bar-search"><SiteSearch /></div>
           <div className="top-bar-actions">
             <button className="top-bar-tool top-bar-search-toggle" type="button" aria-label="Search courses" aria-haspopup="dialog" onClick={() => setIsSearchOpen(true)} title="Search courses"><Search size={21} aria-hidden="true" /></button>
-            {!auth?.restoring && auth?.session && <Link href={userNavigation.href} className="top-bar-nav-link top-bar-user-link" aria-label={userNavigation.ariaLabel} aria-current={userNavigation.active ? "page" : undefined}><NotebookTabs size={17} aria-hidden="true"/><span>My Learning</span></Link>}
-            {!auth?.restoring && auth && <QuickToolsLauncher className="top-bar-tool" />}
-            {!auth?.restoring && auth && <button className="top-bar-login" type="button" onClick={requestAccountOpen}>{auth.session ? <UserRound size={17} aria-hidden="true" /> : <LogIn size={17} aria-hidden="true" />}{auth.session ? "Account" : "Log in"}</button>}
+            <QuickToolsLauncher className="top-bar-tool" />
             {auth && !auth.restoring && <SiteOptions onOpenSettings={onOpenSettings} auth={auth} />}
           </div>
         </div>

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createPortal } from "react-dom";
-import { ArrowLeft, ArrowUpRight, Grid2X2, Pin, PinOff, Search, Settings2, X } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Grip, Search, Settings2, X } from "lucide-react";
 import { UTILITY_REGISTRY, getContextualUtilityIds, getUtility } from "./utilityRegistry";
 import { DEFAULT_QUICK_TOOLS_PREFERENCES, orderQuickTools, readQuickToolsPreferences, recordQuickToolUse, writeQuickToolsPreferences, type QuickToolsPreferences } from "./quickToolsPreferences";
 import PinnedUtilitiesControl from "./PinnedUtilitiesControl";
@@ -23,6 +23,7 @@ export default function QuickToolsLauncher({ recommendations = [], initialUtilit
   const [activeUtilityId, setActiveUtilityId] = useState<string | null>(initialUtilityId ?? null);
   const [customizing, setCustomizing] = useState(false);
   const [query, setQuery] = useState("");
+  const [subject, setSubject] = useState("All");
   const [preferences, setPreferences] = useState<QuickToolsPreferences>(DEFAULT_QUICK_TOOLS_PREFERENCES);
   const [panelPosition, setPanelPosition] = useState({ top: 52, right: 12 });
 
@@ -81,7 +82,8 @@ export default function QuickToolsLauncher({ recommendations = [], initialUtilit
   };
   const close = () => { setOpen(false); setActiveUtilityId(null); setCustomizing(false); setQuery(""); triggerRef.current?.focus({ preventScroll: true }); };
   const activeUtility = activeUtilityId ? getUtility(activeUtilityId) : undefined;
-  const matching = useMemo(() => UTILITY_REGISTRY.filter(item => !query.trim() || `${item.name} ${item.description} ${item.subject}`.toLowerCase().includes(query.trim().toLowerCase())), [query]);
+  const subjects = useMemo(() => ["All", ...new Set(UTILITY_REGISTRY.map(item => item.subject))], []);
+  const matching = useMemo(() => UTILITY_REGISTRY.filter(item => (subject === "All" || item.subject === subject) && (!query.trim() || `${item.name} ${item.description} ${item.subject}`.toLowerCase().includes(query.trim().toLowerCase()))), [query, subject]);
   const matchingIds = new Set(matching.map(item => item.id));
   const matchesUtility = (item: (typeof UTILITY_REGISTRY)[number] | undefined): item is (typeof UTILITY_REGISTRY)[number] => Boolean(item && matchingIds.has(item.id));
   const contextualRecommendations = recommendations.length ? recommendations : getContextualRecommendations(pathname ?? "");
@@ -90,7 +92,7 @@ export default function QuickToolsLauncher({ recommendations = [], initialUtilit
   const remaining = matching.filter(item => !contextualOrder.includes(item.id));
 
   return <>
-    <button ref={triggerRef} className={`quick-tools-trigger ${className}`.trim()} type="button" aria-label="Quick Tools" title="Quick Tools" aria-haspopup="dialog" aria-expanded={open} onClick={() => { if (open) close(); else { setOpen(true); placePanel(); } }}><Grid2X2 size={19} aria-hidden="true"/></button>
+    <button ref={triggerRef} className={`quick-tools-trigger ${className}`.trim()} type="button" aria-label="Quick Tools" title="Quick Tools" aria-haspopup="dialog" aria-expanded={open} onClick={() => { if (open) close(); else { setOpen(true); placePanel(); } }}><Grip size={19} aria-hidden="true"/></button>
     {open && typeof document !== "undefined" && createPortal(<div className="quick-tools-overlay" onPointerDown={event => { if (event.target === event.currentTarget) close(); }}>
       <div ref={panelRef} className={`quick-tools-popover${activeUtility ? " has-utility" : ""}`} role="dialog" aria-label={activeUtility ? activeUtility.name : customizing ? "Customize Quick Tools" : "Quick Tools"} style={{ top: panelPosition.top, right: panelPosition.right }}>
         {activeUtility ? <>
@@ -100,8 +102,9 @@ export default function QuickToolsLauncher({ recommendations = [], initialUtilit
           <header className="quick-tools-popover-header"><button type="button" className="quick-tools-back" aria-label="Back to Quick Tools" onClick={() => setCustomizing(false)}><ArrowLeft size={17}/></button><Settings2 size={18}/><h2>Customize Quick Tools</h2><button type="button" aria-label="Close Quick Tools" onClick={close}><X size={17}/></button></header>
           <div className="quick-tools-customize"><label>Display order<select value={preferences.displayMode} onChange={event => updatePreferences({ ...preferences, displayMode: event.target.value as QuickToolsPreferences["displayMode"] })}>{Object.entries(labelForMode).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label><PinnedUtilitiesControl preferences={preferences} onChange={updatePreferences}/><button type="button" className="quick-tools-reset" onClick={() => updatePreferences(DEFAULT_QUICK_TOOLS_PREFERENCES)}>Reset to defaults</button></div>
         </> : <>
-          <header className="quick-tools-popover-header"><Grid2X2 size={18}/><h2>Quick Tools</h2><button type="button" aria-label="Close Quick Tools" title="Close" onClick={close}><X size={17}/></button></header>
+          <header className="quick-tools-popover-header"><Grip size={18}/><h2>Quick Tools</h2><button type="button" aria-label="Close Quick Tools" title="Close" onClick={close}><X size={17}/></button></header>
           <label className="quick-tools-search"><Search size={16}/><input ref={searchRef} value={query} onChange={event => setQuery(event.target.value)} placeholder="Search utilities" aria-label="Search utilities" /></label>
+          <div className="quick-tools-categories" role="group" aria-label="Filter utilities by subject">{subjects.map(name => <button key={name} type="button" aria-pressed={subject === name} onClick={() => setSubject(name)}>{name}</button>)}</div>
           {preferences.displayMode!=="pinned"&&preferences.pinnedIds.length>0&&<section className="quick-tools-section"><h3>Pinned</h3><div className="quick-tools-grid">{preferences.pinnedIds.map(id=>getUtility(id)).filter(matchesUtility).map(item=><UtilityButton key={item.id} item={item} pinned onClick={()=>openUtility(item.id)} onPin={()=>updatePreferences({...preferences,pinnedIds:preferences.pinnedIds.filter(id=>id!==item.id)})}/>)}</div></section>}
           {preferences.displayMode==="hybrid"&&contextualRecommendations.length>0&&<section className="quick-tools-section"><h3>Suggested here</h3><div className="quick-tools-grid">{contextualRecommendations.map(id=>getUtility(id)).filter(matchesUtility).filter(item=>!preferences.pinnedIds.includes(item.id)).map(item=><UtilityButton key={item.id} item={item} onClick={()=>openUtility(item.id)} onPin={()=>updatePreferences({...preferences,pinnedIds:[...preferences.pinnedIds,item.id]})}/>)}</div></section>}
           {(preferences.displayMode==="recent"||preferences.displayMode==="hybrid")&&preferences.recentIds.length>0&&<section className="quick-tools-section"><h3>Recently used</h3><div className="quick-tools-grid">{preferences.recentIds.map(id=>getUtility(id)).filter(matchesUtility).filter(item=>preferences.displayMode==="recent"||(!preferences.pinnedIds.includes(item.id)&&!contextualRecommendations.includes(item.id))).map(item=><UtilityButton key={item.id} item={item} onClick={()=>openUtility(item.id)} onPin={()=>updatePreferences({...preferences,pinnedIds:[...preferences.pinnedIds,item.id]})}/>)}</div></section>}
@@ -126,6 +129,6 @@ function getContextualRecommendations(pathname: string): string[] {
   return getContextualUtilityIds([...contexts]);
 }
 
-function UtilityButton({ item, pinned = false, onClick, onPin }: { item: (typeof UTILITY_REGISTRY)[number]; pinned?: boolean; onClick: () => void; onPin: () => void }) {
-  return <div className="quick-tools-item"><button type="button" className="quick-tools-item-main" aria-label={`Open ${item.name}`} onClick={onClick}><item.icon size={17}/><span>{item.name}</span></button><button type="button" className="quick-tools-pin" aria-label={`${pinned?"Unpin":"Pin"} ${item.name}`} title={pinned?"Unpin utility":"Pin utility"} onClick={onPin}>{pinned?<PinOff size={14}/>:<Pin size={14}/>}</button></div>;
+function UtilityButton({ item, onClick }: { item: (typeof UTILITY_REGISTRY)[number]; pinned?: boolean; onClick: () => void; onPin: () => void }) {
+  return <div className="quick-tools-item"><button type="button" className="quick-tools-item-main" aria-label={`Open ${item.name}`} onClick={onClick}><item.icon size={19}/><span>{item.name}</span></button></div>;
 }

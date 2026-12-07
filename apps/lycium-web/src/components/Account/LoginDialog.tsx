@@ -2,7 +2,7 @@ import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { ArrowRight, Eye, EyeOff, LogOut, Mail, ShieldCheck, UserRound } from "lucide-react";
 import Modal from "../Modal/Modal";
-import { MY_LEARNING_PATH } from "../../utils/courseRouting";
+import { DASHBOARD_PATH } from "../../utils/courseRouting";
 import type { LyciumAccountAuth } from "../../courseTypes";
 
 type LoginDialogProps = LyciumAccountAuth & { isOpen: boolean; onClose: () => void };
@@ -45,7 +45,7 @@ export default function LoginDialog({ isOpen, onClose, session, busy, restoring,
   return <Modal isOpen={isOpen} title={heading} labelledById="login-title" describedById="login-description" size="sm" onClose={onClose}>
     {restoring ? <p id="login-description" role="status">Checking your session…</p> : session ? <div className="account-auth-profile">
       <p id="login-description" className="account-auth-identity"><UserRound size={19} aria-hidden="true"/><span>Signed in as<strong>{session.email}</strong></span></p>
-      <Link href={MY_LEARNING_PATH} className="account-auth-secondary" onClick={onClose}>My learning<ArrowRight size={16} aria-hidden="true"/></Link>
+      <Link href={DASHBOARD_PATH} className="account-auth-secondary" onClick={onClose}>Dashboard<ArrowRight size={16} aria-hidden="true"/></Link>
       {mode === "recovery" && <form className="account-auth-form" onSubmit={submit}>
         <PasswordField id="account-new-password" label="New password" value={password} onChange={setPassword} visible={visiblePassword} onToggle={() => setVisiblePassword(v => !v)} autoComplete="new-password" />
         <PasswordField id="account-confirm-password" label="Confirm new password" value={confirmation} onChange={setConfirmation} visible={visiblePassword} onToggle={() => setVisiblePassword(v => !v)} autoComplete="new-password" />
@@ -80,7 +80,7 @@ export default function LoginDialog({ isOpen, onClose, session, busy, restoring,
         <button type="button" className="account-auth-text-button account-auth-magic" onClick={() => { setMode("magic"); setError(""); }}>Email me a sign-in link</button>
       </>}
       {status && <p className="account-auth-status" role="status">{status}</p>}
-      <Link href={MY_LEARNING_PATH} className="account-auth-guest" onClick={onClose}>Continue without an account<ArrowRight size={16} aria-hidden="true"/></Link>
+      <Link href={DASHBOARD_PATH} className="account-auth-guest" onClick={onClose}>Continue without an account<ArrowRight size={16} aria-hidden="true"/></Link>
     </>}
   </Modal>;
 }

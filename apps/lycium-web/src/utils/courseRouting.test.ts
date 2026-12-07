@@ -62,6 +62,7 @@ describe("course routing helpers", () => {
     expect(parseCourseRoute("/Lycium")).toEqual({ kind: "landing", courseSlug: null, unitSlug: null });
     expect(parseCourseRoute(MY_LEARNING_PATH)).toEqual({ kind: "learning", courseSlug: null, unitSlug: null });
     expect(parseCourseRoute("/Lycium/my-learning")).toEqual({ kind: "learning", courseSlug: null, unitSlug: null });
+    expect(parseCourseRoute("/Lycium/dashboard")).toEqual({ kind: "learning", courseSlug: null, unitSlug: null });
     expect(parseCourseRoute("/Lycium/catalog")).toEqual({ kind: "home", courseSlug: null, unitSlug: null });
     expect(parseCourseRoute(COURSE_CATALOG_PATH)).toEqual({ kind: "home", courseSlug: null, unitSlug: null });
     expect(LIBRARY_PATH).toBe("/library");

@@ -15,6 +15,7 @@ export const LYCIUM_SITE_ROOT = "https://protheuslabs.github.io/Lycium/";
 export const LYCIUM_DEPLOY_BASE_PATH = "/Lycium";
 export const LYCIUM_ROUTE_ROOT = "/";
 export const MY_LEARNING_PATH = buildLyciumPath("my-learning");
+export const DASHBOARD_PATH = buildLyciumPath("dashboard");
 export const TOOLS_PATH = buildLyciumPath("tools");
 export const PRACTICE_PATH = buildLyciumPath("practice");
 export const ASSESSMENTS_PATH = buildLyciumPath("assessments");
@@ -192,7 +193,7 @@ export function parseCourseRoute(pathname: string): RouteInfo {
     return { kind: "landing", courseSlug: null, unitSlug: null };
   }
 
-  if (pathWithoutQuery === MY_LEARNING_PATH) {
+  if (pathWithoutQuery === MY_LEARNING_PATH || pathWithoutQuery === DASHBOARD_PATH) {
     return { kind: "learning", courseSlug: null, unitSlug: null };
   }
 
