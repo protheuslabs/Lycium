@@ -9,7 +9,7 @@ import { UTILITY_REGISTRY } from "../Utilities/utilityRegistry";
 import { TOOL_REGISTRY, type ToolClassification } from "./toolRegistry";
 import ToolPreview from "./ToolPreview";
 
-const SUBJECTS = ["All subjects", "Mathematics", "Chemistry", "General", "Study & teaching"] as const;
+const SUBJECTS = ["All subjects", "Mathematics", "Chemistry", "Engineering", "Business & Finance", "Data & Analysis", "General", "Study & teaching"] as const;
 type SubjectFilter = (typeof SUBJECTS)[number];
 type ListingFilter = "all" | ToolClassification;
 const FEATURED_STUDIO_IDS = ["orvane", "molecule", "periodic-table"];
@@ -17,7 +17,7 @@ const QUICK_UTILITY_IDS = ["scientific-calculator", "unit-converter", "element-l
 
 function subjectsForTool(subject: string): string[] {
   if (subject === "Science") return ["General"];
-  if (["Study", "Learning", "Creative"].includes(subject)) return ["Study & teaching"];
+  if (["Study", "Learning", "Creative", "Study & Teaching"].includes(subject)) return ["Study & teaching"];
   return [subject];
 }
 

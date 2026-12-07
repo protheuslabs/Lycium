@@ -19,7 +19,7 @@ from app.source_request_fulfillment import (
     build_program_source_acquisition_fulfillment_report,
 )
 
-from test_program_generation_eval_scenarios_items import (
+from tests.test_program_generation_eval_scenarios_items import (
     BENCHMARK_FIRST_PROGRAM_SCENARIOS,
     _items,
     _flatten_requirements,

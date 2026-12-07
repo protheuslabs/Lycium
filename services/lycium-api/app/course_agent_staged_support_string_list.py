@@ -124,7 +124,7 @@ def _course_assessment_reference(section: dict, *, plan: dict, module_id: str, m
         if error:
             raise ValueError(error)
         group_intent = "assignment" if group_document["grading"] == "ungraded" else pedagogical_intent
-        if group_intent == "assessment" and not any(task_type in {"quiz", "atom"} for task_type in {task.get("type") for task in group} if isinstance(task, dict)):
+        if group_intent == "assessment" and task_type not in {"quiz", "atom"}:
             raise ValueError("An Assessment experience requires a task with implemented scoring; use Assignment for ungraded or unsupported work.")
         is_split = len(groups) > 1
         section_id = f"{section.get('id') or module_id}-{task_type}" if is_split else str(section.get("id") or f"{module_id}-apply")

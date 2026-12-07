@@ -127,7 +127,13 @@ def artifactize_module_fixture(module: dict[str, Any], *, course_id: str = "fixt
         outline = metadata.get("generationOutline") if isinstance(metadata.get("generationOutline"), dict) else {}
         objectives = section.get("learningObjectives") if isinstance(section.get("learningObjectives"), list) else [f"Apply the method in {section.get('title') or 'this section'}. "]
         outline = {**outline, "learningObjectives": objectives, "plannedConceptKeywords": outline.get("plannedConceptKeywords") or [str(section.get("title") or "")], "plannedSourceIds": source_ids}
-        migrated["sections"].append({**section, "learningObjectives": objectives, "metadata": {**metadata, "generationOutline": outline}, "content": content})
+        migrated["sections"].append({
+            **section,
+            "sectionType": "summary" if section.get("sectionType") == "summary" else "lecture",
+            "learningObjectives": objectives,
+            "metadata": {**metadata, "generationOutline": outline},
+            "content": content,
+        })
     return migrated
 
 

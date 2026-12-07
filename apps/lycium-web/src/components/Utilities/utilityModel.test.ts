@@ -67,12 +67,22 @@ describe("Quick Tools preferences and tool classification", () => {
     expect(movePinnedQuickTool(pinned, "scientific-calculator", -1, ids).pinnedIds).toEqual(pinned.pinnedIds);
   });
 
-  it("registers the three initial standalone utilities separately from studios", () => {
-    expect(UTILITY_REGISTRY.map(item => item.id)).toEqual(["scientific-calculator", "unit-converter", "element-lookup"]);
+  it("registers every utility once with a unique standalone route and directory classification", () => {
+    const ids = UTILITY_REGISTRY.map(item => item.id);
+    const routes = UTILITY_REGISTRY.map(item => item.route);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(new Set(routes).size).toBe(routes.length);
+    expect(UTILITY_REGISTRY.length).toBeGreaterThan(3);
+    for (const utility of UTILITY_REGISTRY) {
+      expect(utility.route).toMatch(/^\/utilities\/[a-z0-9-]+$/);
+      expect(TOOL_REGISTRY.filter(item => item.id === utility.id)).toHaveLength(1);
+      expect(getToolClassification(utility.id)).toBe("utility");
+    }
     expect(TOOL_REGISTRY.length).toBeGreaterThan(UTILITY_REGISTRY.length);
     expect(getUtility("element-lookup")?.route).toBe("/utilities/element-lookup");
-    expect(getContextualUtilityIds(["molecule"])).toEqual(["scientific-calculator", "unit-converter", "element-lookup"]);
-    expect(getContextualUtilityIds(["orvane"])).toEqual(["scientific-calculator", "unit-converter"]);
+    expect(getContextualUtilityIds(["molecule"])).toEqual(expect.arrayContaining(["scientific-calculator", "unit-converter", "element-lookup"]));
+    expect(getContextualUtilityIds(["orvane"])).toEqual(expect.arrayContaining(["scientific-calculator", "unit-converter"]));
+    expect(getContextualUtilityIds(["molecule"]).every(id => ids.includes(id))).toBe(true);
     expect(getUtility("unknown")).toBeUndefined();
     expect(getToolClassification("element-lookup")).toBe("utility");
     expect(getToolClassification("molecule")).toBe("studio");

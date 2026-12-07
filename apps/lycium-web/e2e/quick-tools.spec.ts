@@ -59,6 +59,23 @@ test("standalone utility routes accept direct links and prefilled input", async 
   await expect(page.locator(".utility-calculator-answer output")).toHaveText("0.25");
 });
 
+test("engineering utilities are discoverable in the Tools directory", async ({ page }) => {
+  await page.goto("/Lycium/tools/");
+  const engineering = page.getByRole("region", { name: "Engineering" });
+  await expect(engineering).toBeVisible();
+  for (const route of ["electrical-power", "ohms-law", "resistor-color-code", "resistance-calculator", "voltage-divider", "kinematics-calculator", "torque-calculator", "stress-strain-calculator", "reynolds-number"]) {
+    await expect(engineering.locator(`a[href$="/utilities/${route}"]`)).toHaveCount(1);
+  }
+  const business = page.getByRole("region", { name: "Business & Finance" });
+  for (const route of ["break-even-calculator", "compound-interest", "loan-calculator", "net-present-value", "profit-margin-calculator"]) {
+    await expect(business.locator(`a[href$="/utilities/${route}"]`)).toHaveCount(1);
+  }
+  const study = page.getByRole("region", { name: "Study & teaching" });
+  for (const route of ["citation-formatter", "final-exam-grade-calculator", "gpa-calculator", "pomodoro-timer", "random-picker", "reading-time-estimator", "weighted-grade-calculator", "word-counter"]) {
+    await expect(study.locator(`a[href$="/utilities/${route}"]`)).toHaveCount(1);
+  }
+});
+
 test("element lookup reuses periodic-table element data", async ({ page }) => {
   await page.goto("/Lycium/utilities/element-lookup?q=Na");
   await expect(page.getByRole("heading", { name: "Element Lookup" })).toBeVisible();

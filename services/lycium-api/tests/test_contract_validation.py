@@ -45,13 +45,15 @@ def test_artifact_only_course_accepts_independent_versioned_references_and_optio
     course = read_fixture("valid-course.json")
     course["metadata"]["contentComposition"] = "independent-artifacts-v1"
     for module in course["modules"]:
-        module["sections"] = [section for section in module["sections"] if section.get("sectionType") != "summary"]
         for index, section in enumerate(module["sections"], start=1):
-            if section.get("pageType") == "apply":
+            if section.get("sectionType") == "summary":
+                section["pageType"] = "learn"
+                section["content"] = [{"type": "slideshow", "presentationRef": f"summary-{module['id']}-{index}", "presentationVersion": 1}]
+            elif section.get("pageType") == "apply":
                 section["sectionType"] = "assignment"
                 section["content"] = [{"type": "assessmentActivity", "assessmentRef": f"assessment-{module['id']}-{index}", "assessmentVersion": 1}]
             else:
-                section["sectionType"] = "lesson"
+                section["sectionType"] = "lecture"
                 section["content"] = [{"type": "slideshow", "presentationRef": f"presentation-{module['id']}-{index}", "presentationVersion": 1}]
 
     assert validate_course_contract(course) == []

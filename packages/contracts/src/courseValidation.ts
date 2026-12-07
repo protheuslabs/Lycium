@@ -218,7 +218,7 @@ function validateSection(
   }
 
   if (artifactOnly) {
-    if (!(["lecture", "assignment", "assessment"] as string[]).includes(section.sectionType ?? "")) {
+    if (section.sectionType !== "summary" && !(["lecture", "assignment", "assessment"] as string[]).includes(section.sectionType ?? "")) {
       errors.push(`${sectionLocation} must use the Lecture, Assignment, or Assessment experience type.`);
     }
     if (section.content.length !== 1) {

@@ -221,7 +221,7 @@ def _validate_section(
             referenced_source_ids.update(str(source_id) for source_id in block.get("sourceIds", []) if source_id)
 
     if artifact_only:
-        if section.get("sectionType") not in {"lecture", "assignment", "assessment"}:
+        if section.get("sectionType") != "summary" and section.get("sectionType") not in {"lecture", "assignment", "assessment"}:
             errors.append(f"{section_location} must use the Lecture, Assignment, or Assessment experience type.")
         if len(content) != 1:
             errors.append(f"{section_location} must reference exactly one independent learning artifact.")
