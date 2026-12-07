@@ -1,7 +1,7 @@
 "use client";
 
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
-import { Pause, Play, Volume2 } from "lucide-react";
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactNode } from "react";
+import { Pause, Play } from "lucide-react";
 import { useSupabaseCourseAuth } from "../../hooks/useSupabaseCourseAuth";
 import { getLectureNarration } from "../../runtime/lectureNarrationCache";
 import "./lectureNarration.css";
@@ -15,26 +15,24 @@ type Props = {
   sentenceStarts?: number[];
   onWordRangeChange?: (range: { start: number; end: number } | null) => void;
   suspended?: boolean;
+  rate: number;
+  volume: number;
+  renderControls: (controls: { play: ReactNode; time: ReactNode }) => ReactNode;
 };
 
 export type LecturePlaybackHandle = { togglePlayback: () => boolean; restart: () => void };
 
-const RATES = [0.75, 1, 1.25, 1.5];
-const SPEAKING_WORDS_PER_MINUTE = 140;
-
+export const LECTURE_PLAYBACK_RATES = [0.75, 1, 1.25, 1.5] as const;
 function formatTime(seconds: number) {
   const value = Math.max(0, Math.floor(seconds));
   return `${Math.floor(value / 60)}:${String(value % 60).padStart(2, "0")}`;
 }
 
-const LectureNarrationControls = forwardRef<LecturePlaybackHandle, Props>(function LectureNarrationControls({ slideId, script, hasNext, onNext, onSentenceChange, sentenceStarts, onWordRangeChange, suspended = false }: Props, ref) {
+const LectureNarrationControls = forwardRef<LecturePlaybackHandle, Props>(function LectureNarrationControls({ slideId, script, hasNext, onNext, onSentenceChange, sentenceStarts, onWordRangeChange, suspended = false, rate, volume, renderControls }: Props, ref) {
   const auth = useSupabaseCourseAuth();
   const [supported, setSupported] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [generating, setGenerating] = useState(false);
-  const [rate, setRate] = useState(1);
-  const [volume, setVolume] = useState(1);
-  const [position, setPosition] = useState(0);
   const [audioUrl, setAudioUrl] = useState("");
   const [audioTime, setAudioTime] = useState(0);
   const [audioDuration, setAudioDuration] = useState(0);
@@ -50,10 +48,6 @@ const LectureNarrationControls = forwardRef<LecturePlaybackHandle, Props>(functi
   const resumeAfterSuspension = useRef(false);
 
   const normalizedScript = script;
-  const estimatedDuration = normalizedScript.trim() ? normalizedScript.trim().split(/\s+/).length / SPEAKING_WORDS_PER_MINUTE * 60 / rate : 0;
-  const duration = audioDuration || estimatedDuration;
-  const progress = audioDuration ? Math.min(1, audioTime / audioDuration) : normalizedScript.length ? position / normalizedScript.length : 0;
-  const elapsed = audioDuration ? audioTime : estimatedDuration * progress;
   const sentenceOffsets = useMemo(() => {
     if (sentenceStarts?.length) return sentenceStarts;
     if (!normalizedScript) return [];
@@ -85,7 +79,6 @@ const LectureNarrationControls = forwardRef<LecturePlaybackHandle, Props>(functi
       if (id !== utteranceId.current || !Number.isFinite(event.charIndex)) return;
       const next = Math.min(normalizedScript.length, start + event.charIndex);
       positionRef.current = next;
-      setPosition(next);
       const currentSentence = sentenceOffsets.reduce((current, offset, index) => offset <= next ? index : current, 0);
       onSentenceChange?.(currentSentence);
       if (event.name === "word" && Number.isFinite(event.charLength) && event.charLength > 0) onWordRangeChange?.({ start: next, end: Math.min(normalizedScript.length, next + event.charLength) });
@@ -93,7 +86,6 @@ const LectureNarrationControls = forwardRef<LecturePlaybackHandle, Props>(functi
     utterance.onend = () => {
       if (id !== utteranceId.current || !playingRef.current) return;
       positionRef.current = normalizedScript.length;
-      setPosition(normalizedScript.length);
       if (hasNext) onNext();
       else { playingRef.current = false; setPlaying(false); window.dispatchEvent(new CustomEvent("lycium:narration-state", { detail: { active: false } })); }
     };
@@ -161,7 +153,6 @@ const LectureNarrationControls = forwardRef<LecturePlaybackHandle, Props>(functi
 
   useEffect(() => {
     positionRef.current = 0;
-    setPosition(0);
     setMessage("");
     suspensionActive.current = false;
     resumeAfterSuspension.current = false;
@@ -252,7 +243,6 @@ const LectureNarrationControls = forwardRef<LecturePlaybackHandle, Props>(functi
 
   const restart = useCallback(() => {
     positionRef.current = 0;
-    setPosition(0);
     setAudioTime(0);
     onSentenceChange?.(0);
     onWordRangeChange?.(null);
@@ -262,24 +252,20 @@ const LectureNarrationControls = forwardRef<LecturePlaybackHandle, Props>(functi
 
   useImperativeHandle(ref, () => ({ togglePlayback, restart }), [restart, togglePlayback]);
 
-  return <section className="lecture-narration" aria-label="Narrated lecture playback">
+  const controls = {
+    play: <button type="button" className="lecture-narration-play" aria-label={generating ? "Cancel narration generation" : playing ? "Pause narration" : "Play narration"} aria-pressed={playing} disabled={!normalizedScript} onClick={togglePlayback}>{generating ? <span aria-hidden="true">…</span> : playing ? <Pause size={18}/> : <Play size={18}/>}</button>,
+    time: audioDuration > 0 ? <span className="lecture-narration-time" aria-live="off">{formatTime(audioTime)} / {formatTime(audioDuration)}</span> : null,
+  };
+
+  return <>
     <audio ref={audioRef} src={audioUrl || undefined} preload="metadata" onLoadedMetadata={event => setAudioDuration(event.currentTarget.duration || 0)} onTimeUpdate={event => setAudioTime(event.currentTarget.currentTime)} onEnded={() => {
       positionRef.current = normalizedScript.length;
-      setPosition(normalizedScript.length);
       if (playingRef.current && hasNext) onNext();
       else { playingRef.current = false; setPlaying(false); window.dispatchEvent(new CustomEvent("lycium:narration-state", { detail: { active: false } })); }
     }} />
-    <div className="lecture-narration-controls">
-      <div className="lecture-narration-transport">
-        <button type="button" className="lecture-narration-play" aria-label={generating ? "Cancel narration generation" : playing ? "Pause narration" : "Play narration"} aria-pressed={playing} disabled={!normalizedScript} onClick={togglePlayback}>{generating ? <span aria-hidden="true">…</span> : playing ? <Pause size={17}/> : <Play size={17}/>}</button>
-      </div>
-      <span className="lecture-narration-time" aria-live="off">{formatTime(elapsed)} / {formatTime(duration)}</span>
-      <label className="lecture-narration-rate"><span className="sr-only">Narration speed</span><select aria-label="Narration speed" value={rate} onChange={event => setRate(Number(event.target.value))}>{RATES.map(value => <option key={value} value={value}>{value}×</option>)}</select></label>
-      <label className="lecture-narration-volume"><Volume2 size={16}/><span className="sr-only">Narration volume</span><input aria-label="Narration volume" type="range" min="0" max="1" step="0.05" value={volume} onChange={event => setVolume(Number(event.target.value))}/></label>
-      <span className="lecture-narration-disclosure">{audioUrl ? "AI-generated voice" : "Device voice · fallback"}</span>
-    </div>
+    {renderControls(controls)}
     <p className="sr-only" role="status">{message}</p>
-  </section>;
+  </>;
 });
 
 export default LectureNarrationControls;

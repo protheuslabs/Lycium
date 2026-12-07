@@ -28,7 +28,7 @@ type Props = {
   showControls?: boolean;
   instantTransitions?: boolean;
   seekTarget?: number;
-  videoPlaybackCommand?: { operation: "play" | "pause" | "captions-on" | "captions-off"; token: string };
+  videoPlaybackCommand?: Extract<HostToEmbedMessage, { type: "video-playback" }>;
   reactionCommand?: { operation: "play" | "pause" | "reset" | "complete"; token: string };
   onMediaPosition?: (positionSeconds: number, durationSeconds: number | null) => void;
 };
@@ -91,14 +91,14 @@ export default function NativeApplicationEmbed({ applicationId, config = {}, per
     initialized.current = true;
     send({ protocol: EMBED_PROTOCOL_VERSION, type: "initialize", applicationId, config: normalizedConfig, permissions: normalizedPermissions, theme });
     if (applicationId === "video-player" && seekTarget !== undefined && Number.isFinite(seekTarget)) send({ protocol: EMBED_PROTOCOL_VERSION, type: "seek-video", applicationId, seconds: seekTarget });
-    if (applicationId === "video-player" && videoPlaybackCommand) send({ protocol: EMBED_PROTOCOL_VERSION, type: "video-playback", applicationId, ...videoPlaybackCommand });
+    if (applicationId === "video-player" && videoPlaybackCommand) send(videoPlaybackCommand);
     if (applicationId === "reaction-studio" && reactionCommand) send({ protocol: EMBED_PROTOCOL_VERSION, type: "reaction-command", applicationId, ...reactionCommand });
   }, [applicationId, normalizedConfig, normalizedPermissions, theme, seekTarget, reactionCommand, videoPlaybackCommand, send]);
 
   const previousVideoCommand = useRef(videoPlaybackCommand?.token);
   useEffect(() => {
     if (applicationId === "video-player" && initialized.current && videoPlaybackCommand && videoPlaybackCommand.token !== previousVideoCommand.current) {
-      send({ protocol: EMBED_PROTOCOL_VERSION, type: "video-playback", applicationId, ...videoPlaybackCommand });
+      send(videoPlaybackCommand);
     }
     previousVideoCommand.current = videoPlaybackCommand?.token;
   }, [applicationId, send, videoPlaybackCommand]);

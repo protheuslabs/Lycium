@@ -20,7 +20,7 @@ type VideoBlockProps = {
   onPosition?: (positionSeconds: number, durationSeconds: number | null) => void;
   onComplete?: () => void;
   seekTarget?: number;
-  playbackCommand?: { operation: "play" | "pause" | "captions-on" | "captions-off"; token: string };
+  playbackCommand?: { operation: "play" | "pause" | "captions-on" | "captions-off" | "set-volume" | "set-rate"; token: string; value?: number };
   controlledPlayback?: boolean;
 };
 
@@ -63,6 +63,21 @@ export default function VideoBlock({ url, title = "Video content", clip, courseK
     if (playbackCommand.operation === "captions-on" || playbackCommand.operation === "captions-off") {
       if (isNative) for (const track of Array.from(nativeRef.current?.textTracks ?? [])) track.mode = playbackCommand.operation === "captions-on" ? "showing" : "hidden";
       else if (iframeRef.current?.contentWindow) try { iframeRef.current.contentWindow.postMessage(JSON.stringify({ event: "command", func: playbackCommand.operation === "captions-on" ? "showCaption" : "hideCaption", args: [] }), new URL(playerUrl).origin); } catch { /* Provider may not be ready yet. */ }
+      return;
+    }
+    if (playbackCommand.operation === "set-volume" || playbackCommand.operation === "set-rate") {
+      if (playbackCommand.value === undefined) return;
+      if (isNative && nativeRef.current) {
+        if (playbackCommand.operation === "set-volume") nativeRef.current.volume = playbackCommand.value;
+        else nativeRef.current.playbackRate = playbackCommand.value;
+        return;
+      }
+      const iframe = iframeRef.current;
+      if (iframe?.contentWindow) try {
+        const func = playbackCommand.operation === "set-volume" ? "setVolume" : "setPlaybackRate";
+        const value = playbackCommand.operation === "set-volume" ? Math.round(playbackCommand.value * 100) : playbackCommand.value;
+        iframe.contentWindow.postMessage(JSON.stringify({ event: "command", func, args: [value] }), new URL(playerUrl).origin);
+      } catch { /* Provider may not be ready yet. */ }
       return;
     }
     if (isNative && nativeRef.current) {

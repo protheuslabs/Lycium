@@ -46,7 +46,7 @@ export default function EmbedApplicationPage({ applicationId: requestedId }: { a
   const [transitionId, setTransitionId] = useState<string | undefined>();
   const [transitionInstant, setTransitionInstant] = useState(false);
   const [videoSeekTarget, setVideoSeekTarget] = useState<number | undefined>();
-  const [videoPlaybackCommand, setVideoPlaybackCommand] = useState<{ operation: "play" | "pause" | "captions-on" | "captions-off"; token: string }>();
+  const [videoPlaybackCommand, setVideoPlaybackCommand] = useState<Extract<HostToEmbedMessage, { type: "video-playback" }>>();
   const [reactionCommand, setReactionCommand] = useState<{ operation: "play" | "pause" | "reset" | "complete"; token: string } | undefined>();
   const [queryConfig, setQueryConfig] = useState<EmbedConfig>({});
   const [remoteAssessment, setRemoteAssessment] = useState<unknown>(null);
@@ -121,7 +121,7 @@ export default function EmbedApplicationPage({ applicationId: requestedId }: { a
         setVideoSeekTarget(message.seconds);
       } else if (message.type === "video-playback" && applicationId === "video-player") {
         if (event.origin !== window.location.origin || parentOrigin.current !== window.location.origin) return;
-        setVideoPlaybackCommand({ operation: message.operation, token: message.token });
+        setVideoPlaybackCommand(message);
       } else if (message.type === "reaction-command" && applicationId === "reaction-studio") {
         if (event.origin !== window.location.origin || parentOrigin.current !== window.location.origin) return;
         setReactionCommand({ operation: message.operation, token: message.token });

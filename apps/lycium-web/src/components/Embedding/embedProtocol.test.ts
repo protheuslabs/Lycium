@@ -14,6 +14,10 @@ describe("native application transition messages", () => {
     expect(isHostToEmbedMessage(command, "video-player")).toBe(true);
     expect(isHostToEmbedMessage({ ...command, operation: "pause" }, "video-player")).toBe(true);
     expect(isHostToEmbedMessage({ ...command, operation: "captions-off" }, "video-player")).toBe(true);
+    expect(isHostToEmbedMessage({ ...command, operation: "set-volume", value: 0.45 }, "video-player")).toBe(true);
+    expect(isHostToEmbedMessage({ ...command, operation: "set-volume", value: 1.1 }, "video-player")).toBe(false);
+    expect(isHostToEmbedMessage({ ...command, operation: "set-rate", value: 1.25 }, "video-player")).toBe(true);
+    expect(isHostToEmbedMessage({ ...command, operation: "set-rate", value: 2 }, "video-player")).toBe(false);
     expect(isHostToEmbedMessage({ ...command, applicationId: "slideshow" }, "slideshow")).toBe(false);
     expect(isHostToEmbedMessage({ ...command, operation: "toggle" }, "video-player")).toBe(false);
     expect(isHostToEmbedMessage({ ...command, token: "x".repeat(121) }, "video-player")).toBe(false);

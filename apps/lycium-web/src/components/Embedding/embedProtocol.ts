@@ -43,7 +43,7 @@ export type HostToEmbedMessage =
   | { protocol: 1; type: "reset"; applicationId: EmbedApplicationId }
   | { protocol: 1; type: "get-state"; applicationId: EmbedApplicationId }
   | { protocol: 1; type: "seek-video"; applicationId: "video-player"; seconds: number }
-  | { protocol: 1; type: "video-playback"; applicationId: "video-player"; operation: "play" | "pause" | "captions-on" | "captions-off"; token: string }
+  | { protocol: 1; type: "video-playback"; applicationId: "video-player"; operation: "play" | "pause" | "captions-on" | "captions-off" | "set-volume" | "set-rate"; token: string; value?: number }
   | { protocol: 1; type: "reaction-command"; applicationId: "reaction-studio"; operation: "play" | "pause" | "reset" | "complete"; token: string };
 
 export type EmbedToHostMessage =
@@ -109,7 +109,13 @@ export function isHostToEmbedMessage(value: unknown, expectedApplication: EmbedA
     } catch { return false; }
   }
   if (message.type === "seek-video") return expectedApplication === "video-player" && typeof message.seconds === "number" && Number.isFinite(message.seconds) && message.seconds >= 0 && message.seconds <= 86_400;
-  if (message.type === "video-playback") return expectedApplication === "video-player" && ["play", "pause", "captions-on", "captions-off"].includes(String(message.operation)) && typeof message.token === "string" && /^[A-Za-z0-9._:-]{1,120}$/.test(message.token);
+  if (message.type === "video-playback") {
+    if (expectedApplication !== "video-player" || typeof message.token !== "string" || !/^[A-Za-z0-9._:-]{1,120}$/.test(message.token)) return false;
+    if (["play", "pause", "captions-on", "captions-off"].includes(String(message.operation))) return message.value === undefined;
+    if (message.operation === "set-volume") return typeof message.value === "number" && Number.isFinite(message.value) && message.value >= 0 && message.value <= 1;
+    if (message.operation === "set-rate") return [0.75, 1, 1.25, 1.5].includes(message.value as number);
+    return false;
+  }
   if (message.type === "reaction-command") return expectedApplication === "reaction-studio" && ["play", "pause", "reset", "complete"].includes(String(message.operation)) && typeof message.token === "string" && /^[A-Za-z0-9._:-]{1,120}$/.test(message.token);
   return message.type === "reset" || message.type === "get-state";
 }

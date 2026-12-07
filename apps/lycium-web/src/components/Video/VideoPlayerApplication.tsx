@@ -7,7 +7,7 @@ import type { EmbedConfig } from "../Embedding/embedProtocol";
 import { isSupportedVideoUrl } from "./videoSource";
 import "./videoPlayerApplication.css";
 
-export default function VideoPlayerApplication({ reference, seekTarget, playbackCommand, controlledPlayback = false, onProgress, onPosition, onComplete }: { reference?: EmbedConfig["videoReference"]; seekTarget?: number; playbackCommand?: { operation: "play" | "pause" | "captions-on" | "captions-off"; token: string }; controlledPlayback?: boolean; onProgress?: (state: unknown) => void; onPosition?: (state: { positionSeconds: number; durationSeconds: number | null }) => void; onComplete?: (result?: unknown) => void }) {
+export default function VideoPlayerApplication({ reference, seekTarget, playbackCommand, controlledPlayback = false, onProgress, onPosition, onComplete }: { reference?: EmbedConfig["videoReference"]; seekTarget?: number; playbackCommand?: { operation: "play" | "pause" | "captions-on" | "captions-off" | "set-volume" | "set-rate"; token: string; value?: number }; controlledPlayback?: boolean; onProgress?: (state: unknown) => void; onPosition?: (state: { positionSeconds: number; durationSeconds: number | null }) => void; onComplete?: (result?: unknown) => void }) {
   const [progress, setProgress] = useState(0);
   const [chapterSeek, setChapterSeek] = useState<number | undefined>();
   const video = reference;

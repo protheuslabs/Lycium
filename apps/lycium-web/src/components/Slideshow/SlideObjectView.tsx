@@ -7,7 +7,7 @@ import type { SlideshowObject } from "./slideshowModel";
 import type { TextStyleRun } from "../Blackboard/blackboardModel";
 import PeriodicTable from "../PeriodicTable/PeriodicTable";
 import NativeApplicationEmbed from "../Embedding/NativeApplicationEmbed";
-import { constrainEmbedPermissions, type EmbedApplicationId, type EmbedPermissions } from "../Embedding/embedProtocol";
+import { constrainEmbedPermissions, type EmbedApplicationId, type EmbedPermissions, type HostToEmbedMessage } from "../Embedding/embedProtocol";
 
 type Props = {
   object: SlideshowObject;
@@ -31,7 +31,7 @@ type Props = {
   onApplicationState?: (objectId: string, state: unknown) => void;
   onApplicationComplete?: (objectId: string, result: unknown) => void;
   videoSeekTarget?: number;
-  videoPlaybackCommand?: { operation: "play" | "pause" | "captions-on" | "captions-off"; token: string };
+  videoPlaybackCommand?: Extract<HostToEmbedMessage, { type: "video-playback" }>;
   reactionCommand?: { operation: "play" | "pause" | "reset" | "complete"; token: string };
   onMediaPosition?: (objectId: string, positionSeconds: number, durationSeconds: number | null) => void;
 };
