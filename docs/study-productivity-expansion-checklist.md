@@ -54,9 +54,17 @@ Lofi Cafe's [official embed instructions](https://loficafe.net/embed/studying) p
 
 Task Manager verification (2026-12-07): model tests (4) pass; TypeScript, metadata parity (66 registered tools), and diff checks pass; Playwright desktop/mobile (2) pass through direct route and Quick Tools, including list/task/checklist creation, all persisted on reload, Eisenhower placement, viewport bounds, no horizontal overflow, and light/dark theme screenshots. Captures: `apps/lycium-web/test-results/task-manager-{matrix,quick-tools,light}-{1280,412}.png`.
 
+## Active backlog batch — Exam Countdown
+
+- [x] Audit existing date/countdown utilities and shared registry/storage patterns; only duration-based Pomodoro countdown exists.
+- [x] Implement multiple named exam countdowns with date/time, local persistence, and clear past/invalid/empty states.
+- [x] Verify model, registry, direct route, Quick Tools discovery, desktop/mobile, both themes, persistence, and rendered views.
+
+Exam Countdown verification (2026-12-07): deterministic model tests (3) pass; Playwright desktop/mobile (2) pass for empty state, adding and sorting multiple exams, countdown display, reload persistence, Quick Tools discovery and viewport bounds, and light/dark screenshots. The full TypeScript check reports two unrelated existing lecture narration errors in `CourseSlideshowBlock.tsx` and `LectureNarrationControls.tsx`; no errors point to the Exam Countdown changes. Metadata parity verifies 67 registered tools.
+
 ## Additional backlog
 
-- [ ] Exam Countdown.
+- [x] Exam Countdown (multiple persistent exam deadlines).
 - [ ] Timeboxing Planner.
 - [x] Task Manager (to-do lists, checklists, priorities, due dates, and Eisenhower view).
 - [ ] Academic Planner (deadlines, schedule, weekly and semester planning, calendar).
@@ -78,6 +86,7 @@ Task Manager verification (2026-12-07): model tests (4) pass; TypeScript, metada
 - [ ] Batch 2: verify audible Study Radio playback and narration pause coordination.
 - [x] Batch 3: refine and visually verify generated ambient sound mix/presets.
 - [x] Batch 4: implement and verify Task Manager on direct route and Quick Tools, desktop/mobile, and light/dark themes.
+- [x] Batch 5: implement and verify Exam Countdown on direct route and Quick Tools, desktop/mobile, and light/dark themes.
 - [ ] Batch 4+: implement backlog products in coherent groups after audits.
 
 Do not build a Study Desk dashboard until its underlying tools have proven independent value.

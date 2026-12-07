@@ -1,0 +1,35 @@
+---
+tool: exam-countdown
+name: "Exam Countdown"
+classification: utility
+subject: "Study & Teaching"
+route: /utilities/exam-countdown
+priority: high
+review_status: reviewed
+last_substantive_review: 2026-12-07
+---
+
+# Exam Countdown
+
+## External references
+
+- [MDN: `<input type="datetime-local">`](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/datetime-local) — Native local date/time input semantics and browser behavior.
+
+## Existing capability audit
+
+- Pomodoro includes a duration countdown, but does not track calendar events.
+- No existing utility tracks multiple named exam dates.
+- The utility registry, shared standalone page, Quick Tools popup, existing design tokens, and browser storage are reused; no date library is installed or necessary.
+
+## Product scope
+
+Store several named exam dates locally, sort them by date, show days/hours/minutes remaining, and clearly mark dates that have passed. The countdown refreshes every minute while open. Calendar notifications and course/calendar synchronization are not implied.
+
+## Acceptance evidence
+
+- Deterministic tests for valid and invalid entries, date ordering, remaining time, past dates, and removal.
+- Playwright direct-route and Quick Tools discovery, persistence, responsive desktop/mobile layout, light/dark themes, and screenshot review.
+
+## Improvement history
+
+Implemented and reviewed on 2026-12-07. Three deterministic model tests pass. Playwright passed on desktop and mobile through the direct route and Quick Tools, covering empty state, adding and ordering multiple exams, countdown values, reload persistence, and popup viewport bounds. Rendered screenshots were inspected in light and dark themes at 1280px and 412px widths. The metadata parity check confirms 67 registered tools. Repository typecheck remains blocked by two unrelated errors in lecture narration components.

@@ -61,6 +61,7 @@ One compact file per registered tool. Registry identity, route, classification, 
 | [Study Radio](study-radio.md) | utility | Study & Teaching | Flagship candidate | cataloged; implementation audit pending |
 | [Ambient Sound Mixer](ambient-sound-mixer.md) | utility | Study & Teaching | Flagship candidate | cataloged; implementation audit pending |
 | [Task Manager](task-manager.md) | utility | Study & Teaching | Flagship candidate | reviewed |
+| [Exam Countdown](exam-countdown.md) | utility | Study & Teaching | High | reviewed |
 | [Random Picker](random-picker.md) | utility | Study & Teaching | High | cataloged; implementation audit pending |
 | [Compound Interest Calculator](compound-interest.md) | utility | Business & Finance | Standard | cataloged; implementation audit pending |
 | [Loan Calculator](loan-calculator.md) | utility | Business & Finance | Standard | cataloged; implementation audit pending |
