@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { Activity, Atom, Calculator, Ruler, FlaskConical, Scale, Percent, Divide, Sigma, Superscript, SquareFunction, Triangle, Wind, TestTube2, Timer, LibraryBig, Zap, Cable, ArrowLeftRight, Gauge, Rotate3D, Binary, GraduationCap, AlignLeft } from "lucide-react";
+import { Activity, Atom, Calculator, Ruler, FlaskConical, Scale, Percent, Divide, Sigma, Superscript, SquareFunction, Triangle, Wind, TestTube2, Timer, LibraryBig, Zap, Cable, ArrowLeftRight, Gauge, Rotate3D, Binary, GraduationCap, AlignLeft, BookText, Dices } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import ScientificCalculator from "./ScientificCalculator";
 import UnitConverter from "./UnitConverter";
@@ -12,6 +12,7 @@ import { EmpiricalFormulaUtility, HalfLifeUtility, IdealGasUtility, PHUtility, P
 import { ElectricalPowerUtility, OhmsLawUtility, ResistanceUtility, ResistorColorCodeUtility, VoltageDividerUtility } from "./EngineeringUtilities";
 import { KinematicsUtility, NumberBaseUtility, ReynoldsNumberUtility, StressStrainUtility, TorqueUtility } from "./EngineeringMechanicsUtilities";
 import { FinalExamGradeUtility, GpaUtility, ReadingTimeUtility, WeightedGradeUtility, WordCounterUtility } from "./AcademicUtilities";
+import { CitationFormatterUtility, LatexEquationUtility, MathSymbolPickerUtility, PomodoroTimerUtility, RandomPickerUtility } from "./AcademicAdvancedUtilities";
 
 export type UtilityComponentProps = {
   initialInput?: string;
@@ -69,6 +70,11 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "final-exam-grade-calculator", name: "Final Exam Grade Calculator", description: "Estimate the final exam score needed to reach a target course grade.", subject: "Study & Teaching", route: "/utilities/final-exam-grade-calculator", icon: Sigma, component: FinalExamGradeUtility, recommendations: ["practice"] },
   { id: "word-counter", name: "Word and Character Counter", description: "Count words, characters, sentences, and paragraphs in text.", subject: "Study & Teaching", route: "/utilities/word-counter", icon: AlignLeft, component: WordCounterUtility, recommendations: ["practice"] },
   { id: "reading-time-estimator", name: "Reading and Speaking Time Estimator", description: "Estimate reading and narration time at configurable word-per-minute rates.", subject: "Study & Teaching", route: "/utilities/reading-time-estimator", icon: Timer, component: ReadingTimeUtility, recommendations: ["practice"] },
+  { id: "citation-formatter", name: "Citation Formatter", description: "Format a basic APA, MLA, or Chicago reference from supplied metadata.", subject: "Study & Teaching", route: "/utilities/citation-formatter", icon: BookText, component: CitationFormatterUtility, recommendations: ["practice"] },
+  { id: "latex-equation-editor", name: "LaTeX Equation Editor", description: "Compose a mathematical expression with MathLive and copy its LaTeX source.", subject: "Mathematics", route: "/utilities/latex-equation-editor", icon: SquareFunction, component: LatexEquationUtility, recommendations: ["orvane", "practice"] },
+  { id: "math-symbol-picker", name: "Mathematical Symbol Picker", description: "Search Greek, mathematical, chemistry, and physics symbols to copy.", subject: "Mathematics", route: "/utilities/math-symbol-picker", icon: Sigma, component: MathSymbolPickerUtility, recommendations: ["orvane", "practice"] },
+  { id: "pomodoro-timer", name: "Pomodoro Timer", description: "Run configurable focus and break intervals for study sessions.", subject: "Study & Teaching", route: "/utilities/pomodoro-timer", icon: Timer, component: PomodoroTimerUtility, recommendations: ["practice"] },
+  { id: "random-picker", name: "Random Picker", description: "Select one random entry from a supplied list of names, questions, or choices.", subject: "Study & Teaching", route: "/utilities/random-picker", icon: Dices, component: RandomPickerUtility, recommendations: ["practice"] },
 ];
 
 export function getUtility(id: string): UtilityEntry | undefined {

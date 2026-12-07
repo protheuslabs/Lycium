@@ -191,7 +191,7 @@ test("engineering utilities solve circuit values and decode resistor bands", asy
 
 test("engineering utilities fit narrow screens and retain direct routes", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  for (const utility of ["ohms-law", "resistor-color-code", "resistance-calculator", "voltage-divider", "electrical-power", "kinematics-calculator", "torque-calculator", "stress-strain-calculator", "reynolds-number", "number-base-converter", "gpa-calculator", "weighted-grade-calculator", "final-exam-grade-calculator", "word-counter", "reading-time-estimator"]) {
+  for (const utility of ["ohms-law", "resistor-color-code", "resistance-calculator", "voltage-divider", "electrical-power", "kinematics-calculator", "torque-calculator", "stress-strain-calculator", "reynolds-number", "number-base-converter", "gpa-calculator", "weighted-grade-calculator", "final-exam-grade-calculator", "word-counter", "reading-time-estimator", "citation-formatter", "latex-equation-editor", "math-symbol-picker", "pomodoro-timer", "random-picker"]) {
     await page.goto(`/Lycium/utilities/${utility}`);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.locator(".utility-page-workspace")).toBeInViewport();
@@ -242,6 +242,34 @@ test("academic utilities calculate and validate grade and writing estimates", as
   await page.goto("/Lycium/utilities/reading-time-estimator");
   await expect(page.locator(".utility-word-counts > div").nth(0).locator("strong")).toHaveText("4 min 33 sec");
   await expect(page.locator(".utility-word-counts > div").nth(1).locator("strong")).toHaveText("7 min 42 sec");
+});
+
+test("academic utilities format citations, edit symbols, time study, and pick entries", async ({ page }) => {
+  await page.goto("/Lycium/utilities/citation-formatter");
+  await expect(page.locator(".utility-chem-result output")).toContainText("Lovelace, A. (1843)");
+  await page.getByLabel("Citation style").selectOption("MLA");
+  await expect(page.locator(".utility-chem-result output")).toContainText("Lovelace, Ada.");
+
+  await page.goto("/Lycium/utilities/latex-equation-editor");
+  await expect(page.locator(".utility-latex-field math-field")).toBeVisible();
+  await page.getByLabel("LaTeX source").fill("\\sqrt{x^2}");
+  await expect.poll(()=>page.locator(".utility-latex-field math-field").evaluate(node=>(node as HTMLElement & {getValue:(format:string)=>string}).getValue("latex"))).toBe("\\sqrt{x^2}");
+
+  await page.goto("/Lycium/utilities/math-symbol-picker");
+  await page.getByLabel("Search symbols").fill("capital omega");
+  await page.getByRole("button", { name: "capital omega, Ω" }).click();
+  await expect(page.locator(".utility-chem-result output")).toHaveText("Ω");
+
+  await page.goto("/Lycium/utilities/pomodoro-timer");
+  await page.getByLabel("Focus interval (minutes)").fill("1");
+  await page.getByRole("button", { name: "Start" }).click();
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+  await page.getByRole("button", { name: "Pause" }).click();
+  await expect(page.getByRole("button", { name: "Start" })).toBeVisible();
+
+  await page.goto("/Lycium/utilities/random-picker");
+  await page.getByRole("button", { name: "Pick randomly" }).click();
+  await expect(page.locator(".utility-chem-result output")).toHaveText(/Question [123]/);
 });
 
 test("chemistry utility inputs remain usable at a narrow viewport", async ({ page }) => {

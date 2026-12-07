@@ -24,6 +24,7 @@ Tracks the [Utility Expansion Initiative](../tool-development.md). Items are che
 - **Engineering batch 1:** Ohm’s law, resistor color code, series/parallel resistance, voltage divider, and electrical power. Verified through 10 deterministic domain tests, TypeScript, direct route calculations, and Chromium desktop/mobile responsive browser checks on 2026-12-07. Quick Tools popup behavior was not included because the public Tools directory exposes that launcher only to authenticated sessions.
 - **Engineering batch 2:** Constant-acceleration kinematics, torque, stress/strain, pipe Reynolds number, and integer base conversion. Verified through deterministic model tests, TypeScript, direct route calculations, and Chromium desktop/mobile browser checks on 2026-12-07. Desktop page layout was inspected visually.
 - **Academic productivity batch 1:** GPA, weighted grade, final exam target, word/character count, and reading/speaking time. Verified through 8 deterministic model tests, TypeScript, result/error browser checks, and Chromium desktop/mobile responsive checks on 2026-12-07. GPA page layout was inspected visually.
+- **Academic productivity batch 2:** Citation formatter, LaTeX equation editor, mathematical symbol picker, Pomodoro timer, and random picker. Verified through 6 deterministic model tests, TypeScript, citation and MathLive browser flows, symbol search/copy, timer controls, random selection, and Chromium desktop/mobile responsive checks on 2026-12-07. Symbol picker page was inspected visually. Citation output is a basic plain-text starting point and does not model every source type or institutional variation.
 
 ## Chemistry and Physics
 
@@ -58,11 +59,11 @@ Tracks the [Utility Expansion Initiative](../tool-development.md). Items are che
 - [x] Final exam grade calculator — required score for a target course grade.
 - [x] Word and character counter — words, characters, sentences and paragraphs.
 - [x] Reading and speaking time estimator — configurable words-per-minute rates.
-- [ ] Citation formatter — common citation styles using user-supplied bibliographic metadata.
-- [ ] LaTeX equation editor — input, rendered preview and copyable expression.
-- [ ] Mathematical symbol picker — searchable mathematical, scientific and Greek symbols.
-- [ ] Pomodoro timer — configurable study and break intervals.
-- [ ] Random picker — randomly select students, questions or entries from a supplied list.
+- [x] Citation formatter — common citation styles using user-supplied bibliographic metadata.
+- [x] LaTeX equation editor — input, rendered preview and copyable expression.
+- [x] Mathematical symbol picker — searchable mathematical, scientific and Greek symbols.
+- [x] Pomodoro timer — configurable study and break intervals.
+- [x] Random picker — randomly select students, questions or entries from a supplied list.
 
 ## Business, Finance and Data
 
