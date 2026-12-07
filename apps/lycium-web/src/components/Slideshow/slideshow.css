@@ -42,3 +42,4 @@
 
 .slideshow-particle-cue-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0;padding:8px 10px;border:1px solid var(--line,#d5deea);border-radius:8px;background:var(--surface-subtle,#f7f9fc)}
 .slideshow-particle-cue-tools>span{width:100%;font-size:12px;color:var(--muted,#64748b)}
+@media(max-width:900px){.slideshow-status-actions{position:relative;z-index:10}.slideshow-workspace.has-notes .slideshow-inspector{display:none}}
