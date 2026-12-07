@@ -26,7 +26,6 @@ export default function TopBar({ onOpenCatalog, onOpenSettings, currentPage, aut
     { label: "Practice", ariaLabel: "Practice", href: PRACTICE_PATH, active: currentPage === "practice", icon: NotebookPen },
     { label: "Assessments", ariaLabel: "Assessments", href: ASSESSMENTS_PATH, active: currentPage === "assessments", icon: ClipboardCheck },
     { label: "Tools", ariaLabel: "Tools", href: TOOLS_PATH, active: currentPage === "tools", icon: Wrench },
-    { label: "Dashboard", ariaLabel: "Dashboard", href: DASHBOARD_PATH, active: currentPage === "learning", icon: LayoutDashboard },
   ];
   const openCatalog = (event: MouseEvent<HTMLAnchorElement>) => {
     if (onOpenCatalog && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
@@ -57,6 +56,9 @@ export default function TopBar({ onOpenCatalog, onOpenSettings, currentPage, aut
           <div className="top-bar-search"><SiteSearch /></div>
           <div className="top-bar-actions">
             <button className="top-bar-tool top-bar-search-toggle" type="button" aria-label="Search courses" aria-haspopup="dialog" onClick={() => setIsSearchOpen(true)} title="Search courses"><Search size={21} aria-hidden="true" /></button>
+            <Link href={DASHBOARD_PATH} className="top-bar-tool" aria-label="Dashboard" title="Dashboard" aria-current={currentPage === "learning" ? "page" : undefined}>
+              <LayoutDashboard size={19} aria-hidden="true" />
+            </Link>
             <QuickToolsLauncher className="top-bar-tool" />
             {auth && !auth.restoring && <SiteOptions onOpenSettings={onOpenSettings} auth={auth} />}
           </div>

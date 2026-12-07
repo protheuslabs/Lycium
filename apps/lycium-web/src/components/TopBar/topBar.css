@@ -28,7 +28,7 @@
 .top-bar-tool[aria-current="page"] { color: var(--lycium-color-accent); }
 .top-bar-login { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 42px; padding: .5rem .9rem; flex: 0 0 auto; border: 1px solid var(--lycium-color-accent); border-radius: var(--lycium-radius-button); color: white; background: var(--lycium-color-accent); font: inherit; font-size: .875rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
 .top-bar-login:hover { border-color: var(--lycium-brand-primary-hover); background: var(--lycium-brand-primary-hover); color: white; text-decoration: none; }
-.top-bar-profile { display: inline-grid; place-items: center; flex: 0 0 auto; width: 38px; height: 38px; border: 0; border-radius: 50%; background: var(--lycium-color-accent-soft); color: var(--lycium-color-accent); font: inherit; font-size: .9rem; font-weight: 750; cursor: pointer; }
+.top-bar-profile { display: inline-grid; place-items: center; flex: 0 0 auto; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%; background: var(--lycium-color-accent-soft); color: var(--lycium-color-accent); font: inherit; font-size: .9rem; font-weight: 750; line-height: 1; cursor: pointer; }
 .top-bar-profile:hover { background: var(--lycium-color-control-hover); }
 .top-bar-sign-in { display: inline-flex; align-items: center; gap: .4rem; min-height: 38px; padding: .35rem .65rem; border: 1px solid var(--lycium-color-border); border-radius: var(--lycium-radius-control); background: var(--lycium-color-surface-raised); color: var(--lycium-color-text); font: inherit; font-size: .85rem; cursor: pointer; }
 .top-bar-sign-in:hover { background: var(--lycium-color-control-hover); }
