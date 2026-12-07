@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { Activity, Atom, Calculator, Ruler, FlaskConical, Scale, Percent, Divide, Sigma, Superscript, SquareFunction, Triangle, Wind, TestTube2, Timer, LibraryBig, Zap, Cable, ArrowLeftRight, Gauge, Rotate3D, Binary, GraduationCap, AlignLeft, BookText, Dices, TrendingUp } from "lucide-react";
+import { Activity, Atom, Calculator, Ruler, FlaskConical, Scale, Percent, Divide, Sigma, Superscript, SquareFunction, Triangle, Wind, TestTube2, Timer, LibraryBig, Zap, Cable, ArrowLeftRight, Gauge, Rotate3D, Binary, GraduationCap, AlignLeft, BookText, Dices, TrendingUp, ChartNoAxesCombined, FileJson, Database, BadgeDollarSign } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import ScientificCalculator from "./ScientificCalculator";
 import UnitConverter from "./UnitConverter";
@@ -14,6 +14,7 @@ import { KinematicsUtility, NumberBaseUtility, ReynoldsNumberUtility, StressStra
 import { FinalExamGradeUtility, GpaUtility, ReadingTimeUtility, WeightedGradeUtility, WordCounterUtility } from "./AcademicUtilities";
 import { CitationFormatterUtility, LatexEquationUtility, MathSymbolPickerUtility, PomodoroTimerUtility, RandomPickerUtility } from "./AcademicAdvancedUtilities";
 import { BreakEvenUtility, CompoundInterestUtility, LoanCalculatorUtility, MarginMarkupUtility, NpvUtility } from "./FinanceUtilities";
+import { CorrelationUtility, CsvJsonUtility, InflationUtility, RandomDatasetUtility, RoiUtility } from "./DataUtilities";
 
 export type UtilityComponentProps = {
   initialInput?: string;
@@ -81,6 +82,11 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "break-even-calculator", name: "Break-even Calculator", description: "Calculate the sales volume needed to cover fixed and per-unit costs.", subject: "Business & Finance", route: "/utilities/break-even-calculator", icon: Activity, component: BreakEvenUtility, recommendations: ["practice"] },
   { id: "profit-margin-calculator", name: "Profit Margin and Markup Calculator", description: "Calculate profit, margin, and markup from revenue and cost.", subject: "Business & Finance", route: "/utilities/profit-margin-calculator", icon: Percent, component: MarginMarkupUtility, recommendations: ["practice"] },
   { id: "net-present-value", name: "Net Present Value Calculator", description: "Discount an ordered series of cash flows to calculate NPV.", subject: "Business & Finance", route: "/utilities/net-present-value", icon: TrendingUp, component: NpvUtility, recommendations: ["practice"] },
+  { id: "roi-calculator", name: "Return on Investment Calculator", description: "Calculate simple investment gain and return as a percentage of initial cost.", subject: "Business & Finance", route: "/utilities/roi-calculator", icon: BadgeDollarSign, component: RoiUtility, recommendations: ["practice"] },
+  { id: "inflation-calculator", name: "Inflation Calculator", description: "Estimate the future cost of an amount using an inflation rate you provide.", subject: "Business & Finance", route: "/utilities/inflation-calculator", icon: TrendingUp, component: InflationUtility, recommendations: ["practice"] },
+  { id: "csv-json-converter", name: "CSV and JSON Converter", description: "Convert ordinary tabular data between quoted CSV and JSON arrays of objects.", subject: "Data & Analysis", route: "/utilities/csv-json-converter", icon: FileJson, component: CsvJsonUtility, recommendations: ["practice"] },
+  { id: "random-dataset-generator", name: "Random Dataset Generator", description: "Generate reproducible uniform, normal, or integer x,y sample data.", subject: "Data & Analysis", route: "/utilities/random-dataset-generator", icon: Database, component: RandomDatasetUtility, recommendations: ["orvane"] },
+  { id: "correlation-regression", name: "Correlation and Regression Calculator", description: "Calculate Pearson correlation and a simple least-squares linear fit.", subject: "Data & Analysis", route: "/utilities/correlation-regression", icon: ChartNoAxesCombined, component: CorrelationUtility, recommendations: ["orvane"] },
 ];
 
 export function getUtility(id: string): UtilityEntry | undefined {

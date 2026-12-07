@@ -28,6 +28,7 @@ Tracks the [Utility Expansion Initiative](../tool-development.md). Items are che
 - **Academic productivity batch 2:** Citation formatter, LaTeX equation editor, mathematical symbol picker, Pomodoro timer, and random picker. Verified through 6 deterministic model tests, TypeScript, citation and MathLive browser flows, symbol search/copy, timer controls, random selection, and Chromium desktop/mobile responsive checks on 2026-12-07. Symbol picker page was inspected visually. Citation output is a basic plain-text starting point and does not model every source type or institutional variation.
 
 - **Business and finance batch 1:** Compound interest, fixed-rate loan amortization, break-even, margin/markup, and NPV. Verified with deterministic calculation tests, typechecking, result/interaction assertions, and Chromium desktop/mobile route checks on 2026-12-07. The compound-interest page was inspected visually. Assumptions are explicit: contributions occur at period end, unit economics remain constant, loans use monthly payments, and NPV cash-flow periods match the supplied discount rate.
+- **Business, finance, and data batch 2:** ROI, inflation adjustment, CSV/JSON conversion, seeded sample datasets, and Pearson correlation/simple linear regression. Verified with deterministic model tests, typechecking, conversion and repeatability assertions, analysis output checks, and Chromium desktop/mobile route checks on 2026-12-07. The converter page was inspected visually. The regression utility reuses Lycium’s graph regression code; the converter supports ordinary CSV tables and arrays of consistently shaped JSON objects with local size limits.
 
 ## Chemistry and Physics
 
@@ -75,11 +76,11 @@ Tracks the [Utility Expansion Initiative](../tool-development.md). Items are che
 - [x] Break-even calculator — fixed costs, variable costs and selling price under constant unit economics.
 - [x] Profit margin and markup calculator.
 - [x] Net present value calculator — discounted cash flows using a rate per period and time-zero initial flow.
-- [ ] Return on investment calculator.
-- [ ] Inflation calculator — purchasing power using user-supplied inflation rates.
-- [ ] CSV and JSON converter — bidirectional conversion with clear formatting controls.
-- [ ] Random dataset generator — seeded generation with configurable distributions.
-- [ ] Correlation and regression calculator — Pearson correlation and simple linear regression.
+- [x] Return on investment calculator — simple gain and return percentage relative to initial investment.
+- [x] Inflation calculator — future cost using a user-supplied rate, without presenting it as a forecast.
+- [x] CSV and JSON converter — bidirectional table conversion with quoted fields, duplicate/header validation, and bounded local processing.
+- [x] Random dataset generator — seeded uniform, normal, or integer x,y samples.
+- [x] Correlation and regression calculator — Pearson correlation and reused simple linear regression.
 
 ## Deferred or blocked items
 

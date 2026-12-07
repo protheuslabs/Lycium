@@ -1,0 +1,113 @@
+import { linearRegression, parseDatasetCsv } from "../Tools/graphDataset";
+
+const MAX_TEXT_BYTES = 1_000_000;
+const MAX_ROWS = 2_000;
+const MAX_COLUMNS = 100;
+
+function checkTextSize(text: string) {
+  if (new TextEncoder().encode(text).length > MAX_TEXT_BYTES) throw new Error("Keep conversion input under 1 MB.");
+}
+
+export function calculateRoi(initialCost: number, finalValue: number) {
+  if (![initialCost, finalValue].every(Number.isFinite) || initialCost <= 0 || finalValue < 0) throw new Error("Enter a positive initial cost and a nonnegative final value.");
+  const profit = finalValue - initialCost;
+  const percent = profit / initialCost * 100;
+  if (![profit, percent].every(Number.isFinite)) throw new Error("The return is outside the supported numeric range.");
+  return { profit, percent };
+}
+
+export function adjustForInflation(amount: number, annualInflationPercent: number, years: number) {
+  if (![amount, annualInflationPercent, years].every(Number.isFinite) || amount < 0 || annualInflationPercent <= -100 || annualInflationPercent > 1000 || !Number.isInteger(years) || years < 0 || years > 500) throw new Error("Use a nonnegative amount, an annual inflation rate above −100%, and a whole duration from 0 to 500 years.");
+  const factor = (1 + annualInflationPercent / 100) ** years;
+  const adjusted = amount * factor;
+  if (!Number.isFinite(adjusted)) throw new Error("The adjusted amount exceeds the supported numeric range.");
+  return { adjusted, factor };
+}
+
+/** RFC 4180-style CSV parser for ordinary tabular data, including escaped and multiline cells. */
+export function parseCsv(text: string): string[][] {
+  checkTextSize(text);
+  const source = text.replace(/^\uFEFF/, "");
+  const rows: string[][] = [];
+  let row: string[] = [], cell = "", quoted = false, closed = false;
+  for (let i = 0; i < source.length; i++) {
+    const char = source[i];
+    if (quoted) {
+      if (char === '"' && source[i + 1] === '"') { cell += '"'; i++; }
+      else if (char === '"') { quoted = false; closed = true; }
+      else cell += char;
+    } else if (char === '"' && !cell && !closed) quoted = true;
+    else if (char === "," || char === "\n" || char === "\r") {
+      row.push(cell); cell = ""; closed = false;
+      if (char !== ",") {
+        if (char === "\r" && source[i + 1] === "\n") i++;
+        if (row.some(value => value.length)) rows.push(row);
+        row = [];
+        if (rows.length > MAX_ROWS + 1) throw new Error(`CSV is limited to ${MAX_ROWS} data rows.`);
+      }
+    } else {
+      if (closed && !/\s/.test(char)) throw new Error("Unexpected text after a quoted CSV cell.");
+      cell += char;
+    }
+  }
+  if (quoted) throw new Error("CSV contains an unclosed quoted cell.");
+  row.push(cell);
+  if (row.some(value => value.length)) rows.push(row);
+  if (!rows.length || rows.length > MAX_ROWS + 1) throw new Error(`Enter a CSV table with 1 to ${MAX_ROWS} data rows.`);
+  const width = rows[0].length;
+  if (!width || width > MAX_COLUMNS || rows.some(record => record.length !== width)) throw new Error(`CSV rows must have the same 1 to ${MAX_COLUMNS} columns.`);
+  return rows;
+}
+
+export function csvToJson(text: string): string {
+  const [header, ...records] = parseCsv(text);
+  const names = header.map(value => value.trim());
+  if (names.some(name => !name) || new Set(names).size !== names.length) throw new Error("CSV header names must be nonempty and unique.");
+  if (!records.length) throw new Error("CSV needs a header and at least one data row.");
+  return JSON.stringify(records.map(record => Object.fromEntries(names.map((name, index) => [name, record[index]]))), null, 2);
+}
+
+function csvCell(value: unknown): string {
+  const text = value === null ? "" : typeof value === "string" ? value : JSON.stringify(value);
+  return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+}
+
+export function jsonToCsv(text: string): string {
+  checkTextSize(text);
+  const value: unknown = JSON.parse(text);
+  if (!Array.isArray(value) || !value.length || value.length > MAX_ROWS || value.some(row => !row || typeof row !== "object" || Array.isArray(row))) throw new Error(`JSON must be an array of 1 to ${MAX_ROWS} objects.`);
+  const keys = Object.keys(value[0] as Record<string, unknown>);
+  if (!keys.length || keys.length > MAX_COLUMNS || value.some(row => JSON.stringify(Object.keys(row as object)) !== JSON.stringify(keys))) throw new Error("Every object must have the same 1 to 100 properties in the same order.");
+  return [keys.map(csvCell).join(","), ...value.map(row => keys.map(key => csvCell((row as Record<string, unknown>)[key])).join(","))].join("\r\n");
+}
+
+function seedNumber(seed: string): number {
+  let value = 2166136261;
+  for (let i = 0; i < seed.length; i++) value = Math.imul(value ^ seed.charCodeAt(i), 16777619);
+  return value >>> 0;
+}
+
+/** Deterministic seeded pseudo-random generator; no network or platform randomness. */
+export function generateDataset(seed: string, rows: number, distribution: "uniform" | "normal" | "integer") {
+  if (!seed.trim() || seed.length > 80 || !Number.isInteger(rows) || rows < 1 || rows > 1000) throw new Error("Enter a seed (1–80 characters) and a whole row count from 1 to 1,000.");
+  let state = seedNumber(seed);
+  const random = () => { state = (state + 0x6D2B79F5) | 0; let t = Math.imul(state ^ (state >>> 15), 1 | state); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const values = Array.from({ length: rows }, () => {
+    if (distribution === "normal") { const a = Math.max(random(), Number.EPSILON), b = random(); return Math.sqrt(-2 * Math.log(a)) * Math.cos(2 * Math.PI * b); }
+    const uniform = random();
+    return distribution === "integer" ? Math.floor(uniform * 101) : uniform;
+  });
+  return values.map((y, index) => ({ x: index + 1, y }));
+}
+
+export function analyzeLinearData(csv: string) {
+  const { xLabel, yLabel, rows } = parseDatasetCsv(csv);
+  const points = rows.map(({ x, y }) => [Number(x), Number(y)] as [number, number]);
+  const fit = linearRegression(points);
+  if (!fit) throw new Error("Provide at least two points with different x values.");
+  const meanX = points.reduce((sum, [x]) => sum + x / points.length, 0), meanY = points.reduce((sum, [, y]) => sum + y / points.length, 0);
+  const covariance = points.reduce((sum, [x, y]) => sum + (x - meanX) * (y - meanY), 0);
+  const spreadX = points.reduce((sum, [x]) => sum + (x - meanX) ** 2, 0), spreadY = points.reduce((sum, [, y]) => sum + (y - meanY) ** 2, 0);
+  if (!(spreadY > 0)) throw new Error("Correlation is undefined when all y values are identical.");
+  return { ...fit, correlation: covariance / Math.sqrt(spreadX * spreadY), xLabel, yLabel, count: points.length };
+}

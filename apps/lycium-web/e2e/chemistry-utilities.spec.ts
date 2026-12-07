@@ -292,6 +292,41 @@ test("finance utilities project balances, loan payments, margins, break-even, an
   await expect(page.locator(".utility-chem-result output")).toHaveText("$17.63 NPV");
 });
 
+test("data utilities convert tables, generate seeded samples, and analyze paired data", async ({ page }) => {
+  await page.goto("/Lycium/utilities/roi-calculator");
+  await expect(page.locator(".utility-chem-result output")).toHaveText("25.00% ROI");
+  await page.goto("/Lycium/utilities/inflation-calculator");
+  await expect(page.locator(".utility-chem-result output")).toHaveText("$134.39");
+
+  await page.goto("/Lycium/utilities/csv-json-converter");
+  await expect(page.getByLabel("JSON output")).toHaveValue(/"name": "Ada"/);
+  await expect(page.getByLabel("JSON output")).toHaveValue(/"Uses commas, carefully"/);
+  await page.getByLabel("Conversion direction").selectOption("json-csv");
+  await expect(page.getByLabel("CSV output")).toHaveValue(/"Said ""great work"""/);
+
+  await page.goto("/Lycium/utilities/random-dataset-generator");
+  const preview = page.getByLabel("CSV preview (first 10 rows)");
+  const initialData = await preview.inputValue();
+  await page.getByLabel("Seed").fill("different-seed");
+  await expect(preview).not.toHaveValue(initialData);
+  await page.getByLabel("Seed").fill("lycium-demo");
+  await expect(preview).toHaveValue(initialData);
+
+  await page.goto("/Lycium/utilities/correlation-regression");
+  await expect(page.locator(".utility-chem-result output")).toHaveText(/^r = 0\.981/);
+  await expect(page.getByText("y = 1.9000x + 0.0000")).toBeVisible();
+});
+
+test("finance and data utilities fit narrow screens", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  for (const utility of ["roi-calculator", "inflation-calculator", "csv-json-converter", "random-dataset-generator", "correlation-regression"]) {
+    await page.goto(`/Lycium/utilities/${utility}`);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.locator(".utility-page-workspace")).toBeInViewport();
+    expect(await page.locator("body").evaluate(element => element.scrollWidth <= window.innerWidth)).toBe(true);
+  }
+});
+
 test("chemistry utility inputs remain usable at a narrow viewport", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/Lycium/utilities/dilution");
