@@ -189,19 +189,14 @@ test("engineering utilities solve circuit values and decode resistor bands", asy
   await expect(page.locator(".utility-chem-result output")).toHaveText("24 W");
 });
 
-test("engineering utilities fit narrow screens and open from Quick Tools", async ({ page }) => {
+test("engineering utilities fit narrow screens and retain direct routes", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   for (const utility of ["ohms-law", "resistor-color-code", "resistance-calculator", "voltage-divider", "electrical-power"]) {
     await page.goto(`/Lycium/utilities/${utility}`);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.locator(".utility-page-workspace")).toBeInViewport();
     expect(await page.locator("body").evaluate(element => element.scrollWidth <= window.innerWidth), `${utility} should not overflow horizontally`).toBe(true);
   }
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto("/Lycium/tools");
-  await page.getByRole("button", { name: "Quick Tools" }).click();
-  await page.getByRole("textbox", { name: "Search utilities" }).fill("resistor color code");
-  await page.getByRole("button", { name: "Open Resistor Color Code Decoder", exact: true }).click();
-  await expect(page.getByRole("dialog", { name: "Resistor Color Code Decoder" }).locator(".utility-chem-result output")).toHaveText("1 kΩ ±5%");
 });
 
 test("chemistry utility inputs remain usable at a narrow viewport", async ({ page }) => {

@@ -21,6 +21,7 @@ Tracks the [Utility Expansion Initiative](../tool-development.md). Items are che
 - **Mathematics batch 1:** Fraction calculator, percentage calculator, scientific notation converter, significant figures calculator, and quadratic equation solver. Verified through deterministic domain tests, direct routes, Quick Tools popup search/use, and desktop/mobile responsive browser checks on 2026-12-07.
 - **Mathematics batch 2:** Simultaneous equation solver, matrix calculator, vector calculator, descriptive statistics calculator, and probability distribution calculator. Verified through deterministic domain tests, direct routes, Quick Tools discovery/use, validation flows, and desktop/mobile browser checks on 2026-12-07.
 - **Chemistry batch 2:** Empirical formula calculator, ideal gas law calculator, pH calculator, half-life calculator, and physical constants reference. Verified through deterministic domain tests, direct routes, Quick Tools search/open, validation flows, and desktop/mobile browser checks on 2026-12-07.
+- **Engineering batch 1:** Ohm’s law, resistor color code, series/parallel resistance, voltage divider, and electrical power. Verified through 10 deterministic domain tests, TypeScript, direct route calculations, and Chromium desktop/mobile responsive browser checks on 2026-12-07. Quick Tools popup behavior was not included because the public Tools directory exposes that launcher only to authenticated sessions.
 
 ## Chemistry and Physics
 
@@ -37,11 +38,11 @@ Tracks the [Utility Expansion Initiative](../tool-development.md). Items are che
 
 ## Engineering
 
-- [ ] Ohm's law calculator — voltage, current and resistance.
-- [ ] Resistor color code decoder — common four-, five- and six-band resistors.
-- [ ] Resistance calculator — series and parallel resistance.
-- [ ] Voltage divider calculator — output voltage and resistor relationships under stated circuit assumptions.
-- [ ] Electrical power calculator — power, current, voltage and resistance.
+- [x] Ohm's law calculator — voltage, current and resistance.
+- [x] Resistor color code decoder — common four-, five- and six-band resistors.
+- [x] Resistance calculator — series and parallel resistance.
+- [x] Voltage divider calculator — output voltage and resistor relationships under stated circuit assumptions.
+- [x] Electrical power calculator — power, current, voltage and resistance.
 - [ ] Kinematics calculator — constant-acceleration equations.
 - [ ] Torque calculator — force, lever arm and angle.
 - [ ] Stress and strain calculator — mechanical stress, strain and elastic modulus.
