@@ -1,0 +1,55 @@
+import { describe, expect, it } from "vitest";
+import { calculateEmpiricalFormula, solveGasLaw, solveHalfLife, solvePH } from "./chemistryReferenceUtilityModel";
+
+describe("empirical formula calculation", () => {
+  it("uses the shared atomic weights and reduces a percentage composition", () => {
+    expect(calculateEmpiricalFormula("C, H, O", [40, 6.72, 53.28], "percent")).toBe("CH2O");
+    expect(calculateEmpiricalFormula("H, O", [2, 16], "mass")).toBe("H2O");
+  });
+  it("rejects duplicate symbols, invalid percentages, and ambiguous ratios", () => {
+    expect(() => calculateEmpiricalFormula("C,C", [50, 50], "percent")).toThrow("only once");
+    expect(() => calculateEmpiricalFormula("C,H", [20, 20], "percent")).toThrow("sum to approximately 100%");
+    expect(() => calculateEmpiricalFormula("C,H", [99.9999, 0.0001], "percent")).toThrow("does not fit");
+  });
+});
+
+describe("ideal gas law", () => {
+  it("solves each variable using a consistent kPa·L unit set", () => {
+    const known = { pressure: null, volume: 24.6, moles: 1, temperature: 298.15 };
+    expect(solveGasLaw("pressure", known)).toBeCloseTo(100.76, 1);
+    expect(solveGasLaw("volume", { pressure: 101.325, volume: null, moles: 1, temperature: 273.15 })).toBeCloseTo(22.414, 2);
+    expect(solveGasLaw("moles", { pressure: 101.325, volume: 22.414, moles: null, temperature: 273.15 })).toBeCloseTo(1, 2);
+    expect(solveGasLaw("temperature", { pressure: 101.325, volume: 22.414, moles: 1, temperature: null })).toBeCloseTo(273.15, 1);
+  });
+  it("requires exactly three positive known values", () => {
+    expect(() => solveGasLaw("pressure", { pressure: null, volume: null, moles: 1, temperature: 298 })).toThrow("exactly the three");
+    expect(() => solveGasLaw("pressure", { pressure: null, volume: 0, moles: 1, temperature: 298 })).toThrow("greater than zero");
+  });
+});
+
+describe("aqueous pH calculator", () => {
+  it("converts among pH, pOH, and ion concentrations at 25 C", () => {
+    expect(solvePH("ph", { ph: null, poh: 4, hydrogen: null, hydroxide: null })).toBe(10);
+    expect(solvePH("hydrogen", { ph: 3, poh: null, hydrogen: null, hydroxide: null })).toBeCloseTo(1e-3);
+    expect(solvePH("hydroxide", { ph: null, poh: 3, hydrogen: null, hydroxide: null })).toBeCloseTo(1e-3);
+    expect(solvePH("poh", { ph: null, poh: null, hydrogen: 1e-7, hydroxide: null })).toBeCloseTo(7);
+  });
+  it("rejects nonpositive concentration and ambiguous inputs", () => {
+    expect(() => solvePH("ph", { ph: null, poh: null, hydrogen: 0, hydroxide: null })).toThrow("greater than zero");
+    expect(() => solvePH("ph", { ph: 7, poh: 7, hydrogen: null, hydroxide: null })).toThrow("exactly one");
+  });
+});
+
+describe("half-life calculation", () => {
+  it("solves decay and inverse relationships", () => {
+    expect(solveHalfLife("remaining", { initial: 100, remaining: null, time: 10, halfLife: 5 })).toBeCloseTo(25);
+    expect(solveHalfLife("initial", { initial: null, remaining: 25, time: 10, halfLife: 5 })).toBeCloseTo(100);
+    expect(solveHalfLife("time", { initial: 100, remaining: 25, time: null, halfLife: 5 })).toBeCloseTo(10);
+    expect(solveHalfLife("halfLife", { initial: 100, remaining: 25, time: 10, halfLife: null })).toBeCloseTo(5);
+  });
+  it("rejects growth and undefined half-life", () => {
+    expect(solveHalfLife("remaining", { initial: 10, remaining: null, time: 2, halfLife: 1 })).toBeCloseTo(2.5);
+    expect(() => solveHalfLife("halfLife", { initial: 10, remaining: 10, time: 0, halfLife: null })).toThrow("outside the supported");
+    expect(() => solveHalfLife("time", { initial: 10, remaining: 11, time: null, halfLife: 1 })).toThrow("cannot exceed");
+  });
+});

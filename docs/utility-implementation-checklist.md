@@ -20,6 +20,7 @@ Tracks the [Utility Expansion Initiative](../tool-development.md). Items are che
 - **Chemistry batch 1:** Molar mass calculator, mole-to-mass converter, molarity calculator, dilution calculator, and chemical equation balancer. Verified through deterministic domain tests, standalone routes, Quick Tools discovery/use, and desktop/mobile browser checks on 2026-12-07.
 - **Mathematics batch 1:** Fraction calculator, percentage calculator, scientific notation converter, significant figures calculator, and quadratic equation solver. Verified through deterministic domain tests, direct routes, Quick Tools popup search/use, and desktop/mobile responsive browser checks on 2026-12-07.
 - **Mathematics batch 2:** Simultaneous equation solver, matrix calculator, vector calculator, descriptive statistics calculator, and probability distribution calculator. Verified through deterministic domain tests, direct routes, Quick Tools discovery/use, validation flows, and desktop/mobile browser checks on 2026-12-07.
+- **Chemistry batch 2:** Empirical formula calculator, ideal gas law calculator, pH calculator, half-life calculator, and physical constants reference. Verified through deterministic domain tests, direct routes, Quick Tools search/open, validation flows, and desktop/mobile browser checks on 2026-12-07.
 
 ## Chemistry and Physics
 
@@ -28,11 +29,11 @@ Tracks the [Utility Expansion Initiative](../tool-development.md). Items are che
 - [x] Molarity calculator — concentration, solute quantity and solution volume.
 - [x] Dilution calculator — C₁V₁ = C₂V₂.
 - [x] Chemical equation balancer — integer stoichiometric coefficients and conservation validation.
-- [ ] Empirical formula calculator — elemental masses or percentages to simplest mole ratios, with transparent rounding assumptions.
-- [ ] Ideal gas law calculator — solve for pressure, volume, amount or temperature.
-- [ ] pH calculator — pH, pOH, hydrogen ion and hydroxide ion concentrations, with applicable assumptions stated.
-- [ ] Half-life calculator — initial quantity, remaining quantity, elapsed time and half-life.
-- [ ] Physical constants reference — searchable scientific constants, units and provenance.
+- [x] Empirical formula calculator — elemental masses or percentages to simplest mole ratios, with transparent rounding assumptions.
+- [x] Ideal gas law calculator — solve for pressure, volume, amount or temperature.
+- [x] pH calculator — pH, pOH, hydrogen ion and hydroxide ion concentrations, with applicable assumptions stated.
+- [x] Half-life calculator — initial quantity, remaining quantity, elapsed time and half-life.
+- [x] Physical constants reference — searchable scientific constants, units and provenance.
 
 ## Engineering
 

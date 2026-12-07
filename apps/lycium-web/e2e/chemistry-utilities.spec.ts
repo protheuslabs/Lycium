@@ -121,6 +121,51 @@ test("analysis utility layouts fit desktop and narrow viewports", async ({ page 
   }
 });
 
+test("chemistry reference utilities calculate, explain assumptions, and surface invalid inputs", async ({ page }) => {
+  await page.goto("/Lycium/utilities/empirical-formula");
+  await expect(page.locator(".utility-chem-result output")).toHaveText("CH2O");
+  await page.getByLabel("Composition type").selectOption("mass");
+  await expect(page.getByRole("textbox", { name: "Element masses (g)" })).toBeVisible();
+  await page.getByLabel("Element symbols (same order)").fill("H, O");
+  await page.getByRole("textbox", { name: "Element masses (g)" }).fill("2, 16");
+  await expect(page.locator(".utility-chem-result output")).toHaveText("H2O");
+
+  await page.goto("/Lycium/utilities/ideal-gas-law");
+  await expect(page.locator(".utility-chem-result output")).toHaveText("100.7706 kPa");
+  await page.getByLabel("Volume (L)").fill("0");
+  await expect(page.locator(".utility-chemistry [role='alert']")).toContainText("greater than zero");
+
+  await page.goto("/Lycium/utilities/ph-calculator");
+  await expect(page.locator(".utility-chem-result output")).toHaveText("pH = 10");
+  await page.getByLabel("Solve for").selectOption("hydrogen");
+  await page.getByLabel("[H⁺] (mol/L)").fill("0");
+  await expect(page.locator(".utility-chemistry [role='alert']")).toContainText("greater than zero");
+
+  await page.goto("/Lycium/utilities/half-life-calculator");
+  await expect(page.locator(".utility-chem-result output")).toHaveText("25");
+
+  await page.goto("/Lycium/utilities/physical-constants");
+  await expect(page.getByText("299,792,458", { exact: false })).toBeVisible();
+  await page.getByLabel("Search constants").fill("Planck");
+  await expect(page.getByText("6.62607015 × 10⁻³⁴", { exact: false })).toBeVisible();
+  await expect(page.getByText("Elementary charge")).toHaveCount(0);
+
+  await page.goto("/Lycium/utilities/scientific-calculator");
+  await page.getByRole("button", { name: "Quick Tools" }).click();
+  await page.getByRole("textbox", { name: "Search utilities" }).fill("ideal gas law");
+  await page.getByRole("button", { name: "Open Ideal Gas Law Calculator", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Ideal Gas Law Calculator" }).locator(".utility-chem-result output")).toHaveText("100.7706 kPa");
+});
+
+test("chemistry reference utility pages fit mobile viewports", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  for (const utility of ["empirical-formula", "ideal-gas-law", "ph-calculator", "half-life-calculator", "physical-constants"]) {
+    await page.goto(`/Lycium/utilities/${utility}`);
+    await expect(page.locator(".utility-page-workspace")).toBeInViewport();
+    expect(await page.locator("body").evaluate(element => element.scrollWidth <= window.innerWidth), `${utility} should not overflow horizontally`).toBe(true);
+  }
+});
+
 test("chemistry utility inputs remain usable at a narrow viewport", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/Lycium/utilities/dilution");

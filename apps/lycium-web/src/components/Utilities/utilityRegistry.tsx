@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { Activity, Atom, Calculator, Ruler, FlaskConical, Scale, Percent, Divide, Sigma, Superscript, SquareFunction, Triangle } from "lucide-react";
+import { Activity, Atom, Calculator, Ruler, FlaskConical, Scale, Percent, Divide, Sigma, Superscript, SquareFunction, Triangle, Wind, TestTube2, Timer, LibraryBig } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import ScientificCalculator from "./ScientificCalculator";
 import UnitConverter from "./UnitConverter";
@@ -8,6 +8,7 @@ import type { UnitCategory } from "./utilityModel";
 import { DilutionUtility, EquationBalancerUtility, MolarMassUtility, MolarityUtility, MoleMassUtility } from "./ChemistryUtilities";
 import { FractionCalculatorUtility, PercentageCalculatorUtility, QuadraticSolverUtility, ScientificNotationUtility, SignificantFiguresUtility } from "./MathUtilities";
 import { DescriptiveStatisticsUtility, MatrixCalculatorUtility, ProbabilityDistributionUtility, SimultaneousEquationUtility, VectorCalculatorUtility } from "./MathAnalysisUtilities";
+import { EmpiricalFormulaUtility, HalfLifeUtility, IdealGasUtility, PHUtility, PhysicalConstantsUtility } from "./ChemistryReferenceUtilities";
 
 export type UtilityComponentProps = {
   initialInput?: string;
@@ -45,6 +46,11 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "vector-calculator", name: "Vector Calculator", description: "Calculate vector magnitude, normalization, products, and angles in 3D.", subject: "Mathematics", route: "/utilities/vector-calculator", icon: Triangle, component: VectorCalculatorUtility, recommendations: ["orvane", "reaction"] },
   { id: "descriptive-statistics", name: "Descriptive Statistics Calculator", description: "Summarize numerical data with center, spread, modes, and quartiles.", subject: "Mathematics", route: "/utilities/descriptive-statistics", icon: Sigma, component: DescriptiveStatisticsUtility, recommendations: ["orvane", "practice"] },
   { id: "probability-distributions", name: "Probability Distribution Calculator", description: "Explore common discrete and continuous probability distributions.", subject: "Mathematics", route: "/utilities/probability-distributions", icon: Activity, component: ProbabilityDistributionUtility, recommendations: ["orvane", "practice"] },
+  { id: "empirical-formula", name: "Empirical Formula Calculator", description: "Determine a simplest whole-number formula from elemental composition.", subject: "Chemistry", route: "/utilities/empirical-formula", icon: FlaskConical, component: EmpiricalFormulaUtility, recommendations: ["reaction", "practice"] },
+  { id: "ideal-gas-law", name: "Ideal Gas Law Calculator", description: "Solve pressure, volume, amount, or absolute temperature using PV = nRT.", subject: "Chemistry", route: "/utilities/ideal-gas-law", icon: Wind, component: IdealGasUtility, recommendations: ["reaction", "practice"] },
+  { id: "ph-calculator", name: "pH Calculator", description: "Relate pH, pOH, and hydrogen or hydroxide ion concentrations.", subject: "Chemistry", route: "/utilities/ph-calculator", icon: TestTube2, component: PHUtility, recommendations: ["reaction", "practice"] },
+  { id: "half-life-calculator", name: "Half-life Calculator", description: "Calculate exponential decay from initial quantity, time, and half-life.", subject: "Chemistry", route: "/utilities/half-life-calculator", icon: Timer, component: HalfLifeUtility, recommendations: ["atom", "practice"] },
+  { id: "physical-constants", name: "Physical Constants Reference", description: "Search SI defining constants and selected conventional values.", subject: "Science", route: "/utilities/physical-constants", icon: LibraryBig, component: PhysicalConstantsUtility, recommendations: ["orvane", "reaction", "practice"] },
 ];
 
 export function getUtility(id: string): UtilityEntry | undefined {
