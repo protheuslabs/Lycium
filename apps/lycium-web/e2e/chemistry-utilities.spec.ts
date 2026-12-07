@@ -191,7 +191,7 @@ test("engineering utilities solve circuit values and decode resistor bands", asy
 
 test("engineering utilities fit narrow screens and retain direct routes", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  for (const utility of ["ohms-law", "resistor-color-code", "resistance-calculator", "voltage-divider", "electrical-power", "kinematics-calculator", "torque-calculator", "stress-strain-calculator", "reynolds-number", "number-base-converter"]) {
+  for (const utility of ["ohms-law", "resistor-color-code", "resistance-calculator", "voltage-divider", "electrical-power", "kinematics-calculator", "torque-calculator", "stress-strain-calculator", "reynolds-number", "number-base-converter", "gpa-calculator", "weighted-grade-calculator", "final-exam-grade-calculator", "word-counter", "reading-time-estimator"]) {
     await page.goto(`/Lycium/utilities/${utility}`);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.locator(".utility-page-workspace")).toBeInViewport();
@@ -219,6 +219,29 @@ test("engineering mechanics and number utilities produce reference results", asy
   await page.getByLabel("From base").selectOption("2");
   await page.getByLabel("Whole number").fill("102");
   await expect(page.locator(".utility-chemistry p[role='alert']")).toContainText("not valid in base 2");
+});
+
+test("academic utilities calculate and validate grade and writing estimates", async ({ page }) => {
+  await page.goto("/Lycium/utilities/gpa-calculator");
+  await expect(page.locator(".utility-chem-result output")).toHaveText("3.63 GPA");
+  await page.getByLabel("Grading scale").selectOption("4.3");
+  await page.getByLabel("Course grades (comma-separated)").fill("A+");
+  await page.getByLabel("Course credits in matching order").fill("3");
+  await expect(page.locator(".utility-chem-result output")).toHaveText("4.3 GPA");
+
+  await page.goto("/Lycium/utilities/weighted-grade-calculator");
+  await expect(page.locator(".utility-chem-result output")).toHaveText("87%");
+  await page.getByLabel("Category weights (%)").fill("40, 50");
+  await expect(page.locator(".utility-chemistry p[role='alert']")).toContainText("sum to 100 percent");
+
+  await page.goto("/Lycium/utilities/final-exam-grade-calculator");
+  await expect(page.locator(".utility-chem-result output")).toContainText("110% needed");
+  await page.goto("/Lycium/utilities/word-counter");
+  await page.getByLabel("Text to count").fill("Three words here.\n\nTwo more!");
+  await expect(page.locator(".utility-word-counts > div").first().locator("strong")).toHaveText("5");
+  await page.goto("/Lycium/utilities/reading-time-estimator");
+  await expect(page.locator(".utility-word-counts > div").nth(0).locator("strong")).toHaveText("4 min 33 sec");
+  await expect(page.locator(".utility-word-counts > div").nth(1).locator("strong")).toHaveText("7 min 42 sec");
 });
 
 test("chemistry utility inputs remain usable at a narrow viewport", async ({ page }) => {

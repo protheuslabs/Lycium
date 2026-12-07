@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { Activity, Atom, Calculator, Ruler, FlaskConical, Scale, Percent, Divide, Sigma, Superscript, SquareFunction, Triangle, Wind, TestTube2, Timer, LibraryBig, Zap, Cable, ArrowLeftRight, Gauge, Rotate3D, Binary } from "lucide-react";
+import { Activity, Atom, Calculator, Ruler, FlaskConical, Scale, Percent, Divide, Sigma, Superscript, SquareFunction, Triangle, Wind, TestTube2, Timer, LibraryBig, Zap, Cable, ArrowLeftRight, Gauge, Rotate3D, Binary, GraduationCap, AlignLeft } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import ScientificCalculator from "./ScientificCalculator";
 import UnitConverter from "./UnitConverter";
@@ -11,6 +11,7 @@ import { DescriptiveStatisticsUtility, MatrixCalculatorUtility, ProbabilityDistr
 import { EmpiricalFormulaUtility, HalfLifeUtility, IdealGasUtility, PHUtility, PhysicalConstantsUtility } from "./ChemistryReferenceUtilities";
 import { ElectricalPowerUtility, OhmsLawUtility, ResistanceUtility, ResistorColorCodeUtility, VoltageDividerUtility } from "./EngineeringUtilities";
 import { KinematicsUtility, NumberBaseUtility, ReynoldsNumberUtility, StressStrainUtility, TorqueUtility } from "./EngineeringMechanicsUtilities";
+import { FinalExamGradeUtility, GpaUtility, ReadingTimeUtility, WeightedGradeUtility, WordCounterUtility } from "./AcademicUtilities";
 
 export type UtilityComponentProps = {
   initialInput?: string;
@@ -63,6 +64,11 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "stress-strain-calculator", name: "Stress and Strain Calculator", description: "Calculate engineering stress, strain, and Young’s modulus from specimen measurements.", subject: "Engineering", route: "/utilities/stress-strain-calculator", icon: Gauge, component: StressStrainUtility, recommendations: ["practice"] },
   { id: "reynolds-number", name: "Reynolds Number Calculator", description: "Estimate internal pipe flow Reynolds number and regime from fluid properties.", subject: "Engineering", route: "/utilities/reynolds-number", icon: Wind, component: ReynoldsNumberUtility, recommendations: ["practice"] },
   { id: "number-base-converter", name: "Number Base Converter", description: "Convert exact whole numbers between binary, octal, decimal, and hexadecimal.", subject: "Mathematics", route: "/utilities/number-base-converter", icon: Binary, component: NumberBaseUtility, recommendations: ["orvane", "practice"] },
+  { id: "gpa-calculator", name: "GPA Calculator", description: "Calculate credit-weighted GPA using a selectable common grading scale.", subject: "Study & Teaching", route: "/utilities/gpa-calculator", icon: GraduationCap, component: GpaUtility, recommendations: ["practice"] },
+  { id: "weighted-grade-calculator", name: "Weighted Grade Calculator", description: "Calculate a course grade from category scores and weights totaling 100%.", subject: "Study & Teaching", route: "/utilities/weighted-grade-calculator", icon: Percent, component: WeightedGradeUtility, recommendations: ["practice"] },
+  { id: "final-exam-grade-calculator", name: "Final Exam Grade Calculator", description: "Estimate the final exam score needed to reach a target course grade.", subject: "Study & Teaching", route: "/utilities/final-exam-grade-calculator", icon: Sigma, component: FinalExamGradeUtility, recommendations: ["practice"] },
+  { id: "word-counter", name: "Word and Character Counter", description: "Count words, characters, sentences, and paragraphs in text.", subject: "Study & Teaching", route: "/utilities/word-counter", icon: AlignLeft, component: WordCounterUtility, recommendations: ["practice"] },
+  { id: "reading-time-estimator", name: "Reading and Speaking Time Estimator", description: "Estimate reading and narration time at configurable word-per-minute rates.", subject: "Study & Teaching", route: "/utilities/reading-time-estimator", icon: Timer, component: ReadingTimeUtility, recommendations: ["practice"] },
 ];
 
 export function getUtility(id: string): UtilityEntry | undefined {

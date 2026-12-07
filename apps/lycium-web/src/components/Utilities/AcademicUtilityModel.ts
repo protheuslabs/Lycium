@@ -1,0 +1,43 @@
+export type GradeScale = "4.0" | "4.3" | "5.0";
+const gradePoints: Record<GradeScale, Record<string, number>> = {
+  "4.0": { "A+":4,"A":4,"A-":3.7,"B+":3.3,"B":3,"B-":2.7,"C+":2.3,"C":2,"C-":1.7,"D+":1.3,"D":1,"D-":.7,"F":0 },
+  "4.3": { "A+":4.3,"A":4,"A-":3.7,"B+":3.3,"B":3,"B-":2.7,"C+":2.3,"C":2,"C-":1.7,"D+":1.3,"D":1,"D-":.7,"F":0 },
+  "5.0": { "A+":5,"A":4.7,"A-":4.3,"B+":4,"B":3.7,"B-":3.3,"C+":3,"C":2.7,"C-":2.3,"D+":2,"D":1.7,"D-":1.3,"F":0 },
+};
+export function calculateGpa(gradesInput: string, creditsInput: string, scale: GradeScale) {
+  const grades = gradesInput.split(/[\s,;]+/).filter(Boolean).map(grade => grade.toUpperCase());
+  const credits = creditsInput.split(/[\s,;]+/).filter(Boolean).map(Number);
+  if (!grades.length || grades.length !== credits.length) throw new Error("Enter one credit value for each course grade.");
+  if (credits.some(value => !Number.isFinite(value) || value <= 0)) throw new Error("Credits must be finite values greater than zero.");
+  const points = gradePoints[scale];
+  if (grades.some(grade => points[grade] === undefined)) throw new Error(`Use letter grades supported by the ${scale} scale (A+ through F).`);
+  return grades.reduce((total, grade, index) => total + points[grade]! * credits[index]!, 0) / credits.reduce((sum, credit) => sum + credit, 0);
+}
+
+export function calculateWeightedGrade(scoresInput: string, weightsInput: string) {
+  const scores = scoresInput.split(/[\s,;]+/).filter(Boolean).map(Number);
+  const weights = weightsInput.split(/[\s,;]+/).filter(Boolean).map(Number);
+  if (!scores.length || scores.length !== weights.length) throw new Error("Enter one weight for each category score.");
+  if (scores.some(value => !Number.isFinite(value) || value < 0 || value > 100)) throw new Error("Scores must be between 0 and 100 percent.");
+  if (weights.some(value => !Number.isFinite(value) || value < 0) || Math.abs(weights.reduce((sum, value) => sum + value, 0) - 100) > 1e-8) throw new Error("Category weights must be nonnegative and sum to 100 percent.");
+  return scores.reduce((sum, score, index) => sum + score * weights[index]!, 0) / 100;
+}
+
+export function requiredFinalExamScore(targetPercent: number, currentPercent: number, completedWeightPercent: number, finalWeightPercent: number) {
+  if (![targetPercent, currentPercent, completedWeightPercent, finalWeightPercent].every(Number.isFinite) || targetPercent < 0 || targetPercent > 100 || currentPercent < 0 || currentPercent > 100 || completedWeightPercent < 0 || finalWeightPercent <= 0 || Math.abs(completedWeightPercent + finalWeightPercent - 100) > 1e-8) throw new Error("Enter valid percentages; completed and final weights must total 100%.");
+  return (targetPercent - currentPercent * completedWeightPercent / 100) / (finalWeightPercent / 100);
+}
+
+export function countText(text: string) {
+  const words = text.match(/[\p{L}\p{N}][\p{L}\p{M}\p{N}'’_-]*(?:[.,][\p{N}]+)*/gu) ?? [];
+  const sentences = text.trim() ? (text.trim().match(/[^.!?]+(?:[.!?]+|$)/g) ?? []).filter(value => /[\p{L}\p{N}]/u.test(value)).length : 0;
+  const paragraphs = text.trim() ? text.trim().split(/\n\s*\n/).filter(value => value.trim()).length : 0;
+  return { words: words.length, characters: text.length, charactersWithoutSpaces: [...text].filter(character => !/\s/u.test(character)).length, sentences, paragraphs };
+}
+
+export function estimateDuration(words: number, wordsPerMinute: number) {
+  if (!Number.isFinite(words) || !Number.isInteger(words) || words < 0 || !Number.isFinite(wordsPerMinute) || wordsPerMinute <= 0) throw new Error("Word count must be a nonnegative whole number and rate must be positive.");
+  const minutes = words / wordsPerMinute;
+  const seconds = Math.round(minutes * 60);
+  return { minutes, seconds: minutes * 60, display: `${Math.floor(seconds / 60)} min ${seconds % 60} sec` };
+}

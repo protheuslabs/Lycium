@@ -1,0 +1,46 @@
+import { describe, expect, it } from "vitest";
+import { calculateGpa, calculateWeightedGrade, countText, estimateDuration, requiredFinalExamScore } from "./AcademicUtilityModel";
+
+describe("GPA calculation", () => {
+  it("supports credit weighting and selectable grade scales", () => {
+    expect(calculateGpa("A, B", "3, 1", "4.0")).toBe(3.75);
+    expect(calculateGpa("A+", "3", "4.3")).toBe(4.3);
+  });
+  it("rejects unknown grades and mismatched credits", () => {
+    expect(() => calculateGpa("A, Z", "3, 3", "4.0")).toThrow("Use letter grades");
+    expect(() => calculateGpa("A, B", "3", "4.0")).toThrow("one credit value");
+  });
+});
+
+describe("weighted course grades", () => {
+  it("calculates a weighted mean only when the weights total 100", () => {
+    expect(calculateWeightedGrade("90, 80", "40, 60")).toBe(84);
+    expect(() => calculateWeightedGrade("90,80", "40,50")).toThrow("sum to 100");
+  });
+  it("validates score and weight ranges", () => {
+    expect(() => calculateWeightedGrade("110", "100")).toThrow("between 0 and 100");
+    expect(() => calculateWeightedGrade("90", "100,0")).toThrow("one weight");
+  });
+});
+
+describe("required final-exam grade", () => {
+  it("calculates attainable and unattainable target scores", () => {
+    expect(requiredFinalExamScore(90, 85, 80, 20)).toBe(110);
+    expect(requiredFinalExamScore(80, 85, 80, 20)).toBe(60);
+    expect(requiredFinalExamScore(60, 85, 80, 20)).toBe(-40);
+  });
+  it("requires valid course and exam weights", () => {
+    expect(() => requiredFinalExamScore(90, 85, 70, 20)).toThrow("total 100%");
+  });
+});
+
+describe("text counts and time estimates", () => {
+  it("counts Unicode words, characters, sentences, and paragraphs", () => {
+    expect(countText("Café molecules.\n\nAtoms—ions!")).toEqual({ words: 4, characters: 28, charactersWithoutSpaces: 25, sentences: 2, paragraphs: 2 });
+  });
+  it("estimates reading and speaking durations and validates rates", () => {
+    expect(estimateDuration(1000, 200)).toEqual({ minutes: 5, seconds: 300, display: "5 min 0 sec" });
+    expect(estimateDuration(1000, 125).display).toBe("8 min 0 sec");
+    expect(() => estimateDuration(-1, 0)).toThrow("nonnegative whole number");
+  });
+});

@@ -23,6 +23,7 @@ Tracks the [Utility Expansion Initiative](../tool-development.md). Items are che
 - **Chemistry batch 2:** Empirical formula calculator, ideal gas law calculator, pH calculator, half-life calculator, and physical constants reference. Verified through deterministic domain tests, direct routes, Quick Tools search/open, validation flows, and desktop/mobile browser checks on 2026-12-07.
 - **Engineering batch 1:** Ohm’s law, resistor color code, series/parallel resistance, voltage divider, and electrical power. Verified through 10 deterministic domain tests, TypeScript, direct route calculations, and Chromium desktop/mobile responsive browser checks on 2026-12-07. Quick Tools popup behavior was not included because the public Tools directory exposes that launcher only to authenticated sessions.
 - **Engineering batch 2:** Constant-acceleration kinematics, torque, stress/strain, pipe Reynolds number, and integer base conversion. Verified through deterministic model tests, TypeScript, direct route calculations, and Chromium desktop/mobile browser checks on 2026-12-07. Desktop page layout was inspected visually.
+- **Academic productivity batch 1:** GPA, weighted grade, final exam target, word/character count, and reading/speaking time. Verified through 8 deterministic model tests, TypeScript, result/error browser checks, and Chromium desktop/mobile responsive checks on 2026-12-07. GPA page layout was inspected visually.
 
 ## Chemistry and Physics
 
@@ -52,11 +53,11 @@ Tracks the [Utility Expansion Initiative](../tool-development.md). Items are che
 
 ## Academic Productivity
 
-- [ ] GPA calculator — configurable grading scales and credit weighting.
-- [ ] Weighted grade calculator — assignments, categories and weights.
-- [ ] Final exam grade calculator — required score for a target course grade.
-- [ ] Word and character counter — words, characters, sentences and paragraphs.
-- [ ] Reading and speaking time estimator — configurable words-per-minute rates.
+- [x] GPA calculator — configurable grading scales and credit weighting.
+- [x] Weighted grade calculator — assignments, categories and weights.
+- [x] Final exam grade calculator — required score for a target course grade.
+- [x] Word and character counter — words, characters, sentences and paragraphs.
+- [x] Reading and speaking time estimator — configurable words-per-minute rates.
 - [ ] Citation formatter — common citation styles using user-supplied bibliographic metadata.
 - [ ] LaTeX equation editor — input, rendered preview and copyable expression.
 - [ ] Mathematical symbol picker — searchable mathematical, scientific and Greek symbols.
