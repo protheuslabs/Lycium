@@ -2,8 +2,8 @@
 .lecture-narration>audio{display:none}
 .lecture-narration-progress{display:flex;align-items:center;height:13px}
 .lecture-narration-progress input{width:100%;height:4px;margin:0;accent-color:var(--accent,#356bd5);cursor:pointer}
-.lecture-narration-controls{display:flex;align-items:center;gap:.8rem;min-height:38px}
-.lecture-narration-transport{display:flex;align-items:center;gap:.18rem}
+.lecture-narration-controls{position:relative;display:flex;align-items:center;justify-content:space-between;gap:.8rem;min-height:38px}
+.lecture-narration-transport{position:absolute;left:50%;display:flex;align-items:center;gap:.18rem;transform:translateX(-50%)}
 .lecture-narration-controls button{display:inline-flex;align-items:center;justify-content:center;min-width:30px;min-height:30px;padding:.35rem;border:0;border-radius:7px;background:transparent;color:inherit;cursor:pointer}
 .lecture-narration-controls button:hover:not(:disabled){background:var(--surface-hover,#e9eef6)}
 .lecture-narration-controls button:disabled{opacity:.4;cursor:default}
@@ -14,5 +14,5 @@
 .lecture-narration-volume{display:flex;align-items:center;gap:.35rem;margin-left:auto}
 .lecture-narration-volume input{width:68px;accent-color:var(--accent,#356bd5)}
 .lecture-narration-disclosure{font-size:.72rem;white-space:nowrap;color:var(--text-muted,#748196)}
-@media(max-width:620px){.lecture-narration-controls{gap:.35rem;flex-wrap:wrap}.lecture-narration-time{font-size:.78rem}.lecture-narration-volume{margin-left:auto}.lecture-narration-volume input{width:55px}.lecture-narration-disclosure{width:100%;text-align:right;font-size:.68rem}}
+@media(max-width:760px){.lecture-narration-controls{justify-content:center;gap:.35rem;flex-wrap:wrap}.lecture-narration-transport{position:static;order:-1;width:100%;justify-content:center;transform:none}.lecture-narration-time{font-size:.78rem}.lecture-narration-volume{margin-left:auto}.lecture-narration-volume input{width:55px}.lecture-narration-disclosure{width:100%;text-align:right;font-size:.68rem}}
 @media(prefers-reduced-motion:reduce){.lecture-narration *{scroll-behavior:auto}}

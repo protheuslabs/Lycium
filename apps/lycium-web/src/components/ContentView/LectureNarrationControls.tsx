@@ -9,6 +9,7 @@ import "./lectureNarration.css";
 type Props = {
   slideId: string;
   script: string;
+  activeSentenceIndex: number;
   hasPrevious: boolean;
   hasNext: boolean;
   onPrevious: () => void;
@@ -27,7 +28,7 @@ function formatTime(seconds: number) {
   return `${Math.floor(value / 60)}:${String(value % 60).padStart(2, "0")}`;
 }
 
-export default function LectureNarrationControls({ slideId, script, hasPrevious, hasNext, onPrevious, onNext, onSentenceChange, sentenceStarts, onWordRangeChange, suspended = false }: Props) {
+export default function LectureNarrationControls({ slideId, script, activeSentenceIndex, hasPrevious, hasNext, onPrevious, onNext, onSentenceChange, sentenceStarts, onWordRangeChange, suspended = false }: Props) {
   const auth = useSupabaseCourseAuth();
   const [supported, setSupported] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -70,6 +71,7 @@ export default function LectureNarrationControls({ slideId, script, hasPrevious,
   // from elapsed-percentage; only device speech boundaries or manual steps move scenes.
   const scriptPosition = position;
   const sentenceIndex = sentenceOffsets.reduce((current, offset, index) => offset <= scriptPosition ? index : current, 0);
+  const selectedSentenceIndex = sentenceOffsets.length ? Math.max(0, Math.min(sentenceOffsets.length - 1, activeSentenceIndex)) : sentenceIndex;
 
 
   const cancelDeviceSpeech = useCallback(() => {
@@ -260,7 +262,7 @@ export default function LectureNarrationControls({ slideId, script, hasPrevious,
   };
 
   const jumpSentence = (direction: -1 | 1) => {
-    const nextSentence = sentenceIndex + direction;
+    const nextSentence = selectedSentenceIndex + direction;
     const offset = sentenceOffsets[nextSentence];
     if (offset === undefined) return;
     if (audioDuration && audioRef.current) {
@@ -305,8 +307,8 @@ export default function LectureNarrationControls({ slideId, script, hasPrevious,
         <button type="button" aria-label="Previous narrated slide" disabled={!hasPrevious} onClick={() => jump("previous")}><SkipBack size={17}/></button>
         <button type="button" className="lecture-narration-play" aria-label={generating ? "Cancel narration generation" : playing ? "Pause narration" : "Play narration"} aria-pressed={playing} disabled={!normalizedScript} onClick={togglePlayback}>{generating ? <span aria-hidden="true">…</span> : playing ? <Pause size={17}/> : <Play size={17}/>}</button>
         <button type="button" aria-label="Next narrated slide" disabled={!hasNext} onClick={() => jump("next")}><SkipForward size={17}/></button>
-        <button type="button" aria-label="Previous sentence" disabled={generating || sentenceIndex === 0} onClick={() => jumpSentence(-1)}><RotateCcw size={16}/></button>
-        <button type="button" aria-label="Next sentence" disabled={generating || sentenceIndex + 1 >= sentenceOffsets.length} onClick={() => jumpSentence(1)}><RotateCw size={16}/></button>
+        <button type="button" aria-label="Previous sentence" disabled={generating || selectedSentenceIndex === 0} onClick={() => jumpSentence(-1)}><RotateCcw size={16}/></button>
+        <button type="button" aria-label="Next sentence" disabled={generating || selectedSentenceIndex + 1 >= sentenceOffsets.length} onClick={() => jumpSentence(1)}><RotateCw size={16}/></button>
       </div>
       <span className="lecture-narration-time" aria-live="off">{formatTime(elapsed)} / {formatTime(duration)}</span>
       <label className="lecture-narration-rate"><span className="sr-only">Narration speed</span><select aria-label="Narration speed" value={rate} onChange={event => setRate(Number(event.target.value))}>{RATES.map(value => <option key={value} value={value}>{value}×</option>)}</select></label>

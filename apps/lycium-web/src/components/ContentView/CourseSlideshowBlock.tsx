@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { ArrowLeft, ArrowRight, FileText, Maximize2, Minimize2, RotateCcw, SkipBack, SkipForward } from "lucide-react";
+import { ArrowLeft, ArrowRight, Captions, FileText, Maximize2, Minimize2, SkipBack, SkipForward } from "lucide-react";
 import { createChemistryDemoLecture } from "../Slideshow/chemistryDemoLecture";
 import { orderSlideshowObjects, parseSlideshow } from "../Slideshow/slideshowModel";
 import { legacyLectureSentences, resolveLectureApplicationConfig } from "../Slideshow/lectureScene";
@@ -62,7 +62,7 @@ export default function CourseSlideshowBlock({ presentationRef, presentationVers
     return indices.flatMap(sourceIndex => presentation.slides[sourceIndex] ? [{ slide: presentation.slides[sourceIndex]!, sourceIndex }] : []);
   }, [presentation, slideIndices]);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [showTranscript, setShowTranscript] = useState(true);
+  const [showTranscript, setShowTranscript] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [stageMaxHeight, setStageMaxHeight] = useState<number | null>(null);
   const [activeSentenceIndex, setActiveSentenceIndex] = useState(0);
@@ -73,7 +73,7 @@ export default function CourseSlideshowBlock({ presentationRef, presentationVers
   const [exploreResetVersion, setExploreResetVersion] = useState(0);
   const seekTimerRef = useRef<number | null>(null);
   const [manualSceneMode, setManualSceneMode] = useState(false);
-  const [showCaptions, setShowCaptions] = useState(false);
+  const [showCaptions, setShowCaptions] = useState(true);
   const [activeWordRange, setActiveWordRange] = useState<{ start: number; end: number } | null>(null);
   const [hoveredTimeline, setHoveredTimeline] = useState<string | null>(null);
   const rootRef = useRef<HTMLElement>(null);
@@ -157,6 +157,7 @@ export default function CourseSlideshowBlock({ presentationRef, presentationVers
   const go = (next: number) => {
     const target = Math.max(0, Math.min(slides.length - 1, next));
     if (target !== activeIndex) {
+      setManualSceneMode(false);
       activationRef.current = { slideId: slides[target]?.slide.id ?? "", token: activationRef.current.token + 1 };
       if (exploring) { setExploring(false); setExploreResetVersion(version => version + 1); }
       if (seekTimerRef.current !== null) window.clearTimeout(seekTimerRef.current);
@@ -211,8 +212,8 @@ export default function CourseSlideshowBlock({ presentationRef, presentationVers
     if (event.target instanceof HTMLSelectElement || event.target instanceof HTMLButtonElement || event.target instanceof HTMLInputElement || (event.target instanceof HTMLElement && event.target.isContentEditable)) return;
     if (event.key === "ArrowLeft") { event.preventDefault(); go(activeIndex - 1); }
     if (event.key === "ArrowRight") { event.preventDefault(); go(activeIndex + 1); }
-    if (manualSceneMode && (event.key === "ArrowDown" || event.key === " ")) { event.preventDefault(); chooseSentence(activeSentenceIndex + 1); }
-    if (manualSceneMode && event.key === "ArrowUp") { event.preventDefault(); chooseSentence(activeSentenceIndex - 1); }
+    if (sentences.length && (event.key === "ArrowDown" || event.key === " ")) { event.preventDefault(); chooseSentence(activeSentenceIndex + 1); }
+    if (sentences.length && event.key === "ArrowUp") { event.preventDefault(); chooseSentence(activeSentenceIndex - 1); }
   }}>
     <header className="course-slideshow-heading">
       <div><span>Lecture presentation{presentationVersion ? ` · revision ${presentationVersion}` : ""}</span><h3>{presentation.title}</h3></div>
@@ -246,10 +247,8 @@ export default function CourseSlideshowBlock({ presentationRef, presentationVers
       {activeHasVideo && <><button type="button" aria-label="Skip back 10 seconds" title="Skip back 10 seconds" onClick={() => seekVideoBy(-10)}><SkipBack size={16}/><span>10s</span></button><button type="button" aria-label="Skip forward 10 seconds" title="Skip forward 10 seconds" onClick={() => seekVideoBy(10)}><SkipForward size={16}/><span>10s</span></button></>}
       <label><span className="sr-only">Choose slide</span><select aria-label="Choose slide" value={activeIndex} onChange={event => go(Number(event.target.value))}>{slides.map(({ slide }, index) => <option key={slide.id} value={index}>{index + 1}. {slide.title}</option>)}</select></label>
       <span className="course-slideshow-count">{activeIndex + 1} / {slides.length}</span>
-      <button type="button" aria-label="Restart presentation" title="Restart presentation" onClick={() => go(0)}><RotateCcw size={16}/><span>Restart</span></button>
       {canExplore && <button type="button" aria-pressed={exploring} onClick={() => { if (exploring) { setExploring(false); setExploreResetVersion(version => version + 1); } else setExploring(true); }}>{exploring ? "Resume lecture" : "Explore scene"}</button>}
-      {sentences.length > 0 && <><button type="button" aria-pressed={manualSceneMode} onClick={() => setManualSceneMode(value => !value)}>{manualSceneMode ? "Manual scene" : "Follow script"}</button><button type="button" aria-label="Previous sentence" disabled={!manualSceneMode || activeSentenceIndex === 0} onClick={() => chooseSentence(activeSentenceIndex - 1)}>Sentence −</button><span className="course-slideshow-count">{activeSentenceIndex + 1} / {sentences.length} sentences</span><button type="button" aria-label="Next sentence" disabled={!manualSceneMode || activeSentenceIndex >= sentences.length - 1} onClick={() => chooseSentence(activeSentenceIndex + 1)}>Sentence +</button></>}
-      {sentences.length > 0 && <button type="button" aria-pressed={showCaptions} onClick={() => setShowCaptions(value => !value)}>{showCaptions ? "Hide captions" : "Captions"}</button>}
+      {sentences.length > 0 && <button className="course-lecture-caption-toggle" type="button" aria-label={showCaptions ? "Turn captions off" : "Turn captions on"} title={showCaptions ? "Turn captions off" : "Turn captions on"} aria-pressed={showCaptions} onClick={() => setShowCaptions(value => !value)}><Captions size={18}/></button>}
       <QuickToolsLauncher className="course-lecture-quick-tools" initialInput={utilityInitialInput} recommendations={utilityInitialInput ? ["scientific-calculator"] : []} />
       <button type="button" aria-label={showTranscript ? "Hide transcript" : "Show transcript"} aria-expanded={showTranscript} onClick={() => setShowTranscript(value => !value)}><FileText size={16}/><span>{showTranscript ? "Hide transcript" : "Transcript"}</span></button>
       <button type="button" aria-label="Next slide" disabled={activeIndex === slides.length - 1} onClick={() => go(activeIndex + 1)}><span>Next</span><ArrowRight size={17}/></button>
@@ -257,12 +256,13 @@ export default function CourseSlideshowBlock({ presentationRef, presentationVers
     {activeHasVideo ? <p className="course-lecture-video-audio-note" role="status">Use the video player controls for this chapter. Script narration is disabled to prevent simultaneous audio.</p> : <LectureNarrationControls
       slideId={active.slide.id}
       script={active.slide.notes}
+      activeSentenceIndex={activeSentenceIndex}
       suspended={exploring}
       hasPrevious={activeIndex > 0}
       hasNext={activeIndex < slides.length - 1}
       onPrevious={() => go(activeIndex - 1)}
       onNext={() => go(activeIndex + 1)}
-      onSentenceChange={index => { if (!manualSceneMode) setActiveSentenceIndex(index); }}
+      onSentenceChange={index => { setManualSceneMode(false); setActiveSentenceIndex(index); }}
       sentenceStarts={sentenceStarts}
       onWordRangeChange={setActiveWordRange}
     />}</div>

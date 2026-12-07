@@ -34,14 +34,13 @@ test("artifact-first chemistry instruction and nested Atom Studio activity rende
   await expect(lecture.getByRole("region", { name: "Atomic Identity, Isotopes, and Ions presentation" })).toBeVisible();
   await expect(lecture.getByRole("heading", { name: "Atomic Identity, Isotopes, and Ions" })).toBeVisible();
   await expect(lecture.getByLabel(/Transcript for A count that identifies an element/)).toContainText("number of protons in its nucleus");
-  await lecture.getByRole("button", { name: "Follow script" }).click();
-  const lectureNavigation = lecture.getByRole("navigation", { name: "Lecture slide navigation" });
-  await lectureNavigation.getByRole("button", { name: "Next sentence" }).click();
+  const narration = lecture.getByRole("region", { name: "Narrated lecture playback" });
+  await narration.getByRole("button", { name: "Next sentence" }).click();
   const activeSentence = lecture.locator('.course-slideshow-sentences button[aria-current="step"]');
   await expect(activeSentence).toContainText("The answer is not its mass");
-  await lecture.getByRole("button", { name: "Captions" }).click();
+  await expect(lecture.getByRole("button", { name: "Turn captions off" })).toHaveAttribute("aria-pressed", "true");
   await expect(lecture.locator(".course-slideshow-caption")).toContainText("The answer is not its mass");
-  await lectureNavigation.getByRole("button", { name: "Previous sentence" }).click();
+  await narration.getByRole("button", { name: "Previous sentence" }).click();
   await expect(lecture.locator('.course-slideshow-sentences button[aria-current="step"]')).toContainText("Begin with the question");
   expect(await lecture.locator(".course-slideshow-transcript").evaluate(node => Number.parseFloat(getComputedStyle(node).fontSize))).toBeGreaterThanOrEqual(16);
   expect(await lecture.getByRole("button", { name: "Next slide" }).evaluate(node => node.getBoundingClientRect().height)).toBeGreaterThanOrEqual(40);

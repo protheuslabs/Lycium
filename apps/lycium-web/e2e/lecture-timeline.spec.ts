@@ -45,8 +45,7 @@ test("five chapter timeline seeks by pointer and keyboard without replacing a st
   const board = lecture.frameLocator('iframe[title="Embedded Blackboard"]');
   await expect(atom.getByRole("application", { name: "Atomic construction canvas" })).toBeVisible();
   const timeOrigin = await atom.locator("body").evaluate(node => node.ownerDocument.defaultView!.performance.timeOrigin);
-  await lecture.getByRole("button", { name: "Follow script" }).evaluate(node => (node as HTMLButtonElement).click());
-  const controls = lecture.getByRole("navigation", { name: "Lecture slide navigation" });
+  const controls = lecture.getByRole("region", { name: "Narrated lecture playback" });
   await controls.getByRole("button", { name: "Next sentence" }).evaluate(node => (node as HTMLButtonElement).click());
   await expect(atom.getByText("Carbon", { exact: true })).toBeVisible();
   await expect(board.locator(".blackboard-embed-reader svg > g > path")).toHaveCount(1);
@@ -84,8 +83,7 @@ test("learner presentation renders in light and dark themes with reduced motion 
     const atom = lecture.frameLocator('iframe[title="Embedded Atom Studio"]');
     const board = lecture.frameLocator('iframe[title="Embedded Blackboard"]');
     await expect(atom.getByRole("application", { name: "Atomic construction canvas" })).toBeVisible();
-    await lecture.getByRole("button", { name: "Follow script" }).evaluate(node => (node as HTMLButtonElement).click());
-    await lecture.getByRole("navigation", { name: "Lecture slide navigation" }).getByRole("button", { name: "Next sentence" }).evaluate(node => (node as HTMLButtonElement).click());
+    await lecture.getByRole("region", { name: "Narrated lecture playback" }).getByRole("button", { name: "Next sentence" }).evaluate(node => (node as HTMLButtonElement).click());
     await expect(atom.getByText("Carbon", { exact: true })).toBeVisible();
     await expect(board.locator(".blackboard-embed-reader svg > g > path")).toHaveCount(1);
     await expect.poll(() => lecture.locator("html").getAttribute("data-theme")).toBe(theme);
@@ -101,8 +99,7 @@ test("learner presentation enters and exits fullscreen on desktop", async ({ pag
   test.skip(testInfo.project.name !== "chromium", "Fullscreen browser support is verified in the desktop Chromium project.");
   const lecture = await mountLecture(page, lectureFixture(), { allowInteraction: false, allowAssistance: false }, "dark");
   const stage = lecture.locator(".course-slideshow");
-  await lecture.getByRole("button", { name: "Follow script" }).evaluate(node => (node as HTMLButtonElement).click());
-  await lecture.getByRole("navigation", { name: "Lecture slide navigation" }).getByRole("button", { name: "Next sentence" }).evaluate(node => (node as HTMLButtonElement).click());
+  await lecture.getByRole("region", { name: "Narrated lecture playback" }).getByRole("button", { name: "Next sentence" }).evaluate(node => (node as HTMLButtonElement).click());
   await expect(lecture.frameLocator('iframe[title="Embedded Atom Studio"]').getByText("Carbon", { exact: true })).toBeVisible();
   await lecture.getByRole("button", { name: "Expand presentation" }).click();
   await expect(lecture.getByRole("button", { name: "Exit expanded presentation" })).toBeVisible();
@@ -111,6 +108,48 @@ test("learner presentation enters and exits fullscreen on desktop", async ({ pag
   await lecture.locator("body").press("Escape");
   await expect(lecture.getByRole("button", { name: "Expand presentation" })).toBeVisible();
   await expect.poll(() => stage.evaluate(node => node.ownerDocument.fullscreenElement === null)).toBe(true);
+});
+
+test("hiding the transcript expands the slide viewport into its space", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium", "The presentation overlay geometry is checked in desktop Chromium.");
+  await page.setViewportSize({ width: 1600, height: 1100 });
+  const lecture = await mountLecture(page);
+  const stage = lecture.locator(".course-slideshow-stage");
+  const transcript = lecture.getByLabel(/Transcript for Chapter 1/);
+  await expect(transcript).toHaveCount(0);
+  await expect(lecture.getByRole("button", { name: "Turn captions off" })).toHaveAttribute("aria-pressed", "true");
+  const before = await stage.boundingBox();
+  expect(before).not.toBeNull();
+  await lecture.getByRole("button", { name: "Transcript" }).click();
+  await expect(transcript).toBeVisible();
+  const stageWithTranscript = await stage.boundingBox();
+  expect(stageWithTranscript?.width).toBe(before!.width);
+  const stageRect = await stage.boundingBox();
+  const transcriptRect = await transcript.boundingBox();
+  expect(stageRect).not.toBeNull();
+  expect(transcriptRect).not.toBeNull();
+  expect(transcriptRect!.x).toBeGreaterThanOrEqual(stageRect!.x);
+  expect(transcriptRect!.y).toBeGreaterThanOrEqual(stageRect!.y);
+  expect(transcriptRect!.x + transcriptRect!.width).toBeLessThanOrEqual(stageRect!.x + stageRect!.width);
+  expect(transcriptRect!.y + transcriptRect!.height).toBeLessThanOrEqual(stageRect!.y + stageRect!.height);
+  await lecture.getByRole("button", { name: "Hide transcript" }).click();
+  await expect(transcript).toHaveCount(0);
+  expect((await stage.boundingBox())?.width).toBe(before!.width);
+  const nav = lecture.getByRole("navigation", { name: "Lecture slide navigation" });
+  await expect(nav.getByRole("button", { name: "Restart presentation" })).toHaveCount(0);
+  await expect(nav.getByRole("button", { name: "Follow script" })).toHaveCount(0);
+  await expect(nav.getByText(/sentences/)).toHaveCount(0);
+  const captions = nav.getByRole("button", { name: "Turn captions off" });
+  await expect(captions).toBeVisible();
+  await captions.click();
+  await expect(nav.getByRole("button", { name: "Turn captions on" })).toHaveAttribute("aria-pressed", "false");
+  await nav.getByRole("button", { name: "Turn captions on" }).click();
+  await expect(nav.getByRole("button", { name: "Turn captions off" })).toHaveAttribute("aria-pressed", "true");
+  const transport = lecture.locator(".lecture-narration-transport");
+  const controls = lecture.locator(".lecture-narration-controls");
+  const transportCenter = await transport.evaluate(node => node.getBoundingClientRect().x + node.getBoundingClientRect().width / 2);
+  const controlsCenter = await controls.evaluate(node => node.getBoundingClientRect().x + node.getBoundingClientRect().width / 2);
+  expect(Math.abs(transportCenter - controlsCenter)).toBeLessThan(3);
 });
 
 test("a clipped Slideshow video routes local timeline seeks to the existing player", async ({ page }, testInfo) => {
@@ -268,13 +307,12 @@ test("a read-only Reaction Studio play cue runs the existing playback and settle
   const lecture = await mountLecture(page, presentation);
   await lecture.getByLabel("Choose slide").selectOption("2");
   await expect(lecture.getByLabel("Choose slide")).toHaveValue("2");
-  await lecture.getByRole("button", { name: "Follow script" }).evaluate(node => (node as HTMLButtonElement).click());
-  await lecture.getByRole("navigation", { name: "Lecture slide navigation" }).getByRole("button", { name: "Next sentence" }).evaluate(node => (node as HTMLButtonElement).click());
+  await lecture.getByRole("region", { name: "Narrated lecture playback" }).getByRole("button", { name: "Next sentence" }).evaluate(node => (node as HTMLButtonElement).click());
   const reactionFrame = lecture.frameLocator('iframe[title="Embedded Reaction Studio"]');
   await expect(reactionFrame.getByText("2 complete batches")).toBeVisible();
   await expect(reactionFrame.getByRole("button", { name: /Replay reaction/ })).toBeEnabled();
   await expect(reactionFrame.getByRole("button", { name: "Clear reaction" })).toBeDisabled();
-  await lecture.getByRole("navigation", { name: "Lecture slide navigation" }).getByRole("button", { name: "Previous sentence" }).evaluate(node => (node as HTMLButtonElement).click());
+  await lecture.getByRole("region", { name: "Narrated lecture playback" }).getByRole("button", { name: "Previous sentence" }).evaluate(node => (node as HTMLButtonElement).click());
   await expect(reactionFrame.getByText("ready to react")).toBeVisible();
   await expect(reactionFrame.getByText("2 complete batches")).toHaveCount(0);
   await lecture.getByRole("navigation", { name: "Lecture slide navigation" }).getByRole("button", { name: "Next slide" }).evaluate(node => (node as HTMLButtonElement).click());
