@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { Activity, Atom, Calculator, Ruler, FlaskConical, Scale, Percent, Divide, Sigma, Superscript, SquareFunction, Triangle, Wind, TestTube2, Timer, LibraryBig, Zap, Cable, ArrowLeftRight, Gauge, Rotate3D, Binary, GraduationCap, AlignLeft, BookText, Dices, TrendingUp, ChartNoAxesCombined, FileJson, Database, BadgeDollarSign, Headphones, AudioLines } from "lucide-react";
+import { Activity, Atom, Calculator, Ruler, FlaskConical, Scale, Percent, Divide, Sigma, Superscript, SquareFunction, Triangle, Wind, TestTube2, Timer, LibraryBig, Zap, Cable, ArrowLeftRight, Gauge, Rotate3D, Binary, GraduationCap, AlignLeft, BookText, Dices, TrendingUp, ChartNoAxesCombined, FileJson, Database, BadgeDollarSign, Headphones, AudioLines, ListTodo } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import ScientificCalculator from "./ScientificCalculator";
 import UnitConverter from "./UnitConverter";
@@ -14,6 +14,7 @@ import { KinematicsUtility, NumberBaseUtility, ReynoldsNumberUtility, StressStra
 import { FinalExamGradeUtility, GpaUtility, ReadingTimeUtility, WeightedGradeUtility, WordCounterUtility } from "./AcademicUtilities";
 import { CitationFormatterUtility, LatexEquationUtility, MathSymbolPickerUtility, RandomPickerUtility } from "./AcademicAdvancedUtilities";
 import { AmbientSoundUtility, PomodoroTimerUtility, StudyRadioUtility } from "./FocusProductivityUtilities";
+import { StudyTaskManagerUtility } from "./StudyTaskManager";
 import { BreakEvenUtility, CompoundInterestUtility, LoanCalculatorUtility, MarginMarkupUtility, NpvUtility } from "./FinanceUtilities";
 import { CorrelationUtility, CsvJsonUtility, InflationUtility, RandomDatasetUtility, RoiUtility } from "./DataUtilities";
 
@@ -79,6 +80,7 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "pomodoro-timer", name: "Pomodoro Timer", description: "Run configurable focus and break intervals for study sessions.", subject: "Study & Teaching", route: "/utilities/pomodoro-timer", icon: Timer, component: PomodoroTimerUtility, recommendations: ["practice"] },
   { id: "study-radio", name: "Study Radio", description: "Listen to continuous lo-fi radio while you study.", subject: "Study & Teaching", route: "/utilities/study-radio", icon: Headphones, component: StudyRadioUtility, recommendations: ["practice"] },
   { id: "ambient-sound-mixer", name: "Ambient Sound Mixer", description: "Mix generated ambience and noise textures for focus.", subject: "Study & Teaching", route: "/utilities/ambient-sound-mixer", icon: AudioLines, component: AmbientSoundUtility, recommendations: ["practice"] },
+  { id: "task-manager", name: "Task Manager", description: "Organize study tasks with lists, checklists, priorities, due dates, and an Eisenhower matrix.", subject: "Study & Teaching", route: "/utilities/task-manager", icon: ListTodo, component: StudyTaskManagerUtility, recommendations: ["practice"] },
   { id: "random-picker", name: "Random Picker", description: "Select one random entry from a supplied list of names, questions, or choices.", subject: "Study & Teaching", route: "/utilities/random-picker", icon: Dices, component: RandomPickerUtility, recommendations: ["practice"] },
   { id: "compound-interest", name: "Compound Interest Calculator", description: "Project a balance with regular end-of-period contributions and compound interest.", subject: "Business & Finance", route: "/utilities/compound-interest", icon: Percent, component: CompoundInterestUtility, recommendations: ["practice"] },
   { id: "loan-calculator", name: "Loan Calculator", description: "Estimate fixed-rate monthly payments, total interest, and amortization.", subject: "Business & Finance", route: "/utilities/loan-calculator", icon: Scale, component: LoanCalculatorUtility, recommendations: ["practice"] },

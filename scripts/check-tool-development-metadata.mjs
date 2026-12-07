@@ -33,7 +33,15 @@ for (const entry of entries) {
   for (const key of ["tool", "classification", "subject", "route"]) {
     if (fields[key] !== entry[key === "tool" ? "id" : key]) failures.push(`${entry.id}: ${key} metadata is ${fields[key] ?? "missing"}, registry has ${entry[key === "tool" ? "id" : key]}`);
   }
-  if (!/^review_status: cataloged-implementation-review-pending$/m.test(text) && !/^review_status: reviewed$/m.test(text)) failures.push(`${entry.id}: review status is missing or invalid`);
+  const reviewStatus = text.match(/^review_status: ([a-z-]+)$/m)?.[1];
+  const allowedReviewStatuses = new Set([
+    "cataloged-implementation-review-pending",
+    "reviewed",
+    "implementation-in-progress",
+    "implementation-audited-partial-browser-review-pending",
+    "implementation-and-rendered-review-complete-acoustic-review-pending",
+  ]);
+  if (!reviewStatus || !allowedReviewStatuses.has(reviewStatus)) failures.push(`${entry.id}: review status is missing or invalid`);
   if (!/^## External references\n\n- \[[^\]]+\]\(https?:\/\//m.test(text)) failures.push(`${entry.id}: no external reference link`);
 }
 

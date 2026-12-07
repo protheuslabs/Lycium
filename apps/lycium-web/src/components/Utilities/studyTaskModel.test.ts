@@ -1,0 +1,53 @@
+import { describe, expect, it } from "vitest";
+import {
+  addStudyChecklistItem,
+  createStudyTask,
+  createStudyTaskList,
+  DEFAULT_STUDY_TASK_DATA,
+  getStudyChecklistProgress,
+  getStudyTaskQuadrant,
+  removeStudyTask,
+  selectStudyTasks,
+  toggleStudyChecklistItem,
+  toggleStudyTask,
+} from "./studyTaskModel";
+
+describe("browser-local study task model", () => {
+  it("creates trimmed tasks and rejects empty titles", () => {
+    const input = { title: "  Review stoichiometry  ", listId: "inbox", dueDate: "", priority: "high" as const, urgent: true, important: true };
+    const data = createStudyTask(DEFAULT_STUDY_TASK_DATA, input, "task-1", 100);
+    expect(data.tasks[0]).toMatchObject({ id: "task-1", title: "Review stoichiometry", createdAt: 100, done: false });
+    expect(createStudyTask(data, { ...input, title: "  " }, "ignored", 101)).toBe(data);
+  });
+
+  it("creates unique named lists without duplicate names", () => {
+    const lists = createStudyTaskList(DEFAULT_STUDY_TASK_DATA, "Chemistry", "chem");
+    expect(lists.lists).toHaveLength(2);
+    expect(createStudyTaskList(lists, " chemistry ", "duplicate")).toBe(lists);
+    expect(createStudyTaskList(lists, "  ", "empty")).toBe(lists);
+  });
+
+  it("manages completion, checklist progress, and removal immutably", () => {
+    const input = { title: "Practice", listId: "inbox", dueDate: "", priority: "medium" as const, urgent: false, important: true };
+    const withTask = createStudyTask(DEFAULT_STUDY_TASK_DATA, input, "task-1", 100);
+    const withChecklist = addStudyChecklistItem(withTask, "task-1", "Finish examples", "item-1");
+    const checked = toggleStudyChecklistItem(withChecklist, "task-1", "item-1");
+    expect(getStudyChecklistProgress(checked.tasks[0])).toEqual({ done: 1, total: 1 });
+    expect(toggleStudyTask(checked, "task-1").tasks[0].done).toBe(true);
+    expect(removeStudyTask(checked, "task-1").tasks).toEqual([]);
+    expect(addStudyChecklistItem(withTask, "task-1", " ", "ignored")).toBe(withTask);
+  });
+
+  it("filters tasks and classifies all four Eisenhower quadrants", () => {
+    const input = { title: "Exam review", listId: "chem", dueDate: "2026-12-10", priority: "high" as const, urgent: true, important: true };
+    const data = createStudyTask(DEFAULT_STUDY_TASK_DATA, input, "task-1", 100);
+    const withDone = toggleStudyTask(data, "task-1");
+    expect(selectStudyTasks(withDone, "chem", "done", "exam")).toHaveLength(1);
+    expect(selectStudyTasks(withDone, "all", "open", "exam")).toHaveLength(0);
+    expect(selectStudyTasks(withDone, "inbox", "all")).toHaveLength(0);
+    expect(getStudyTaskQuadrant({ urgent: true, important: true })).toBe("Do first");
+    expect(getStudyTaskQuadrant({ urgent: false, important: true })).toBe("Schedule");
+    expect(getStudyTaskQuadrant({ urgent: true, important: false })).toBe("Quick tasks");
+    expect(getStudyTaskQuadrant({ urgent: false, important: false })).toBe("Later");
+  });
+});

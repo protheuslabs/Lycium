@@ -60,6 +60,7 @@ One compact file per registered tool. Registry identity, route, classification, 
 | [Pomodoro Timer](pomodoro-timer.md) | utility | Study & Teaching | Flagship candidate | cataloged; implementation audit pending |
 | [Study Radio](study-radio.md) | utility | Study & Teaching | Flagship candidate | cataloged; implementation audit pending |
 | [Ambient Sound Mixer](ambient-sound-mixer.md) | utility | Study & Teaching | Flagship candidate | cataloged; implementation audit pending |
+| [Task Manager](task-manager.md) | utility | Study & Teaching | Flagship candidate | reviewed |
 | [Random Picker](random-picker.md) | utility | Study & Teaching | High | cataloged; implementation audit pending |
 | [Compound Interest Calculator](compound-interest.md) | utility | Business & Finance | Standard | cataloged; implementation audit pending |
 | [Loan Calculator](loan-calculator.md) | utility | Business & Finance | Standard | cataloged; implementation audit pending |
@@ -90,6 +91,6 @@ Reference links are starting points, not endorsement or permission to reuse code
 
 ## Audit state
 
-- All 65 registered entries now have a metadata file and appear in the index.
+- Every registered entry must have a metadata file and appear in the index; registry counts are checked by `pnpm check:tool-metadata`.
 - Registry identity and route fields are copied from the current source registry as of 2026-12-07; run the metadata coverage check after registry changes.
 - The initial pass is catalog metadata, not a substitute for a full per-tool interaction/scientific audit. Tool-specific limitations and improvement histories remain explicitly pending until inspected.

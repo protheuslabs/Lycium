@@ -45,11 +45,20 @@ Lofi Cafe's [official embed instructions](https://loficafe.net/embed/studying) p
 - [x] Add rendered desktop/mobile review in dark and light themes; deterministic tests cover noise generation, volume state, presets, and stop-all.
 - [ ] Listen to the synthesized layers and assess their perceptual quality; browser tests verify state and rendering but cannot establish whether the textures sound convincing.
 
+## Active backlog batch — Task Manager
+
+- [x] Audit registry and current task-related functionality: no general manager exists; Pomodoro's built-in task list is session-scoped.
+- [x] Audit dependencies: no existing task-board/planner package is installed; use the shared utility route and browser-local storage.
+- [x] Implement one manager for user-created lists, to-do tasks, checklists, priorities, due dates, and List/Eisenhower views.
+- [x] Verify model behavior, registry/direct route, Quick Tools discovery, persistence, desktop/mobile, themes, accessibility, and rendered screenshots.
+
+Task Manager verification (2026-12-07): model tests (4) pass; TypeScript, metadata parity (66 registered tools), and diff checks pass; Playwright desktop/mobile (2) pass through direct route and Quick Tools, including list/task/checklist creation, all persisted on reload, Eisenhower placement, viewport bounds, no horizontal overflow, and light/dark theme screenshots. Captures: `apps/lycium-web/test-results/task-manager-{matrix,quick-tools,light}-{1280,412}.png`.
+
 ## Additional backlog
 
 - [ ] Exam Countdown.
 - [ ] Timeboxing Planner.
-- [ ] Task Manager (to-do, checklists, priorities, optional Eisenhower view).
+- [x] Task Manager (to-do lists, checklists, priorities, due dates, and Eisenhower view).
 - [ ] Academic Planner (deadlines, schedule, weekly and semester planning, calendar).
 - [ ] Habit Tracker and Goal Tracker.
 - [ ] Kanban Board.
@@ -68,6 +77,7 @@ Lofi Cafe's [official embed instructions](https://loficafe.net/embed/studying) p
 - [x] Batch 1: complete and verify Pomodoro on Quick Tools/mobile/light and dark themes.
 - [ ] Batch 2: verify audible Study Radio playback and narration pause coordination.
 - [x] Batch 3: refine and visually verify generated ambient sound mix/presets.
+- [x] Batch 4: implement and verify Task Manager on direct route and Quick Tools, desktop/mobile, and light/dark themes.
 - [ ] Batch 4+: implement backlog products in coherent groups after audits.
 
 Do not build a Study Desk dashboard until its underlying tools have proven independent value.

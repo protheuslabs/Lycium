@@ -75,3 +75,46 @@
 .quick-tools-item-main{padding-right:8px}
 .quick-tools-item-main span{overflow:visible;text-overflow:clip;white-space:normal;line-height:1.3}
 .quick-tools-item{min-height:50px}
+.study-task-manager{display:grid;gap:16px;color:var(--lycium-color-text)}
+.study-task-header{display:flex;align-items:flex-start;flex-direction:column;gap:12px}
+.study-task-header>div:first-child>span{display:flex;align-items:center;gap:7px;font-weight:700}
+.study-task-header p,.study-task-footer{margin:4px 0 0;color:var(--lycium-color-text-muted);font-size:.78rem;line-height:1.45}
+.study-task-view-switch{display:flex;width:100%;gap:4px;padding:3px;border:1px solid var(--lycium-color-border);border-radius:9px;background:var(--lycium-color-surface)}
+.study-task-view-switch button,.study-task-create>button,.study-task-list-tools form button,.study-task-checklist form button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:6px 10px;border:1px solid var(--lycium-color-border);border-radius:7px;background:var(--lycium-color-surface-raised);color:var(--lycium-color-text);font:inherit;font-size:.78rem;cursor:pointer}
+.study-task-view-switch button[aria-pressed="true"],.study-task-create>button{border-color:var(--lycium-color-accent);background:var(--lycium-color-accent);color:var(--lycium-color-on-accent,#fff)}
+.study-task-create{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:9px;padding:12px;border:1px solid var(--lycium-color-border);border-radius:10px;background:var(--lycium-color-surface-raised)}
+.study-task-create>label:first-child,.study-task-create>button{grid-column:1/-1}
+.study-task-create>label,.study-task-toolbar>label{display:grid;gap:5px;color:var(--lycium-color-text-muted);font-size:.72rem}
+.study-task-create input:not([type=checkbox]),.study-task-create select,.study-task-toolbar select,.study-task-list-tools input,.study-task-search input,.study-task-checklist form input{width:100%;min-width:0;min-height:35px;padding:7px 9px;border:1px solid var(--lycium-color-border);border-radius:7px;background:var(--lycium-color-surface);color:var(--lycium-color-text);font:inherit;font-size:.8rem}
+.study-task-flags{display:grid;gap:6px;align-self:center;padding-top:0;color:var(--lycium-color-text-muted);font-size:.72rem;white-space:nowrap}
+.study-task-flags label{display:flex;align-items:center;gap:5px}
+.study-task-flags input,.study-task-checklist input[type=checkbox]{accent-color:var(--lycium-color-accent)}
+.study-task-toolbar{display:grid;grid-template-columns:minmax(180px,1fr) minmax(115px,auto) minmax(115px,auto);gap:8px;align-items:end}
+.study-task-search{display:flex!important;grid-template-columns:auto 1fr!important;align-items:center;gap:7px;padding-left:9px;border:1px solid var(--lycium-color-border);border-radius:7px;color:var(--lycium-color-text-muted)}
+.study-task-search input{border:0;background:transparent}
+.study-task-list-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--lycium-color-text-muted);font-size:.75rem}
+.study-task-list-tools form{display:flex;gap:6px;max-width:320px}
+.study-task-list-tools form button,.study-task-checklist form button{min-height:32px}
+.study-task-cards{display:grid;gap:8px}
+.study-task-card{min-width:0;padding:10px 11px;border:1px solid var(--lycium-color-border);border-radius:9px;background:var(--lycium-color-surface-raised)}
+.study-task-main{display:grid;grid-template-columns:22px minmax(0,1fr) 28px;align-items:start;gap:9px}
+.study-task-complete,.study-task-delete{display:grid;place-items:center;width:24px;height:24px;padding:0;border:1px solid var(--lycium-color-border);border-radius:50%;background:var(--lycium-color-surface);color:var(--lycium-color-accent);cursor:pointer}
+.study-task-delete{border:0;border-radius:6px;color:var(--lycium-color-text-muted)}
+.study-task-copy{display:grid;gap:5px;min-width:0}
+.study-task-copy>strong{overflow-wrap:anywhere;font-size:.88rem}
+.study-task-card.is-done .study-task-copy>strong,.study-task-checklist label.is-done span{text-decoration:line-through;color:var(--lycium-color-text-muted)}
+.study-task-meta{display:flex;align-items:center;flex-wrap:wrap;gap:7px;color:var(--lycium-color-text-muted);font-size:.7rem}
+.study-task-meta>span{display:inline-flex;align-items:center;gap:4px}
+.study-task-priority{padding:2px 6px;border-radius:99px;background:var(--lycium-color-surface);text-transform:capitalize}
+.priority-high{color:var(--lycium-color-text);background:var(--lycium-color-control-hover)}.priority-medium{color:var(--lycium-color-accent)}.priority-low{color:var(--lycium-color-text-muted)}
+.study-task-checklist{margin:8px 0 0 31px;color:var(--lycium-color-text-muted);font-size:.74rem}
+.study-task-checklist summary{display:flex;justify-content:space-between;width:max-content;min-width:120px;gap:12px;cursor:pointer}
+.study-task-checklist>label{display:flex;align-items:center;gap:7px;margin:8px 0;color:var(--lycium-color-text)}
+.study-task-checklist form{display:flex;gap:6px;margin-top:8px}
+.study-task-matrix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.study-task-matrix>section{display:grid;align-content:start;gap:8px;min-width:0;min-height:115px;padding:10px;border:1px solid var(--lycium-color-border);border-radius:9px;background:var(--lycium-color-surface)}
+.study-task-matrix h3{margin:0;font-size:.82rem}
+.study-task-matrix>section>p,.study-task-empty{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;margin:0;color:var(--lycium-color-text-muted);font-size:.76rem;text-align:center}
+.study-task-footer{padding-top:10px;border-top:1px solid var(--lycium-color-border)}
+@media(max-width:760px){.study-task-create{grid-template-columns:repeat(2,minmax(0,1fr))}.study-task-create>label:first-child{grid-column:1/-1}.study-task-create>button{align-self:end}.study-task-header{align-items:flex-start;flex-direction:column}.study-task-view-switch{width:100%}.study-task-view-switch button{flex:1}.study-task-list-tools{align-items:flex-start;flex-direction:column}.study-task-list-tools form{width:100%;max-width:none}}
+@media(max-width:480px){.study-task-toolbar{grid-template-columns:1fr 1fr}.study-task-search{grid-column:1/-1}.study-task-matrix{grid-template-columns:1fr}.study-task-create{padding:9px;gap:7px}.study-task-create>label:nth-child(2),.study-task-create>label:nth-child(3),.study-task-create>label:nth-child(4){min-width:0}.study-task-checklist{margin-left:0}}
