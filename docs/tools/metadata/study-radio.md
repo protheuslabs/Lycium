@@ -5,8 +5,8 @@ classification: utility
 subject: "Study & Teaching"
 route: /utilities/study-radio
 priority: flagship-candidate
-review_status: cataloged-implementation-review-pending
-last_substantive_review: not-recorded
+review_status: implementation-audited-partial-browser-review-pending
+last_substantive_review: 2026-12-07
 ---
 
 # Study Radio
@@ -26,12 +26,18 @@ Flagship candidate. This is a provisional initiative priority, not an adoption r
 
 ## Verified baseline
 
-- Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.
-- Current implementation strengths, user-facing limitations, persistence details, and candidate code changes have not yet been individually audited; do not infer a defect from this pending status.
+- Registered in the utility catalog with direct route `/utilities/study-radio`; the same component opens a persistent player dock mounted by the app layout.
+- Uses DataMind FM's documented mini iframe and `postMessage` controls for play/stop, mute, volume, and now-playing. The provider requires its “Powered by DataMind FM” attribution link and permits free embeds.
+- Browser-local page navigation preserves the iframe because the audio host is mounted in the root layout. Closing the dock sends stop and unmounts the frame; audio is therefore not intended to survive an explicit close or full reload.
+- Narration coordination mutes only if the radio was playing and unmuted when narration begins, then unmutes after narration ends.
+- Added a pure message adapter that requires both the exact provider origin and current iframe source; it rejects unrelated/malformed messages, clamps provider volume, and provides a safe offline-title fallback. Deterministic adapter coverage was added.
+- Provider testing has not confirmed audible playback, perceived codec/bitrate quality, or rendered responsive behavior. DataMind's embed docs do not publish bitrate/codec details.
 
-## Candidate first-pass improvement
+## Improvement history
 
-Check first-use clarity, local persistence, and export/recovery; remove one friction point only if the current flow demonstrates it. This is a review hypothesis, not a known deficiency.
+| Date | Change | Evidence and remaining limit |
+| --- | --- | --- |
+| 2026-12-07 | Extracted and tested DataMind FM message validation and state parsing. | Deterministic tests cover origin/source matching, invalid messages, volume clamping, and offline state. Audible playback and desktop/mobile rendered review remain open. |
 
 ## Review focus and constraints
 
@@ -51,4 +57,4 @@ No per-tool history was reconstructed before this metadata baseline. Record only
 
 ## Next review
 
-Inspect the actual desktop and mobile tool, light and dark themes, primary interaction, direct route, embedded/Quick Tools presentation when applicable, persistence, accessibility, and existing tests. Choose one bounded improvement only when evidence supports it.
+Run the player in a real browser and confirm audio starts after a user gesture, mute/volume/stop work, browser playback does not unexpectedly terminate across internal navigation, narration mute/restore behaves as intended, and the dock fits desktop/mobile in both themes. Keep DataMind as the initial provider unless the listening/browser evaluation reveals a concrete limitation.

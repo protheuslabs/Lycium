@@ -30,7 +30,8 @@ This is the persistent implementation tracker for the Study Productivity Expansi
 - [ ] Confirm audible playback/volume behavior in browser; the rendered player and controls loaded, but no sound was started during inspection and codec/bitrate are not documented.
 - [x] Keep provider iframe mounted in the persistent app layout and expose it from the Quick Tools/standalone utility.
 - [x] Add optional lecture-narration pause coordination; radio mutes during Lycium narration and restores only when it had been playing unmuted.
-- [ ] Add deterministic adapter tests and rendered desktop/mobile review.
+- [x] Add deterministic tests for provider origin/source validation, malformed and unrelated messages, volume bounds, and offline now-playing state.
+- [ ] Complete rendered desktop/mobile review and audible playback/volume check. The browser run has not confirmed audible playback or provider volume behavior.
 
 Provider research (2026-12-07): [DataMind FM's official embed documentation](https://datamind.fm/embed/) says its player is free to embed, every variant retains a “Powered by DataMind FM” link, and the embed origin is `https://embed.datamind.fm`. Its documented `postMessage` API supports play, stop, mute/unmute, volume, and state/now-playing events; it asks embedders to validate both origin and frame source. The provider says the plain audio stream can continue with the screen locked and its player uses no cookies, while cookieless analytics include the embedding hostname. Autoplay requires a user gesture in normal browser conditions. The documentation reviewed does not state a bitrate/codec, so audio quality must be assessed by listening and checking browser media behavior before release.
 
