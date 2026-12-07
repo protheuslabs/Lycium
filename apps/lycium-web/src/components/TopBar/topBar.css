@@ -41,6 +41,36 @@
 .login-availability + form input { min-height: 2.75rem; padding: .65rem .75rem; border: 1px solid var(--lycium-color-border); border-radius: .45rem; background: var(--lycium-color-surface); color: var(--lycium-color-text); font: inherit; }
 .login-availability + form button, .login-availability ~ button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.75rem; padding: .65rem .9rem; border: 1px solid var(--lycium-color-border); border-radius: .45rem; background: var(--lycium-color-accent); color: white; font: inherit; cursor: pointer; }
 .login-availability + form button:disabled { opacity: .65; cursor: wait; }
+.account-auth-profile { display: grid; gap: .9rem; }
+.account-auth-identity { display: flex; align-items: center; gap: .65rem; margin: .35rem 0; color: var(--lycium-color-text-muted); }
+.account-auth-identity span { display: grid; gap: .15rem; }
+.account-auth-identity strong { color: var(--lycium-color-text); font-weight: 650; overflow-wrap: anywhere; }
+.account-auth-mode { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem; padding: .25rem; border: 1px solid var(--lycium-color-border); border-radius: .55rem; background: var(--lycium-color-surface); }
+.account-auth-mode button { min-height: 2.45rem; border: 0; border-radius: .35rem; background: transparent; color: var(--lycium-color-text-muted); font: inherit; font-weight: 650; cursor: pointer; }
+.account-auth-mode button[aria-selected="true"] { background: var(--lycium-color-surface-raised); color: var(--lycium-color-text); box-shadow: 0 1px 3px rgba(10, 20, 30, .12); }
+.account-auth-form { display: grid; gap: .65rem; margin: 1rem 0 .6rem; }
+.account-auth-form > label, .account-auth-password > label { color: var(--lycium-color-text); font-size: .86rem; font-weight: 650; }
+.account-auth-form > input, .account-auth-password-control input { width: 100%; min-width: 0; min-height: 2.8rem; padding: .65rem .75rem; border: 1px solid var(--lycium-color-border); border-radius: .45rem; background: var(--lycium-color-surface); color: var(--lycium-color-text); font: inherit; }
+.account-auth-form input:focus-visible { outline: 2px solid var(--lycium-color-focus); outline-offset: 1px; }
+.account-auth-password { display: grid; gap: .4rem; }
+.account-auth-password-control { display: flex; position: relative; align-items: center; }
+.account-auth-password-control input { padding-right: 3rem; }
+.account-auth-password-control button { position: absolute; right: .2rem; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border: 0; border-radius: .35rem; color: var(--lycium-color-text-muted); background: transparent; cursor: pointer; }
+.account-auth-password-control button:hover { background: var(--lycium-color-control-hover); }
+.account-auth-primary, .account-auth-google { display: inline-flex; justify-content: center; align-items: center; gap: .5rem; width: 100%; min-height: 2.8rem; padding: .65rem .9rem; border: 1px solid var(--lycium-color-border); border-radius: .45rem; font: inherit; font-weight: 650; cursor: pointer; }
+.account-auth-primary { border-color: var(--lycium-color-accent); color: white; background: var(--lycium-color-accent); }
+.account-auth-primary:disabled, .account-auth-google:disabled { opacity: .65; cursor: wait; }
+.account-auth-google { color: var(--lycium-color-text); background: var(--lycium-color-surface-raised); }
+.account-auth-google:hover, .account-auth-secondary:hover { background: var(--lycium-color-control-hover); }
+.account-auth-divider { display: flex; align-items: center; gap: .7rem; margin: .8rem 0; color: var(--lycium-color-text-muted); font-size: .78rem; }
+.account-auth-divider::before, .account-auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--lycium-color-border); }
+.account-auth-text-button { justify-self: center; padding: .35rem; border: 0; color: var(--lycium-color-accent); background: transparent; font: inherit; font-size: .84rem; cursor: pointer; }
+.account-auth-status { margin: .65rem 0; color: var(--lycium-color-text); font-size: .86rem; line-height: 1.5; overflow-wrap: anywhere; }
+.account-auth-hint { display: flex; gap: .5rem; align-items: center; color: var(--lycium-color-text-muted); font-size: .86rem; }
+.account-auth-secondary, .account-auth-guest { display: flex; align-items: center; justify-content: space-between; gap: .5rem; width: 100%; min-height: 2.7rem; padding: .55rem .7rem; border: 1px solid var(--lycium-color-border); border-radius: .45rem; color: var(--lycium-color-text); background: var(--lycium-color-surface-raised); font: inherit; font-size: .88rem; text-decoration: none; cursor: pointer; }
+.account-auth-guest { margin-top: .8rem; border: 0; color: var(--lycium-color-accent); background: transparent; }
+.account-auth-guest:hover { text-decoration: underline; }
+.account-auth-magic { display: flex; margin: .4rem auto 0; }
 @media (max-width: 1100px) {
   .top-bar-search { display: none; }
   .top-bar-search-toggle { display: inline-flex; }

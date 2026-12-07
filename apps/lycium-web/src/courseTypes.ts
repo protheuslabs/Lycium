@@ -51,7 +51,13 @@ export type LyciumAccountAuth = {
   message: string;
   busy: boolean;
   restoring: boolean;
+  recoveryPending: boolean;
   sendSignInLink: (email: string) => Promise<void>;
+  signInWithPassword: (email: string, password: string) => Promise<void>;
+  signUpWithPassword: (email: string, password: string) => Promise<void>;
+  requestPasswordReset: (email: string) => Promise<void>;
+  updatePassword: (password: string) => Promise<void>;
+  signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
 };
 

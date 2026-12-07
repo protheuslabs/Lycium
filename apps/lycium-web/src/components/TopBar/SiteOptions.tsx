@@ -17,6 +17,7 @@ export default function SiteOptions({ onOpenSettings, auth }: {
   useEffect(() => {
     const openAccount = () => setIsAccountOpen(true);
     window.addEventListener(REQUEST_ACCOUNT_OPEN_EVENT, openAccount);
+    if (new URLSearchParams(window.location.search).get("type") === "recovery") setIsAccountOpen(true);
     return () => window.removeEventListener(REQUEST_ACCOUNT_OPEN_EVENT, openAccount);
   }, []);
   return (
