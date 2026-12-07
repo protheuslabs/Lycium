@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { Activity, Atom, Calculator, Ruler, FlaskConical, Scale, Percent, Divide, Sigma, Superscript, SquareFunction, Triangle, Wind, TestTube2, Timer, LibraryBig, Zap, Cable, ArrowLeftRight, Gauge, Rotate3D, Binary, GraduationCap, AlignLeft, BookText, Dices } from "lucide-react";
+import { Activity, Atom, Calculator, Ruler, FlaskConical, Scale, Percent, Divide, Sigma, Superscript, SquareFunction, Triangle, Wind, TestTube2, Timer, LibraryBig, Zap, Cable, ArrowLeftRight, Gauge, Rotate3D, Binary, GraduationCap, AlignLeft, BookText, Dices, TrendingUp } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import ScientificCalculator from "./ScientificCalculator";
 import UnitConverter from "./UnitConverter";
@@ -13,6 +13,7 @@ import { ElectricalPowerUtility, OhmsLawUtility, ResistanceUtility, ResistorColo
 import { KinematicsUtility, NumberBaseUtility, ReynoldsNumberUtility, StressStrainUtility, TorqueUtility } from "./EngineeringMechanicsUtilities";
 import { FinalExamGradeUtility, GpaUtility, ReadingTimeUtility, WeightedGradeUtility, WordCounterUtility } from "./AcademicUtilities";
 import { CitationFormatterUtility, LatexEquationUtility, MathSymbolPickerUtility, PomodoroTimerUtility, RandomPickerUtility } from "./AcademicAdvancedUtilities";
+import { BreakEvenUtility, CompoundInterestUtility, LoanCalculatorUtility, MarginMarkupUtility, NpvUtility } from "./FinanceUtilities";
 
 export type UtilityComponentProps = {
   initialInput?: string;
@@ -75,6 +76,11 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "math-symbol-picker", name: "Mathematical Symbol Picker", description: "Search Greek, mathematical, chemistry, and physics symbols to copy.", subject: "Mathematics", route: "/utilities/math-symbol-picker", icon: Sigma, component: MathSymbolPickerUtility, recommendations: ["orvane", "practice"] },
   { id: "pomodoro-timer", name: "Pomodoro Timer", description: "Run configurable focus and break intervals for study sessions.", subject: "Study & Teaching", route: "/utilities/pomodoro-timer", icon: Timer, component: PomodoroTimerUtility, recommendations: ["practice"] },
   { id: "random-picker", name: "Random Picker", description: "Select one random entry from a supplied list of names, questions, or choices.", subject: "Study & Teaching", route: "/utilities/random-picker", icon: Dices, component: RandomPickerUtility, recommendations: ["practice"] },
+  { id: "compound-interest", name: "Compound Interest Calculator", description: "Project a balance with regular end-of-period contributions and compound interest.", subject: "Business & Finance", route: "/utilities/compound-interest", icon: Percent, component: CompoundInterestUtility, recommendations: ["practice"] },
+  { id: "loan-calculator", name: "Loan Calculator", description: "Estimate fixed-rate monthly payments, total interest, and amortization.", subject: "Business & Finance", route: "/utilities/loan-calculator", icon: Scale, component: LoanCalculatorUtility, recommendations: ["practice"] },
+  { id: "break-even-calculator", name: "Break-even Calculator", description: "Calculate the sales volume needed to cover fixed and per-unit costs.", subject: "Business & Finance", route: "/utilities/break-even-calculator", icon: Activity, component: BreakEvenUtility, recommendations: ["practice"] },
+  { id: "profit-margin-calculator", name: "Profit Margin and Markup Calculator", description: "Calculate profit, margin, and markup from revenue and cost.", subject: "Business & Finance", route: "/utilities/profit-margin-calculator", icon: Percent, component: MarginMarkupUtility, recommendations: ["practice"] },
+  { id: "net-present-value", name: "Net Present Value Calculator", description: "Discount an ordered series of cash flows to calculate NPV.", subject: "Business & Finance", route: "/utilities/net-present-value", icon: TrendingUp, component: NpvUtility, recommendations: ["practice"] },
 ];
 
 export function getUtility(id: string): UtilityEntry | undefined {

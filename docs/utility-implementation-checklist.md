@@ -26,6 +26,8 @@ Tracks the [Utility Expansion Initiative](../tool-development.md). Items are che
 - **Academic productivity batch 1:** GPA, weighted grade, final exam target, word/character count, and reading/speaking time. Verified through 8 deterministic model tests, TypeScript, result/error browser checks, and Chromium desktop/mobile responsive checks on 2026-12-07. GPA page layout was inspected visually.
 - **Academic productivity batch 2:** Citation formatter, LaTeX equation editor, mathematical symbol picker, Pomodoro timer, and random picker. Verified through 6 deterministic model tests, TypeScript, citation and MathLive browser flows, symbol search/copy, timer controls, random selection, and Chromium desktop/mobile responsive checks on 2026-12-07. Symbol picker page was inspected visually. Citation output is a basic plain-text starting point and does not model every source type or institutional variation.
 
+- **Business and finance batch 1:** Compound interest, fixed-rate loan amortization, break-even, margin/markup, and NPV. Verified with deterministic calculation tests, typechecking, result/interaction assertions, and Chromium desktop/mobile route checks on 2026-12-07. The compound-interest page was inspected visually. Assumptions are explicit: contributions occur at period end, unit economics remain constant, loans use monthly payments, and NPV cash-flow periods match the supplied discount rate.
+
 ## Chemistry and Physics
 
 - [x] Molar mass calculator — formula parsing, elemental composition and molar mass.
@@ -67,11 +69,11 @@ Tracks the [Utility Expansion Initiative](../tool-development.md). Items are che
 
 ## Business, Finance and Data
 
-- [ ] Compound interest calculator — initial balance, contributions, interest rate and compounding frequency.
-- [ ] Loan calculator — payment calculation and amortization schedule.
-- [ ] Break-even calculator — fixed costs, variable costs and selling price.
-- [ ] Profit margin and markup calculator.
-- [ ] Net present value calculator — discounted cash flows.
+- [x] Compound interest calculator — initial balance, end-of-period contributions, annual interest rate and compounding frequency.
+- [x] Loan calculator — fixed-rate monthly payment calculation and amortization schedule.
+- [x] Break-even calculator — fixed costs, variable costs and selling price under constant unit economics.
+- [x] Profit margin and markup calculator.
+- [x] Net present value calculator — discounted cash flows using a rate per period and time-zero initial flow.
 - [ ] Return on investment calculator.
 - [ ] Inflation calculator — purchasing power using user-supplied inflation rates.
 - [ ] CSV and JSON converter — bidirectional conversion with clear formatting controls.

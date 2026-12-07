@@ -191,7 +191,7 @@ test("engineering utilities solve circuit values and decode resistor bands", asy
 
 test("engineering utilities fit narrow screens and retain direct routes", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  for (const utility of ["ohms-law", "resistor-color-code", "resistance-calculator", "voltage-divider", "electrical-power", "kinematics-calculator", "torque-calculator", "stress-strain-calculator", "reynolds-number", "number-base-converter", "gpa-calculator", "weighted-grade-calculator", "final-exam-grade-calculator", "word-counter", "reading-time-estimator", "citation-formatter", "latex-equation-editor", "math-symbol-picker", "pomodoro-timer", "random-picker"]) {
+  for (const utility of ["ohms-law", "resistor-color-code", "resistance-calculator", "voltage-divider", "electrical-power", "kinematics-calculator", "torque-calculator", "stress-strain-calculator", "reynolds-number", "number-base-converter", "gpa-calculator", "weighted-grade-calculator", "final-exam-grade-calculator", "word-counter", "reading-time-estimator", "citation-formatter", "latex-equation-editor", "math-symbol-picker", "pomodoro-timer", "random-picker", "compound-interest", "loan-calculator", "break-even-calculator", "profit-margin-calculator", "net-present-value"]) {
     await page.goto(`/Lycium/utilities/${utility}`);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.locator(".utility-page-workspace")).toBeInViewport();
@@ -270,6 +270,26 @@ test("academic utilities format citations, edit symbols, time study, and pick en
   await page.goto("/Lycium/utilities/random-picker");
   await page.getByRole("button", { name: "Pick randomly" }).click();
   await expect(page.locator(".utility-chem-result output")).toHaveText(/Question [123]/);
+});
+
+test("finance utilities project balances, loan payments, margins, break-even, and NPV", async ({ page }) => {
+  await page.goto("/Lycium/utilities/compound-interest");
+  await page.getByLabel("Contribution each period ($)").fill("0");
+  await page.getByLabel("Annual interest rate (%)").fill("0");
+  await page.getByLabel("Years").fill("1");
+  await expect(page.locator(".utility-chem-result output")).toHaveText("$1,000.00");
+
+  await page.goto("/Lycium/utilities/loan-calculator");
+  await expect(page.locator(".utility-chem-result output")).toHaveText("$386.66 / month");
+  await page.getByText("Amortization schedule (60 payments)").click();
+  await expect(page.getByRole("region", { name: "Loan amortization schedule" }).locator("tbody tr")).toHaveCount(60);
+
+  await page.goto("/Lycium/utilities/break-even-calculator");
+  await expect(page.locator(".utility-chem-result output")).toHaveText("1,250 units");
+  await page.goto("/Lycium/utilities/profit-margin-calculator");
+  await expect(page.locator(".utility-chem-result output")).toHaveText("Profit $25.00 · Margin 20.00% · Markup 25.00%");
+  await page.goto("/Lycium/utilities/net-present-value");
+  await expect(page.locator(".utility-chem-result output")).toHaveText("$17.63 NPV");
 });
 
 test("chemistry utility inputs remain usable at a narrow viewport", async ({ page }) => {
