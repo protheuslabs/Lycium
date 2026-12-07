@@ -67,3 +67,23 @@ test("Slideshow editor creates read-only Reaction play cues from sentence script
   expect(result.cue).toBe("play-reaction");
   expect(result.app).toMatchObject({ interactionMode: "readonly", permissions: { allowInteraction: false } });
 });
+
+test("Slideshow authoring keeps spoken wording and captions separate from the canonical script", async ({ page }) => {
+  await page.goto("/Lycium/tools/slideshow");
+  await page.getByRole("button", { name: /Blank presentation/ }).click();
+  await page.evaluate(() => {
+    const api = (window as Window & { lyciumSlideshow?: { getDocument(): { slides: { id: string }[] }; execute(command: unknown): unknown } }).lyciumSlideshow!;
+    api.execute({ operation: "setSpeakerNotes", slideId: api.getDocument().slides[0]!.id, notes: "The molecule is H₂O." });
+  });
+  await page.getByRole("button", { name: "Show speaker notes" }).click();
+  await page.getByRole("button", { name: "Enable sentence cues" }).click();
+  await page.getByLabel("Spoken wording (optional)").fill("The molecule is water.");
+  await page.getByLabel("Caption wording (optional)").fill("H₂O, a water molecule.");
+  const sentence = await page.evaluate(() => {
+    type Sentence = { text: string; spokenText?: string; captionText?: string };
+    type Api = { getDocument(): { slides: { notes: string; lecture?: { sentences: Sentence[] } }[] } };
+    const api = (window as Window & { lyciumSlideshow?: Api }).lyciumSlideshow!;
+    return { notes: api.getDocument().slides[0]!.notes, sentence: api.getDocument().slides[0]!.lecture!.sentences[0] };
+  });
+  expect(sentence).toEqual({ notes: "The molecule is H₂O.", sentence: { id: expect.any(String), text: "The molecule is H₂O.", spokenText: "The molecule is water.", captionText: "H₂O, a water molecule." } });
+});

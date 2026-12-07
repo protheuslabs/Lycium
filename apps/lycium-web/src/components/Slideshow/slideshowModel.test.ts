@@ -90,6 +90,20 @@ describe("Slideshow editing model", () => {
     expect(parseSlideshow(document).slides[0]?.lecture?.sentences.map(item => item.text).join("")).toBe(slide.notes);
   });
 
+  it("preserves spoken and caption overrides independently of canonical notes", () => {
+    const document = createSlideshowDocument("Scientific pronunciation"), slide = document.slides[0]!;
+    slide.notes = "The sample is H₂O.";
+    slide.lecture = { sentences: [{ id: "water", text: slide.notes, spokenText: "The sample is water.", captionText: "The sample is H₂O, water." }], cues: [] };
+    expect(parseSlideshow(document).slides[0]?.lecture?.sentences[0]).toEqual(slide.lecture.sentences[0]);
+    for (const field of ["spokenText", "captionText"] as const) {
+      const invalid = structuredClone(document);
+      invalid.slides[0]!.lecture!.sentences[0]![field] = " ".repeat(1);
+      expect(() => parseSlideshow(invalid)).toThrow(/invalid or duplicate lecture sentence/);
+      invalid.slides[0]!.lecture!.sentences[0]![field] = "x".repeat(20_001);
+      expect(() => parseSlideshow(invalid)).toThrow(/invalid or duplicate lecture sentence/);
+    }
+  });
+
   it("replays Particle Studio sentence operations in order from a stable seeded document",()=>{
     const document=createSlideshowDocument("Diffusion scene"),slide=document.slides[0]!,style={stroke:"transparent",fill:"transparent",strokeWidth:0,opacity:1,dash:"solid" as const,fontSize:24,fontWeight:400 as const,fontFamily:"sans-serif" as const,textAlign:"left" as const};
     const app:SlideshowObject={id:"particles",instanceId:"particles-instance",lineageId:"particles-lineage",type:"slide-application",applicationId:"particle-studio",x:0,y:0,width:1280,height:720,rotation:0,layer:0,locked:false,interactionMode:"readonly",permissions:{allowInteraction:false,allowAssistance:false},style,config:{particleDocument:particlePreset("diffusion")}};

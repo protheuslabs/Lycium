@@ -22,7 +22,7 @@ export function validateLectureScene(slide: SlideshowSlide): void {
   }
   const sentenceIds = new Set<string>();
   for (const sentence of lecture.sentences) {
-    if (!sentence || typeof sentence.id !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,119}$/.test(sentence.id) || sentenceIds.has(sentence.id) || typeof sentence.text !== "string" || !sentence.text.trim() || sentence.text.length > 20_000) {
+    if (!sentence || typeof sentence.id !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,119}$/.test(sentence.id) || sentenceIds.has(sentence.id) || typeof sentence.text !== "string" || !sentence.text.trim() || sentence.text.length > 20_000 || (sentence.spokenText !== undefined && (typeof sentence.spokenText !== "string" || !sentence.spokenText.trim() || sentence.spokenText.length > 20_000)) || (sentence.captionText !== undefined && (typeof sentence.captionText !== "string" || !sentence.captionText.trim() || sentence.captionText.length > 20_000))) {
       throw new Error("Presentation contains an invalid or duplicate lecture sentence.");
     }
     sentenceIds.add(sentence.id);

@@ -74,3 +74,13 @@ def test_slideshow_accepts_a_valid_readonly_reaction_play_cue():
     assert _validate_generated_presentation(value) is None
     slide["lecture"]["cues"][0]["operation"] = {"type": "delete-document"}
     assert _validate_generated_presentation(value)
+
+
+def test_slideshow_accepts_separate_spoken_and_caption_text_but_rejects_invalid_overrides():
+    value = _presentation("https://media.example/lesson.mp4")
+    slide = value["slides"][0]
+    slide["notes"] = "H₂O is water."
+    slide["lecture"] = {"sentences": [{"id": "water", "text": slide["notes"], "spokenText": "H two O is water.", "captionText": "H₂O, also called water."}], "cues": []}
+    assert _validate_generated_presentation(value) is None
+    slide["lecture"]["sentences"][0]["spokenText"] = "  "
+    assert _validate_generated_presentation(value)

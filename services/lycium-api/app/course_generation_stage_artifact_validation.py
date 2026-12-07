@@ -94,7 +94,7 @@ def _validate_generated_presentation(value: Any) -> str | None:
                 return "Generated Slideshow snapshot contains an invalid lecture scene."
             script_parts: list[str] = []
             for sentence in lecture["sentences"]:
-                if not isinstance(sentence, dict) or not isinstance(sentence.get("id"), str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,119}", sentence["id"]) or sentence["id"] in sentence_ids or not isinstance(sentence.get("text"), str) or not sentence["text"].strip() or len(sentence["text"]) > 20_000:
+                if not isinstance(sentence, dict) or not isinstance(sentence.get("id"), str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,119}", sentence["id"]) or sentence["id"] in sentence_ids or not isinstance(sentence.get("text"), str) or not sentence["text"].strip() or len(sentence["text"]) > 20_000 or ("spokenText" in sentence and (not isinstance(sentence["spokenText"], str) or not sentence["spokenText"].strip() or len(sentence["spokenText"]) > 20_000)) or ("captionText" in sentence and (not isinstance(sentence["captionText"], str) or not sentence["captionText"].strip() or len(sentence["captionText"]) > 20_000)):
                     return "Generated Slideshow snapshot contains an invalid or duplicate lecture sentence."
                 sentence_ids.add(sentence["id"])
                 script_parts.append(sentence["text"])

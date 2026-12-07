@@ -20,6 +20,8 @@ Interaction and assistance permissions are intersected at every nesting boundary
 
 Embedding permissions are mode-specific while sharing one Slideshow document: authoring enables document and tool configuration, live presentation may operate embedded applications within parent permissions, and learner lecture playback forces embedded interaction and assistance off. The playback frame intercepts pointer and wheel input so tools cannot capture lecture-player or page gestures. Assignments and standalone tool routes retain their own permission contracts.
 
+For learner playback, Slideshow scenes and conventional video are media backends behind one virtual-video experience. The native embedding host is a renderer for authored visual states, not a learner-facing application. Playback controls, timeline, captions, transcript, fullscreen, seeking, and speed belong to the existing course Lecture Player. See [unified lecture playback](unified-lecture-playback.md) for the shared timing and acceptance contract.
+
 Embed routes do not load the authenticated course/session providers or read saved private documents. A host must pass an explicitly public, validated snapshot as initial configuration. Published course Slideshow snapshots are stored with their course revision; browser-local drafts are not used to satisfy a public course reference.
 
 ## Public embedding

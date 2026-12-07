@@ -22,6 +22,10 @@ Lycium's primary intellectual property and engineering investment should be conc
 
 **Compose before implementing. Implement before abstracting. Complete before optimizing.**
 
+## Unified lecture playback
+
+Treat every learner-facing lecture as virtual video, whether its visuals are prerecorded media or deterministically rendered Slideshow scenes. Reuse the existing Lecture Player controller, timeline, and rendering architecture; do not introduce a parallel player or rewrite. Keep authoring and live-presentation capabilities distinct from passive learner playback. Apply the narration, synchronization, and acceptance guidance in `docs/architecture/unified-lecture-playback.md` and `docs/course-production/lecture-narration-checklist.md`.
+
 For Lycium course creation, course review, source-record work, or course-generation behavior changes, use the repo-local course generation skill:
 
 `skills/course-generation/SKILL.md`
