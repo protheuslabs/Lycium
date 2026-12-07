@@ -17,15 +17,18 @@ type VideoBlockProps = {
   transcriptUrl?: string;
   captionTracks?: CaptionTrack[];
   onProgress?: (progress: number) => void;
+  onPosition?: (positionSeconds: number, durationSeconds: number | null) => void;
   onComplete?: () => void;
+  seekTarget?: number;
 };
 
-export default function VideoBlock({ url, title = "Video content", clip, courseKey, sectionId, videoKey, transcript, transcriptUrl, captionTracks = [], onProgress, onComplete }: VideoBlockProps) {
-  const [loaded, setLoaded] = useState(false);
+export default function VideoBlock({ url, title = "Video content", clip, courseKey, sectionId, videoKey, transcript, transcriptUrl, captionTracks = [], onProgress, onPosition, onComplete, seekTarget }: VideoBlockProps) {
+  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
+  const loaded = loadedUrl === url;
   const mounted = useClientMounted();
   const nativeRef = useRef<HTMLVideoElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
-  const resumeMessage = useVideoResume({ courseKey, sectionId, videoKey, url, clip, nativeRef, iframeRef, onProgress, onComplete });
+  const resumeMessage = useVideoResume({ courseKey, sectionId, videoKey, url, clip, initialSeekTarget: seekTarget, nativeRef, iframeRef, onProgress, onPosition, onComplete });
   const clippedUrl = videoUrlWithClip(url, clip);
   const isNative = isDirectVideoUrl(url);
   const playerUrl = (() => {
@@ -41,10 +44,19 @@ export default function VideoBlock({ url, title = "Video content", clip, courseK
     }
   })();
 
-  useEffect(() => setLoaded(false), [url]);
+  useEffect(() => {
+    if (!loaded || seekTarget === undefined || !Number.isFinite(seekTarget) || seekTarget < 0) return;
+    if (isNative && nativeRef.current) {
+      try { nativeRef.current.currentTime = seekTarget; } catch { /* Metadata or the selected media range may not be seekable yet. */ }
+      return;
+    }
+    const iframe = iframeRef.current;
+    if (!iframe?.contentWindow) return;
+    try { iframe.contentWindow.postMessage(JSON.stringify({ event: "command", func: "seekTo", args: [seekTarget, true] }), new URL(playerUrl).origin); } catch { /* Provider is not seekable until its API is ready. */ }
+  }, [isNative, loaded, playerUrl, seekTarget]);
 
   return (
-    <div className="video-shell">
+    <div className="video-shell" data-host-seek-target={seekTarget ?? "none"} data-media-ready={loaded}>
       <div className="video-wrapper">
         {!loaded && <div className="video-loading"><div className="video-spinner" /><span>Loading video…</span></div>}
         {isNative ? (
@@ -53,9 +65,10 @@ export default function VideoBlock({ url, title = "Video content", clip, courseK
             className={`video-native ${loaded ? "video-iframe-visible" : ""}`}
             src={url}
             controls
+            crossOrigin={captionTracks.length ? "anonymous" : undefined}
             preload="metadata"
             aria-label={title}
-            onLoadedMetadata={() => setLoaded(true)}
+            onLoadedMetadata={() => setLoadedUrl(url)}
           >
             {captionTracks.filter((track) => track.src && track.label && track.language).map((track) => (
               <track key={`${track.language}-${track.src}`} kind="captions" src={track.src} label={track.label} srcLang={track.language} default={track.default} />
@@ -72,7 +85,7 @@ export default function VideoBlock({ url, title = "Video content", clip, courseK
             frameBorder={0}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
-            onLoad={() => setLoaded(true)}
+            onLoad={() => setLoadedUrl(url)}
           />
         )}
       </div>

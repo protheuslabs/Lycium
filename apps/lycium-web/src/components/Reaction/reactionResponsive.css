@@ -1,0 +1,18 @@
+@media (max-width: 900px) {
+  .reaction-particle-view,
+  .reaction-particle-header,
+  .reaction-particle-canvas,
+  .reaction-inventory,
+  .reaction-particle-controls,
+  .reaction-particle-actions,
+  .reaction-mapped-water {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .reaction-particle-actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+}

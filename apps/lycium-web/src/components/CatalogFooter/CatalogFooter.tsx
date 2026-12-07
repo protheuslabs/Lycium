@@ -26,6 +26,7 @@ export default function CatalogFooter({ note = "Protheus Labs" }: CatalogFooterP
           <nav aria-labelledby="footer-project-title">
             <h2 id="footer-project-title">Project</h2>
             <ul>
+              <li><Link href="/about">About us</Link></li>
               <li><a href="https://github.com/protheuslabs/Lycium" target="_blank" rel="noopener noreferrer" aria-label="Lycium GitHub repository">GitHub<ArrowUpRight size={14} aria-hidden="true" /></a></li>
               <li><a href="https://github.com/protheuslabs/Lycium/issues" target="_blank" rel="noopener noreferrer">Report an issue<ArrowUpRight size={14} aria-hidden="true" /></a></li>
             </ul>

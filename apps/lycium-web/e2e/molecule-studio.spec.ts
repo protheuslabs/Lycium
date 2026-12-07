@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import { mkdirSync } from "node:fs";
+import { join, resolve } from "node:path";
 
 const moleculePath = "/Lycium/tools/molecule";
 
@@ -17,6 +19,64 @@ test("builds, edits, and restores a Lewis structure", async ({ page }) => {
   await expect(page.getByText("H2O", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Redo" }).click();
   await expect(page.getByText("Add atoms to begin.")).toBeVisible();
+});
+
+test("generates verified molecules, asks for isomer choice, and preserves the canvas on unsupported input", async ({ page }) => {
+  await page.goto(moleculePath);
+  const input = page.getByLabel("Generate verified molecule");
+  await input.fill("C2H6O");
+  await page.getByRole("button", { name: "Generate", exact: true }).click();
+  await expect(page.getByRole("group", { name: "Choose a verified structure" })).toBeVisible();
+  await page.getByRole("button", { name: /Ethanol/ }).click();
+  await expect(page.locator(".molecule-atom")).toHaveCount(9);
+  await expect(page.getByText("C2H6O", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.locator(".molecule-atom")).toHaveCount(1);
+  await input.fill("C7H99");
+  await page.getByRole("button", { name: "Generate", exact: true }).click();
+  await expect(page.getByText(/No verified structure is available/)).toBeVisible();
+  await expect(page.locator(".molecule-atom")).toHaveCount(1);
+});
+
+test("submits a named structure with Enter, fits its target geometry, and undoes one generated document", async ({ page }) => {
+  await page.goto(moleculePath);
+  await page.getByLabel("Example").selectOption("water");
+  await page.getByRole("button", { name: "Zoom in" }).click();
+  const canvas = page.getByRole("application", { name: "Molecule construction canvas" });
+  const before = await canvas.locator("g").first().getAttribute("transform");
+
+  const input = page.getByLabel("Generate verified molecule");
+  await input.fill("propane");
+  await input.press("Enter");
+  await expect(page.locator(".molecule-atom")).toHaveCount(11);
+  await expect(page.getByText("C3H8", { exact: true })).toBeVisible();
+  await expect(page.getByText("Electron counts are consistent.")).toBeVisible();
+  const fitted = await canvas.locator("g").first().getAttribute("transform");
+  expect(fitted).not.toBe(before);
+
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.locator(".molecule-atom")).toHaveCount(3);
+  await expect(page.getByText("H2O", { exact: true })).toBeVisible();
+});
+
+test("renders curated single, double, and triple bonds with native SVG geometry", async ({ page }) => {
+  await page.goto(moleculePath);
+  const fixtures = resolve(process.cwd(), "../../docs/course-production/fixtures");
+  mkdirSync(fixtures, { recursive: true });
+  const input = page.getByLabel("Generate verified molecule");
+  for (const [formula, lines] of [["H2", 1], ["O2", 2], ["N2", 3]] as const) {
+    await input.fill(formula);
+    await input.press("Enter");
+    await expect(page.locator(".molecule-atom")).toHaveCount(2);
+    await expect(page.locator(".molecule-bond line:not(.molecule-bond-hit)")).toHaveCount(lines);
+    await page.locator(".molecule-canvas").screenshot({ path: join(fixtures, `molecule-${formula}-bond.png`) });
+  }
+  await input.fill("H3O+");
+  await input.press("Enter");
+  await expect(page.locator(".molecule-atom")).toHaveCount(4);
+  await expect(page.locator(".molecule-atom-charge")).toHaveText("+");
+  await expect(page.locator(".molecule-properties dd").last()).toHaveText("1");
+  await page.screenshot({ path: join(fixtures, "molecule-hydronium-standalone.png"), fullPage: true });
 });
 
 test("places an explicit atom and exposes the educational editing tools", async ({ page }) => {

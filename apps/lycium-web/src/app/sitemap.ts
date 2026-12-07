@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
   return [
     { url: `${root}/`, lastModified: now, changeFrequency: "weekly", priority: 1 },
+    { url: `${root}/about`, lastModified: now, changeFrequency: "monthly", priority: .5 },
     { url: `${root}/tools`, lastModified: now, changeFrequency: "monthly", priority: .8 },
     { url: `${root}/tools/graph/`, lastModified: now, changeFrequency: "monthly", priority: .9 },
     { url: `${root}/tools/graph/about/`, lastModified: now, changeFrequency: "monthly", priority: .7 },

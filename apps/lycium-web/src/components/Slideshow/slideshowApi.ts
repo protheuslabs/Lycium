@@ -1,6 +1,9 @@
 import { arrange, createObject, detectOverlaps, parseBlackboard, type BlackboardAsset, type BlackboardObject, type CreateObjectSpec } from "../Blackboard/blackboardModel";
 import { captureInstrumentDocument, type SnapshotTool } from "../Blackboard/instrumentSnapshots";
 import { convertLatexToMathMl } from "mathlive/ssr";
+import { isValidVideoReference } from "../Video/videoSource";
+import { parseReactionDocument } from "../Reaction/reactionModel";
+import type { VideoReference } from "../Video/videoSource";
 import { applySlideLayout, createSlide, duplicateSlide, parseSlideshow, preserveLockedSlideshowObjects, SLIDE_SIZE, type SlideshowDocument, type SlideshowObject, type SlideLayout } from "./slideshowModel";
 
 export type SlideDiagnostic = { code: "outside-slide" | "text-overflow-risk" | "overlap" | "missing-asset" | "invalid-instrument"; severity: "warning" | "error"; message: string; objectIds: string[] };
@@ -18,7 +21,8 @@ export type SlideshowCommand =
   | { operation: "unlockObject"; slideId: string; objectId: string }
   | { operation: "deleteObject"; slideId: string; objectId: string }
   | { operation: "insertInstrument"; slideId: string; tool: SnapshotTool; sourceDocument: unknown; x?: number; y?: number }
-  | { operation: "insertApplication"; slideId: string; applicationId: "periodic-table" | "atom-studio" | "molecule-studio" | "blackboard"; config: Record<string, unknown>; x?: number; y?: number; width?: number; height?: number; interactionMode?: "interactive" | "readonly"; permissions?: { allowInteraction: boolean; allowAssistance: boolean } }
+  | { operation: "insertApplication"; slideId: string; applicationId: "periodic-table" | "atom-studio" | "molecule-studio" | "reaction-studio" | "blackboard"; config: Record<string, unknown>; x?: number; y?: number; width?: number; height?: number; interactionMode?: "interactive" | "readonly"; permissions?: { allowInteraction: boolean; allowAssistance: boolean } }
+  | { operation: "insertVideo"; slideId:string; videoReference:VideoReference & { title:string }; x?:number;y?:number;width?:number;height?:number }
   | { operation: "insertSourceVisual"; slideId: string; sourceTool: "blackboard" | "periodic-table"; title: string; sourceDocument: unknown; svg: string; width: number; height: number; x?: number; y?: number }
   | { operation: "alignObjects"; slideId: string; objectIds: string[]; layout: Parameters<typeof arrange>[2] }
   | { operation: "setSpeakerNotes"; slideId: string; notes: string }
@@ -75,7 +79,7 @@ export class SlideshowApi {
     catch (error) { return { ok: false, document: this.getDocument(), error: error instanceof Error ? error.message : "Slideshow command failed." }; }
   }
   executeBatch(commands: SlideshowCommand[]) {
-    let next = this.getDocument(), ids: string[] = [];
+    let next = this.getDocument(); const ids: string[] = [];
     try { if (!Array.isArray(commands) || commands.length > 100 || JSON.stringify(commands).length > 2_000_000) throw new Error("A command batch can contain up to 100 operations and 2 MB of JSON."); for (const command of commands) { validateCommand(command); const result = this.apply(next, command); next = checked(result.document); ids.push(...result.ids); } this.document = next; this.onChange?.(this.getDocument()); return { ok: true as const, document: this.getDocument(), ids }; }
     catch (error) { return { ok: false as const, document: this.getDocument(), error: error instanceof Error ? error.message : "Batch was rejected; no changes were applied." }; }
   }
@@ -101,6 +105,7 @@ export class SlideshowApi {
       slides[index] = { ...slide, objects: [...slide.objects, object] };
       return { document: { ...document, slides }, ids: [object.id] };
     }
+    if(command.operation==="insertVideo") { if (slide.objects.some(object => object.type === "slide-video")) throw new Error("A slide can contain only one playback-driving video."); const object:SlideshowObject={id:id("video"),type:"slide-video",videoReference:structuredClone(command.videoReference),x:command.x??80,y:command.y??40,width:command.width??1120,height:command.height??630,rotation:0,layer:Math.max(0,...slide.objects.map(item=>item.layer+1)),locked:false,style:{stroke:"transparent",fill:"transparent",strokeWidth:0,opacity:1,dash:"solid",fontSize:24,fontWeight:400,fontFamily:"sans-serif",textAlign:"left"},instanceId:id("instance"),lineageId:id("lineage")};slides[index]={...slide,objects:[...slide.objects,object]};return {document:{...document,slides},ids:[object.id]}; }
     if (command.operation === "insertInstrument") {
       const capture = captureInstrumentDocument(command.tool, command.sourceDocument as never), assetId = id("asset"), asset: BlackboardAsset = { id: assetId, mimeType: "image/svg+xml", dataUrl: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(capture.svg)}`, width: capture.width, height: capture.height }, object = createObject("instrument", { x: command.x ?? 670, y: command.y ?? 190, width: 500, height: 288, assetId, toolType: command.tool, documentVersion: 1, sourceDocument: capture.sourceDocument, renderOptions: capture.renderOptions }) as SlideshowObject;
       object.instanceId = id("instance"); object.lineageId = id("lineage"); slides[index] = { ...slide, objects: [...slide.objects, object] }; return { document: { ...document, slides, assets: [...document.assets, asset] }, ids: [object.id] };
@@ -123,18 +128,24 @@ export class SlideshowApi {
 
 function validateCommand(value: unknown): asserts value is SlideshowCommand {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Command must be a JSON object.");
-  const command = value as Record<string, unknown>, operations = ["setPresentationTitle", "setPresentationTheme", "createSlide", "duplicateSlide", "moveSlide", "deleteSlide", "setLayout", "setSlideTransition", "addObject", "updateObject", "unlockObject", "deleteObject", "insertInstrument", "insertApplication", "insertSourceVisual", "alignObjects", "setSpeakerNotes", "replaceSlide"];
+  const command = value as Record<string, unknown>, operations = ["setPresentationTitle", "setPresentationTheme", "createSlide", "duplicateSlide", "moveSlide", "deleteSlide", "setLayout", "setSlideTransition", "addObject", "updateObject", "unlockObject", "deleteObject", "insertInstrument", "insertApplication", "insertVideo", "insertSourceVisual", "alignObjects", "setSpeakerNotes", "replaceSlide"];
+  if(command.operation==="insertVideo"&&!isValidVideoReference(command.videoReference)) throw new Error("Video reference must use a supported HTTPS source and valid clip bounds.");
   if (typeof command.operation !== "string" || !operations.includes(command.operation)) throw new Error("Command has an unsupported operation.");
   if (command.operation === "setPresentationTitle" && (typeof command.title !== "string" || command.title.length > 200)) throw new Error("Presentation title must be 200 characters or fewer.");
   if (command.operation === "setPresentationTheme" && !["scientific-blue", "midnight", "paper"].includes(String(command.theme))) throw new Error("Presentation theme is unsupported.");
   if (command.operation === "setSlideTransition" && !["instant", "fade"].includes(String(command.transition))) throw new Error("Slide transition must be instant or fade.");
   if (command.operation === "insertApplication" && (
-    !(command.applicationId === "periodic-table" || command.applicationId === "atom-studio" || command.applicationId === "molecule-studio" || command.applicationId === "blackboard")
+    !(command.applicationId === "periodic-table" || command.applicationId === "atom-studio" || command.applicationId === "molecule-studio" || command.applicationId === "reaction-studio" || command.applicationId === "blackboard")
     || !command.config || typeof command.config !== "object" || Array.isArray(command.config)
     || ![command.x ?? 70, command.y ?? 7, command.width ?? 1140, command.height ?? 706].every(value => typeof value === "number" && Number.isFinite(value))
     || (command.permissions !== undefined && (!command.permissions || typeof command.permissions !== "object" || Array.isArray(command.permissions) || typeof (command.permissions as Record<string, unknown>).allowInteraction !== "boolean" || typeof (command.permissions as Record<string, unknown>).allowAssistance !== "boolean"))
     || (command.interactionMode !== undefined && !["interactive", "readonly"].includes(String(command.interactionMode)))
   )) throw new Error("Embedded application configuration is invalid.");
+  if (command.operation === "insertApplication" && command.applicationId === "reaction-studio") {
+    const reactionConfig = command.config as Record<string, unknown>;
+    try { if (Object.keys(reactionConfig).length !== 1 || !Object.hasOwn(reactionConfig, "reactionDocument")) throw new Error(); parseReactionDocument(reactionConfig.reactionDocument); }
+    catch { throw new Error("Reaction Studio requires a valid Reaction Document V1."); }
+  }
   const serializedLength = JSON.stringify(command).length, limit = command.operation === "insertSourceVisual" ? 10_500_000 : command.operation === "replaceSlide" || command.operation === "insertApplication" ? 2_000_000 : 500_000;
   if (serializedLength > limit) throw new Error(`A command exceeds the ${Math.round(limit / 1_000_000 * 10) / 10} MB input limit.`);
   if (command.operation === "insertSourceVisual" && (typeof command.svg !== "string" || command.svg.length > 10_000_000 || !command.svg.trimStart().startsWith("<svg") || /<script\b|<foreignObject\b|\son\w+\s*=|(?:href|src)\s*=\s*["']https?:/i.test(command.svg) || typeof command.title !== "string" || command.title.length > 300 || ![command.width, command.height].every(value => typeof value === "number" && Number.isFinite(value) && value > 0 && value <= 20_000) || !["blackboard", "periodic-table"].includes(String(command.sourceTool)))) throw new Error("Source visual is invalid or exceeds supported limits.");

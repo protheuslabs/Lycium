@@ -16,6 +16,7 @@ export type CourseAuthoringAuth = {
 
 export type CourseCatalogProps = {
   studioMode?: boolean;
+  isLoadingCourses?: boolean;
   courses: CourseEntry[];
   programs: LyciumProgram[];
   catalogView: "programs" | "courses" | null;

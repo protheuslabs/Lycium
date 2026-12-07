@@ -5,6 +5,7 @@ import { Maximize2, RotateCcw } from "lucide-react";
 import { EMBED_APPLICATIONS, EMBED_PROTOCOL_VERSION, encodeEmbedMessage, isEmbedToHostMessage, type EmbedApplicationId, type EmbedConfig, type EmbedPermissions, type EmbedTheme, type HostToEmbedMessage } from "./embedProtocol";
 import { fitProportionally } from "./proportionalLayout";
 import "./embedding.css";
+import { WorkspaceSkeleton } from "../Loading/Skeletons";
 
 const configuredBasePath = process.env.NEXT_PUBLIC_LYCIUM_BASE_PATH ?? "/Lycium";
 const embedBasePath = configuredBasePath === "/" ? "" : configuredBasePath.replace(/\/$/, "");
@@ -26,9 +27,12 @@ type Props = {
   responsiveContent?: boolean;
   showControls?: boolean;
   instantTransitions?: boolean;
+  seekTarget?: number;
+  reactionCommand?: { operation: "play" | "pause" | "reset" | "complete"; token: string };
+  onMediaPosition?: (positionSeconds: number, durationSeconds: number | null) => void;
 };
 
-export default function NativeApplicationEmbed({ applicationId, config = {}, permissions = { allowInteraction: true, allowAssistance: true }, theme = "auto", height, maxWidth, title, className = "", onStateChange, onComplete, requestStateToken, responsivePresentation = false, responsiveContent = false, showControls = true, instantTransitions = false }: Props) {
+export default function NativeApplicationEmbed({ applicationId, config = {}, permissions = { allowInteraction: true, allowAssistance: true }, theme = "auto", height, maxWidth, title, className = "", onStateChange, onComplete, onMediaPosition, requestStateToken, responsivePresentation = false, responsiveContent = false, showControls = true, instantTransitions = false, seekTarget, reactionCommand }: Props) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const initialized = useRef(false);
@@ -36,6 +40,7 @@ export default function NativeApplicationEmbed({ applicationId, config = {}, per
   const [expanded, setExpanded] = useState(false);
   const [available, setAvailable] = useState({ width: 0, height: 0 });
   const [reportedHeight, setReportedHeight] = useState<number | null>(null);
+  const [frameReady, setFrameReady] = useState(false);
   const descriptor = EMBED_APPLICATIONS[applicationId];
   const responsiveLayout = responsivePresentation || responsiveContent;
   const fit = fitProportionally(available.width, available.height, descriptor.viewport.width, descriptor.viewport.height);
@@ -84,11 +89,29 @@ export default function NativeApplicationEmbed({ applicationId, config = {}, per
   const initialize = useCallback(() => {
     initialized.current = true;
     send({ protocol: EMBED_PROTOCOL_VERSION, type: "initialize", applicationId, config: normalizedConfig, permissions: normalizedPermissions, theme });
-  }, [applicationId, normalizedConfig, normalizedPermissions, theme, send]);
+    if (applicationId === "video-player" && seekTarget !== undefined && Number.isFinite(seekTarget)) send({ protocol: EMBED_PROTOCOL_VERSION, type: "seek-video", applicationId, seconds: seekTarget });
+    if (applicationId === "reaction-studio" && reactionCommand) send({ protocol: EMBED_PROTOCOL_VERSION, type: "reaction-command", applicationId, ...reactionCommand });
+  }, [applicationId, normalizedConfig, normalizedPermissions, theme, seekTarget, reactionCommand, send]);
   const initializeRef = useRef(initialize);
   initializeRef.current = initialize;
 
   const previousConfig = useRef(normalizedConfig);
+
+  const previousSeekTarget = useRef(seekTarget);
+  useEffect(() => {
+    if (applicationId === "video-player" && initialized.current && seekTarget !== undefined && seekTarget !== previousSeekTarget.current && Number.isFinite(seekTarget)) {
+      send({ protocol: EMBED_PROTOCOL_VERSION, type: "seek-video", applicationId, seconds: seekTarget });
+    }
+    previousSeekTarget.current = seekTarget;
+  }, [applicationId, seekTarget, send]);
+
+  const previousReactionCommand = useRef(reactionCommand?.token);
+  useEffect(() => {
+    if (applicationId === "reaction-studio" && initialized.current && reactionCommand && reactionCommand.token !== previousReactionCommand.current) {
+      send({ protocol: EMBED_PROTOCOL_VERSION, type: "reaction-command", applicationId, ...reactionCommand });
+    }
+    previousReactionCommand.current = reactionCommand?.token;
+  }, [applicationId, reactionCommand, send]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -113,10 +136,11 @@ export default function NativeApplicationEmbed({ applicationId, config = {}, per
       if (event.data.type === "resize" && responsiveLayout) setReportedHeight(Math.round(event.data.height));
       if (event.data.type === "state") onStateChange?.(event.data.state);
       if (event.data.type === "completed") onComplete?.(event.data.result);
+      if (event.data.type === "media-position") onMediaPosition?.(event.data.positionSeconds, event.data.durationSeconds);
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [applicationId, forwardPassiveScroll, initialize, onComplete, onStateChange, responsiveLayout, resetKey]);
+  }, [applicationId, forwardPassiveScroll, initialize, onComplete, onMediaPosition, onStateChange, responsiveLayout, resetKey]);
 
   useEffect(() => {
     if (!initialized.current || previousConfig.current === normalizedConfig) { previousConfig.current = normalizedConfig; return; }
@@ -151,7 +175,8 @@ export default function NativeApplicationEmbed({ applicationId, config = {}, per
     } catch { /* The allocated inline viewport remains available. */ }
   };
 
-  return <div ref={rootRef} className={`lycium-application-embed ${responsiveLayout ? "lycium-application-embed--responsive" : ""} ${className}`.trim()} data-application-id={applicationId} style={{ aspectRatio: height || responsiveLayout ? undefined : `${descriptor.viewport.width} / ${descriptor.viewport.height}`, height: responsiveLayout ? reportedHeight ?? height ?? responsiveFallbackHeight : height, maxWidth }}>
+  return <div ref={rootRef} className={`lycium-application-embed ${responsiveLayout ? "lycium-application-embed--responsive" : ""} ${className}`.trim()} data-application-id={applicationId} aria-busy={!frameReady} style={{ position:"relative", aspectRatio: height || responsiveLayout ? undefined : `${descriptor.viewport.width} / ${descriptor.viewport.height}`, height: responsiveLayout ? reportedHeight ?? height ?? responsiveFallbackHeight : height, maxWidth }}>
+    {!frameReady && <div className="lycium-embed-loading"><WorkspaceSkeleton/></div>}
     <iframe
       key={resetKey}
       ref={iframeRef}
@@ -163,7 +188,7 @@ export default function NativeApplicationEmbed({ applicationId, config = {}, per
       allowFullScreen
       referrerPolicy="strict-origin-when-cross-origin"
       tabIndex={permissions.allowInteraction ? 0 : -1}
-      onLoad={() => { initialized.current = false; }}
+      onLoad={() => { initialized.current = false; setFrameReady(true); }}
       style={responsiveLayout ? { position: "absolute", inset: 0, width: "100%", height: "100%", border: 0 } : { position: "absolute", width: descriptor.viewport.width, height: descriptor.viewport.height, left: fit.left, top: fit.top, transform: `scale(${fit.scale})`, transformOrigin: "top left", visibility: fit.scale > 0 ? "visible" : "hidden" }}
     />
     {showControls && <div className="lycium-application-embed-controls">

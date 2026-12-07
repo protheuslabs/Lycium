@@ -22,6 +22,12 @@ Course generation uses the existing staged workflow as three instructional hando
 
 The shared iframe host remains the integration mechanism for course → Slideshow/Assessment → scientific instrument composition. Reader and Video Player are reused for bounded assignments and emit progress/completion events without claiming comprehension. Assessment self-study results remain distinct from verified academic grades.
 
+## Lecture quality roadmap
+
+- **Reference lectures.** Review a small set of chemistry lectures against the [lecture quality standard](course-production/lecture-quality-standard.md). Prioritize correcting the explanation, pacing, visual sequence, and scientific representations before scaling production.
+- **Rendered lecture evaluation.** Begin with agent and human review of the actual scene sequence. Add repeatable rendered playback capture, cue and narration alignment checks where timing is available, and comparison against pinned reference revisions. Use findings to guide tool and authoring work. Record teaching and linear viewing evidence separately from structural validation. [Native tools and lecture player implementation plan](course-production/native-tools-and-lecture-player-plan.md)
+- **Future lecture-to-video export.** Schedule after reviewed lectures demonstrate strong linear teaching value. Reuse native playback and rendering for deterministic timing, frame-accurate state and animation reconstruction, synchronized audio, clean fixed-resolution output, subtitles, chapters, and redistribution checks. [Export requirements](course-production/lecture-quality-standard.md#capability-and-roadmap-boundary)
+
 ## Working rules
 
 - Prefer integrating functioning components over reimplementing them.

@@ -1,6 +1,7 @@
 export const EMBED_PROTOCOL_VERSION = 1 as const;
+import { isValidVideoReference, type VideoReference } from "../Video/videoSource";
 
-export type EmbedApplicationId = "periodic-table" | "atom-studio" | "molecule-studio" | "blackboard" | "slideshow" | "assessment" | "library-reader" | "video-player";
+export type EmbedApplicationId = "periodic-table" | "atom-studio" | "molecule-studio" | "reaction-studio" | "blackboard" | "slideshow" | "assessment" | "library-reader" | "video-player";
 export type EmbedPermissions = { allowInteraction: boolean; allowAssistance: boolean };
 export type EmbedTheme = "light" | "dark" | "auto";
 
@@ -16,6 +17,7 @@ export type EmbedConfig = {
   atomView?: "construction" | "configuration";
   blackboardDocument?: unknown;
   moleculeDocument?: unknown;
+  reactionDocument?: unknown;
   presentationLayout?: "fixed" | "responsive";
   applicationLayout?: "fixed" | "responsive";
   presentationDocument?: unknown;
@@ -27,26 +29,30 @@ export type EmbedConfig = {
   assessmentRef?: string;
   assessmentVersion?: number;
   libraryReference?: { publicationId: string; editionId?: string; startSection?: string; endSection?: string; startPdfPage?: number; endPdfPage?: number; startPrintedPageLabel?: string; endPrintedPageLabel?: string; mode?: "full" | "position" | "excerpt" };
-  videoReference?: { url: string; title?: string; startSeconds?: number; endSeconds?: number; mode?: "full" | "position" | "excerpt" };
+  videoReference?: VideoReference;
 };
 
 export type HostToEmbedMessage =
   | { protocol: 1; type: "initialize"; applicationId: EmbedApplicationId; config: EmbedConfig; permissions: EmbedPermissions; theme: EmbedTheme }
   | { protocol: 1; type: "transition-to"; applicationId: "atom-studio" | "molecule-studio" | "blackboard"; config: EmbedConfig; transitionId: string; instant?: boolean }
   | { protocol: 1; type: "reset"; applicationId: EmbedApplicationId }
-  | { protocol: 1; type: "get-state"; applicationId: EmbedApplicationId };
+  | { protocol: 1; type: "get-state"; applicationId: EmbedApplicationId }
+  | { protocol: 1; type: "seek-video"; applicationId: "video-player"; seconds: number }
+  | { protocol: 1; type: "reaction-command"; applicationId: "reaction-studio"; operation: "play" | "pause" | "reset" | "complete"; token: string };
 
 export type EmbedToHostMessage =
   | { protocol: 1; type: "ready"; applicationId: EmbedApplicationId }
   | { protocol: 1; type: "resize"; applicationId: EmbedApplicationId; height: number }
   | { protocol: 1; type: "state"; applicationId: EmbedApplicationId; state: unknown }
   | { protocol: 1; type: "completed"; applicationId: EmbedApplicationId; result?: unknown }
+  | { protocol: 1; type: "media-position"; applicationId: "video-player"; positionSeconds: number; durationSeconds: number | null }
   | { protocol: 1; type: "scroll"; applicationId: "slideshow"; deltaY: number };
 
 export const EMBED_APPLICATIONS: Record<EmbedApplicationId, { title: string; viewport: { width: number; height: number } }> = {
   "periodic-table": { title: "Periodic Table", viewport: { width: 1440, height: 900 } },
   "atom-studio": { title: "Atom Studio", viewport: { width: 1280, height: 820 } },
   "molecule-studio": { title: "Molecule Studio", viewport: { width: 1280, height: 820 } },
+  "reaction-studio": { title: "Reaction Studio", viewport: { width: 1280, height: 900 } },
   blackboard: { title: "Blackboard", viewport: { width: 1280, height: 820 } },
   slideshow: { title: "Slideshow", viewport: { width: 1280, height: 980 } },
   assessment: { title: "Assessment", viewport: { width: 1280, height: 900 } },
@@ -67,6 +73,7 @@ export function isEmbedToHostMessage(value: unknown): value is EmbedToHostMessag
   if (message.type === "resize") return typeof message.height === "number" && Number.isFinite(message.height) && message.height >= 240 && message.height <= 4096;
   if (message.type === "state") return Object.hasOwn(message, "state");
   if (message.type === "completed") return true;
+  if (message.type === "media-position") return message.applicationId === "video-player" && typeof message.positionSeconds === "number" && Number.isFinite(message.positionSeconds) && message.positionSeconds >= 0 && (message.durationSeconds === null || (typeof message.durationSeconds === "number" && Number.isFinite(message.durationSeconds) && message.durationSeconds > 0));
   if (message.type === "scroll") return message.applicationId === "slideshow" && typeof message.deltaY === "number" && Number.isFinite(message.deltaY) && Math.abs(message.deltaY) <= 1200;
   return false;
 }
@@ -81,7 +88,8 @@ export function isHostToEmbedMessage(value: unknown, expectedApplication: EmbedA
       && message.permissions && typeof message.permissions === "object"
       && typeof (message.permissions as Record<string, unknown>).allowInteraction === "boolean"
       && typeof (message.permissions as Record<string, unknown>).allowAssistance === "boolean"
-      && ["light", "dark", "auto"].includes(message.theme as string));
+      && ["light", "dark", "auto"].includes(message.theme as string)
+      && (expectedApplication !== "video-player" || isValidVideoReference((message.config as EmbedConfig).videoReference)));
   }
   if (message.type === "transition-to") {
     if (expectedApplication !== "atom-studio" && expectedApplication !== "blackboard" && expectedApplication !== "molecule-studio") return false;
@@ -92,6 +100,8 @@ export function isHostToEmbedMessage(value: unknown, expectedApplication: EmbedA
       return Object.hasOwn(config, key);
     } catch { return false; }
   }
+  if (message.type === "seek-video") return expectedApplication === "video-player" && typeof message.seconds === "number" && Number.isFinite(message.seconds) && message.seconds >= 0 && message.seconds <= 86_400;
+  if (message.type === "reaction-command") return expectedApplication === "reaction-studio" && ["play", "pause", "reset", "complete"].includes(String(message.operation)) && typeof message.token === "string" && /^[A-Za-z0-9._:-]{1,120}$/.test(message.token);
   return message.type === "reset" || message.type === "get-state";
 }
 

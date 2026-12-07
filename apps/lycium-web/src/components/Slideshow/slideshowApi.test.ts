@@ -19,6 +19,14 @@ describe("Slideshow SVG export", () => {
 });
 
 describe("Slideshow agent lock enforcement", () => {
+  it("inserts validated video references and rejects unsafe URLs and invalid clips",()=>{
+    const document=createSlideshowDocument(),slideId=document.slides[0]!.id,api=new SlideshowApi(document);
+    const added=api.execute({operation:"insertVideo",slideId,videoReference:{url:"https://media.example/lesson.mp4",title:"Lesson",mode:"excerpt",startSeconds:750,endSeconds:855}});
+    expect(added.ok).toBe(true); expect(added.document.slides[0]!.objects.find(item=>item.type==="slide-video")).toMatchObject({type:"slide-video",videoReference:{startSeconds:750,endSeconds:855}});
+    expect(api.execute({operation:"insertVideo",slideId,videoReference:{url:"https://media.example/another.mp4",title:"Second clip",mode:"full"}}).ok).toBe(false);
+    expect(api.execute({operation:"insertVideo",slideId,videoReference:{url:"javascript:alert(1)",title:"bad",mode:"full"}}).ok).toBe(false);
+    expect(api.execute({operation:"insertVideo",slideId,videoReference:{url:"https://media.example/a.mp4",title:"bad bounds",mode:"excerpt",startSeconds:855,endSeconds:750}}).ok).toBe(false);
+  });
   it("shares lock-preserving slide replacement with human editor commands", () => {
     const document = createSlideshowDocument(), slide = document.slides[0]!;
     const locked = { ...createObject("rectangle", { x: 4, y: 5, width: 20, height: 20, locked: true }), id: "fixed", instanceId: "fixed-instance", lineageId: "fixed-lineage" };

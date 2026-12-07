@@ -15,9 +15,10 @@ type LearnerPagesProps = {
   onOpenSection: (course: CourseEntry, section: CourseSection) => void;
   auth: LyciumAccountAuth;
   enrollment: { enrollments: LyciumCourseEnrollment[]; loading: boolean; error: string };
+  isLoadingCourses?: boolean;
 };
 
-export default function LearnerPages({ page, courses, onOpenCourse, onOpenSection, auth, enrollment }: LearnerPagesProps) {
+export default function LearnerPages({ page, courses, onOpenCourse, onOpenSection, auth, enrollment, isLoadingCourses = false }: LearnerPagesProps) {
   const library = useLearningLibrary(courses);
   const publicCourses = useMemo(() => courses.filter((course) => getCourseLifecycleSummary(course).status === "published"), [courses]);
   const discoveryLibrary = useLearningLibrary(publicCourses);
@@ -35,7 +36,7 @@ export default function LearnerPages({ page, courses, onOpenCourse, onOpenSectio
   return (
     <div className="learner-page-shell">
       {page === "landing" ? (
-        <LearnerHome library={discoveryLibrary} onOpenCourse={onOpenCourse} />
+        <LearnerHome library={discoveryLibrary} onOpenCourse={onOpenCourse} isLoadingCourses={isLoadingCourses} />
       ) : (
         <MyLearning
           library={myLearningLibrary}
@@ -46,6 +47,7 @@ export default function LearnerPages({ page, courses, onOpenCourse, onOpenSectio
           isLoadingEnrollments={enrollment.loading}
           enrollmentError={enrollment.error}
           onRequestSignIn={requestAccountOpen}
+          isLoadingCourses={isLoadingCourses}
         />
       )}
       <CatalogFooter />

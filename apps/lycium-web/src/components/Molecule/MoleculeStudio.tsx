@@ -6,6 +6,7 @@ import MoleculeCanvas, { type MoleculeEditorTool } from "./MoleculeCanvas";
 import { atomBondAvailability, canSetBondOrder, defaultLonePairs, molecularFormula, molarMass, moleculeWarnings } from "./moleculeChemistry";
 import { cleanMoleculeLayout, EMPTY_MOLECULE, insertCarbonRing, MOLECULE_EXAMPLES, parseMoleculeDocument, resolveMoleculeAssistance, STARTER_MOLECULE, type MoleculeDocument, type MoleculeWorkspaceConfig } from "./moleculeModel";
 import { elements } from "../../chemistry-core";
+import { resolveCompound, type CuratedCompound } from "./compoundLibrary";
 import ElementPickerDialog from "../PeriodicTable/ElementPickerDialog";
 import PeriodicElementTile from "../PeriodicTable/PeriodicElementTile";
 import { atomVisual, type MoleculeDisplayMode } from "./moleculeAppearance";
@@ -16,12 +17,12 @@ import { consumeStagedInstrumentDocument, publishInstrumentDocument, registerIns
 import SandboxFileActions from "../Sandbox/SandboxFileActions";
 import "./moleculeStudio.css";
 
-type Props = MoleculeWorkspaceConfig & { onChange?: (document: MoleculeDocument) => void; transitionDocument?: MoleculeDocument; transitionSequence?: number };
+type Props = MoleculeWorkspaceConfig & { onChange?: (document: MoleculeDocument) => void; transitionDocument?: MoleculeDocument; transitionSequence?: number; transitionInstant?: boolean };
 const COMMON_ELEMENTS = ["H", "C", "N", "O", "F", "S", "P", "Cl", "Br"];
 const PERIODIC_ELEMENTS = elements.map(item => item.symbol);
 const clone = (document: MoleculeDocument): MoleculeDocument => JSON.parse(JSON.stringify(document)) as MoleculeDocument;
 
-export function MoleculeWorkspace({ mode = "standalone", initialDocument, transitionDocument, transitionSequence, allowedElements = PERIODIC_ELEMENTS,
+export function MoleculeWorkspace({ mode = "standalone", initialDocument, transitionDocument, transitionSequence, transitionInstant = false, allowedElements = PERIODIC_ELEMENTS,
   allowedBondOrders = [1, 2, 3], allowCharges = true, allowLonePairs = true, allowImportExport = mode === "standalone",
   allowTemplates = mode !== "assessment" && mode !== "readonly", showProperties = mode !== "assessment", assistance: assistanceOption, onChange }: Props) {
   const assistance = resolveMoleculeAssistance(mode, assistanceOption);
@@ -39,6 +40,9 @@ export function MoleculeWorkspace({ mode = "standalone", initialDocument, transi
   const [pickerTargetAtomId, setPickerTargetAtomId] = useState<string | null>(null);
   const [propertiesOpen, setPropertiesOpen] = useState(true);
   const [message, setMessage] = useState("");
+  const [compoundInput, setCompoundInput] = useState("");
+  const [compoundChoices, setCompoundChoices] = useState<CuratedCompound[]>([]);
+  const [transitionFrom, setTransitionFrom] = useState<MoleculeDocument | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const workspaceRef = useRef<HTMLElement>(null);
   const readonly = mode === "readonly";
@@ -48,6 +52,7 @@ export function MoleculeWorkspace({ mode = "standalone", initialDocument, transi
     let target: MoleculeDocument;
     try { target = parseMoleculeDocument(transitionDocument); } catch { return; }
     lastTransition.current = transitionSequence;
+    if (!transitionInstant && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) setTransitionFrom(historyRef.current.document);
     historyRef.current.commit(clone(target));
     setSelectedAtomId(null); setSelectedBondId(null); setZoom(1); setPan({ x: 0, y: 0 });
   }, [transitionDocument, transitionSequence]);
@@ -66,6 +71,24 @@ export function MoleculeWorkspace({ mode = "standalone", initialDocument, transi
     const next = fitViewport({ minX:Math.min(...xs),minY:Math.min(...ys),maxX:Math.max(...xs),maxY:Math.max(...ys) },{width:800,height:520},80,{min:.4,max:2.5});
     setZoom(next.zoom);
     setPan({ x: next.panX, y: next.panY });
+  };
+  const fitDocument = (target: MoleculeDocument) => {
+    if (!target.atoms.length) { resetView(); return; }
+    const xs = target.atoms.map(atom => atom.x), ys = target.atoms.map(atom => atom.y);
+    const next = fitViewport({ minX: Math.min(...xs), minY: Math.min(...ys), maxX: Math.max(...xs), maxY: Math.max(...ys) }, { width: 800, height: 520 }, 80, { min: .4, max: 2.5 });
+    setZoom(next.zoom); setPan({ x: next.panX, y: next.panY });
+  };
+  const generateCompound = (input = compoundInput) => {
+    const result = resolveCompound(input);
+    if (result.status === "invalid") { setMessage(result.message); setCompoundChoices([]); return; }
+    if (result.status === "unsupported") { setMessage(`No verified structure is available for ${result.formula}. A formula alone cannot determine connectivity.`); setCompoundChoices([]); return; }
+    if (result.status === "ambiguous") { setCompoundChoices(result.alternatives); setMessage(`${result.alternatives.length} verified structures share this formula. Choose the intended compound.`); return; }
+    applyCompound(result.compound);
+  };
+  const applyCompound = (item: CuratedCompound) => {
+    const target = clone(item.structure);
+    commit(target); setSelectedAtomId(null); setSelectedBondId(null); setTool("select"); setCompoundInput(item.name); setCompoundChoices([]); fitDocument(target);
+    setMessage(`${item.name} loaded as an editable schematic structure.`);
   };
   const selectElement = (next: string) => { setElement(next); setTool("atom"); setPeriodicOpen(false); };
   const removeSelected = () => {
@@ -108,9 +131,11 @@ export function MoleculeWorkspace({ mode = "standalone", initialDocument, transi
       {allowTemplates && <label className="molecule-example-picker">Example <select value="" onChange={event => { if (event.target.value) { commit(clone(MOLECULE_EXAMPLES[event.target.value])); setSelectedAtomId(null); setSelectedBondId(null); resetView(); } }}>
         <option value="">Choose…</option><option value="water">Water</option><option value="carbonDioxide">Carbon dioxide</option><option value="methane">Methane</option><option value="ammonia">Ammonia</option><option value="ammonium">Ammonium</option><option value="methanol">Methanol</option><option value="ethene">Ethene</option>
       </select></label>}
+      {allowTemplates && <form className="molecule-compound-generator" onSubmit={event => { event.preventDefault(); generateCompound(); }}><label htmlFor="molecule-compound-input">Generate verified molecule</label><input id="molecule-compound-input" value={compoundInput} onChange={event => setCompoundInput(event.target.value)} placeholder="Name or formula, e.g. H₂O"/><button type="submit">Generate</button></form>}
       {allowTemplates && allowedElements.includes("C") && allowedBondOrders.includes(1) && <label className="molecule-ring-picker">Insert <select value="" onChange={event => { if (!event.target.value) return; const alternating = event.target.value === "alternating", size = Number(alternating ? 6 : event.target.value) as 3 | 4 | 5 | 6; const result = insertCarbonRing(document, size, alternating); commit(result.document); setSelectedAtomId(result.addedAtomIds[0] ?? null); setSelectedBondId(null); event.target.value = ""; }}><option value="">Ring…</option><option value="3">3-member ring</option><option value="4">4-member ring</option><option value="5">5-member ring</option><option value="6">6-member ring</option>{allowedBondOrders.includes(2) && <option value="alternating">Alternating carbon ring</option>}</select></label>}
       {allowImportExport && <><input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={event => { const file = event.target.files?.[0]; if (file) void importDocument(file); event.target.value = ""; }} /><SandboxFileActions topbar={mode==="standalone"} importOptions={[{label:"Import molecule JSON",onSelect:()=>fileRef.current?.click()}]} exportOptions={document.atoms.length?[{label:"Export molecule JSON",onSelect:exportDocument}]:[]}/></>}
     </div>
+    {compoundChoices.length > 0 && <div className="molecule-compound-choices" role="group" aria-label="Choose a verified structure">{compoundChoices.map(item => <button type="button" key={item.structureId} onClick={() => applyCompound(item)}>{item.name}<small>{item.formula} · {item.structure.atoms.length} atoms</small></button>)}</div>}
     <div className="molecule-editor-layout">
       <nav className="molecule-editing-rail" aria-label="Molecule editing tools">
         {toolButton("select", "Select and move atoms", <MousePointer2 size={19} />, readonly)}
@@ -125,7 +150,7 @@ export function MoleculeWorkspace({ mode = "standalone", initialDocument, transi
       <div className="molecule-canvas-wrap">
         <MoleculeCanvas document={document} tool={tool} element={element} selectedAtomId={selectedAtomId} selectedBondId={selectedBondId} zoom={zoom} pan={pan} displayMode={displayMode} readonly={readonly}
           directBondOrder={allowedBondOrders[0] ?? null} assistance={assistance}
-          onChange={commit} onSelectAtom={setSelectedAtomId} onSelectBond={setSelectedBondId} onPanChange={setPan} onZoomChange={setZoom} onToolChange={setTool} onValidationMessage={setMessage} />
+          transitionFrom={transitionFrom} onChange={commit} onSelectAtom={setSelectedAtomId} onSelectBond={setSelectedBondId} onPanChange={setPan} onZoomChange={setZoom} onToolChange={setTool} onValidationMessage={setMessage} />
         <span className="molecule-canvas-hint">Place atoms · select a bond tool, then choose two atoms · click lone pairs or charges onto an atom</span>
       </div>
       <aside className="molecule-side-panel">

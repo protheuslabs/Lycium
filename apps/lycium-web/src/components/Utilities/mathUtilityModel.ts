@@ -65,19 +65,25 @@ function finite(value: number, label: string) {
 
 export function percentageOf(value: number, percentage: number) {
   finite(value, "Value"); finite(percentage, "Percentage");
-  return value * percentage / 100;
+  const result = value * percentage / 100;
+  finite(result, "Result");
+  return result;
 }
 
 export function percentageChange(from: number, to: number) {
   finite(from, "Starting value"); finite(to, "Ending value");
   if (from === 0) throw new Error("Percentage change is undefined when the starting value is zero.");
-  return (to - from) / Math.abs(from) * 100;
+  const result = (to - from) / Math.abs(from) * 100;
+  finite(result, "Percentage change");
+  return result;
 }
 
 export function reversePercentage(part: number, percentage: number) {
   finite(part, "Part"); finite(percentage, "Percentage");
   if (percentage === 0) throw new Error("A zero percent rate cannot produce a nonzero part.");
-  return part * 100 / percentage;
+  const result = part * 100 / percentage;
+  finite(result, "Original value");
+  return result;
 }
 
 export function convertScientificNotation(input: string) {
@@ -88,7 +94,7 @@ export function convertScientificNotation(input: string) {
   const exponent = Number(exponentText);
   const scientificMantissa = Number(mantissa);
   const engineeringExponent = Math.floor(exponent / 3) * 3;
-  const engineeringMantissa = value / 10 ** engineeringExponent;
+  const engineeringMantissa = scientificMantissa * 10 ** (exponent - engineeringExponent);
   const trim = (number: number) => number.toPrecision(10).replace(/(?:\.0+|(?:(\.\d*?)0+))$/, "$1");
   return {
     standard: value.toLocaleString("en-US", { useGrouping: false, maximumSignificantDigits: 12 }),
@@ -145,16 +151,25 @@ export type QuadraticSolution = {
 export function solveQuadratic(a: number, b: number, c: number): QuadraticSolution {
   finite(a, "Coefficient a"); finite(b, "Coefficient b"); finite(c, "Coefficient c");
   if (a === 0) {
-    if (b !== 0) return { discriminant: Number.NaN, kind: "linear", roots: [{ real: -c / b, imaginary: 0 }] };
+    if (b !== 0) {
+      const real = -c / b;
+      if (!Number.isFinite(real)) throw new Error("The root is outside the supported numeric range.");
+      return { discriminant: Number.NaN, kind: "linear", roots: [{ real: Object.is(real, -0) ? 0 : real, imaginary: 0 }] };
+    }
     return { discriminant: Number.NaN, kind: c === 0 ? "all" : "none", roots: [] };
   }
   const discriminant = b * b - 4 * a * c;
   finite(discriminant, "Discriminant");
   if (discriminant < 0) {
     const rawReal = -b / (2 * a), real = Object.is(rawReal, -0) ? 0 : rawReal, imaginary = Math.sqrt(-discriminant) / (2 * a);
+    if (!Number.isFinite(real) || !Number.isFinite(imaginary)) throw new Error("The roots are outside the supported numeric range.");
     return { discriminant, kind: "complex", roots: [{ real, imaginary }, { real, imaginary: -imaginary }] };
   }
-  if (discriminant === 0) return { discriminant, kind: "repeated", roots: [{ real: -b / (2 * a), imaginary: 0 }] };
+  if (discriminant === 0) {
+    const real = -b / (2 * a);
+    if (!Number.isFinite(real)) throw new Error("The root is outside the supported numeric range.");
+    return { discriminant, kind: "repeated", roots: [{ real: Object.is(real, -0) ? 0 : real, imaginary: 0 }] };
+  }
   const root = Math.sqrt(discriminant);
   const q = -0.5 * (b + Math.sign(b || 1) * root);
   const roots = [q / a, c / q].map(real => ({ real, imaginary: 0 })).sort((left, right) => left.real - right.real);

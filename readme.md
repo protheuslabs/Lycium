@@ -4,6 +4,10 @@ Lycium is a source-backed learning platform for building coherent courses, pract
 
 The project is built around a simple idea: information is abundant, but learning needs structure. Lycium turns goals and evidence into pathways with prerequisites, explanations, practice, assessments, citations, and reviewable quality signals.
 
+## Our mission
+
+Our mission is to make rigorous, structured education universally accessible, empowering people to genuinely understand, master, and apply knowledge throughout their lives.
+
 [Product vision](./VISION.md) · [Architecture](./ARCHITECTURE.md) · [Contracts](./CONTRACTS.md) · [Deployment](./docs/deployment.md) · [Course generation skill](./skills/course-generation/SKILL.md)
 
 Current V1 sequencing is in [V1 priorities](./docs/v1-priorities.md). Older execution lists are preserved under [`docs/archive`](./docs/archive/README.md) and are not active task lists.

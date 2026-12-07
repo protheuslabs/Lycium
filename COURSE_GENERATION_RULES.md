@@ -349,6 +349,8 @@ The course wrapper's renderer-facing content references independent Slideshow or
 
 ## Multimedia lecture delivery
 
+Apply the [lecture quality standard](docs/course-production/lecture-quality-standard.md) to plan the scene sequence and review the rendered lecture alongside the course acceptance rubric.
+
 - For lecture sections, prefer a Slideshow presentation as the primary instructional medium when that improves the learning experience. Section fill may author a validated `presentationDocument` working snapshot; publication stores it as an independent immutable artifact and persists only `presentationRef` and `presentationVersion` in the new course revision. Preserve legacy inline snapshots when editing older courses. Keep reading, assignment, lab, practice, assessment, and summary purposes distinct; do not apply a slideshow quota.
 - Reuse the existing Slideshow document and `notes` field. Slide notes are the canonical explanatory script and learner transcript; they should explain the visual, not repeat its text. Avoid duplicating a full lecture in independent section prose.
 - For new slides, retain the complete script as ordered `lecture.sentences` with stable IDs and materialize legacy `notes` as their exact concatenation. Use validated `lecture.cues` for sentence-start changes to an existing native application's complete document when that materially aids explanation. Do not infer scene or word timing from unaligned cached-audio duration.

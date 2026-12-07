@@ -166,6 +166,44 @@ test("chemistry reference utility pages fit mobile viewports", async ({ page }) 
   }
 });
 
+test("engineering utilities solve circuit values and decode resistor bands", async ({ page }) => {
+  await page.goto("/Lycium/utilities/ohms-law");
+  await expect(page.locator(".utility-chem-result output")).toHaveText("12 V");
+  await page.getByLabel("Solve for").selectOption("current");
+  await page.getByLabel("Voltage (V)").fill("12");
+  await expect(page.locator(".utility-chem-result output")).toHaveText("2 A");
+
+  await page.goto("/Lycium/utilities/resistor-color-code");
+  await expect(page.locator(".utility-chem-result output")).toHaveText("1 kΩ ±5%");
+  await page.getByLabel("Resistor bands").selectOption("6");
+  await expect(page.locator(".utility-chem-result output")).toContainText("ppm/°C");
+
+  await page.goto("/Lycium/utilities/resistance-calculator");
+  await expect(page.locator(".utility-chem-result output")).toHaveText("30 Ω");
+  await page.getByLabel("Configuration").selectOption("parallel");
+  await expect(page.locator(".utility-chem-result output")).toHaveText("6.666667 Ω");
+
+  await page.goto("/Lycium/utilities/voltage-divider");
+  await expect(page.locator(".utility-chem-result output")).toHaveText("8 V");
+  await page.goto("/Lycium/utilities/electrical-power");
+  await expect(page.locator(".utility-chem-result output")).toHaveText("24 W");
+});
+
+test("engineering utilities fit narrow screens and open from Quick Tools", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  for (const utility of ["ohms-law", "resistor-color-code", "resistance-calculator", "voltage-divider", "electrical-power"]) {
+    await page.goto(`/Lycium/utilities/${utility}`);
+    await expect(page.locator(".utility-page-workspace")).toBeInViewport();
+    expect(await page.locator("body").evaluate(element => element.scrollWidth <= window.innerWidth), `${utility} should not overflow horizontally`).toBe(true);
+  }
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/Lycium/tools");
+  await page.getByRole("button", { name: "Quick Tools" }).click();
+  await page.getByRole("textbox", { name: "Search utilities" }).fill("resistor color code");
+  await page.getByRole("button", { name: "Open Resistor Color Code Decoder", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Resistor Color Code Decoder" }).locator(".utility-chem-result output")).toHaveText("1 kΩ ±5%");
+});
+
 test("chemistry utility inputs remain usable at a narrow viewport", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/Lycium/utilities/dilution");

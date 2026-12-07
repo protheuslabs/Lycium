@@ -7,6 +7,9 @@
 .course-load-state { align-items: center; justify-content: center; gap: 1.5rem; }
 .course-load-state h1 { font-size: 1.5rem; }
 .course-load-state [role="status"] { display: flex; align-items: center; gap: .75rem; font-size: .9rem; color: var(--lycium-color-text-muted); }
+.course-load-skeleton { width:min(100%,var(--lycium-content-max)); padding:2rem var(--lycium-page-gutter); }
+.course-load-skeleton>div:first-child { display:grid; gap:.8rem; margin-bottom:1.5rem; }
+.course-load-skeleton .learning-course-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap:1rem; }
 .course-load-state [role="status"] svg { animation: course-load-spin 1s linear infinite; }
 @keyframes course-load-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .course-load-state [role="status"] svg { animation: none; } }
@@ -58,8 +61,10 @@
 
 .learner-home-hero { position: relative; min-height: 27rem; height: min(31rem, 62dvh); display: flex; align-items: center; background-color: #edf1f7; background-image: var(--home-artwork); background-size: cover; background-position: center; color: #161b20; font-family: "SF Pro Text", -apple-system, BlinkMacSystemFont, Roboto, "Segoe UI", Helvetica, Arial, sans-serif; }
 .learner-hero-content { width: 100%; max-width: var(--lycium-content-max); padding: 2.5rem var(--lycium-page-gutter); margin-inline: auto; }
+.learner-hero-kicker { margin: 0 0 .7rem; color: var(--lycium-brand-primary); font-size: .72rem; font-weight: 750; letter-spacing: .18em; text-transform: uppercase; }
 .learner-home-hero h1 { max-width: 40rem; margin: 0; font-size: 3.5rem; font-weight: 720; line-height: 1.1; color: #161b20; overflow-wrap: anywhere; }
 .learner-hero-intro { max-width: 32rem; margin: .65rem 0 1.75rem; font-size: 1rem; line-height: 1.65; color: #30383c; }
+.learner-hero-kicker { color: #245ec7; }
 .learner-hero-actions { display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap; }
 
 .learner-primary-link, .learner-hero-secondary, .learner-text-link, .home-course-controls a { display: inline-flex; align-items: center; justify-content: center; gap: .65rem; min-height: 44px; font-size: .875rem; font-weight: 600; text-decoration: none; }
@@ -72,6 +77,12 @@
 .home-course-controls { display: flex; align-items: center; gap: 1.25rem; }
 .home-course-controls select { max-width: 15rem; min-width: 0; min-height: var(--lycium-control-height); border: 1px solid var(--lycium-color-border); border-radius: var(--lycium-radius-control); padding: .6rem; background: var(--lycium-color-surface-raised); color: var(--lycium-color-text); font: inherit; font-size: var(--lycium-control-font-size); }
 .home-continue { padding-bottom: 2.5rem; margin-bottom: 2.5rem; border-bottom: 1px solid var(--lycium-color-border); }
+.home-ecosystem-links { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .75rem; margin-bottom: 1.5rem; }
+.home-ecosystem-links a { display: grid; grid-template-columns: 1.35rem 1fr; align-items: center; gap: .25rem .55rem; min-height: 4.5rem; padding: .7rem .8rem; border: 1px solid var(--lycium-color-border); border-radius: var(--lycium-radius-card); background: var(--lycium-color-surface); color: var(--lycium-color-text); text-decoration: none; }
+.home-ecosystem-links a:hover { border-color: var(--lycium-color-accent); background: var(--lycium-color-accent-soft); }
+.home-ecosystem-links svg { grid-row: span 2; color: var(--lycium-color-accent); }
+.home-ecosystem-links strong { font-size: .9rem; }
+.home-ecosystem-links span { color: var(--lycium-color-text-muted); font-size: .74rem; }
 .learning-model { scroll-margin-top: 1.5rem; }
 .home-course-section + .learning-model { border-top: 1px solid var(--lycium-color-border); margin-top: 3rem; padding-top: 2.5rem; }
 .learner-home .learner-display-heading:is(h2) { margin: 0; font-size: 1.5rem; line-height: 1.4; }
@@ -103,6 +114,7 @@
   .learner-hero-content { padding: 1.75rem 1rem; margin: 0; }
   .learner-home-hero h1 { font-size: 2.5rem; }
   .learner-hero-intro { margin: .5rem 0 1.25rem; font-size: .95rem; }
+  .home-ecosystem-links { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem; }
   .learner-hero-actions { gap: 1rem; }
   .learner-section-heading { align-items: flex-start; flex-wrap: wrap; gap: 1rem; }
   .learner-section-heading h2, .home-continue h2, .dashboard-continue h2 { font-size: 1.25rem; }

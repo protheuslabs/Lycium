@@ -1,0 +1,20 @@
+.reaction-mapped-water{width:min(100%,38rem);margin:1rem auto;padding:.8rem 1rem;border:1px solid var(--lycium-color-border);border-radius:.75rem;background:var(--lycium-color-surface-raised)}
+.reaction-mapped-water h3{margin:0 0 .45rem;font-size:.82rem}
+.reaction-mapped-water svg{display:block;width:100%;max-height:12rem;overflow:visible}
+.reaction-mapped-water line{stroke:var(--lycium-color-text-muted);stroke-width:2.5;stroke-linecap:round}
+.reaction-map-product-bonds{opacity:0;transition:opacity .25s ease}
+.reaction-mapped-water[data-phase="transform"] .reaction-map-source-bonds,.reaction-mapped-water[data-phase="complete"] .reaction-map-source-bonds{opacity:0;transition:opacity .25s ease}
+.reaction-mapped-water[data-phase="transform"] .reaction-map-product-bonds,.reaction-mapped-water[data-phase="complete"] .reaction-map-product-bonds{opacity:1}
+.reaction-map-atom{transform:var(--atom-start);transform-box:fill-box;transform-origin:center}
+.reaction-map-atom circle{fill:#f7fbff;stroke:#64748b;stroke-width:2}
+.reaction-map-atom text{fill:#24364b;font:700 11px system-ui,sans-serif}
+.reaction-map-atom.atom-H circle{fill:#fff;stroke:#7890a8}
+.reaction-map-atom.atom-O circle{fill:#fee2e2;stroke:#d74646}
+.reaction-mapped-water[data-phase="gather"] .reaction-map-atom{animation:reaction-map-gather .48s ease-in-out both}
+.reaction-mapped-water[data-phase="transform"] .reaction-map-atom{animation:reaction-map-transform .68s cubic-bezier(.2,.75,.25,1) both}
+.reaction-mapped-water[data-phase="complete"] .reaction-map-atom{transform:var(--atom-end)}
+.reaction-mapped-water p{margin:.3rem 0 0;color:var(--lycium-color-text-muted);font-size:.68rem}
+.reaction-map-start-label,.reaction-map-end-label{fill:var(--lycium-color-text-muted);font:600 9px system-ui,sans-serif}
+@keyframes reaction-map-gather{from{transform:var(--atom-start)}to{transform:var(--atom-mid)}}
+@keyframes reaction-map-transform{from{transform:var(--atom-mid)}to{transform:var(--atom-end)}}
+@media(prefers-reduced-motion:reduce){.reaction-mapped-water *{animation-duration:1ms!important;transition-duration:1ms!important}}

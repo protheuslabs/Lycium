@@ -4,7 +4,7 @@ test("constructs an atom, isotope, and ion with undo and redo",async({page})=>{
   await page.goto("/Lycium/tools/atom");
   const canvas=page.getByRole("application",{name:"Atomic construction canvas"});
   await page.getByRole("button",{name:"proton",exact:true}).click();
-  for(let index=0;index<6;index+=1)await canvas.click();
+  for(let index=0;index<6;index+=1)await canvas.click({position:{x:24,y:24}});
   await expect(page.getByText("Carbon",{exact:true})).toBeVisible();
   const tile=page.locator(".atom-element-tile"),tileBox=await tile.boundingBox(),symbolBox=await tile.locator("strong").boundingBox(),detailsBox=await page.locator(".atom-identity>div").boundingBox();
   if(!tileBox||!symbolBox||!detailsBox)throw new Error("Element identity layout is unavailable.");
@@ -16,7 +16,7 @@ test("constructs an atom, isotope, and ion with undo and redo",async({page})=>{
   await expect(isotope.locator("sub")).toHaveText("6");
   await expect(isotope.locator("span")).toHaveText("C");
   await page.getByRole("button",{name:"electron",exact:true}).click();
-  for(let index=0;index<6;index+=1)await canvas.click();
+  for(let index=0;index<6;index+=1)await canvas.click({position:{x:24,y:24}});
   await page.getByRole("button",{name:"Remove electron"}).click();
   const ionNotation=page.getByText("Ion notation").locator("..");
   await expect(ionNotation.getByText("C+",{exact:true})).toBeVisible();
@@ -24,6 +24,30 @@ test("constructs an atom, isotope, and ion with undo and redo",async({page})=>{
   await expect(ionNotation.getByText("C",{exact:true})).toBeVisible();
   await page.getByRole("button",{name:"Redo"}).click();
   await expect(ionNotation.getByText("C+",{exact:true})).toBeVisible();
+});
+
+test("updates sodium ionization and carbon isotopes in standalone and with reduced motion", async ({ page }) => {
+  await page.goto("/Lycium/tools/atom");
+  await page.getByLabel("Example").selectOption("sodiumIon");
+  const counts = page.locator(".atom-count-controls > div");
+  await expect(counts.nth(0).locator("b")).toHaveText("11");
+  await expect(counts.nth(2).locator("b")).toHaveText("10");
+  await page.getByRole("button", { name: "Add electron" }).click();
+  await expect(counts.nth(2).locator("b")).toHaveText("11");
+  await page.getByRole("button", { name: "Remove electron" }).click();
+  await expect(counts.nth(2).locator("b")).toHaveText("10");
+  await expect(page.getByText("Na+", { exact: true })).toBeVisible();
+
+  await page.getByLabel("Example").selectOption("carbon12");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.getByRole("button", { name: "Add neutron" }).click();
+  await page.getByRole("button", { name: "Add neutron" }).click();
+  const isotope = page.getByText("Isotope").locator("..").locator(".atomic-isotope");
+  await expect(isotope.locator("sup")).toHaveText("14");
+  await expect(counts.nth(1).locator("b")).toHaveText("8");
+  await page.getByRole("button", { name: "Remove neutron" }).click();
+  await page.getByRole("button", { name: "Add neutron" }).click();
+  await expect(isotope.locator("sup")).toHaveText("14");
 });
 
 test("constructs and synchronizes an orbital diagram",async({page})=>{

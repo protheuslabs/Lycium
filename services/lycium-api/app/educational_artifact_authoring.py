@@ -19,6 +19,24 @@ _ROOT = Path(__file__).resolve().parents[3]
 _ASSESSMENT_SCHEMA = json.loads((_ROOT / "packages/contracts/schemas/lycium-assessment-v1.schema.json").read_text())
 _PRESENTATION_SKILL = _ROOT / "skills/presentation-generation/SKILL.md"
 _ASSESSMENT_SKILL = _ROOT / "skills/assessment-generation/SKILL.md"
+_DEMONSTRATION_CAPABILITIES = _ROOT / "docs/course-production/demonstration-capabilities.md"
+
+
+def _available_educational_applications() -> list[dict[str, Any]]:
+    source = _DEMONSTRATION_CAPABILITIES.read_text(encoding="utf-8")
+    if len(source.encode("utf-8")) > 64_000:
+        raise RuntimeError("The native tool capability index exceeds its authoring size limit.")
+    match = re.search(r"<!-- LYCIUM_CAPABILITIES_BEGIN -->\s*```json\s*(.*?)\s*```\s*<!-- LYCIUM_CAPABILITIES_END -->", source, re.DOTALL)
+    if not match:
+        raise RuntimeError("The native tool capability index is missing its structured registry.")
+    value = json.loads(match.group(1))
+    expected = {"atom-studio", "molecule-studio", "reaction-studio", "periodic-table", "blackboard", "slideshow", "orvane"}
+    if not isinstance(value, list) or any(not isinstance(item, dict) or not isinstance(item.get("id"), str) or type(item.get("use_in_slides")) is not bool or not isinstance(item.get("verified_operations"), list) or not isinstance(item.get("accepted_config"), dict) for item in value):
+        raise RuntimeError("The native tool capability registry has an invalid shape.")
+    identifiers = [item["id"] for item in value]
+    if len(identifiers) != len(set(identifiers)) or set(identifiers) != expected:
+        raise RuntimeError("The native tool capability registry does not match its required tool set.")
+    return value
 
 
 class ArtifactAuthoringRequest(BaseModel):
@@ -310,13 +328,9 @@ def _messages(kind: Literal["slideshow", "assessment"], request: ArtifactAuthori
         "source_rule": "Use only the supplied source evidence for citations. Include stable citation references and preserve attribution and license. Never invent a source or claim a source supports unsupported material.",
         "artifact_independence": "This artifact must be complete and independently usable. No course identifier or association is required. If optional course context is supplied, use it only to tune alignment; never make it a dependency.",
         "quality_rule": "Before returning, self-review objective coverage, scientific correctness, instructional clarity, answer keys, and source support. Return only valid JSON for the requested native Lycium document. Prefer supported native visualizations or task configurations over invented implementations. Do not invent unsupported renderer features.",
-        "available_educational_applications": [
-            {"id": "periodic-table", "capabilities": ["inspect selected elements", "compare element properties", "explore periodic trends"], "supported_config": {"selectedSymbols": "up to three element symbols", "initialTab": ["properties", "electrons", "trends", "compare"]}},
-            {"id": "atom-studio", "capabilities": ["inspect atomic structure", "configure protons, neutrons, and electrons"], "supported_config": {"atomDocument": "validated atom document v1", "atomMode": ["guided", "independent", "assessment"]}},
-            {"id": "molecule-studio", "capabilities": ["display or construct a molecular structure"], "supported_config": {"moleculeDocument": "validated molecule document v1 with stable atom and bond IDs"}},
-            {"id": "blackboard", "capabilities": ["display a validated scientific drawing"], "supported_config": {"blackboardDocument": "validated Blackboard document v1"}},
-        ],
-        "lecture_scene_rule": "For every new Slideshow slide, return lecture.sentences as ordered {id,text} entries. Preserve all substantive notes verbatim across those sentences, including whitespace, so concatenating their text equals notes. Return lecture.cues as sentence-start state changes only when a visual change materially helps the explanation. Each cue may target one slide-application lineage and may contain exactly the matching complete document key (atomDocument, moleculeDocument, or blackboardDocument); never set permissions or application identity in a cue. Keep application lineage IDs stable across the slide and all scene cues. Do not invent intermediate scientific states or cues where no native application supports the concept.",
+        "available_educational_applications": _available_educational_applications(),
+        "application_registry_rule": "Use only records marked use_in_slides=true for slide-application objects. Slideshow and Orvane are host/link experiences, not insertable slide objects. Every inserted config and native document must still pass the renderer and artifact validators.",
+        "lecture_scene_rule": "For every new Slideshow slide, return lecture.sentences as ordered {id,text} entries. Preserve all substantive notes verbatim across those sentences, including whitespace, so concatenating their text equals notes. Return lecture.cues as sentence-start state changes only when a visual change materially helps the explanation. Each cue may target one slide-application lineage and may contain exactly the matching complete document key (atomDocument, moleculeDocument, reactionDocument, or blackboardDocument); never set permissions or application identity in a cue. Keep application lineage IDs stable across the slide and all scene cues. Do not invent intermediate scientific states or cues where no native application supports the concept.",
     }
     if kind == "slideshow" and request.instructional_duration_minutes is not None:
         low = round(request.instructional_duration_minutes * request.narration_proportion * request.speaking_rate_min)

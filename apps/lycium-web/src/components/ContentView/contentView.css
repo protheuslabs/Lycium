@@ -190,6 +190,17 @@
 .course-slideshow-caption{position:absolute;inset:auto 8% 5%;padding:.65rem 1rem;border-radius:.45rem;background:rgb(8 15 25 / 88%);color:#fff;text-align:center;font-size:clamp(.9rem,1.5vw,1.25rem);line-height:1.4;pointer-events:none}
 .course-slideshow-stage > svg { display:block;width:100%;height:100%; }
 .course-slideshow-controls { flex-wrap:wrap;font-size: .9rem; }
+.course-lecture-toolbar { display:grid;gap:.2rem;padding:.35rem .55rem;border-top:1px solid var(--lycium-color-border);border-radius:.55rem;background:var(--lycium-color-control-surface); }
+.course-lecture-toolbar .course-slideshow-controls { justify-content:flex-start;gap:.45rem; }
+.course-lecture-toolbar .lecture-narration { margin:0;padding:0;border:0; }
+.course-lecture-video-audio-note { margin:.2rem 0;color:var(--lycium-color-text-muted);font-size:.8rem; }
+.course-lecture-timeline { position:relative;display:flex;align-items:center;gap:.55rem;min-width:12rem;flex:1;color:var(--lycium-color-text-muted);font-size:.78rem; }
+.course-lecture-timeline-track { position:absolute;inset:50% 0 auto;height:.35rem;display:flex;transform:translateY(-50%);pointer-events:none; }
+.course-lecture-timeline-segment { position:absolute;top:0;height:100%;overflow:hidden;border-right:2px solid var(--lycium-color-surface);background:color-mix(in srgb,var(--lycium-color-text-muted) 24%,transparent); }
+.course-lecture-timeline-segment[data-active] { background:color-mix(in srgb,var(--lycium-color-accent) 28%,transparent); }
+.course-lecture-timeline-segment i { display:block;height:100%;background:var(--lycium-color-accent); }
+.course-lecture-timeline input { position:relative;z-index:1;flex:1;min-width:6rem;margin:0;accent-color:var(--lycium-color-accent);background:transparent;touch-action:pan-y; }
+.course-lecture-timeline input:focus-visible { outline:2px solid var(--lycium-color-accent);outline-offset:4px;border-radius:.4rem; }
 .course-slideshow-controls button { display:flex;align-items:center;justify-content:center;gap:.35rem;min-width:2.4rem;min-height:2.4rem;padding:.35rem .65rem;border:1px solid var(--lycium-color-border);border-radius:.5rem;color:var(--lycium-color-text);background:var(--lycium-color-surface); }
 .course-slideshow-controls button:disabled { opacity: .45; }
 .course-slideshow-controls select { max-width:min(24rem,45vw); }

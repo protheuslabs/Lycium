@@ -5,6 +5,7 @@ import { cleanMoleculeLayout, connectedAtomIds, type BondOrder, type MoleculeAss
 import { atomVisual, lonePairPositions, type MoleculeDisplayMode } from "./moleculeAppearance";
 import { atomBondAvailability, canSetBondOrder, defaultLonePairs } from "./moleculeChemistry";
 import { snapBondPosition } from "./moleculeGeometry";
+import { diffMolecules } from "./moleculeTransition";
 import { canvasWheelAction, screenToWorld, zoomViewportFromWheel } from "../Sandbox/sandboxViewport";
 import ScientificParticleShading from "../Sandbox/ScientificParticleShading";
 import SandboxCanvasBackground from "../Sandbox/SandboxCanvasBackground";
@@ -14,6 +15,7 @@ type Props = {
   document: MoleculeDocument; tool: MoleculeEditorTool; element: string; selectedAtomId: string | null; selectedBondId: string | null;
   zoom: number; pan: { x: number; y: number }; displayMode: MoleculeDisplayMode; readonly?: boolean; directBondOrder: BondOrder | null;
   assistance: MoleculeAssistanceConfig;
+  transitionFrom?: MoleculeDocument | null;
   onChange: (document: MoleculeDocument) => void; onSelectAtom: (id: string | null) => void; onSelectBond: (id: string | null) => void;
   onPanChange: (pan: { x: number; y: number }) => void; onZoomChange:(zoom:number)=>void; onToolChange: (tool: MoleculeEditorTool) => void; onValidationMessage: (message: string) => void;
 };
@@ -21,7 +23,7 @@ type Props = {
 const nextId = (prefix: string, values: string[]) => `${prefix}${values.reduce((max, value) => Math.max(max, Number(value.replace(/\D/g, "")) || 0), 0) + 1}`;
 const bondOffsets = (order: BondOrder) => order === 1 ? [0] : order === 2 ? [-4, 4] : [-7, 0, 7];
 
-export default function MoleculeCanvas({ document, tool, element, selectedAtomId, selectedBondId, zoom, pan, displayMode, readonly = false, directBondOrder, assistance, onChange, onSelectAtom, onSelectBond, onPanChange, onZoomChange, onToolChange, onValidationMessage }: Props) {
+export default function MoleculeCanvas({ document, tool, element, selectedAtomId, selectedBondId, zoom, pan, displayMode, readonly = false, directBondOrder, assistance, transitionFrom, onChange, onSelectAtom, onSelectBond, onPanChange, onZoomChange, onToolChange, onValidationMessage }: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
   const [bondStart, setBondStart] = useState<string | null>(null);
   const [placementPreview, setPlacementPreview] = useState<{ x: number; y: number } | null>(null);
@@ -32,6 +34,13 @@ export default function MoleculeCanvas({ document, tool, element, selectedAtomId
   const bondDragRef = useRef<{ sourceId: string; clientX: number; clientY: number; order: BondOrder; createOnEmpty: boolean } | null>(null);
   const snapFrameRef = useRef<number | null>(null);
   const snapTimerRef = useRef<number | null>(null);
+  const [transitionProgress, setTransitionProgress] = useState(1);
+  useEffect(() => {
+    if (!transitionFrom || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setTransitionProgress(1); return; }
+    setTransitionProgress(0); const started = performance.now(); let frame = 0;
+    const tick = (now: number) => { const value = Math.min(1, (now - started) / 420); setTransitionProgress(value); if (value < 1) frame = requestAnimationFrame(tick); };
+    frame = requestAnimationFrame(tick); return () => cancelAnimationFrame(frame);
+  }, [transitionFrom, document]);
   const point = (event: ReactPointerEvent<SVGSVGElement>) => {
     const bounds = svgRef.current!.getBoundingClientRect();
     const scale = Math.min(bounds.width / 800, bounds.height / 520);
@@ -188,29 +197,45 @@ export default function MoleculeCanvas({ document, tool, element, selectedAtomId
     setDragOffset(null);
   };
   const position = (atom: MoleculeDocument["atoms"][number]) => dragOffset?.atomIds.includes(atom.id) ? { x: atom.x + dragOffset.dx, y: atom.y + dragOffset.dy } : atom;
+  const transition = transitionFrom && transitionProgress < 1 ? diffMolecules(transitionFrom, document) : null;
+  const transitionAtom = new Map(transition?.atoms.map(item => [item.kind === "exit" ? `exit:${item.id}` : item.id, item]));
+  const transitionBond = new Map(transition?.bonds.map(item => [item.id, item]));
+  const renderedAtoms = transition ? [...document.atoms, ...transition.atoms.filter(item => item.kind === "exit").map(item => ({ id: `exit:${item.id}`, element: item.element, x: item.from.x, y: item.from.y, formalCharge: item.fromFormalCharge, lonePairs: item.fromLonePairs }))] : document.atoms;
+  const transitionPoint = (atom: MoleculeDocument["atoms"][number]) => {
+    const item = transitionAtom.get(atom.id); if (!item) return position(atom);
+    const t = transitionProgress; return { x: item.from.x + (item.to.x-item.from.x)*t, y: item.from.y + (item.to.y-item.from.y)*t };
+  };
   const wheel=(event:WheelEvent<SVGSVGElement>)=>{const action=canvasWheelAction(event);if(action==="none"||readonly)return;event.preventDefault();if(action==="pan-horizontal"){onPanChange({x:pan.x-event.deltaY,y:pan.y});return;}const next=zoomViewportFromWheel({zoom,panX:pan.x,panY:pan.y},event.deltaY,{x:event.clientX,y:event.clientY},event.currentTarget.getBoundingClientRect(),{width:800,height:520});onZoomChange(next.zoom);onPanChange({x:next.panX,y:next.panY});};
-  return <svg ref={svgRef} className="molecule-canvas" data-display-mode={displayMode} data-snap-animating={snapAnimating} viewBox="0 0 800 520" role="application" aria-label="Molecule construction canvas"
+  return <svg ref={svgRef} className="molecule-canvas" data-display-mode={displayMode} data-snap-animating={snapAnimating} data-transition-progress={transitionProgress} data-transition-active={Boolean(transition)} viewBox="0 0 800 520" role="application" aria-label="Molecule construction canvas"
     onWheel={readonly?undefined:wheel} onPointerDown={handleBackgroundDown} onPointerMove={handleMove} onPointerUp={event => finishDrag(event)} onPointerCancel={event => finishDrag(event, true)}>
     <SandboxCanvasBackground width={800} height={520}/>
-    <g transform={`translate(${400 + pan.x} ${260 + pan.y}) scale(${zoom})`}>
-      {document.bonds.map(bond => {
-        const sourceAtom = document.atoms.find(atom => atom.id === bond.source), targetAtom = document.atoms.find(atom => atom.id === bond.target);
+    <g className={transitionFrom ? "molecule-document-transition" : undefined} transform={`translate(${400 + pan.x} ${260 + pan.y}) scale(${zoom})`}>
+      {(transition ? [...document.bonds,...transition.bonds.filter(item=>item.kind==="exit").map(item=>({id:`exit:${item.id}`,source:item.from.source,target:item.from.target,order:item.fromOrder as BondOrder}))] : document.bonds).map(bond => {
+        const isExit = String(bond.id).startsWith("exit:");
+        const entering=transitionBond.get(isExit ? String(bond.id).slice(5) : bond.id); const oldSource=transitionFrom?.atoms.find(atom=>atom.id===entering?.from.source); const oldTarget=transitionFrom?.atoms.find(atom=>atom.id===entering?.from.target);
+        const sourceAtom = isExit ? oldSource : document.atoms.find(atom => atom.id === bond.source) ?? oldSource, targetAtom = isExit ? oldTarget : document.atoms.find(atom => atom.id === bond.target) ?? oldTarget;
         if (!sourceAtom || !targetAtom) return null;
-        const source = position(sourceAtom), target = position(targetAtom);
+        const source = transition && entering && !isExit ? {x:(oldSource?.x??sourceAtom.x)+((document.atoms.find(atom=>atom.id===entering.to.source)?.x??sourceAtom.x)-(oldSource?.x??sourceAtom.x))*transitionProgress,y:(oldSource?.y??sourceAtom.y)+((document.atoms.find(atom=>atom.id===entering.to.source)?.y??sourceAtom.y)-(oldSource?.y??sourceAtom.y))*transitionProgress} : position(sourceAtom), target = transition && entering && !isExit ? {x:(oldTarget?.x??targetAtom.x)+((document.atoms.find(atom=>atom.id===entering.to.target)?.x??targetAtom.x)-(oldTarget?.x??targetAtom.x))*transitionProgress,y:(oldTarget?.y??targetAtom.y)+((document.atoms.find(atom=>atom.id===entering.to.target)?.y??targetAtom.y)-(oldTarget?.y??targetAtom.y))*transitionProgress} : position(targetAtom);
         const dx = target.x - source.x, dy = target.y - source.y, length = Math.hypot(dx, dy) || 1, nx = -dy / length, ny = dx / length;
         const ux = dx / length, uy = dy / length, sourceRadius = atomVisual(sourceAtom.element, displayMode).radius, targetRadius = atomVisual(targetAtom.element, displayMode).radius;
         const x1 = source.x + ux * sourceRadius, y1 = source.y + uy * sourceRadius, x2 = target.x - ux * targetRadius, y2 = target.y - uy * targetRadius;
-        return <g key={bond.id} className="molecule-bond" data-selected={selectedBondId === bond.id} onPointerDown={event => handleBondDown(event, bond.id)}><line className="molecule-bond-hit" x1={source.x} y1={source.y} x2={target.x} y2={target.y} />{bondOffsets(bond.order).map(offset => <line key={offset} x1={x1 + nx * offset} y1={y1 + ny * offset} x2={x2 + nx * offset} y2={y2 + ny * offset} />)}</g>;
+        const fromOrder=entering?.fromOrder??bond.order,toOrder=entering?.toOrder??bond.order,alpha=isExit?1-transitionProgress:entering?(fromOrder===0?transitionProgress:toOrder===0?1-transitionProgress:1):1,order=(transition&&entering&&fromOrder&&toOrder&&fromOrder!==toOrder?(transitionProgress<.5?fromOrder:toOrder):toOrder||fromOrder) as BondOrder;
+        return <g key={bond.id} className="molecule-bond" opacity={alpha} data-selected={selectedBondId === bond.id} onPointerDown={event => !isExit&&handleBondDown(event, bond.id)}><line className="molecule-bond-hit" x1={source.x} y1={source.y} x2={target.x} y2={target.y} />{bondOffsets(order).map(offset => <line key={offset} x1={x1 + nx * offset} y1={y1 + uy*0 + ny * offset} x2={x2 + nx * offset} y2={y2 + ny * offset} />)}</g>;
       })}
       {bondPreview && (() => { const source = document.atoms.find(atom => atom.id === bondPreview.sourceId); return source ? <line className="molecule-bond-preview" x1={source.x} y1={source.y} x2={bondPreview.x} y2={bondPreview.y} /> : null; })()}
-      {document.atoms.map(atom => {
-        const display = position(atom);
+      {renderedAtoms.map(atom => {
+        const item = transitionAtom.get(atom.id); const display = item ? transitionPoint(atom) : position(atom);
         const visual = atomVisual(atom.element, displayMode);
         const bondAvailability = atomBondAvailability(document, atom);
         const handleCount = !assistance.enforceValenceCapacity || bondAvailability.available === null ? 4 : Math.min(6, bondAvailability.available);
-        const charge = atom.formalCharge === 0 ? "" : atom.formalCharge === 1 ? "+" : atom.formalCharge === -1 ? "−" : `${Math.abs(atom.formalCharge)}${atom.formalCharge > 0 ? "+" : "−"}`;
-        const pairPositions = lonePairPositions(document, atom, visual.radius);
-        return <g key={atom.id} className="molecule-atom" data-selected={selectedAtomId === atom.id || bondStart === atom.id} transform={`translate(${display.x} ${display.y})`}
+        const annotationAtom = item && transitionProgress < .5
+          ? { ...atom, formalCharge: item.fromFormalCharge, lonePairs: item.fromLonePairs }
+          : atom;
+        const charge = annotationAtom.formalCharge === 0 ? "" : annotationAtom.formalCharge === 1 ? "+" : annotationAtom.formalCharge === -1 ? "−" : `${Math.abs(annotationAtom.formalCharge)}${annotationAtom.formalCharge > 0 ? "+" : "−"}`;
+        const annotationDocument = atom.id.startsWith("exit:") && transitionFrom ? transitionFrom : document;
+        const pairPositions = lonePairPositions(annotationDocument, annotationAtom, visual.radius);
+        const alpha = item ? item.from.opacity + (item.to.opacity-item.from.opacity)*transitionProgress : atom.id.startsWith("exit:") ? 1-transitionProgress : 1;
+        return <g key={atom.id} className="molecule-atom" data-selected={selectedAtomId === atom.id || bondStart === atom.id} transform={`translate(${display.x} ${display.y})`} opacity={alpha}
           style={{ "--atom-color": visual.color, "--atom-label-color": visual.labelColor } as CSSProperties}
           onPointerDown={event => handleAtomDown(event, atom.id)}>
           <circle r={Math.max(27, visual.radius)} className="molecule-atom-hit" />

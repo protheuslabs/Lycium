@@ -15,6 +15,7 @@ Use this skill to make Lycium courses that are teachable, source-backed, and ren
    - `apps/lycium-web/src/components/ContentView/ContentView.tsx`
 2. Load `references/lycium-course-rules.md` before authoring or reviewing course JSON.
    For college-level generation or quality review, use [course and program teaching quality acceptance](../../docs/course-generation-quality-acceptance.md). Trace required outcomes from the curriculum plan to instruction, practice, and assessment.
+   For slideshow instruction, use the [presentation generation skill](../presentation-generation/SKILL.md) and review the learner experience against the [lecture quality standard](../../docs/course-production/lecture-quality-standard.md).
 3. When the request is larger than one course, model the curriculum as a program:
    - use `Program` for the complete pathway or credential-like outcome
    - use `RequirementGroup` for learner-facing clusters, tracks, foundations, electives, capstones, bridge work, or remediation
@@ -104,6 +105,7 @@ Use this skill to make Lycium courses that are teachable, source-backed, and ren
 8. Select instructional formats and visualizations by educational fit.
    - Use the renderer-backed content-format catalog as the authoritative list for course wrapper outputs. It currently permits only independent Slideshow and Assessment references.
    - Choose native educational applications based on the objective and actual supported capability, without subject-specific workflow branches or format quotas. For a domain-specific visualization, prefer the corresponding validated native document and renderer/export over a generic approximation. Preserve the originating structured document and configuration. Use a clean static rendering when supported or an interactive iframe when interaction helps learning; generic slide shapes remain suitable for conceptual diagrams and unsupported visualization types.
+   - Use the [demonstration capability index](../../docs/course-production/demonstration-capabilities.md) as the source of verified native app limits and authoring contracts; do not claim an operation outside that index.
    - Slide notes are the substantive, source-grounded spoken teaching script and learner transcript. Explain reasoning, terminology, examples, misconceptions, and relationships. Notes must complement visible slide content, not repeat it. Do not use brief presenter reminders, arbitrary word counts, or filler.
 9. Generate independent Assessments from actual instruction.
    - Stage 3 should receive the actual preceding slides and scripts, assigned readings, worked examples, prerequisites, objectives, and prior assignments. Retrieve more relevant Library passages when the current source packet is insufficient; do not assess unsupported material.

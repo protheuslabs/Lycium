@@ -90,3 +90,4 @@
   .overview-module summary > svg { grid-column: 3; grid-row: 1 / span 2; }
   .overview-module ol { margin-left: 0; padding-left: .5rem; }
 }
+.overview-loading-skeleton { display:grid; gap:.6rem; max-width:28rem; margin-top:1rem; }

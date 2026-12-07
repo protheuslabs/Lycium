@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, BookOpen, ClipboardCheck, MousePointer2 } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpen, ClipboardCheck, Library, MousePointer2, Wrench } from "lucide-react";
 import learningWorld from "../../assets/learning-world.webp";
 import mobileLearningWorld from "../../assets/learning-world-mobile.webp";
 import type { CourseEntry } from "../../courseTypes";
@@ -9,10 +9,11 @@ import { COURSE_CATALOG_PATH } from "../../utils/courseRouting";
 import { selectDiscoveryCourses, type LearningLibrary } from "../../utils/learningLibrary";
 import LearningCourseCard from "./LearningCourseCard";
 import ContinueLearning from "./ContinueLearning";
+import { CourseCardSkeleton } from "../Loading/Skeletons";
 
-type LearnerHomeProps = { library: LearningLibrary; onOpenCourse: (course: CourseEntry) => void };
+type LearnerHomeProps = { library: LearningLibrary; onOpenCourse: (course: CourseEntry) => void; isLoadingCourses?: boolean };
 
-export default function LearnerHome({ library, onOpenCourse }: LearnerHomeProps) {
+export default function LearnerHome({ library, onOpenCourse, isLoadingCourses = false }: LearnerHomeProps) {
   const [category, setCategory] = useState("all");
   const categories = Array.from(
     new Set(library.items.map(({ course }) => course.data.category).filter(Boolean)),
@@ -27,20 +28,27 @@ export default function LearnerHome({ library, onOpenCourse }: LearnerHomeProps)
       >
         <div className="learner-hero-content">
           <h1 id="home-title">Knowledge without barriers.</h1>
-          <p className="learner-hero-intro">Follow structured courses, test your understanding, and build knowledge that lasts.</p>
+          <p className="learner-hero-kicker">A new way to learn</p>
+          <p className="learner-hero-intro">Study. Experiment. Understand.<br />Structured education, interactive instruments, and a growing library of human knowledge.</p>
           <div className="learner-hero-actions">
             <Link href={COURSE_CATALOG_PATH} className="learner-primary-link">
               Explore courses
               <ArrowRight size={18} aria-hidden="true" />
             </Link>
-            <Link href="#how-it-works" className="learner-hero-secondary">
-              How it works
+            <Link href="/tools" className="learner-hero-secondary">
+              Explore tools
               <ArrowUpRight size={18} aria-hidden="true" />
             </Link>
           </div>
         </div>
       </section>
-      <div className="learner-page-inner">
+      <div className="learner-page-inner" aria-busy={isLoadingCourses}>
+        <nav className="home-ecosystem-links" aria-label="Explore Lycium">
+          <Link href={COURSE_CATALOG_PATH}><BookOpen size={18} aria-hidden="true"/><strong>Courses</strong><span>Structured education</span></Link>
+          <Link href="/tools"><Wrench size={18} aria-hidden="true"/><strong>Studios</strong><span>Experiment and explore</span></Link>
+          <Link href="/library"><Library size={18} aria-hidden="true"/><strong>Library</strong><span>Academic resources</span></Link>
+          <Link href="/practice"><ClipboardCheck size={18} aria-hidden="true"/><strong>Practice</strong><span>Develop mastery</span></Link>
+        </nav>
         {library.active.length > 0 && (
           <section className="home-continue" aria-labelledby="home-continue-title">
             <div>
@@ -49,7 +57,7 @@ export default function LearnerHome({ library, onOpenCourse }: LearnerHomeProps)
             <ContinueLearning item={library.active[0]} onOpenCourse={onOpenCourse} />
           </section>
         )}
-        {featured.length > 0 && <section className="home-course-section" aria-labelledby="home-courses-title">
+        {(featured.length > 0 || isLoadingCourses) && <section className="home-course-section" aria-labelledby="home-courses-title">
           <header className="learner-section-heading">
             <div>
               <h2 id="home-courses-title" className="learner-display-heading">Find your next course</h2>
@@ -73,13 +81,12 @@ export default function LearnerHome({ library, onOpenCourse }: LearnerHomeProps)
               </Link>
             </div>
           </header>
-          {
+          {isLoadingCourses ? <div className="learning-course-grid home-course-grid">{Array.from({length:2},(_,index)=><CourseCardSkeleton key={index}/>)}</div> :
             <div className={`learning-course-grid home-course-grid ${featured.length === 1 ? "home-course-grid--single" : ""}`}>
               {featured.map((item) => (
                 <LearningCourseCard key={item.course.key} item={item} onOpenCourse={onOpenCourse} />
               ))}
-            </div>
-          }
+            </div>}
         </section>}
         <section id="how-it-works" className="learning-model" aria-labelledby="learning-model-title">
           <h2 id="learning-model-title" className="learner-display-heading">Learn more than the answers.</h2>

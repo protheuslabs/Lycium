@@ -1,7 +1,36 @@
 import { describe, expect, it } from "vitest";
-import { balanceReaction, gradeReaction, parseReactionDocument, parseReactionText, particleOutcome, percentYield, reactionConservation, REACTION_EXAMPLES, stoichiometricOutcome } from "./reactionModel";
+import { balanceReaction, createReactionPlaybackPlan, gradeReaction, parseReactionDocument, parseReactionText, particleOutcome, percentYield, reactionConservation, REACTION_EXAMPLES, stoichiometricOutcome, validateReactionAtomPairs } from "./reactionModel";
 
 describe("reaction domain", () => {
+  it("plans mapped water playback only for a balanced equation with batches and bounds copies", () => {
+    const waterPlan=createReactionPlaybackPlan(REACTION_EXAMPLES.water.document);
+    expect(waterPlan).toMatchObject({valid:true,batches:2,remaining:{h2:1,o2:0},products:{h2o:4},representation:"mapped-water"});
+    expect(waterPlan.atomPairs).toHaveLength(12);
+    expect(new Set(waterPlan.atomPairs?.map(pair=>pair.to)).size).toBe(12);
+    expect(waterPlan.atomPairs?.filter(pair=>pair.element==="O")).toHaveLength(4);
+    const renamed=structuredClone(REACTION_EXAMPLES.water.document);
+    renamed.reactants[0]!.id="hydrogen:feed"; renamed.reactants[1]!.id="oxygen-feed"; renamed.products[0]!.id="water-product";
+    renamed.particleQuantities={"hydrogen:feed":5,"oxygen-feed":2};
+    const renamedPlan=createReactionPlaybackPlan(renamed);
+    expect(renamedPlan.representation).toBe("mapped-water");
+    expect(renamedPlan.atomPairs?.[0]?.from).toMatch(/^hydrogen%3Afeed:/);
+    expect(renamedPlan.atomPairs?.[0]?.to).toMatch(/^water-product:/);
+    const zero=structuredClone(REACTION_EXAMPLES.water.document); zero.particleQuantities={h2:1,o2:0};
+    expect(createReactionPlaybackPlan(zero)).toMatchObject({valid:false,representation:"counts-only"});
+    const large=structuredClone(REACTION_EXAMPLES.water.document); large.particleQuantities={h2:500,o2:250};
+    expect(createReactionPlaybackPlan(large)).toMatchObject({representation:"counts-only"});
+    expect(createReactionPlaybackPlan(REACTION_EXAMPLES.methane.document)).toMatchObject({valid:true,representation:"group-schematic"});
+  });
+  it("rejects partial, duplicate, and cross-element atom maps", () => {
+    const source = [{ id: "h1", element: "H" }, { id: "o1", element: "O" }];
+    const target = [{ id: "h2", element: "H" }, { id: "o2", element: "O" }];
+    const valid = [{ from: "h1", to: "h2", element: "H" }, { from: "o1", to: "o2", element: "O" }];
+    expect(validateReactionAtomPairs(valid, source, target)).toBe(true);
+    expect(validateReactionAtomPairs(valid.slice(0, 1), source, target)).toBe(false);
+    expect(validateReactionAtomPairs([...valid, valid[0]!], source, target)).toBe(false);
+    expect(validateReactionAtomPairs([{ ...valid[0]!, element: "O" }, valid[1]!], source, target)).toBe(false);
+    expect(validateReactionAtomPairs([{ ...valid[0]!, to: "o2" }, valid[1]!], source, target)).toBe(false);
+  });
   it("parses equations, phases, nested formulas, and hydrates", () => {
     const reaction = parseReactionText("CuSO4·5H2O(s) -> CuSO4(s) + 5 H2O(g)");
     expect(reaction.reactants[0]).toMatchObject({ formula: "CuSO4·5H2O", phase: "solid" });

@@ -15,9 +15,9 @@ import { enforceReactionCapabilities, resolveReactionCapabilities, type Reaction
 import "./reactionStudio.css";
 
 export type ReactionAssistance = ReactionCapabilities;
-export type ReactionStudioProps = { mode?: ReactionWorkspaceMode; initialDocument?: ReactionDocument; initialView?: ReactionView; assistance?: Partial<ReactionAssistance>; onChange?: (document: ReactionDocument) => void };
+export type ReactionStudioProps = { mode?: ReactionWorkspaceMode; initialDocument?: ReactionDocument; initialView?: ReactionView; assistance?: Partial<ReactionAssistance>; onChange?: (document: ReactionDocument) => void; playbackCommand?: { operation: "play" | "pause" | "reset" | "complete"; token: string }; onPlaybackComplete?: (token: string) => void };
 
-export default function ReactionStudio({ mode = "standalone", initialDocument, initialView = "equation", assistance: assistanceOverrides, onChange }: ReactionStudioProps) {
+export default function ReactionStudio({ mode = "standalone", initialDocument, initialView = "equation", assistance: assistanceOverrides, onChange, playbackCommand, onPlaybackComplete }: ReactionStudioProps) {
   const readonly = mode === "readonly";
   const assistance = resolveReactionCapabilities(mode, assistanceOverrides);
   const startingDocument=initialDocument??(mode==="standalone"?(consumeStagedInstrumentDocument("reaction") as ReactionDocument|null)??REACTION_EXAMPLES.water.document:REACTION_EXAMPLES.water.document);
@@ -27,6 +27,7 @@ export default function ReactionStudio({ mode = "standalone", initialDocument, i
   const documentProviderRef = useRef(history.document); documentProviderRef.current = history.document;
   useEffect(()=>registerInstrumentDocumentProvider("reaction",()=>documentProviderRef.current),[]);
   useEffect(()=>{if(mode==="standalone")publishInstrumentDocument("reaction",history.document)},[history.document,mode]);
+  useEffect(() => { if (playbackCommand) setView("particles"); }, [playbackCommand?.token]);
   const keyDown = workspaceKeyHandler({ undo: readonly ? undefined : history.undo, redo: readonly ? undefined : history.redo, cancel: () => setStatus("") });
   const commit = (next: ReactionDocument) => { const allowed = enforceReactionCapabilities(history.document, next, assistance); if (allowed !== history.document) history.commit(allowed); };
   const loadText = () => { try { commit(parseReactionText(pasteValue)); setPasteValue(""); setStatus("Equation loaded."); } catch (error) { setStatus(error instanceof Error ? error.message : "Could not parse that equation."); } };
@@ -40,7 +41,7 @@ export default function ReactionStudio({ mode = "standalone", initialDocument, i
       {assistance.importExport && <><input hidden ref={fileRef} type="file" accept="application/json,.json" onChange={event => { const file = event.target.files?.[0]; if (file) void importDocument(file); event.target.value = ""; }}/><SandboxFileActions topbar={mode==="standalone"} importOptions={[{label:"Import reaction JSON",onSelect:()=>fileRef.current?.click()}]} exportOptions={history.document.reactants.length+history.document.products.length?[{label:"Export reaction JSON",onSelect:exportDocument}]:[]}/></>}
     </SandboxCommandBar>
     {view === "equation" && !readonly && assistance.formulaEditing && <div className="reaction-paste-row"><label>Paste equation<input value={pasteValue} onChange={event => setPasteValue(event.target.value)} onKeyDown={event => { if (event.key === "Enter") { event.stopPropagation(); loadText(); } }} placeholder="C3H8 + O2 → CO2 + H2O"/></label><button disabled={!pasteValue.trim()} onClick={loadText}>Load</button></div>}
-    <main className="reaction-studio-main">{view === "equation" ? <EquationBuilder document={history.document} readonly={readonly} allowAutomaticBalance={assistance.automaticBalance} showBalanceIndicator={assistance.balanceIndicators} showCounts={assistance.elementCounts} allowFormulaEditing={assistance.formulaEditing} allowCoefficientEditing={assistance.coefficientEditing} onChange={commit} onStatus={setStatus}/> : view === "particles" ? <ParticleView document={history.document} readonly={readonly} showResults={assistance.particleResults} onChange={commit}/> : <StoichiometryView document={history.document} readonly={readonly} showCalculations={assistance.calculations} onChange={commit}/>}</main>
+    <main className="reaction-studio-main">{view === "equation" ? <EquationBuilder document={history.document} readonly={readonly} allowAutomaticBalance={assistance.automaticBalance} showBalanceIndicator={assistance.balanceIndicators} showCounts={assistance.elementCounts} allowFormulaEditing={assistance.formulaEditing} allowCoefficientEditing={assistance.coefficientEditing} onChange={commit} onStatus={setStatus}/> : view === "particles" ? <ParticleView document={history.document} readonly={readonly} showResults={assistance.particleResults} onChange={commit} playbackCommand={playbackCommand} onPlaybackComplete={onPlaybackComplete}/> : <StoichiometryView document={history.document} readonly={readonly} showCalculations={assistance.calculations} onChange={commit}/>}</main>
     <SandboxStatus>{status}</SandboxStatus>
   </section>;
 }

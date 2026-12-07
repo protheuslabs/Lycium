@@ -8,6 +8,8 @@ With adequate sources and stated prerequisites, Lycium should generate instructi
 
 Assess teaching quality from actual model outputs and learner work. For failures with adequate sources, inspect curriculum planning, handoffs, retrieval, output budgets, lesson writing, and evaluation alongside model capability.
 
+For Slideshow lectures, apply the [lecture quality standard](course-production/lecture-quality-standard.md) to the rendered sequence and available playback. Record the maturity demonstrated, evidence for each applicable dimension, and any aspects that remain unverified. Carry findings into this broader course review without treating a passing document validator as evidence of teaching quality.
+
 ## Curriculum And Handoff Requirements
 
 - CQ-01. Use the selected model to plan scope, prerequisites, measurable outcomes, required concepts and skills, depth, workload, exclusions, and assessment evidence from the request and available sources. Use extracted headings and keywords as planning inputs. Reuse an explicitly approved curriculum when available. Label heuristic fallbacks as draft plans that require curriculum review before publication.

@@ -1,12 +1,14 @@
 import { parseAtomicDocument } from "../Atom/atomicModel";
 import { parseBlackboard } from "../Blackboard/blackboardModel";
 import { parseMoleculeDocument } from "../Molecule/moleculeModel";
+import { parseReactionDocument } from "../Reaction/reactionModel";
 import type { LectureSceneCue, LectureSentence, SlideshowSlide } from "./slideshowModel";
 
 const DOCUMENT_KEY: Record<string, string> = {
   "atom-studio": "atomDocument",
   "blackboard": "blackboardDocument",
   "molecule-studio": "moleculeDocument",
+  "reaction-studio": "reactionDocument",
 };
 
 export function validateLectureScene(slide: SlideshowSlide): void {
@@ -28,7 +30,7 @@ export function validateLectureScene(slide: SlideshowSlide): void {
   const applications = new Map(slide.objects.filter(object => object.type === "slide-application").map(object => [object.lineageId, object]));
   const seenCues = new Set<string>();
   for (const cue of lecture.cues) {
-    if (!cue || !sentenceIds.has(cue.sentenceId) || typeof cue.targetLineageId !== "string" || !applications.has(cue.targetLineageId) || !cue.state || typeof cue.state !== "object" || Array.isArray(cue.state)) {
+    if (!cue || !sentenceIds.has(cue.sentenceId) || typeof cue.targetLineageId !== "string" || !applications.has(cue.targetLineageId) || (cue.state === undefined) === (cue.operation === undefined)) {
       throw new Error("Presentation contains a lecture cue with an unknown sentence or application.");
     }
     const identity = `${cue.sentenceId}\u0000${cue.targetLineageId}`;
@@ -36,6 +38,12 @@ export function validateLectureScene(slide: SlideshowSlide): void {
     seenCues.add(identity);
     const app = applications.get(cue.targetLineageId)!;
     if (app.interactionMode !== "readonly" || app.permissions.allowInteraction) throw new Error("Cue-driven demonstration applications must remain read-only.");
+    if (cue.operation) {
+      if (app.applicationId !== "reaction-studio" || cue.operation.type !== "play-reaction" || Object.keys(cue.operation).length !== 1) throw new Error("Lecture cue uses an unsupported operation or target.");
+      try { parseReactionDocument(app.config.reactionDocument); } catch { throw new Error("Reaction playback cue requires a valid authored Reaction Document V1."); }
+      continue;
+    }
+    if (!cue.state || typeof cue.state !== "object" || Array.isArray(cue.state)) throw new Error("Lecture cue state must be an object.");
     const expectedKey = DOCUMENT_KEY[app.applicationId];
     if (!expectedKey || Object.keys(cue.state).length !== 1 || !Object.hasOwn(cue.state, expectedKey) || JSON.stringify(cue.state).length > 24_000) {
       throw new Error("Lecture cues may only replace a supported application's validated document.");
@@ -43,6 +51,7 @@ export function validateLectureScene(slide: SlideshowSlide): void {
     try {
       if (expectedKey === "atomDocument") parseAtomicDocument(cue.state[expectedKey]);
       else if (expectedKey === "blackboardDocument") parseBlackboard(cue.state[expectedKey]);
+      else if (expectedKey === "reactionDocument") parseReactionDocument(cue.state[expectedKey]);
       else parseMoleculeDocument(cue.state[expectedKey]);
     } catch {
       throw new Error(`Lecture cue contains an invalid ${app.applicationId} document.`);

@@ -16,6 +16,7 @@ type Props = {
   onSentenceChange?: (sentenceIndex: number) => void;
   sentenceStarts?: number[];
   onWordRangeChange?: (range: { start: number; end: number } | null) => void;
+  suspended?: boolean;
 };
 
 const RATES = [0.75, 1, 1.25, 1.5];
@@ -26,7 +27,7 @@ function formatTime(seconds: number) {
   return `${Math.floor(value / 60)}:${String(value % 60).padStart(2, "0")}`;
 }
 
-export default function LectureNarrationControls({ slideId, script, hasPrevious, hasNext, onPrevious, onNext, onSentenceChange, sentenceStarts, onWordRangeChange }: Props) {
+export default function LectureNarrationControls({ slideId, script, hasPrevious, hasNext, onPrevious, onNext, onSentenceChange, sentenceStarts, onWordRangeChange, suspended = false }: Props) {
   const auth = useSupabaseCourseAuth();
   const [supported, setSupported] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -45,6 +46,8 @@ export default function LectureNarrationControls({ slideId, script, hasPrevious,
   const positionRef = useRef(0);
   const pendingAudioPlay = useRef(false);
   const generationController = useRef<AbortController | null>(null);
+  const suspensionActive = useRef(false);
+  const resumeAfterSuspension = useRef(false);
 
   const normalizedScript = script;
   const estimatedDuration = normalizedScript.trim() ? normalizedScript.trim().split(/\s+/).length / SPEAKING_WORDS_PER_MINUTE * 60 / rate : 0;
@@ -162,6 +165,8 @@ export default function LectureNarrationControls({ slideId, script, hasPrevious,
     positionRef.current = 0;
     setPosition(0);
     setMessage("");
+    suspensionActive.current = false;
+    resumeAfterSuspension.current = false;
     generationController.current?.abort();
     clearAudio();
     cancelDeviceSpeech();
@@ -192,6 +197,29 @@ export default function LectureNarrationControls({ slideId, script, hasPrevious,
     // Browser speech must restart only when rate or volume changes, not for every boundary update.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rate, volume]);
+
+  useEffect(() => {
+    if (suspended) {
+      if (suspensionActive.current) return;
+      suspensionActive.current = true;
+      resumeAfterSuspension.current = playingRef.current;
+      if (generating) { generationController.current?.abort(); setGenerating(false); }
+      playingRef.current = false;
+      setPlaying(false);
+      pendingAudioPlay.current = false;
+      audioRef.current?.pause();
+      window.speechSynthesis?.pause();
+      return;
+    }
+    if (!suspensionActive.current) return;
+    suspensionActive.current = false;
+    if (!resumeAfterSuspension.current) return;
+    resumeAfterSuspension.current = false;
+    playingRef.current = true;
+    setPlaying(true);
+    if (audioUrl && audioRef.current) void audioRef.current.play().catch(() => startNarration());
+    else if (!speakDeviceFrom(positionRef.current)) void startNarration();
+  }, [audioUrl, generating, speakDeviceFrom, startNarration, suspended]);
 
   const togglePlayback = () => {
     if (!supported) { setMessage("Narrated playback is not supported in this browser."); return; }

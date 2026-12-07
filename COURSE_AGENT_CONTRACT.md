@@ -68,6 +68,8 @@ Use the course wrapper only for structural metadata, section titles, navigation,
 
 ## Multimedia lecture composition
 
+Use the [lecture quality standard](docs/course-production/lecture-quality-standard.md) to plan instruction and review the rendered result. Any maturity claim must reflect the playback and instructional evidence inspected.
+
 - Treat each section according to its purpose. Put teaching and visual instruction in a coherent Slideshow artifact. Put reading, assignments, laboratory/practical work, practice, assessment, and optional module summaries in an Assessment V1 artifact. Course sections reference these artifacts by stable identity and revision.
 - Use the existing Slideshow document and renderer. Section fill may return a validated `presentationDocument` working snapshot; publication stores it as an independent, immutable hosted artifact and replaces the inline document with `presentationRef` plus `presentationVersion`. Reuse an existing verified reference when one is supplied; never fabricate a reference to an unrelated deck.
 - Existing slide `notes` are the canonical instructional script. Explain the reasoning behind the slide's visual, rather than transcribing its bullet points. The lecture player exposes the current slide's notes as the transcript.

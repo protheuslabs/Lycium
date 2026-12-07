@@ -203,3 +203,4 @@
   .practice-conversion-complete { grid-template-columns: auto minmax(0, 1fr); }
   .practice-complete-label { grid-column: 2; }
 }
+.practice-loading { display:grid; gap:1rem; }

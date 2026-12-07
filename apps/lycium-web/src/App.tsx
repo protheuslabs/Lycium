@@ -393,13 +393,14 @@ function App({ initialPath }: AppProps = {}) {
         <ActivityLandingPage kind={viewRoute.kind} />
       ) : viewRoute.kind === "course" && viewRoute.courseSlug === "hosted" && !selectedCourse ? (
         <CourseLoadState error={!hostedCourseLoading && hostedCourseLoadError} />
-      ) : (routeCourses.length === 0 && (courseLoad.loading || courseLoad.error)) || (viewRoute.kind === "program" && courseLoad.programsLoading) ? (
+      ) : (routeCourses.length === 0 && courseLoad.error && viewRoute.kind !== "landing" && viewRoute.kind !== "learning") || (viewRoute.kind === "program" && courseLoad.programsLoading) ? (
         <CourseLoadState error={courseLoad.error} />
       ) : viewRoute.kind === "landing" || viewRoute.kind === "learning" ? (
-        <LearnerPages page={viewRoute.kind} courses={routeCourses} onOpenCourse={openCourseByEntry} onOpenSection={pushSectionPath} auth={courseAuthoringAuth} enrollment={courseEnrollment} />
+        <LearnerPages page={viewRoute.kind} courses={routeCourses} onOpenCourse={openCourseByEntry} onOpenSection={pushSectionPath} auth={courseAuthoringAuth} enrollment={courseEnrollment} isLoadingCourses={courseLoad.loading && routeCourses.length === 0} />
       ) : viewRoute.kind === "home" || viewRoute.kind === "studio" ? (
         <CourseCatalog
           studioMode={viewRoute.kind === "studio"}
+          isLoadingCourses={courseLoad.loading && courses.length === 0}
           courses={courses}
           programs={programs}
           catalogView={viewRoute.kind === "home" ? viewRoute.catalogView ?? null : null}

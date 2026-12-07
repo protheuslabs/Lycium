@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 import json
 import math
+from urllib.parse import parse_qs, urlparse
 from typing import Any
 from app.course_agent_staged_support import _validate_generated_assessment_document
 from app.course_generation_stage_support import (
@@ -39,12 +40,14 @@ def _validate_generated_presentation(value: Any) -> str | None:
     slide_ids: set[str] = set()
     object_ids: set[str] = set()
     instance_ids: set[str] = set()
-    supported_objects = {"stroke", "line", "arrow", "rectangle", "ellipse", "text", "equation", "image", "instrument", "slide-instrument", "slide-application"}
+    supported_objects = {"stroke", "line", "arrow", "rectangle", "ellipse", "text", "equation", "image", "instrument", "slide-instrument", "slide-application", "slide-video"}
     supported_layouts = {"title", "title-content", "two-column", "blank"}
     for slide in slides:
         if not isinstance(slide, dict) or not isinstance(slide.get("id"), str) or slide["id"] in slide_ids or not isinstance(slide.get("title"), str) or len(slide["title"]) > 300 or not isinstance(slide.get("background"), str) or not re.fullmatch(r"(?:#[\da-fA-F]{3,8}|transparent|none|[a-zA-Z]{1,20}|rgba?\([\d.,%\s]+\))", slide["background"]) or not isinstance(slide.get("notes"), str) or len(slide["notes"]) > 100_000 or not isinstance(slide.get("learningObjectives"), list) or len(slide["learningObjectives"]) > 100 or any(not isinstance(item, str) or len(item) > 500 for item in slide["learningObjectives"]) or not isinstance(slide.get("layout"), str) or slide.get("layout") not in supported_layouts or not isinstance(slide.get("objects"), list) or len(slide["objects"]) > 2_000:
             return "Generated Slideshow snapshot contains an invalid or duplicate slide."
         slide_ids.add(slide["id"])
+        if sum(isinstance(obj, dict) and obj.get("type") == "slide-video" for obj in slide["objects"]) > 1:
+            return "A Slideshow slide can contain only one playback-driving video."
         lecture = slide.get("lecture")
         sentence_ids: set[str] = set()
         if lecture is not None:
@@ -64,7 +67,7 @@ def _validate_generated_presentation(value: Any) -> str | None:
             }
             seen_cues: set[tuple[str, str]] = set()
             for cue in lecture["cues"]:
-                if not isinstance(cue, dict) or cue.get("sentenceId") not in sentence_ids or not isinstance(cue.get("targetLineageId"), str) or cue["targetLineageId"] not in application_lineages or not isinstance(cue.get("state"), dict):
+                if not isinstance(cue, dict) or cue.get("sentenceId") not in sentence_ids or not isinstance(cue.get("targetLineageId"), str) or cue["targetLineageId"] not in application_lineages or (("state" in cue) == ("operation" in cue)):
                     return "Generated Slideshow snapshot contains a lecture cue with an unknown sentence or application."
                 identity = (cue["sentenceId"], cue["targetLineageId"])
                 if identity in seen_cues:
@@ -73,7 +76,13 @@ def _validate_generated_presentation(value: Any) -> str | None:
                 app = application_lineages[cue["targetLineageId"]]
                 if app.get("interactionMode") != "readonly" or not isinstance(app.get("permissions"), dict) or app["permissions"].get("allowInteraction") is not False:
                     return "Cue-driven demonstration applications must remain read-only."
-                state_key = {"atom-studio": "atomDocument", "blackboard": "blackboardDocument", "molecule-studio": "moleculeDocument"}.get(app.get("applicationId"))
+                if "operation" in cue:
+                    if app.get("applicationId") != "reaction-studio" or cue["operation"] != {"type": "play-reaction"}:
+                        return "Lecture cue uses an unsupported operation or target."
+                    continue
+                if not isinstance(cue.get("state"), dict):
+                    return "Lecture cue state must be an object."
+                state_key = {"atom-studio": "atomDocument", "blackboard": "blackboardDocument", "molecule-studio": "moleculeDocument", "reaction-studio": "reactionDocument"}.get(app.get("applicationId"))
                 state = cue["state"]
                 if not state_key or set(state) != {state_key} or len(json.dumps(state, ensure_ascii=False)) > 24_000:
                     return "Lecture cues may only replace a supported application's validated document."
@@ -96,6 +105,9 @@ def _validate_generated_presentation(value: Any) -> str | None:
                         if not isinstance(bond, dict) or not isinstance(bond.get("id"), str) or bond["id"] in bond_ids or bond.get("source") not in atom_ids or bond.get("target") not in atom_ids or bond.get("source") == bond.get("target") or bond.get("order") not in (1, 2, 3):
                             return "Lecture cue contains an invalid molecule-studio bond."
                         bond_ids.add(bond["id"])
+                elif state_key == "reactionDocument":
+                    if not isinstance(native_document, dict) or native_document.get("version") != 1 or not isinstance(native_document.get("reactants"), list) or not isinstance(native_document.get("products"), list) or len(native_document["reactants"]) + len(native_document["products"]) > 40 or not isinstance(native_document.get("particleQuantities"), dict) or not isinstance(native_document.get("quantityInputs"), list):
+                        return "Lecture cue contains an invalid reaction-studio document."
                 elif not isinstance(native_document, dict) or native_document.get("version") != 1 or not isinstance(native_document.get("objects"), list) or len(native_document["objects"]) > 2000:
                     return "Lecture cue contains an invalid blackboard document."
         for obj in slide["objects"]:
@@ -123,13 +135,13 @@ def _validate_generated_presentation(value: Any) -> str | None:
             if obj["type"] == "slide-instrument" and (obj.get("sourceTool") not in ("periodic-table", "blackboard") or obj.get("assetId") not in asset_ids):
                 return "Generated Slideshow snapshot contains an invalid static instrument object."
             if obj["type"] == "slide-application":
-                if obj.get("applicationId") not in ("periodic-table", "atom-studio", "molecule-studio", "blackboard") or not isinstance(obj.get("config"), dict) or len(json.dumps(obj["config"], ensure_ascii=False)) > 24_000 or obj.get("interactionMode") not in ("interactive", "readonly"):
+                if obj.get("applicationId") not in ("periodic-table", "atom-studio", "molecule-studio", "reaction-studio", "blackboard") or not isinstance(obj.get("config"), dict) or len(json.dumps(obj["config"], ensure_ascii=False)) > 24_000 or obj.get("interactionMode") not in ("interactive", "readonly"):
                     return "Generated Slideshow snapshot contains an unsupported embedded application."
                 permissions = obj.get("permissions")
                 if not isinstance(permissions, dict) or type(permissions.get("allowInteraction")) is not bool or type(permissions.get("allowAssistance")) is not bool:
                     return "Generated Slideshow application must provide boolean permissions."
                 config = obj["config"]
-                allowed_config = {"selectedSymbols", "initialTab"} if obj["applicationId"] == "periodic-table" else {"atomDocument", "atomMode"} if obj["applicationId"] == "atom-studio" else {"moleculeDocument"} if obj["applicationId"] == "molecule-studio" else {"blackboardDocument"}
+                allowed_config = {"selectedSymbols", "initialTab"} if obj["applicationId"] == "periodic-table" else {"atomDocument", "atomMode"} if obj["applicationId"] == "atom-studio" else {"moleculeDocument"} if obj["applicationId"] == "molecule-studio" else {"reactionDocument"} if obj["applicationId"] == "reaction-studio" else {"blackboardDocument"}
                 if set(config) - allowed_config:
                     return "Generated Slideshow application contains unsupported configuration fields."
                 if obj["applicationId"] == "periodic-table":
@@ -146,10 +158,56 @@ def _validate_generated_presentation(value: Any) -> str | None:
                     molecule = config.get("moleculeDocument")
                     if not isinstance(molecule, dict) or molecule.get("version") != 1 or not isinstance(molecule.get("atoms"), list) or not isinstance(molecule.get("bonds"), list):
                         return "Generated Slideshow Molecule Studio document is invalid."
+                elif obj["applicationId"] == "reaction-studio":
+                    reaction = config.get("reactionDocument")
+                    if not isinstance(reaction, dict) or reaction.get("version") != 1 or not isinstance(reaction.get("reactants"), list) or not isinstance(reaction.get("products"), list) or not 1 <= len(reaction["reactants"]) + len(reaction["products"]) <= 40 or not isinstance(reaction.get("particleQuantities"), dict) or len(reaction["particleQuantities"]) > 40 or not isinstance(reaction.get("quantityInputs"), list) or len(reaction["quantityInputs"]) > 80:
+                        return "Generated Slideshow Reaction Studio document is invalid."
+                    species_ids: set[str] = set()
+                    for species in reaction["reactants"] + reaction["products"]:
+                        if not isinstance(species, dict) or not isinstance(species.get("id"), str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,119}", species["id"]) or species["id"] in species_ids or not isinstance(species.get("formula"), str) or not re.fullmatch(r"[A-Za-z0-9()·.+-]{1,80}", species["formula"]) or type(species.get("coefficient")) is not int or not 1 <= species["coefficient"] <= 9999 or type(species.get("charge")) is not int or not -8 <= species["charge"] <= 8 or species.get("phase") not in ("solid", "liquid", "gas", "aqueous", "unspecified"):
+                            return "Generated Slideshow Reaction Studio contains an invalid species."
+                        species_ids.add(species["id"])
                 else:
                     board = config.get("blackboardDocument")
                     if not isinstance(board, dict) or board.get("version") != 1 or not isinstance(board.get("objects"), list):
                         return "Generated Slideshow Blackboard document is invalid."
+            if obj["type"] == "slide-video":
+                ref=obj.get("videoReference")
+                parsed = urlparse(ref.get("url", "")) if isinstance(ref, dict) and isinstance(ref.get("url"), str) else None
+                host = (parsed.hostname or "").lower().removeprefix("www.") if parsed else ""
+                path_parts = parsed.path.strip("/").split("/") if parsed else []
+                youtube_id = parse_qs(parsed.query).get("v", [""])[0] if parsed and host in ("youtube.com", "m.youtube.com") and parsed.path == "/watch" else (path_parts[0] if host == "youtu.be" and len(path_parts)==1 else path_parts[1] if host in ("youtube.com", "m.youtube.com") and len(path_parts)==2 and path_parts[0] in ("embed", "shorts") else "")
+                youtube = host in ("youtube.com", "m.youtube.com", "youtu.be") and bool(re.fullmatch(r"[\w-]{11}", youtube_id or ""))
+                direct = bool(parsed and parsed.scheme == "https" and re.search(r"\.(?:mp4|webm|ogg|ogv|mov|m4v)$", parsed.path, re.I))
+                if not isinstance(ref,dict) or not isinstance(ref.get("url"),str) or not parsed or parsed.scheme != "https" or not (youtube or direct) or len(ref["url"])>2048 or not isinstance(ref.get("title"),str) or len(ref["title"])>300 or ref.get("mode") not in ("full","position","excerpt"):
+                    return "Generated Slideshow video reference is invalid."
+                start=ref.get("startSeconds",0); end=ref.get("endSeconds")
+                if isinstance(start,bool) or not isinstance(start,(int,float)) or not math.isfinite(start) or start<0 or start>86_400 or (end is not None and (isinstance(end,bool) or not isinstance(end,(int,float)) or not math.isfinite(end) or end>86_400)) or (ref.get("mode")=="excerpt" and (isinstance(end,bool) or not isinstance(end,(int,float)) or not math.isfinite(end) or end<=start)):
+                    return "Generated Slideshow video clip bounds are invalid."
+                transcript=ref.get("transcript")
+                if transcript is not None and (not isinstance(transcript,str) or len(transcript)>100_000):
+                    return "Generated Slideshow video transcript is invalid."
+                transcript_url=ref.get("transcriptUrl")
+                if transcript_url is not None:
+                    parsed_transcript=urlparse(transcript_url) if isinstance(transcript_url,str) else None
+                    if not parsed_transcript or parsed_transcript.scheme!="https" or not parsed_transcript.netloc or len(transcript_url)>2048:
+                        return "Generated Slideshow video transcript URL must use HTTPS."
+                tracks=ref.get("captionTracks",[])
+                if not isinstance(tracks,list) or len(tracks)>20:
+                    return "Generated Slideshow video caption tracks are invalid."
+                for track in tracks:
+                    parsed_track=urlparse(track.get("src", "")) if isinstance(track,dict) and isinstance(track.get("src"),str) else None
+                    if not isinstance(track,dict) or not parsed_track or parsed_track.scheme!="https" or not parsed_track.netloc or not re.search(r"\.vtt(?:$|[?#])",track["src"],re.I) or len(track["src"])>2048 or not isinstance(track.get("label"),str) or not track["label"].strip() or len(track["label"])>100 or not isinstance(track.get("language"),str) or not re.fullmatch(r"[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*",track["language"]) or ("default" in track and not isinstance(track["default"],bool)):
+                        return "Generated Slideshow video caption track is invalid."
+                chapters=ref.get("chapters",[])
+                if not isinstance(chapters,list) or len(chapters)>200:
+                    return "Generated Slideshow video chapters are invalid."
+                previous=-1
+                for chapter in chapters:
+                    position=chapter.get("startSeconds") if isinstance(chapter,dict) else None
+                    if not isinstance(position,(int,float)) or isinstance(position,bool) or not math.isfinite(position) or position<start or position>86_400 or (isinstance(end,(int,float)) and position>=end) or position<=previous or not isinstance(chapter.get("title"),str) or not chapter["title"].strip() or len(chapter["title"])>200:
+                        return "Generated Slideshow video chapter metadata is invalid."
+                    previous=position
     return None
 
 

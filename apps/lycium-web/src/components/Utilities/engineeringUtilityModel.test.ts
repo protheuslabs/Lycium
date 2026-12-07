@@ -1,0 +1,65 @@
+import { describe, expect, it } from "vitest";
+import { calculateResistance, decodeResistorBands, solveElectricalPower, solveOhmsLaw, solveVoltageDivider } from "./engineeringUtilityModel";
+
+describe("Ohm’s law", () => {
+  it("solves each variable from the other two", () => {
+    expect(solveOhmsLaw("voltage", { voltage: null, current: 2, resistance: 6 })).toBe(12);
+    expect(solveOhmsLaw("current", { voltage: 12, current: null, resistance: 6 })).toBe(2);
+    expect(solveOhmsLaw("resistance", { voltage: 12, current: 2, resistance: null })).toBe(6);
+  });
+  it("requires positive known values and a blank unknown", () => {
+    expect(() => solveOhmsLaw("voltage", { voltage: null, current: 0, resistance: 6 })).toThrow("greater than zero");
+    expect(() => solveOhmsLaw("voltage", { voltage: 12, current: 2, resistance: 6 })).toThrow("Leave the selected unknown blank");
+  });
+});
+
+describe("resistor color bands", () => {
+  it("decodes four-, five-, and six-band values, tolerance, and TCR", () => {
+    expect(decodeResistorBands(["brown", "black", "red", "gold"])).toEqual({ resistanceOhms: 1000, tolerancePercent: 5, temperatureCoefficientPpmPerC: undefined });
+    expect(decodeResistorBands(["brown", "black", "black", "red", "brown"])).toEqual({ resistanceOhms: 10000, tolerancePercent: 1, temperatureCoefficientPpmPerC: undefined });
+    expect(decodeResistorBands(["brown", "black", "black", "red", "brown", "brown"]).temperatureCoefficientPpmPerC).toBe(100);
+  });
+  it("rejects invalid band counts and colors by band role", () => {
+    expect(() => decodeResistorBands(["brown", "black"])).toThrow("four, five, or six");
+    expect(() => decodeResistorBands(["gold", "black", "red", "gold"])).toThrow("Significant-digit");
+    expect(() => decodeResistorBands(["brown", "black", "red", "gold", "black"])).toThrow("tolerance");
+  });
+});
+
+describe("series and parallel resistance", () => {
+  it("calculates equivalent resistance", () => {
+    expect(calculateResistance([10, 20], "series")).toBe(30);
+    expect(calculateResistance([10, 20], "parallel")).toBeCloseTo(20 / 3);
+    expect(calculateResistance([100, 100, 100], "parallel")).toBeCloseTo(100 / 3);
+  });
+  it("rejects empty, nonpositive, or oversized lists", () => {
+    expect(() => calculateResistance([], "series")).toThrow("between 1 and 100");
+    expect(() => calculateResistance([10, 0], "parallel")).toThrow("positive resistances");
+  });
+});
+
+describe("ideal unloaded voltage divider", () => {
+  it("solves input, output, and resistor values", () => {
+    expect(solveVoltageDivider("outputVoltage", { inputVoltage: 12, r1: 1000, r2: 2000, outputVoltage: null })).toBe(8);
+    expect(solveVoltageDivider("r1", { inputVoltage: 12, r1: null, r2: 2000, outputVoltage: 8 })).toBe(1000);
+    expect(solveVoltageDivider("r2", { inputVoltage: 12, r1: 1000, r2: null, outputVoltage: 6 })).toBe(1000);
+    expect(solveVoltageDivider("inputVoltage", { inputVoltage: null, r1: 1000, r2: 2000, outputVoltage: 8 })).toBe(12);
+  });
+  it("rejects impossible passive-divider inputs", () => {
+    expect(() => solveVoltageDivider("r2", { inputVoltage: 5, r1: 100, r2: null, outputVoltage: 5 })).toThrow("less than input");
+    expect(() => solveVoltageDivider("outputVoltage", { inputVoltage: 12, r1: 0, r2: 100, outputVoltage: null })).toThrow("greater than zero");
+  });
+});
+
+describe("electrical power calculator", () => {
+  it("derives each quantity from consistent pairs", () => {
+    expect(solveElectricalPower("power", { power: null, voltage: 12, current: 2, resistance: null })).toBe(24);
+    expect(solveElectricalPower("current", { power: null, voltage: 12, current: null, resistance: 6 })).toBe(2);
+    expect(solveElectricalPower("resistance", { power: 24, voltage: null, current: 2, resistance: null })).toBe(6);
+    expect(solveElectricalPower("voltage", { power: 24, voltage: null, current: null, resistance: 6 })).toBe(12);
+  });
+  it("validates minimum inputs and consistency of additional values", () => {
+    expect(() => solveElectricalPower("power", { power: null, voltage: 12, current: null, resistance: null })).toThrow("at least two");
+    expect(() => solveElectricalPower("power", { power: null, voltage: 12, current: 2, resistance: 7 })).toThrow("inconsistent");
+  });
+});

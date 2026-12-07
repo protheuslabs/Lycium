@@ -21,6 +21,8 @@ Authoring accepts focused Library search terms, objectives, source context, read
 
 Focused operational instructions live in `skills/presentation-generation/SKILL.md` and `skills/assessment-generation/SKILL.md`. The course-generation skill delegates format-specific authoring to them. The quiz generator uses the canonical renderer format (`task.data.questions` and zero-based `answers` indexes), and deterministic validation rejects unsupported legacy question shapes.
 
+Review generated presentations in the learner player against the [lecture quality standard](course-production/lecture-quality-standard.md) before describing their instructional quality or readiness. Use the actual scene sequence and record which dimensions have rendered, narrated, or interactive evidence.
+
 ## Demonstration artifacts
 
 Bounded live generation through the configured `local-model` provider (`kimi-k2.6:cloud`) produced:

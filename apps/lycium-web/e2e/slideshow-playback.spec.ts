@@ -30,3 +30,26 @@ test("presentation playback supports keyboard navigation, fade transitions, and 
   await expect(playback).toHaveCount(0);
   await expect.poll(() => presenter.isClosed()).toBe(true);
 });
+
+test("Slideshow editor creates read-only Reaction play cues from sentence scripts", async ({ page }) => {
+  await page.goto("/Lycium/tools/slideshow");
+  await page.getByRole("button", { name: /Blank presentation/ }).click();
+  await page.locator(".slideshow-insert-menu summary").click();
+  await page.locator(".slideshow-insert-menu").getByRole("button", { name: "Reaction Studio", exact: true }).click();
+  await page.evaluate(() => {
+    const api = (window as Window & { lyciumSlideshow?: { getDocument(): { slides: { id: string }[] }; execute(command: unknown): unknown } }).lyciumSlideshow!;
+    api.execute({ operation: "setSpeakerNotes", slideId: api.getDocument().slides[0]!.id, notes: "Explain conservation. Then show the balanced transformation." });
+  });
+  await page.getByRole("button", { name: "Show speaker notes" }).click();
+  await page.getByRole("button", { name: "Enable sentence cues" }).click();
+  await expect(page.getByRole("button", { name: "Add Reaction Studio play cue to sentence 1 (locks scene read-only)" })).toBeVisible();
+  await page.getByRole("button", { name: "Add Reaction Studio play cue to sentence 1 (locks scene read-only)" }).click();
+  const result = await page.evaluate(() => {
+    type Slide = { objects: Array<{ applicationId?: string; interactionMode?: string; permissions?: { allowInteraction: boolean } }>; lecture?: { cues: Array<{ operation?: { type: string } }> } };
+    const api = (window as Window & { lyciumSlideshow?: { getDocument(): { slides: Slide[] } } }).lyciumSlideshow!;
+    const slide = api.getDocument().slides[0]!;
+    return { cue: slide.lecture?.cues[0]?.operation?.type, app: slide.objects.find(object => object.applicationId === "reaction-studio") };
+  });
+  expect(result.cue).toBe("play-reaction");
+  expect(result.app).toMatchObject({ interactionMode: "readonly", permissions: { allowInteraction: false } });
+});

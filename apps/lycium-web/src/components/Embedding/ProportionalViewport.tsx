@@ -13,12 +13,19 @@ export default function ProportionalViewport({ width, height, children, classNam
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
+    const measure = () => {
+      const width = root.clientWidth || root.getBoundingClientRect().width;
+      const height = root.clientHeight || root.getBoundingClientRect().height;
+      setBox(current => current.width === width && current.height === height ? current : { width, height });
+    };
     const observer = new ResizeObserver(entries => {
       const entry = entries[0];
-      if (entry) setBox({ width: entry.contentRect.width, height: entry.contentRect.height });
+      if (entry) setBox(current => current.width === entry.contentRect.width && current.height === entry.contentRect.height ? current : { width: entry.contentRect.width, height: entry.contentRect.height });
     });
     observer.observe(root);
-    return () => observer.disconnect();
+    measure();
+    window.addEventListener("resize", measure);
+    return () => { observer.disconnect(); window.removeEventListener("resize", measure); };
   }, []);
 
   const fit = fitProportionally(box.width, box.height, width, height);

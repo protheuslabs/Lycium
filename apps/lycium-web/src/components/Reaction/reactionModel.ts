@@ -1,4 +1,5 @@
 import { parseFormula } from "../../chemistry-core";
+import { resolveCompound } from "../Molecule/compoundLibrary";
 
 export type ChemicalPhase = "solid" | "liquid" | "gas" | "aqueous" | "unspecified";
 export type ReactionSide = "reactant" | "product";
@@ -145,6 +146,59 @@ export function particleOutcome(document: ReactionDocument) {
   const remaining = Object.fromEntries(reactants.map((item, index) => [item.species.id, available[index] - batches * reactantCoefficients[index]]));
   const formed = Object.fromEntries(products.map((item, index) => [item.species.id, batches * productCoefficients[index]]));
   return { batches, limiting, exactProportions, remaining, products: formed, valid: true };
+}
+
+export type ReactionAtomPair = { from: string; to: string; element: string };
+export type ReactionPlaybackPlan = { valid: boolean; batches: number; remaining: Record<string, number>; products: Record<string, number>; representation: "mapped-water" | "group-schematic" | "counts-only"; atomPairs?: ReactionAtomPair[]; reason?: string };
+export type ReactionMappedAtom = { id: string; element: string };
+export function validateReactionAtomPairs(pairs: ReactionAtomPair[], sourceAtoms: ReactionMappedAtom[], targetAtoms: ReactionMappedAtom[]) {
+  if (pairs.length !== sourceAtoms.length || pairs.length !== targetAtoms.length) return false;
+  const sources = new Map(sourceAtoms.map(atom => [atom.id, atom.element])), targets = new Map(targetAtoms.map(atom => [atom.id, atom.element]));
+  if (sources.size !== sourceAtoms.length || targets.size !== targetAtoms.length) return false;
+  const pairedSources = new Set<string>(), pairedTargets = new Set<string>();
+  for (const pair of pairs) {
+    if (pairedSources.has(pair.from) || pairedTargets.has(pair.to) || sources.get(pair.from) !== pair.element || targets.get(pair.to) !== pair.element) return false;
+    pairedSources.add(pair.from); pairedTargets.add(pair.to);
+  }
+  return pairedSources.size === sources.size && pairedTargets.size === targets.size;
+}
+function curatedWaterAtomPairs(document: ReactionDocument, batches: number): ReactionAtomPair[] | null {
+  const hydrogenSpecies = document.reactants.find(item => item.formula === "H2" && item.charge === 0);
+  const oxygenSpecies = document.reactants.find(item => item.formula === "O2" && item.charge === 0);
+  const waterSpecies = document.products[0];
+  if (document.reactants.length !== 2 || document.products.length !== 1 || hydrogenSpecies?.coefficient !== 2 || oxygenSpecies?.coefficient !== 1 || waterSpecies?.formula !== "H2O" || waterSpecies.charge !== 0 || waterSpecies.coefficient !== 2) return null;
+  const h2 = resolveCompound("H2"), o2 = resolveCompound("O2"), h2o = resolveCompound("H2O");
+  if (h2.status !== "match" || o2.status !== "match" || h2o.status !== "match") return null;
+  const byElement = (structure: typeof h2.compound.structure, element: string) => structure.atoms.filter(atom => atom.element === element);
+  const hAtoms = byElement(h2.compound.structure, "H"), oxygenAtoms = byElement(o2.compound.structure, "O");
+  const productHydrogens = byElement(h2o.compound.structure, "H"), productOxygens = byElement(h2o.compound.structure, "O");
+  if (hAtoms.length !== 2 || oxygenAtoms.length !== 2 || productHydrogens.length !== 2 || productOxygens.length !== 1) return null;
+  const instanceAtom = (speciesId: string, copy: number, atomId: string) => `${encodeURIComponent(speciesId)}:${copy}:${atomId}`;
+  const pairs: ReactionAtomPair[] = [], sourceAtoms: ReactionMappedAtom[] = [], targetAtoms: ReactionMappedAtom[] = [];
+  for (let batch = 0; batch < batches; batch += 1) {
+    for (let copy = 0; copy < 2; copy += 1) for (let atom = 0; atom < 2; atom += 1) {
+      const source = { id: instanceAtom(hydrogenSpecies.id, batch * 2 + copy, hAtoms[atom]!.id), element: hAtoms[atom]!.element };
+      const target = { id: instanceAtom(waterSpecies.id, batch * 2 + copy, productHydrogens[atom]!.id), element: productHydrogens[atom]!.element };
+      sourceAtoms.push(source); targetAtoms.push(target); pairs.push({ from: source.id, to: target.id, element: source.element });
+    }
+    for (let oxygen = 0; oxygen < 2; oxygen += 1) {
+      const source = { id: instanceAtom(oxygenSpecies.id, batch, oxygenAtoms[oxygen]!.id), element: oxygenAtoms[oxygen]!.element };
+      const target = { id: instanceAtom(waterSpecies.id, batch * 2 + oxygen, productOxygens[0]!.id), element: productOxygens[0]!.element };
+      sourceAtoms.push(source); targetAtoms.push(target); pairs.push({ from: source.id, to: target.id, element: source.element });
+    }
+  }
+  return pairs.length === 6 * batches && validateReactionAtomPairs(pairs, sourceAtoms, targetAtoms) ? pairs : null;
+}
+export function createReactionPlaybackPlan(document: ReactionDocument, capacity = 48): ReactionPlaybackPlan {
+  const outcome=particleOutcome(document);
+  if(!outcome.valid) return {valid:false,batches:0,remaining:{},products:{},representation:"counts-only",reason:"The equation must conserve atoms and charge before playback."};
+  if(outcome.batches<1) return {valid:false,batches:0,remaining:outcome.remaining,products:{},representation:"counts-only",reason:"Add enough reactant particles for one complete batch."};
+  const mappedWater=document.reactants.length===2 && document.products.length===1 && document.reactants.some(item=>item.formula==="H2"&&item.coefficient===2) && document.reactants.some(item=>item.formula==="O2"&&item.coefficient===1) && document.products[0]?.formula==="H2O"&&document.products[0]?.coefficient===2;
+  const graphCopies=[...document.reactants,...document.products].reduce((sum,item)=>sum+item.coefficient,0)*outcome.batches;
+  const representation=graphCopies>capacity?"counts-only":mappedWater?"mapped-water":"group-schematic";
+  const atomPairs = representation === "mapped-water" ? curatedWaterAtomPairs(document, outcome.batches) ?? undefined : undefined;
+  const finalRepresentation = representation === "mapped-water" && !atomPairs ? "group-schematic" : representation;
+  return {valid:true,batches:outcome.batches,remaining:outcome.remaining,products:outcome.products,representation:finalRepresentation,...(atomPairs?{atomPairs}:{}),...(graphCopies>capacity?{reason:"Particle count exceeds the schematic display limit; showing stoichiometric counts."}:{})};
 }
 
 const particleIdentity = (entry: ReactionSpecies) => `${entry.formula.replace(/\s/g, "")}|${entry.charge}|${entry.phase}`;

@@ -45,9 +45,10 @@ export default function AtomStudio({ mode = "standalone", initialDocument, trans
     try { target = parseAtomicDocument(transitionDocument); } catch { return; }
     lastTransition.current = transitionSequence;
     const from = historyRef.current.document;
-    setTransitionFrom(transitionInstant ? null : from);
+    const animate = !transitionInstant && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setTransitionFrom(animate ? from : null);
     historyRef.current.commit(target);
-    const timer = transitionInstant ? undefined : window.setTimeout(() => setTransitionFrom(null), 560);
+    const timer = animate ? window.setTimeout(() => setTransitionFrom(null), 560) : undefined;
     return () => { if (timer !== undefined) window.clearTimeout(timer); };
   }, [transitionDocument, transitionInstant, transitionSequence]);
   useEffect(()=>mode === "standalone" ? registerInstrumentDocumentProvider("atom",()=>documentProviderRef.current) : undefined,[mode]);

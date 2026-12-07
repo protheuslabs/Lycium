@@ -19,6 +19,7 @@ import CourseMaterials from "./CourseMaterials";
 import type { SourceRecord } from "../ContentView/contentViewTypes";
 import { mergeSourceRecords, normalizeCourseSourceRecords } from "../CourseEditing/courseEditPrimitives";
 import { collectReferencedCourseSourceIds } from "../CourseLearningLayout/sourceReferences";
+import { Skeleton, SkeletonText } from "../Loading/Skeletons";
 
 export default function CourseOverview({ course, sources, onOpenCourse, onOpenSection, auth, enrollment }: {
   course: CourseEntry;
@@ -88,7 +89,7 @@ export default function CourseOverview({ course, sources, onOpenCourse, onOpenSe
 
   return (
     <div className="learner-page-shell">
-      <main id="main-content" tabIndex={-1} className="course-overview">
+      <main id="main-content" tabIndex={-1} className="course-overview" aria-busy={enrollment.loading || auth.restoring}>
         <header id="overview" className="overview-masthead">
           <div className="overview-heading learner-page-inner">
             <Link href={returnPath ?? COURSE_CATALOG_PATH} className="overview-back"><ArrowLeft size={16} aria-hidden="true" />Back</Link>
@@ -102,6 +103,7 @@ export default function CourseOverview({ course, sources, onOpenCourse, onOpenSe
               {auth.restoring ? "Checking account…" : isEnrolling ? "Enrolling…" : hostedCourseId && !auth.session ? "Sign in to enroll" : hostedCourseId && !isEnrolled ? "Enroll and start learning" : item?.completed ? "Review course" : item?.started ? "Resume course" : "Start course"}<ArrowRight size={18} aria-hidden="true" />
             </button>
             {enrollmentMessage && <p className="course-enrollment-error" role="alert">{enrollmentMessage}</p>}
+            {(enrollment.loading || auth.restoring) && <div className="overview-loading-skeleton"><Skeleton height="1rem" width="55%"/><SkeletonText lines={2}/></div>}
             <dl className="overview-facts">
               <div><dt><Layers size={16} aria-hidden="true" />Curriculum</dt><dd>{course.data.modules.length} modules · {sections.length} sections</dd></div>
               {level && <div><dt>Level</dt><dd>{level}</dd></div>}

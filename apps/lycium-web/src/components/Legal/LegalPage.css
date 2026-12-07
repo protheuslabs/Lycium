@@ -79,6 +79,31 @@
   line-height: 1.62;
 }
 
+.about-document > p:not(.legal-summary) {
+  margin: 1.15rem 0 0;
+  color: #374151;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.about-document .legal-section ul {
+  display: grid;
+  gap: .8rem;
+  margin: 1rem 0 0;
+  padding-left: 1.4rem;
+  color: #374151;
+  font-size: .98rem;
+  line-height: 1.65;
+}
+
+.about-document .about-closing {
+  margin-top: 2.2rem;
+  color: #111827;
+  font-size: clamp(1.25rem, 3vw, 1.8rem);
+  font-weight: 750;
+  letter-spacing: -.025em;
+}
+
 .legal-footnote {
   margin: 2.2rem 0 0;
   padding-top: 1rem;
@@ -101,6 +126,15 @@
 :is(html[data-theme="dark"], body[data-theme="dark"], body.dark, body.dark-mode) .legal-summary,
 :is(html[data-theme="dark"], body[data-theme="dark"], body.dark, body.dark-mode) .legal-section p {
   color: #cbd5e1;
+}
+
+:is(html[data-theme="dark"], body[data-theme="dark"], body.dark, body.dark-mode) .about-document > p:not(.legal-summary),
+:is(html[data-theme="dark"], body[data-theme="dark"], body.dark, body.dark-mode) .about-document .legal-section ul {
+  color: #cbd5e1;
+}
+
+:is(html[data-theme="dark"], body[data-theme="dark"], body.dark, body.dark-mode) .about-document .about-closing {
+  color: #f8fafc;
 }
 
 :is(html[data-theme="dark"], body[data-theme="dark"], body.dark, body.dark-mode) .legal-meta {

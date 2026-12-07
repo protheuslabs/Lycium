@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { resolve } from "node:path";
 
 const courseSlug = "general-chemistry-i-atomic-identity-periodicity-and-reaction-stoichiometry-general-chemistry-artifact-production-sample";
 
@@ -22,7 +23,9 @@ test("artifact-first chemistry instruction and nested Atom Studio activity rende
   await openSection(page, /1\.1 Atomic identity and subatomic particles/);
 
   const lecture = page.frameLocator('iframe[title="Lecture: Atomic identity and subatomic particles"]');
-  await expect(page.locator('iframe[title="Lecture: Atomic identity and subatomic particles"]')).toHaveAttribute("src", /\/Lycium\/embed\/slideshow\?build=[^&]+&layout=responsive/);
+  const lectureFrame = page.locator('iframe[title="Lecture: Atomic identity and subatomic particles"]');
+  await expect(lectureFrame).toHaveAttribute("src", /\/Lycium\/embed\/slideshow\?build=[^&]+&layout=responsive/);
+  await lectureFrame.scrollIntoViewIfNeeded();
   await expect(page.locator(".content-view--artifact")).toBeVisible();
   const initialViewportWidth = page.viewportSize()?.width ?? 1280;
   const initialArtifactWidth = await page.locator(".content-view--artifact").evaluate(node => node.getBoundingClientRect().width);
@@ -67,7 +70,7 @@ test("artifact-first chemistry instruction and nested Atom Studio activity rende
   await expect(lecture.getByLabel(/Transcript for A count that identifies an element/)).toBeVisible();
 });
 
-test("CHEM 1210 electronic structure lecture, native explorations, and assessment render in course context", async ({ page }) => {
+test("CHEM 1210 electronic structure lecture, native explorations, and assessment render in course context", async ({ page }, testInfo) => {
   await page.goto(`/Lycium/courses/${courseSlug}`);
   await page.getByRole("button", { name: "Start course" }).click();
   await openModule(page, /Module 3: Electronic Structure and Periodicity/);
@@ -84,8 +87,9 @@ test("CHEM 1210 electronic structure lecture, native explorations, and assessmen
   await expect(lecture.locator(".course-slideshow-transcript")).toHaveCSS("overflow-y", "auto");
   await lecture.getByLabel("Choose slide").selectOption({ label: "7. Atom Studio: compare carbon and oxygen" });
   const atom = lecture.frameLocator('iframe[title="Embedded Atom Studio"]');
-  await expect(atom.getByRole("button", { name: "Electron Configuration" })).toBeVisible();
   await expect(atom.locator(".orbital-diagram")).toBeVisible();
+  await expect(atom.getByRole("button", { name: "Electron Configuration" })).toBeVisible();
+  await lecture.locator(".course-slideshow-stage").screenshot({ path: resolve(process.cwd(), `../../docs/course-production/fixtures/benchmark-electronic-structure-atom-${testInfo.project.name}.png`) });
   await expect(lecture.locator('iframe[title="Embedded Atom Studio"]')).toHaveAttribute("tabindex", "-1");
   await expect(lecture.locator(".slideshow-passive-presentation .lycium-application-embed-controls")).toHaveCount(0);
   const scrollBefore = await page.locator(".course-content-host").evaluate(node => ({ top: node.scrollTop, height: node.scrollHeight, client: node.clientHeight }));
@@ -104,6 +108,7 @@ test("CHEM 1210 electronic structure lecture, native explorations, and assessmen
   expect(await board.locator("body").evaluate(() => performance.timeOrigin)).toBe(boardTimeOrigin);
   await expect(board.locator("g.blackboard-transition-stroke")).toHaveCount(3);
   await expect(board.locator("g.blackboard-transition-stroke").first()).toBeVisible();
+  await lecture.locator(".course-slideshow-stage").screenshot({ path: resolve(process.cwd(), `../../docs/course-production/fixtures/benchmark-electronic-structure-blackboard-${testInfo.project.name}.png`) });
   await lecture.getByLabel("Choose slide").selectOption({ label: "21. Explore group patterns in the Periodic Table" });
   await expect(lecture.frameLocator('iframe[title="Embedded Periodic Table"]').getByRole("grid", { name: /Periodic table/ })).toBeVisible();
 

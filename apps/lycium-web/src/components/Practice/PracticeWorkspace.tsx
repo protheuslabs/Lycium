@@ -12,6 +12,7 @@ import { emptyWork, normalizePracticeSession, readSession, SESSION_KEY, startSes
 import { useSupabaseCourseAuth } from "../../hooks/useSupabaseCourseAuth";
 import { hostedSupabaseLearnerRecordsRepository } from "../../runtime/supabaseLearnerRecordsRepository";
 import "./practice.css";
+import { Skeleton, SkeletonText } from "../Loading/Skeletons";
 
 const initial = practiceCatalog[0];
 const format = (value: unknown) => JSON.stringify(value, null, 2);
@@ -136,7 +137,7 @@ export default function PracticeWorkspace() {
   return <>
     <ToolWorkspaceHeader title="Practice Studio" backHref="/practice" backLabel={preview || finished ? "Practice library" : "Exit practice"} />
     <main className="practice-workspace practice-focused">
-      {!ready ? <p role="status">Loading practice…</p> : preview ? <section className="practice-prompt practice-preview">
+      {!ready ? <section className="practice-problem practice-loading" aria-busy="true" aria-label="Loading practice"><Skeleton height="1rem" width="28%"/><Skeleton height="1.5rem" width="50%"/><SkeletonText lines={3}/><Skeleton height="10rem"/><span className="sr-only" role="status">Loading practice</span></section> : preview ? <section className="practice-prompt practice-preview">
       <p>Practice / {exampleSkill?.category ?? initial.category}</p>
       <h2>{exampleSkill?.title ?? initial.category}</h2>
       <p>Practice with generated problems. Choose the skills to include in your session.</p>

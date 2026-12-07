@@ -23,6 +23,7 @@ getGeneratingCourseTitle
 import { useCatalogControls } from "./useCatalogControls";
 import { useCreateCourseModal } from "./useCreateCourseModal";
 import { type CourseCatalogProps } from "./CourseCatalogProps";
+import { CourseCardSkeleton, Skeleton, SkeletonText } from "../Loading/Skeletons";
 
 
 export default function CourseCatalog({
@@ -66,6 +67,7 @@ export default function CourseCatalog({
   publishingCourseKey,
   onOpenSettings,
   courseAuthoringAuth,
+  isLoadingCourses = false,
 }: CourseCatalogProps) {
   const [infoCourse, setInfoCourse] = useState<CourseEntry | null>(null);
   const [authorEmail, setAuthorEmail] = useState("");
@@ -184,7 +186,7 @@ export default function CourseCatalog({
 
   return (
     <div className="catalog-shell">
-      <main className="home-page" id="main-content" tabIndex={-1}>
+      <main className="home-page" id="main-content" tabIndex={-1} aria-busy={isLoadingCourses}>
         <section className="catalog-page">
           <div className="catalog-directory-entry"><Link href="/Lycium/catalog/institutions">Find a course at your institution →</Link></div>
           <CatalogDiscoveryHeader
@@ -259,6 +261,7 @@ export default function CourseCatalog({
             onActivityFilterChange={catalogControls.handleActivityFilterChange}
             onResetCatalogFilters={catalogControls.handleResetCatalogFilters}
           />
+          {isLoadingCourses && <section className="catalog-loading-grid" aria-label="Loading courses"><div><Skeleton height="1.7rem" width="30%"/><SkeletonText lines={2}/></div><div className="learning-course-grid">{Array.from({length:4},(_,index)=><CourseCardSkeleton key={index}/>)}</div><span className="sr-only" role="status">Loading courses</span></section>}
           <CatalogPathRow
             show={shouldShowCatalogPath}
             program={catalogControls.selectedProgram}
@@ -283,7 +286,7 @@ export default function CourseCatalog({
             />
           )}
 
-          {catalogControls.catalogViewLevel === "courses" && (
+          {!isLoadingCourses && catalogControls.catalogViewLevel === "courses" && (
             <>
               {catalogControls.selectedCluster && !isSelectionMode && (
                 <CatalogRequirementRows

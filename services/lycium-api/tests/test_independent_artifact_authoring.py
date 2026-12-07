@@ -93,6 +93,19 @@ def test_instructional_script_budget_is_derived_from_duration_and_reported_witho
     assert "Planning signal, not a quota" in serialized
 
 
+def test_authoring_uses_the_canonical_verified_demonstration_capability_registry() -> None:
+    request = ArtifactAuthoringRequest(request="Create a chemistry demonstration deck.")
+    context = json.loads(_messages("slideshow", request, [])[1]["content"])
+    applications = context["available_educational_applications"]
+    assert {item["id"] for item in applications} == {"atom-studio", "molecule-studio", "reaction-studio", "periodic-table", "blackboard", "slideshow", "orvane"}
+    assert {item["id"] for item in applications if item["use_in_slides"]} == {"atom-studio", "molecule-studio", "reaction-studio", "periodic-table", "blackboard"}
+    reaction = next(item for item in applications if item["id"] == "reaction-studio")
+    assert reaction["use_in_slides"] is True
+    assert reaction["accepted_document"] == {"key": "reactionDocument", "validator": "parseReactionDocument"}
+    assert any("bounded schematic playback" in operation for operation in reaction["verified_operations"])
+    assert "application_registry_rule" in context and "renderer and artifact validators" in context["application_registry_rule"]
+
+
 def test_authoring_request_bounds_combined_context_payload() -> None:
     with pytest.raises(ValueError, match="120 KB"):
         ArtifactAuthoringRequest(request="Create a science lesson", instructional_artifacts=[{"content": "x" * 125_000}])

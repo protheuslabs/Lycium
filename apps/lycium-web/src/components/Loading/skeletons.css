@@ -1,0 +1,19 @@
+.lycium-skeleton { display:block; flex:none; min-width:0; min-height:.55rem; overflow:hidden; border-radius:var(--lycium-radius-control); background:linear-gradient(90deg,var(--lycium-color-surface) 0%,color-mix(in srgb,var(--lycium-color-surface-raised) 72%,var(--lycium-color-border)) 48%,var(--lycium-color-surface) 100%); background-size:220% 100%; animation:lycium-skeleton-shimmer 1.8s ease-in-out infinite; }
+.lycium-skeleton.is-rounded { border-radius:50%; }
+.lycium-skeleton-image { width:100%; aspect-ratio:16/9; height:auto; }
+.lycium-skeleton-text { display:grid; gap:.55rem; }
+.lycium-skeleton.is-short { width:72%; }
+.lycium-card-skeleton { overflow:hidden; border:1px solid var(--lycium-color-border); border-radius:var(--lycium-radius-card); background:var(--lycium-color-surface-raised); }
+.lycium-card-skeleton>div { display:grid; gap:.75rem; padding:1rem; }
+.lycium-card-skeleton.book .lycium-skeleton-image { aspect-ratio:3/4; }
+.lycium-continue-skeleton { display:grid; grid-template-columns:minmax(150px,.7fr) minmax(0,1.6fr); overflow:hidden; border:1px solid var(--lycium-color-border); border-radius:var(--lycium-radius-card); background:var(--lycium-color-surface-raised); }
+.lycium-continue-skeleton>.lycium-skeleton-image { height:100%; min-height:10rem; }
+.lycium-continue-skeleton>div { display:grid; align-content:center; gap:.8rem; padding:1.4rem; }
+.lycium-list-row-skeleton { display:flex; align-items:center; gap:.8rem; min-height:3.75rem; padding:.7rem; border-bottom:1px solid var(--lycium-color-border); }
+.lycium-list-row-skeleton>div { display:grid; flex:1; gap:.5rem; }
+.lycium-presentation-skeleton,.lycium-workspace-skeleton { display:grid; gap:1rem; padding:clamp(1rem,3vw,2rem); }
+.lycium-presentation-skeleton>.lycium-skeleton-image { margin-top:1rem; aspect-ratio:16/9; }
+.lycium-workspace-skeleton>.lycium-skeleton-image { aspect-ratio:16/10; }
+@keyframes lycium-skeleton-shimmer { from { background-position:100% 0; } to { background-position:-120% 0; } }
+@media(prefers-reduced-motion:reduce) { .lycium-skeleton { animation:none; background:var(--lycium-color-surface); } }
+@media(max-width:650px) { .lycium-continue-skeleton { grid-template-columns:1fr; }.lycium-continue-skeleton>.lycium-skeleton-image { min-height:0; height:auto; aspect-ratio:2.6/1; } }

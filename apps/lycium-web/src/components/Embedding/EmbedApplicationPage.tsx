@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 const AtomStudio = dynamic(() => import("../Atom/AtomStudio"), { ssr: false });
 const MoleculeStudio = dynamic(() => import("../Molecule/MoleculeStudio"), { ssr: false });
+const ReactionStudio = dynamic(() => import("../Reaction/ReactionStudio"), { ssr: false });
 const PeriodicTable = dynamic(() => import("../PeriodicTable/PeriodicTable"), { ssr: false });
 const CourseSlideshowBlock = dynamic(() => import("../ContentView/CourseSlideshowBlock"), { ssr: false });
 const AssessmentApplication = dynamic(() => import("../Assessments/AssessmentApplication"), { ssr: false });
@@ -13,6 +14,7 @@ const BlackboardEmbedView = dynamic(() => import("../Blackboard/BlackboardEmbedV
 import { EMPTY_ATOM, parseAtomicDocument, type AtomicDocument } from "../Atom/atomicModel";
 import { resolveAtomAssistance } from "../Atom/atomConfig";
 import { EMPTY_MOLECULE, parseMoleculeDocument, STARTER_MOLECULE, type MoleculeDocument } from "../Molecule/moleculeModel";
+import { parseReactionDocument, REACTION_EXAMPLES, type ReactionDocument } from "../Reaction/reactionModel";
 import type { PeriodicTableTab } from "../PeriodicTable/PeriodicTable";
 import { getElement } from "../../chemistry-core";
 import { getPublishedEducationalArtifact } from "../../runtime/supabaseEducationalArtifactRepository";
@@ -42,6 +44,8 @@ export default function EmbedApplicationPage({ applicationId: requestedId }: { a
   const [transitionSequence, setTransitionSequence] = useState(0);
   const [transitionId, setTransitionId] = useState<string | undefined>();
   const [transitionInstant, setTransitionInstant] = useState(false);
+  const [videoSeekTarget, setVideoSeekTarget] = useState<number | undefined>();
+  const [reactionCommand, setReactionCommand] = useState<{ operation: "play" | "pause" | "reset" | "complete"; token: string } | undefined>();
   const [queryConfig, setQueryConfig] = useState<EmbedConfig>({});
   const [remoteAssessment, setRemoteAssessment] = useState<unknown>(null);
   const [assessmentLoading, setAssessmentLoading] = useState(false);
@@ -53,18 +57,22 @@ export default function EmbedApplicationPage({ applicationId: requestedId }: { a
   useEffect(() => { if (applicationId) setQueryConfig(parseInitialPublicConfig(applicationId)); }, [applicationId]);
   useEffect(() => { configRef.current = config; }, [config]);
 
-  const send = useCallback((type: "ready" | "state" | "completed" | "resize", state?: unknown) => {
+  const send = useCallback((type: "ready" | "state" | "completed" | "resize" | "media-position", state?: unknown) => {
     if (window.parent === window || !applicationId) return;
     // Learner-created state is available to the Lycium parent, never to a third-party embedding site.
     if (type !== "ready" && parentOrigin.current !== window.location.origin) return;
     const message = type === "ready"
       ? { protocol: EMBED_PROTOCOL_VERSION, type, applicationId }
       : type === "resize" ? { protocol: EMBED_PROTOCOL_VERSION, type, applicationId, height: state }
+      : type === "media-position" ? { protocol: EMBED_PROTOCOL_VERSION, type, applicationId, ...(state as { positionSeconds: number; durationSeconds: number | null }) }
       : type === "state" ? { protocol: EMBED_PROTOCOL_VERSION, type, applicationId, state } : { protocol: EMBED_PROTOCOL_VERSION, type, applicationId, result: state };
     try {
       if (JSON.stringify(message).length <= 24_000) window.parent.postMessage(message, parentOrigin.current ?? "*");
     } catch { /* ignore unserializable state */ }
   }, [applicationId]);
+  const reportVideoProgress = useCallback((state: unknown) => { stateRef.current = state; send("state", state); }, [send]);
+  const reportVideoPosition = useCallback((state: { positionSeconds: number; durationSeconds: number | null }) => send("media-position", state), [send]);
+  const reportVideoComplete = useCallback((result?: unknown) => send("completed", result), [send]);
 
   useEffect(() => {
     if (!applicationId) return;
@@ -81,6 +89,7 @@ export default function EmbedApplicationPage({ applicationId: requestedId }: { a
           stateRef.current = { selectedSymbols: symbols.length ? symbols : ["C"], tab: ["properties", "electrons", "trends", "compare"].includes(String(publicConfig.initialTab)) ? publicConfig.initialTab : "properties", trend: "atomicMass", query: "" };
         } else if (applicationId === "atom-studio") stateRef.current = safeAtomDocument(message.config.atomDocument);
         else if (applicationId === "molecule-studio") stateRef.current = safeMoleculeDocument(message.config.moleculeDocument);
+        else if (applicationId === "reaction-studio") stateRef.current = safeReactionDocument(message.config.reactionDocument);
         else if (applicationId === "blackboard") { try { stateRef.current = parseBlackboard(message.config.blackboardDocument); } catch { stateRef.current = null; } }
         else stateRef.current = null;
         setConfig(message.config);
@@ -103,6 +112,12 @@ export default function EmbedApplicationPage({ applicationId: requestedId }: { a
         setTransitionId(message.instant ? undefined : message.transitionId);
         setTransitionInstant(message.instant === true);
         setTransitionSequence(value => value + 1);
+      } else if (message.type === "seek-video" && applicationId === "video-player") {
+        if (event.origin !== window.location.origin || parentOrigin.current !== window.location.origin) return;
+        setVideoSeekTarget(message.seconds);
+      } else if (message.type === "reaction-command" && applicationId === "reaction-studio") {
+        if (event.origin !== window.location.origin || parentOrigin.current !== window.location.origin) return;
+        setReactionCommand({ operation: message.operation, token: message.token });
       } else if (message.type === "reset") {
         stateRef.current = null;
         slideshowPosition.current = null;
@@ -167,13 +182,14 @@ export default function EmbedApplicationPage({ applicationId: requestedId }: { a
     : applicationId === "library-reader"
       ? <LibraryWorkspace embedConfig={effectiveConfig.libraryReference} onProgress={state => { stateRef.current = state; send("state", state); }} onComplete={result => send("completed", result)} />
       : applicationId === "video-player"
-        ? <VideoPlayerApplication reference={effectiveConfig.videoReference} onProgress={state => { stateRef.current = state; send("state", state); }} onComplete={result => send("completed", result)} />
+        ? <VideoPlayerApplication reference={effectiveConfig.videoReference} seekTarget={videoSeekTarget} onProgress={reportVideoProgress} onPosition={reportVideoPosition} onComplete={reportVideoComplete} />
     : applicationId === "atom-studio"
       ? <AtomStudio key={instanceKey} mode={!permissions.allowInteraction ? "readonly" : effectiveConfig.atomMode === "assessment" ? "assessment" : "embedded"} initialDocument={safeAtomDocument(effectiveConfig.atomDocument)} initialView={effectiveConfig.atomView === "configuration" ? "configuration" : "construction"} transitionDocument={transitionSequence ? safeAtomDocument(effectiveConfig.atomDocument) : undefined} transitionSequence={transitionSequence} transitionInstant={transitionInstant} assistance={resolveAtomAssistance(!permissions.allowInteraction ? "readonly" : effectiveConfig.atomMode === "assessment" ? "assessment" : "embedded", effectiveConfig.atomMode === "independent" || !permissions.allowAssistance ? "independent" : "guided")} onChange={state => { stateRef.current = state; send("state", state); }} />
       : applicationId === "blackboard"
         ? <BlackboardEmbedView key={instanceKey} value={effectiveConfig.blackboardDocument} transitionId={transitionId}/>
       : applicationId === "molecule-studio"
-        ? <MoleculeStudio key={instanceKey} mode={permissions.allowInteraction ? "embedded" : "readonly"} initialDocument={safeMoleculeDocument(effectiveConfig.moleculeDocument)} transitionDocument={transitionSequence ? safeMoleculeDocument(effectiveConfig.moleculeDocument) : undefined} transitionSequence={transitionSequence} assistance={permissions.allowAssistance ? "guided" : "independent"} allowImportExport={false} allowTemplates={permissions.allowInteraction && permissions.allowAssistance} onChange={state => { stateRef.current = state; send("state", state); }} />
+        ? <MoleculeStudio key={instanceKey} mode={permissions.allowInteraction ? "embedded" : "readonly"} initialDocument={safeMoleculeDocument(effectiveConfig.moleculeDocument)} transitionDocument={transitionSequence ? safeMoleculeDocument(effectiveConfig.moleculeDocument) : undefined} transitionSequence={transitionSequence} transitionInstant={transitionInstant} assistance={permissions.allowAssistance ? "guided" : "independent"} allowImportExport={false} allowTemplates={permissions.allowInteraction && permissions.allowAssistance} onChange={state => { stateRef.current = state; send("state", state); }} />
+        : applicationId === "reaction-studio" ? <ReactionStudio key={instanceKey} mode={permissions.allowInteraction ? "embedded" : "readonly"} initialDocument={safeReactionDocument(effectiveConfig.reactionDocument)} playbackCommand={reactionCommand} onPlaybackComplete={token => send("completed", { operation: "reaction-playback", token })} onChange={state => {stateRef.current=state;send("state",state);}} />
         : <CourseSlideshowBlock key={instanceKey} presentationDocument={effectiveConfig.presentationDocument} presentationRef={effectiveConfig.presentationRef} presentationVersion={effectiveConfig.presentationVersion} slideIndices={effectiveConfig.slideIndices} utilityInitialInput={effectiveConfig.utilityInitialInput} interactiveApplications={permissions.allowInteraction} applicationPermissions={permissions} onStateChange={state => { slideshowPosition.current = state; stateRef.current = { slide: slideshowPosition.current, applications: nestedApplicationStates.current }; send("state", stateRef.current); }} onApplicationStateChange={(objectId, state) => { nestedApplicationStates.current = { ...nestedApplicationStates.current, [objectId]: state }; stateRef.current = { slide: slideshowPosition.current, applications: nestedApplicationStates.current }; send("state", stateRef.current); }} />;
 
   return <main className={`lycium-embed-page lycium-embed-${applicationId}`} data-embed-theme={theme} data-presentation-layout={responsiveSlideshow ? "responsive" : undefined} data-embed-layout={responsiveContent ? "responsive" : undefined} data-reader-layout={applicationId === "library-reader" ? "scrollable" : undefined}>
@@ -188,3 +204,4 @@ function safeAtomDocument(value: unknown): AtomicDocument {
 function safeMoleculeDocument(value: unknown): MoleculeDocument {
   try { return value === undefined ? STARTER_MOLECULE : parseMoleculeDocument(value); } catch { return EMPTY_MOLECULE; }
 }
+function safeReactionDocument(value:unknown):ReactionDocument { try{return value===undefined?REACTION_EXAMPLES.water.document:parseReactionDocument(value);}catch{return REACTION_EXAMPLES.water.document;} }
