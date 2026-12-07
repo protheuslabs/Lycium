@@ -3,6 +3,8 @@ import { captureInstrumentDocument, type SnapshotTool } from "../Blackboard/inst
 import { convertLatexToMathMl } from "mathlive/ssr";
 import { isValidVideoReference } from "../Video/videoSource";
 import { parseReactionDocument } from "../Reaction/reactionModel";
+import { parseParticleDocument } from "../Particle/particleModel";
+import { parseParticleCommand } from "../Particle/particleCommands";
 import type { VideoReference } from "../Video/videoSource";
 import { applySlideLayout, createSlide, duplicateSlide, parseSlideshow, preserveLockedSlideshowObjects, SLIDE_SIZE, type SlideshowDocument, type SlideshowObject, type SlideLayout } from "./slideshowModel";
 
@@ -21,7 +23,7 @@ export type SlideshowCommand =
   | { operation: "unlockObject"; slideId: string; objectId: string }
   | { operation: "deleteObject"; slideId: string; objectId: string }
   | { operation: "insertInstrument"; slideId: string; tool: SnapshotTool; sourceDocument: unknown; x?: number; y?: number }
-  | { operation: "insertApplication"; slideId: string; applicationId: "periodic-table" | "atom-studio" | "molecule-studio" | "reaction-studio" | "blackboard"; config: Record<string, unknown>; x?: number; y?: number; width?: number; height?: number; interactionMode?: "interactive" | "readonly"; permissions?: { allowInteraction: boolean; allowAssistance: boolean } }
+  | { operation: "insertApplication"; slideId: string; applicationId: "periodic-table" | "atom-studio" | "molecule-studio" | "reaction-studio" | "blackboard" | "particle-studio"; config: Record<string, unknown>; x?: number; y?: number; width?: number; height?: number; interactionMode?: "interactive" | "readonly"; permissions?: { allowInteraction: boolean; allowAssistance: boolean } }
   | { operation: "insertVideo"; slideId:string; videoReference:VideoReference & { title:string }; x?:number;y?:number;width?:number;height?:number }
   | { operation: "insertSourceVisual"; slideId: string; sourceTool: "blackboard" | "periodic-table"; title: string; sourceDocument: unknown; svg: string; width: number; height: number; x?: number; y?: number }
   | { operation: "alignObjects"; slideId: string; objectIds: string[]; layout: Parameters<typeof arrange>[2] }
@@ -135,7 +137,7 @@ function validateCommand(value: unknown): asserts value is SlideshowCommand {
   if (command.operation === "setPresentationTheme" && !["scientific-blue", "midnight", "paper"].includes(String(command.theme))) throw new Error("Presentation theme is unsupported.");
   if (command.operation === "setSlideTransition" && !["instant", "fade"].includes(String(command.transition))) throw new Error("Slide transition must be instant or fade.");
   if (command.operation === "insertApplication" && (
-    !(command.applicationId === "periodic-table" || command.applicationId === "atom-studio" || command.applicationId === "molecule-studio" || command.applicationId === "reaction-studio" || command.applicationId === "blackboard")
+    !(command.applicationId === "periodic-table" || command.applicationId === "atom-studio" || command.applicationId === "molecule-studio" || command.applicationId === "reaction-studio" || command.applicationId === "blackboard" || command.applicationId === "particle-studio")
     || !command.config || typeof command.config !== "object" || Array.isArray(command.config)
     || ![command.x ?? 70, command.y ?? 7, command.width ?? 1140, command.height ?? 706].every(value => typeof value === "number" && Number.isFinite(value))
     || (command.permissions !== undefined && (!command.permissions || typeof command.permissions !== "object" || Array.isArray(command.permissions) || typeof (command.permissions as Record<string, unknown>).allowInteraction !== "boolean" || typeof (command.permissions as Record<string, unknown>).allowAssistance !== "boolean"))
@@ -145,6 +147,11 @@ function validateCommand(value: unknown): asserts value is SlideshowCommand {
     const reactionConfig = command.config as Record<string, unknown>;
     try { if (Object.keys(reactionConfig).length !== 1 || !Object.hasOwn(reactionConfig, "reactionDocument")) throw new Error(); parseReactionDocument(reactionConfig.reactionDocument); }
     catch { throw new Error("Reaction Studio requires a valid Reaction Document V1."); }
+  }
+  if (command.operation === "insertApplication" && command.applicationId === "particle-studio") {
+    const particleConfig=command.config as Record<string,unknown>;
+    try { if(Object.keys(particleConfig).some(key=>!["particleDocument","particleSequence","applicationLayout"].includes(key)))throw new Error();parseParticleDocument(particleConfig.particleDocument);if(particleConfig.particleSequence!==undefined&&(!Array.isArray(particleConfig.particleSequence)||particleConfig.particleSequence.length>120))throw new Error();for(const operation of (particleConfig.particleSequence??[]) as unknown[])parseParticleCommand(operation); }
+    catch { throw new Error("Particle Studio requires a valid Particle Document V1 and supported sequence."); }
   }
   const serializedLength = JSON.stringify(command).length, limit = command.operation === "insertSourceVisual" ? 10_500_000 : command.operation === "replaceSlide" || command.operation === "insertApplication" ? 2_000_000 : 500_000;
   if (serializedLength > limit) throw new Error(`A command exceeds the ${Math.round(limit / 1_000_000 * 10) / 10} MB input limit.`);

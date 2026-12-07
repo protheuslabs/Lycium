@@ -35,6 +35,15 @@ describe("native application embedding", () => {
     expect(isEmbedToHostMessage({ protocol: 1, type: "unknown", applicationId: "atom-studio" })).toBe(false);
   });
 
+  it("allows bounded full-population state snapshots without raising other embed limits", () => {
+    const state = { documentId: "particle-test", elapsed: 1, particles: Array.from({ length: 300 }, (_, index) => [`particle-${String(index).padStart(3, "0")}-identity-${"x".repeat(45)}`, "population", index + 0.123456, index + 0.654321, 1.234567, -1.234567]), measurements: { count: 300 } };
+    const message = { protocol: 1, type: "state", applicationId: "particle-studio", state };
+    expect(JSON.stringify(message).length).toBeGreaterThan(24_000);
+    expect(JSON.stringify(message).length).toBeLessThan(96_000);
+    expect(isEmbedToHostMessage(message)).toBe(true);
+    expect(isEmbedToHostMessage({ protocol: 1, type: "state", applicationId: "atom-studio", state: "x".repeat(24_001) })).toBe(false);
+  });
+
   it("prevents a nested application from restoring permissions denied by its host", () => {
     expect(constrainEmbedPermissions({ allowInteraction: false, allowAssistance: false }, { allowInteraction: true, allowAssistance: true })).toEqual({ allowInteraction: false, allowAssistance: false });
     expect(constrainEmbedPermissions({ allowInteraction: true, allowAssistance: false }, { allowInteraction: true, allowAssistance: true })).toEqual({ allowInteraction: true, allowAssistance: false });

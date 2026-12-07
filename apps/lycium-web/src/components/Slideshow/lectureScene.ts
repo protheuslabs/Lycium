@@ -2,6 +2,8 @@ import { parseAtomicDocument } from "../Atom/atomicModel";
 import { parseBlackboard } from "../Blackboard/blackboardModel";
 import { parseMoleculeDocument } from "../Molecule/moleculeModel";
 import { parseReactionDocument } from "../Reaction/reactionModel";
+import { parseParticleDocument } from "../Particle/particleModel";
+import { parseParticleCommand } from "../Particle/particleCommands";
 import type { LectureSceneCue, LectureSentence, SlideshowSlide } from "./slideshowModel";
 
 const DOCUMENT_KEY: Record<string, string> = {
@@ -9,6 +11,7 @@ const DOCUMENT_KEY: Record<string, string> = {
   "blackboard": "blackboardDocument",
   "molecule-studio": "moleculeDocument",
   "reaction-studio": "reactionDocument",
+  "particle-studio": "particleDocument",
 };
 
 export function validateLectureScene(slide: SlideshowSlide): void {
@@ -39,8 +42,11 @@ export function validateLectureScene(slide: SlideshowSlide): void {
     const app = applications.get(cue.targetLineageId)!;
     if (app.interactionMode !== "readonly" || app.permissions.allowInteraction) throw new Error("Cue-driven demonstration applications must remain read-only.");
     if (cue.operation) {
-      if (app.applicationId !== "reaction-studio" || cue.operation.type !== "play-reaction" || Object.keys(cue.operation).length !== 1) throw new Error("Lecture cue uses an unsupported operation or target.");
-      try { parseReactionDocument(app.config.reactionDocument); } catch { throw new Error("Reaction playback cue requires a valid authored Reaction Document V1."); }
+      if (app.applicationId === "reaction-studio" && cue.operation.type === "play-reaction" && Object.keys(cue.operation).length === 1) {
+        try { parseReactionDocument(app.config.reactionDocument); } catch { throw new Error("Reaction playback cue requires a valid authored Reaction Document V1."); }
+      } else if (app.applicationId === "particle-studio" && cue.operation.type === "particle" && Object.keys(cue.operation).length === 2) {
+        try { parseParticleDocument(app.config.particleDocument); parseParticleCommand(cue.operation.command); } catch { throw new Error("Particle cue requires a valid authored Particle Studio document and operation."); }
+      } else throw new Error("Lecture cue uses an unsupported operation or target.");
       continue;
     }
     if (!cue.state || typeof cue.state !== "object" || Array.isArray(cue.state)) throw new Error("Lecture cue state must be an object.");
@@ -52,6 +58,7 @@ export function validateLectureScene(slide: SlideshowSlide): void {
       if (expectedKey === "atomDocument") parseAtomicDocument(cue.state[expectedKey]);
       else if (expectedKey === "blackboardDocument") parseBlackboard(cue.state[expectedKey]);
       else if (expectedKey === "reactionDocument") parseReactionDocument(cue.state[expectedKey]);
+      else if (expectedKey === "particleDocument") parseParticleDocument(cue.state[expectedKey]);
       else parseMoleculeDocument(cue.state[expectedKey]);
     } catch {
       throw new Error(`Lecture cue contains an invalid ${app.applicationId} document.`);
@@ -70,7 +77,10 @@ export function resolveLectureApplicationConfig(slide: SlideshowSlide, sentenceI
   for (const cue of [...(slide.lecture?.cues ?? [])].sort((left, right) => (sentenceIndices.get(left.sentenceId) ?? 0) - (sentenceIndices.get(right.sentenceId) ?? 0))) {
     if ((sentenceIndices.get(cue.sentenceId) ?? Number.MAX_SAFE_INTEGER) > selectedIndex) continue;
     const initial = result.get(cue.targetLineageId);
-    if (initial) result.set(cue.targetLineageId, { ...initial, ...cue.state });
+    if (initial && cue.operation?.type === "particle") {
+      const sequence=Array.isArray(initial.particleSequence)?initial.particleSequence as unknown[]:[];
+      result.set(cue.targetLineageId,{...initial,particleSequence:[...sequence,cue.operation.command]});
+    } else if (initial && cue.state) result.set(cue.targetLineageId, { ...initial, ...cue.state });
   }
   return result;
 }

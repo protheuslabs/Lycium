@@ -30,7 +30,7 @@ def _available_educational_applications() -> list[dict[str, Any]]:
     if not match:
         raise RuntimeError("The native tool capability index is missing its structured registry.")
     value = json.loads(match.group(1))
-    expected = {"atom-studio", "molecule-studio", "reaction-studio", "periodic-table", "blackboard", "slideshow", "orvane"}
+    expected = {"atom-studio", "molecule-studio", "reaction-studio", "periodic-table", "blackboard", "slideshow", "orvane", "particle-studio"}
     if not isinstance(value, list) or any(not isinstance(item, dict) or not isinstance(item.get("id"), str) or type(item.get("use_in_slides")) is not bool or not isinstance(item.get("verified_operations"), list) or not isinstance(item.get("accepted_config"), dict) for item in value):
         raise RuntimeError("The native tool capability registry has an invalid shape.")
     identifiers = [item["id"] for item in value]

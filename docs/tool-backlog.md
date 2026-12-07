@@ -17,3 +17,17 @@ Track implementation candidates and verified completion in the [utility implemen
 
 - [Blackboard materials, surfaces, and animation](tool-development.md#blackboard-development-backlog)
 - [Native scientific tools and unified lecture playback](course-production/native-tools-and-lecture-player-plan.md)
+
+## Particle Studio follow-ups
+
+Particle Studio V1 is implemented and verified as a seeded two-dimensional hard-disk gas model. The following capabilities are deferred until an instructional requirement justifies them:
+
+- Lennard-Jones molecular dynamics, velocity-Verlet integration, and configurable attractive/repulsive forces.
+- Scientifically grounded liquid and solid models; melting, freezing, and evaporation.
+- Arbitrary containers, user-drawn barriers, small openings and effusion, semipermeable membranes, and osmosis.
+- Local heat sources or sinks, density/temperature probes, and external force fields.
+- Dissolution, simplified reaction kinetics, and dynamic equilibrium.
+- Speed/energy distributions, exportable experiment measurements, and reusable simulation sequences.
+- Molecule Studio visual assets, 3D particle rendering, and deterministically graded laboratory assignments.
+
+Extend the existing Particle Studio document and validated command path only when needed; do not simulate unsupported phases or reactions with scripted particle motion.

@@ -4,6 +4,7 @@ import { addBulletsToText, captureSlideshowClipboard, createSlide, createSlidesh
 import { commitHistory, createHistory, undoHistory } from "../Sandbox/documentHistory";
 import { resolveLectureApplicationConfig } from "./lectureScene";
 import { STARTER_MOLECULE } from "../Molecule/moleculeModel";
+import { particlePreset } from "../Particle/particleModel";
 
 describe("Slideshow editing model", () => {
   it("normalizes standalone documents without course association metadata", () => {
@@ -87,6 +88,18 @@ describe("Slideshow editing model", () => {
     expect(resolveLectureApplicationConfig(slide, 2).get("water-lineage")?.moleculeDocument).toEqual(second);
     expect(resolveLectureApplicationConfig(slide, 0).get("water-lineage")?.moleculeDocument).toEqual(first);
     expect(parseSlideshow(document).slides[0]?.lecture?.sentences.map(item => item.text).join("")).toBe(slide.notes);
+  });
+
+  it("replays Particle Studio sentence operations in order from a stable seeded document",()=>{
+    const document=createSlideshowDocument("Diffusion scene"),slide=document.slides[0]!,style={stroke:"transparent",fill:"transparent",strokeWidth:0,opacity:1,dash:"solid" as const,fontSize:24,fontWeight:400 as const,fontFamily:"sans-serif" as const,textAlign:"left" as const};
+    const app:SlideshowObject={id:"particles",instanceId:"particles-instance",lineageId:"particles-lineage",type:"slide-application",applicationId:"particle-studio",x:0,y:0,width:1280,height:720,rotation:0,layer:0,locked:false,interactionMode:"readonly",permissions:{allowInteraction:false,allowAssistance:false},style,config:{particleDocument:particlePreset("diffusion")}};
+    slide.objects=[app];slide.notes="Watch the gases move. Remove the divider. Observe the mixing.";
+    slide.lecture={sentences:[{id:"watch",text:"Watch the gases move. "},{id:"open",text:"Remove the divider. "},{id:"mix",text:"Observe the mixing."}],cues:[{sentenceId:"watch",targetLineageId:"particles-lineage",operation:{type:"particle",command:{type:"play"}}},{sentenceId:"open",targetLineageId:"particles-lineage",operation:{type:"particle",command:{type:"set-divider",enabled:false}}},{sentenceId:"mix",targetLineageId:"particles-lineage",operation:{type:"particle",command:{type:"advance",steps:600}}}]};
+    expect(resolveLectureApplicationConfig(slide,0).get("particles-lineage")?.particleSequence).toEqual([{type:"play"}]);
+    expect(resolveLectureApplicationConfig(slide,2).get("particles-lineage")?.particleSequence).toEqual([{type:"play"},{type:"set-divider",enabled:false},{type:"advance",steps:600}]);
+    expect(()=>parseSlideshow(document)).not.toThrow();
+    slide.lecture!.cues[2]!.operation={type:"particle",command:{type:"advance",steps:100001}};
+    expect(()=>parseSlideshow(document)).toThrow(/unsupported operation|valid authored Particle Studio document/);
   });
 
   it("rejects structured scripts that do not match notes and cues without a matching app", () => {

@@ -1,7 +1,9 @@
 export const EMBED_PROTOCOL_VERSION = 1 as const;
 import { isValidVideoReference, type VideoReference } from "../Video/videoSource";
+import { parseParticleDocument } from "../Particle/particleModel";
+import { parseParticleCommand } from "../Particle/particleCommands";
 
-export type EmbedApplicationId = "periodic-table" | "atom-studio" | "molecule-studio" | "reaction-studio" | "blackboard" | "slideshow" | "assessment" | "library-reader" | "video-player";
+export type EmbedApplicationId = "periodic-table" | "atom-studio" | "molecule-studio" | "reaction-studio" | "blackboard" | "slideshow" | "assessment" | "library-reader" | "video-player" | "particle-studio";
 export type EmbedPermissions = { allowInteraction: boolean; allowAssistance: boolean };
 export type EmbedTheme = "light" | "dark" | "auto";
 
@@ -30,6 +32,8 @@ export type EmbedConfig = {
   assessmentVersion?: number;
   libraryReference?: { publicationId: string; editionId?: string; startSection?: string; endSection?: string; startPdfPage?: number; endPdfPage?: number; startPrintedPageLabel?: string; endPrintedPageLabel?: string; mode?: "full" | "position" | "excerpt" };
   videoReference?: VideoReference;
+  particleDocument?: unknown;
+  particleSequence?: unknown[];
 };
 
 export type HostToEmbedMessage =
@@ -58,6 +62,7 @@ export const EMBED_APPLICATIONS: Record<EmbedApplicationId, { title: string; vie
   assessment: { title: "Assessment", viewport: { width: 1280, height: 900 } },
   "library-reader": { title: "Library Reader", viewport: { width: 1440, height: 980 } },
   "video-player": { title: "Video Player", viewport: { width: 1280, height: 900 } },
+  "particle-studio": { title: "Particle Studio", viewport: { width: 1280, height: 900 } },
 };
 
 export function isEmbedApplicationId(value: unknown): value is EmbedApplicationId {
@@ -66,7 +71,7 @@ export function isEmbedApplicationId(value: unknown): value is EmbedApplicationI
 
 export function isEmbedToHostMessage(value: unknown): value is EmbedToHostMessage {
   if (!value || typeof value !== "object") return false;
-  try { if (JSON.stringify(value).length > 24_000) return false; } catch { return false; }
+  try { const message=value as Record<string,unknown>, limit=message.applicationId==="particle-studio"&&message.type==="state"?96_000:24_000; if (JSON.stringify(value).length > limit) return false; } catch { return false; }
   const message = value as Record<string, unknown>;
   if (message.protocol !== EMBED_PROTOCOL_VERSION || !isEmbedApplicationId(message.applicationId)) return false;
   if (message.type === "ready") return true;
@@ -89,7 +94,8 @@ export function isHostToEmbedMessage(value: unknown, expectedApplication: EmbedA
       && typeof (message.permissions as Record<string, unknown>).allowInteraction === "boolean"
       && typeof (message.permissions as Record<string, unknown>).allowAssistance === "boolean"
       && ["light", "dark", "auto"].includes(message.theme as string)
-      && (expectedApplication !== "video-player" || isValidVideoReference((message.config as EmbedConfig).videoReference)));
+      && (expectedApplication !== "video-player" || isValidVideoReference((message.config as EmbedConfig).videoReference))
+      && validateParticleEmbedConfig(expectedApplication, message.config as EmbedConfig));
   }
   if (message.type === "transition-to") {
     if (expectedApplication !== "atom-studio" && expectedApplication !== "blackboard" && expectedApplication !== "molecule-studio") return false;
@@ -103,6 +109,15 @@ export function isHostToEmbedMessage(value: unknown, expectedApplication: EmbedA
   if (message.type === "seek-video") return expectedApplication === "video-player" && typeof message.seconds === "number" && Number.isFinite(message.seconds) && message.seconds >= 0 && message.seconds <= 86_400;
   if (message.type === "reaction-command") return expectedApplication === "reaction-studio" && ["play", "pause", "reset", "complete"].includes(String(message.operation)) && typeof message.token === "string" && /^[A-Za-z0-9._:-]{1,120}$/.test(message.token);
   return message.type === "reset" || message.type === "get-state";
+}
+
+function validateParticleEmbedConfig(application: EmbedApplicationId, config: EmbedConfig): boolean {
+  if (application !== "particle-studio") return config.particleDocument === undefined && config.particleSequence === undefined;
+  try {
+    if (config.particleDocument !== undefined) parseParticleDocument(config.particleDocument);
+    if (config.particleSequence !== undefined && (!Array.isArray(config.particleSequence) || config.particleSequence.length > 120 || config.particleSequence.some(command => { try { parseParticleCommand(command); return false; } catch { return true; } }))) return false;
+    return Object.keys(config).every(key => ["particleDocument", "particleSequence", "applicationLayout"].includes(key));
+  } catch { return false; }
 }
 
 export function encodeEmbedMessage(message: HostToEmbedMessage): string {

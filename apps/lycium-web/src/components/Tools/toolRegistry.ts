@@ -1,4 +1,4 @@
-import { Activity, Atom, BookOpenCheck, FlaskConical, Hexagon, Layers3, PenTool, Presentation } from "lucide-react";
+import { Activity, Atom, BookOpenCheck, FlaskConical, Hexagon, Layers3, PenTool, Presentation, CircleDot } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { UTILITY_REGISTRY } from "../Utilities/utilityRegistry";
 
@@ -12,6 +12,7 @@ export const STUDIO_REGISTRY: StudioEntry[] = [
   { id: "periodic-table", name: "Periodic Table", description: "Explore elements, electron configurations, and periodic trends.", subject: "Chemistry", route: "/tools/periodic-table", classification: "studio", icon: Atom },
   { id: "atom", name: "Atom Studio", description: "Construct atoms, isotopes, ions, and orbital diagrams.", subject: "Chemistry", route: "/tools/atom", classification: "studio", icon: Atom },
   { id: "reaction", name: "Reaction Studio", description: "Balance equations and explore stoichiometry.", subject: "Chemistry", route: "/tools/reaction", classification: "studio", icon: FlaskConical },
+  { id: "particle", name: "Particle Studio", description: "Explore gas motion, diffusion, temperature, and pressure.", subject: "Chemistry", route: "/tools/particle", classification: "studio", icon: CircleDot },
   { id: "blackboard", name: "Blackboard", description: "Draw and arrange scientific illustrations.", subject: "Creative", route: "/tools/blackboard", classification: "studio", icon: PenTool },
   { id: "slideshow", name: "Slideshow", description: "Build presentations with scientific illustrations.", subject: "Creative", route: "/tools/slideshow", classification: "studio", icon: Presentation },
   { id: "practice", name: "Practice Studio", description: "Build focused practice sessions.", subject: "Learning", route: "/tools/practice", classification: "studio", icon: BookOpenCheck },

@@ -10,6 +10,7 @@ const CourseSlideshowBlock = dynamic(() => import("../ContentView/CourseSlidesho
 const AssessmentApplication = dynamic(() => import("../Assessments/AssessmentApplication"), { ssr: false });
 const LibraryWorkspace = dynamic(() => import("../Library/LibraryWorkspace"), { ssr: false });
 const VideoPlayerApplication = dynamic(() => import("../Video/VideoPlayerApplication"), { ssr: false });
+const ParticleStudio = dynamic(() => import("../Particle/ParticleStudio"), { ssr: false });
 const BlackboardEmbedView = dynamic(() => import("../Blackboard/BlackboardEmbedView"), { ssr: false });
 import { EMPTY_ATOM, parseAtomicDocument, type AtomicDocument } from "../Atom/atomicModel";
 import { resolveAtomAssistance } from "../Atom/atomConfig";
@@ -67,7 +68,8 @@ export default function EmbedApplicationPage({ applicationId: requestedId }: { a
       : type === "media-position" ? { protocol: EMBED_PROTOCOL_VERSION, type, applicationId, ...(state as { positionSeconds: number; durationSeconds: number | null }) }
       : type === "state" ? { protocol: EMBED_PROTOCOL_VERSION, type, applicationId, state } : { protocol: EMBED_PROTOCOL_VERSION, type, applicationId, result: state };
     try {
-      if (JSON.stringify(message).length <= 24_000) window.parent.postMessage(message, parentOrigin.current ?? "*");
+      const messageLimit = applicationId === "particle-studio" && type === "state" ? 96_000 : 24_000;
+      if (JSON.stringify(message).length <= messageLimit) window.parent.postMessage(message, parentOrigin.current ?? "*");
     } catch { /* ignore unserializable state */ }
   }, [applicationId]);
   const reportVideoProgress = useCallback((state: unknown) => { stateRef.current = state; send("state", state); }, [send]);
@@ -81,6 +83,7 @@ export default function EmbedApplicationPage({ applicationId: requestedId }: { a
       parentOrigin.current = event.origin;
       const message = event.data as HostToEmbedMessage;
       if (message.type === "initialize") {
+        const wasInitialized = initialized.current;
         initialized.current = true;
         configRef.current = message.config;
         if (applicationId === "periodic-table") {
@@ -91,7 +94,7 @@ export default function EmbedApplicationPage({ applicationId: requestedId }: { a
         else if (applicationId === "molecule-studio") stateRef.current = safeMoleculeDocument(message.config.moleculeDocument);
         else if (applicationId === "reaction-studio") stateRef.current = safeReactionDocument(message.config.reactionDocument);
         else if (applicationId === "blackboard") { try { stateRef.current = parseBlackboard(message.config.blackboardDocument); } catch { stateRef.current = null; } }
-        else stateRef.current = null;
+        else if (applicationId !== "particle-studio" || !wasInitialized) stateRef.current = null;
         setConfig(message.config);
         setPermissions(message.permissions);
         setTheme(message.theme);
@@ -99,7 +102,7 @@ export default function EmbedApplicationPage({ applicationId: requestedId }: { a
           document.documentElement.dataset.theme = message.theme;
           document.documentElement.style.colorScheme = message.theme;
         }
-        setInstanceKey(value => value + 1);
+        if (applicationId !== "particle-studio" || !wasInitialized) setInstanceKey(value => value + 1);
       } else if (message.type === "transition-to") {
         try {
           if (applicationId === "atom-studio") stateRef.current = parseAtomicDocument(message.config.atomDocument);
@@ -177,6 +180,8 @@ export default function EmbedApplicationPage({ applicationId: requestedId }: { a
     ? (effectiveConfig.assessmentDocument || remoteAssessment
       ? <AssessmentApplication key={instanceKey} embedded documentValue={effectiveConfig.assessmentDocument ?? remoteAssessment} permissions={permissions} onComplete={result => send("completed", result)} />
       : <main className="assessment-embed-error" role="status">{assessmentLoading ? "Loading assessment…" : "This assessment revision is not available."}</main>)
+    : applicationId === "particle-studio"
+      ? <ParticleStudio key={instanceKey} mode={!permissions.allowInteraction ? "readonly" : "embedded"} initialDocument={effectiveConfig.particleDocument} sequence={effectiveConfig.particleSequence} permissions={permissions} theme={theme} onChange={state => { stateRef.current = state; send("state", state); }} />
     : applicationId === "periodic-table"
     ? <PeriodicTable key={instanceKey} mode={permissions.allowInteraction ? "explore" : "readonly"} selection="multiple" defaultSelectedSymbols={selectedSymbols.length ? selectedSymbols : ["C"]} initialTab={initialTab} readOnly={!permissions.allowInteraction} onStateChange={state => { stateRef.current = state; send("state", state); }} />
     : applicationId === "library-reader"

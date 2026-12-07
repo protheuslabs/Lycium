@@ -11,6 +11,45 @@ from app.course_generation_stage_support import (
 )
 
 
+def _valid_particle_document(value: Any) -> bool:
+    if not isinstance(value, dict) or value.get("version") != 1 or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,79}", str(value.get("id", ""))) or not isinstance(value.get("title"), str) or not value["title"].strip() or len(value["title"]) > 160 or not isinstance(value.get("description"), str) or len(value["description"]) > 2000 or not isinstance(value.get("seed"), str) or not value["seed"].strip() or len(value["seed"]) > 80:
+        return False
+    container, populations = value.get("container"), value.get("populations")
+    if not isinstance(container, dict) or not all(isinstance(container.get(key), (int, float)) and not isinstance(container.get(key), bool) and math.isfinite(container[key]) for key in ("width", "height")) or not 360 <= container["width"] <= 1200 or not 320 <= container["height"] <= 900 or not isinstance(populations, list) or not 1 <= len(populations) <= 8:
+        return False
+    ids: set[str] = set(); total = 0; occupied = 0.0
+    for group in populations:
+        if not isinstance(group, dict) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,79}", str(group.get("id", ""))) or group["id"] in ids or not isinstance(group.get("name"), str) or not group["name"].strip() or len(group["name"]) > 50 or not isinstance(group.get("color"), str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", group["color"]) or type(group.get("count")) is not int or not 1 <= group["count"] <= 300 or not isinstance(group.get("radius"), (int, float)) or isinstance(group.get("radius"), bool) or not math.isfinite(group["radius"]) or not 2 <= group["radius"] <= 14 or not isinstance(group.get("mass"), (int, float)) or isinstance(group.get("mass"), bool) or not math.isfinite(group["mass"]) or not 0.01 <= group["mass"] <= 1000 or not isinstance(group.get("temperature"), (int, float)) or isinstance(group.get("temperature"), bool) or not math.isfinite(group["temperature"]) or not 0 <= group["temperature"] <= 50 or group.get("placement") not in ("random", "left", "right"):
+            return False
+        ids.add(group["id"]); total += group["count"]; occupied += group["count"] * math.pi * group["radius"] ** 2
+    divider, simulation, display, playback = value.get("divider"), value.get("simulation"), value.get("display"), value.get("playback")
+    if total > 300 or occupied / (container["width"] * container["height"]) > .24 or not isinstance(divider, dict) or type(divider.get("enabled")) is not bool or not isinstance(divider.get("x"), (int, float)) or isinstance(divider.get("x"), bool) or not 100 <= divider["x"] <= container["width"]-100 or not isinstance(divider.get("gap"), (int, float)) or isinstance(divider.get("gap"), bool) or not 0 <= divider["gap"] <= container["height"]*.8 or not isinstance(simulation, dict) or not isinstance(simulation.get("timeStep"), (int, float)) or isinstance(simulation.get("timeStep"), bool) or not 1/1000 <= simulation["timeStep"] <= 1/30 or not isinstance(display, dict) or any(type(display.get(key)) is not bool for key in ("showMeasurements", "showVelocityVectors", "showTrails")) or not isinstance(playback, dict) or not isinstance(playback.get("speed"), (int, float)) or isinstance(playback.get("speed"), bool) or not .25 <= playback["speed"] <= 4:
+        return False
+    particles = value.get("initialParticles")
+    if particles is not None:
+        if not isinstance(particles, list) or len(particles) != total: return False
+        counts: dict[str, int] = {}; particle_ids: set[str] = set(); radius = {group["id"]:group["radius"] for group in populations}
+        for particle in particles:
+            if not isinstance(particle, dict) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,79}", str(particle.get("id", ""))) or particle["id"] in particle_ids or particle.get("populationId") not in ids or any(not isinstance(particle.get(key), (int,float)) or isinstance(particle.get(key),bool) or not math.isfinite(particle[key]) for key in ("x","y","vx","vy")) or particle["x"] < radius[particle["populationId"]] or particle["x"] > container["width"]-radius[particle["populationId"]] or particle["y"] < radius[particle["populationId"]] or particle["y"] > container["height"]-radius[particle["populationId"]] or abs(particle["vx"]) > 40 or abs(particle["vy"]) > 40: return False
+            particle_ids.add(particle["id"]); counts[particle["populationId"]]=counts.get(particle["populationId"],0)+1
+        if any(counts.get(group["id"]) != group["count"] for group in populations): return False
+        for index, first in enumerate(particles):
+            for second in particles[index+1:]:
+                if math.hypot(first["x"]-second["x"],first["y"]-second["y"]) < radius[first["populationId"]]+radius[second["populationId"]]-1e-7: return False
+    return True
+
+
+def _valid_particle_command(value: Any) -> bool:
+    if not isinstance(value, dict) or not isinstance(value.get("type"), str): return False
+    kind=value["type"]
+    if kind in ("play","pause","reset"): return set(value)=={"type"}
+    if kind=="advance": return set(value)=={"type","steps"} and type(value.get("steps")) is int and 0 <= value["steps"] <= 100_000
+    if kind=="set-divider": return set(value)=={"type","enabled"} and type(value.get("enabled")) is bool
+    if kind=="set-temperature": return set(value) <= {"type","temperature","populationId"} and isinstance(value.get("temperature"),(int,float)) and not isinstance(value.get("temperature"),bool) and math.isfinite(value["temperature"]) and 0 <= value["temperature"] <= 50 and ("populationId" not in value or isinstance(value["populationId"],str))
+    if kind in ("set-measurements","set-velocity-vectors"): return set(value)=={"type","visible"} and type(value.get("visible")) is bool
+    return False
+
+
 def _validate_generated_presentation(value: Any) -> str | None:
     """Bound and validate the persisted Slideshow snapshot shape and native app allowlist."""
     if not isinstance(value, dict):
@@ -77,12 +116,13 @@ def _validate_generated_presentation(value: Any) -> str | None:
                 if app.get("interactionMode") != "readonly" or not isinstance(app.get("permissions"), dict) or app["permissions"].get("allowInteraction") is not False:
                     return "Cue-driven demonstration applications must remain read-only."
                 if "operation" in cue:
-                    if app.get("applicationId") != "reaction-studio" or cue["operation"] != {"type": "play-reaction"}:
+                    operation=cue["operation"]
+                    if not ((app.get("applicationId") == "reaction-studio" and operation == {"type": "play-reaction"}) or (app.get("applicationId") == "particle-studio" and isinstance(operation,dict) and set(operation)=={"type","command"} and operation.get("type")=="particle" and _valid_particle_command(operation.get("command")))):
                         return "Lecture cue uses an unsupported operation or target."
                     continue
                 if not isinstance(cue.get("state"), dict):
                     return "Lecture cue state must be an object."
-                state_key = {"atom-studio": "atomDocument", "blackboard": "blackboardDocument", "molecule-studio": "moleculeDocument", "reaction-studio": "reactionDocument"}.get(app.get("applicationId"))
+                state_key = {"atom-studio": "atomDocument", "blackboard": "blackboardDocument", "molecule-studio": "moleculeDocument", "reaction-studio": "reactionDocument", "particle-studio":"particleDocument"}.get(app.get("applicationId"))
                 state = cue["state"]
                 if not state_key or set(state) != {state_key} or len(json.dumps(state, ensure_ascii=False)) > 24_000:
                     return "Lecture cues may only replace a supported application's validated document."
@@ -108,6 +148,8 @@ def _validate_generated_presentation(value: Any) -> str | None:
                 elif state_key == "reactionDocument":
                     if not isinstance(native_document, dict) or native_document.get("version") != 1 or not isinstance(native_document.get("reactants"), list) or not isinstance(native_document.get("products"), list) or len(native_document["reactants"]) + len(native_document["products"]) > 40 or not isinstance(native_document.get("particleQuantities"), dict) or not isinstance(native_document.get("quantityInputs"), list):
                         return "Lecture cue contains an invalid reaction-studio document."
+                elif state_key == "particleDocument":
+                    if not _valid_particle_document(native_document): return "Lecture cue contains an invalid particle-studio document."
                 elif not isinstance(native_document, dict) or native_document.get("version") != 1 or not isinstance(native_document.get("objects"), list) or len(native_document["objects"]) > 2000:
                     return "Lecture cue contains an invalid blackboard document."
         for obj in slide["objects"]:
@@ -135,13 +177,13 @@ def _validate_generated_presentation(value: Any) -> str | None:
             if obj["type"] == "slide-instrument" and (obj.get("sourceTool") not in ("periodic-table", "blackboard") or obj.get("assetId") not in asset_ids):
                 return "Generated Slideshow snapshot contains an invalid static instrument object."
             if obj["type"] == "slide-application":
-                if obj.get("applicationId") not in ("periodic-table", "atom-studio", "molecule-studio", "reaction-studio", "blackboard") or not isinstance(obj.get("config"), dict) or len(json.dumps(obj["config"], ensure_ascii=False)) > 24_000 or obj.get("interactionMode") not in ("interactive", "readonly"):
+                if obj.get("applicationId") not in ("periodic-table", "atom-studio", "molecule-studio", "reaction-studio", "blackboard", "particle-studio") or not isinstance(obj.get("config"), dict) or len(json.dumps(obj["config"], ensure_ascii=False)) > 24_000 or obj.get("interactionMode") not in ("interactive", "readonly"):
                     return "Generated Slideshow snapshot contains an unsupported embedded application."
                 permissions = obj.get("permissions")
                 if not isinstance(permissions, dict) or type(permissions.get("allowInteraction")) is not bool or type(permissions.get("allowAssistance")) is not bool:
                     return "Generated Slideshow application must provide boolean permissions."
                 config = obj["config"]
-                allowed_config = {"selectedSymbols", "initialTab"} if obj["applicationId"] == "periodic-table" else {"atomDocument", "atomMode"} if obj["applicationId"] == "atom-studio" else {"moleculeDocument"} if obj["applicationId"] == "molecule-studio" else {"reactionDocument"} if obj["applicationId"] == "reaction-studio" else {"blackboardDocument"}
+                allowed_config = {"selectedSymbols", "initialTab"} if obj["applicationId"] == "periodic-table" else {"atomDocument", "atomMode"} if obj["applicationId"] == "atom-studio" else {"moleculeDocument"} if obj["applicationId"] == "molecule-studio" else {"reactionDocument"} if obj["applicationId"] == "reaction-studio" else {"blackboardDocument"} if obj["applicationId"] == "blackboard" else {"particleDocument","particleSequence","applicationLayout"}
                 if set(config) - allowed_config:
                     return "Generated Slideshow application contains unsupported configuration fields."
                 if obj["applicationId"] == "periodic-table":
@@ -167,10 +209,13 @@ def _validate_generated_presentation(value: Any) -> str | None:
                         if not isinstance(species, dict) or not isinstance(species.get("id"), str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,119}", species["id"]) or species["id"] in species_ids or not isinstance(species.get("formula"), str) or not re.fullmatch(r"[A-Za-z0-9()·.+-]{1,80}", species["formula"]) or type(species.get("coefficient")) is not int or not 1 <= species["coefficient"] <= 9999 or type(species.get("charge")) is not int or not -8 <= species["charge"] <= 8 or species.get("phase") not in ("solid", "liquid", "gas", "aqueous", "unspecified"):
                             return "Generated Slideshow Reaction Studio contains an invalid species."
                         species_ids.add(species["id"])
-                else:
+                elif obj["applicationId"] == "blackboard":
                     board = config.get("blackboardDocument")
                     if not isinstance(board, dict) or board.get("version") != 1 or not isinstance(board.get("objects"), list):
                         return "Generated Slideshow Blackboard document is invalid."
+                else:
+                    if not _valid_particle_document(config.get("particleDocument")) or ("particleSequence" in config and (not isinstance(config["particleSequence"],list) or len(config["particleSequence"])>120 or any(not _valid_particle_command(command) for command in config["particleSequence"]))):
+                        return "Generated Slideshow Particle Studio configuration is invalid."
             if obj["type"] == "slide-video":
                 ref=obj.get("videoReference")
                 parsed = urlparse(ref.get("url", "")) if isinstance(ref, dict) and isinstance(ref.get("url"), str) else None
