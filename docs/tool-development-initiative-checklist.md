@@ -2,11 +2,11 @@
 
 Updated: 2026-12-07
 
-This checklist tracks the continuing tool improvement and public distribution work. The earlier 50 utility expansion is complete; reuse the existing 55 utilities and 10 Studios rather than recreating them. Registry counts are the source of truth and may change as tools are added.
+This checklist tracks the continuing tool improvement and public distribution work. The earlier 50 utility expansion is complete; reuse the existing catalog rather than recreating tools. As of 2026-12-07 the registries contain 61 utilities and 10 Studios (71 total); registry counts are the source of truth.
 
 ## Audit baseline
 
-- [x] Confirmed `UTILITY_REGISTRY` (55 utilities) and `STUDIO_REGISTRY` (10 Studios) are composed into the shared `TOOL_REGISTRY`.
+- [x] Confirmed `UTILITY_REGISTRY` (61 utilities) and `STUDIO_REGISTRY` (10 Studios) are composed into the shared `TOOL_REGISTRY`.
 - [x] Confirmed `/tools` is registry-backed and retains filtering and category discovery.
 - [x] Found the sitemap listed only a small subset of tool routes; changed it to include every registered tool route.
 - [x] Reviewed `docs/tool-development.md`, `docs/tool-backlog.md`, `docs/utility-implementation-checklist.md`, and `docs/study-productivity-expansion-checklist.md` to avoid duplicating prior work.
@@ -24,6 +24,7 @@ This checklist tracks the continuing tool improvement and public distribution wo
 - [x] Inspect the rendered directory at desktop and mobile widths; the nine launch links, search, featured Studios, and full catalog remain visible and responsive.
 - [x] Verify the public landing and no-account wording in both themes; confirm `/tools` and public tool routes load without authentication.
 - [x] Add automated desktop and mobile checks for both themes; all four browser cases pass without horizontal overflow.
+- [x] Re-run screenshot-led landing checks after catalog growth; four desktop/mobile light/dark cases pass and all nine direct launch links remain available.
 
 ## Reusable workflow
 
@@ -40,7 +41,7 @@ This checklist tracks the continuing tool improvement and public distribution wo
 - [x] Pomodoro: cover the current standalone and Quick Tools experiences at desktop/mobile sizes, exercise theme selection and stored timer state across reload, and inspect the rendered screenshots.
 - [x] Study Radio: validate DataMind FM messages against exact origin and iframe source; test malformed/offline payloads and volume bounds.
 - [x] Ambient Mixer: generate independent white/pink/brown noise buffers per source and verify presets, state, theme rendering, and desktop/mobile layouts.
-- [ ] Complete the hands-on implementation audit for all 66 tools and replace review hypotheses with evidence-based histories and next steps.
+- [ ] Complete the hands-on implementation audit for all 71 tools and replace review hypotheses with evidence-based histories and next steps.
 - [x] Add a safe, explicit new-tab link from the Quick Tools utility view to its standalone route.
 - [x] Consolidate Open in New Tab into a shared link used by all standalone utility pages, all ten Studios, and the Quick Tools utility view; embedded workspace headers opt out.
 - [x] Verify the shared action in rendered Studio and utility pages and add desktop/mobile Playwright checks for destination, secure `rel`, and embedded absence.
@@ -63,6 +64,7 @@ This checklist tracks the continuing tool improvement and public distribution wo
 | 2026-12-07 | Study Radio message adapter | Extracted a pure DataMind FM message parser and covered exact origin/source validation, malformed/unrelated messages, volume clamping, and offline now-playing state. The Study Productivity checklist and per-tool metadata record the provider comparison and pending audible/device review. Three focused utility suites passed (13 tests) and TypeScript typecheck passed. |
 | 2026-12-07 | Pomodoro phase completion model | Added a deterministic state transition for completed intervals, preserving the existing shared timer store and behavior. Focused store tests passed (7/7) and web TypeScript typecheck passed using installed local binaries. The `pnpm` wrapper attempted a dependency refresh and could not reach the npm registry; direct local binaries completed verification. |
 | 2026-12-07 | Public Tools directory and registry sitemap | TypeScript and `git diff --check` pass. Rendered desktop/mobile review completed. Sitemap generated 71 unique URLs. New-tab test passed; landing regression passed for desktop/mobile and both themes (4 cases). |
+| 2026-12-07 | Study productivity backlog batches | Added and pushed Goal Tracker and Academic Planner. The planner test suite passed four deterministic model cases and desktop/mobile browser flows, including persistence, Quick Tools, and theme rendering. The public Tools landing regression passed all four desktop/mobile light/dark cases after catalog growth. |
 | 2026-12-07 | Per-tool development metadata baseline | Added tool files and compact index under `docs/tools/metadata`; `pnpm check:tool-metadata` verifies registry parity. Official reference links and review hypotheses are recorded; individual code audits remain open. |
 | 2026-12-07 | Static route/export audit | `NEXT_OUTPUT=export NEXT_PUBLIC_LYCIUM_BASE_PATH=/Lycium pnpm --filter @lycium/web build`, `pnpm verify:pages-export`, and `pnpm check:tool-metadata` pass; export verifier found all 10 Studios, 55 utilities, native embeds, and checksum-verified hosted library assets. |
 | 2026-12-07 | Shared Open in New Tab action | Shared accessible component is used by utility pages, Quick Tools, and standalone Studio headers. Typecheck passed; 24 Playwright tests passed across desktop/mobile, including target, `rel`, canonical routes, and embedded Atom isolation. Local browser inspection confirmed the action renders in Atom Studio and Ohm’s Law Calculator. |
