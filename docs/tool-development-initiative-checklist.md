@@ -37,6 +37,7 @@ This checklist tracks the continuing tool improvement and public distribution wo
 
 - [ ] Tool audit and prioritized backlog, including maintained reference research for flagship tools.
 - [x] Pomodoro: extract deterministic completion transitions and verify recorded sessions, cycle rollover, and automatic break/focus start.
+- [x] Pomodoro: cover the current standalone and Quick Tools experiences at desktop/mobile sizes, exercise theme selection and stored timer state across reload, and inspect the rendered screenshots.
 - [x] Study Radio: validate DataMind FM messages against exact origin and iframe source; test malformed/offline payloads and volume bounds.
 - [ ] Complete the hands-on implementation audit for all 65 tools and replace review hypotheses with evidence-based histories and next steps.
 - [x] Add a safe, explicit new-tab link from the Quick Tools utility view to its standalone route.
@@ -56,6 +57,7 @@ This checklist tracks the continuing tool improvement and public distribution wo
 
 | Date | Batch | Evidence / follow-up |
 | --- | --- | --- |
+| 2026-12-07 | Pomodoro rendered route and Quick Tools review | Added current UI browser coverage for standalone modes, theme choice, local timer persistence across reload, and Quick Tools discovery/use. Desktop/mobile Chromium cases passed (4/4); popup is bounded within viewport width and height. Captured and inspected desktop/mobile standalone and popup screenshots in dark and light site themes. |
 | 2026-12-07 | Study Radio message adapter | Extracted a pure DataMind FM message parser and covered exact origin/source validation, malformed/unrelated messages, volume clamping, and offline now-playing state. The Study Productivity checklist and per-tool metadata record the provider comparison and pending audible/device review. Three focused utility suites passed (13 tests) and TypeScript typecheck passed. |
 | 2026-12-07 | Pomodoro phase completion model | Added a deterministic state transition for completed intervals, preserving the existing shared timer store and behavior. Focused store tests passed (7/7) and web TypeScript typecheck passed using installed local binaries. The `pnpm` wrapper attempted a dependency refresh and could not reach the npm registry; direct local binaries completed verification. |
 | 2026-12-07 | Public Tools directory and registry sitemap | TypeScript and `git diff --check` pass. Rendered desktop/mobile review completed. Sitemap generated 71 unique URLs. New-tab test passed; landing regression passed for desktop/mobile and both themes (4 cases). |

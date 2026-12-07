@@ -261,13 +261,6 @@ test("academic utilities format citations, edit symbols, time study, and pick en
   await page.getByRole("button", { name: "capital omega, Ω" }).click();
   await expect(page.locator(".utility-chem-result output")).toHaveText("Ω");
 
-  await page.goto("/Lycium/utilities/pomodoro-timer");
-  await page.getByLabel("Focus interval (minutes)").fill("1");
-  await page.getByRole("button", { name: "Start" }).click();
-  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
-  await page.getByRole("button", { name: "Pause" }).click();
-  await expect(page.getByRole("button", { name: "Start" })).toBeVisible();
-
   await page.goto("/Lycium/utilities/random-picker");
   await page.getByRole("button", { name: "Pick randomly" }).click();
   await expect(page.locator(".utility-chem-result output")).toHaveText(/Question [123]/);

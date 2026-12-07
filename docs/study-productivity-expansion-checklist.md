@@ -20,8 +20,8 @@ This is the persistent implementation tracker for the Study Productivity Expansi
 - [x] Keep one Pomodoro product exposed from the existing Quick Tools and standalone registry entry.
 - [x] Add session history and deterministic daily-focus calculations.
 - [x] Add immersive fullscreen and theme options; no decorative motion is used.
-- [ ] Add full deterministic route/registry/Quick Tools interaction coverage; model tests are present, Quick Tools interaction and mobile/light-dark review remain.
-- [ ] Inspect rendered desktop/mobile, light/dark, popup and standalone modes (desktop standalone route visually inspected; mobile/theme/popup review remains).
+- [x] Add deterministic route and Quick Tools interaction coverage, including persisted timer state, timer modes, themes, and popup viewport bounds.
+- [x] Inspect rendered desktop/mobile, light/dark, popup and standalone modes; Playwright screenshots were reviewed at desktop and mobile viewports.
 
 ## Priority 2 — Study Radio
 
@@ -64,7 +64,7 @@ Lofi Cafe's [official embed instructions](https://loficafe.net/embed/studying) p
 
 ## Delivery batches
 
-- [ ] Batch 1: complete and verify Pomodoro on Quick Tools/mobile/light and dark themes.
+- [x] Batch 1: complete and verify Pomodoro on Quick Tools/mobile/light and dark themes.
 - [ ] Batch 2: verify audible Study Radio playback and narration pause coordination.
 - [ ] Batch 3: refine and visually verify generated ambient sound mix/presets.
 - [ ] Batch 4+: implement backlog products in coherent groups after audits.
