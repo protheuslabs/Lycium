@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { saveAmbientPreset, setAmbientLevel, stopAmbientMix } from "./ambientSoundModel";
+import { AMBIENT_NOISE_COLORS, generateAmbientNoise, saveAmbientPreset, setAmbientLevel, stopAmbientMix } from "./ambientSoundModel";
 
 describe("ambient sound mix model", () => {
   it("sets an independent clamped volume for one source", () => {
@@ -15,5 +15,27 @@ describe("ambient sound mix model", () => {
   });
   it("stops all sources while retaining their controls", () => {
     expect(stopAmbientMix({ Rain: 40, Ocean: 65 })).toEqual({ Rain: 0, Ocean: 0 });
+  });
+
+  it("generates distinct deterministic white, pink, and brown noise buffers", () => {
+    const seeded = () => {
+      let value = 17;
+      return () => {
+        value = (value * 48271) % 2147483647;
+        return value / 2147483647;
+      };
+    };
+    const white = generateAmbientNoise("white", 128, seeded());
+    const pink = generateAmbientNoise("pink", 128, seeded());
+    const brown = generateAmbientNoise("brown", 128, seeded());
+
+    expect(white).toHaveLength(128);
+    expect([...pink]).not.toEqual([...white]);
+    expect([...brown]).not.toEqual([...pink]);
+    expect([...white, ...pink, ...brown].every(Number.isFinite)).toBe(true);
+    expect(AMBIENT_NOISE_COLORS.Rain).toBe("white");
+    expect(AMBIENT_NOISE_COLORS.Thunder).toBe("brown");
+    expect(AMBIENT_NOISE_COLORS["Brown noise"]).toBe("brown");
+    expect(generateAmbientNoise("pink", 128, seeded())).toEqual(pink);
   });
 });

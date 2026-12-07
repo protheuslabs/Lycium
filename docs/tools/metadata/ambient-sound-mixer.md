@@ -5,8 +5,8 @@ classification: utility
 subject: "Study & Teaching"
 route: /utilities/ambient-sound-mixer
 priority: flagship-candidate
-review_status: cataloged-implementation-review-pending
-last_substantive_review: not-recorded
+review_status: implementation-and-rendered-review-complete-acoustic-review-pending
+last_substantive_review: 2026-12-07
 ---
 
 # Ambient Sound Mixer
@@ -26,11 +26,17 @@ Flagship candidate. This is a provisional initiative priority, not an adoption r
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.
-- Current implementation strengths, user-facing limitations, persistence details, and candidate code changes have not yet been individually audited; do not infer a defect from this pending status.
+- Sliders, saved presets, active levels, and stop-all work in the standalone route. Current levels and presets are stored in browser local storage.
+- A persistent app-layout Web Audio host receives mix updates, so generated playback can continue across internal page navigation.
+- Initial source review found every layer reused the same white-noise buffer. Each active layer now gets an independent generated buffer, with distinct white, pink, or brown noise according to the selected source.
+- The standalone interface was rendered and inspected in desktop/mobile sizes and light/dark themes. Browser checks verify slider independence, saving/restoring presets, stop-all, and viewport bounds through the shared desktop/mobile projects.
+- Acoustic listening review remains incomplete; deterministic signal tests establish different noise generation but do not establish that the ambience sounds natural or pleasing.
 
-## Candidate first-pass improvement
+## Improvement history
 
-Check first-use clarity, local persistence, and export/recovery; remove one friction point only if the current flow demonstrates it. This is a review hypothesis, not a known deficiency.
+| Date | Change | Evidence and remaining limit |
+| --- | --- | --- |
+| 2026-12-07 | Added independent, colored noise buffers per active layer. | Deterministic tests cover repeatability, finite output, distinct noise colors, and source mapping. Browser checks passed on desktop/mobile in light/dark themes, covering persisted independent levels and presets. Human listening review remains open. |
 
 ## Review focus and constraints
 
@@ -50,4 +56,4 @@ No per-tool history was reconstructed before this metadata baseline. Record only
 
 ## Next review
 
-Inspect the actual desktop and mobile tool, light and dark themes, primary interaction, direct route, embedded/Quick Tools presentation when applicable, persistence, accessibility, and existing tests. Choose one bounded improvement only when evidence supports it.
+Listen to each generated texture and a few combinations on representative speakers/headphones, then tune only where audible evidence shows a weakness. Verify that the active sound continues across an internal navigation and stops when all levels are zero. The current tests verify storage and model behavior, not subjective acoustic quality.

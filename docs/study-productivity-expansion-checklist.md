@@ -39,10 +39,11 @@ Lofi Cafe's [official embed instructions](https://loficafe.net/embed/studying) p
 
 ## Priority 3 — Ambient Sound Mixer
 
-- [x] Use procedural browser Web Audio noise textures; document that synthesis is local and creates no external audio requests.
+- [x] Use local Web Audio synthesis with distinct white, pink, and brown noise generation and separate buffers for each active layer; no audio is downloaded or streamed.
 - [x] Provide independent source volume, combinations, saved browser-local presets, and stop-all.
 - [x] Preserve playback across internal navigation through one persistent host; keep ambient and radio state separate.
-- [ ] Add rendered desktop/mobile review; deterministic tests cover volume state, presets, and stop-all.
+- [x] Add rendered desktop/mobile review in dark and light themes; deterministic tests cover noise generation, volume state, presets, and stop-all.
+- [ ] Listen to the synthesized layers and assess their perceptual quality; browser tests verify state and rendering but cannot establish whether the textures sound convincing.
 
 ## Additional backlog
 
@@ -66,7 +67,7 @@ Lofi Cafe's [official embed instructions](https://loficafe.net/embed/studying) p
 
 - [x] Batch 1: complete and verify Pomodoro on Quick Tools/mobile/light and dark themes.
 - [ ] Batch 2: verify audible Study Radio playback and narration pause coordination.
-- [ ] Batch 3: refine and visually verify generated ambient sound mix/presets.
+- [x] Batch 3: refine and visually verify generated ambient sound mix/presets.
 - [ ] Batch 4+: implement backlog products in coherent groups after audits.
 
 Do not build a Study Desk dashboard until its underlying tools have proven independent value.
