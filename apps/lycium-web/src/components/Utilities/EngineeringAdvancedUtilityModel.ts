@@ -1,0 +1,64 @@
+export type KinematicsEquation = "velocity" | "displacement";
+export type KinematicsUnknown = "initialVelocity" | "finalVelocity" | "acceleration" | "time" | "displacement";
+
+export function solveKinematics(equation: KinematicsEquation, unknown: KinematicsUnknown, values: Record<KinematicsUnknown, number | null>) {
+  const needed: KinematicsUnknown[] = equation === "velocity"
+    ? ["initialVelocity", "finalVelocity", "acceleration", "time"]
+    : ["initialVelocity", "acceleration", "time", "displacement"];
+  if (!needed.includes(unknown)) throw new Error("That value is not part of the selected equation.");
+  if (values[unknown] !== null || needed.some(key => key !== unknown && values[key] === null)) throw new Error("Leave the selected unknown blank and enter the other values.");
+  if (needed.some(key => key !== unknown && !Number.isFinite(values[key]))) throw new Error("Known values must be finite numbers.");
+  const value = (key: KinematicsUnknown) => values[key]!;
+  let result: number;
+  if (equation === "velocity") {
+    if (unknown === "finalVelocity") result = value("initialVelocity") + value("acceleration") * value("time");
+    else if (unknown === "initialVelocity") result = value("finalVelocity") - value("acceleration") * value("time");
+    else if (unknown === "acceleration") { if (value("time") === 0) throw new Error("Time must be nonzero to solve for acceleration."); result = (value("finalVelocity") - value("initialVelocity")) / value("time"); }
+    else { if (value("acceleration") === 0) throw new Error("Acceleration must be nonzero to solve for time."); result = (value("finalVelocity") - value("initialVelocity")) / value("acceleration"); }
+  } else if (unknown === "displacement") result = value("initialVelocity") * value("time") + .5 * value("acceleration") * value("time") ** 2;
+  else if (unknown === "initialVelocity") { if (value("time") === 0) throw new Error("Time must be nonzero."); result = (value("displacement") - .5 * value("acceleration") * value("time") ** 2) / value("time"); }
+  else if (unknown === "acceleration") { if (value("time") === 0) throw new Error("Time must be nonzero."); result = 2 * (value("displacement") - value("initialVelocity") * value("time")) / value("time") ** 2; }
+  else {
+    const u = value("initialVelocity"), a = value("acceleration"), s = value("displacement");
+    if (a === 0) { if (u === 0) throw new Error("A nonzero velocity or acceleration is required to solve for time."); result = s / u; }
+    else { const d = u * u + 2 * a * s; if (d < 0) throw new Error("These values have no real time solution."); const roots = [(-u + Math.sqrt(d)) / a, (-u - Math.sqrt(d)) / a].filter(t => t >= 0); if (!roots.length) throw new Error("These values have no nonnegative time solution."); result = Math.min(...roots); }
+  }
+  if (!Number.isFinite(result)) throw new Error("The result is outside the supported numeric range.");
+  if (unknown === "time" && result < 0) throw new Error("These values have no nonnegative time solution.");
+  return result;
+}
+
+export function calculateTorque(forceN: number, leverArmM: number, angleDegrees: number) {
+  if (![forceN, leverArmM, angleDegrees].every(Number.isFinite) || forceN < 0 || leverArmM < 0 || angleDegrees < 0 || angleDegrees > 180) throw new Error("Enter nonnegative force and lever arm, and an angle from 0° to 180°.");
+  return forceN * leverArmM * Math.sin(angleDegrees * Math.PI / 180);
+}
+
+export function calculateStressStrain(forceN: number, areaM2: number, originalLengthM: number, extensionM: number) {
+  if (![forceN, areaM2, originalLengthM, extensionM].every(Number.isFinite) || forceN < 0 || areaM2 <= 0 || originalLengthM <= 0 || extensionM < 0) throw new Error("Use nonnegative load and extension with positive area and original length.");
+  const stressPa = forceN / areaM2;
+  const strain = extensionM / originalLengthM;
+  return { stressPa, strain, youngsModulusPa: strain === 0 ? null : stressPa / strain };
+}
+
+export function calculatePipeReynolds(densityKgM3: number, velocityMs: number, diameterM: number, dynamicViscosityPaS: number) {
+  if (![densityKgM3, velocityMs, diameterM, dynamicViscosityPaS].every(Number.isFinite) || densityKgM3 <= 0 || velocityMs < 0 || diameterM <= 0 || dynamicViscosityPaS <= 0) throw new Error("Density, diameter, and viscosity must be positive; velocity must be nonnegative.");
+  const reynoldsNumber = densityKgM3 * velocityMs * diameterM / dynamicViscosityPaS;
+  return { reynoldsNumber, regime: reynoldsNumber < 2300 ? "Laminar" : reynoldsNumber <= 4000 ? "Transitional" : "Turbulent" } as const;
+}
+
+export function convertIntegerBase(input: string, fromBase: number, toBase: number) {
+  if (![2, 8, 10, 16].includes(fromBase) || ![2, 8, 10, 16].includes(toBase)) throw new Error("Choose binary, octal, decimal, or hexadecimal.");
+  const normalized = input.trim().replace(/\s+/g, "");
+  if (!normalized || normalized.length > 4096 || !/^[+-]?(?:0[xX])?[0-9a-fA-F]+$/.test(normalized)) throw new Error("Enter a whole number of at most 4096 characters using digits valid for the selected base.");
+  const sign = normalized.startsWith("-") ? -1n : 1n;
+  let digits = normalized.replace(/^[+-]/, "");
+  if (/^0x/i.test(digits)) { if (fromBase !== 16) throw new Error("The 0x prefix is only valid for hexadecimal input."); digits = digits.slice(2); }
+  const radix = BigInt(fromBase);
+  let result = 0n;
+  for (const char of digits.toLowerCase()) {
+    const code = char >= "0" && char <= "9" ? char.charCodeAt(0) - 48 : char.charCodeAt(0) - 87;
+    if (code >= fromBase) throw new Error(`Digit ${char} is not valid in base ${fromBase}.`);
+    result = result * radix + BigInt(code);
+  }
+  return (result * sign).toString(toBase).toUpperCase();
+}

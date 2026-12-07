@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { Activity, Atom, Calculator, Ruler, FlaskConical, Scale, Percent, Divide, Sigma, Superscript, SquareFunction, Triangle, Wind, TestTube2, Timer, LibraryBig, Zap, Cable, ArrowLeftRight } from "lucide-react";
+import { Activity, Atom, Calculator, Ruler, FlaskConical, Scale, Percent, Divide, Sigma, Superscript, SquareFunction, Triangle, Wind, TestTube2, Timer, LibraryBig, Zap, Cable, ArrowLeftRight, Gauge, Rotate3D, Binary } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import ScientificCalculator from "./ScientificCalculator";
 import UnitConverter from "./UnitConverter";
@@ -10,6 +10,7 @@ import { FractionCalculatorUtility, PercentageCalculatorUtility, QuadraticSolver
 import { DescriptiveStatisticsUtility, MatrixCalculatorUtility, ProbabilityDistributionUtility, SimultaneousEquationUtility, VectorCalculatorUtility } from "./MathAnalysisUtilities";
 import { EmpiricalFormulaUtility, HalfLifeUtility, IdealGasUtility, PHUtility, PhysicalConstantsUtility } from "./ChemistryReferenceUtilities";
 import { ElectricalPowerUtility, OhmsLawUtility, ResistanceUtility, ResistorColorCodeUtility, VoltageDividerUtility } from "./EngineeringUtilities";
+import { KinematicsUtility, NumberBaseUtility, ReynoldsNumberUtility, StressStrainUtility, TorqueUtility } from "./EngineeringMechanicsUtilities";
 
 export type UtilityComponentProps = {
   initialInput?: string;
@@ -57,6 +58,11 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "resistance-calculator", name: "Series and Parallel Resistance Calculator", description: "Calculate equivalent resistance for series or parallel networks.", subject: "Engineering", route: "/utilities/resistance-calculator", icon: ArrowLeftRight, component: ResistanceUtility, recommendations: ["practice"] },
   { id: "voltage-divider", name: "Voltage Divider Calculator", description: "Calculate an ideal unloaded divider’s input, output, or resistor values.", subject: "Engineering", route: "/utilities/voltage-divider", icon: Activity, component: VoltageDividerUtility, recommendations: ["practice"] },
   { id: "electrical-power", name: "Electrical Power Calculator", description: "Solve power, voltage, current, or resistance from consistent circuit values.", subject: "Engineering", route: "/utilities/electrical-power", icon: Zap, component: ElectricalPowerUtility, recommendations: ["practice"] },
+  { id: "kinematics-calculator", name: "Kinematics Calculator", description: "Solve constant-acceleration velocity and displacement equations.", subject: "Engineering", route: "/utilities/kinematics-calculator", icon: Activity, component: KinematicsUtility, recommendations: ["practice", "orvane"] },
+  { id: "torque-calculator", name: "Torque Calculator", description: "Calculate torque from force, lever arm, and their included angle.", subject: "Engineering", route: "/utilities/torque-calculator", icon: Rotate3D, component: TorqueUtility, recommendations: ["practice"] },
+  { id: "stress-strain-calculator", name: "Stress and Strain Calculator", description: "Calculate engineering stress, strain, and Young’s modulus from specimen measurements.", subject: "Engineering", route: "/utilities/stress-strain-calculator", icon: Gauge, component: StressStrainUtility, recommendations: ["practice"] },
+  { id: "reynolds-number", name: "Reynolds Number Calculator", description: "Estimate internal pipe flow Reynolds number and regime from fluid properties.", subject: "Engineering", route: "/utilities/reynolds-number", icon: Wind, component: ReynoldsNumberUtility, recommendations: ["practice"] },
+  { id: "number-base-converter", name: "Number Base Converter", description: "Convert exact whole numbers between binary, octal, decimal, and hexadecimal.", subject: "Mathematics", route: "/utilities/number-base-converter", icon: Binary, component: NumberBaseUtility, recommendations: ["orvane", "practice"] },
 ];
 
 export function getUtility(id: string): UtilityEntry | undefined {

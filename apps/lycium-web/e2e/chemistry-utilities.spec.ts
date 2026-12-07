@@ -191,12 +191,34 @@ test("engineering utilities solve circuit values and decode resistor bands", asy
 
 test("engineering utilities fit narrow screens and retain direct routes", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  for (const utility of ["ohms-law", "resistor-color-code", "resistance-calculator", "voltage-divider", "electrical-power"]) {
+  for (const utility of ["ohms-law", "resistor-color-code", "resistance-calculator", "voltage-divider", "electrical-power", "kinematics-calculator", "torque-calculator", "stress-strain-calculator", "reynolds-number", "number-base-converter"]) {
     await page.goto(`/Lycium/utilities/${utility}`);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.locator(".utility-page-workspace")).toBeInViewport();
     expect(await page.locator("body").evaluate(element => element.scrollWidth <= window.innerWidth), `${utility} should not overflow horizontally`).toBe(true);
   }
+});
+
+test("engineering mechanics and number utilities produce reference results", async ({ page }) => {
+  await page.goto("/Lycium/utilities/kinematics-calculator");
+  await expect(page.locator(".utility-chem-result output")).toHaveText("19.62 m/s");
+  await page.getByLabel("Equation").selectOption("displacement");
+  await expect(page.locator(".utility-chem-result output")).toHaveText("19.62 m");
+
+  await page.goto("/Lycium/utilities/torque-calculator");
+  await expect(page.locator(".utility-chem-result output")).toHaveText("5 N·m");
+  await page.getByLabel("Angle between force and arm (°)").fill("0");
+  await expect(page.locator(".utility-chem-result output")).toHaveText("0 N·m");
+
+  await page.goto("/Lycium/utilities/stress-strain-calculator");
+  await expect(page.locator(".utility-chem-result output")).toHaveText("Stress 10 MPa · Strain 0.0005 · E 20 GPa");
+  await page.goto("/Lycium/utilities/reynolds-number");
+  await expect(page.locator(".utility-chem-result output")).toHaveText("10000 · Turbulent");
+  await page.goto("/Lycium/utilities/number-base-converter");
+  await expect(page.locator(".utility-chem-result output")).toHaveText("FF");
+  await page.getByLabel("From base").selectOption("2");
+  await page.getByLabel("Whole number").fill("102");
+  await expect(page.locator(".utility-chemistry p[role='alert']")).toContainText("not valid in base 2");
 });
 
 test("chemistry utility inputs remain usable at a narrow viewport", async ({ page }) => {

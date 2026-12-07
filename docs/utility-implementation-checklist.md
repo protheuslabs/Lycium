@@ -22,6 +22,7 @@ Tracks the [Utility Expansion Initiative](../tool-development.md). Items are che
 - **Mathematics batch 2:** Simultaneous equation solver, matrix calculator, vector calculator, descriptive statistics calculator, and probability distribution calculator. Verified through deterministic domain tests, direct routes, Quick Tools discovery/use, validation flows, and desktop/mobile browser checks on 2026-12-07.
 - **Chemistry batch 2:** Empirical formula calculator, ideal gas law calculator, pH calculator, half-life calculator, and physical constants reference. Verified through deterministic domain tests, direct routes, Quick Tools search/open, validation flows, and desktop/mobile browser checks on 2026-12-07.
 - **Engineering batch 1:** Ohm’s law, resistor color code, series/parallel resistance, voltage divider, and electrical power. Verified through 10 deterministic domain tests, TypeScript, direct route calculations, and Chromium desktop/mobile responsive browser checks on 2026-12-07. Quick Tools popup behavior was not included because the public Tools directory exposes that launcher only to authenticated sessions.
+- **Engineering batch 2:** Constant-acceleration kinematics, torque, stress/strain, pipe Reynolds number, and integer base conversion. Verified through deterministic model tests, TypeScript, direct route calculations, and Chromium desktop/mobile browser checks on 2026-12-07. Desktop page layout was inspected visually.
 
 ## Chemistry and Physics
 
@@ -43,11 +44,11 @@ Tracks the [Utility Expansion Initiative](../tool-development.md). Items are che
 - [x] Resistance calculator — series and parallel resistance.
 - [x] Voltage divider calculator — output voltage and resistor relationships under stated circuit assumptions.
 - [x] Electrical power calculator — power, current, voltage and resistance.
-- [ ] Kinematics calculator — constant-acceleration equations.
-- [ ] Torque calculator — force, lever arm and angle.
-- [ ] Stress and strain calculator — mechanical stress, strain and elastic modulus.
-- [ ] Reynolds number calculator — density, velocity, characteristic length and viscosity.
-- [ ] Number base converter — binary, octal, decimal and hexadecimal.
+- [x] Kinematics calculator — constant-acceleration equations.
+- [x] Torque calculator — force, lever arm and angle.
+- [x] Stress and strain calculator — mechanical stress, strain and elastic modulus.
+- [x] Reynolds number calculator — density, velocity, characteristic length and viscosity.
+- [x] Number base converter — binary, octal, decimal and hexadecimal.
 
 ## Academic Productivity
 
