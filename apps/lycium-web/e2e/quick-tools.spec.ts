@@ -60,6 +60,23 @@ test("standalone utility routes accept direct links and prefilled input", async 
   await expect(page.locator(".utility-calculator-answer output")).toHaveText("0.25");
 });
 
+test("standalone utilities and Studios share a secure open-in-new-tab action", async ({ page }) => {
+  await page.goto("/Lycium/utilities/ohms-law");
+  const utilityLink = page.getByRole("link", { name: "Open Ohm’s Law Calculator in a new tab" });
+  await expect(utilityLink).toHaveAttribute("target", "_blank");
+  await expect(utilityLink).toHaveAttribute("rel", "noopener noreferrer");
+  await expect(utilityLink).toHaveAttribute("href", /\/utilities\/ohms-law$/);
+
+  await page.goto("/Lycium/tools/atom");
+  const studioLink = page.getByRole("link", { name: "Open Atom Studio in a new tab" });
+  await expect(studioLink).toHaveAttribute("target", "_blank");
+  await expect(studioLink).toHaveAttribute("rel", "noopener noreferrer");
+  await expect(studioLink).toHaveAttribute("href", /\/tools\/atom$/);
+
+  await page.goto("/Lycium/tools/atom/embed");
+  await expect(page.getByRole("link", { name: /Open Atom Studio in a new tab/ })).toHaveCount(0);
+});
+
 test("Quick Tools offers its standalone utility in a new tab", async ({ page }) => {
   await page.goto("/Lycium/tools/molecule/");
   await page.getByRole("button", { name: "Quick Tools" }).click();

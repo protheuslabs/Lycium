@@ -39,7 +39,7 @@ export default function GraphPage() {
   return (
     <div className="graphing-workspace">
       <a className="skip-link" href="#main-content">Skip to graphing workspace</a>
-      <InstrumentReturnButton tool="graph"/><ToolWorkspaceHeader title="Orvane" className="graphing-workspace-header" description={<p className="graphing-workspace-description">An interactive online graphing calculator for functions, datasets, and regression.</p>} actions={<div id="graphing-workspace-actions" />} />
+      <InstrumentReturnButton tool="graph"/><ToolWorkspaceHeader title="Orvane" standaloneHref="/tools/graph" className="graphing-workspace-header" description={<p className="graphing-workspace-description">An interactive online graphing calculator for functions, datasets, and regression.</p>} actions={<div id="graphing-workspace-actions" />} />
       <main id="main-content" tabIndex={-1} className="graphing-workspace-main">
         <p className="sr-only">Orvane is a free online graphing calculator for plotting functions, exploring sliders and intersections, and visualizing data with regression models.</p>
         <ToolFrame fill className="graphing-tool-frame">

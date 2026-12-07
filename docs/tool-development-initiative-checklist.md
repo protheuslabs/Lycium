@@ -38,6 +38,8 @@ This checklist tracks the continuing tool improvement and public distribution wo
 - [ ] Tool audit and prioritized backlog, including maintained reference research for flagship tools.
 - [ ] Complete the hands-on implementation audit for all 65 tools and replace review hypotheses with evidence-based histories and next steps.
 - [x] Add a safe, explicit new-tab link from the Quick Tools utility view to its standalone route.
+- [x] Consolidate Open in New Tab into a shared link used by all standalone utility pages, all ten Studios, and the Quick Tools utility view; embedded workspace headers opt out.
+- [x] Verify the shared action in rendered Studio and utility pages and add desktop/mobile Playwright checks for destination, secure `rel`, and embedded absence.
 - [ ] Audit shared tool shell and tab identity across Studio, utility, and embedded contexts. Initial route inspection confirms standalone utilities use the site `TopBar`, while standalone Studios use `ToolWorkspaceHeader`; embedded usages of shared workspace components need context-aware treatment. A uniform shell is not implemented yet.
 - [ ] Tool presentation contexts and agent-friendly operations where they improve real workflows.
 - [ ] Public access, metadata, structured discovery, and search indexing for eligible tools.
@@ -52,3 +54,4 @@ This checklist tracks the continuing tool improvement and public distribution wo
 | 2026-12-07 | Public Tools directory and registry sitemap | TypeScript and `git diff --check` pass. Rendered desktop/mobile review completed. Sitemap generated 71 unique URLs. New-tab test passed; landing regression passed for desktop/mobile and both themes (4 cases). |
 | 2026-12-07 | Per-tool development metadata baseline | Added 65 tool files and compact index under `docs/tools/metadata`; `pnpm check:tool-metadata` verifies registry parity. Official reference links and review hypotheses are recorded; individual code audits remain open. |
 | 2026-12-07 | Static route/export audit | `NEXT_OUTPUT=export NEXT_PUBLIC_LYCIUM_BASE_PATH=/Lycium pnpm --filter @lycium/web build`, `pnpm verify:pages-export`, and `pnpm check:tool-metadata` pass; export verifier found all 10 Studios, 55 utilities, native embeds, and checksum-verified hosted library assets. |
+| 2026-12-07 | Shared Open in New Tab action | Shared accessible component is used by utility pages, Quick Tools, and standalone Studio headers. Typecheck passed; 24 Playwright tests passed across desktop/mobile, including target, `rel`, canonical routes, and embedded Atom isolation. Local browser inspection confirmed the action renders in Atom Studio and Ohm’s Law Calculator. |

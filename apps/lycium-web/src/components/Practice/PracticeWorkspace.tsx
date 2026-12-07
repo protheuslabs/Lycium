@@ -22,7 +22,7 @@ const exampleDescription = (skill: PracticeConfig, seed: number) => {
   return `Find ${skill.answer.label.toLowerCase()} using ${example.given} ${skill.given.unit} and ${example.factor} ${skill.factor.unit}.`;
 };
 
-export default function PracticeWorkspace() {
+export default function PracticeWorkspace({ standaloneHref }: { standaloneHref?: string } = {}) {
   const auth = useSupabaseCourseAuth();
   const [session, setSession] = useState(() => startSession([initial]));
   const [ready, setReady] = useState(false);
@@ -135,7 +135,7 @@ export default function PracticeWorkspace() {
     ...session.skills.filter(item => !practiceCatalog.some(entry => entry.id === item.id))];
   const exampleSkill = options.find(item => selected.includes(item.id));
   return <>
-    <ToolWorkspaceHeader title="Practice Studio" backHref="/practice" backLabel={preview || finished ? "Practice library" : "Exit practice"} />
+    <ToolWorkspaceHeader title="Practice Studio" standaloneHref={standaloneHref} backHref="/practice" backLabel={preview || finished ? "Practice library" : "Exit practice"} />
     <main className="practice-workspace practice-focused">
       {!ready ? <section className="practice-problem practice-loading" aria-busy="true" aria-label="Loading practice"><Skeleton height="1rem" width="28%"/><Skeleton height="1.5rem" width="50%"/><SkeletonText lines={3}/><Skeleton height="10rem"/><span className="sr-only" role="status">Loading practice</span></section> : preview ? <section className="practice-prompt practice-preview">
       <p>Practice / {exampleSkill?.category ?? initial.category}</p>

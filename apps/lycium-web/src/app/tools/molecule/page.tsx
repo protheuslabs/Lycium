@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function MoleculePage() {
   return <div className="molecule-workspace">
     <a className="skip-link" href="#main-content">Skip to molecular workspace</a>
-    <ToolWorkspaceHeader title="Molecule Studio" /><InstrumentReturnButton tool="molecule"/>
+    <ToolWorkspaceHeader title="Molecule Studio" standaloneHref="/tools/molecule" /><InstrumentReturnButton tool="molecule"/>
     <main id="main-content" tabIndex={-1} className="molecule-workspace-main">
       <ToolFrame fill className="molecule-tool-frame"><MoleculeStudio /></ToolFrame>
     </main>

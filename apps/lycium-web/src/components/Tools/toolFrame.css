@@ -56,6 +56,9 @@
 .tool-workspace-back:hover { color: #fff; }
 
 .tool-workspace-header-actions { position: relative; z-index: 50; display: flex; align-items: center; gap: .4rem; margin-left: auto; }
+.tool-open-new-tab { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 30px; padding: .35rem .55rem; border: 1px solid var(--lycium-color-border, #42494f); border-radius: 6px; color: var(--lycium-color-text, #f7faf9); background: var(--lycium-color-surface-raised, #252b30); text-decoration: none; font: 600 .75rem Manrope,Arial,sans-serif; white-space: nowrap; }
+.tool-open-new-tab:hover { background: var(--lycium-color-surface-hover, #343b42); }
+.tool-open-new-tab:focus-visible { outline: 2px solid var(--lycium-color-accent, #75a9e8); outline-offset: 2px; }
 .tool-workspace-header-actions:empty { display: none; }
 .tool-workspace-header .sandbox-file-actions { margin-left: 0; }
 .tool-workspace-header .sandbox-file-menu > summary { color: #f7faf9; }

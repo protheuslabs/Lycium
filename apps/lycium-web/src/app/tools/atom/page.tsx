@@ -6,4 +6,4 @@ import InstrumentReturnButton from "../../../components/Sandbox/InstrumentReturn
 
 export const metadata: Metadata = { title:"Atom Studio | Atomic Structure & Electron Configuration | Lycium",description:"Construct atoms, isotopes, ions, electron configurations, and orbital box diagrams in an interactive scientific workspace." };
 
-export default function AtomStudioPage(){return <div className="atom-workspace"><a className="skip-link" href="#main-content">Skip to atomic workspace</a><ToolWorkspaceHeader title="Atom Studio"/><InstrumentReturnButton tool="atom"/><main id="main-content" tabIndex={-1} className="atom-workspace-main"><ToolFrame fill className="atom-tool-frame"><AtomStudio/></ToolFrame></main></div>}
+export default function AtomStudioPage(){return <div className="atom-workspace"><a className="skip-link" href="#main-content">Skip to atomic workspace</a><ToolWorkspaceHeader title="Atom Studio" standaloneHref="/tools/atom"/><InstrumentReturnButton tool="atom"/><main id="main-content" tabIndex={-1} className="atom-workspace-main"><ToolFrame fill className="atom-tool-frame"><AtomStudio/></ToolFrame></main></div>}

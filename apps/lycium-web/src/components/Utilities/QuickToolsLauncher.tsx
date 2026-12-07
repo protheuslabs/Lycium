@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createPortal } from "react-dom";
-import { ArrowLeft, ArrowUpRight, Grip, Search, Settings2, X } from "lucide-react";
+import { ArrowLeft, Grip, Search, Settings2, X } from "lucide-react";
+import ToolOpenInNewTab from "../Tools/ToolOpenInNewTab";
 import { UTILITY_REGISTRY, getContextualUtilityIds, getUtility } from "./utilityRegistry";
 import { DEFAULT_QUICK_TOOLS_PREFERENCES, orderQuickTools, readQuickToolsPreferences, recordQuickToolUse, writeQuickToolsPreferences, type QuickToolsPreferences } from "./quickToolsPreferences";
 import PinnedUtilitiesControl from "./PinnedUtilitiesControl";
@@ -96,7 +97,7 @@ export default function QuickToolsLauncher({ recommendations = [], initialUtilit
     {open && typeof document !== "undefined" && createPortal(<div className="quick-tools-overlay" onPointerDown={event => { if (event.target === event.currentTarget) close(); }}>
       <div ref={panelRef} className={`quick-tools-popover${activeUtility ? " has-utility" : ""}`} role="dialog" aria-label={activeUtility ? activeUtility.name : customizing ? "Customize Quick Tools" : "Quick Tools"} style={{ top: panelPosition.top, right: panelPosition.right }}>
         {activeUtility ? <>
-          <header className="quick-tools-popover-header"><button type="button" className="quick-tools-back" aria-label="Back to Quick Tools" onClick={() => setActiveUtilityId(null)}><ArrowLeft size={17}/></button><activeUtility.icon size={18}/><h2>{activeUtility.name}</h2><Link href={activeUtility.route} target="_blank" rel="noopener noreferrer" title={`Open ${activeUtility.name} in a new tab`} aria-label={`Open ${activeUtility.name} in a new tab`} onClick={close}><ArrowUpRight size={17}/></Link><button type="button" aria-label="Close utility" title="Close" onClick={close}><X size={17}/></button></header>
+          <header className="quick-tools-popover-header"><button type="button" className="quick-tools-back" aria-label="Back to Quick Tools" onClick={() => setActiveUtilityId(null)}><ArrowLeft size={17}/></button><activeUtility.icon size={18}/><h2>{activeUtility.name}</h2><ToolOpenInNewTab href={activeUtility.route} name={activeUtility.name} className="quick-tools-open-tab" onClick={close}/><button type="button" aria-label="Close utility" title="Close" onClick={close}><X size={17}/></button></header>
           <div className="quick-tools-utility-body"><activeUtility.component initialInput={initialInput} initialCategory={initialCategory} onResult={onResult}/></div>
         </> : customizing ? <>
           <header className="quick-tools-popover-header"><button type="button" className="quick-tools-back" aria-label="Back to Quick Tools" onClick={() => setCustomizing(false)}><ArrowLeft size={17}/></button><Settings2 size={18}/><h2>Customize Quick Tools</h2><button type="button" aria-label="Close Quick Tools" onClick={close}><X size={17}/></button></header>
