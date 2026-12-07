@@ -192,7 +192,7 @@ test("catalog controls support keyboard navigation and modal focus", async ({ pa
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog", { name: "Create Course" })).toHaveCount(0);
 });
-test("settings modal and course shell survive route changes", async ({ page }) => {
+test("settings changes persist as the learner enters the course shell", async ({ page }) => {
   await mockEmptyAiConnection(page);
   await seedReadyForReviewCourse(page);
   await page.goto("/Lycium/catalog");
@@ -208,8 +208,6 @@ test("settings modal and course shell survive route changes", async ({ page }) =
   await firstCourse.click();
   await page.getByRole("button", { name: "Start course", exact: true }).click();
   await expect(page.locator(".content-view")).toBeVisible();
-  await openSiteSettings(page);
-  await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
-  await page.getByRole("button", { name: /close settings/i }).click();
   await expect(page).toHaveURL(/\/Lycium\/courses\//);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });

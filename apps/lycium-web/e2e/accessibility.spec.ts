@@ -82,4 +82,9 @@ test("primary dialogs keep modal semantics under keyboard navigation", async ({ 
   await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog", { name: "Settings" })).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Log in", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Sign in to Lycium" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "Sign in to Lycium" })).toHaveCount(0);
 });

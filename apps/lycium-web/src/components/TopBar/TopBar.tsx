@@ -63,7 +63,7 @@ export default function TopBar({ onOpenCatalog, onOpenSettings, currentPage, aut
               <QuickToolsLauncher className="top-bar-tool" />
             </>}
             {!auth?.restoring && auth && <button className="top-bar-login" type="button" onClick={requestAccountOpen}>{auth.session ? <UserRound size={17} aria-hidden="true" /> : <LogIn size={17} aria-hidden="true" />}{auth.session ? "Account" : "Log in"}</button>}
-            {auth?.session && <SiteOptions onOpenSettings={onOpenSettings} auth={auth} />}
+            {auth && !auth.restoring && <SiteOptions onOpenSettings={onOpenSettings} auth={auth} />}
           </div>
         </div>
       </header>
