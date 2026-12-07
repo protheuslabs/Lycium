@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { Atom, Calculator, Ruler, FlaskConical, Scale, Percent, Divide, Sigma, Superscript, SquareFunction } from "lucide-react";
+import { Activity, Atom, Calculator, Ruler, FlaskConical, Scale, Percent, Divide, Sigma, Superscript, SquareFunction, Triangle } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import ScientificCalculator from "./ScientificCalculator";
 import UnitConverter from "./UnitConverter";
@@ -7,6 +7,7 @@ import ElementLookup from "./ElementLookup";
 import type { UnitCategory } from "./utilityModel";
 import { DilutionUtility, EquationBalancerUtility, MolarMassUtility, MolarityUtility, MoleMassUtility } from "./ChemistryUtilities";
 import { FractionCalculatorUtility, PercentageCalculatorUtility, QuadraticSolverUtility, ScientificNotationUtility, SignificantFiguresUtility } from "./MathUtilities";
+import { DescriptiveStatisticsUtility, MatrixCalculatorUtility, ProbabilityDistributionUtility, SimultaneousEquationUtility, VectorCalculatorUtility } from "./MathAnalysisUtilities";
 
 export type UtilityComponentProps = {
   initialInput?: string;
@@ -39,6 +40,11 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "scientific-notation", name: "Scientific Notation Converter", description: "Convert values to standard, scientific, and engineering notation.", subject: "Mathematics", route: "/utilities/scientific-notation", icon: Superscript, component: ScientificNotationUtility, recommendations: ["orvane", "reaction"] },
   { id: "significant-figures", name: "Significant Figures Calculator", description: "Count, round, and calculate with significant-figure precision rules.", subject: "Mathematics", route: "/utilities/significant-figures", icon: Sigma, component: SignificantFiguresUtility, recommendations: ["orvane", "reaction"] },
   { id: "quadratic-solver", name: "Quadratic Equation Solver", description: "Solve quadratic equations with real or complex roots.", subject: "Mathematics", route: "/utilities/quadratic-solver", icon: SquareFunction, component: QuadraticSolverUtility, recommendations: ["orvane", "practice"] },
+  { id: "simultaneous-equations", name: "Simultaneous Equation Solver", description: "Solve small systems of linear equations and identify dependent or inconsistent systems.", subject: "Mathematics", route: "/utilities/simultaneous-equations", icon: Calculator, component: SimultaneousEquationUtility, recommendations: ["orvane", "practice"] },
+  { id: "matrix-calculator", name: "Matrix Calculator", description: "Add, multiply, transpose, and find determinants or inverses of small matrices.", subject: "Mathematics", route: "/utilities/matrix-calculator", icon: Sigma, component: MatrixCalculatorUtility, recommendations: ["orvane"] },
+  { id: "vector-calculator", name: "Vector Calculator", description: "Calculate vector magnitude, normalization, products, and angles in 3D.", subject: "Mathematics", route: "/utilities/vector-calculator", icon: Triangle, component: VectorCalculatorUtility, recommendations: ["orvane", "reaction"] },
+  { id: "descriptive-statistics", name: "Descriptive Statistics Calculator", description: "Summarize numerical data with center, spread, modes, and quartiles.", subject: "Mathematics", route: "/utilities/descriptive-statistics", icon: Sigma, component: DescriptiveStatisticsUtility, recommendations: ["orvane", "practice"] },
+  { id: "probability-distributions", name: "Probability Distribution Calculator", description: "Explore common discrete and continuous probability distributions.", subject: "Mathematics", route: "/utilities/probability-distributions", icon: Activity, component: ProbabilityDistributionUtility, recommendations: ["orvane", "practice"] },
 ];
 
 export function getUtility(id: string): UtilityEntry | undefined {

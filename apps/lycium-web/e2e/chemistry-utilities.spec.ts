@@ -39,6 +39,10 @@ test("chemistry utilities are searchable and usable in the Quick Tools popup", a
   await page.getByRole("button", { name: "Open Fraction Calculator", exact: true }).click();
   const fractionDialog = page.getByRole("dialog", { name: "Fraction Calculator" });
   await expect(fractionDialog.locator(".utility-chem-result output")).toHaveText("2 1/4 = 2.25");
+  await fractionDialog.getByRole("button", { name: "Back to Quick Tools" }).click();
+  await page.getByRole("textbox", { name: "Search utilities" }).fill("matrix calculator");
+  await page.getByRole("button", { name: "Open Matrix Calculator", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Matrix Calculator" }).locator(".utility-chem-result output")).toContainText("19");
 });
 
 test("math utilities calculate reference results and validate edge cases", async ({ page }) => {
@@ -74,6 +78,43 @@ test("math utilities calculate reference results and validate edge cases", async
 
 test("math utility layouts fit desktop and narrow viewports", async ({ page }) => {
   for (const utility of ["fraction-calculator", "percentage-calculator", "scientific-notation", "significant-figures", "quadratic-solver"]) {
+    await page.goto(`/Lycium/utilities/${utility}`);
+    await expect(page.locator(".utility-page-workspace")).toBeInViewport();
+    expect(await page.locator("body").evaluate(element => element.scrollWidth <= window.innerWidth), `${utility} should not overflow horizontally`).toBe(true);
+  }
+});
+
+test("analysis utilities produce reference results and report invalid cases", async ({ page }) => {
+  await page.goto("/Lycium/utilities/simultaneous-equations");
+  await expect(page.locator(".utility-chem-result output")).toHaveText("x1 = 1; x2 = 2");
+  await page.getByLabel("Augmented matrix (one equation per row)").fill("1,1,3;2,2,7");
+  await expect(page.locator(".utility-chem-result output")).toHaveText("No solution.");
+
+  await page.goto("/Lycium/utilities/matrix-calculator");
+  await expect(page.locator(".utility-chem-result output")).toHaveText(/19\s+22\s+43\s+50/);
+  await page.getByLabel("Operation").selectOption("inverse");
+  await expect(page.locator(".utility-chem-result output")).toHaveText(/-2\s+1\s+1\.5\s+-0\.5/);
+
+  await page.goto("/Lycium/utilities/vector-calculator");
+  await expect(page.locator(".utility-chem-result output")).toHaveText("90°");
+  await page.getByLabel("Operation").selectOption("cross");
+  await expect(page.locator(".utility-chem-result output")).toHaveText("0, 0, 1");
+
+  await page.goto("/Lycium/utilities/descriptive-statistics");
+  await expect(page.locator(".utility-chem-result output")).toContainText("Mean: 5");
+  await expect(page.locator(".utility-chem-result output")).toContainText("Population variance: 4");
+
+  await page.goto("/Lycium/utilities/probability-distributions");
+  await expect(page.locator(".utility-math-value output").nth(0)).toHaveText("0.24197072");
+  await page.locator(".utility-chemistry select").selectOption("binomial");
+  await expect(page.locator(".utility-math-value output").nth(0)).toHaveText("0.24609375");
+  await page.locator(".utility-chemistry select").selectOption("normal");
+  await page.getByLabel("Standard deviation (σ)", { exact: true }).fill("0");
+  await expect(page.locator(".utility-chemistry [role='alert']")).toContainText("greater than zero");
+});
+
+test("analysis utility layouts fit desktop and narrow viewports", async ({ page }) => {
+  for (const utility of ["simultaneous-equations", "matrix-calculator", "vector-calculator", "descriptive-statistics", "probability-distributions"]) {
     await page.goto(`/Lycium/utilities/${utility}`);
     await expect(page.locator(".utility-page-workspace")).toBeInViewport();
     expect(await page.locator("body").evaluate(element => element.scrollWidth <= window.innerWidth), `${utility} should not overflow horizontally`).toBe(true);
