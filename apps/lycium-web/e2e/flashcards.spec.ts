@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect,test,type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
 const path = "/Lycium/tools/flashcards";
@@ -11,7 +11,7 @@ async function reveal(page: Page) { await page.getByRole("button", { name: "Reve
 
 test("completes, restarts, and reviews only this round's missed cards", async ({ page }) => {
   await sample(page);
-  await reveal(page); await page.getByRole("button", { name: "Needs review", exact: false }).click();
+  await reveal(page); await page.getByRole("button", { name: /^Still learning/ }).click();
   await reveal(page); await page.getByRole("button", { name: "Know it", exact: false }).click();
   await reveal(page); await page.getByRole("button", { name: "Know it", exact: false }).click();
   await expect(page.getByRole("heading", { name: "Round complete" })).toBeFocused();

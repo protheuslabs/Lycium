@@ -21,12 +21,13 @@ export type AtomStudioProps = {
   initialDocument?: AtomicDocument;
   transitionDocument?: AtomicDocument;
   transitionSequence?: number;
+  transitionInstant?: boolean;
   initialView?: "construction" | "configuration";
   assistance?: AtomAssistancePreset | Partial<AtomAssistance>;
   onChange?: (document: AtomicDocument) => void;
 };
 
-export default function AtomStudio({ mode = "standalone", initialDocument, transitionDocument, transitionSequence, initialView = "construction", assistance: assistanceOption, onChange }: AtomStudioProps) {
+export default function AtomStudio({ mode = "standalone", initialDocument, transitionDocument, transitionSequence, transitionInstant = false, initialView = "construction", assistance: assistanceOption, onChange }: AtomStudioProps) {
   const readonly = mode === "readonly";
   const assistance = resolveAtomAssistance(mode, assistanceOption);
   const history = useDocumentHistory(initialDocument??(mode==="standalone"?(consumeStagedInstrumentDocument("atom") as AtomicDocument|null)??EMPTY_ATOM:EMPTY_ATOM), { onChange });
@@ -44,11 +45,11 @@ export default function AtomStudio({ mode = "standalone", initialDocument, trans
     try { target = parseAtomicDocument(transitionDocument); } catch { return; }
     lastTransition.current = transitionSequence;
     const from = historyRef.current.document;
-    setTransitionFrom(from);
+    setTransitionFrom(transitionInstant ? null : from);
     historyRef.current.commit(target);
-    const timer = window.setTimeout(() => setTransitionFrom(null), 560);
-    return () => window.clearTimeout(timer);
-  }, [transitionDocument, transitionSequence]);
+    const timer = transitionInstant ? undefined : window.setTimeout(() => setTransitionFrom(null), 560);
+    return () => { if (timer !== undefined) window.clearTimeout(timer); };
+  }, [transitionDocument, transitionInstant, transitionSequence]);
   useEffect(()=>mode === "standalone" ? registerInstrumentDocumentProvider("atom",()=>documentProviderRef.current) : undefined,[mode]);
   useEffect(()=>{if(mode==="standalone")publishInstrumentDocument("atom",history.document)},[history.document,mode]);
   const clear = () => !readonly && history.commit(EMPTY_ATOM);

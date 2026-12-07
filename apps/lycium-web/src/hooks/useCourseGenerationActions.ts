@@ -2,85 +2,43 @@
 
 import { academicDirectoryRepository } from "../components/AcademicDirectory/academicDirectoryRepository";
 import { libraryRepository } from "../components/Library/libraryRepository";
-import { useCallback, useEffect, useRef, useState } from "react";
-import type { Dispatch, FormEvent, SetStateAction } from "react";
+import { useCallback,useEffect,useRef,useState } from "react";
+import type { Dispatch,FormEvent,SetStateAction } from "react";
 import sourceRecordsData from "../courseData/sourceRecords";
 import type { CourseEntry } from "../courseTypes";
 import type {
-  LyciumCourseGenerationJob,
-  LyciumGeneratedCourseRecord,
-  LyciumGenerationInputFilePayload,
+LyciumCourseGenerationJob,
+LyciumGeneratedCourseRecord
 } from "@lycium/contracts";
 import { lyciumApi } from "../runtime/appRuntime";
 import { useSupabaseCourseAuth } from "./useSupabaseCourseAuth";
 import { hostedSupabaseEducationalArtifactRepository } from "../runtime/supabaseEducationalArtifactRepository";
 import { persistCourseArtifactsForPublication } from "../runtime/persistCourseArtifacts";
-import { formatCourseValidationErrors, validateCourseEntry } from "../utils/courseValidation";
+import { formatCourseValidationErrors,validateCourseEntry } from "../utils/courseValidation";
 import { queueCourseSourceGapSuggestion } from "../utils/courseSourceGaps";
 import {
-  courseGenerationFailureMessage,
-  courseGenerationSpecificStatusMessage,
-  courseGenerationWorkingTitle,
-  generatedCourseRecordFromJob,
-  humanReadableCourseGenerationError,
-  isActiveCourseGenerationJob,
-  recoverableCourseGenerationJobId,
+courseGenerationFailureMessage,
+courseGenerationSpecificStatusMessage,
+courseGenerationWorkingTitle,
+generatedCourseRecordFromJob,
+humanReadableCourseGenerationError,
+isActiveCourseGenerationJob,
+recoverableCourseGenerationJobId,
 } from "../utils/courseGenerationJobs";
+import { generationWorkflowMessage,readActiveGenerationJobId,writeActiveGenerationJobId,clearActiveGenerationJobId,fileToGenerationPayload } from "./useCourseGenerationActionsHelpers";
+export { fileToGenerationPayload } from "./useCourseGenerationActionsHelpers";
+
 
 type CourseClassification = {
   category: string;
   department: string;
 };
-
-const ACTIVE_COURSE_GENERATION_JOB_STORAGE_KEY = "lycium.activeCourseGenerationJobId";
 const COURSE_GENERATION_POLL_INTERVAL_MS = 2500;
 
 type PollCourseGenerationOptions = {
   clearPromptOnComplete?: boolean;
   openOnComplete?: boolean;
 };
-
-function generationWorkflowMessage(job: LyciumCourseGenerationJob): string {
-  const status = job.workflow_status;
-  const message = status && typeof status === "object" && "message" in status ? status.message : null;
-  return typeof message === "string" && message.trim()
-    ? message
-    : job.message || job.current_stage || "Generating course...";
-}
-
-function readActiveGenerationJobId(): string | null {
-  if (typeof window === "undefined") return null;
-  return window.localStorage.getItem(ACTIVE_COURSE_GENERATION_JOB_STORAGE_KEY);
-}
-
-function writeActiveGenerationJobId(jobId: string | number): void {
-  if (typeof window === "undefined") return;
-  window.localStorage.setItem(ACTIVE_COURSE_GENERATION_JOB_STORAGE_KEY, String(jobId));
-}
-
-function clearActiveGenerationJobId(jobId?: string | number): void {
-  if (typeof window === "undefined") return;
-  if (jobId === undefined || window.localStorage.getItem(ACTIVE_COURSE_GENERATION_JOB_STORAGE_KEY) === String(jobId)) {
-    window.localStorage.removeItem(ACTIVE_COURSE_GENERATION_JOB_STORAGE_KEY);
-  }
-}
-
-export function fileToGenerationPayload(file: File): Promise<LyciumGenerationInputFilePayload> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error(`Could not read ${file.name}.`));
-    reader.onload = () => {
-      const result = typeof reader.result === "string" ? reader.result : "";
-      const base64 = result.includes(",") ? result.split(",").pop() || "" : result;
-      resolve({
-        filename: file.name,
-        mimeType: file.type || "application/octet-stream",
-        base64,
-      });
-    };
-    reader.readAsDataURL(file);
-  });
-}
 
 type UseCourseGenerationActionsArgs = {
   prompt: string;

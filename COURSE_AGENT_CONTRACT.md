@@ -150,3 +150,28 @@ Use the course wrapper only for structural metadata, section titles, navigation,
 - The UI should surface missing-provider or missing-model state before generation rather than submitting requests that cannot reach a configured model.
 
 Section plans may record instructional methods in the generation outline. Choose methods that support the stated objective at the intended depth. During section fill, check the renderer-backed format catalog and available source and asset references. Record a capability gap when a planned method requires an unavailable tool or asset, and identify an instructional alternative when one exists.
+
+### Educational experiences
+
+New artifact-first sections use one of three `sectionType` values. A `lecture`
+references one Slideshow and uses `pageType: learn`. An `assignment` references
+one Assessment application document for active learning. An `assessment`
+references one Assessment application document for evaluation. Both use
+`pageType: apply`. Reading, video, practice, and native tool demonstrations are
+authored inside these artifacts. Preserve legacy section types when reading
+existing courses. Keep substantive narration in slide notes.
+
+Classify Apply intent pedagogically. Scored formative practice remains an
+Assignment; an Assessment is an evaluative activity with an implemented score
+and feedback path. Use `sectionType: assignment` or `assessment` explicitly
+when producing new artifact-first sections. Do not derive that choice only
+from the Assessment document's `grading` flag. Legacy records without an
+intent may use grading as a documented compatibility fallback.
+
+New Slideshow slides may add ordered `lecture.sentences` and validated
+sentence-start `lecture.cues`. The sentence texts concatenate exactly to the
+legacy `notes` script. Cues may replace only the complete native document for
+an existing Atom Studio, Molecule Studio, or Blackboard application lineage;
+they cannot change application identity or permissions. Seek/step playback
+resolves the last authored state at or before the selected sentence. Unaligned
+cached audio must not be used to estimate scene or word timing.

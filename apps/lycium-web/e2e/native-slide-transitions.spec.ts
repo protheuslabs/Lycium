@@ -49,3 +49,18 @@ test("Atom Studio transitions to the exact next valid configuration without repl
   await expect(iframe).toHaveCount(1);
   expect(await frame.locator(".atom-studio").evaluate(element => element.ownerDocument.defaultView?.performance.timeOrigin)).toBe(originalTimeOrigin);
 });
+
+test("Molecule Studio applies authored scene documents in the existing read-only iframe", async ({ page }) => {
+  const water = { version: 1, atoms: [{ id: "o", element: "O", formalCharge: 0, lonePairs: 2, x: 0, y: 0 }, { id: "h1", element: "H", formalCharge: 0, lonePairs: 0, x: -80, y: 45 }, { id: "h2", element: "H", formalCharge: 0, lonePairs: 0, x: 80, y: 45 }], bonds: [{ id: "b1", source: "o", target: "h1", order: 1 }, { id: "b2", source: "o", target: "h2", order: 1 }] };
+  const methane = { version: 1, atoms: [{ id: "c", element: "C", formalCharge: 0, lonePairs: 0, x: 0, y: 0 }, { id: "h1", element: "H", formalCharge: 0, lonePairs: 0, x: 0, y: -85 }, { id: "h2", element: "H", formalCharge: 0, lonePairs: 0, x: 85, y: 0 }, { id: "h3", element: "H", formalCharge: 0, lonePairs: 0, x: 0, y: 85 }, { id: "h4", element: "H", formalCharge: 0, lonePairs: 0, x: -85, y: 0 }], bonds: [{ id: "b1", source: "c", target: "h1", order: 1 }, { id: "b2", source: "c", target: "h2", order: 1 }, { id: "b3", source: "c", target: "h3", order: 1 }, { id: "b4", source: "c", target: "h4", order: 1 }] };
+  const frame = await mountEmbedded(page, "molecule-studio", { moleculeDocument: water });
+  await expect(frame.locator(".molecule-canvas")).toBeVisible();
+  await expect(frame.locator(".molecule-atom")).toHaveCount(3);
+  const iframe = page.locator("iframe[title='Native app under test']");
+  const originalTimeOrigin = await frame.locator(".molecule-canvas").evaluate(element => element.ownerDocument.defaultView?.performance.timeOrigin);
+  await page.evaluate(target => (window as Window & { __testFrame?: HTMLIFrameElement }).__testFrame?.contentWindow?.postMessage({ protocol: 1, type: "transition-to", applicationId: "molecule-studio", config: { moleculeDocument: target }, transitionId: "scene-methane", instant: true }, location.origin), methane);
+  await expect(frame.locator(".molecule-atom")).toHaveCount(5);
+  await expect(frame.locator(".molecule-bond")).toHaveCount(4);
+  await expect(iframe).toHaveCount(1);
+  expect(await frame.locator(".molecule-canvas").evaluate(element => element.ownerDocument.defaultView?.performance.timeOrigin)).toBe(originalTimeOrigin);
+});

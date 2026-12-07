@@ -1,10 +1,13 @@
 import { createBlackboardDocument, createObject, parseBlackboard, resizeObject, type BlackboardAsset, type BlackboardObject, type BlackboardStyle, type TextStyleRun } from "../Blackboard/blackboardModel";
+import { validateLectureScene } from "./lectureScene";
 
 export type SlideLayout = "title" | "title-content" | "two-column" | "blank";
 export type SlideInstrumentObject = { id: string; type: "slide-instrument"; x: number; y: number; width: number; height: number; rotation: number; layer: number; locked: boolean; groupId?: string; style: BlackboardStyle; assetId: string; sourceTool: "periodic-table" | "blackboard"; sourceDocument: unknown; renderOptions: Record<string, unknown>; instanceId: string; lineageId: string };
 export type SlideApplicationObject = { id: string; type: "slide-application"; applicationId: "periodic-table" | "atom-studio" | "molecule-studio" | "blackboard"; config: Record<string, unknown>; interactionMode: "interactive" | "readonly"; permissions: { allowInteraction: boolean; allowAssistance: boolean }; x: number; y: number; width: number; height: number; rotation: number; layer: number; locked: boolean; groupId?: string; style: BlackboardStyle; instanceId: string; lineageId: string };
 export type SlideshowObject = (BlackboardObject | SlideInstrumentObject | SlideApplicationObject) & { instanceId: string; lineageId: string };
-export type SlideshowSlide = { id: string; title: string; layout: SlideLayout; background: string; notes: string; learningObjectives: string[]; transition?: "instant" | "fade"; objects: SlideshowObject[] };
+export type LectureSentence = { id: string; text: string };
+export type LectureSceneCue = { sentenceId: string; targetLineageId: string; state: Record<string, unknown> };
+export type SlideshowSlide = { id: string; title: string; layout: SlideLayout; background: string; notes: string; lecture?: { sentences: LectureSentence[]; cues: LectureSceneCue[] }; learningObjectives: string[]; transition?: "instant" | "fade"; objects: SlideshowObject[] };
 export type SlideshowDocument = { version: 1; id: string; title: string; theme: "scientific-blue" | "midnight" | "paper"; slides: SlideshowSlide[]; assets: BlackboardAsset[]; courseAssociation: { courseId: string; lessonId: string; resourceIds: string[] }; sourceReferences?: unknown[]; authoringMetadata?: Record<string, unknown> };
 export type SlideshowBounds = { x: number; y: number; width: number; height: number };
 export type SlideshowClipboard = { objects: SlideshowObject[]; assets: BlackboardAsset[] };
@@ -141,6 +144,7 @@ export function parseSlideshow(value: unknown): SlideshowDocument {
       if (object.type === "slide-application" && (!(object.applicationId === "periodic-table" || object.applicationId === "atom-studio" || object.applicationId === "molecule-studio" || object.applicationId === "blackboard") || !object.config || typeof object.config !== "object" || Array.isArray(object.config) || JSON.stringify(object.config).length > 24_000 || !(object.interactionMode === "interactive" || object.interactionMode === "readonly") || typeof object.permissions?.allowInteraction !== "boolean" || typeof object.permissions?.allowAssistance !== "boolean")) throw new Error("Presentation contains an invalid embedded application.");
       if ((object.type === "image" || object.type === "instrument") && !doc.assets.some(asset => asset.id === object.assetId)) throw new Error("Presentation refers to a missing visual asset.");
     }
+    validateLectureScene(slide);
     const board = createBlackboardDocument();
     const ordinary = slide.objects.filter(object => object.type !== "slide-instrument" && object.type !== "slide-application");
     parseBlackboard({ ...board, id: slide.id, title: slide.title, objects: ordinary, assets: doc.assets, settings: board.settings });

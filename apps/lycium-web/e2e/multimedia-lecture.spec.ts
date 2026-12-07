@@ -10,6 +10,12 @@ async function openSection(page: import("@playwright/test").Page, label: RegExp)
   await section.click();
 }
 
+async function openModule(page: import("@playwright/test").Page, label: RegExp) {
+  const module = page.getByRole("button", { name: label });
+  if (!(await module.isVisible())) await page.getByRole("button", { name: "Course outline", exact: true }).click();
+  await module.click();
+}
+
 test("artifact-first chemistry instruction and nested Atom Studio activity render responsively", async ({ page }) => {
   await page.goto(`/Lycium/courses/${courseSlug}`);
   await page.getByRole("button", { name: "Start course" }).click();
@@ -25,6 +31,15 @@ test("artifact-first chemistry instruction and nested Atom Studio activity rende
   await expect(lecture.getByRole("region", { name: "Atomic Identity, Isotopes, and Ions presentation" })).toBeVisible();
   await expect(lecture.getByRole("heading", { name: "Atomic Identity, Isotopes, and Ions" })).toBeVisible();
   await expect(lecture.getByLabel(/Transcript for A count that identifies an element/)).toContainText("number of protons in its nucleus");
+  await lecture.getByRole("button", { name: "Follow script" }).click();
+  const lectureNavigation = lecture.getByRole("navigation", { name: "Lecture slide navigation" });
+  await lectureNavigation.getByRole("button", { name: "Next sentence" }).click();
+  const activeSentence = lecture.locator('.course-slideshow-sentences button[aria-current="step"]');
+  await expect(activeSentence).toContainText("The answer is not its mass");
+  await lecture.getByRole("button", { name: "Captions" }).click();
+  await expect(lecture.locator(".course-slideshow-caption")).toContainText("The answer is not its mass");
+  await lectureNavigation.getByRole("button", { name: "Previous sentence" }).click();
+  await expect(lecture.locator('.course-slideshow-sentences button[aria-current="step"]')).toContainText("Begin with the question");
   expect(await lecture.locator(".course-slideshow-transcript").evaluate(node => Number.parseFloat(getComputedStyle(node).fontSize))).toBeGreaterThanOrEqual(16);
   expect(await lecture.getByRole("button", { name: "Next slide" }).evaluate(node => node.getBoundingClientRect().height)).toBeGreaterThanOrEqual(40);
   await lecture.getByLabel("Choose slide").selectOption({ label: "3. Carbon-12 and carbon-14" });
@@ -55,7 +70,7 @@ test("artifact-first chemistry instruction and nested Atom Studio activity rende
 test("CHEM 1210 electronic structure lecture, native explorations, and assessment render in course context", async ({ page }) => {
   await page.goto(`/Lycium/courses/${courseSlug}`);
   await page.getByRole("button", { name: "Start course" }).click();
-  await page.getByRole("button", { name: /Module 3: Electronic Structure and Periodicity/ }).click();
+  await openModule(page, /Module 3: Electronic Structure and Periodicity/);
   await openSection(page, /Electronic Structure and Periodicity — 50-minute instructional lecture/);
 
   const presentationFrame = page.locator('iframe[title="Lecture: Electronic Structure and Periodicity — General Chemistry I"]');
@@ -152,7 +167,7 @@ test("lecture narration reads the slide script, resumes, and advances automatica
 
   await page.goto(`/Lycium/courses/${courseSlug}`);
   await page.getByRole("button", { name: "Start course" }).click();
-  await page.getByRole("button", { name: /Module 3: Electronic Structure and Periodicity/ }).click();
+  await openModule(page, /Module 3: Electronic Structure and Periodicity/);
   await openSection(page, /Electronic Structure and Periodicity — 50-minute instructional lecture/);
   const lecture = page.frameLocator('iframe[title="Lecture: Electronic Structure and Periodicity — General Chemistry I"]');
   const lectureFrame = page.locator('iframe[title="Lecture: Electronic Structure and Periodicity — General Chemistry I"]');

@@ -228,6 +228,24 @@ def _presentation_validation(document: dict[str, Any]) -> dict[str, Any]:
     return {"valid": not errors, "errors": errors}
 
 
+def _materialize_lecture_sentences(document: dict[str, Any]) -> None:
+    """Keep a stable sentence index for new presentations while preserving old notes."""
+    for slide in document.get("slides", []):
+        if not isinstance(slide, dict):
+            continue
+        lecture = slide.get("lecture")
+        if isinstance(lecture, dict) and isinstance(lecture.get("sentences"), list):
+            slide["notes"] = "".join(str(item.get("text") or "") for item in lecture["sentences"] if isinstance(item, dict))
+            lecture.setdefault("cues", [])
+            continue
+        notes = str(slide.get("notes") or "")
+        # Split only at plausible sentence boundaries. In particular, do not
+        # split decimal/scientific notation where punctuation has no following space.
+        parts = re.split(r"(?<=[.!?])(?=\s+[A-Z0-9“\"'(\[])", notes)
+        sentences = [{"id": f"sentence-{index}", "text": text} for index, text in enumerate(parts, start=1) if text.strip()]
+        slide["lecture"] = {"sentences": sentences, "cues": []}
+
+
 def _assessment_validation(document: dict[str, Any]) -> dict[str, Any]:
     errors = sorted(Draft202012Validator(_ASSESSMENT_SCHEMA).iter_errors(document), key=lambda error: list(error.absolute_path))
     messages = [f"{'/'.join(map(str, error.absolute_path))}: {error.message}" for error in errors[:30]]
@@ -295,7 +313,10 @@ def _messages(kind: Literal["slideshow", "assessment"], request: ArtifactAuthori
         "available_educational_applications": [
             {"id": "periodic-table", "capabilities": ["inspect selected elements", "compare element properties", "explore periodic trends"], "supported_config": {"selectedSymbols": "up to three element symbols", "initialTab": ["properties", "electrons", "trends", "compare"]}},
             {"id": "atom-studio", "capabilities": ["inspect atomic structure", "configure protons, neutrons, and electrons"], "supported_config": {"atomDocument": "validated atom document v1", "atomMode": ["guided", "independent", "assessment"]}},
+            {"id": "molecule-studio", "capabilities": ["display or construct a molecular structure"], "supported_config": {"moleculeDocument": "validated molecule document v1 with stable atom and bond IDs"}},
+            {"id": "blackboard", "capabilities": ["display a validated scientific drawing"], "supported_config": {"blackboardDocument": "validated Blackboard document v1"}},
         ],
+        "lecture_scene_rule": "For every new Slideshow slide, return lecture.sentences as ordered {id,text} entries. Preserve all substantive notes verbatim across those sentences, including whitespace, so concatenating their text equals notes. Return lecture.cues as sentence-start state changes only when a visual change materially helps the explanation. Each cue may target one slide-application lineage and may contain exactly the matching complete document key (atomDocument, moleculeDocument, or blackboardDocument); never set permissions or application identity in a cue. Keep application lineage IDs stable across the slide and all scene cues. Do not invent intermediate scientific states or cues where no native application supports the concept.",
     }
     if kind == "slideshow" and request.instructional_duration_minutes is not None:
         low = round(request.instructional_duration_minutes * request.narration_proportion * request.speaking_rate_min)
@@ -310,7 +331,7 @@ def _messages(kind: Literal["slideshow", "assessment"], request: ArtifactAuthori
     if kind == "slideshow":
         context["required_document_shape"] = {
             "version": 1, "id": "stable-non-empty-id", "title": request.title or "Presentation title",
-            "theme": "scientific-blue", "slides": [{"id": "unique-slide-id", "title": "Slide title", "layout": "title-content", "background": "#ffffff", "notes": "Substantive teaching script", "learningObjectives": request.objectives, "objects": [{"id": "unique-object-id", "instanceId": "unique-instance-id", "lineageId": "stable-lineage-id", "type": "text", "x": 80, "y": 150, "width": 1100, "height": 90, "rotation": 0, "layer": 0, "locked": False, "style": {"stroke": "#18345a", "fill": "transparent", "strokeWidth": 0, "opacity": 1, "dash": "solid", "fontSize": 34, "fontWeight": 600, "fontFamily": "sans-serif", "textAlign": "left"}, "text": "Concise visible text"}]}], "assets": [],
+            "theme": "scientific-blue", "slides": [{"id": "unique-slide-id", "title": "Slide title", "layout": "title-content", "background": "#ffffff", "notes": "Substantive teaching script", "lecture": {"sentences": [{"id": "sentence-1", "text": "Substantive teaching script"}], "cues": []}, "learningObjectives": request.objectives, "objects": [{"id": "unique-object-id", "instanceId": "unique-instance-id", "lineageId": "stable-lineage-id", "type": "text", "x": 80, "y": 150, "width": 1100, "height": 90, "rotation": 0, "layer": 0, "locked": False, "style": {"stroke": "#18345a", "fill": "transparent", "strokeWidth": 0, "opacity": 1, "dash": "solid", "fontSize": 34, "fontWeight": 600, "fontFamily": "sans-serif", "textAlign": "left"}, "text": "Concise visible text"}]}], "assets": [],
         }
     else:
         context["required_document_shape"] = {
@@ -358,6 +379,7 @@ def generate_educational_artifact(
         parsed.setdefault("id", f"{kind}-{uuid4()}")
         if kind == "slideshow":
             parsed.setdefault("assets", [])
+            _materialize_lecture_sentences(parsed)
             # courseAssociation is optional for standalone documents and is normalized by the web parser.
             validation = _presentation_validation(parsed)
         else:

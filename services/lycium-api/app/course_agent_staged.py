@@ -6,6 +6,7 @@ from typing import Callable
 from pydantic import ValidationError
 
 from app.config import SETTINGS
+from app.course_agent_staged_materialization import materialize_staged_course
 from app.course_agent_assembly import (
     CourseGenerationCheckpoint,
     _base_agent_trace,
@@ -57,193 +58,14 @@ from app.source_corpus import compile_generation_source_corpus
 from app.course_agent_source_context import build_source_context_index, compact_source_context_for_stage, source_context_index_summary
 from app.source_packet_quality_gate import source_packet_quality_gate
 
-CourseGenerationWorkflowStatus = Callable[[dict], None]
-
-
-def _emit_workflow_status(
-    on_workflow_status: CourseGenerationWorkflowStatus | None,
-    *,
-    stage: str,
-    trace: dict,
-    progress: float | None = None,
-    detail: str | None = None,
-) -> None:
-    if on_workflow_status is None:
-        return
-    payload: dict = {"stage": stage, "trace": trace}
-    if progress is not None:
-        payload["progress"] = progress
-    if detail:
-        payload["detail"] = detail
-    on_workflow_status(payload)
-
-
-def _list_items(value: object) -> list[dict]:
-    return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
-
-
-def _list_strings(value: object) -> list[str]:
-    return [str(item).strip() for item in value if str(item).strip()] if isinstance(value, list) else []
-
-
-def _unique_strings(values: list[object], *, limit: int | None = None) -> list[str]:
-    rows: list[str] = []
-    seen: set[str] = set()
-    for value in values:
-        clean = str(value or "").strip()
-        key = clean.lower()
-        if not clean or key in seen:
-            continue
-        rows.append(clean)
-        seen.add(key)
-        if limit is not None and len(rows) >= limit:
-            break
-    return rows
-
-
-def _apply_course_template_coverage_to_modules(module_outlines: list[dict], course_template: dict | None) -> list[dict]:
-    checklist = (
-        course_template.get("courseCoverageChecklist")
-        if isinstance(course_template, dict) and isinstance(course_template.get("courseCoverageChecklist"), dict)
-        else {}
-    )
-    required_items = _list_items(checklist.get("requiredItems"))
-    if not module_outlines or not required_items:
-        return module_outlines
-
-    required_ids = [str(item.get("id") or "").strip() for item in required_items if str(item.get("id") or "").strip()]
-    assigned_ids = {
-        item_id
-        for module in module_outlines
-        for item_id in _list_strings(module.get("assignedCoverageItemIds"))
-    }
-    missing_items = [item for item in required_items if str(item.get("id") or "").strip() and str(item.get("id")).strip() not in assigned_ids]
-    if not missing_items:
-        return module_outlines
-
-    modules = [dict(module) for module in module_outlines]
-    module_count = len(modules)
-    for module_index, module in enumerate(modules):
-        start = module_index * len(missing_items) // module_count
-        end = (module_index + 1) * len(missing_items) // module_count
-        bucket = missing_items[start:end]
-        if not bucket:
-            continue
-        bucket_ids = [str(item.get("id")) for item in bucket if str(item.get("id") or "").strip()]
-        bucket_terms = _unique_strings(
-            [
-                *(item.get("title") for item in bucket),
-                *(
-                    term
-                    for item in bucket
-                    for term in (item.get("mustTeach") if isinstance(item.get("mustTeach"), list) else [])
-                ),
-            ],
-            limit=16,
-        )
-        module["assignedCoverageItemIds"] = _unique_strings([*_list_strings(module.get("assignedCoverageItemIds")), *bucket_ids])
-        module["coverageMustTeach"] = _unique_strings([*_list_strings(module.get("coverageMustTeach")), *bucket_terms], limit=20)
-        module["concept_keywords"] = _unique_strings([*_list_strings(module.get("concept_keywords") or module.get("conceptKeywords")), *bucket_terms], limit=20)
-        module["coverageAllocationStatus"] = "assigned"
-    if required_ids:
-        for module in modules:
-            module.setdefault("coverageChecklistContract", checklist.get("contractVersion"))
-    return modules
-
-
-def _lesson_sections_for_stage_reports(module: dict) -> list[dict]:
-    sections = module.get("sections") if isinstance(module.get("sections"), list) else []
-    return [
-        section
-        for section in sections
-        if isinstance(section, dict)
-        and str(section.get("pageType") or "learn") == "learn"
-        and str(section.get("sectionType") or "lesson") != "summary"
-    ]
-
-
-def _apply_sections_for_stage_reports(module: dict) -> list[dict]:
-    sections = module.get("sections") if isinstance(module.get("sections"), list) else []
-    return [
-        section
-        for section in sections
-        if isinstance(section, dict)
-        and (
-            str(section.get("pageType") or "") == "apply"
-            or str(section.get("sectionType") or "").lower() in {"assessment", "quiz", "project"}
-        )
-    ]
-
-
-def _summary_sections_for_stage_reports(module: dict) -> list[dict]:
-    sections = module.get("sections") if isinstance(module.get("sections"), list) else []
-    return [
-        section
-        for section in sections
-        if isinstance(section, dict) and str(section.get("sectionType") or "").lower() == "summary"
-    ]
-
-
-def _module_stage_workflow_reports(
-    *,
-    module_outline: dict,
-    generated_module: dict,
-    module_number: int,
-    source_ids: list[str],
-    pacing_label: str,
-) -> list[dict]:
-    section_plan_report = run_module_section_plan_workflow(
-        module_outline,
-        fallback_source_ids=source_ids,
-        module_number=module_number,
-    )
-    reports = [compact_stage_workflow_report(section_plan_report)]
-    section_plans = section_plan_report["artifacts"]["sectionPlans"]
-    lesson_sections = _lesson_sections_for_stage_reports(generated_module)
-    for section_plan, generated_section in zip(section_plans, lesson_sections, strict=False):
-        reports.append(
-            compact_stage_workflow_report(
-                run_section_fill_workflow(
-                    section_plan,
-                    generated_section=generated_section,
-                    module_outline=module_outline,
-                )
-            )
-        )
-    generated_apply_sections = _apply_sections_for_stage_reports(generated_module)
-    apply_report = run_module_apply_section_workflow(
-        module_outline,
-        lesson_sections,
-        generated_section=generated_apply_sections[0] if generated_apply_sections else {},
-        module_number=module_number,
-        fallback_source_ids=source_ids,
-    )
-    reports.extend(compact_module_apply_workflow_reports(apply_report))
-    generated_summary_sections = _summary_sections_for_stage_reports(generated_module)
-    reports.append(
-        compact_stage_workflow_report(
-            run_module_summary_section_workflow(
-                module_outline,
-                lesson_sections,
-                generated_section=generated_summary_sections[0] if generated_summary_sections else None,
-                module_number=module_number,
-                fallback_source_ids=source_ids,
-                pacing_label=pacing_label,
-            )
-        )
-    )
-    reports.append(
-        compact_stage_workflow_report(
-            run_module_assembly_workflow(
-                module_outline,
-                generated_module.get("sections") if isinstance(generated_module.get("sections"), list) else [],
-                module_number=module_number,
-                fallback_source_ids=source_ids,
-                pacing_label=pacing_label,
-            )
-        )
-    )
-    return reports
+from app.course_agent_staged_planning import (
+    CourseGenerationWorkflowStatus,
+    _apply_course_template_coverage_to_modules,
+    _emit_workflow_status,
+    _list_items,
+    _list_strings,
+    _unique_strings,
+)
 
 
 def generate_course_with_agent_staged(
@@ -631,270 +453,36 @@ def generate_course_with_agent_staged(
             )
         )
     )
-    resume_modules = _resume_modules_from_course(resume_course, desired_module_count)
-    completed_modules: dict[int, dict] = {index: module for index, module in enumerate(resume_modules, start=1)}
-    if completed_modules:
-        trace["resume"] = {"completedModuleCount": len(completed_modules)}
-    modules: list[dict] = [completed_modules[index] for index in sorted(completed_modules)]
-    module_usage: list[dict] = []
-    _emit_checkpoint(
-        on_checkpoint,
-        trace=trace,
-        partial_course=_partial_course_from_stages(
-            plan=plan,
-            source_records=source_records,
-            modules=modules,
-            level=level,
-            category=category,
-            department=department,
-            course_template=course_template,
-        ),
-    )
-
-    pending_module_outlines = [(index, module_outline) for index, module_outline in enumerate(module_outlines, start=1) if index not in completed_modules]
-    if pending_module_outlines:
-        _emit_workflow_status(
-            on_workflow_status,
-            stage="module_section_plan_generation",
-            trace=trace,
-            progress=0.12,
-        )
-        unplanned = [
-            module for _, module in pending_module_outlines
-            if module.get("coverageItems") and not module.get("sectionPlanHints")
-        ]
-        if unplanned:
-            section_plans = plan_with_model(
-                "course_section_plan",
-                _module_section_plan_messages(scope=course_template["scope"], modules=unplanned),
-                lambda payload: CourseSectionPlans.model_validate(payload).materialize(unplanned),
-            )
-            for module in unplanned:
-                outlines = section_plans[module["id"]]
-                budget = module.get("instructionalBudget") if isinstance(module.get("instructionalBudget"), dict) else None
-                if budget and isinstance(budget.get("minutes"), int) and outlines:
-                    from app.course_planning_contracts import allocate_instructional_minutes
-                    allocated = allocate_instructional_minutes(budget["minutes"], outlines)
-                    for outline, minutes in zip(outlines, allocated, strict=True):
-                        outline["instructionalBudget"] = {"minutes": minutes, "origin": budget.get("origin", "estimated")}
-                module.update({
-                    "sectionPlanHints": outlines,
-                    "lessonTitles": [outline["title"] for outline in outlines],
-                    "targetSectionCount": len(outlines),
-                })
-            trace["stages"].append({"stage": "course_section_plan", "status": "passed"})
-        _emit_workflow_status(
-            on_workflow_status,
-            stage="section_fill_generation",
-            trace=trace,
-            progress=0.16,
-        )
-    module_outlines_for_serial = pending_module_outlines
-    if len(pending_module_outlines) > 1:
-        module_outlines_for_serial = []
-        parallelism = min(DEFAULT_MODULE_PARALLELISM, len(pending_module_outlines))
-        with ThreadPoolExecutor(max_workers=parallelism) as executor:
-            futures = {
-                executor.submit(
-                    _generate_module_bundle,
-                    provider=provider,
-                    api_key=api_key,
-                    adapter=adapter,
-                    selected_model=str(selected_model),
-                    plan=plan,
-                    module_outline=module_outline,
-                    module_number=index,
-                    source_urls=effective_source_urls,
-                    source_ids=source_ids,
-                    source_records=source_records,
-                    existing_modules=[completed_modules[key] for key in sorted(completed_modules)],
-                    level=level,
-                    pacing_label=pacing_label,
-                    max_stage_timeout_seconds=max_stage_timeout_seconds,
-                    source_context_index=source_context_index,
-                ): index
-                for index, module_outline in pending_module_outlines
-            }
-            for future in as_completed(futures):
-                index = futures[future]
-                try:
-                    result = future.result()
-                except CourseAgentError as exc:
-                    for pending in futures:
-                        pending.cancel()
-                    partial_modules = [completed_modules[key] for key in sorted(completed_modules)]
-                    partial_course = _partial_course_from_stages(
-                        plan=plan,
-                        source_records=source_records,
-                        modules=partial_modules,
-                        level=level,
-                        category=category,
-                        department=department,
-                        course_template=course_template,
-                    )
-                    failed_trace = getattr(exc, "trace", {})
-                    trace["stages"].extend(failed_trace.get("stages", []) if isinstance(failed_trace, dict) else [])
-                    raise CourseAgentError(str(exc), trace={**trace, **_failure_trace_context(exc), "partial_course": partial_course}) from exc
-
-                completed_modules[index] = result["module"]
-                module_usage.extend(result["usage"])
-                trace["stages"].extend(result["stages"])
-                trace["stage_workflows"].extend(
-                    _module_stage_workflow_reports(
-                        module_outline=module_outlines[index - 1],
-                        generated_module=result["module"],
-                        module_number=index,
-                        source_ids=source_ids,
-                        pacing_label=pacing_label,
-                    )
-                )
-                if result["media_logs"]:
-                    trace.setdefault("media_logs", []).extend(result["media_logs"])
-                modules = [completed_modules[key] for key in sorted(completed_modules)]
-                _emit_checkpoint(
-                    on_checkpoint,
-                    trace=trace,
-                    partial_course=_partial_course_from_stages(
-                        plan=plan,
-                        source_records=source_records,
-                        modules=modules,
-                        level=level,
-                        category=category,
-                        department=department,
-                        course_template=course_template,
-                    ),
-                )
-
-    for index, module_outline in module_outlines_for_serial:
-        try:
-            result = _generate_module_bundle(
-                provider=provider,
-                api_key=api_key,
-                adapter=adapter,
-                selected_model=str(selected_model),
-                plan=plan,
-                module_outline=module_outline,
-                module_number=index,
-                source_urls=effective_source_urls,
-                source_ids=source_ids,
-                source_records=source_records,
-                existing_modules=[completed_modules[key] for key in sorted(completed_modules)],
-                level=level,
-                pacing_label=pacing_label,
-                max_stage_timeout_seconds=max_stage_timeout_seconds,
-                source_context_index=source_context_index,
-            )
-        except CourseAgentError as exc:
-            partial_modules = [completed_modules[key] for key in sorted(completed_modules)]
-            partial_course = _partial_course_from_stages(
-                plan=plan,
-                source_records=source_records,
-                modules=partial_modules,
-                level=level,
-                category=category,
-                department=department,
-                course_template=course_template,
-            )
-            failed_trace = getattr(exc, "trace", {})
-            trace["stages"].extend(failed_trace.get("stages", []) if isinstance(failed_trace, dict) else [])
-            raise CourseAgentError(str(exc), trace={**trace, **_failure_trace_context(exc), "partial_course": partial_course}) from exc
-
-        completed_modules[index] = result["module"]
-        module_usage.extend(result["usage"])
-        trace["stages"].extend(result["stages"])
-        trace["stage_workflows"].extend(
-            _module_stage_workflow_reports(
-                module_outline=module_outline,
-                generated_module=result["module"],
-                module_number=index,
-                source_ids=source_ids,
-                pacing_label=pacing_label,
-            )
-        )
-        if result["media_logs"]:
-            trace.setdefault("media_logs", []).extend(result["media_logs"])
-        modules = [completed_modules[key] for key in sorted(completed_modules)]
-        _emit_checkpoint(
-            on_checkpoint,
-            trace=trace,
-            partial_course=_partial_course_from_stages(
-                plan=plan,
-                source_records=source_records,
-                modules=modules,
-                level=level,
-                category=category,
-                department=department,
-                course_template=course_template,
-            ),
-        )
-
-    resolved_department = str(department or plan.get("department") or "").strip()
-    course_payload = {
-        "title": title,
-        "shortDescription": str(plan.get("shortDescription") or f"A structured Lycium course for {title}."),
-        "difficultyLevel": str(plan.get("difficultyLevel") or level or "undergrad"),
-        "category": str(category or plan.get("category") or "interdisciplinary-studies"),
-        "tags": plan.get("tags") if isinstance(plan.get("tags"), list) else [],
-        "learningTypes": [],
-        "orderMandatory": False,
-        "sourceIds": source_ids,
-        "sourceRecords": source_records,
-        "metadata": {
-            "pacingLabel": pacing_label,
-            "contentComposition": "independent-artifacts-v1",
-            "contentComposition": "independent-artifacts-v1",
-            "scope": plan.get("scope") if isinstance(plan.get("scope"), dict) else {},
-            "generationPlan": {
-                "status": ["scope_drafted", "modules_drafted"],
-                "mode": "staged-llm-agent",
-                "moduleOutlines": module_outlines,
-                "planningSource": module_planning_source,
-            },
-            "sourceCorpusSynthesis": source_corpus.synthesis,
-        },
-        "modules": modules,
-    }
-    if isinstance(course_template, dict):
-        course_payload["metadata"]["courseTemplate"] = course_template
-    if source_corpus.input_artifacts:
-        course_payload["metadata"]["inputArtifacts"] = source_corpus.input_artifacts
-    if isinstance(plan.get("sourceOutline"), dict):
-        course_payload["metadata"]["courseBuildOutline"] = plan["sourceOutline"]
-    if resolved_department:
-        course_payload["department"] = resolved_department
-    course = attach_curriculum_context(normalize_course(course_payload), benchmark_context)
-    generation_readiness = build_generation_readiness_report(
-        source_urls=effective_source_urls,
-        input_artifacts=source_corpus.input_artifacts,
+    return materialize_staged_course(
+        api_key=api_key,
+        level=level,
+        desired_module_count=desired_module_count,
         source_packet=source_packet,
-        source_corpus_synthesis=source_corpus.synthesis,
-    )
-    metadata = dict(course.get("metadata") if isinstance(course.get("metadata"), dict) else {})
-    metadata["generationReadiness"] = generation_readiness
-    if not bool(generation_readiness.get("ready")):
-        metadata["status"] = "needs_sources"
-        course["status"] = "needs_sources"
-    course["metadata"] = metadata
-    quality_evals = run_course_quality_evals(course)
-    validation_errors = validate_course_contract(course)
-    if validation_errors and enforce_contract:
-        raise CourseAgentError(
-            "Generated course failed contract validation: " + "; ".join(validation_errors[:12]),
-            trace={
-                **trace,
-                "generation_readiness": generation_readiness,
-                "quality_evals": quality_evals,
-                "partial_course": course,
-            },
-        )
-
-    return CourseAgentResult(
-        course=course,
-        trace={
-            **trace,
-            "generation_readiness": generation_readiness,
-            "quality_evals": quality_evals,
-            "validation": {"status": "failed" if validation_errors else "passed", "errors": validation_errors},
-            "usage": {"plan": plan_usage, "modules": module_usage},
-        },
+        category=category,
+        department=department,
+        enforce_contract=enforce_contract,
+        on_checkpoint=on_checkpoint,
+        on_workflow_status=on_workflow_status,
+        resume_course=resume_course,
+        max_stage_timeout_seconds=max_stage_timeout_seconds,
+        source_corpus=source_corpus,
+        effective_source_urls=effective_source_urls,
+        benchmark_context=benchmark_context,
+        provider=provider,
+        selected_model=selected_model,
+        adapter=adapter,
+        trace=trace,
+        plan_with_model=plan_with_model,
+        course_template=course_template,
+        source_records=source_records,
+        source_ids=source_ids,
+        source_context_index=source_context_index,
+        plan_usage=plan_usage,
+        plan=plan,
+        title=title,
+        pacing_label=pacing_label,
+        module_outlines=module_outlines,
+        module_planning_source=module_planning_source,
+        generate_module_bundle=_generate_module_bundle,
+        emit_workflow_status=_emit_workflow_status,
     )

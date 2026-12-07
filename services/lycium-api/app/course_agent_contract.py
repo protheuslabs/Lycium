@@ -221,6 +221,8 @@ def _validate_section(
             referenced_source_ids.update(str(source_id) for source_id in block.get("sourceIds", []) if source_id)
 
     if artifact_only:
+        if section.get("sectionType") not in {"lecture", "assignment", "assessment"}:
+            errors.append(f"{section_location} must use the Lecture, Assignment, or Assessment experience type.")
         if len(content) != 1:
             errors.append(f"{section_location} must reference exactly one independent learning artifact.")
         for block_index, block in enumerate(content, start=1):
@@ -228,6 +230,13 @@ def _validate_section(
             if not isinstance(block, dict) or block.get("type") not in {"slideshow", "assessmentActivity"}:
                 errors.append(f"{location} must reference an independent Slideshow or Assessment artifact; loose course content is not allowed.")
                 continue
+            kind = section.get("sectionType")
+            expected = {"lecture": "slideshow", "assignment": "assessmentActivity", "assessment": "assessmentActivity"}
+            if isinstance(kind, str) and kind in expected and block.get("type") != expected[kind]:
+                errors.append(f"{location} artifact does not match section type {kind}.")
+            expected_page = "learn" if kind == "lecture" else "apply" if kind in {"assignment", "assessment"} else None
+            if expected_page and section.get("pageType") != expected_page:
+                errors.append(f"{location} page type does not match section type {kind}.")
             if block.get("type") == "slideshow":
                 has_snapshot = isinstance(block.get("presentationDocument"), dict)
                 has_reference = isinstance(block.get("presentationRef"), str) and bool(block.get("presentationRef")) and type(block.get("presentationVersion")) is int and block["presentationVersion"] >= 1

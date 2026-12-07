@@ -11,6 +11,7 @@ from app.educational_artifact_authoring import (
     ArtifactAuthoringRequest,
     _assessment_validation,
     _messages,
+    _materialize_lecture_sentences,
     _presentation_validation,
     generate_educational_artifact,
 )
@@ -107,6 +108,24 @@ def test_presentation_contract_accepts_independent_slideshow_document() -> None:
         "assets": [],
     }
     assert _presentation_validation(document) == {"valid": True, "errors": []}
+
+
+def test_new_lecture_sentences_preserve_notes_and_scientific_notation() -> None:
+    document = {"slides": [{"id": "s1", "notes": "A mole contains 6.02 × 10^23 entities. That number links particles to amount."}]}
+    _materialize_lecture_sentences(document)
+    slide = document["slides"][0]
+    assert slide["lecture"]["cues"] == []
+    assert len(slide["lecture"]["sentences"]) == 2
+    assert "6.02 × 10^23" in slide["lecture"]["sentences"][0]["text"]
+    assert "".join(item["text"] for item in slide["lecture"]["sentences"]) == slide["notes"]
+
+
+def test_authored_sentence_list_is_canonical_for_legacy_notes_projection() -> None:
+    document = {"slides": [{"notes": "old", "lecture": {"sentences": [{"id": "s1", "text": "First. "}, {"id": "s2", "text": "Second."}]}}]}
+    _materialize_lecture_sentences(document)
+    slide = document["slides"][0]
+    assert slide["notes"] == "First. Second."
+    assert slide["lecture"]["cues"] == []
 
 
 def test_presentation_contract_reports_exact_missing_style_fields() -> None:

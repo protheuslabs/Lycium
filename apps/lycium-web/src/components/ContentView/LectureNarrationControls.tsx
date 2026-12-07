@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Pause, Play, SkipBack, SkipForward, Volume2 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Pause, Play, RotateCcw, RotateCw, SkipBack, SkipForward, Volume2 } from "lucide-react";
 import { useSupabaseCourseAuth } from "../../hooks/useSupabaseCourseAuth";
 import { getLectureNarration } from "../../runtime/lectureNarrationCache";
 import "./lectureNarration.css";
@@ -13,6 +13,9 @@ type Props = {
   hasNext: boolean;
   onPrevious: () => void;
   onNext: () => void;
+  onSentenceChange?: (sentenceIndex: number) => void;
+  sentenceStarts?: number[];
+  onWordRangeChange?: (range: { start: number; end: number } | null) => void;
 };
 
 const RATES = [0.75, 1, 1.25, 1.5];
@@ -23,7 +26,7 @@ function formatTime(seconds: number) {
   return `${Math.floor(value / 60)}:${String(value % 60).padStart(2, "0")}`;
 }
 
-export default function LectureNarrationControls({ slideId, script, hasPrevious, hasNext, onPrevious, onNext }: Props) {
+export default function LectureNarrationControls({ slideId, script, hasPrevious, hasNext, onPrevious, onNext, onSentenceChange, sentenceStarts, onWordRangeChange }: Props) {
   const auth = useSupabaseCourseAuth();
   const [supported, setSupported] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -43,11 +46,28 @@ export default function LectureNarrationControls({ slideId, script, hasPrevious,
   const pendingAudioPlay = useRef(false);
   const generationController = useRef<AbortController | null>(null);
 
-  const normalizedScript = script.trim();
-  const estimatedDuration = normalizedScript ? normalizedScript.split(/\s+/).length / SPEAKING_WORDS_PER_MINUTE * 60 / rate : 0;
+  const normalizedScript = script;
+  const estimatedDuration = normalizedScript.trim() ? normalizedScript.trim().split(/\s+/).length / SPEAKING_WORDS_PER_MINUTE * 60 / rate : 0;
   const duration = audioDuration || estimatedDuration;
   const progress = audioDuration ? Math.min(1, audioTime / audioDuration) : normalizedScript.length ? position / normalizedScript.length : 0;
   const elapsed = audioDuration ? audioTime : estimatedDuration * progress;
+  const sentenceOffsets = useMemo(() => {
+    if (sentenceStarts?.length) return sentenceStarts;
+    if (!normalizedScript) return [];
+    if (typeof Intl.Segmenter === "function") {
+      return Array.from(
+        new Intl.Segmenter(undefined, { granularity: "sentence" }).segment(normalizedScript),
+        part => part.index,
+      );
+    }
+    return [0, ...Array.from(normalizedScript.matchAll(/[.!?]\s+/g), match => match.index + match[0].length)]
+      .filter(offset => offset < normalizedScript.length);
+  }, [normalizedScript, sentenceStarts]);
+  // Cached audio currently has no reviewed timing map. Do not infer cue timing
+  // from elapsed-percentage; only device speech boundaries or manual steps move scenes.
+  const scriptPosition = position;
+  const sentenceIndex = sentenceOffsets.reduce((current, offset, index) => offset <= scriptPosition ? index : current, 0);
+
 
   const cancelDeviceSpeech = useCallback(() => {
     utteranceId.current += 1;
@@ -67,6 +87,9 @@ export default function LectureNarrationControls({ slideId, script, hasPrevious,
       const next = Math.min(normalizedScript.length, start + event.charIndex);
       positionRef.current = next;
       setPosition(next);
+      const currentSentence = sentenceOffsets.reduce((current, offset, index) => offset <= next ? index : current, 0);
+      onSentenceChange?.(currentSentence);
+      if (event.name === "word" && Number.isFinite(event.charLength) && event.charLength > 0) onWordRangeChange?.({ start: next, end: Math.min(normalizedScript.length, next + event.charLength) });
     };
     utterance.onend = () => {
       if (id !== utteranceId.current || !playingRef.current) return;
@@ -83,10 +106,10 @@ export default function LectureNarrationControls({ slideId, script, hasPrevious,
     };
     window.speechSynthesis.speak(utterance);
     return true;
-  }, [cancelDeviceSpeech, hasNext, normalizedScript, onNext, rate, volume]);
+  }, [cancelDeviceSpeech, hasNext, normalizedScript, onNext, onSentenceChange, onWordRangeChange, rate, sentenceOffsets, volume]);
 
   const startNarration = useCallback(async () => {
-    if (!normalizedScript) return;
+    if (!normalizedScript.trim()) return;
     if (!auth.session?.accessToken) {
       if (!speakDeviceFrom(positionRef.current)) setMessage("Sign in with an OpenAI provider to generate cached narration. This browser does not support device narration.");
       else setMessage("Using browser narration. Sign in with an OpenAI provider to generate and cache a studio voice.");
@@ -208,6 +231,27 @@ export default function LectureNarrationControls({ slideId, script, hasPrevious,
     else cancelDeviceSpeech();
   };
 
+  const jumpSentence = (direction: -1 | 1) => {
+    const nextSentence = sentenceIndex + direction;
+    const offset = sentenceOffsets[nextSentence];
+    if (offset === undefined) return;
+    if (audioDuration && audioRef.current) {
+      // Cached audio has no reviewed timing map yet. Stop it before moving the
+      // visual scene so captions and authored native states never drift by guess.
+      audioRef.current.pause();
+      clearAudio();
+      playingRef.current = false;
+      setPlaying(false);
+      cancelDeviceSpeech();
+    }
+    positionRef.current = offset;
+    setPosition(offset);
+    onSentenceChange?.(nextSentence);
+    onWordRangeChange?.(null);
+    if (playingRef.current) speakDeviceFrom(offset);
+    else cancelDeviceSpeech();
+  };
+
   const jump = (direction: "previous" | "next") => {
     generationController.current?.abort();
     audioRef.current?.pause();
@@ -233,6 +277,8 @@ export default function LectureNarrationControls({ slideId, script, hasPrevious,
         <button type="button" aria-label="Previous narrated slide" disabled={!hasPrevious} onClick={() => jump("previous")}><SkipBack size={17}/></button>
         <button type="button" className="lecture-narration-play" aria-label={generating ? "Cancel narration generation" : playing ? "Pause narration" : "Play narration"} aria-pressed={playing} disabled={!normalizedScript} onClick={togglePlayback}>{generating ? <span aria-hidden="true">…</span> : playing ? <Pause size={17}/> : <Play size={17}/>}</button>
         <button type="button" aria-label="Next narrated slide" disabled={!hasNext} onClick={() => jump("next")}><SkipForward size={17}/></button>
+        <button type="button" aria-label="Previous sentence" disabled={generating || sentenceIndex === 0} onClick={() => jumpSentence(-1)}><RotateCcw size={16}/></button>
+        <button type="button" aria-label="Next sentence" disabled={generating || sentenceIndex + 1 >= sentenceOffsets.length} onClick={() => jumpSentence(1)}><RotateCw size={16}/></button>
       </div>
       <span className="lecture-narration-time" aria-live="off">{formatTime(elapsed)} / {formatTime(duration)}</span>
       <label className="lecture-narration-rate"><span className="sr-only">Narration speed</span><select aria-label="Narration speed" value={rate} onChange={event => setRate(Number(event.target.value))}>{RATES.map(value => <option key={value} value={value}>{value}×</option>)}</select></label>

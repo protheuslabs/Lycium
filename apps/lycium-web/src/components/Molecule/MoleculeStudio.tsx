@@ -16,16 +16,18 @@ import { consumeStagedInstrumentDocument, publishInstrumentDocument, registerIns
 import SandboxFileActions from "../Sandbox/SandboxFileActions";
 import "./moleculeStudio.css";
 
-type Props = MoleculeWorkspaceConfig & { onChange?: (document: MoleculeDocument) => void };
+type Props = MoleculeWorkspaceConfig & { onChange?: (document: MoleculeDocument) => void; transitionDocument?: MoleculeDocument; transitionSequence?: number };
 const COMMON_ELEMENTS = ["H", "C", "N", "O", "F", "S", "P", "Cl", "Br"];
 const PERIODIC_ELEMENTS = elements.map(item => item.symbol);
 const clone = (document: MoleculeDocument): MoleculeDocument => JSON.parse(JSON.stringify(document)) as MoleculeDocument;
 
-export function MoleculeWorkspace({ mode = "standalone", initialDocument, allowedElements = PERIODIC_ELEMENTS,
+export function MoleculeWorkspace({ mode = "standalone", initialDocument, transitionDocument, transitionSequence, allowedElements = PERIODIC_ELEMENTS,
   allowedBondOrders = [1, 2, 3], allowCharges = true, allowLonePairs = true, allowImportExport = mode === "standalone",
   allowTemplates = mode !== "assessment" && mode !== "readonly", showProperties = mode !== "assessment", assistance: assistanceOption, onChange }: Props) {
   const assistance = resolveMoleculeAssistance(mode, assistanceOption);
   const history = useDocumentHistory(clone(initialDocument ?? (mode === "standalone" ? (consumeStagedInstrumentDocument("molecule") as MoleculeDocument|null)??STARTER_MOLECULE : EMPTY_MOLECULE)), { onChange });
+  const historyRef = useRef(history); historyRef.current = history;
+  const lastTransition = useRef(transitionSequence);
   const [tool, setTool] = useState<MoleculeEditorTool>(mode === "readonly" ? "pan" : "select");
   const [element, setElement] = useState(allowedElements.includes("H") ? "H" : allowedElements[0] ?? "H");
   const [selectedAtomId, setSelectedAtomId] = useState<string | null>(null);
@@ -41,6 +43,14 @@ export function MoleculeWorkspace({ mode = "standalone", initialDocument, allowe
   const workspaceRef = useRef<HTMLElement>(null);
   const readonly = mode === "readonly";
   const document = history.document;
+  useEffect(() => {
+    if (transitionSequence === undefined || transitionSequence === lastTransition.current || !transitionDocument) return;
+    let target: MoleculeDocument;
+    try { target = parseMoleculeDocument(transitionDocument); } catch { return; }
+    lastTransition.current = transitionSequence;
+    historyRef.current.commit(clone(target));
+    setSelectedAtomId(null); setSelectedBondId(null); setZoom(1); setPan({ x: 0, y: 0 });
+  }, [transitionDocument, transitionSequence]);
   const documentProviderRef = useRef(document); documentProviderRef.current = document;
   useEffect(()=>registerInstrumentDocumentProvider("molecule",()=>documentProviderRef.current),[]);
   useEffect(()=>{if(mode==="standalone")publishInstrumentDocument("molecule",document)},[document,mode]);

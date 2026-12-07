@@ -19,7 +19,8 @@ export function courseDurationLabel(course: CourseEntry): string | null {
   return `~${hours} ${hours === 1 ? "hour" : "hours"}`;
 }
 
-export function sectionLearningType(section: Pick<CourseSection, "pageType" | "sectionType"> & { content: Array<{ type: string }> }): "Quiz" | "Project" | "Lesson" | "Assessment" | "Assignment" | "Practice" | "Summary" {
+export function sectionLearningType(section: Pick<CourseSection, "pageType" | "sectionType"> & { content: Array<{ type: string }> }): "Lecture" | "Quiz" | "Project" | "Lesson" | "Assessment" | "Assignment" | "Practice" | "Summary" {
+  if (section.sectionType === "lecture" || (section.content.length === 1 && section.content[0]?.type === "slideshow")) return "Lecture";
   if (section.sectionType === "assessment") return "Assessment";
   if (section.sectionType === "assignment") return "Assignment";
   if (section.sectionType === "practice") return "Practice";

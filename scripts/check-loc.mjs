@@ -35,7 +35,7 @@ function extensionOf(path) {
 }
 
 function shouldSkip(path) {
-  return path.split("/").some((part) => SKIP_DIRS.has(part));
+  return path.split("/").some((part) => SKIP_DIRS.has(part) || part.startsWith(".next-"));
 }
 
 function countLines(source) {

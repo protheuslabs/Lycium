@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { createObject, type BlackboardAsset } from "../Blackboard/blackboardModel";
 import { addBulletsToText, captureSlideshowClipboard, createSlide, createSlideshowDocument, orderSlideshowObjects, parseSlideshow, pasteSlideshowClipboard, preserveLockedSlideshowObjects, reconcileTextRuns, resizeSlideshowObjectFromHandle, type SlideshowObject } from "./slideshowModel";
 import { commitHistory, createHistory, undoHistory } from "../Sandbox/documentHistory";
+import { resolveLectureApplicationConfig } from "./lectureScene";
+import { STARTER_MOLECULE } from "../Molecule/moleculeModel";
 
 describe("Slideshow editing model", () => {
   it("normalizes standalone documents without course association metadata", () => {
@@ -67,5 +69,31 @@ describe("Slideshow editing model", () => {
     const history = commitHistory(createHistory(original), replacement);
     expect(history.present).toEqual(replacement);
     expect(undoHistory(history).present).toEqual(original);
+  });
+
+  it("resolves authored application cues for direct forward and reverse sentence seeks", () => {
+    const document = createSlideshowDocument("Water scene"), slide = document.slides[0]!;
+    const style = { stroke: "#18345a", fill: "transparent", strokeWidth: 0, opacity: 1, dash: "solid" as const, fontSize: 36, fontWeight: 600 as const, fontFamily: "sans-serif" as const, textAlign: "left" as const };
+    const app: SlideshowObject = { id: "water", instanceId: "water-instance", lineageId: "water-lineage", type: "slide-application", applicationId: "molecule-studio", x: 0, y: 0, width: 1280, height: 720, rotation: 0, layer: 1, locked: true, interactionMode: "readonly", permissions: { allowInteraction: false, allowAssistance: false }, style, config: { moleculeDocument: STARTER_MOLECULE } };
+    const first = { ...structuredClone(STARTER_MOLECULE), atoms: [{ ...STARTER_MOLECULE.atoms[0]!, x: 20 }] };
+    const second = { ...structuredClone(STARTER_MOLECULE), atoms: [{ ...STARTER_MOLECULE.atoms[0]!, x: 80 }] };
+    slide.objects = [app];
+    slide.notes = "Start with oxygen. Add the first bond. Finish the water shape.";
+    slide.lecture = { sentences: [{ id: "oxygen", text: "Start with oxygen. " }, { id: "bond", text: "Add the first bond. " }, { id: "water", text: "Finish the water shape." }], cues: [
+      { sentenceId: "oxygen", targetLineageId: "water-lineage", state: { moleculeDocument: first } },
+      { sentenceId: "bond", targetLineageId: "water-lineage", state: { moleculeDocument: second } },
+    ] };
+    expect(resolveLectureApplicationConfig(slide, 0).get("water-lineage")?.moleculeDocument).toEqual(first);
+    expect(resolveLectureApplicationConfig(slide, 2).get("water-lineage")?.moleculeDocument).toEqual(second);
+    expect(resolveLectureApplicationConfig(slide, 0).get("water-lineage")?.moleculeDocument).toEqual(first);
+    expect(parseSlideshow(document).slides[0]?.lecture?.sentences.map(item => item.text).join("")).toBe(slide.notes);
+  });
+
+  it("rejects structured scripts that do not match notes and cues without a matching app", () => {
+    const document = createSlideshowDocument("Invalid scene"), slide = document.slides[0]!;
+    slide.lecture = { sentences: [{ id: "s1", text: "Different script." }], cues: [{ sentenceId: "s1", targetLineageId: "missing", state: { moleculeDocument: STARTER_MOLECULE } }] };
+    expect(() => parseSlideshow(document)).toThrow(/concatenate exactly/);
+    slide.notes = "Different script.";
+    expect(() => parseSlideshow(document)).toThrow(/unknown sentence or application/);
   });
 });

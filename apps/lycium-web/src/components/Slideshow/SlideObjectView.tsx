@@ -26,11 +26,12 @@ type Props = {
   onFinishEditing?: () => void;
   allowEmbeddedInteraction?: boolean;
   passivePresentation?: boolean;
+  instantApplicationTransitions?: boolean;
   parentApplicationPermissions?: EmbedPermissions;
   onApplicationState?: (objectId: string, state: unknown) => void;
 };
 
-export default function SlideObjectView({ object, asset, selected = false, primary = false, onPointerDown, onResize, onRotate, thumbnail = false, editing = false, onTextChange, onTextSelection, onEquationChange, onStartEditing, onFinishEditing, allowEmbeddedInteraction = true, passivePresentation = false, parentApplicationPermissions, onApplicationState }: Props) {
+export default function SlideObjectView({ object, asset, selected = false, primary = false, onPointerDown, onResize, onRotate, thumbnail = false, editing = false, onTextChange, onTextSelection, onEquationChange, onStartEditing, onFinishEditing, allowEmbeddedInteraction = true, passivePresentation = false, instantApplicationTransitions = false, parentApplicationPermissions, onApplicationState }: Props) {
   const transform = `translate(${object.x} ${object.y}) rotate(${object.rotation} ${object.width / 2} ${object.height / 2})`;
   if (object.type === "slide-application") {
     if (thumbnail) return <g data-object-id={object.id} transform={transform}>
@@ -43,7 +44,7 @@ export default function SlideObjectView({ object, asset, selected = false, prima
     return <g data-object-id={object.id} transform={transform} onPointerDown={allowEmbeddedInteraction || passivePresentation ? undefined : onPointerDown} data-passive-presentation={passivePresentation || undefined} style={{ cursor: allowEmbeddedInteraction || passivePresentation ? "default" : "move" }}>
       <foreignObject width={object.width} height={object.height} style={{ overflow: "hidden" }}>
         <div className="slideshow-native-application-frame" style={{ width: "100%", height: "100%" }}>
-          <NativeApplicationEmbed applicationId={object.applicationId as EmbedApplicationId} config={object.config as never} permissions={permissions} height={object.height} title={`Embedded ${object.applicationId === "periodic-table" ? "Periodic Table" : object.applicationId === "molecule-studio" ? "Molecule Studio" : object.applicationId === "blackboard" ? "Blackboard" : "Atom Studio"}`} showControls={!passivePresentation} className={passivePresentation ? "slideshow-passive-presentation" : allowEmbeddedInteraction ? "" : "slideshow-embed-edit-preview"} onStateChange={state => onApplicationState?.(object.id, state)} />
+          <NativeApplicationEmbed applicationId={object.applicationId as EmbedApplicationId} config={object.config as never} permissions={permissions} height={object.height} title={`Embedded ${object.applicationId === "periodic-table" ? "Periodic Table" : object.applicationId === "molecule-studio" ? "Molecule Studio" : object.applicationId === "blackboard" ? "Blackboard" : "Atom Studio"}`} showControls={!passivePresentation} instantTransitions={instantApplicationTransitions} className={passivePresentation ? "slideshow-passive-presentation" : allowEmbeddedInteraction ? "" : "slideshow-embed-edit-preview"} onStateChange={state => onApplicationState?.(object.id, state)} />
         </div>
       </foreignObject>
       {passivePresentation && <rect width={object.width} height={object.height} fill="transparent" pointerEvents="all" aria-hidden="true" onWheel={event => {

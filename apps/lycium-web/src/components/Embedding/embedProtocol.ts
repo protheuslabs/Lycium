@@ -32,7 +32,7 @@ export type EmbedConfig = {
 
 export type HostToEmbedMessage =
   | { protocol: 1; type: "initialize"; applicationId: EmbedApplicationId; config: EmbedConfig; permissions: EmbedPermissions; theme: EmbedTheme }
-  | { protocol: 1; type: "transition-to"; applicationId: "atom-studio" | "blackboard"; config: EmbedConfig; transitionId: string }
+  | { protocol: 1; type: "transition-to"; applicationId: "atom-studio" | "molecule-studio" | "blackboard"; config: EmbedConfig; transitionId: string; instant?: boolean }
   | { protocol: 1; type: "reset"; applicationId: EmbedApplicationId }
   | { protocol: 1; type: "get-state"; applicationId: EmbedApplicationId };
 
@@ -84,8 +84,13 @@ export function isHostToEmbedMessage(value: unknown, expectedApplication: EmbedA
       && ["light", "dark", "auto"].includes(message.theme as string));
   }
   if (message.type === "transition-to") {
-    if (expectedApplication !== "atom-studio" && expectedApplication !== "blackboard") return false;
-    try { return typeof message.transitionId === "string" && message.transitionId.length <= 120 && Boolean(message.config && typeof message.config === "object" && !Array.isArray(message.config)) && JSON.stringify(message.config).length <= 2_000_000; } catch { return false; }
+    if (expectedApplication !== "atom-studio" && expectedApplication !== "blackboard" && expectedApplication !== "molecule-studio") return false;
+    try {
+      if (typeof message.transitionId !== "string" || message.transitionId.length > 120 || !message.config || typeof message.config !== "object" || Array.isArray(message.config) || JSON.stringify(message.config).length > 2_000_000 || (message.instant !== undefined && typeof message.instant !== "boolean")) return false;
+      const config = message.config as Record<string, unknown>;
+      const key = expectedApplication === "atom-studio" ? "atomDocument" : expectedApplication === "blackboard" ? "blackboardDocument" : "moleculeDocument";
+      return Object.hasOwn(config, key);
+    } catch { return false; }
   }
   return message.type === "reset" || message.type === "get-state";
 }

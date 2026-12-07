@@ -1,33 +1,30 @@
-import { useEffect, useMemo, useState } from "react";
-import type { CourseBlock, CourseModule } from "../../courseTypes";
+import { EMPTY_MODULES,appendDraftModule,sectionRefreshAvailability } from "./sectionRefreshAvailability";
+import { useEffect,useMemo,useState } from "react";
+import type { CourseBlock,CourseModule } from "../../courseTypes";
 import ContentView from "../ContentView/ContentView";
 import type { SourceRecord } from "../ContentView/ContentView";
 import type { ContentBlock } from "../ContentView/contentViewTypes";
 import Sidebar from "../Sidebar/Sidebar";
-import CourseSettingsModal, { type CourseSettingsDraft } from "./CourseSettingsModal";
+import CourseSettingsModal,{ type CourseSettingsDraft } from "./CourseSettingsModal";
 import type { CourseLearningLayoutProps } from "./CourseLearningLayout.types";
 import {
-  cloneModules,
-  courseAllowsLocalEdit,
-  courseLearnersCanFork,
-  createEmptyModule,
-  createEmptySection,
-  deleteSectionFromModules,
-  flatSectionIndexForModule,
-  formatModuleTitle,
-  mergeSourceRecords,
-  moveBlock,
-  moveSectionInModules,
-  normalizeCourseSourceRecords,
-  sourceIdFromUrl,
-  stripModulePrefix,
-  stripSectionPrefix,
-  titleFromUrl,
+cloneModules,
+courseAllowsLocalEdit,
+courseLearnersCanFork,createEmptySection,
+deleteSectionFromModules,
+flatSectionIndexForModule,
+formatModuleTitle,
+mergeSourceRecords,
+moveBlock,
+moveSectionInModules,
+normalizeCourseSourceRecords,
+sourceIdFromUrl,
+stripModulePrefix,
+stripSectionPrefix,
+titleFromUrl
 } from "../CourseEditing/courseEditPrimitives";
 import { collectReferencedCourseSourceIds } from "./sourceReferences";
 import { hasBlockingSourceGaps } from "../../utils/courseSourceGaps";
-
-const EMPTY_MODULES: CourseModule[] = [];
 
 export default function CourseLearningLayout({
   sections,
@@ -125,12 +122,7 @@ export default function CourseLearningLayout({
   );
   const effectiveSectionIndex = activeEditMode ? editSectionIndex ?? visibleSectionIndex : visibleSectionIndex;
   const displayedCurrentSection = displayedSections[effectiveSectionIndex] ?? displayedSections[0] ?? currentSection;
-  const sectionRefreshLockedReason = !selectedCourse?.snapshotId
-    ? "Section refresh is only available for generated or API-backed course snapshots. Fork or generate a local draft first."
-    : !canUseAiRefresh
-      ? aiConnectionLockReason ?? "Connect and verify an AI model in Settings before regenerating a section."
-      : undefined;
-  const sectionRefreshLockedAction = selectedCourse?.snapshotId && !canUseAiRefresh ? "settings" : null;
+  const { reason: sectionRefreshLockedReason, action: sectionRefreshLockedAction } = sectionRefreshAvailability(selectedCourse?.snapshotId, canUseAiRefresh, aiConnectionLockReason);
   const resetDraft = () => {
     setDraftCourseTitle("");
     setDraftCourseSettings({
@@ -363,15 +355,11 @@ export default function CourseLearningLayout({
     setDraftModuleTitles({});
   };
 
-  const handleAddModule = () => {
-    setDraftModules((current) => {
-      const modules = cloneModules(current ?? selectedCourse?.data.modules ?? []);
-      const moduleIndex = modules.length;
-      const nextModules = [...modules, createEmptyModule(selectedCourse?.key ?? "course", moduleIndex)];
-      setEditSectionIndex(flatSectionIndexForModule(nextModules, moduleIndex, 0));
-      return nextModules;
-    });
-  };
+  const handleAddModule = () => setDraftModules((current) => {
+    const { modules, sectionIndex } = appendDraftModule(current ?? selectedCourse?.data.modules ?? [], selectedCourse?.key ?? "course");
+    setEditSectionIndex(sectionIndex);
+    return modules;
+  });
 
   const handleCancelEdit = () => {
     setIsEditMode(false);

@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { MouseEvent } from "react";
-import type { LyciumProgram, LyciumRequirementGroup } from "@lycium/contracts";
-import { usePathname, useRouter } from "next/navigation";
+import { useCallback,useEffect,useMemo,useRef,useState } from "react";
+import type { LyciumProgram,LyciumRequirementGroup } from "@lycium/contracts";
+import { useAppRouteEffects } from "./useAppRouteEffects";
+import { useSettingsRoute } from "./useSettingsRoute";
+import { usePathname,useRouter } from "next/navigation";
 import CourseCatalog from "./components/CourseCatalog/CourseCatalog";
 import CourseLearningLayout from "./components/CourseLearningLayout/CourseLearningLayout";
 import ProgramView from "./components/ProgramView/ProgramView";
@@ -17,7 +18,7 @@ import ToolsPage from "./components/Tools/ToolsPage";
 import LibraryWorkspace from "./components/Library/LibraryWorkspace";
 import AcademicDirectory from "./components/AcademicDirectory/AcademicDirectory";
 import { localCourses } from "./courseData/localCourses";
-import { localPrograms, programBenchmarks } from "./courseData/programs";
+import { localPrograms,programBenchmarks } from "./courseData/programs";
 import sourceRecordsData from "./courseData/sourceRecords";
 import type { CourseEntry } from "./courseTypes";
 import { hostedSupabaseCourseRepository } from "./courseData/supabaseCourseRepository";
@@ -32,11 +33,11 @@ import { useCourseProgressState } from "./hooks/useCourseProgressState";
 import { useCourseSectionRegenerationActions } from "./hooks/useCourseSectionRegenerationActions";
 import { useCourseSourceGapActions } from "./hooks/useCourseSourceGapActions";
 import { useProgramArtifacts } from "./hooks/useProgramArtifacts";
-import { API_BASE, scrollCoursePageToTop } from "./runtime/appRuntime";
+import { API_BASE,scrollCoursePageToTop } from "./runtime/appRuntime";
 import { summarizeCourseProgress } from "./utils/courseProgress";
-import { COURSE_CATALOG_PATH, COURSE_CATALOG_COURSES_PATH, COURSE_CATALOG_PROGRAMS_PATH, SETTINGS_PATH, browserPathForRoute, getCatalogClusterPath, getCatalogProgramPath, getCoursePath, getCoursePathSlug, getCourseSectionPath, getProgramClusterPathSlug, getProgramPathSlug, getSectionPathSlug, parseCourseRoute } from "./utils/courseRouting";
-import { mergeCourseEntriesByKey, readPersistedLocalCourseEntries } from "./utils/localCourseDrafts";
-import { readSettingsBackdropPath, writeSettingsBackdropPath } from "./utils/settingsRouteState";
+import { COURSE_CATALOG_PATH,COURSE_CATALOG_COURSES_PATH,COURSE_CATALOG_PROGRAMS_PATH,browserPathForRoute,getCatalogClusterPath,getCatalogProgramPath,getCoursePath,getCoursePathSlug,getProgramClusterPathSlug,getProgramPathSlug,getSectionPathSlug,parseCourseRoute } from "./utils/courseRouting";
+import { mergeCourseEntriesByKey,readPersistedLocalCourseEntries } from "./utils/localCourseDrafts";
+import { readSettingsBackdropPath } from "./utils/settingsRouteState";
 import { useCourseRouteNavigation } from "./hooks/useCourseRouteNavigation";
 import { useCatalogSelectionBuilder } from "./hooks/useCatalogSelectionBuilder";
 import { useProgramCatalogEditor } from "./hooks/useProgramCatalogEditor";
@@ -301,38 +302,9 @@ function App({ initialPath }: AppProps = {}) {
 
   const { queueCourseSourceGap } = useCourseSourceGapActions({ setCourses });
 
-  const routeToSettings = useCallback(
-    (event?: MouseEvent<HTMLAnchorElement>) => {
-      event?.preventDefault();
-      if (currentPath === SETTINGS_PATH) {
-        currentPathRef.current = SETTINGS_PATH;
-        return;
-      }
-      const returnPath = currentPath === SETTINGS_PATH ? pageBehindSettingsPath : currentPath;
-      settingsReturnPathRef.current = returnPath;
-      setPageBehindSettingsPath(returnPath);
-      writeSettingsBackdropPath(returnPath);
-      if (typeof window !== "undefined") {
-        window.history.pushState(null, "", browserPathForRoute(SETTINGS_PATH));
-      } else {
-        router.push(SETTINGS_PATH);
-      }
-      currentPathRef.current = SETTINGS_PATH;
-    },
-    [currentPath, pageBehindSettingsPath, router],
-  );
-
-  const closeSettingsModal = useCallback(() => {
-    const returnTo = pageBehindSettingsPath || settingsReturnPathRef.current;
-    const targetPath = returnTo && returnTo !== SETTINGS_PATH ? returnTo : COURSE_CATALOG_PATH;
-    if (typeof window !== "undefined") {
-      window.history.replaceState(null, "", browserPathForRoute(targetPath));
-    } else {
-      router.replace(targetPath);
-    }
-    currentPathRef.current = targetPath;
-    setPageBehindSettingsPath(targetPath);
-  }, [pageBehindSettingsPath, router]);
+  const { routeToSettings, closeSettingsModal } = useSettingsRoute({
+    currentPath, currentPathRef, pageBehindSettingsPath, setPageBehindSettingsPath, settingsReturnPathRef, router,
+  });
 
   const { openCourseByEntry, pushSectionPath, rememberCourseSection } = useCourseRouteNavigation({
     router,
@@ -400,70 +372,12 @@ function App({ initialPath }: AppProps = {}) {
 
   const courseLoad = useConfiguredCourses({ setCourses, setLearnerId, setPrograms });
 
-  useEffect(() => {
-    const session = courseAuthoringAuth.session;
-    if (!session || !hostedSupabaseCourseRepository) return;
-    let cancelled = false;
-    void hostedSupabaseCourseRepository.listOwnerDrafts(session.userId, session.accessToken).then(drafts => {
-      if (!cancelled && drafts.length) setCourses(current => mergeCourseEntriesByKey(drafts.map(course => ({ ...course, source: "remote" as const })), current));
-    }).catch(error => console.warn("Unable to load hosted course drafts:", error));
-    return () => { cancelled = true; };
-  }, [courseAuthoringAuth.session]);
-
-  useEffect(() => {
-    if (currentPath) {
-      currentPathRef.current = currentPath;
-      if (parseCourseRoute(currentPath).kind !== "settings") {
-        settingsReturnPathRef.current = currentPath;
-        writeSettingsBackdropPath(currentPath);
-      }
-    }
-  }, [currentPath]);
-
-  useEffect(() => {
-    if (route.kind !== "program") return;
-    if (courseLoad.programsLoading || !clientMounted) return;
-    if (route.programSlug && programsByPathSlug.has(route.programSlug)) return;
-    router.replace(COURSE_CATALOG_PATH);
-    currentPathRef.current = COURSE_CATALOG_PATH;
-  }, [clientMounted, courseLoad.programsLoading, programsByPathSlug, route.kind, route.programSlug, router]);
-
-  useEffect(() => {
-    if (viewRoute.kind === "home") {
-      return;
-    }
-    setCatalogSelectionMode(null);
-  }, [setCatalogSelectionMode, viewRoute.kind]);
-
-  useEffect(() => {
-    if (route.kind !== "course" || !route.courseSlug) return;
-    const resolvedKey = resolveCourseKeyFromPath(route.courseSlug, route.hostedCourseId);
-    const routeCourse = resolvedKey ? routeCourses.find((course) => course.key === resolvedKey) ?? null : null;
-    if (!routeCourse) return;
-
-    const routeSections = routeCourse.data.modules.flatMap((module) => module.sections);
-    const firstSection = routeSections[0];
-    if (!firstSection) return;
-    if (!route.unitSlug) return;
-
-    const sectionIndex = routeSections.findIndex((section) => getSectionPathSlug(section) === route.unitSlug);
-    if (sectionIndex >= 0) {
-      const routeSection = routeSections[sectionIndex];
-      if (routeSection) rememberCourseSection(routeCourse, routeSection, getCourseSectionPath(routeCourse, routeSection));
-      return;
-    }
-    pushSectionPath(routeCourse, firstSection, true);
-  }, [
-    route.kind,
-    route.courseSlug,
-    route.hostedCourseId,
-    route.unitSlug,
-    resolveCourseKeyFromPath,
-    routeCourses,
-    openCourseByEntry,
-    pushSectionPath,
-    rememberCourseSection,
-  ]);
+  useAppRouteEffects({
+    session: courseAuthoringAuth.session, setCourses, routeCourses, currentPath, currentPathRef,
+    settingsReturnPathRef, route, viewRoute, programsLoading: courseLoad.programsLoading,
+    clientMounted, programsByPathSlug, router, setCatalogSelectionMode,
+    resolveCourseKeyFromPath, pushSectionPath, rememberCourseSection,
+  });
 
   return (
     <div className="app-root">

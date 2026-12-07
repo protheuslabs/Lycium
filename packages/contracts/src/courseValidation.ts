@@ -218,12 +218,25 @@ function validateSection(
   }
 
   if (artifactOnly) {
+    if (!(["lecture", "assignment", "assessment"] as string[]).includes(section.sectionType ?? "")) {
+      errors.push(`${sectionLocation} must use the Lecture, Assignment, or Assessment experience type.`);
+    }
     if (section.content.length !== 1) {
       errors.push(`${sectionLocation} must reference exactly one independent learning artifact.`);
     }
     for (const [blockIndex, block] of section.content.entries()) {
       addSourceIds(referencedSourceIds, block.sourceIds);
       const location = `${sectionLocation} content[${blockIndex + 1}]`;
+      const kind = section.sectionType;
+      if (
+        (kind === "lecture" && block.type !== "slideshow") ||
+        ((kind === "assignment" || kind === "assessment") && block.type !== "assessmentActivity")
+      ) {
+        errors.push(`${location} artifact does not match section type ${kind}.`);
+      }
+      if ((kind === "lecture" && section.pageType !== "learn") || ((kind === "assignment" || kind === "assessment") && section.pageType !== "apply")) {
+        errors.push(`${location} page type does not match section type ${kind}.`);
+      }
       if (block.type === "slideshow") {
         const hasSnapshot = Boolean(block.presentationDocument && typeof block.presentationDocument === "object");
         const hasReference = isNonEmptyString(block.presentationRef)

@@ -301,9 +301,11 @@ These rules apply only when reading or repairing pre-artifact legacy courses. Ne
 
 - New V1 Learn sections use a versioned Slideshow artifact as their instructional medium. Choose its structure and media for educational value, not to meet a component quota.
 - Use the existing slide `notes` as the canonical explanatory script and transcript. Scripts explain the visual and do not simply repeat visible slide content. Keep surrounding text concise and do not duplicate a complete lecture article.
+- New slides may represent that script as ordered stable `lecture.sentences`; their text must concatenate exactly to `notes`. Use validated sentence-start `lecture.cues` to update the complete native document of an existing Atom Studio, Molecule Studio, or Blackboard application when a progressive demonstration helps teach. Cues cannot change app identity or permissions. Seek and manual stepping resolve the last cue at or before the selected sentence.
+- Assign pedagogical intent explicitly: scored formative practice is an Assignment; an Assessment measures learning through supported scoring and feedback. Do not infer the distinction solely from whether an artifact is graded. Legacy records may retain compatibility inference.
 - Pin verified presentation references and revisions. Include snapshots only when a production workflow validates and stores them with the course revision.
 - Use native instruments for focused demonstrations only when their real embedded configurations fit the intended learning objective. Use Quick Tools for temporary utilities instead of permanent lesson cards.
-- Do not claim narration, timed captions, synchronized video/Blackboard playback, or other unavailable multimedia behavior.
+- Browser/device narration and manual sentence captions are available. Cached generated audio has no reviewed timing manifest, so do not claim word-synchronized highlighting or use its elapsed time to drive scene cues. Do not claim synchronized video playback.
 - Use `unknown`, `healthy`, `watch`, and `needs_review` as the coarse health statuses.
 - Treat `watch` as a reviewer queue signal and `needs_review` as a revision or publish blocker unless an explicit reviewer override is recorded.
 - Suggested sources should be reviewed before they become central source records or cited course material.

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Maximize2, RotateCcw } from "lucide-react";
 import { EMBED_APPLICATIONS, EMBED_PROTOCOL_VERSION, encodeEmbedMessage, isEmbedToHostMessage, type EmbedApplicationId, type EmbedConfig, type EmbedPermissions, type EmbedTheme, type HostToEmbedMessage } from "./embedProtocol";
 import { fitProportionally } from "./proportionalLayout";
+import "./embedding.css";
 
 const configuredBasePath = process.env.NEXT_PUBLIC_LYCIUM_BASE_PATH ?? "/Lycium";
 const embedBasePath = configuredBasePath === "/" ? "" : configuredBasePath.replace(/\/$/, "");
@@ -24,9 +25,10 @@ type Props = {
   responsivePresentation?: boolean;
   responsiveContent?: boolean;
   showControls?: boolean;
+  instantTransitions?: boolean;
 };
 
-export default function NativeApplicationEmbed({ applicationId, config = {}, permissions = { allowInteraction: true, allowAssistance: true }, theme = "auto", height, maxWidth, title, className = "", onStateChange, onComplete, requestStateToken, responsivePresentation = false, responsiveContent = false, showControls = true }: Props) {
+export default function NativeApplicationEmbed({ applicationId, config = {}, permissions = { allowInteraction: true, allowAssistance: true }, theme = "auto", height, maxWidth, title, className = "", onStateChange, onComplete, requestStateToken, responsivePresentation = false, responsiveContent = false, showControls = true, instantTransitions = false }: Props) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const initialized = useRef(false);
@@ -37,6 +39,10 @@ export default function NativeApplicationEmbed({ applicationId, config = {}, per
   const descriptor = EMBED_APPLICATIONS[applicationId];
   const responsiveLayout = responsivePresentation || responsiveContent;
   const fit = fitProportionally(available.width, available.height, descriptor.viewport.width, descriptor.viewport.height);
+  // A responsive iframe is absolutely positioned, so it contributes no height
+  // to its wrapper before its first resize message. Reserve its proportional
+  // viewport up front so the iframe cannot overlap controls that follow it.
+  const responsiveFallbackHeight = Math.max(320, Math.round((available.width || maxWidth || descriptor.viewport.width) * descriptor.viewport.height / descriptor.viewport.width));
   // Keep the URL identical during server render and hydration. The browser-path
   // helper depends on window.location and emitted an unprefixed iframe src in SSR.
   const framePath = useMemo(() => {
@@ -114,11 +120,11 @@ export default function NativeApplicationEmbed({ applicationId, config = {}, per
 
   useEffect(() => {
     if (!initialized.current || previousConfig.current === normalizedConfig) { previousConfig.current = normalizedConfig; return; }
-    if (applicationId === "atom-studio" || applicationId === "blackboard") {
-      send({ protocol: EMBED_PROTOCOL_VERSION, type: "transition-to", applicationId, config: normalizedConfig, transitionId: `${Date.now()}-${resetKey}` });
+    if (applicationId === "atom-studio" || applicationId === "blackboard" || applicationId === "molecule-studio") {
+      send({ protocol: EMBED_PROTOCOL_VERSION, type: "transition-to", applicationId, config: normalizedConfig, transitionId: `${Date.now()}-${resetKey}`, instant: instantTransitions });
     } else initialize();
     previousConfig.current = normalizedConfig;
-  }, [applicationId, initialize, normalizedConfig, resetKey, send]);
+  }, [applicationId, initialize, instantTransitions, normalizedConfig, resetKey, send]);
 
   useEffect(() => { if (initialized.current) initializeRef.current(); }, [permissionKey, theme]);
 
@@ -145,7 +151,7 @@ export default function NativeApplicationEmbed({ applicationId, config = {}, per
     } catch { /* The allocated inline viewport remains available. */ }
   };
 
-  return <div ref={rootRef} className={`lycium-application-embed ${responsiveLayout ? "lycium-application-embed--responsive" : ""} ${className}`.trim()} data-application-id={applicationId} style={{ aspectRatio: height || responsiveLayout ? undefined : `${descriptor.viewport.width} / ${descriptor.viewport.height}`, height: responsiveLayout ? reportedHeight ?? height : height, maxWidth }}>
+  return <div ref={rootRef} className={`lycium-application-embed ${responsiveLayout ? "lycium-application-embed--responsive" : ""} ${className}`.trim()} data-application-id={applicationId} style={{ aspectRatio: height || responsiveLayout ? undefined : `${descriptor.viewport.width} / ${descriptor.viewport.height}`, height: responsiveLayout ? reportedHeight ?? height ?? responsiveFallbackHeight : height, maxWidth }}>
     <iframe
       key={resetKey}
       ref={iframeRef}
