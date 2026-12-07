@@ -1,4 +1,5 @@
 export type StudyTaskPriority = "low" | "medium" | "high";
+export type StudyTaskStage = "todo" | "in-progress" | "done";
 export type StudyChecklistItem = { id: string; title: string; done: boolean };
 export type StudyTask = {
   id: string;
@@ -9,6 +10,7 @@ export type StudyTask = {
   urgent: boolean;
   important: boolean;
   done: boolean;
+  stage: StudyTaskStage;
   checklist: StudyChecklistItem[];
   createdAt: number;
 };
@@ -26,7 +28,7 @@ export function createStudyTask(data: StudyTaskData, input: NewStudyTask, id: st
   if (!title) return data;
   return {
     ...data,
-    tasks: [{ ...input, id, title, done: false, checklist: [], createdAt }, ...data.tasks],
+    tasks: [{ ...input, id, title, done: false, stage: "todo", checklist: [], createdAt }, ...data.tasks],
   };
 }
 
@@ -37,7 +39,18 @@ export function createStudyTaskList(data: StudyTaskData, name: string, id: strin
 }
 
 export function toggleStudyTask(data: StudyTaskData, taskId: string): StudyTaskData {
-  return { ...data, tasks: data.tasks.map(task => task.id === taskId ? { ...task, done: !task.done } : task) };
+  return { ...data, tasks: data.tasks.map(task => task.id === taskId ? { ...task, done: !task.done, stage: task.done ? "todo" : "done" } : task) };
+}
+
+export function moveStudyTask(data: StudyTaskData, taskId: string, stage: StudyTaskStage): StudyTaskData {
+  return { ...data, tasks: data.tasks.map(task => task.id === taskId ? { ...task, stage, done: stage === "done" } : task) };
+}
+
+export function normalizeStudyTaskData(data: StudyTaskData): StudyTaskData {
+  return { ...data, tasks: data.tasks.map(task => {
+    const stage = task.stage === "todo" || task.stage === "in-progress" || task.stage === "done" ? task.stage : task.done ? "done" : "todo";
+    return { ...task, stage, done: stage === "done" };
+  }) };
 }
 
 export function removeStudyTask(data: StudyTaskData, taskId: string): StudyTaskData {
@@ -77,7 +90,7 @@ export function selectStudyTasks(data: StudyTaskData, listId: string, status: "o
   const normalizedQuery = query.trim().toLocaleLowerCase();
   return data.tasks.filter(task => {
     if (listId !== "all" && task.listId !== listId) return false;
-    if (status === "open" && task.done || status === "done" && !task.done) return false;
+    if (status === "open" && task.stage === "done" || status === "done" && task.stage !== "done") return false;
     return !normalizedQuery || task.title.toLocaleLowerCase().includes(normalizedQuery);
   });
 }

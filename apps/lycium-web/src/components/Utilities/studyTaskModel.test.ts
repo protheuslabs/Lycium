@@ -6,6 +6,8 @@ import {
   DEFAULT_STUDY_TASK_DATA,
   getStudyChecklistProgress,
   getStudyTaskQuadrant,
+  moveStudyTask,
+  normalizeStudyTaskData,
   removeStudyTask,
   selectStudyTasks,
   toggleStudyChecklistItem,
@@ -49,5 +51,16 @@ describe("browser-local study task model", () => {
     expect(getStudyTaskQuadrant({ urgent: false, important: true })).toBe("Schedule");
     expect(getStudyTaskQuadrant({ urgent: true, important: false })).toBe("Quick tasks");
     expect(getStudyTaskQuadrant({ urgent: false, important: false })).toBe("Later");
+  });
+
+  it("moves tasks across board stages and migrates older stored tasks", () => {
+    const input = { title: "Review", listId: "inbox", dueDate: "", priority: "medium" as const, urgent: false, important: false };
+    const created = createStudyTask(DEFAULT_STUDY_TASK_DATA, input, "task-1", 1);
+    const migrated = normalizeStudyTaskData({ ...created, tasks: created.tasks.map(task => ({ ...task, stage: undefined } as unknown as typeof task)) });
+    expect(migrated.tasks[0]).toMatchObject({ stage: "todo", done: false });
+    const doing = moveStudyTask(migrated, "task-1", "in-progress");
+    expect(doing.tasks[0]).toMatchObject({ stage: "in-progress", done: false });
+    expect(moveStudyTask(doing, "task-1", "done").tasks[0]).toMatchObject({ stage: "done", done: true });
+    expect(moveStudyTask(doing, "task-1", "todo").tasks[0]).toMatchObject({ stage: "todo", done: false });
   });
 });

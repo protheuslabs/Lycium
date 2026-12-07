@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
-import { CalendarDays, Check, CircleCheck, LayoutGrid, ListTodo, Search, Trash2 } from "lucide-react";
+import { CalendarDays, Check, CircleCheck, Columns3, LayoutGrid, ListTodo, Search, Trash2 } from "lucide-react";
 import {
   addStudyChecklistItem,
   createStudyTask,
@@ -10,6 +10,8 @@ import {
   DEFAULT_STUDY_TASK_DATA,
   getStudyChecklistProgress,
   getStudyTaskQuadrant,
+  moveStudyTask,
+  normalizeStudyTaskData,
   removeStudyTask,
   selectStudyTasks,
   toggleStudyChecklistItem,
@@ -18,14 +20,14 @@ import {
 import type { StudyTask, StudyTaskData } from "./studyTaskModel";
 
 const STORAGE_KEY = "lycium-study-tasks-v1";
-type TaskView = "list" | "matrix";
+type TaskView = "list" | "matrix" | "board";
 type TaskStatus = "open" | "done" | "all";
 
 function readStudyTasks(): StudyTaskData {
   try {
     const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") as Partial<StudyTaskData> | null;
     if (!parsed || !Array.isArray(parsed.tasks) || !Array.isArray(parsed.lists)) return DEFAULT_STUDY_TASK_DATA;
-    return { tasks: parsed.tasks, lists: parsed.lists.length ? parsed.lists : DEFAULT_STUDY_TASK_DATA.lists };
+    return normalizeStudyTaskData({ tasks: parsed.tasks, lists: parsed.lists.length ? parsed.lists : DEFAULT_STUDY_TASK_DATA.lists } as StudyTaskData);
   } catch {
     return DEFAULT_STUDY_TASK_DATA;
   }
@@ -110,7 +112,7 @@ export function StudyTaskManagerUtility() {
     setChecklistDrafts(current => ({ ...current, [taskId]: "" }));
   };
 
-  const taskCard = (task: StudyTask) => {
+  const taskCard = (task: StudyTask, boardControls = false) => {
     const list = data.lists.find(item => item.id === task.listId)?.name ?? "Inbox";
     const progress = getStudyChecklistProgress(task);
     return <article className={`study-task-card${task.done ? " is-done" : ""}`} key={task.id}>
@@ -119,6 +121,7 @@ export function StudyTaskManagerUtility() {
         <div className="study-task-copy"><strong>{task.title}</strong><div className="study-task-meta"><span>{list}</span><span className={`study-task-priority priority-${task.priority}`}>{task.priority} priority</span>{task.dueDate && <span><CalendarDays size={13}/>{formatDueDate(task.dueDate)}</span>}</div></div>
         <button type="button" className="study-task-delete" aria-label={`Delete ${task.title}`} onClick={() => setData(current => removeStudyTask(current, task.id))}><Trash2 size={15}/></button>
       </div>
+      {boardControls && <label className="study-task-stage-control"><span className="sr-only">Move {task.title}</span><select aria-label={`Move ${task.title}`} value={task.stage} onChange={event => setData(current => moveStudyTask(current, task.id, event.target.value as StudyTask["stage"]))}><option value="todo">To do</option><option value="in-progress">In progress</option><option value="done">Done</option></select></label>}
       <details className="study-task-checklist"><summary>Checklist <span>{progress.done}/{progress.total}</span></summary>
         {task.checklist.map(item => <label className={item.done ? "is-done" : ""} key={item.id}><input type="checkbox" checked={item.done} onChange={() => setData(current => toggleStudyChecklistItem(current, task.id, item.id))}/><span>{item.title}</span></label>)}
         <form onSubmit={event => addChecklist(event, task.id)}><input aria-label={`Add checklist item to ${task.title}`} placeholder="Add a checklist item" value={checklistDrafts[task.id] || ""} onChange={event => setChecklistDrafts(current => ({ ...current, [task.id]: event.target.value }))}/><button type="submit" aria-label={`Add checklist item to ${task.title}`}>Add</button></form>
@@ -130,7 +133,7 @@ export function StudyTaskManagerUtility() {
   const openTasks = visibleTasks.filter(task => !task.done);
 
   return <section className="study-task-manager" aria-label="Task Manager" aria-busy={!loaded}>
-    <header className="study-task-header"><div><span><ListTodo size={18}/> Study tasks</span><p>Keep assignments, checklists, and everyday tasks in one place.</p></div><div className="study-task-view-switch" role="group" aria-label="Task view"><button type="button" aria-pressed={view === "list"} onClick={() => setView("list")}><ListTodo size={15}/> List</button><button type="button" aria-pressed={view === "matrix"} onClick={() => setView("matrix")}><LayoutGrid size={15}/> Eisenhower</button></div></header>
+    <header className="study-task-header"><div><span><ListTodo size={18}/> Study tasks</span><p>Keep assignments, checklists, and everyday tasks in one place.</p></div><div className="study-task-view-switch" role="group" aria-label="Task view"><button type="button" aria-pressed={view === "list"} onClick={() => setView("list")}><ListTodo size={15}/> List</button><button type="button" aria-pressed={view === "matrix"} onClick={() => setView("matrix")}><LayoutGrid size={15}/> Eisenhower</button><button type="button" aria-pressed={view === "board"} onClick={() => { setView("board"); setStatus("all"); }}><Columns3 size={15}/> Board</button></div></header>
 
     <form className="study-task-create" onSubmit={addTask}>
       <label><span>Task</span><input aria-label="Task title" placeholder="What needs to get done?" value={title} onChange={event => setTitle(event.target.value)} required/></label>
@@ -145,7 +148,7 @@ export function StudyTaskManagerUtility() {
 
     <div className="study-task-list-tools"><span>{openTasks.length} open · {data.tasks.filter(task => task.done).length} completed</span><form onSubmit={addList}><input aria-label="New list name" placeholder="New list name" value={listName} onChange={event => setListName(event.target.value)}/><button type="submit">Add list</button></form></div>
 
-    {!loaded ? <p className="study-task-empty">Loading your tasks…</p> : view === "list" ? <div className="study-task-cards" aria-live="polite">{visibleTasks.map(taskCard)}{visibleTasks.length === 0 && <div className="study-task-empty"><CircleCheck size={20}/><p>{status === "open" ? "No open tasks in this view." : "No tasks match this view."}</p></div>}</div> : <div className="study-task-matrix">{quadrants.map(quadrant => <section key={quadrant} aria-label={quadrant}><h3>{quadrant}</h3>{openTasks.filter(task => getStudyTaskQuadrant(task) === quadrant).map(taskCard)}{openTasks.every(task => getStudyTaskQuadrant(task) !== quadrant) && <p>No tasks here yet.</p>}</section>)}</div>}
+    {!loaded ? <p className="study-task-empty">Loading your tasks…</p> : view === "list" ? <div className="study-task-cards" aria-live="polite">{visibleTasks.map(taskCard)}{visibleTasks.length === 0 && <div className="study-task-empty"><CircleCheck size={20}/><p>{status === "open" ? "No open tasks in this view." : "No tasks match this view."}</p></div>}</div> : view === "matrix" ? <div className="study-task-matrix">{quadrants.map(quadrant => <section key={quadrant} aria-label={quadrant}><h3>{quadrant}</h3>{openTasks.filter(task => getStudyTaskQuadrant(task) === quadrant).map(taskCard)}{openTasks.every(task => getStudyTaskQuadrant(task) !== quadrant) && <p>No tasks here yet.</p>}</section>)}</div> : <div className="study-task-board" aria-label="Kanban board">{([ ["todo","To do"], ["in-progress","In progress"], ["done","Done"] ] as const).map(([stage,label]) => { const tasks = visibleTasks.filter(task => task.stage === stage); return <section key={stage} aria-label={label}><header><h3>{label}</h3><span>{tasks.length}</span></header>{tasks.length ? tasks.map(task => taskCard(task,true)) : <p>No tasks here yet.</p>}</section>; })}</div>}
 
     <footer className="study-task-footer">Tasks and lists are saved on this device. Eisenhower placement uses the Urgent and Important options on each task.</footer>
   </section>;

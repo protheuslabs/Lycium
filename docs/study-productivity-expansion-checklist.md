@@ -96,6 +96,14 @@ Goal Tracker verification (2026-12-07): three deterministic model tests pass; Pl
 
 Academic Planner verification (2026-12-07): four deterministic model tests pass; Playwright passed desktop/mobile for calendar navigation, timed class creation, event and semester persistence, selected-date persistence, Quick Tools discovery, viewport overflow, and light/dark rendering. Desktop and mobile screenshots were reviewed. Metadata parity verifies 71 registered tools.
 
+## Active backlog batch — Task Manager Kanban view
+
+- [x] Reuse Task Manager and its task records; do not register a competing board utility.
+- [x] Add To do, In progress, and Done stages with accessible stage selection and migration of older open/done records.
+- [x] Verify model, direct route, Quick Tools, persistence, desktop/mobile, themes, and rendered UI.
+
+Task Manager Kanban verification (2026-12-07): five deterministic model tests pass; Playwright passed four desktop/mobile cases for board selection, legacy migration, stage changes and persistence, Quick Tools, viewport fit, and light/dark rendering. Screenshots were reviewed at desktop and mobile widths. Metadata parity verifies 71 registered tools.
+
 ## Additional backlog
 
 - [x] Exam Countdown (multiple persistent exam deadlines).
@@ -105,7 +113,7 @@ Academic Planner verification (2026-12-07): four deterministic model tests pass;
 - [x] Habit Tracker (daily check-ins and streaks).
 - [x] Study-time goals (existing Pomodoro daily goal, measured from focus session history).
 - [x] Goal Tracker (measurable outcomes with progress and optional deadlines).
-- [ ] Kanban Board.
+- [x] Kanban Board (integrated into Task Manager as a third task view).
 - [ ] Notebook; investigate integration with existing lesson notes (Cornell, Markdown, outline, active recall, Feynman modes).
 - [ ] Speed Reader and Reading Ruler.
 - [ ] Text-to-Speech Reader.
@@ -127,6 +135,7 @@ Academic Planner verification (2026-12-07): four deterministic model tests pass;
 - [x] Batch 7: implement and verify Habit Tracker without duplicating Pomodoro's study-time goal.
 - [x] Batch 8: implement and verify Goal Tracker for measurable outcomes while retaining existing Pomodoro and Task Manager responsibilities.
 - [x] Batch 9: implement and verify Academic Planner calendar with semester dates, class schedule, deadlines, and study events.
+- [x] Batch 10: extend Task Manager with accessible Kanban stages while preserving existing task data and views.
 - [ ] Batch 4+: implement backlog products in coherent groups after audits.
 
 Do not build a Study Desk dashboard until its underlying tools have proven independent value.

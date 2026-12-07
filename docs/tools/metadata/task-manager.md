@@ -23,7 +23,7 @@ last_substantive_review: 2026-12-07
 
 ## Product scope
 
-One browser-local Task Manager for to-do tasks, user-named lists, checklist items, priority, due dates, and a List/Eisenhower view switch. The Eisenhower layout uses each task’s Urgent and Important flags. No separate checklist or matrix utility is registered.
+One browser-local Task Manager for to-do tasks, user-named lists, checklist items, priority, due dates, and List/Eisenhower/Kanban views. The Eisenhower layout uses each task’s Urgent and Important flags. The Kanban view uses To do, In progress, and Done stages and supports keyboard/touch stage changes. No separate checklist, matrix, or Kanban utility is registered.
 
 ## Constraints
 
@@ -34,9 +34,11 @@ One browser-local Task Manager for to-do tasks, user-named lists, checklist item
 
 ## Acceptance evidence
 
-- Deterministic model tests for CRUD, lists, checklists, filtering, and all four matrix quadrants.
+- Deterministic model tests for CRUD, lists, checklists, filtering, all four matrix quadrants, stage migration, and board transitions.
 - Direct-route and Quick Tools browser interaction, local persistence, desktop/mobile layout, light/dark themes, and rendered screenshot review.
 
 ## Improvement history
 
-Implemented and reviewed on 2026-12-07. Four deterministic model tests pass. Playwright passed on desktop and mobile through the direct route and Quick Tools, covering list/task/checklist creation, Eisenhower placement, reload persistence, popup viewport bounds, and horizontal overflow. The reviewer inspected full-page screenshots in both light and dark themes at 1280px and 412px widths. TypeScript and the registry metadata parity checker pass (66 tools). Browser storage remains local to this device; Pomodoro tasks are not synchronized.
+Implemented and reviewed on 2026-12-07. Five deterministic model tests pass. Playwright passed on desktop and mobile through the direct route and Quick Tools, covering list/task/checklist creation, Eisenhower placement, Kanban stage selection and transitions, migration of legacy tasks, reload persistence, popup viewport bounds, and horizontal overflow. Full-page screenshots were inspected in light and dark themes at desktop and mobile widths. Registry metadata parity verifies 71 tools. Browser storage remains local to this device; Pomodoro tasks are not synchronized.
+
+Kanban improvement (2026-12-07): added To do, In progress, and Done stages within the existing Task Manager. Legacy completion state migrates into stages, and stage movement keeps the existing `done` field compatible with task filters and completion controls.
