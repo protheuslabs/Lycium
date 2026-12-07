@@ -36,6 +36,7 @@ This checklist tracks the continuing tool improvement and public distribution wo
 ## Remaining initiative tracks
 
 - [ ] Tool audit and prioritized backlog, including maintained reference research for flagship tools.
+- [x] Pomodoro: extract deterministic completion transitions and verify recorded sessions, cycle rollover, and automatic break/focus start.
 - [ ] Complete the hands-on implementation audit for all 65 tools and replace review hypotheses with evidence-based histories and next steps.
 - [x] Add a safe, explicit new-tab link from the Quick Tools utility view to its standalone route.
 - [x] Consolidate Open in New Tab into a shared link used by all standalone utility pages, all ten Studios, and the Quick Tools utility view; embedded workspace headers opt out.
@@ -54,6 +55,7 @@ This checklist tracks the continuing tool improvement and public distribution wo
 
 | Date | Batch | Evidence / follow-up |
 | --- | --- | --- |
+| 2026-12-07 | Pomodoro phase completion model | Added a deterministic state transition for completed intervals, preserving the existing shared timer store and behavior. Focused store tests passed (7/7) and web TypeScript typecheck passed using installed local binaries. The `pnpm` wrapper attempted a dependency refresh and could not reach the npm registry; direct local binaries completed verification. |
 | 2026-12-07 | Public Tools directory and registry sitemap | TypeScript and `git diff --check` pass. Rendered desktop/mobile review completed. Sitemap generated 71 unique URLs. New-tab test passed; landing regression passed for desktop/mobile and both themes (4 cases). |
 | 2026-12-07 | Per-tool development metadata baseline | Added 65 tool files and compact index under `docs/tools/metadata`; `pnpm check:tool-metadata` verifies registry parity. Official reference links and review hypotheses are recorded; individual code audits remain open. |
 | 2026-12-07 | Static route/export audit | `NEXT_OUTPUT=export NEXT_PUBLIC_LYCIUM_BASE_PATH=/Lycium pnpm --filter @lycium/web build`, `pnpm verify:pages-export`, and `pnpm check:tool-metadata` pass; export verifier found all 10 Studios, 55 utilities, native embeds, and checksum-verified hosted library assets. |

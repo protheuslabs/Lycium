@@ -22,6 +22,22 @@ export function todayFocusSeconds(sessions: FocusSession[], now: number) {
   const day = new Date(now).toLocaleDateString("en-CA");
   return sessions.filter(session => session.phase === "focus" && new Date(session.endedAt).toLocaleDateString("en-CA") === day).reduce((sum, session) => sum + session.seconds, 0);
 }
+export function completePomodoroState(current: PomodoroState, now: number, sessionId: string): PomodoroState | null {
+  if (!current.running || focusRemaining(current, now) > 0) return null;
+  const duration = current.mode === "countdown" ? current.countdownMinutes * 60 : current.mode === "pomodoro" ? current.durations[current.phase] * 60 : current.elapsed + Math.floor((now - current.anchor) / 1000);
+  const task = current.tasks.find(item => !item.done);
+  const session: FocusSession = { id: sessionId, mode: current.mode, phase: current.phase, startedAt: now - duration * 1000, endedAt: now, seconds: Math.max(0, duration), task: task?.title ?? "" };
+  let next = { ...current, running: false, anchor: 0, elapsed: 0, sessions: [session, ...current.sessions].slice(0, 500), tasks: current.phase === "focus" && task ? current.tasks.map(item => item.id === task.id ? { ...item, completed: item.completed + 1 } : item) : current.tasks };
+  if (current.mode === "pomodoro" && current.phase === "focus") {
+    const count = current.completedInCycle + 1;
+    next = { ...next, completedInCycle: count % current.cycleLength, phase: count % current.cycleLength === 0 ? "long" : "short" };
+    if (current.autoStartBreaks) next = { ...next, running: true, anchor: now };
+  } else if (current.mode === "pomodoro" && current.phase !== "focus") {
+    next = { ...next, phase: "focus" };
+    if (current.autoStartFocus) next = { ...next, running: true, anchor: now };
+  }
+  return next;
+}
 function read(): PomodoroState {
   try { const value = JSON.parse(localStorage.getItem(POMODORO_KEY) || "null") as Partial<PomodoroState> | null; return value ? { ...DEFAULT_FOCUS_STATE, ...value, durations: { ...DEFAULT_FOCUS_STATE.durations, ...value.durations }, tasks: value.tasks ?? [], sessions: value.sessions ?? [] } : DEFAULT_FOCUS_STATE; }
   catch { return DEFAULT_FOCUS_STATE; }
@@ -38,18 +54,7 @@ export function updatePomodoro(update: (current: PomodoroState) => PomodoroState
 }
 export function completePomodoroPhase(now: number): PomodoroState {
   const previous = state;
-  const nextState = updatePomodoro(current => {
-    if (!current.running || focusRemaining(current, now) > 0) return current;
-    const duration = current.mode === "countdown" ? current.countdownMinutes * 60 : current.mode === "pomodoro" ? current.durations[current.phase] * 60 : current.elapsed + Math.floor((now - current.anchor) / 1000);
-    const task = current.tasks.find(item => !item.done);
-    const session: FocusSession = { id: `${now}-${Math.random().toString(36).slice(2)}`, mode: current.mode, phase: current.phase, startedAt: now - duration * 1000, endedAt: now, seconds: Math.max(0, duration), task: task?.title ?? "" };
-    let next = { ...current, running: false, anchor: 0, elapsed: 0, sessions: [session, ...current.sessions].slice(0, 500), tasks: current.phase === "focus" && task ? current.tasks.map(item => item.id === task.id ? { ...item, completed: item.completed + 1 } : item) : current.tasks };
-    if (current.mode === "pomodoro" && current.phase === "focus") {
-      const count = current.completedInCycle + 1; next = { ...next, completedInCycle: count % current.cycleLength, phase: count % current.cycleLength === 0 ? "long" : "short" };
-      if (current.autoStartBreaks) next = { ...next, running: true, anchor: now };
-    } else if (current.mode === "pomodoro" && current.phase !== "focus") { next = { ...next, phase: "focus" }; if (current.autoStartFocus) next = { ...next, running: true, anchor: now }; }
-    return next;
-  });
+  const nextState = updatePomodoro(current => completePomodoroState(current, now, `${now}-${current.mode}-${current.phase}`) ?? current);
   if (previous.running && previous.mode !== "flow" && previous.mode !== "stopwatch" && focusRemaining(previous, now) === 0 && typeof window !== "undefined") {
     window.dispatchEvent(new CustomEvent("lycium:focus-complete", { detail: { sound: nextState.sound, notifications: nextState.notifications, phase: previous.phase } }));
   }

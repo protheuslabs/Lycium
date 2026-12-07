@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_FOCUS_STATE, focusRemaining, todayFocusSeconds } from "./pomodoroStore";
+import { completePomodoroState, DEFAULT_FOCUS_STATE, focusRemaining, todayFocusSeconds } from "./pomodoroStore";
 
 describe("shared focus timer calculations", () => {
   it("counts down from the selected Pomodoro phase using its persisted anchor", () => {
@@ -28,5 +28,59 @@ describe("shared focus timer calculations", () => {
       { id: "3", mode: "flow" as const, phase: "focus" as const, startedAt: morning, endedAt: morning + 600_000, seconds: 600, task: "Write" },
     ];
     expect(todayFocusSeconds(sessions, morning + 3600_000)).toBe(2100);
+  });
+
+  it("records a completed focus session and advances into a short break", () => {
+    const now = 1_500_000;
+    const state = {
+      ...DEFAULT_FOCUS_STATE,
+      running: true,
+      anchor: now - 25 * 60_000,
+      tasks: [{ id: "task-1", title: "Read chapter", done: false, estimate: 2, completed: 0 }],
+    };
+
+    expect(completePomodoroState(state, now - 1, "session-1")).toBeNull();
+    const completed = completePomodoroState(state, now, "session-1");
+
+    expect(completed).toMatchObject({ running: false, phase: "short", completedInCycle: 1 });
+    expect(completed?.sessions[0]).toMatchObject({ id: "session-1", seconds: 1500, task: "Read chapter", endedAt: now });
+    expect(completed?.tasks[0].completed).toBe(1);
+  });
+
+  it("starts the long break on the final cycle and honors automatic break start", () => {
+    const now = 2_400_000;
+    const state = {
+      ...DEFAULT_FOCUS_STATE,
+      running: true,
+      anchor: now - 25 * 60_000,
+      completedInCycle: 3,
+      autoStartBreaks: true,
+    };
+
+    expect(completePomodoroState(state, now, "session-2")).toMatchObject({
+      running: true,
+      phase: "long",
+      completedInCycle: 0,
+      anchor: now,
+      sessions: [{ id: "session-2", seconds: 1500 }],
+    });
+  });
+
+  it("returns from a completed break to focus and honors automatic focus start", () => {
+    const now = 300_000;
+    const state = {
+      ...DEFAULT_FOCUS_STATE,
+      phase: "short" as const,
+      running: true,
+      anchor: now - 5 * 60_000,
+      autoStartFocus: true,
+    };
+
+    expect(completePomodoroState(state, now, "session-3")).toMatchObject({
+      running: true,
+      phase: "focus",
+      anchor: now,
+      sessions: [{ id: "session-3", phase: "short", seconds: 300 }],
+    });
   });
 });
