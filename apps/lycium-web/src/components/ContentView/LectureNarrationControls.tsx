@@ -5,6 +5,9 @@ import { LoaderCircle, Pause, Play } from "lucide-react";
 import {
   browserKokoroNarrationSource,
   getNarrationDiagnostics,
+  recordNarrationBoundaryWait,
+  recordNarrationPrefetchUsed,
+  recordNarrationSeekAborts,
   subscribeNarrationDiagnostics,
   updateNarrationBufferDiagnostics,
   type NarratedSegment,
@@ -78,6 +81,10 @@ const LectureNarrationControls = forwardRef<LecturePlaybackHandle, Props>(functi
   const lastGeneration = useRef<{ generationMs: number; durationSeconds: number } | null>(null);
   const initialBufferPending = useRef(false);
   const kokoroHasPlayed = useRef(false);
+  const boundaryWaitStartedAt = useRef(0);
+  const boundaryWaitIsSlide = useRef(false);
+  const prefetchedText = useRef(new Set<string>());
+  const crossSlidePrefetchedText = useRef(new Set<string>());
 
   const sentenceOffsets = useMemo(() => {
     if (sentenceStarts?.length) return sentenceStarts;
@@ -213,6 +220,8 @@ const LectureNarrationControls = forwardRef<LecturePlaybackHandle, Props>(functi
       while (futureTextAt(fromIndex, offset) && segments.current.has(futureTextAt(fromIndex, offset))) offset += 1;
       const nextText = futureTextAt(fromIndex, offset);
       if (!nextText) return true;
+      prefetchedText.current.add(nextText);
+      if (fromIndex + offset >= sentenceOffsets.length) crossSlidePrefetchedText.current.add(nextText);
       try {
         await getSegment(nextText, 10 + offset);
         return token === requestSequence.current ? fill() : false;
@@ -225,7 +234,7 @@ const LectureNarrationControls = forwardRef<LecturePlaybackHandle, Props>(functi
       }
     };
     return fill();
-  }, [bufferedAudioSeconds, futureTextAt, getSegment, sentenceText]);
+  }, [bufferedAudioSeconds, futureTextAt, getSegment, sentenceOffsets.length, sentenceText]);
 
   const playSentence = useCallback(async (index: number, intent: "sequential" | "seek" = "sequential") => {
     if (deviceVoice) { speakFrom(index); return; }
@@ -234,13 +243,16 @@ const LectureNarrationControls = forwardRef<LecturePlaybackHandle, Props>(functi
     const targetText = sentenceText(target);
     if (!targetText) return;
     if (intent === "seek") {
+      let aborted = 0;
       for (const [text, controller] of generationControllers.current) {
         if (text !== targetText && !segments.current.has(text)) {
           controller.abort();
           generationControllers.current.delete(text);
           segmentPromises.current.delete(text);
+          aborted += 1;
         }
       }
+      recordNarrationSeekAborts(aborted);
       cancelSpeech();
     }
     audioRef.current?.pause();
@@ -253,6 +265,9 @@ const LectureNarrationControls = forwardRef<LecturePlaybackHandle, Props>(functi
     try {
       const segment = await getSegment(targetText, 0, true);
       if (token !== requestSequence.current) return;
+      if (prefetchedText.current.delete(targetText)) {
+        recordNarrationPrefetchUsed(crossSlidePrefetchedText.current.delete(targetText));
+      }
       const nextUrl = URL.createObjectURL(segment.audio);
       if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
       objectUrlRef.current = nextUrl;
@@ -316,6 +331,7 @@ const LectureNarrationControls = forwardRef<LecturePlaybackHandle, Props>(functi
   useEffect(() => {
     if (previousSlideId.current === slideId) return;
     previousSlideId.current = slideId;
+    boundaryWaitIsSlide.current = boundaryWaitStartedAt.current > 0;
     // Retire stale UI continuations while keeping the old in-flight work alive
     // for its text cache and any cross-slide prefetch already queued.
     requestSequence.current += 1;
@@ -438,12 +454,21 @@ const LectureNarrationControls = forwardRef<LecturePlaybackHandle, Props>(functi
     <audio ref={audioRef} src={audioUrl || undefined} preload="auto" onCanPlay={() => {
       if (audioPreparationStarted.current) setAudioPreparationMs(performance.now() - audioPreparationStarted.current);
       if (!initialBufferPending.current) setBuffering(false);
-    }} onPlaying={() => { kokoroHasPlayed.current = true; if (!initialBufferPending.current) setBuffering(false); }} onLoadedMetadata={event => setAudioDuration(event.currentTarget.duration || audioDuration)} onTimeUpdate={event => {
+    }} onPlaying={() => {
+      kokoroHasPlayed.current = true;
+      if (boundaryWaitStartedAt.current > 0) {
+        recordNarrationBoundaryWait(performance.now() - boundaryWaitStartedAt.current, boundaryWaitIsSlide.current);
+        boundaryWaitStartedAt.current = 0;
+        boundaryWaitIsSlide.current = false;
+      }
+      if (!initialBufferPending.current) setBuffering(false);
+    }} onLoadedMetadata={event => setAudioDuration(event.currentTarget.duration || audioDuration)} onTimeUpdate={event => {
       const audio = event.currentTarget;
       setAudioTime(audio.currentTime);
       onProgress?.((activeSentence + audio.currentTime / Math.max(0.01, audio.duration || audioDuration)) / Math.max(1, sentenceOffsets.length));
     }} onEnded={() => {
       if (!playbackActive.current) return;
+      boundaryWaitStartedAt.current = performance.now();
       if (deviceVoice) {
         if (hasNext) onNext();
         else { playbackActive.current = false; setPlaying(false); }
@@ -482,12 +507,17 @@ const LectureNarrationControls = forwardRef<LecturePlaybackHandle, Props>(functi
         <dt>Model load / download / init</dt><dd>{milliseconds(diagnostics.modelLoadMs)} / {milliseconds(diagnostics.downloadMs)} / {milliseconds(diagnostics.initializationMs)}</dd>
         <dt>Queue / inference / packing</dt><dd>{milliseconds(diagnostics.lastQueueWaitMs)} / {milliseconds(diagnostics.lastGenerationMs)} / {milliseconds(diagnostics.lastAudioPackMs)}</dd>
         <dt>Generated audio / RTF</dt><dd>{diagnostics.lastAudioDurationSeconds?.toFixed(2) ?? "—"} s / {realTimeFactor?.toFixed(3) ?? "—"}</dd>
+        <dt>Segments / total audio / inference</dt><dd>{diagnostics.generatedSegments} / {diagnostics.totalAudioSeconds.toFixed(1)} s / {milliseconds(diagnostics.totalGenerationMs)}</dd>
+        <dt>Backend changes / prefetch used</dt><dd>{diagnostics.backendChanges} / {diagnostics.prefetchedSegmentsUsed} (cross-slide {diagnostics.crossSlidePrefetchUsed})</dd>
+        <dt>Seek-cancelled segments</dt><dd>{diagnostics.seekAbortedSegments}</dd>
+        <dt>Sentence boundary waits</dt><dd>{diagnostics.sentenceBoundaryWaitCount} · avg {diagnostics.sentenceBoundaryWaitCount ? (diagnostics.sentenceBoundaryWaitMs / diagnostics.sentenceBoundaryWaitCount).toFixed(0) : "0"} ms · max {diagnostics.sentenceBoundaryWaitMaxMs.toFixed(0)} ms</dd>
+        <dt>Slide boundary waits</dt><dd>{diagnostics.slideBoundaryWaitCount} · avg {diagnostics.slideBoundaryWaitCount ? (diagnostics.slideBoundaryWaitMs / diagnostics.slideBoundaryWaitCount).toFixed(0) : "0"} ms · max {diagnostics.slideBoundaryWaitMaxMs.toFixed(0)} ms</dd>
         <dt>Audio preparation</dt><dd>{milliseconds(audioPreparationMs)}</dd>
         <dt>Queue / ready audio</dt><dd>{diagnostics.queueDepth} queued / {diagnostics.bufferedAudioSeconds.toFixed(1)} s</dd>
         <dt>Cache hits / cancelled / timeouts</dt><dd>{diagnostics.cacheHits} / {diagnostics.cancellations} / {diagnostics.timeouts}</dd>
         <dt>Fallback reason</dt><dd>{diagnostics.fallbackReason ?? "None"}</dd>
       </dl>
-      <p>Target ready audio: {BASE_NARRATION_BUFFER_SECONDS}s base; initial segment is generated before playback.</p>
+      <p>Target ready audio: {BASE_NARRATION_BUFFER_SECONDS}s base; initial segment is generated before playback. Renderer memory measurement is unavailable in this browser build.</p>
     </details>}
   </>;
 });

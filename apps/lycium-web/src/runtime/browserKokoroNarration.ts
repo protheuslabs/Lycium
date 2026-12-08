@@ -28,6 +28,19 @@ export type NarrationDiagnostics = {
   cacheHits: number;
   cancellations: number;
   timeouts: number;
+  generatedSegments: number;
+  totalGenerationMs: number;
+  totalAudioSeconds: number;
+  backendChanges: number;
+  sentenceBoundaryWaitCount: number;
+  sentenceBoundaryWaitMs: number;
+  sentenceBoundaryWaitMaxMs: number;
+  slideBoundaryWaitCount: number;
+  slideBoundaryWaitMs: number;
+  slideBoundaryWaitMaxMs: number;
+  prefetchedSegmentsUsed: number;
+  crossSlidePrefetchUsed: number;
+  seekAbortedSegments: number;
   fallbackReason: string | null;
 };
 
@@ -35,7 +48,12 @@ const diagnostics: NarrationDiagnostics = {
   backend: "unknown", precision: "unknown", modelLoadMs: null, downloadMs: null,
   initializationMs: null, lastGenerationMs: null, lastQueueWaitMs: null, lastAudioPackMs: null, lastAudioDurationSeconds: null,
   lastRealTimeFactor: null, queueDepth: 0, bufferedAudioSeconds: 0,
-  cacheHits: 0, cancellations: 0, timeouts: 0, fallbackReason: null,
+  cacheHits: 0, cancellations: 0, timeouts: 0,
+  generatedSegments: 0, totalGenerationMs: 0, totalAudioSeconds: 0, backendChanges: 0,
+  sentenceBoundaryWaitCount: 0, sentenceBoundaryWaitMs: 0, sentenceBoundaryWaitMaxMs: 0,
+  slideBoundaryWaitCount: 0, slideBoundaryWaitMs: 0, slideBoundaryWaitMaxMs: 0,
+  prefetchedSegmentsUsed: 0, crossSlidePrefetchUsed: 0, seekAbortedSegments: 0,
+  fallbackReason: null,
 };
 const diagnosticListeners = new Set<(value: NarrationDiagnostics) => void>();
 export function getNarrationDiagnostics() { return { ...diagnostics }; }
@@ -46,6 +64,28 @@ export function subscribeNarrationDiagnostics(listener: (value: NarrationDiagnos
 }
 export function updateNarrationBufferDiagnostics(seconds: number) {
   diagnostics.bufferedAudioSeconds = Math.max(0, seconds);
+  publishDiagnostics();
+}
+export function recordNarrationBoundaryWait(milliseconds: number, slideBoundary: boolean) {
+  if (!Number.isFinite(milliseconds) || milliseconds < 0) return;
+  if (slideBoundary) {
+    diagnostics.slideBoundaryWaitCount += 1;
+    diagnostics.slideBoundaryWaitMs += milliseconds;
+    diagnostics.slideBoundaryWaitMaxMs = Math.max(diagnostics.slideBoundaryWaitMaxMs, milliseconds);
+  } else {
+    diagnostics.sentenceBoundaryWaitCount += 1;
+    diagnostics.sentenceBoundaryWaitMs += milliseconds;
+    diagnostics.sentenceBoundaryWaitMaxMs = Math.max(diagnostics.sentenceBoundaryWaitMaxMs, milliseconds);
+  }
+  publishDiagnostics();
+}
+export function recordNarrationPrefetchUsed(crossSlide: boolean) {
+  diagnostics.prefetchedSegmentsUsed += 1;
+  if (crossSlide) diagnostics.crossSlidePrefetchUsed += 1;
+  publishDiagnostics();
+}
+export function recordNarrationSeekAborts(count: number) {
+  diagnostics.seekAbortedSegments += Math.max(0, count);
   publishDiagnostics();
 }
 function publishDiagnostics() {
@@ -192,8 +232,12 @@ function getWorker() {
       if (!request) return;
       pending.delete(message.id);
       request.signal?.removeEventListener("abort", request.onAbort);
+      if (diagnostics.backend !== "unknown" && diagnostics.backend !== message.device) diagnostics.backendChanges += 1;
       diagnostics.backend = message.device;
       diagnostics.precision = message.precision;
+      diagnostics.generatedSegments += 1;
+      diagnostics.totalGenerationMs += message.generationMs;
+      diagnostics.totalAudioSeconds += message.durationSeconds;
       diagnostics.lastGenerationMs = message.generationMs;
       diagnostics.lastQueueWaitMs = message.queueWaitMs;
       diagnostics.lastAudioPackMs = message.audioPackMs;

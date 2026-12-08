@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { RotateCcw, RotateCw, FileText, Maximize2, Minimize2, Pause, Play, SkipBack, SkipForward, Volume2 } from "lucide-react";
 import { createChemistryDemoLecture } from "../Slideshow/chemistryDemoLecture";
 import { orderSlideshowObjects, parseSlideshow } from "../Slideshow/slideshowModel";
@@ -63,7 +63,7 @@ export default function CourseSlideshowBlock({ presentationRef, presentationVers
   const [showTranscript, setShowTranscript] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [stageMaxHeight, setStageMaxHeight] = useState<number | null>(null);
-  const [narrationProgress, setNarrationProgress] = useState(0);
+  const narrationProgress = useRef(0);
   const [activeSentenceIndex, setActiveSentenceIndex] = useState(0);
   const [activeClipSeconds, setActiveClipSeconds] = useState<number | null>(null);
   const [activeVideoDuration, setActiveVideoDuration] = useState<number | null>(null);
@@ -110,8 +110,30 @@ export default function CourseSlideshowBlock({ presentationRef, presentationVers
   const activeTimelineSegment = timeline.segments[activeIndex];
   const timelineValue = activeTimelineSegment?.clipSeconds && activeClipSeconds !== null
     ? activeTimelineSegment.start + Math.max(0, Math.min(1, (activeClipSeconds - (activeTimelineSegment.clipStartSeconds ?? 0)) / activeTimelineSegment.clipSeconds)) * (activeTimelineSegment.end - activeTimelineSegment.start)
-    : slides.length > 1 ? (activeIndex + (sentences.length ? Math.max(narrationProgress, activeSentenceIndex / sentences.length) : 0)) / slides.length : (sentences.length ? Math.max(narrationProgress, activeSentenceIndex / sentences.length) : 0);
+    : slides.length > 1 ? (activeIndex + (sentences.length ? Math.max(narrationProgress.current, activeSentenceIndex / sentences.length) : 0)) / slides.length : (sentences.length ? Math.max(narrationProgress.current, activeSentenceIndex / sentences.length) : 0);
   const timelinePosition=timeline.positionAt(timelineValue);
+
+  const updateNarrationProgress = useCallback((fraction: number) => {
+    narrationProgress.current = fraction;
+    const root = rootRef.current;
+    const input = root?.querySelector<HTMLInputElement>(".course-lecture-timeline input");
+    if (!root || !input) return;
+    const value = activeTimelineSegment && slides.length > 1
+      ? (activeIndex + Math.max(fraction, activeSentenceIndex / Math.max(1, sentences.length))) / slides.length
+      : Math.max(fraction, activeSentenceIndex / Math.max(1, sentences.length));
+    input.value = String(value);
+    const position = timeline.positionAt(value);
+    const segment = position && timeline.segments.find(item => item.slideId === position.slideId);
+    input.setAttribute("aria-valuetext", `${segment?.title ?? active?.slide.title ?? "Lecture"}${position?.local.kind === "sentence" ? `, sentence ${position.local.index + 1}` : position?.local.kind === "clip-seconds" ? `, ${Math.floor(position.local.seconds)} seconds` : ""}`);
+    const label = root.querySelector<HTMLElement>(".course-lecture-timeline-label");
+    if (label && !hoveredTimeline) label.textContent = `${segment ? timeline.segments.indexOf(segment) + 1 : activeIndex + 1}. ${segment?.title ?? active?.slide.title ?? "Lecture"}${position?.local.kind === "sentence" ? ` · Sentence ${position.local.index + 1}` : ""}`;
+    for (const marker of root.querySelectorAll<HTMLElement>(".course-lecture-timeline-segment")) {
+      const start = Number(marker.dataset.start);
+      const end = Number(marker.dataset.end);
+      const fill = marker.querySelector<HTMLElement>("i");
+      if (fill) fill.style.width = `${Math.max(0, Math.min(1, (value - start) / Math.max(Number.EPSILON, end - start))) * 100}%`;
+    }
+  }, [active?.slide.title, activeIndex, activeSentenceIndex, activeTimelineSegment, hoveredTimeline, sentences.length, slides.length, timeline]);
 
   useEffect(() => {
     if (active) onStateChange?.({ activeSlideId: active.slide.id, index: activeIndex, total: slides.length });
@@ -145,7 +167,7 @@ export default function CourseSlideshowBlock({ presentationRef, presentationVers
     return () => { cancelAnimationFrame(frame); observer.disconnect(); window.removeEventListener("resize", measure); window.removeEventListener("scroll", measure, true); };
   }, []);
 
-  useEffect(() => { if (transcriptRef.current) transcriptRef.current.scrollTop = 0; setActiveSentenceIndex(0); setNarrationProgress(0); setActiveWordRange(null); }, [active?.slide.id]);
+  useEffect(() => { if (transcriptRef.current) transcriptRef.current.scrollTop = 0; setActiveSentenceIndex(0); narrationProgress.current = 0; setActiveWordRange(null); }, [active?.slide.id]);
   useEffect(() => {
     if (!activeVideoObject) { setVideoPlaying(false); return; }
     setVideoPlaying(false);
@@ -175,6 +197,7 @@ export default function CourseSlideshowBlock({ presentationRef, presentationVers
   const go = (next: number) => {
     const target = Math.max(0, Math.min(slides.length - 1, next));
     if (target !== activeIndex) {
+      narrationProgress.current = 0;
       setManualSceneMode(false);
       activationRef.current = { slideId: slides[target]?.slide.id ?? "", token: activationRef.current.token + 1 };
       if (seekTimerRef.current !== null) window.clearTimeout(seekTimerRef.current);
@@ -252,7 +275,7 @@ export default function CourseSlideshowBlock({ presentationRef, presentationVers
     <div className="course-lecture-control-group course-lecture-control-group-secondary">{rateControl}{captionControl}{transcriptControl}{fullscreenControl}</div>
   </>;
 
-  return <section ref={rootRef} className="course-slideshow" aria-label={`${presentation.title} presentation`} tabIndex={0} onClick={event => { if ((event.target as Element).closest("button,select,input,textarea,a,[role=slider],.course-slideshow-transcript,.course-lecture-timeline")) return; togglePlayback(); }} onKeyDown={event => {
+  return <section ref={rootRef} className="course-slideshow" aria-label={`${presentation.title} presentation`} tabIndex={0} onClick={event => { if ((event.target as Element).closest("button,select,input,textarea,a,summary,details,[role=slider],.course-slideshow-transcript,.course-lecture-timeline")) return; togglePlayback(); }} onKeyDown={event => {
     if (event.key === "Escape" && window.document.fullscreenElement === rootRef.current) { event.preventDefault(); void window.document.exitFullscreen().catch(() => {}); return; }
     const target = event.target;
     const isTextEntry = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement || (target instanceof HTMLElement && target.isContentEditable);
@@ -294,7 +317,7 @@ export default function CourseSlideshowBlock({ presentationRef, presentationVers
     <div className="course-lecture-toolbar" role="group" aria-label="Lecture playback controls">
       <div className="course-lecture-timeline" onPointerMove={event => { const bounds = event.currentTarget.querySelector("input")!.getBoundingClientRect(); const position = timeline.positionAt((event.clientX - bounds.left) / Math.max(1, bounds.width)); const segment = position ? timeline.segments.find(item => item.slideId === position.slideId) : undefined; const timestamp = segment?.durationSeconds && position?.local.kind === "clip-seconds" ? ` · ${formatTimelineTime(position.local.seconds)}` : ""; setHoveredTimeline(position ? `${segment?.title ?? active.slide.title}${timestamp}` : null); }} onPointerUp={event => seekTimelinePointer(event.clientX, event.currentTarget)} onClick={event => seekTimelinePointer(event.clientX, event.currentTarget)} onPointerLeave={() => setHoveredTimeline(null)}>
         <span className="sr-only">Lecture position</span>
-        <div className="course-lecture-timeline-track" aria-hidden="true">{timeline.segments.map(segment => <span key={segment.slideId} className="course-lecture-timeline-segment" data-active={segment.slideId === active.slide.id || undefined} style={{ left: `${segment.start * 100}%`, width: `${(segment.end - segment.start) * 100}%` }}><i style={{ width: `${Math.max(0, Math.min(1, (timelineValue - segment.start) / Math.max(Number.EPSILON, segment.end - segment.start))) * 100}%` }} /></span>)}</div>
+        <div className="course-lecture-timeline-track" aria-hidden="true">{timeline.segments.map(segment => <span key={segment.slideId} className="course-lecture-timeline-segment" data-start={segment.start} data-end={segment.end} data-active={segment.slideId === active.slide.id || undefined} style={{ left: `${segment.start * 100}%`, width: `${(segment.end - segment.start) * 100}%` }}><i style={{ width: `${Math.max(0, Math.min(1, (timelineValue - segment.start) / Math.max(Number.EPSILON, segment.end - segment.start))) * 100}%` }} /></span>)}</div>
         <input aria-label="Lecture position" aria-valuetext={`${timelinePosition ? timeline.segments.find(segment => segment.slideId === timelinePosition.slideId)?.title ?? active.slide.title : active.slide.title}${timelinePosition?.local.kind === "sentence" ? `, sentence ${timelinePosition.local.index + 1}` : timelinePosition?.local.kind === "clip-seconds" ? `, ${Math.floor(timelinePosition.local.seconds)} seconds` : ""}`} type="range" min="0" max="1" step="0.001" value={timelineValue} onChange={event => seekTimeline(Number(event.target.value))} />
         <span aria-live="polite" className="course-lecture-timeline-label">{hoveredTimeline ?? `${activeIndex + 1}. ${active.slide.title}${timelinePosition?.local.kind === "sentence" ? ` · Sentence ${timelinePosition.local.index + 1}` : timelinePosition?.local.kind === "clip-seconds" && timeline.axis === "time" ? ` · ${formatTimelineTime(timelinePosition.local.seconds)}` : ""}`}</span>
       </div>
@@ -302,7 +325,7 @@ export default function CourseSlideshowBlock({ presentationRef, presentationVers
         {activeHasVideo ? renderControlGroups(
           <button type="button" className="lecture-narration-play" aria-label={videoPlaying ? "Pause lecture" : "Play lecture"} aria-pressed={videoPlaying} onClick={togglePlayback}>{videoPlaying ? <Pause size={18}/> : <Play size={18}/>}</button>,
           activeVideoDuration !== null && activeClipSeconds !== null ? <span className="lecture-narration-time" aria-live="off">{formatTimelineTime(activeClipSeconds)} / {formatTimelineTime(activeVideoDuration)}</span> : null,
-        ) : <LectureNarrationControls ref={playbackRef} slideId={active.slide.id} script={narrationScript} upcomingSegments={upcomingNarrationSegments} hasNext={activeIndex < slides.length - 1} onNext={() => go(activeIndex + 1)} onSentenceChange={index => { setManualSceneMode(false); setActiveSentenceIndex(index); }} sentenceStarts={sentenceStarts} onProgress={setNarrationProgress} onWordRangeChange={canHighlightNarrationWords ? setActiveWordRange : () => setActiveWordRange(null)} rate={playbackRate} volume={playbackVolume} renderControls={({ play, time }) => renderControlGroups(play, time)} />}
+        ) : <LectureNarrationControls ref={playbackRef} slideId={active.slide.id} script={narrationScript} upcomingSegments={upcomingNarrationSegments} hasNext={activeIndex < slides.length - 1} onNext={() => go(activeIndex + 1)} onSentenceChange={index => { setManualSceneMode(false); setActiveSentenceIndex(index); }} sentenceStarts={sentenceStarts} onProgress={updateNarrationProgress} onWordRangeChange={canHighlightNarrationWords ? setActiveWordRange : () => setActiveWordRange(null)} rate={playbackRate} volume={playbackVolume} renderControls={({ play, time }) => renderControlGroups(play, time)} />}
       </nav>
     </div>
     </div>

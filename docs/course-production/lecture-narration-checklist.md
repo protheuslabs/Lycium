@@ -11,6 +11,11 @@ Persistent implementation record for the [unified lecture playback contract](../
 - [x] Use actual waveform duration for within-sentence progress. Sentence audio boundaries drive captions, native visual cues, and slide transitions; word alignment is not inferred. When generation falls behind, the playback clock buffers instead of switching voices. Device speech is an explicit recovery choice after an error.
 - [x] Keep the authenticated OpenAI handler as optional authoring infrastructure. The learner player does not call it or depend on a hosted endpoint.
 - [x] Apple Silicon Chrome backend comparison, one sample each, local dev route (results below). WebGPU fp32 is the only tested browser configuration that sustained faster-than-real-time generation.
+- [x] Desktop integrated player sample: one uncached WebGPU fp32 segment produced 10.15 s of audio in 4.92 s (RTF 0.484), after 3.71 s queued; audio preparation was 261 ms. The page worker load was 21.72 s (19.50 s transfer, 2.22 s initialization), which is not a clean cold-cache measurement.
+- [x] Cached integrated playback sample: timeline reached sentence 5; four observed sentence boundaries averaged 58 ms (88 ms max), seven audio-cache hits, three prefetched segments consumed, and zero seek cancellations. The diagnostics disclosure no longer bubbles into the player click-to-toggle handler.
+- [x] Avoid a full slide-canvas React rerender on every audio timeupdate: update the timeline playhead directly and keep React updates for sentence/slide changes. This reduces an obvious source of work during native demos.
+- [ ] Integrated player becomes unresponsive repeatedly around 25–35 seconds when it reaches uncached generation, including after the timeline rerender reduction. It has not completed the first slide reliably, so backend continuity across a lecture, cross-slide prefetch, and long-run stability remain unverified.
+- [ ] Measure single-tab peak memory and growth. A host process sample reached about 1 GiB with four temporary test tabs open; this cannot be attributed to one lecture or used as its peak-memory result. Browser heap measurement is unavailable in this embedded browser.
 - [ ] Complete an uninterrupted 10-minute narrated lecture including native tools/animations. Existing sample lecture is only about 5–6 minutes; browser control timed out during the attempt, so the 10-minute acceptance test remains open.
 - [ ] Run sustained WebGPU playback across at least ten minutes; record interruptions, buffer duration, queue/cancel/duplicate counts, memory, and UI responsiveness. Existing measurements are short samples and cannot establish sustained throughput or thermal behavior.
 - [ ] Benchmark WebGPU fp16 and WASM q4f16; inspect actual total GPU/WASM memory. The browser benchmark's `performance.memory` is JavaScript heap only, not model or GPU memory.
@@ -31,6 +36,8 @@ Measurements are from the dev-only benchmark route on this machine. They are ind
 
 The observed WebGPU timings support preferring WebGPU on this Apple Silicon Chrome setup. The two WASM samples justify disabling silent WASM fallback in automatic mode, but do not represent every device. The q8/q4 model sample's JS heap was 73/97 MiB; these numbers omit GPU/ONNX native allocations and are not total memory measurements. Audio quality has not yet received human review.
 
+Integrated and isolated RTF differ: the isolated warm WebGPU sample was 0.149, while the first integrated uncached segment was 0.484 plus 3.71 s of queue wait. That segment is still faster than playback at 1×, but the repeated page stalls prevent concluding that the complete player is reliable. The 21.72 s integrated worker initialization's browser-cache state was not independently established; use the 119.60 s isolated run as the available cold-download sample. No uninterrupted multi-slide run has established whether the discrepancy persists after warm-up.
+
 ## Source and cost comparison
 
 | Source | Current evidence | Cost and limits |
@@ -47,6 +54,7 @@ The observed WebGPU timings support preferring WebGPU on this Apple Silicon Chro
 - [x] Keep [Average Atomic Mass, revision 2](../../apps/lycium-web/public/educational-artifacts/chemistry-average-atomic-mass-v1/2.json) as the representative 13-scene chemistry lecture. It has 13 slide scripts, isotope abundance calculations, captions from canonical script text, and a Periodic Table demonstration.
 - [ ] In browser playback, verify sentence captions and native scenes change at generated clip boundaries; verify seek backward/forward, pause/resume, speed, volume, and slide transition.
 - [x] In the dev-only local Chrome benchmark, verify generated audio can be played and inspect its measured duration and backend diagnostics. This does not satisfy the full lecture playback acceptance check.
+- [ ] Complete an integrated Chromium run beyond 30 seconds and through the first slide transition. The tab became unresponsive as cached audio ran out and the player reached model generation; cross-slide buffer consumption was not reached.
 - [ ] Complete the 10-minute local Chrome lecture run. Browser automation timed out, so no claim is made about continuous playback, visual synchronization, or ten-minute stability.
 - [ ] Verify actual player rendering at desktop and mobile sizes with both cold and warm model caches.
 - [ ] Listen to the generated lecture and review chemical names, isotope notation, units, decimal values, equations, pauses, and spoken-vs-caption wording. Record human review separately from automated tests.
