@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { analyzeLinearData, annualizedRoi, calculateRoi, csvToJson, generateDataset, jsonToCsv, purchasingPower } from "./DataUtilityModel";
+import { analyzeLinearData, parseCsv, annualizedRoi, calculateRoi, csvToJson, generateDataset, jsonToCsv, purchasingPower } from "./DataUtilityModel";
 import { downloadText } from "../Flashcards/flashcardImport";
 import { parseDatasetCsv } from "../Tools/graphDataset";
 import { UtilityLineChart, UtilityScatterPlot } from "./UtilityLineChart";
@@ -29,9 +29,21 @@ export function InflationUtility() {
 const sampleCsv = 'name,score,note\nAda,95,"Uses commas, carefully"\nLin,88,"Said ""great work"""';
 const sampleJson = JSON.stringify([{ name: "Ada", score: "95", note: "Uses commas, carefully" }, { name: "Lin", score: "88", note: 'Said "great work"' }], null, 2);
 export function CsvJsonUtility() {
-  const [direction, setDirection] = useState<"csv-json" | "json-csv">("csv-json"), [input, setInput] = useState(sampleCsv), [copied, setCopied] = useState(false); let output = "", error = "";
+  const [direction, setDirection] = useState<"csv-json" | "json-csv">("csv-json"), [input, setInput] = useState(sampleCsv), [copied, setCopied] = useState(false), [preview, setPreview] = useState<{ name: string; rows: string[][] } | null>(null);
+  let output = "", error = "";
   try { output = direction === "csv-json" ? csvToJson(input) : jsonToCsv(input); } catch (cause) { error = cause instanceof Error ? cause.message : "Check the input format."; }
-  return <div className="utility-chemistry"><label className="utility-chem-field"><span>Conversion direction</span><select value={direction} onChange={event => { setDirection(event.target.value as typeof direction); setInput(event.target.value === "csv-json" ? sampleCsv : sampleJson); setCopied(false); }}><option value="csv-json">CSV to JSON</option><option value="json-csv">JSON to CSV</option></select></label><Field label={direction === "csv-json" ? "CSV input (first row contains unique headers)" : "JSON input (array of objects)"} value={input} onChange={value => { setInput(value); setCopied(false); }} multiline/><Alert>{error}</Alert><Field label={direction === "csv-json" ? "JSON output" : "CSV output"} value={output} multiline readOnly/><div className="utility-data-actions"><button type="button" className="utility-chem-action" disabled={!output || !!error} onClick={() => void navigator.clipboard.writeText(output).then(() => setCopied(true)).catch(() => setCopied(false))}>{copied ? "Copied" : "Copy result"}</button><small>Quotes, commas, escaped quotes, and multiline CSV cells are supported. Input is processed locally, limited to 1 MB, 2,000 rows, and 100 columns.</small></div></div>;
+  const readFile = (file: File) => void file.text().then(text => {
+    try { const rows = parseCsv(text); setInput(text); setPreview({ name: file.name, rows: rows.slice(0, 10) }); } catch (cause) { setPreview(null); setInput(text); }
+  });
+  return <div className="utility-chemistry" onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); const file = event.dataTransfer.files?.[0]; if (file) readFile(file); }}>
+    <label className="utility-chem-field"><span>Conversion direction</span><select value={direction} onChange={event => { setDirection(event.target.value as typeof direction); setInput(event.target.value === "csv-json" ? sampleCsv : sampleJson); setCopied(false); setPreview(null); }}><option value="csv-json">CSV to JSON</option><option value="json-csv">JSON to CSV</option></select></label>
+    <label className="utility-file-button"><input type="file" accept=".csv,.json,.txt" aria-label="Choose CSV or JSON file" onChange={event => { const file = event.target.files?.[0]; if (file) readFile(file); event.target.value = ""; }}/>Import file</label>
+    <Field label={direction === "csv-json" ? "CSV input (first row contains unique headers)" : "JSON input (array of objects)"} value={input} onChange={value => { setInput(value); setCopied(false); }} multiline/>
+    <Alert>{error}</Alert>
+    {preview && <div className="utility-file-preview"><strong>{preview.name}</strong><table><thead><tr>{preview.rows[0]?.map((header, index) => <th key={index}>{header}</th>)}</tr></thead><tbody>{preview.rows.slice(1).map((row, rowIndex) => <tr key={rowIndex}>{row.map((cell, index) => <td key={index}>{cell}</td>)}</tr>)}</tbody></table></div>}
+    <Field label={direction === "csv-json" ? "JSON output" : "CSV output"} value={output} multiline readOnly/>
+    <div className="utility-data-actions"><button type="button" className="utility-chem-action" disabled={!output || !!error} onClick={() => void navigator.clipboard.writeText(output).then(() => setCopied(true)).catch(() => setCopied(false))}>{copied ? "Copied" : "Copy result"}</button><button type="button" className="utility-chem-action" disabled={!output || !!error} onClick={() => downloadText(output, direction === "csv-json" ? "converted-data.json" : "converted-data.csv", direction === "csv-json" ? "application/json" : "text/csv")}>{direction === "csv-json" ? "Download JSON" : "Download CSV"}</button><small>Quotes, commas, escaped quotes, and multiline CSV cells are supported. Input is processed locally, limited to 1 MB, 2,000 rows, and 100 columns.</small></div>
+  </div>;
 }
 
 function rowsToCsv(rows: Array<{ x: number; y: number }>) { return `x,y\r\n${rows.map(({ x, y }) => `${x},${y}`).join("\r\n")}`; }

@@ -337,3 +337,9 @@
 .utility-stacked-fraction .utility-stacked-whole{font-size:1.35rem;font-weight:600}
 .utility-stacked-fraction .utility-stacked-body{display:inline-grid;grid-template-rows:auto auto auto;align-items:center;text-align:center;font-size:.8rem}
 .utility-stacked-fraction .utility-stacked-bar{height:1px;min-width:1.4rem;background:currentColor}
+
+.utility-file-button{display:inline-flex;align-self:flex-start;gap:5px;padding:7px 10px;border:1px solid var(--lycium-color-border);border-radius:6px;background:var(--lycium-color-surface);color:var(--lycium-color-text);cursor:pointer;font-size:.8rem}
+.utility-file-button input{display:none}
+.utility-file-preview{display:grid;gap:5px;font-size:.8rem;color:var(--lycium-color-text)}
+.utility-file-preview table{width:100%;border-collapse:collapse;font-size:.75rem}
+.utility-file-preview th,.utility-file-preview td{padding:4px 6px;border:1px solid var(--lycium-color-border);overflow-wrap:anywhere}

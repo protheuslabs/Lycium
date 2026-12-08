@@ -46,7 +46,8 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 ## Improvement history
 
-No per-tool history was reconstructed before this metadata baseline. Record only meaningful, verified improvements here; include date, problem, evidence/reference, verification, remaining limit, and next candidate.
+2026-12-08 — Added drag-and-drop file import with tabular preview and direct CSV/JSON download for the converted result. TypeScript and Chromium verification pass; file preview and converted output verified by uploading a sample CSV via headless Chromium.
+
 
 ## Next review
 
@@ -56,4 +57,4 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
-- [ ] Add drag-and-drop file import, a tabular preview and direct download of the converted file.
+- [x] Add drag-and-drop file import, a tabular preview and direct download of the converted file. Verified 2026-12-08 with sample CSV; tabular preview and JSON conversion confirmed.
