@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addHabit, DEFAULT_HABIT_DATA, getHabitStreak, getHabitWeekCount, removeHabit, toggleHabitDate } from "./habitModel";
+import { addHabit, DEFAULT_HABIT_DATA, getHabitMonthSummary, getHabitStreak, getHabitWeekCount, removeHabit, toggleHabitDate } from "./habitModel";
 
 describe("habit model", () => {
   it("adds habits with trimmed names and rejects blank entries", () => {
@@ -30,4 +30,13 @@ describe("habit model", () => {
     const data = addHabit(DEFAULT_HABIT_DATA, "Read", "a", 1);
     expect(removeHabit(data, "a")).toEqual(DEFAULT_HABIT_DATA);
   });
+});
+
+it("summarizes a bounded recent window across the prior month", () => {
+  const habit = { id: "a", title: "Read", createdAt: 1, completedDates: ["2026-01-31", "2026-02-01", "2026-02-28"] };
+  const summary = getHabitMonthSummary(habit, 2026, 1);
+  expect(summary).toHaveLength(35);
+  expect(summary[0]).toEqual({ date: "2026-01-25", weekday: 0, complete: false });
+  expect(summary.some(item=>item.date==="2026-01-31" && item.complete)).toBe(true);
+  expect(summary.at(-1)).toEqual({ date: "2026-02-28", weekday: 6, complete: true });
 });

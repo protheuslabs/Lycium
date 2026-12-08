@@ -50,12 +50,20 @@ export function getHabitWeekCount(habit: Habit, today: string) {
   return habit.completedDates.filter(date => date >= from && date <= today).length;
 }
 
-export function getHabitMonthSummary(habit: Habit, year: number, month: number) {
-  const days = new Date(year, month + 1, 0).getDate();
-  const completed = new Set(habit.completedDates);
-  return Array.from({ length: days }, (_, index) => {
+export function getHabitMonthSummary(habit: Habit, year: number, month: number, windowSize = 35) {
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const monthDays = Array.from({ length: daysInMonth }, (_, index) => {
     const date = new Date(year, month, index + 1);
-    const key = localDateKey(date);
-    return { date: key, weekday: date.getDay(), complete: completed.has(key) };
+    return localDateKey(date);
   });
+  const completed = new Set(habit.completedDates);
+  const priorMonth = new Date(year, month, 0);
+  const priorYear = priorMonth.getFullYear();
+  const priorMonthIndex = priorMonth.getMonth();
+  const priorDays = new Date(priorYear, priorMonthIndex + 1, 0).getDate();
+  const priorMonthKeys = Array.from({ length: priorDays }, (_, index) => {
+    return localDateKey(new Date(priorYear, priorMonthIndex, index + 1));
+  });
+  const keys = [...priorMonthKeys, ...monthDays].slice(-windowSize);
+  return keys.map(key => ({ date: key, weekday: new Date(`${key}T12:00:00`).getDay(), complete: completed.has(key) }));
 }
