@@ -112,6 +112,14 @@ Task Manager Kanban verification (2026-12-07): five deterministic model tests pa
 
 Notebook verification (2026-12-07): eight focused utility/storage model tests pass; Playwright passed four desktop/mobile cases covering Course Reader note title metadata, shared note edits, personal-note creation, format and selected-note persistence, Quick Tools, responsive layout, and light/dark themes. Screenshots were reviewed at desktop/mobile widths. TypeScript, metadata parity (72 registered tools), and `git diff --check` pass.
 
+## Active backlog batch — Reference Manager
+
+- [x] Audit existing citation formatting and available reference libraries; reuse `formatCitation` and existing browser-local storage conventions.
+- [x] Implement saved source records with tags and reading notes, search/edit/delete, and APA/MLA/Chicago output from Citation Formatter.
+- [x] Verify direct route, Quick Tools, model behavior, persistence, desktop/mobile, themes, and rendered UI.
+
+Reference Manager verification (2026-12-07): three deterministic manager model tests and six existing citation formatter tests pass. Playwright passed desktop/mobile for add/edit/search/delete, APA/MLA output, clipboard copy, reload persistence, Quick Tools, responsive layout, and light/dark themes. Screenshots were inspected at desktop/mobile widths. TypeScript, metadata parity (73 registered tools), and `git diff --check` pass.
+
 ## Additional backlog
 
 - [x] Exam Countdown (multiple persistent exam deadlines).
@@ -125,7 +133,7 @@ Notebook verification (2026-12-07): eight focused utility/storage model tests pa
 - [x] Notebook integrated with existing lesson notes (Cornell, Markdown, outline, active recall, and Feynman modes).
 - [ ] Speed Reader and Reading Ruler.
 - [ ] Text-to-Speech Reader.
-- [ ] Reference Manager reusing Citation Formatter models.
+- [x] Reference Manager reusing Citation Formatter models.
 - [ ] Reading Progress Tracker.
 - [ ] Mind Map and Concept Map using one shared mapping implementation.
 - [ ] Memorization Trainer and Vocabulary Builder, integrated with Flashcards/spaced repetition where suitable.
@@ -145,6 +153,7 @@ Notebook verification (2026-12-07): eight focused utility/storage model tests pa
 - [x] Batch 9: implement and verify Academic Planner calendar with semester dates, class schedule, deadlines, and study events.
 - [x] Batch 10: extend Task Manager with accessible Kanban stages while preserving existing task data and views.
 - [x] Batch 11: integrate a local Notebook with the Course Reader's existing lesson-note storage.
+- [x] Batch 12: add a local Reference Manager that calls the existing Citation Formatter model.
 - [ ] Batch 4+: implement backlog products in coherent groups after audits.
 
 Do not build a Study Desk dashboard until its underlying tools have proven independent value.

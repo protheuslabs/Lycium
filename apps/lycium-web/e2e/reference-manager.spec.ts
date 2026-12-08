@@ -1,0 +1,52 @@
+import { expect, test } from "@playwright/test";
+
+test("Reference Manager saves searchable sources and formats them locally", async ({ page }) => {
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.addInitScript(() => { if (!localStorage.getItem("lycium-theme-mode")) localStorage.setItem("lycium-theme-mode", "dark"); });
+  await page.goto("/Lycium/utilities/reference-manager");
+  const manager = page.locator(".reference-manager");
+  await expect(page.getByRole("heading", { name: "Reference Manager" })).toBeVisible();
+  await manager.getByLabel("Reference authors").fill("Ada Lovelace; Alan Turing");
+  await manager.getByLabel("Reference title").fill("Notes on the Analytical Engine");
+  await manager.getByLabel("Publication year").fill("1843");
+  await manager.getByLabel("Publisher").fill("Scientific Memoirs");
+  await manager.getByLabel("Source URL").fill("https://example.org/source");
+  await manager.getByLabel("Reference tags").fill("computing, history");
+  await manager.getByLabel("Reading notes").fill("Review the original diagrams.");
+  await manager.getByRole("button", { name: "Save reference" }).click();
+  await expect(manager.getByRole("status")).toHaveText("Reference saved on this device.");
+  await expect(manager.getByLabel("Formatted citation")).toContainText("Lovelace, A., & Turing, A.");
+  await manager.getByLabel("Citation style").selectOption("MLA");
+  await expect(manager.getByLabel("Formatted citation")).toContainText("Notes on the Analytical Engine");
+  await manager.getByRole("button", { name: "Copy citation" }).click();
+  await expect(manager.getByRole("status")).toHaveText("Citation copied.");
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain("Notes on the Analytical Engine");
+  await manager.getByLabel("Search references").fill("original diagrams");
+  await expect(manager.getByRole("button", { name: /Notes on the Analytical Engine/ })).toBeVisible();
+  await manager.getByLabel("Search references").fill("");
+  await manager.getByLabel("Reading notes").fill("Updated primary-source reading note.");
+  await manager.getByRole("button", { name: "Save changes" }).click();
+  await page.reload();
+  await expect(page.locator(".reference-manager").getByLabel("Reading notes")).toHaveValue("Updated primary-source reading note.");
+  await expect(page.locator(".reference-manager").getByLabel("Citation style")).toHaveValue("MLA");
+  await expect.poll(() => page.locator(".reference-manager").evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
+  await page.screenshot({ path: `test-results/reference-manager-dark-${page.viewportSize()?.width}.png`, fullPage: true });
+  await page.locator(".reference-manager").getByRole("button", { name: "Delete" }).click();
+  await expect(page.locator(".reference-manager").getByText("No saved references yet.")).toBeVisible();
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("lycium-reference-manager-v1") || "{}").references.length)).toBe(0);
+
+  await page.goto("/Lycium/tools/molecule");
+  await page.getByRole("button", { name: "Quick Tools" }).click();
+  const quickTools = page.getByRole("dialog", { name: "Quick Tools" });
+  await quickTools.getByRole("textbox", { name: "Search utilities" }).fill("Reference Manager");
+  await quickTools.getByRole("button", { name: "Open Reference Manager" }).click();
+  await expect(page.getByRole("dialog", { name: "Reference Manager" }).locator(".reference-manager")).toBeVisible();
+
+  await page.goto("/Lycium/utilities/reference-manager");
+  await page.evaluate(() => localStorage.setItem("lycium-theme-mode", "light"));
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator(".reference-manager")).toBeVisible();
+  await expect.poll(() => page.locator(".reference-manager").evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
+  await page.screenshot({ path: `test-results/reference-manager-light-${page.viewportSize()?.width}.png`, fullPage: true });
+});
