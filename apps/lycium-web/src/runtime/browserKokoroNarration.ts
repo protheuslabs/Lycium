@@ -104,16 +104,14 @@ export type NarratedSegment = {
   cached: boolean;
 };
 
-export type RuntimeNarrationSource = {
-  id: string;
-  generate: typeof getBrowserKokoroNarration;
-};
-
 type Backend = "auto" | "webgpu" | "wasm";
 type Precision = "fp32" | "fp16" | "q8" | "q4" | "q4f16";
+export type KokoroGenerationOptions = { signal?: AbortSignal; priority?: number; backend?: Backend; precision?: Precision; voice?: string; speed?: number; useCache?: boolean; onProgress?: (progress: KokoroProgress) => void };
+export const KOKORO_VOICE_IDS = ["af_heart", "af_alloy", "af_aoede", "af_bella", "af_jessica", "af_kore", "af_nicole", "af_nova", "af_river", "af_sarah", "af_sky", "am_adam", "am_echo", "am_eric", "am_fenrir", "am_liam", "am_michael", "am_onyx", "am_puck", "am_santa", "bf_alice", "bf_emma", "bf_isabella", "bf_lily", "bm_daniel", "bm_fable", "bm_george", "bm_lewis"] as const;
 type WorkerResponse =
   | { type: "loading"; progress?: { status?: string; file?: string; progress?: number; message?: string } }
   | { type: "ready"; device: "webgpu" | "wasm"; precision: Precision; modelLoadMs: number; downloadMs: number; initializationMs: number; modelReused: boolean }
+  | { type: "loaded"; id: number; device: "webgpu" | "wasm"; precision: Precision }
   | { type: "started"; id: number; queueDepth: number; queueWaitMs: number; device: "webgpu" | "wasm"; precision: Precision }
   | { type: "queue"; queueDepth: number }
   | { type: "audio"; id: number; audio: Blob; durationSeconds: number; generationMs: number; audioPackMs: number; device: "webgpu" | "wasm"; precision: Precision; queueWaitMs: number }
@@ -126,6 +124,8 @@ type PendingRequest = {
   onAbort: () => void;
   onProgress?: (progress: KokoroProgress) => void;
   text: string;
+  voice: string;
+  speed: number;
   priority: number;
   backend: Backend;
   precision: Precision;
@@ -139,20 +139,21 @@ type InFlightGeneration = {
   progressSubscribers: Set<(progress: KokoroProgress) => void>;
 };
 
-const CACHE_NAME = "lycium-lecture-kokoro-v1";
+const CACHE_NAME = "lycium-speech-kokoro-v1";
 const MODEL_ID = "onnx-community/Kokoro-82M-v1.0-ONNX";
-const VOICE = "af_bella";
+export const KOKORO_LECTURE_DEFAULT_VOICE = "af_bella";
 const MAX_CACHED_SEGMENTS = 180;
 const MAX_CACHED_AUDIO_BYTES = 64 * 1024 * 1024;
 let worker: Worker | null = null;
 let activeRequestId: number | null = null;
 let nextId = 0;
 const pending = new Map<number, PendingRequest>();
+const pendingLoads = new Map<number, { resolve: () => void; reject: (error: Error) => void; onProgress?: (progress: KokoroProgress) => void; signal?: AbortSignal; onAbort: () => void }>();
 const inFlight = new Map<string, InFlightGeneration>();
 
-async function cacheKey(text: string, backend: Backend, precision: Precision) {
+async function cacheKey(text: string, voice: string, speed: number, backend: Backend, precision: Precision) {
   if (!globalThis.crypto?.subtle || typeof location === "undefined") return null;
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${MODEL_ID}\0${VOICE}\0${backend}\0${precision}\0${text}`));
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${MODEL_ID}\0${voice}\0${speed}\0${backend}\0${precision}\0${text}`));
   const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
   return new Request(new URL(`/.lycium-cache/kokoro/${hash}`, location.origin));
 }
@@ -190,6 +191,7 @@ function getWorker() {
         publishDiagnostics();
       }
       publishDiagnostics();
+      for (const load of pendingLoads.values()) load.onProgress?.({ phase: "loading-model", progress: message.progress?.progress, file: message.progress?.file });
       for (const request of pending.values()) request.onProgress?.({
         phase: "loading-model",
         progress: message.progress?.progress,
@@ -216,6 +218,18 @@ function getWorker() {
         modelLoadMs: message.modelLoadMs, downloadMs: message.downloadMs, initializationMs: message.initializationMs,
         modelReused: message.modelReused,
       });
+      return;
+    }
+    if (message.type === "loaded") {
+      const load = pendingLoads.get(message.id);
+      if (!load) return;
+      pendingLoads.delete(message.id);
+      load.signal?.removeEventListener("abort", load.onAbort);
+      diagnostics.backend = message.device;
+      diagnostics.precision = message.precision;
+      publishDiagnostics();
+      load.onProgress?.({ phase: "ready", device: message.device, precision: message.precision });
+      load.resolve();
       return;
     }
     if (message.type === "started") {
@@ -263,6 +277,17 @@ function getWorker() {
       diagnostics.fallbackReason = message.fallbackReason ?? message.message;
       publishDiagnostics();
       const failed = pending.get(message.id);
+      const failedLoad = pendingLoads.get(message.id);
+      if (failedLoad) {
+        pendingLoads.delete(message.id);
+        failedLoad.signal?.removeEventListener("abort", failedLoad.onAbort);
+        failedLoad.reject(new Error(message.message));
+      }
+      for (const [loadId, load] of pendingLoads) {
+        pendingLoads.delete(loadId);
+        load.signal?.removeEventListener("abort", load.onAbort);
+        load.reject(new Error("Kokoro worker restarted after another model load failed: " + message.message));
+      }
       if (activeRequestId === message.id) activeRequestId = null;
       if (failed) {
         pending.delete(message.id);
@@ -274,31 +299,39 @@ function getWorker() {
       previousWorker?.terminate();
       if (pending.size) {
         const replacement = getWorker();
-        for (const [id, request] of [...pending].sort((a, b) => a[1].priority - b[1].priority)) replacement.postMessage({ type: "generate", id, text: request.text, voice: VOICE, priority: request.priority, backend: request.backend, precision: request.precision });
+        for (const [id, request] of [...pending].sort((a, b) => a[1].priority - b[1].priority)) replacement.postMessage({ type: "generate", id, text: request.text, voice: request.voice, speed: request.speed, priority: request.priority, backend: request.backend, precision: request.precision });
       }
       return;
     }
     const request = message.id === undefined ? undefined : pending.get(message.id);
-    if (!request) return;
+    const load = message.id === undefined ? undefined : pendingLoads.get(message.id);
+    if (!request && !load) return;
     if (activeRequestId === message.id) activeRequestId = null;
     pending.delete(message.id!);
-    request.signal?.removeEventListener("abort", request.onAbort);
+    request?.signal?.removeEventListener("abort", request.onAbort);
+    load?.signal?.removeEventListener("abort", load.onAbort);
     diagnostics.fallbackReason = message.fallbackReason ?? message.message;
     publishDiagnostics();
-    request.reject(new Error(message.message));
+    request?.reject(new Error(message.message));
+    load?.reject(new Error(message.message));
   });
   worker.addEventListener("error", event => {
     for (const request of pending.values()) {
       request.reject(new Error(event.message || "The local narration worker stopped."));
     }
     pending.clear();
+    for (const load of pendingLoads.values()) {
+      load.signal?.removeEventListener("abort", load.onAbort);
+      load.reject(new Error(event.message || "The local narration worker stopped."));
+    }
+    pendingLoads.clear();
     worker?.terminate();
     worker = null;
   });
   return worker;
 }
 
-function generateInWorker(text: string, signal?: AbortSignal, onProgress?: (progress: KokoroProgress) => void, priority = 0, backend: Backend = "auto", precision: Precision = "fp32") {
+function generateInWorker(text: string, signal?: AbortSignal, onProgress?: (progress: KokoroProgress) => void, priority = 0, backend: Backend = "auto", precision: Precision = "fp32", voice = KOKORO_LECTURE_DEFAULT_VOICE, speed = 1) {
   const id = ++nextId;
   const activeWorker = getWorker();
   return new Promise<NarratedSegment>((resolve, reject) => {
@@ -318,7 +351,7 @@ function generateInWorker(text: string, signal?: AbortSignal, onProgress?: (prog
         activeWorker.terminate();
         const replacement = getWorker();
         for (const [pendingId, queued] of [...pending].sort((a, b) => a[1].priority - b[1].priority)) {
-          replacement.postMessage({ type: "generate", id: pendingId, text: queued.text, voice: VOICE, priority: queued.priority, backend: queued.backend, precision: queued.precision });
+          replacement.postMessage({ type: "generate", id: pendingId, text: queued.text, voice: queued.voice, speed: queued.speed, priority: queued.priority, backend: queued.backend, precision: queued.precision });
         }
       }
     };
@@ -326,21 +359,66 @@ function generateInWorker(text: string, signal?: AbortSignal, onProgress?: (prog
       onAbort();
       return;
     }
-    pending.set(id, { resolve, reject, signal, onAbort, onProgress, text, priority, backend, precision });
+    pending.set(id, { resolve, reject, signal, onAbort, onProgress, text, voice, speed, priority, backend, precision });
     signal?.addEventListener("abort", onAbort, { once: true });
-    activeWorker.postMessage({ type: "generate", id, text, voice: VOICE, priority, backend, precision });
+    activeWorker.postMessage({ type: "generate", id, text, voice, speed, priority, backend, precision });
   });
+}
+
+export function loadBrowserKokoroModel(options: { backend?: Backend; precision?: Precision; signal?: AbortSignal; onProgress?: (progress: KokoroProgress) => void } = {}) {
+  if (options.signal?.aborted) return Promise.reject(new DOMException("Model loading was cancelled.", "AbortError"));
+  const id = ++nextId;
+  const activeWorker = getWorker();
+  return new Promise<void>((resolve, reject) => {
+    const onAbort = () => {
+      if (!pendingLoads.has(id)) return;
+      pendingLoads.delete(id);
+      activeWorker.postMessage({ type: "cancel", id });
+      diagnostics.cancellations += 1;
+      publishDiagnostics();
+      reject(new DOMException("Model loading was cancelled.", "AbortError"));
+    };
+    pendingLoads.set(id, { resolve, reject, onProgress: options.onProgress, signal: options.signal, onAbort });
+    options.signal?.addEventListener("abort", onAbort, { once: true });
+    activeWorker.postMessage({ type: "load", id, backend: options.backend ?? "auto", precision: options.precision ?? "fp32" });
+  });
+}
+
+export function unloadBrowserKokoroModel() {
+  for (const flight of inFlight.values()) flight.controller.abort();
+  inFlight.clear();
+  for (const request of pending.values()) {
+    request.signal?.removeEventListener("abort", request.onAbort);
+    request.reject(new DOMException("The Kokoro model was unloaded.", "AbortError"));
+  }
+  pending.clear();
+  for (const load of pendingLoads.values()) {
+    load.signal?.removeEventListener("abort", load.onAbort);
+    load.reject(new DOMException("The Kokoro model was unloaded.", "AbortError"));
+  }
+  pendingLoads.clear();
+  worker?.terminate();
+  worker = null;
+  activeRequestId = null;
+  diagnostics.backend = "unknown";
+  diagnostics.precision = "unknown";
+  diagnostics.queueDepth = 0;
+  publishDiagnostics();
 }
 
 /** Generates one sentence on-device. The worker stays warm; audio is cached locally. */
 export async function getBrowserKokoroNarration(
   text: string,
-  options: { signal?: AbortSignal; priority?: number; backend?: Backend; precision?: Precision; useCache?: boolean; onProgress?: (progress: KokoroProgress) => void } = {},
+  options: KokoroGenerationOptions = {},
 ): Promise<NarratedSegment> {
   const script = text.trim();
   if (!script) throw new Error("This lecture sentence is empty.");
   if (options.signal?.aborted) throw new DOMException("Narration request was cancelled.", "AbortError");
-  const key = await cacheKey(script, options.backend ?? "auto", options.precision ?? "fp32").catch(() => null);
+  const voice = options.voice ?? KOKORO_LECTURE_DEFAULT_VOICE;
+  const speed = options.speed ?? 1;
+  if (!KOKORO_VOICE_IDS.includes(voice as typeof KOKORO_VOICE_IDS[number])) throw new Error(`Unsupported Kokoro voice: ${voice}`);
+  if (!Number.isFinite(speed) || speed < 0.5 || speed > 2) throw new Error("Kokoro speech speed must be between 0.5 and 2.");
+  const key = await cacheKey(script, voice, speed, options.backend ?? "auto", options.precision ?? "fp32").catch(() => null);
   if (options.useCache !== false && key && "caches" in globalThis) {
     try {
       const cache = await caches.open(CACHE_NAME);
@@ -372,7 +450,7 @@ export async function getBrowserKokoroNarration(
   }
   if (options.signal?.aborted) throw new DOMException("Narration request was cancelled.", "AbortError");
 
-  const requestKey = `${key?.url ?? `${VOICE}\0${script}`}\0${options.backend ?? "auto"}\0${options.precision ?? "fp32"}`;
+  const requestKey = `${key?.url ?? `${voice}\0${speed}\0${script}`}\0${options.backend ?? "auto"}\0${options.precision ?? "fp32"}`;
   let flight = inFlight.get(requestKey);
   if (flight?.controller.signal.aborted) {
     inFlight.delete(requestKey);
@@ -389,7 +467,7 @@ export async function getBrowserKokoroNarration(
     };
     created.promise = generateInWorker(script, controller.signal, progress => {
       for (const subscriber of created.progressSubscribers) subscriber(progress);
-    }, options.priority, options.backend, options.precision).then(segment => {
+    }, options.priority, options.backend, options.precision, voice, speed).then(segment => {
       if (options.useCache !== false && key && "caches" in globalThis) {
         // Return usable audio immediately. Cache writes/eviction are best effort
         // and must not stall the player's segment boundary.
@@ -453,10 +531,5 @@ export async function getBrowserKokoroNarration(
 }
 
 export function narrationModelInfo() {
-  return { id: MODEL_ID, voice: VOICE, estimatedModelBytes: 92_400_000 };
+  return { id: MODEL_ID, revision: "v1.0", estimatedModelBytes: 92_400_000 };
 }
-
-export const browserKokoroNarrationSource: RuntimeNarrationSource = {
-  id: "kokoro-browser",
-  generate: getBrowserKokoroNarration,
-};

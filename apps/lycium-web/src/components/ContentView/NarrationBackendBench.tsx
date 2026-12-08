@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { getBrowserKokoroNarration } from "../../runtime/browserKokoroNarration";
+import { generateSpeech } from "../../runtime/speechService";
 
 const SAMPLE = "Chlorine-37 contains seventeen protons, twenty neutrons, and seventeen electrons when the atom is neutral. Its isotope identity comes from the neutron count.";
 const VARIANTS = [
@@ -47,7 +47,7 @@ export default function NarrationBackendBench() {
     let initializationMs: number | null = null;
     let modelReused = false;
     try {
-      const segment = await getBrowserKokoroNarration(SAMPLE, {
+      const segment = await generateSpeech(SAMPLE, {
         backend: variant.backend,
         precision: variant.precision,
         useCache: false,

@@ -3,16 +3,16 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactNode } from "react";
 import { LoaderCircle, Pause, Play } from "lucide-react";
 import {
-  browserKokoroNarrationSource,
-  getNarrationDiagnostics,
+  generateSpeech,
+  getSpeechDiagnostics,
+  subscribeSpeechDiagnostics,
   recordNarrationBoundaryWait,
   recordNarrationPrefetchUsed,
   recordNarrationSeekAborts,
-  subscribeNarrationDiagnostics,
   updateNarrationBufferDiagnostics,
   type NarratedSegment,
-  type NarrationDiagnostics,
-} from "../../runtime/browserKokoroNarration";
+  type SpeechDiagnostics,
+} from "../../runtime/speechService";
 import {
   BASE_NARRATION_BUFFER_SECONDS,
   INITIAL_NARRATION_BUFFER_SECONDS,
@@ -62,7 +62,7 @@ const LectureNarrationControls = forwardRef<LecturePlaybackHandle, Props>(functi
   const [message, setMessage] = useState("");
   const [fatalError, setFatalError] = useState("");
   const [loadProgress, setLoadProgress] = useState<number | null>(null);
-  const [diagnostics, setDiagnostics] = useState<NarrationDiagnostics>(() => getNarrationDiagnostics());
+  const [diagnostics, setDiagnostics] = useState<SpeechDiagnostics>(() => getSpeechDiagnostics());
   const [deviceVoice, setDeviceVoice] = useState(false);
   const [audioPreparationMs, setAudioPreparationMs] = useState<number | null>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -155,9 +155,10 @@ const LectureNarrationControls = forwardRef<LecturePlaybackHandle, Props>(functi
     if (existing) return existing;
     const controller = new AbortController();
     generationControllers.current.set(key, controller);
-    const operation = browserKokoroNarrationSource.generate(key, {
+    const operation = generateSpeech(key, {
       signal: controller.signal,
       priority,
+      voiceId: "af_bella",
       onProgress: progress ? state => {
         if (state.phase === "loading-model") {
           setBuffering(true);
@@ -317,7 +318,7 @@ const LectureNarrationControls = forwardRef<LecturePlaybackHandle, Props>(functi
 
   useEffect(() => {
     setSupported(typeof window !== "undefined" && "Audio" in window);
-    return subscribeNarrationDiagnostics(setDiagnostics);
+    return subscribeSpeechDiagnostics(setDiagnostics);
   }, []);
 
   useEffect(() => () => {

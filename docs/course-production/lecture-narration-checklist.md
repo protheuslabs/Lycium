@@ -4,6 +4,7 @@ Persistent implementation record for the [unified lecture playback contract](../
 
 ## Current runtime architecture and measured browser performance
 
+- [x] Extract the existing Kokoro worker behind a shared browser-local speech service. The registry exposes the implemented Kokoro model and its supported voices/backends; generated audio reports measured duration without claiming streaming or word/sentence alignment. Device speech remains playback-only. The Lecture Player and development benchmark use this service API.
 - [x] Kokoro-82M runs in a dedicated browser worker. No learner API credentials, hosted speech service, or permanent audio storage are required.
 - [x] Automatic browser Kokoro selects WebGPU fp32 only when Chrome provides an adapter. Automatic mode now reports a clear error when WebGPU is unavailable or model initialization fails; it does not silently choose a WASM configuration measured slower than playback. WASM remains available to the development benchmark only.
 - [x] Keep the worker/model warm across segments and slides. Loading starts only when the learner requests generated narration. The player buffers its opening audio before playback and adapts its seconds-based target to measured realtime factor and playback rate.

@@ -38,6 +38,16 @@ For old documents, absent optional text fields mean use canonical `text`. A spok
 
 ## Runtime narration sources
 
+Browser-local generated speech is accessed through the shared `speechService`
+registry and API. The service reports actual model/voice capabilities and
+measured audio duration; it does not claim streaming, word alignment, or precise
+sentence timing when the provider does not return them. Kokoro remains the only
+registered generated-audio model. Device speech synthesis is represented as a
+playback-only option because it cannot provide an audio file or reliable media
+duration. The service keeps generation, model selection, and model lifecycle
+separate from lecture playback policy. Other consumers should integrate through
+this API rather than creating another inference worker.
+
 The current learner source runs Kokoro in a browser worker. It loads only when
 generated narration is requested and keeps the worker/model warm across segments.
 Automatic mode selects WebGPU when a usable adapter exists. It does not silently

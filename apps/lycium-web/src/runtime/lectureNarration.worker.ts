@@ -3,11 +3,13 @@ import { env, KokoroTTS } from "kokoro-js";
 type Backend = "auto" | "webgpu" | "wasm";
 type Precision = "fp32" | "fp16" | "q8" | "q4" | "q4f16";
 type WorkerRequest =
-  | { type: "generate"; id: number; text: string; voice: string; priority: number; backend?: Backend; precision?: Precision }
+  | { type: "generate"; id: number; text: string; voice: string; speed?: number; priority: number; backend?: Backend; precision?: Precision }
+  | { type: "load"; id: number; backend?: Backend; precision?: Precision }
   | { type: "cancel"; id: number };
 type WorkerReply =
   | { type: "loading"; progress?: { status?: string; file?: string; progress?: number; message?: string } }
   | { type: "ready"; device: "webgpu" | "wasm"; precision: Precision; modelLoadMs: number; downloadMs: number; initializationMs: number; modelReused: boolean }
+  | { type: "loaded"; id: number; device: "webgpu" | "wasm"; precision: Precision }
   | { type: "started"; id: number; queueDepth: number; queueWaitMs: number; device: "webgpu" | "wasm"; precision: Precision }
   | { type: "queue"; queueDepth: number }
   | { type: "audio"; id: number; audio: Blob; durationSeconds: number; generationMs: number; audioPackMs: number; device: "webgpu" | "wasm"; precision: Precision; queueWaitMs: number }
@@ -30,7 +32,8 @@ let precision: Precision = "q8";
 let loadPromise: Promise<KokoroTTS> | null = null;
 let loadStats = { modelLoadMs: 0, downloadMs: 0, initializationMs: 0, modelReused: false };
 const cancelled = new Set<number>();
-const queue: Array<Extract<WorkerRequest, { type: "generate" }> & { queuedAt: number }> = [];
+type QueuedWork = (Extract<WorkerRequest, { type: "generate" }> | Extract<WorkerRequest, { type: "load" }>) & { queuedAt: number };
+const queue: QueuedWork[] = [];
 let processing = false;
 let activeId: number | null = null;
 let cancellationCount = 0;
@@ -143,7 +146,7 @@ async function generate(message: Extract<WorkerRequest, { type: "generate" }> & 
       }, INFERENCE_TIMEOUT_MS);
     });
     let audio;
-    try { audio = await Promise.race([activeModel.generate(message.text, { voice: message.voice as "af_bella", speed: 1 }), timeout]); }
+    try { audio = await Promise.race([activeModel.generate(message.text, { voice: message.voice as keyof typeof activeModel.voices, speed: message.speed ?? 1 }), timeout]); }
     finally { if (timer) clearTimeout(timer); }
     if (cancelled.has(message.id)) return;
     const durationSeconds = audio.audio.length / audio.sampling_rate;
@@ -167,11 +170,19 @@ async function drainQueue() {
   if (processing) return;
   processing = true;
   while (queue.length) {
-    queue.sort((left, right) => left.priority - right.priority || left.queuedAt - right.queuedAt);
+    queue.sort((left, right) => (left.type === "load" ? 0 : left.priority) - (right.type === "load" ? 0 : right.priority) || left.queuedAt - right.queuedAt);
     const next = queue.shift()!;
     activeId = next.id;
     reply({ type: "queue", queueDepth: queue.length });
-    if (!cancelled.has(next.id)) await generate({ ...next, startedAt: performance.now() });
+    if (next.type === "load") {
+      try {
+        await initialize({ type: "generate", id: next.id, text: "", voice: "af_bella", priority: 0, backend: next.backend, precision: next.precision });
+        reply({ type: "loaded", id: next.id, device, precision });
+      } catch (error) {
+        reply({ type: "error", id: next.id, message: error instanceof Error ? error.message : "Kokoro model could not load." });
+      }
+      activeId = null;
+    } else if (!cancelled.has(next.id)) await generate({ ...next, startedAt: performance.now() });
     else { cancelled.delete(next.id); activeId = null; }
   }
   processing = false;
