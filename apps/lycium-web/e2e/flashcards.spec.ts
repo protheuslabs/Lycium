@@ -77,6 +77,20 @@ test("inline editing preserves a pending new card and restores row focus", async
   await expect(page.getByRole("heading", { name: "4 cards in this deck" })).toBeVisible();
 });
 
+test("vocabulary composer gives term and definition prompts and saves compatible cards", async ({ page }) => {
+  await sample(page);
+  await page.getByRole("button", { name: "Edit cards" }).click();
+  await page.getByRole("button", { name: "Terms & definitions" }).click();
+  const add = page.getByRole("form", { name: "Add a card", exact: true });
+  await add.getByRole("textbox", { name: "Term Word or phrase" }).fill("aberration");
+  await add.getByRole("textbox", { name: "Definition Meaning, with an example if useful" }).fill("A departure from the usual pattern. Example: an aberration in the results.");
+  await add.getByRole("button", { name: "Add card" }).click();
+  await expect(page.locator(".fc-card-row").last()).toContainText("aberration");
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("lycium-flashcards-v1") ?? "{}"));
+  const card = saved.decks[0].cards.at(-1);
+  expect(card).toMatchObject({ front: "aberration", back: "A departure from the usual pattern. Example: an aberration in the results." });
+});
+
 test("flips both ways, scopes keyboard shortcuts, and prevents hidden-answer grading", async ({ page }) => {
   await sample(page);
   const trigger = page.locator("[data-study-card]");

@@ -184,6 +184,8 @@
 /* Content management. */
 .fc-editor { max-width: 1100px; margin: 1.5rem auto 0; }
 .fc-card-editor { padding: 1.1rem; border: 1px solid var(--lycium-color-border); border-radius: var(--lycium-radius-card); background: var(--lycium-color-surface-raised); }
+.fc-composer-mode { display: flex; justify-content: flex-end; gap: .35rem; margin: 0 0 .45rem; }
+.fc-composer-mode button[aria-pressed="true"] { color: var(--lycium-color-text); background: var(--lycium-color-control-surface); border-radius: var(--lycium-radius-button); }
 .fc-card-row.is-editing { border-color: var(--lycium-color-accent); box-shadow: 0 0 0 2px var(--lycium-color-accent-soft); }
 .fc-inline-card-editor { flex: 1; min-width: 0; }
 .fc-section-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .8rem; }

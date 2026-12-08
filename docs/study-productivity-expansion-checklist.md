@@ -171,7 +171,8 @@ Mind Map and Concept Map verification (2026-12-07): three deterministic model te
 - [x] Reference Manager reusing Citation Formatter models.
 - [x] Reading Progress Tracker integrated into Library, reusing saved reader positions.
 - [x] Mind Map and Concept Map using one shared mapping implementation.
-- [ ] Memorization Trainer and Vocabulary Builder, integrated with Flashcards/spaced repetition where suitable.
+- [x] Memorization Trainer through existing Flashcards and FSRS spaced review.
+- [x] Vocabulary entry preset within Flashcards for term/definition authoring, retaining the existing card storage and review model.
 - [x] Grade Tracker reusing current grade calculation models.
 - [ ] Degree Planner and Study Workload Calculator.
 
@@ -202,6 +203,9 @@ Library Reading Progress verification (2026-12-07): three deterministic model te
 - [x] Batch 15: extend the existing reader with timed speed reading and an adjustable reading ruler.
 - [x] Batch 16: implement and verify shared Mind Map and Concept Map editor using React Flow.
 - [x] Batch 17: surface local Library reading progress and resume saved reading positions.
+- [x] Batch 18: extend Flashcards with vocabulary-specific authoring prompts while reusing its existing spaced-review workflow.
 - [ ] Batch 4+: implement backlog products in coherent groups after audits.
+
+Flashcards vocabulary batch verification (2026-12-07): vocabulary composer browser coverage verifies term/definition prompts and confirms saved cards remain compatible front/back records. Existing FSRS/reverse study remains the memorization workflow; no duplicate tool or data model was introduced.
 
 Do not build a Study Desk dashboard until its underlying tools have proven independent value.

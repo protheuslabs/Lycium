@@ -17,6 +17,7 @@ type Props = {
 
 export default function FlashcardEditor({ deck, reviews, onUpdate, onImport, onStar, scheduledCardIds, onResetSchedule, announce }: Props) {
   const [editing, setEditing] = useState<string | null>(null);
+  const [vocabulary, setVocabulary] = useState(false);
   const [query, setQuery] = useState(""), [starredOnly, setStarredOnly] = useState(false), [limit, setLimit] = useState(50);
   const editButtons = useRef(new Map<string, HTMLButtonElement>());
   const search = useRef<HTMLInputElement>(null);
@@ -49,7 +50,11 @@ export default function FlashcardEditor({ deck, reviews, onUpdate, onImport, onS
   }
 
   return <section className="fc-editor" aria-label="Edit cards">
-    <FlashcardComposer onSave={addCard} onImport={onImport} disabled={deck.cards.length >= MAX_CARDS} />
+    <div className="fc-composer-mode" role="group" aria-label="Card entry style">
+      <button type="button" className="fc-text-button" aria-pressed={!vocabulary} onClick={() => setVocabulary(false)}>Questions &amp; answers</button>
+      <button type="button" className="fc-text-button" aria-pressed={vocabulary} onClick={() => setVocabulary(true)}>Terms &amp; definitions</button>
+    </div>
+    <FlashcardComposer vocabulary={vocabulary} onSave={addCard} onImport={onImport} disabled={deck.cards.length >= MAX_CARDS} />
     {deck.cards.length >= MAX_CARDS && <p className="fc-warning">This deck has reached its 5,000-card limit.</p>}
     <div className="fc-card-list-heading">
       <h2>{deck.cards.length} {deck.cards.length === 1 ? "card" : "cards"} in this deck</h2>
