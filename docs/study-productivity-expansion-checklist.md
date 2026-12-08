@@ -205,7 +205,6 @@ Library Reading Progress verification (2026-12-07): three deterministic model te
 - [x] Batch 17: surface local Library reading progress and resume saved reading positions.
 - [x] Batch 18: extend Flashcards with vocabulary-specific authoring prompts while reusing its existing spaced-review workflow.
 - [x] Batch 19: add degree credit progress and scheduled weekly workload to Academic Planner.
-- [ ] Batch 4+: implement backlog products in coherent groups after audits.
 
 Flashcards vocabulary batch verification (2026-12-07): vocabulary composer browser coverage verifies term/definition prompts and confirms saved cards remain compatible front/back records. Existing FSRS/reverse study remains the memorization workflow; no duplicate tool or data model was introduced.
 
