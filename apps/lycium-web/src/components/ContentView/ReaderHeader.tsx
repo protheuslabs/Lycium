@@ -60,7 +60,7 @@ export default function ReaderHeader({
       </nav>
       <div className="reader-header-course-tools" aria-label="Course tools">
         <QuickToolsLauncher initialInput={utilityInitialInput} recommendations={utilityInitialInput ? ["scientific-calculator"] : []} />
-        <LessonNotes courseKey={courseKey} sectionId={sectionId} />
+        <LessonNotes courseKey={courseKey} courseTitle={courseTitle} sectionId={sectionId} sectionTitle={section.title} />
       </div>
       </div>
       <p className="reader-section-label">

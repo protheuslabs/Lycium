@@ -104,6 +104,14 @@ Academic Planner verification (2026-12-07): four deterministic model tests pass;
 
 Task Manager Kanban verification (2026-12-07): five deterministic model tests pass; Playwright passed four desktop/mobile cases for board selection, legacy migration, stage changes and persistence, Quick Tools, viewport fit, and light/dark rendering. Screenshots were reviewed at desktop and mobile widths. Metadata parity verifies 71 registered tools.
 
+## Active backlog batch — Notebook integrated with lesson notes
+
+- [x] Audit existing lesson-note storage and reuse its course/section keys rather than creating a second note database.
+- [x] Add a local Notebook for existing lesson notes and personal notes, with Markdown, Cornell, outline, active recall, and Feynman formats.
+- [x] Verify Course Reader integration, direct route, Quick Tools, format and note persistence, desktop/mobile, light/dark, and rendered UI.
+
+Notebook verification (2026-12-07): eight focused utility/storage model tests pass; Playwright passed four desktop/mobile cases covering Course Reader note title metadata, shared note edits, personal-note creation, format and selected-note persistence, Quick Tools, responsive layout, and light/dark themes. Screenshots were reviewed at desktop/mobile widths. TypeScript, metadata parity (72 registered tools), and `git diff --check` pass.
+
 ## Additional backlog
 
 - [x] Exam Countdown (multiple persistent exam deadlines).
@@ -114,7 +122,7 @@ Task Manager Kanban verification (2026-12-07): five deterministic model tests pa
 - [x] Study-time goals (existing Pomodoro daily goal, measured from focus session history).
 - [x] Goal Tracker (measurable outcomes with progress and optional deadlines).
 - [x] Kanban Board (integrated into Task Manager as a third task view).
-- [ ] Notebook; investigate integration with existing lesson notes (Cornell, Markdown, outline, active recall, Feynman modes).
+- [x] Notebook integrated with existing lesson notes (Cornell, Markdown, outline, active recall, and Feynman modes).
 - [ ] Speed Reader and Reading Ruler.
 - [ ] Text-to-Speech Reader.
 - [ ] Reference Manager reusing Citation Formatter models.
@@ -136,6 +144,7 @@ Task Manager Kanban verification (2026-12-07): five deterministic model tests pa
 - [x] Batch 8: implement and verify Goal Tracker for measurable outcomes while retaining existing Pomodoro and Task Manager responsibilities.
 - [x] Batch 9: implement and verify Academic Planner calendar with semester dates, class schedule, deadlines, and study events.
 - [x] Batch 10: extend Task Manager with accessible Kanban stages while preserving existing task data and views.
+- [x] Batch 11: integrate a local Notebook with the Course Reader's existing lesson-note storage.
 - [ ] Batch 4+: implement backlog products in coherent groups after audits.
 
 Do not build a Study Desk dashboard until its underlying tools have proven independent value.

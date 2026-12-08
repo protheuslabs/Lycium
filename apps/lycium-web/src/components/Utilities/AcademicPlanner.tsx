@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
-import { addAcademicEvent, DEFAULT_ACADEMIC_PLANNER, eventsOnDate, formatAcademicTime, removeAcademicEvent, updateSemester } from "./academicPlannerModel";
+import { addAcademicEvent, DEFAULT_ACADEMIC_PLANNER, eventsOnDate, formatAcademicTime, removeAcademicEvent } from "./academicPlannerModel";
 import type { AcademicEvent, AcademicPlannerData } from "./academicPlannerModel";
 
 const STORAGE_KEY = "lycium-academic-planner-v1";
@@ -34,7 +34,6 @@ export function AcademicPlannerUtility() {
     return Array.from({ length: 42 }, (_, index) => new Date(first.getFullYear(), first.getMonth(), index - offset + 1));
   }, [month]);
   const selectedEvents = eventsOnDate(data, selected);
-  const setSemester = (startDate: string, endDate: string) => setData(current => updateSemester(current, startDate, endDate));
   const addEvent = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const parse = (value: string) => { const [hour, minute] = value.split(":").map(Number); return hour * 60 + minute; };

@@ -66,6 +66,7 @@ One compact file per registered tool. Registry identity, route, classification, 
 | [Habit Tracker](habit-tracker.md) | utility | Study & Teaching | High | reviewed |
 | [Goal Tracker](goal-tracker.md) | utility | Study & Teaching | High | reviewed |
 | [Academic Planner](academic-planner.md) | utility | Study & Teaching | Medium | implemented |
+| [Notebook](notebook.md) | utility | Study & Teaching | Flagship candidate | reviewed |
 | [Random Picker](random-picker.md) | utility | Study & Teaching | High | cataloged; implementation audit pending |
 | [Compound Interest Calculator](compound-interest.md) | utility | Business & Finance | Standard | cataloged; implementation audit pending |
 | [Loan Calculator](loan-calculator.md) | utility | Business & Finance | Standard | cataloged; implementation audit pending |

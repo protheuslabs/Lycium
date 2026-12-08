@@ -61,6 +61,17 @@ export function getLessonNoteStorageKey(courseKey: string, sectionKey: string): 
   return `lycium-lesson-note-${courseKey || "course"}-${sectionKey || "section"}`;
 }
 
+export type LessonNoteFormat = "markdown" | "cornell" | "outline" | "active-recall" | "feynman";
+export type LessonNoteMetadata = { courseKey?: string; sectionKey?: string; storageKey?: string; courseTitle?: string; sectionTitle?: string; format?: LessonNoteFormat; personal?: boolean };
+export type LessonNoteEntry = { courseKey: string; sectionKey: string; storageKey: string; note: string; courseTitle: string; sectionTitle: string; format: LessonNoteFormat; personal: boolean };
+
+function normalizeLessonNoteMetadata(value: unknown): LessonNoteMetadata {
+  if (!value || typeof value !== "object") return {};
+  const metadata = value as LessonNoteMetadata;
+  const formats: LessonNoteFormat[] = ["markdown", "cornell", "outline", "active-recall", "feynman"];
+  return { courseKey: typeof metadata.courseKey === "string" ? metadata.courseKey : undefined, sectionKey: typeof metadata.sectionKey === "string" ? metadata.sectionKey : undefined, storageKey: typeof metadata.storageKey === "string" ? metadata.storageKey : undefined, courseTitle: typeof metadata.courseTitle === "string" ? metadata.courseTitle : undefined, sectionTitle: typeof metadata.sectionTitle === "string" ? metadata.sectionTitle : undefined, format: formats.includes(metadata.format as LessonNoteFormat) ? metadata.format : undefined, personal: metadata.personal === true };
+}
+
 export function getVideoProgressStorageKey(courseKey: string, sectionKey: string, videoKey: string): string {
   return `lycium-video-progress-${courseKey || "course"}-${sectionKey || "section"}-${videoKey || "video"}`;
 }
@@ -179,8 +190,36 @@ export function createBrowserStorageRepository() {
       return getLocalStorage()?.getItem(getLessonNoteStorageKey(courseKey, sectionKey)) ?? "";
     },
 
-    writeLessonNote(courseKey: string, sectionKey: string, note: string): void {
-      getLocalStorage()?.setItem(getLessonNoteStorageKey(courseKey, sectionKey), note);
+    writeLessonNote(courseKey: string, sectionKey: string, note: string, metadata?: LessonNoteMetadata): void {
+      const local = getLocalStorage();
+      const noteKey = metadata?.storageKey?.startsWith("lycium-lesson-note-") && !metadata.storageKey.endsWith(":metadata") ? metadata.storageKey : getLessonNoteStorageKey(courseKey, sectionKey);
+      local?.setItem(noteKey, note);
+      if (metadata) {
+        const key = `${noteKey}:metadata`;
+        const previous = normalizeLessonNoteMetadata(readJson<unknown>(key));
+        writeJson(key, { ...previous, courseKey, sectionKey, ...metadata, storageKey: noteKey });
+      }
+    },
+
+    readLessonNotes(): LessonNoteEntry[] {
+      const local = getLocalStorage();
+      if (!local) return [];
+      const prefix = "lycium-lesson-note-";
+      const entries: LessonNoteEntry[] = [];
+      for (let index = 0; index < local.length; index += 1) {
+        const key = local.key(index);
+        if (!key?.startsWith(prefix) || key.endsWith(":metadata")) continue;
+        const parts = key.slice(prefix.length).split("-");
+        const courseKey = parts.shift() || "course";
+        const sectionKey = parts.join("-") || "section";
+        const metadata = normalizeLessonNoteMetadata(readJson<unknown>(`${key}:metadata`));
+        const resolvedCourseKey = metadata.courseKey || courseKey;
+        const resolvedSectionKey = metadata.sectionKey || sectionKey;
+        const note = local.getItem(key) ?? "";
+        if (!note.trim()) continue;
+        entries.push({ courseKey: resolvedCourseKey, sectionKey: resolvedSectionKey, storageKey: key, note, courseTitle: metadata.courseTitle || `Course ${resolvedCourseKey}`, sectionTitle: metadata.sectionTitle || `Lesson ${resolvedSectionKey}`, format: metadata.format || "markdown", personal: metadata.personal === true });
+      }
+      return entries.sort((a, b) => a.courseTitle.localeCompare(b.courseTitle) || a.sectionTitle.localeCompare(b.sectionTitle));
     },
 
     readVideoProgress(courseKey: string, sectionKey: string, videoKey: string): LyciumVideoProgressRecord | null {
