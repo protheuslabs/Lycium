@@ -47,7 +47,8 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 ## Improvement history
 
-No per-tool history was reconstructed before this metadata baseline. Record only meaningful, verified improvements here; include date, problem, evidence/reference, verification, remaining limit, and next candidate.
+2026-12-08 — Added an editable cash-flow timeline below the NPV fields: each period becomes a row with an editable amount input and an accent-styled inflow/outflow distinction via data attributes. Verified in Chromium with four editable rows across Now, Period 1, Period 2, and Period 3, three of which are colored as inflows.
+
 
 ## Next review
 
@@ -57,4 +58,4 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
-- [ ] Introduce an editable cash-flow timeline that visually distinguishes inflows and outflows by period.
+- [x] Introduce an editable cash-flow timeline that visually distinguishes inflows and outflows by period.
