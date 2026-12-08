@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { CalendarClock, Trash2 } from "lucide-react";
-import { createExamCountdown, DEFAULT_EXAM_COUNTDOWNS, getExamCountdownParts, removeExamCountdown } from "./examCountdownModel";
+import { createExamCountdown, DEFAULT_EXAM_COUNTDOWNS, getExamCountdownParts, getExamUrgency, removeExamCountdown } from "./examCountdownModel";
 import type { ExamCountdown as ExamCountdownEntry, ExamCountdownData } from "./examCountdownModel";
 
 const STORAGE_KEY = "lycium-exam-countdowns-v1";
@@ -43,9 +43,13 @@ export function ExamCountdownUtility() {
       <label><span>Date and time</span><input aria-label="Exam date and time" type="datetime-local" value={startsAt} onChange={event => setStartsAt(event.target.value)} required min={new Date().toISOString().slice(0, 16)}/></label>
       <button type="submit">Add exam</button>
     </form>
+    {data.exams.length > 0 && <ol className="exam-timeline" aria-label="Upcoming exam timeline">{data.exams.slice(0, 5).map((exam, index) => {
+      const urgency = getExamUrgency(exam.startsAt, now);
+      return <li key={exam.id} className={`exam-milestone is-${urgency}${index === 0 ? " is-next" : ""}`}><span className="exam-milestone-marker" aria-hidden="true"/><div><strong>{exam.title}</strong><small>{formatTarget(exam.startsAt)}</small></div><em>{urgency === "soon" ? "Under 24 hours" : urgency === "this-week" ? "This week" : urgency === "later" ? "Later" : "Passed"}</em></li>;
+    })}</ol>}
     {!loaded ? <p role="status">Loading your exams…</p> : data.exams.length === 0 ? <div className="exam-countdown-empty"><CalendarClock size={20}/><p>No exams added yet. Add a date to start your countdown.</p></div> : <div className="exam-countdown-list" aria-live="polite">{data.exams.map(exam => {
       const countdown = getExamCountdownParts(exam.startsAt, now);
-      return <article key={exam.id} className="exam-countdown-card"><div><h3>{exam.title}</h3><p>{formatTarget(exam.startsAt)}</p></div><strong className={countdown.past ? "is-past" : ""}>{!countdown.valid ? "Check date" : countdown.past ? "Exam time passed" : <><span>{countdown.days}<small>d</small></span><span>{countdown.hours}<small>h</small></span><span>{countdown.minutes}<small>m</small></span><em>remaining</em></>}</strong><button type="button" aria-label={`Delete ${exam.title}`} onClick={() => setData(current => removeExamCountdown(current, exam.id))}><Trash2 size={16}/></button></article>;
+      return <article key={exam.id} className={`exam-countdown-card is-${getExamUrgency(exam.startsAt, now)}`}><div><h3>{exam.title}</h3><p>{formatTarget(exam.startsAt)}</p></div><strong className={countdown.past ? "is-past" : ""}>{!countdown.valid ? "Check date" : countdown.past ? "Exam time passed" : <><span>{countdown.days}<small>d</small></span><span>{countdown.hours}<small>h</small></span><span>{countdown.minutes}<small>m</small></span><em>remaining</em></>}</strong><button type="button" aria-label={`Delete ${exam.title}`} onClick={() => setData(current => removeExamCountdown(current, exam.id))}><Trash2 size={16}/></button></article>;
     })}</div>}
     <footer>Exam dates are saved on this device. Add a reminder in your calendar for notifications.</footer>
   </section>;

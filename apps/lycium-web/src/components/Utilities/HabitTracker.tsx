@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Check, Flame, Plus, Trash2 } from "lucide-react";
-import { addHabit, DEFAULT_HABIT_DATA, getHabitStreak, getHabitWeekCount, localDateKey, removeHabit, toggleHabitDate } from "./habitModel";
+import { addHabit, DEFAULT_HABIT_DATA, getHabitMonthSummary, getHabitStreak, getHabitWeekCount, localDateKey, removeHabit, toggleHabitDate } from "./habitModel";
 import type { HabitData } from "./habitModel";
 
 const STORAGE_KEY = "lycium-habits-v1";
@@ -38,7 +38,7 @@ export function HabitTrackerUtility() {
     {!loaded ? <p role="status">Loading your habits…</p> : data.habits.length === 0 ? <div className="habit-empty"><Flame size={20}/><p>No habits yet. Add one small routine to get started.</p></div> : <><div className="habit-week-head" aria-hidden="true"><span>Habit</span>{weekDays.map(date => <span key={localDateKey(date)}>{dayLabel(date)}<small>{date.getDate()}</small></span>)}<span>Week</span><span>Run</span></div><ul className="habit-list" aria-live="polite">{data.habits.map(habit => {
       const streak = getHabitStreak(habit, today); const weekCount = getHabitWeekCount(habit, today);
       return <li className="habit-row" key={habit.id}><strong>{habit.title}</strong>{weekDays.map(date => { const key = localDateKey(date); const checked = habit.completedDates.includes(key); return <button type="button" key={key} className="habit-day-check" aria-label={`${checked ? "Undo" : "Mark"} ${habit.title} ${date.toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" })}`} aria-pressed={checked} onClick={() => setData(current => toggleHabitDate(current, habit.id, key))}>{checked && <Check size={14}/>}</button>; })}<span className="habit-week-total">{weekCount}/7</span><span className="habit-streak"><Flame size={14}/>{streak}d</span><button type="button" className="habit-delete" aria-label={`Delete ${habit.title}`} onClick={() => setData(current => removeHabit(current, habit.id))}><Trash2 size={15}/></button></li>;
-    })}</ul></>}
+    })}</ul><details className="habit-month-summary"><summary>Monthly heatmap</summary><div className="habit-month-grid" role="img" aria-label="Recent habit completion history">{data.habits.map(habit => {  const month = getHabitMonthSummary(habit, now.getFullYear(), now.getMonth()).slice(-35);  return <div key={habit.id} className="habit-month-row"><strong>{habit.title}</strong><div className="habit-month-weeks">{month.map(item => <span key={item.date} className={item.complete ? "is-complete" : ""}/>)}</div><small>{month.filter(item => item.complete).length}/35</small></div>;})}</div><small>Recent daily check-ins used for the heatmap.</small></details></>}
     <footer>Daily streaks continue through today, or through yesterday if today’s check-in is still open. Goal minutes are tracked in Pomodoro.</footer>
   </section>;
 }

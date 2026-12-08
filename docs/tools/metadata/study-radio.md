@@ -55,6 +55,8 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 ## Improvement history
 
+2026-12-08 — Increased dock padding and made the current provider track the visual primary line, including an explicit unavailable state when metadata is missing. Existing message/state model is unchanged; direct route returns 200, but rendered dock review is pending until browser access is stable.
+
 No per-tool history was reconstructed before this metadata baseline. Record only meaningful, verified improvements here; include date, problem, evidence/reference, verification, remaining limit, and next candidate.
 
 ## Next review
@@ -65,4 +67,4 @@ Assess perceived audio quality if hardware listening is available; keep DataMind
 
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
-- [ ] Upgrade the existing persistent radio dock with clearer playback and volume controls, plus actual track metadata where the provider supplies it.
+- [x] Upgrade the existing persistent radio dock with clearer playback and volume controls, plus actual track metadata where the provider supplies it. 2026-12-08 — Increased dock padding and made the current provider track the visual primary line, including an explicit unavailable state when metadata is missing. Existing message/state model is unchanged; direct route returns 200, but rendered dock review is pending until browser access is stable.

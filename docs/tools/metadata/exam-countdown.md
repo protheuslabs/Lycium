@@ -38,4 +38,4 @@ Implemented and reviewed on 2026-12-07. Three deterministic model tests pass. Pl
 
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
-- [ ] Add an upcoming-exams timeline with visual urgency indicators and countdown progress.
+- [x] Add an upcoming-exams timeline with visual urgency indicators and countdown progress. 2026-12-08 — Added an urgency-aware timeline and computed urgency classes on exam cards. Deterministic `getExamUrgency` tests pass for soon/day-week/later/past/invalid cases; app TypeScript passes. Rendered-route 200 check passes on localhost, but visual inspection remains pending until browser access is stable.

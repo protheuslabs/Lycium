@@ -49,3 +49,13 @@ export function getHabitWeekCount(habit: Habit, today: string) {
   const from = localDateKey(start);
   return habit.completedDates.filter(date => date >= from && date <= today).length;
 }
+
+export function getHabitMonthSummary(habit: Habit, year: number, month: number) {
+  const days = new Date(year, month + 1, 0).getDate();
+  const completed = new Set(habit.completedDates);
+  return Array.from({ length: days }, (_, index) => {
+    const date = new Date(year, month, index + 1);
+    const key = localDateKey(date);
+    return { date: key, weekday: date.getDay(), complete: completed.has(key) };
+  });
+}

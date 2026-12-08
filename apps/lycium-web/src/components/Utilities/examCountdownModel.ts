@@ -25,3 +25,14 @@ export function getExamCountdownParts(startsAt: string, now: number) {
   const minutesTotal = Math.floor(Math.max(0, remaining) / 60_000);
   return { valid: true, past: remaining <= 0, days: Math.floor(minutesTotal / 1440), hours: Math.floor(minutesTotal % 1440 / 60), minutes: minutesTotal % 60 };
 }
+
+export type ExamUrgency = "soon" | "this-week" | "later" | "past";
+
+export function getExamUrgency(startsAt: string, now: number): ExamUrgency {
+  const target = Date.parse(startsAt);
+  if (!Number.isFinite(target) || target <= now) return "past";
+  const remainingMs = target - now;
+  if (remainingMs <= 24 * 60 * 60 * 1000) return "soon";
+  if (remainingMs <= 7 * 24 * 60 * 60 * 1000) return "this-week";
+  return "later";
+}
