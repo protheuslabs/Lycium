@@ -1,6 +1,18 @@
 export type AcademicEvent = { id: string; title: string; course: string; date: string; startMinute: number | null; endMinute: number | null; kind: "class" | "deadline" | "study" };
-export type AcademicPlannerData = { semesterStart: string; semesterEnd: string; events: AcademicEvent[] };
-export const DEFAULT_ACADEMIC_PLANNER: AcademicPlannerData = { semesterStart: "", semesterEnd: "", events: [] };
+export type DegreeRequirement = { id: string; name: string; requiredCredits: number; completedCredits: number };
+export type AcademicPlannerData = { semesterStart: string; semesterEnd: string; events: AcademicEvent[]; degreeName?: string; degreeRequirements?: DegreeRequirement[] };
+export const DEFAULT_ACADEMIC_PLANNER: AcademicPlannerData = { semesterStart: "", semesterEnd: "", events: [], degreeName: "", degreeRequirements: [] };
+
+export function degreeProgress(requirements: DegreeRequirement[]) {
+  const required = requirements.reduce((sum, item) => sum + item.requiredCredits, 0);
+  const completed = requirements.reduce((sum, item) => sum + Math.min(item.completedCredits, item.requiredCredits), 0);
+  return { required, completed, remaining: Math.max(0, required - completed), percent: required ? Math.min(100, Math.round(completed / required * 100)) : 0 };
+}
+
+export function weeklyWorkload(events: AcademicEvent[]) {
+  const minutes = events.reduce((sum, event) => event.startMinute !== null && event.endMinute !== null && (event.kind === "class" || event.kind === "study") ? sum + event.endMinute - event.startMinute : sum, 0);
+  return { minutes, hours: Math.round(minutes / 60 * 10) / 10, classMinutes: events.reduce((sum, event) => event.kind === "class" && event.startMinute !== null && event.endMinute !== null ? sum + event.endMinute - event.startMinute : sum, 0), studyMinutes: events.reduce((sum, event) => event.kind === "study" && event.startMinute !== null && event.endMinute !== null ? sum + event.endMinute - event.startMinute : sum, 0) };
+}
 
 export function isDateKey(value: string) { if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false; const date = new Date(`${value}T00:00:00`); return !Number.isNaN(date.getTime()) && `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}` === value; }
 export function addAcademicEvent(data: AcademicPlannerData, event: AcademicEvent): AcademicPlannerData {

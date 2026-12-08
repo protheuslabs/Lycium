@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addAcademicEvent, DEFAULT_ACADEMIC_PLANNER, eventsInRange, eventsOnDate, formatAcademicTime, isDateKey, removeAcademicEvent, updateSemester } from "./academicPlannerModel";
+import { addAcademicEvent, DEFAULT_ACADEMIC_PLANNER, degreeProgress, eventsInRange, eventsOnDate, formatAcademicTime, isDateKey, removeAcademicEvent, updateSemester, weeklyWorkload } from "./academicPlannerModel";
 
 const event = (id: string, date: string, startMinute: number | null = null) => ({ id, title: `Event ${id}`, course: "Chemistry", date, startMinute, endMinute: startMinute === null ? null : startMinute + 60, kind: "class" as const });
 describe("academic planner model", () => {
@@ -21,5 +21,11 @@ describe("academic planner model", () => {
   it("validates actual calendar dates", () => {
     expect(isDateKey("2027-02-28")).toBe(true);
     expect(isDateKey("2027-02-30")).toBe(false);
+  });
+  it("calculates degree credits and caps completed credits at each requirement", () => {
+    expect(degreeProgress([{ id: "a", name: "Core", requiredCredits: 30, completedCredits: 12 }, { id: "b", name: "Electives", requiredCredits: 20, completedCredits: 25 }])).toEqual({ required: 50, completed: 32, remaining: 18, percent: 64 });
+  });
+  it("totals scheduled class and study workload without counting deadlines", () => {
+    expect(weeklyWorkload([event("class", "2027-01-12", 540), { ...event("study", "2027-01-13", 600), kind: "study" }, { ...event("due", "2027-01-14"), kind: "deadline" }])).toMatchObject({ minutes: 120, hours: 2, classMinutes: 60, studyMinutes: 60 });
   });
 });

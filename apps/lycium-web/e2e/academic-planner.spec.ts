@@ -42,3 +42,33 @@ test("Academic Planner saves semester dates and calendar events", async ({ page 
   await expect(page.locator(".academic-planner")).toContainText("Chemistry lecture");
   await page.screenshot({ path: `test-results/academic-planner-light-${page.viewportSize()?.width}.png`, fullPage: true });
 });
+
+test("Academic Planner tracks degree credits and derives scheduled weekly workload", async ({ page }) => {
+  await page.goto("/Lycium/utilities/academic-planner");
+  const planner = page.locator(".academic-planner");
+  await planner.getByLabel("Degree program").fill("B.S. Biology");
+  await planner.getByPlaceholder("Major requirements").fill("Major core");
+  await planner.getByRole("button", { name: "Add requirement" }).click();
+  await planner.getByLabel("Major core completed credits").fill("12");
+  await expect(planner.getByLabel("Degree Planner")).toContainText("12 of 30 credits · 18 remaining");
+  await planner.getByLabel("Semester start").fill("2027-01-01");
+  await planner.getByLabel("Semester end").fill("2027-05-01");
+  for (let month = 0; month < 12; month++) {
+    if (await planner.locator(".academic-calendar-toolbar h2").innerText() === "January 2027") break;
+    await planner.getByRole("button", { name: "Next month" }).click();
+  }
+  await planner.getByRole("button", { name: /January 12/ }).click();
+  await planner.getByLabel("Event title").fill("Biology class");
+  await planner.getByLabel("Course or category").fill("BIO 101");
+  await planner.getByLabel("Event type").selectOption("class");
+  await planner.getByLabel("All day").uncheck();
+  await planner.getByLabel("Event start").fill("09:00");
+  await planner.getByLabel("Event end").fill("10:30");
+  await planner.getByRole("button", { name: "Add event" }).click();
+  await expect(planner.getByLabel("Study workload")).toContainText("1.5 hours");
+  await page.reload();
+  await expect(planner.getByLabel("Degree program")).toHaveValue("B.S. Biology");
+  await expect(planner.getByLabel("Major core completed credits")).toHaveValue("12");
+  await expect(planner.getByLabel("Study workload")).toContainText("1.5 hours");
+  await expect.poll(() => planner.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
+});
