@@ -58,7 +58,7 @@ One compact file per registered tool. Registry identity, route, classification, 
 | [LaTeX Equation Editor](latex-equation-editor.md) | utility | Mathematics | Standard | cataloged; implementation audit pending |
 | [Mathematical Symbol Picker](math-symbol-picker.md) | utility | Mathematics | Standard | cataloged; implementation audit pending |
 | [Pomodoro Timer](pomodoro-timer.md) | utility | Study & Teaching | Flagship candidate | cataloged; implementation audit pending |
-| [Study Radio](study-radio.md) | utility | Study & Teaching | Flagship candidate | cataloged; implementation audit pending |
+| [Study Radio](study-radio.md) | utility | Study & Teaching | Flagship candidate | reviewed |
 | [Ambient Sound Mixer](ambient-sound-mixer.md) | utility | Study & Teaching | Flagship candidate | cataloged; implementation audit pending |
 | [Task Manager](task-manager.md) | utility | Study & Teaching | Flagship candidate | reviewed |
 | [Exam Countdown](exam-countdown.md) | utility | Study & Teaching | High | reviewed |

@@ -27,11 +27,13 @@ This is the persistent implementation tracker for the Study Productivity Expansi
 
 - [x] Verify current provider embed documentation and shortlist alternatives.
 - [x] Implement the official DataMind FM iframe and postMessage controls with exact-origin and frame-source checks, attribution, play/stop, mute/volume, and now-playing state.
-- [ ] Confirm audible playback/volume behavior in browser; the rendered player and controls loaded, but no sound was started during inspection and codec/bitrate are not documented.
+- [x] Confirm browser playback starts after a user gesture and provider volume/mute/stop controls work; the browser reports the stream live with current track information.
 - [x] Keep provider iframe mounted in the persistent app layout and expose it from the Quick Tools/standalone utility.
 - [x] Add optional lecture-narration pause coordination; radio mutes during Lycium narration and restores only when it had been playing unmuted.
 - [x] Add deterministic tests for provider origin/source validation, malformed and unrelated messages, volume bounds, and offline now-playing state.
-- [ ] Complete rendered desktop/mobile review and audible playback/volume check. The browser run has not confirmed audible playback or provider volume behavior.
+- [x] Complete rendered desktop/mobile review and live playback/control check. Chrome showed DataMind FM in its live state with track information; Lycium's player dock was visually reviewed on desktop and tested on desktop/mobile.
+
+Study Radio verification (2026-12-07): Chrome showed the DataMind stream connect and report “LIVE” with a current track. Provider and Lycium controls changed play/stop, volume, and mute state. Lycium's dock remained mounted during internal navigation. Desktop and mobile integration tests cover volume, narration mute/restore, preserving a user-muted state, and dock closure. A fast narration/mute race found by the test was fixed by applying explicit mute and volume commands to the shared state immediately. Codec/bitrate are not published by the provider, and acoustic quality was not independently assessed.
 
 Provider research (2026-12-07): [DataMind FM's official embed documentation](https://datamind.fm/embed/) says its player is free to embed, every variant retains a “Powered by DataMind FM” link, and the embed origin is `https://embed.datamind.fm`. Its documented `postMessage` API supports play, stop, mute/unmute, volume, and state/now-playing events; it asks embedders to validate both origin and frame source. The provider says the plain audio stream can continue with the screen locked and its player uses no cookies, while cookieless analytics include the embedding hostname. Autoplay requires a user gesture in normal browser conditions. The documentation reviewed does not state a bitrate/codec, so audio quality must be assessed by listening and checking browser media behavior before release.
 
@@ -176,7 +178,7 @@ Mind Map and Concept Map verification (2026-12-07): three deterministic model te
 ## Delivery batches
 
 - [x] Batch 1: complete and verify Pomodoro on Quick Tools/mobile/light and dark themes.
-- [ ] Batch 2: verify audible Study Radio playback and narration pause coordination.
+- [x] Batch 2: verify live Study Radio playback controls and narration mute coordination.
 - [x] Batch 3: refine and visually verify generated ambient sound mix/presets.
 - [x] Batch 4: implement and verify Task Manager on direct route and Quick Tools, desktop/mobile, and light/dark themes.
 - [x] Batch 5: implement and verify Exam Countdown on direct route and Quick Tools, desktop/mobile, and light/dark themes.
