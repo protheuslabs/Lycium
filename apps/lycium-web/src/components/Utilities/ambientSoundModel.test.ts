@@ -38,4 +38,12 @@ describe("ambient sound mix model", () => {
     expect(AMBIENT_NOISE_COLORS["Brown noise"]).toBe("brown");
     expect(generateAmbientNoise("pink", 128, seeded())).toEqual(pink);
   });
+
+  it("keeps generated layer samples finite and below full-scale clipping", () => {
+    for (const color of ["white", "pink", "brown"] as const) {
+      let state = 91;
+      const samples = generateAmbientNoise(color, 48_000, () => { state = (state * 48271) % 2147483647; return state / 2147483647; });
+      expect([...samples].every(sample => Number.isFinite(sample) && Math.abs(sample) < 1)).toBe(true);
+    }
+  });
 });
