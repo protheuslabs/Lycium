@@ -10,12 +10,19 @@ function MathField({ label, value, onChange, placeholder }: { label: string; val
 function MathValue({ label, value }: { label: string; value: string }) { return <div className="utility-math-value"><span>{label}</span><output>{value || "—"}</output></div>; }
 function MathResult({ children }: { children: string }) { return <div className="utility-chem-result"><output aria-live="polite">{children}</output></div>; }
 function MathError({ children }: { children: string }) { return children ? <p role="alert">{children}</p> : null; }
+function StackedFraction({ value }: { value: string }) {
+  const match = value.match(/^(−?)(?:(\d+)\s+)?(\d+)\/(\d+)$/);
+  if (!match) return <span>{value}</span>;
+  const [, sign, whole, numerator, denominator] = match;
+  return <span className="utility-stacked-fraction" role="img" aria-label={`${sign ? "negative " : ""}${whole ? `${whole} and ` : ""}${numerator} over ${denominator}`}><span className="utility-stacked-whole">{sign}{whole ?? ""}</span><span className="utility-stacked-body"><span className="utility-stacked-numerator">{numerator}</span><span className="utility-stacked-bar"/><span className="utility-stacked-denominator">{denominator}</span></span></span>;
+}
 
 export function FractionCalculatorUtility() {
   const [left, setLeft] = useState("1 1/2"), [right, setRight] = useState("3/4"), [operation, setOperation] = useState<"+"|"−"|"×"|"÷">("+");
   let result = "—", error = "";
   try { const fraction = fractionOperation(left, right, operation); result = `${formatFraction(fraction)} = ${fractionDecimal(fraction)}`; } catch (cause) { error = cause instanceof Error ? cause.message : "Check the fraction inputs."; }
-  return <div className="utility-chemistry"><MathField label="First fraction" value={left} onChange={setLeft} placeholder="e.g. 1 1/2"/><label className="utility-chem-field"><span>Operation</span><select value={operation} onChange={event => setOperation(event.target.value as typeof operation)}><option>+</option><option>−</option><option>×</option><option>÷</option></select></label><MathField label="Second fraction" value={right} onChange={setRight} placeholder="e.g. 3/4"/><MathResult>{result}</MathResult><MathError>{error}</MathError><small>Enter integers, fractions (3/4), or mixed numbers (1 1/2). Results are simplified.</small></div>;
+  const stackMatch = result.split(" = ")[0] || "";
+  return <div className="utility-chemistry"><MathField label="First fraction" value={left} onChange={setLeft} placeholder="e.g. 1 1/2"/><label className="utility-chem-field"><span>Operation</span><select value={operation} onChange={event => setOperation(event.target.value as typeof operation)}><option>+</option><option>−</option><option>×</option><option>÷</option></select></label><MathField label="Second fraction" value={right} onChange={setRight} placeholder="e.g. 3/4"/><StackedFraction value={stackMatch}/><MathResult>{result}</MathResult><MathError>{error}</MathError><small>Enter integers, fractions (3/4), or mixed numbers (1 1/2). Results are simplified.</small></div>;
 }
 
 type PercentageMode = "of" | "change" | "reverse";

@@ -47,6 +47,8 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 ## Improvement history
 
+2026-12-08 — Added a reusable stacked-fraction result renderer that visualizes whole number, numerator, and denominator with an accessible label. Verified in Chromium with `2 1/4`; TypeScript and focused math model tests pass. Mobile/theme review pending.
+
 No per-tool history was reconstructed before this metadata baseline. Record only meaningful, verified improvements here; include date, problem, evidence/reference, verification, remaining limit, and next candidate.
 
 ## Next review
@@ -57,4 +59,4 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
-- [ ] Display numerator and denominator as properly formatted stacked fractions, including the resulting calculation.
+- [x] Display numerator and denominator as properly formatted stacked fractions, including the resulting calculation. Verified 2026-12-08 in Chromium with 2 1/4; desktop result confirmed, theme/mobile review pending.
