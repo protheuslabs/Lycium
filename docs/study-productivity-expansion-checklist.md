@@ -120,6 +120,14 @@ Notebook verification (2026-12-07): eight focused utility/storage model tests pa
 
 Reference Manager verification (2026-12-07): three deterministic manager model tests and six existing citation formatter tests pass. Playwright passed desktop/mobile for add/edit/search/delete, APA/MLA output, clipboard copy, reload persistence, Quick Tools, responsive layout, and light/dark themes. Screenshots were inspected at desktop/mobile widths. TypeScript, metadata parity (73 registered tools), and `git diff --check` pass.
 
+## Active backlog batch — Text-to-Speech Reader
+
+- [x] Audit browser speech use in Flashcards and Lecture Player; use native `speechSynthesis` without adding a separate service or replacing lecture playback.
+- [x] Implement a standalone paste-and-listen reader with available voice selection, adjustable rate, play/pause/resume/stop, word/time estimates, and browser-local settings.
+- [x] Verify API control flow, direct route, Quick Tools, persistence, desktop/mobile, themes, and rendered UI.
+
+Text-to-Speech Reader verification (2026-12-07): two deterministic model tests pass; Playwright passed desktop/mobile for speech request text, pause/resume/stop, saved text/rate, Quick Tools, responsive layout, and light/dark rendering. Reviewed desktop/mobile screenshots in both themes. TypeScript and metadata parity (74 registered tools) pass. Speech API is mocked in deterministic browser tests; audible output and voice quality depend on the user's browser/device.
+
 ## Additional backlog
 
 - [x] Exam Countdown (multiple persistent exam deadlines).
@@ -134,6 +142,7 @@ Reference Manager verification (2026-12-07): three deterministic manager model t
 - [ ] Speed Reader and Reading Ruler.
 - [ ] Text-to-Speech Reader.
 - [x] Reference Manager reusing Citation Formatter models.
+- [x] Text-to-Speech Reader using browser speech voices; lecture playback stays in the unified Lecture Player.
 - [ ] Reading Progress Tracker.
 - [ ] Mind Map and Concept Map using one shared mapping implementation.
 - [ ] Memorization Trainer and Vocabulary Builder, integrated with Flashcards/spaced repetition where suitable.
@@ -154,6 +163,7 @@ Reference Manager verification (2026-12-07): three deterministic manager model t
 - [x] Batch 10: extend Task Manager with accessible Kanban stages while preserving existing task data and views.
 - [x] Batch 11: integrate a local Notebook with the Course Reader's existing lesson-note storage.
 - [x] Batch 12: add a local Reference Manager that calls the existing Citation Formatter model.
+- [x] Batch 13: add a browser-native Text-to-Speech Reader without replacing lecture narration.
 - [ ] Batch 4+: implement backlog products in coherent groups after audits.
 
 Do not build a Study Desk dashboard until its underlying tools have proven independent value.
