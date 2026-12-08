@@ -1,0 +1,45 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { GraduationCap, Trash2 } from "lucide-react";
+import { DEFAULT_GRADE_TRACKER, LETTER_GRADES, addTrackedCourse, normalizeGradeTracker, removeTrackedCourse, termCredits, termGpa, updateTrackedCourse } from "./gradeTrackerModel";
+import type { GradeTrackerData } from "./gradeTrackerModel";
+
+const STORAGE_KEY = "lycium-grade-tracker-v1";
+function readData(): GradeTrackerData {
+  try { return normalizeGradeTracker(JSON.parse(localStorage.getItem(STORAGE_KEY) || "null")); } catch { return DEFAULT_GRADE_TRACKER; }
+}
+function newId() { return typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`; }
+
+export function GradeTrackerUtility() {
+  const [data, setData] = useState(DEFAULT_GRADE_TRACKER);
+  const [loaded, setLoaded] = useState(false);
+  const [name, setName] = useState("");
+  const [credits, setCredits] = useState("3");
+  const [grade, setGrade] = useState("A");
+  const [error, setError] = useState("");
+  useEffect(() => { setData(readData()); setLoaded(true); }, []);
+  useEffect(() => { if (loaded) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch { setError("Could not save to this browser's local storage."); } } }, [data, loaded]);
+  useEffect(() => { const sync = (event: StorageEvent) => { if (event.key === STORAGE_KEY) setData(readData()); }; window.addEventListener("storage", sync); return () => window.removeEventListener("storage", sync); }, []);
+
+  const submit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault(); setError("");
+    try { setData(current => addTrackedCourse(current, { id: newId(), name, credits: Number(credits), grade })); setName(""); }
+    catch (cause) { setError(cause instanceof Error ? cause.message : "Check course details."); }
+  };
+  const gpa = termGpa(data);
+
+  return <section className="grade-tracker" aria-label="Grade Tracker" aria-busy={!loaded}>
+    <header><div><span><GraduationCap size={18} aria-hidden="true"/> Semester gradebook</span><p>Track course grades and credits; term GPA uses the same scale and weighting as the GPA Calculator.</p></div></header>
+    <div className="grade-tracker-summary"><div><span>Term GPA</span><strong>{gpa === null ? "—" : gpa.toFixed(2)}</strong></div><div><span>Courses</span><strong>{data.courses.length}</strong></div><div><span>Credits</span><strong>{termCredits(data)}</strong></div><label>Grade scale<select aria-label="Grade scale" value={data.scale} onChange={event => setData(current => normalizeGradeTracker({ ...current, scale: event.target.value }))}><option value="4.0">4.0</option><option value="4.3">4.3</option><option value="5.0">5.0</option></select></label></div>
+    <form className="grade-tracker-add" onSubmit={submit}>
+      <label>Course<input aria-label="Course name" value={name} onChange={event => setName(event.target.value)} placeholder="General Chemistry I" required maxLength={100}/></label>
+      <label>Credits<input aria-label="Course credits" type="number" min="0.1" max="99" step="0.1" value={credits} onChange={event => setCredits(event.target.value)} required/></label>
+      <label>Grade<select aria-label="Course grade" value={grade} onChange={event => setGrade(event.target.value)}>{LETTER_GRADES.map(item => <option key={item}>{item}</option>)}</select></label>
+      <button type="submit">Add course</button>
+    </form>
+    {error && <p role="alert">{error}</p>}
+    {!loaded ? <p role="status">Loading your gradebook…</p> : data.courses.length === 0 ? <div className="grade-tracker-empty"><GraduationCap size={20}/><p>No courses yet. Add a course to calculate your term GPA.</p></div> : <div className="grade-tracker-table-wrap"><table className="grade-tracker-table"><thead><tr><th scope="col">Course</th><th scope="col">Credits</th><th scope="col">Grade</th><th scope="col">Quality points</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead><tbody>{data.courses.map(course => <tr key={course.id}><th scope="row">{course.name}</th><td>{course.credits}</td><td><select aria-label={`${course.name} grade`} value={course.grade} onChange={event => setData(current => updateTrackedCourse(current, course.id, { grade: event.target.value }))}>{LETTER_GRADES.map(item => <option key={item}>{item}</option>)}</select></td><td>{(Number(termGpa({ ...data, courses: [course] })) * course.credits).toFixed(2)}</td><td><button type="button" aria-label={`Remove ${course.name}`} onClick={() => setData(current => removeTrackedCourse(current, course.id))}><Trash2 size={15} aria-hidden="true"/></button></td></tr>)}</tbody></table></div>}
+    <footer>Saved on this device. For a quick one-time calculation, use GPA Calculator.</footer>
+  </section>;
+}

@@ -128,6 +128,14 @@ Reference Manager verification (2026-12-07): three deterministic manager model t
 
 Text-to-Speech Reader verification (2026-12-07): two deterministic model tests pass; Playwright passed desktop/mobile for speech request text, pause/resume/stop, saved text/rate, Quick Tools, responsive layout, and light/dark rendering. Reviewed desktop/mobile screenshots in both themes. TypeScript and metadata parity (74 registered tools) pass. Speech API is mocked in deterministic browser tests; audible output and voice quality depend on the user's browser/device.
 
+## Active backlog batch — Grade Tracker
+
+- [x] Audit existing GPA, weighted grade, and final-exam calculators; reuse the existing `calculateGpa` model.
+- [x] Implement a browser-local semester gradebook with editable courses, credits, letter grades, selectable grading scale, term GPA, and total credits.
+- [x] Verify model behavior, direct route, Quick Tools, persistence, desktop/mobile, themes, and rendered UI.
+
+Grade Tracker verification (2026-12-07): three deterministic model tests pass; TypeScript and metadata parity (75 registered tools) pass. Playwright desktop/mobile checks passed for credit-weighted term GPA, course grade edits, reload persistence, Quick Tools, and light/dark rendering. Desktop/mobile screenshots in both themes were reviewed.
+
 ## Additional backlog
 
 - [x] Exam Countdown (multiple persistent exam deadlines).
@@ -140,13 +148,12 @@ Text-to-Speech Reader verification (2026-12-07): two deterministic model tests p
 - [x] Kanban Board (integrated into Task Manager as a third task view).
 - [x] Notebook integrated with existing lesson notes (Cornell, Markdown, outline, active recall, and Feynman modes).
 - [ ] Speed Reader and Reading Ruler.
-- [ ] Text-to-Speech Reader.
-- [x] Reference Manager reusing Citation Formatter models.
 - [x] Text-to-Speech Reader using browser speech voices; lecture playback stays in the unified Lecture Player.
+- [x] Reference Manager reusing Citation Formatter models.
 - [ ] Reading Progress Tracker.
 - [ ] Mind Map and Concept Map using one shared mapping implementation.
 - [ ] Memorization Trainer and Vocabulary Builder, integrated with Flashcards/spaced repetition where suitable.
-- [ ] Grade Tracker reusing current grade calculation models.
+- [x] Grade Tracker reusing current grade calculation models.
 - [ ] Degree Planner and Study Workload Calculator.
 
 ## Delivery batches
@@ -164,6 +171,7 @@ Text-to-Speech Reader verification (2026-12-07): two deterministic model tests p
 - [x] Batch 11: integrate a local Notebook with the Course Reader's existing lesson-note storage.
 - [x] Batch 12: add a local Reference Manager that calls the existing Citation Formatter model.
 - [x] Batch 13: add a browser-native Text-to-Speech Reader without replacing lecture narration.
+- [x] Batch 14: add and verify a Grade Tracker that reuses the GPA calculation model.
 - [ ] Batch 4+: implement backlog products in coherent groups after audits.
 
 Do not build a Study Desk dashboard until its underlying tools have proven independent value.

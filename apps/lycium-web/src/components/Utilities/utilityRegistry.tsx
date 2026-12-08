@@ -23,6 +23,7 @@ import { AcademicPlannerUtility } from "./AcademicPlanner";
 import { NotebookUtility } from "./Notebook";
 import { ReferenceManagerUtility } from "./ReferenceManager";
 import { TextToSpeechReaderUtility } from "./TextToSpeechReader";
+import { GradeTrackerUtility } from "./GradeTracker";
 import { BreakEvenUtility, CompoundInterestUtility, LoanCalculatorUtility, MarginMarkupUtility, NpvUtility } from "./FinanceUtilities";
 import { CorrelationUtility, CsvJsonUtility, InflationUtility, RandomDatasetUtility, RoiUtility } from "./DataUtilities";
 
@@ -97,6 +98,7 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "notebook", name: "Notebook", description: "Write lesson-linked and personal study notes with Cornell, outline, active recall, Feynman, or Markdown formats.", subject: "Study & Teaching", route: "/utilities/notebook", icon: BookOpenText, component: NotebookUtility, recommendations: ["practice"] },
   { id: "reference-manager", name: "Reference Manager", description: "Save and search sources, keep reading notes, and reuse Lycium's citation formatter.", subject: "Study & Teaching", route: "/utilities/reference-manager", icon: BookCopy, component: ReferenceManagerUtility, recommendations: ["practice"] },
   { id: "text-to-speech-reader", name: "Text-to-Speech Reader", description: "Listen to pasted study text with your device's speech voices and adjustable reading speed.", subject: "Study & Teaching", route: "/utilities/text-to-speech-reader", icon: Volume2, component: TextToSpeechReaderUtility, recommendations: ["practice"] },
+  { id: "grade-tracker", name: "Grade Tracker", description: "Track course grades and credits and calculate a semester GPA.", subject: "Study & Teaching", route: "/utilities/grade-tracker", icon: GraduationCap, component: GradeTrackerUtility, recommendations: ["practice"] },
   { id: "random-picker", name: "Random Picker", description: "Select one random entry from a supplied list of names, questions, or choices.", subject: "Study & Teaching", route: "/utilities/random-picker", icon: Dices, component: RandomPickerUtility, recommendations: ["practice"] },
   { id: "compound-interest", name: "Compound Interest Calculator", description: "Project a balance with regular end-of-period contributions and compound interest.", subject: "Business & Finance", route: "/utilities/compound-interest", icon: Percent, component: CompoundInterestUtility, recommendations: ["practice"] },
   { id: "loan-calculator", name: "Loan Calculator", description: "Estimate fixed-rate monthly payments, total interest, and amortization.", subject: "Business & Finance", route: "/utilities/loan-calculator", icon: Scale, component: LoanCalculatorUtility, recommendations: ["practice"] },
