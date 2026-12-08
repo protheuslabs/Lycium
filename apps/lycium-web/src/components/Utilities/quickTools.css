@@ -151,3 +151,18 @@
 .concept-map-canvas .react-flow__minimap svg{width:180px!important;height:120px!important}
 .concept-map-canvas .react-flow{--xy-background-color:var(--lycium-color-surface);--xy-background-pattern-dots-color:var(--lycium-color-border);--xy-edge-stroke-default:var(--lycium-color-border);--xy-node-background-color-default:var(--lycium-color-surface-raised);--xy-node-color-default:var(--lycium-color-text);--xy-minimap-background-color:var(--lycium-color-surface-raised)}
 .academic-degree,.academic-workload{display:grid;gap:9px;padding:12px;border:1px solid var(--lycium-color-border);border-radius:10px;background:var(--lycium-color-surface-raised);color:var(--lycium-color-text)}.academic-degree h2,.academic-workload h2{margin:0;font-size:.9rem}.academic-degree>label,.academic-degree form label{display:grid;gap:4px;color:var(--lycium-color-text-muted);font-size:.72rem}.academic-degree input{min-width:0;min-height:34px;padding:6px 8px;border:1px solid var(--lycium-color-border);border-radius:7px;background:var(--lycium-color-surface);color:var(--lycium-color-text);font:inherit}.academic-degree form{display:grid;grid-template-columns:minmax(0,1fr) 130px auto;align-items:end;gap:8px}.academic-degree form button,.academic-requirement button{min-height:34px;padding:0 10px;border:1px solid var(--lycium-color-border);border-radius:7px;background:var(--lycium-color-surface);color:var(--lycium-color-text);font:inherit;font-size:.75rem;cursor:pointer}.academic-requirement{display:grid;grid-template-columns:minmax(0,1fr) 90px auto;align-items:center;gap:8px;padding:8px;border:1px solid var(--lycium-color-border);border-radius:8px;background:var(--lycium-color-surface)}.academic-requirement label{display:grid;gap:3px;font-size:.78rem}.academic-requirement label span,.academic-degree>p,.academic-workload>span,.academic-workload>p{margin:0;color:var(--lycium-color-text-muted);font-size:.7rem}.academic-degree progress{width:100%;accent-color:var(--lycium-color-accent)}.academic-workload strong{font-size:1.35rem;font-variant-numeric:tabular-nums}@media(max-width:560px){.academic-degree form{grid-template-columns:1fr 1fr}.academic-degree form label:first-child{grid-column:1/-1}.academic-degree form button{grid-column:1/-1}.academic-requirement{grid-template-columns:minmax(0,1fr) 72px auto}}
+
+
+/* Compact calculator presentation: retain comfortable targets while reducing popup scroll. */
+.quick-tools-popover.has-utility:has(.utility-calculator) .utility-calculator-key{min-height:2.25rem}
+.quick-tools-popover.has-utility:has(.utility-calculator) .utility-calculator-keypad{gap:.25rem}
+
+/* Task Manager is a multi-view workspace, not a small form inside a card. */
+.utility-page-workspace:has(.study-task-manager){width:min(100%,72rem);padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+@container (min-width:850px){
+  .study-task-header{align-items:center;flex-direction:row;justify-content:space-between}
+  .study-task-view-switch{width:auto}
+  .study-task-create{grid-template-columns:minmax(180px,2fr) repeat(3,minmax(105px,1fr)) auto auto auto;align-items:end;padding:0 0 12px;border:0;border-radius:0;background:transparent;border-bottom:1px solid var(--lycium-color-border)}
+  .study-task-create>label:first-child,.study-task-create>button{grid-column:auto}
+  .study-task-flags{display:flex;gap:10px;white-space:normal}
+}

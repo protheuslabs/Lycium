@@ -7,6 +7,10 @@ Lycium distinguishes **studios** from **utilities** in the shared tool registry.
 
 Record new tool proposals in the [studio and utility backlog](tool-backlog.md).
 
+Use the [software discovery source registry](software-discovery-sources.md) as an ongoing lead source for product opportunities, competitor references, and open-source implementation approaches. Discovery is not backlog approval: check for overlap, learner demand, differentiation, local feasibility, license, cost, and maintenance before scheduling work. Put dated, source-linked findings in the current tool's metadata or the relevant `TOOL-###` product specification; verify important claims against primary sources.
+
+For the 50-product mini-SaaS initiative, use the [initiative roadmap](mini-saas-product-initiative.md) and its [individual product specifications](mini-saas/products/). These proposals extend or compose existing tools where overlap is documented. Do not add a product route merely because it appears in the backlog; implement only a bounded, verified user workflow with approved dependencies.
+
 ## Adding a utility
 
 1. Implement the reusable interaction as a small React component in `apps/lycium-web/src/components/Utilities/`. Keep its deterministic domain logic in a UI-independent module and add focused unit tests.
@@ -17,6 +21,12 @@ Record new tool proposals in the [studio and utility backlog](tool-backlog.md).
 6. Persist only user preferences and lightweight usage information in browser storage. Keep calculations local and deterministic, and do not persist sensitive input values by default.
 
 The utility registry is the source of truth for IDs, standalone routes, launcher content, recommendations, and utility classification. Avoid adding one-off launcher lists or a generalized plugin system. Promote a utility to a studio only when it needs a durable domain document or a substantial editing workflow.
+
+## Flexible tool presentation
+
+Utility and studio describe product complexity, not a mandatory visual shell. Keep one source of truth for behavior and state while allowing a compact Quick Tools surface, a focused standalone utility, a denser multi-view workspace, or an embedded presentation to arrange the same capability differently. Choose layout from the actual task and available viewport. Avoid card-inside-card framing, repeated borders, and fixed maximum widths that make a substantial workspace feel like a small form. Preserve direct routes, keyboard access, mobile behavior, theme tokens, and embedding contracts when changing presentation.
+
+For recurring quality work, use the [tool-improvement skill](../skills/tool-improvement/SKILL.md), [per-tool metadata](tools/metadata/README.md), and [continuous improvement checklist](tool-development-initiative-checklist.md). Select a bounded pilot from observed user friction, inspect the actual rendered interface, verify relevant popup/standalone/embed contexts, and record the outcome and remaining next action. Work through the catalog in priority order; do not perform a blanket redesign.
 
 ## Blackboard development backlog
 

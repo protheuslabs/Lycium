@@ -2,11 +2,11 @@
 
 Updated: 2026-12-07
 
-This checklist tracks the continuing tool improvement and public distribution work. The earlier 50 utility expansion is complete; reuse the existing catalog rather than recreating tools. As of 2026-12-07 the registries contain 61 utilities and 10 Studios (71 total); registry counts are the source of truth.
+This checklist tracks the continuing tool improvement and public distribution work. The earlier 50 utility expansion is complete; reuse the existing catalog rather than recreating tools. As of 2026-12-07 the registries contain 66 utilities and 10 Studios (76 total); registry counts are the source of truth.
 
 ## Audit baseline
 
-- [x] Confirmed `UTILITY_REGISTRY` (61 utilities) and `STUDIO_REGISTRY` (10 Studios) are composed into the shared `TOOL_REGISTRY`.
+- [x] Confirmed `UTILITY_REGISTRY` (66 utilities) and `STUDIO_REGISTRY` (10 Studios) are composed into the shared `TOOL_REGISTRY`.
 - [x] Confirmed `/tools` is registry-backed and retains filtering and category discovery.
 - [x] Found the sitemap listed only a small subset of tool routes; changed it to include every registered tool route.
 - [x] Reviewed `docs/tool-development.md`, `docs/tool-backlog.md`, `docs/utility-implementation-checklist.md`, and `docs/study-productivity-expansion-checklist.md` to avoid duplicating prior work.
@@ -34,6 +34,32 @@ This checklist tracks the continuing tool improvement and public distribution wo
 - [x] Create one metadata file per registry entry, a compact catalog index, and a checker that detects missing, stale, or orphaned metadata.
 - [x] Add official reference starting points and clearly mark per-tool implementation audits/history as pending instead of inventing findings.
 
+## Active batch: Mini-SaaS Product Initiative roadmap
+
+- [x] Audit the current 66 utility / 10 Studio registry, installed web dependencies, routes, and existing overlapping product workflows.
+- [x] Preserve all 50 proposed product IDs and source proposals as individual structured specs under `docs/mini-saas/products/`.
+- [x] Record current Lycium overlap and whether each proposal is a new product, existing-tool expansion, or shared-capability consumer.
+- [x] Define SVC-01–SVC-10 capability states, prerequisites, and dependency-ordered initiatives in `docs/mini-saas-product-initiative.md`.
+- [x] Establish the initial top-ten priority order and provisional difficulty/distribution assessments; label estimates as hypotheses.
+- [x] Research current official references for representative P1 candidates and capture real free/paid restrictions; explicitly mark other reference candidates unverified.
+- [x] Update `docs/tool-development.md`, `docs/tool-backlog.md`, and `skills/tool-improvement/SKILL.md` to point agents to the initiative and prevent duplicate implementation.
+- [ ] Complete current official-reference, license, and cost review for each item before implementation; refresh time-sensitive limits when selecting work.
+- [x] No production routes or paid/hosted services were added in this planning batch.
+
+## Active batch: Software discovery and continuous improvement
+
+- [x] Add a persistent nine-source registry spanning product discovery, competitive references, and implementation discovery; document its reliability limits and primary-source verification rules.
+- [x] Extend the tool-improvement skill, development guide, and tool metadata convention to keep dated findings in current tool metadata and `TOOL-###` specifications.
+- [x] Add a recurring improvement loop and bounded review cadence; make clear that discovered products are evaluated rather than automatically added.
+- [x] Establish an initial three-context presentation pilot based on rendered review: compact Scientific Calculator, extended Task Manager, and Molecule Studio.
+- [x] Inspect actual default-theme renders: Scientific Calculator popup at desktop/mobile, Task Manager at desktop/mobile, Molecule Studio at desktop/mobile. Desktop Task Manager uses the wider workspace and inline task form; mobile views remain within the viewport; Molecule Studio’s canvas no longer overlaps the element panel.
+- [ ] Inspect the three pilots in the dark theme and record any contrast/layout regressions. The changed styles use existing Lycium tokens; rendered dark-theme verification remains open.
+- [ ] Continue the prioritized metadata/reference audit across all 76 registered tools; do not infer that a populated metadata file is a substantive UX or license review.
+
+Planning verification (2026-12-07): generated and checked one linked specification for each TOOL-001 through TOOL-050; all 50 IDs have references, dependencies, proposed experience/phases, acceptance direction, status, difficulty, blockers, and next tasks. Registry baseline is 66 utilities + 10 Studios. Research verified official pages for TTS (ElevenLabs), browser ASR feasibility (Transformers.js), captions (Submagic), voice enhancement (Adobe Podcast), background removal (Photoroom), screenshot/mockup (Shots), screen recording (Loom), PDF annotation (Smallpdf), and resume builders (Canva/Resume.io). Other competitors and product-specific model/library licenses remain explicitly unverified. No production product routes or paid services were added.
+
+Software discovery and layout pilot verification (2026-12-07): added DS-001–DS-009 and the primary-source evidence protocol. The running app was inspected at default theme, 1440×900 and 390×844. Calculator popup keys are shorter while retaining all controls; Task Manager uses available desktop width and stays stacked on mobile; Molecule Studio retains a full canvas and moves common elements below it without overlap on mobile. The full dark-theme visual review and catalog-wide hands-on implementation audit remain open. `pnpm check:tool-metadata` reports 76 registered tools; `@lycium/web typecheck` passed. The scorecard validator confirms 50 specs and 50 complete 1–5 rows.
+
 ## Remaining initiative tracks
 
 - [ ] Tool audit and prioritized backlog, including maintained reference research for flagship tools.
@@ -41,7 +67,7 @@ This checklist tracks the continuing tool improvement and public distribution wo
 - [x] Pomodoro: cover the current standalone and Quick Tools experiences at desktop/mobile sizes, exercise theme selection and stored timer state across reload, and inspect the rendered screenshots.
 - [x] Study Radio: validate DataMind FM messages against exact origin and iframe source; test malformed/offline payloads and volume bounds.
 - [x] Ambient Mixer: generate independent white/pink/brown noise buffers per source and verify presets, state, theme rendering, and desktop/mobile layouts.
-- [ ] Complete the hands-on implementation audit for all 71 tools and replace review hypotheses with evidence-based histories and next steps.
+- [ ] Complete the hands-on implementation audit for all 76 tools and replace review hypotheses with evidence-based histories and next steps.
 - [x] Add a safe, explicit new-tab link from the Quick Tools utility view to its standalone route.
 - [x] Consolidate Open in New Tab into a shared link used by all standalone utility pages, all ten Studios, and the Quick Tools utility view; embedded workspace headers opt out.
 - [x] Verify the shared action in rendered Studio and utility pages and add desktop/mobile Playwright checks for destination, secure `rel`, and embedded absence.

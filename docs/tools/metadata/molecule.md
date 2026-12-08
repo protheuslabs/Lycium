@@ -76,6 +76,8 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 No per-tool history was reconstructed before this metadata baseline. Record only meaningful, verified improvements here; include date, problem, evidence/reference, verification, remaining limit, and next candidate.
 
+Responsive layout pilot (2026-12-07): rendered Molecule Studio at a narrow viewport. The command controls wrapped into several tall rows ahead of the workspace. Reduced control height, gaps, and padding within the existing container query; molecule model and controls are unchanged. Theme and wide-screen follow-up is pending.
+
 ## Next review
 
 Inspect the actual desktop and mobile tool, light and dark themes, primary interaction, direct route, embedded/Quick Tools presentation when applicable, persistence, accessibility, and existing tests. Choose one bounded improvement only when evidence supports it.

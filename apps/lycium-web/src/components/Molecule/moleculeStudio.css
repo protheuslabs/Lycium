@@ -96,7 +96,7 @@
 @container (max-width: 820px) {
   .molecule-command-bar { flex-wrap:wrap; }
   .molecule-file-actions { margin-left:0; }
-  .molecule-editor-layout { grid-template-columns:3.2rem minmax(0,1fr); grid-template-rows:minmax(24rem,1fr) auto; }
+  .molecule-editor-layout { grid-template-columns:3.2rem minmax(0,1fr); grid-template-rows:minmax(28rem,auto) auto; }
   .molecule-side-panel { grid-column:1 / -1; display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
   .molecule-side-panel section + section { margin:0; padding:0 0 0 1rem; border-top:0; border-left:1px solid var(--lycium-color-border); }
 }
@@ -117,4 +117,14 @@
   .molecule-validation { color: #fbbf24; }
   .molecule-validation[data-status="consistent"] { color: #86efac; }
   .molecule-validation[data-status="unsupported"] { color:#93c5fd; }
+}
+
+
+/* Keep chemistry controls compact in a narrow workspace while preserving wrapping. */
+@container (max-width:600px){
+  .molecule-command-bar{gap:.35rem;padding:.35rem .45rem}
+  .molecule-command-bar button,.molecule-command-bar select{min-height:2rem}
+  .molecule-command-bar button{padding:.3rem .45rem}
+  .molecule-example-picker,.molecule-display-picker,.molecule-ring-picker{gap:.3rem;margin-left:0;font-size:.72rem}
+  .molecule-command-group{gap:.25rem}
 }

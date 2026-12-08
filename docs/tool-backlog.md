@@ -2,6 +2,10 @@
 
 Proposals for new studios and utilities belong here. The [tool development guide](tool-development.md) defines the two categories. For each proposal, record the learner task, the smallest useful version, and what existing tools or libraries could support it. Entries are candidates for future work. The [delivery roadmap](v1-priorities.md) sets the active priorities.
 
+The [Mini-SaaS Product Initiative](mini-saas-product-initiative.md) is the detailed dependency roadmap for its 50 products. Use its product overlap decisions and status to avoid adding a duplicate studio or utility.
+
+Use the [software discovery source registry](software-discovery-sources.md) to research product opportunities, competitors, reusable implementations, and primary-source evidence before promoting new backlog work.
+
 ## Proposed studios
 
 | Tool | Learner task | Proposed first version |

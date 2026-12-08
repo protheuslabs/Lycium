@@ -1,0 +1,51 @@
+id,product,standalone_usefulness,organic_acquisition_potential,repeat_use_frequency,commercial_demand_hypothesis,paywall_friction_opportunity,social_demo_potential,lycium_reuse_fit,future_capability_reuse,browser_local_feasibility,implementation_difficulty,maintenance_burden,recurring_cost_risk,dependency_readiness,evidence_confidence
+TOOL-001,AI Text-to-Speech,5,5,4,4,4,3,5,4,4,3,3,2,4,4
+TOOL-002,AI Speech-to-Text,5,5,4,4,3,3,4,5,4,4,4,3,3,3
+TOOL-003,Automatic Subtitle Generator,4,4,4,4,4,3,4,5,3,4,4,2,2,3
+TOOL-004,AI Voice Cleaner,4,4,4,4,2,3,2,5,4,4,4,3,4,3
+TOOL-005,Vocal and Instrument Splitter,4,3,3,3,3,3,2,5,2,5,5,3,2,2
+TOOL-006,AI Podcast Editor,4,3,5,3,3,3,2,5,2,5,5,4,2,3
+TOOL-007,Voice Changer,4,3,3,3,3,3,2,2,3,5,5,3,3,2
+TOOL-008,AI Video Dubbing,4,3,3,3,3,3,2,5,2,5,5,5,2,2
+TOOL-009,Audiobook Creator,4,3,5,3,3,3,5,5,4,4,4,2,4,3
+TOOL-010,Audio Mastering Studio,4,3,5,3,3,4,2,4,4,4,4,2,4,3
+TOOL-011,AI Background Remover,5,5,4,4,4,5,2,5,4,4,4,3,4,3
+TOOL-012,AI Image Upscaler,4,4,4,3,3,5,2,5,2,5,5,3,2,2
+TOOL-013,Magic Eraser,4,3,2,3,3,5,2,5,4,5,5,2,2,2
+TOOL-014,Photo Restoration,4,3,2,3,3,5,2,5,2,5,5,3,2,2
+TOOL-015,AI Photo Colorizer,4,3,2,3,3,5,2,4,4,4,5,3,3,2
+TOOL-016,Product Photography Studio,4,3,5,3,3,5,2,5,4,4,4,2,4,3
+TOOL-017,Image-to-Vector Converter,4,3,2,3,3,5,2,2,3,4,5,2,2,3
+TOOL-018,Social Media Design Studio,4,3,5,3,3,5,3,5,3,4,5,2,2,3
+TOOL-019,Professional Screenshot Studio,5,5,5,4,3,5,3,4,5,2,2,1,5,5
+TOOL-020,Mockup Generator,4,3,2,3,3,5,3,4,4,3,3,2,4,4
+TOOL-021,Animated Video Captions,4,3,3,3,3,5,5,5,3,4,5,4,2,3
+TOOL-022,Automatic Short-Form Clip Creator,4,3,5,3,3,5,2,5,2,5,5,5,2,2
+TOOL-023,Video Background Remover,4,3,3,3,3,5,2,5,2,5,5,4,2,2
+TOOL-024,Silence and Filler Word Remover,4,3,4,3,3,5,2,5,3,4,5,2,2,3
+TOOL-025,Smart Video Reframing,4,3,4,3,3,5,2,5,2,4,5,2,2,3
+TOOL-026,Screen Recording Studio,5,5,5,4,3,5,3,5,3,4,5,4,3,3
+TOOL-027,Teleprompter Studio,4,3,5,3,3,5,2,4,5,2,2,1,5,5
+TOOL-028,Video Collage Studio,4,3,3,3,3,5,3,5,3,3,5,2,2,4
+TOOL-029,Audio Visualizer and Lyric Video Maker,4,3,3,3,3,5,2,5,3,4,5,2,2,3
+TOOL-030,Browser Video Editor,4,3,5,3,3,5,2,5,2,5,5,4,2,3
+TOOL-031,PDF Editor,5,4,4,4,4,4,2,5,5,4,4,2,4,5
+TOOL-032,AI OCR Scanner,4,3,2,3,3,4,4,5,4,4,5,2,3,3
+TOOL-033,Document Converter Studio,4,3,4,3,3,4,4,5,4,5,5,2,3,3
+TOOL-034,Document Translator,4,3,4,3,3,4,2,5,3,5,5,4,2,3
+TOOL-035,AI Writing Assistant,4,3,5,3,3,4,4,4,4,4,5,3,3,2
+TOOL-036,Private AI Document Chat,4,3,5,3,3,4,4,5,2,5,5,5,2,2
+TOOL-037,AI Meeting and Lecture Notes,4,3,5,3,3,4,5,5,4,5,5,4,2,3
+TOOL-038,Presentation Generator,4,3,5,3,3,5,5,5,5,4,4,2,4,5
+TOOL-039,Form and Survey Builder,4,3,5,3,3,4,5,4,3,4,5,5,3,3
+TOOL-040,Website and Portfolio Builder,4,3,5,3,3,4,2,4,3,5,5,5,3,3
+TOOL-041,Professional Resume Builder,5,5,5,4,4,4,2,5,5,3,3,2,5,5
+TOOL-042,ATS Resume Analyzer,4,3,4,3,3,4,4,5,4,4,4,2,2,3
+TOOL-043,AI Interview Simulator,4,3,4,3,3,4,2,5,2,4,5,5,2,2
+TOOL-044,Job Application Manager,4,3,5,3,3,4,5,4,5,3,5,2,5,5
+TOOL-045,Personal Finance Dashboard,4,3,5,3,3,4,5,4,4,4,5,5,4,3
+TOOL-046,Personal CRM,4,3,5,3,3,4,2,4,5,3,5,2,5,5
+TOOL-047,Freelancer Business Manager,4,3,5,3,3,4,5,5,4,4,5,5,4,3
+TOOL-048,Link-in-Bio Builder,4,3,5,3,3,5,2,4,5,4,4,4,5,5
+TOOL-049,Digital Planner Designer,4,3,5,3,3,4,5,5,5,4,5,2,4,5
+TOOL-050,AI Interior and Room Designer,4,3,5,3,3,5,3,5,2,5,5,4,2,2

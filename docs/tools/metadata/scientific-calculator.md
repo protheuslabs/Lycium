@@ -52,6 +52,8 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 No per-tool history was reconstructed before this metadata baseline. Record only meaningful, verified improvements here; include date, problem, evidence/reference, verification, remaining limit, and next candidate.
 
+Compact presentation pilot (2026-12-07): rendered the standalone calculator and Quick Tools popup at a narrow viewport. The shared calculator keypad was unnecessarily tall in the popup and pushed additional keys below the fold. Added a popup-scoped key-height and gap adjustment; the standalone layout remains unchanged. Rendered-theme/mobile follow-up is pending.
+
 ## Next review
 
 Inspect the actual desktop and mobile tool, light and dark themes, primary interaction, direct route, embedded/Quick Tools presentation when applicable, persistence, accessibility, and existing tests. Choose one bounded improvement only when evidence supports it.
