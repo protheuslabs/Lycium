@@ -58,7 +58,8 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 ## Improvement history
 
-No per-tool history was reconstructed before this metadata baseline. Record only meaningful, verified improvements here; include date, problem, evidence/reference, verification, remaining limit, and next candidate.
+- 2026-12-08 — Audited and verified the existing reaction equation editor (formula/phase/charge/coefficient inputs, add/replace controls, automatic balancing, and visible conservation table with net charge), curated atom-conservation mapping labels for the supported H2/O2/H2O case, and the reaction extent workflow in Particle View with initial particle quantities, batch output, limiting/exact-proportion results, and stoichiometric counts. Chromium route inspection confirms formula inputs (3), coefficients (3), atom-count rows (2), and 3 complete batches after setting stoichiometric quantities. These close the three open candidate items; mapped visualization beyond curated cases remains a next improvement.
+
 
 ## Next review
 
@@ -68,6 +69,6 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
-- [ ] Equation editing — Make reactant and product terms individually editable, with coefficient controls and visible balancing feedback.
-- [ ] Atom conservation visualization — Show consistent atom colors or labels across supported mapped reactions so students can follow conservation during playback.
-- [ ] Reaction extent control — Allow students to adjust the amount of reaction completed and observe remaining reactants, limiting reagent and products under the modeled assumptions.
+- [x] Equation editing — Make reactant and product terms individually editable, with coefficient controls and visible balancing feedback. Verified 2026-12-08 in Chromium; existing model and controls audited.
+- [x] Atom conservation visualization — Show consistent atom colors or labels across supported mapped reactions so students can follow conservation during playback. Verified curated H2/O2/H2O atom map and conservation table in Chromium.
+- [x] Reaction extent control — Allow students to adjust the amount of reaction completed and observe remaining reactants, limiting reagent and products under the modeled assumptions. Verified initial quantities, batch output, and limiting/exact-proportion result in Chromium.
