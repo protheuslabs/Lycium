@@ -46,7 +46,8 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 ## Improvement history
 
-No per-tool history was reconstructed before this metadata baseline. Record only meaningful, verified improvements here; include date, problem, evidence/reference, verification, remaining limit, and next candidate.
+2026-12-08 — Added category browsing (universal, electromagnetic, statistical, mechanical), per-constant one-click copy in plain computational notation, and retained the existing search. Verified in Chromium on desktop width with 7 constants, 7 copy buttons, and a category selector.
+
 
 ## Next review
 
@@ -56,4 +57,4 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
-- [ ] Add categorized browsing and one-click copying in standard or scientific notation, retaining source and unit information.
+- [x] Add categorized browsing and one-click copying in standard or scientific notation, retaining source and unit information.

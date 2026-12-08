@@ -57,17 +57,29 @@ export function HalfLifeUtility() {
   return <div className="utility-chemistry"><label className="utility-chem-field"><span>Solve for</span><select value={unknown} onChange={event => { const next = event.target.value as HalfLifeVariable; setUnknown(next); setValues(old => ({ ...old, [unknown]: "", [next]: "" })); }}><option value="initial">Initial quantity</option><option value="remaining">Remaining quantity</option><option value="time">Elapsed time</option><option value="halfLife">Half-life</option></select></label><div className="utility-chem-grid">{(Object.keys(halfLifeLabels) as HalfLifeVariable[]).map(key => <Field key={key} label={halfLifeLabels[key]} value={values[key]} onChange={value => setValues(old => ({ ...old, [key]: value }))}/>)}</div><Result>{result}</Result><ErrorMessage>{error}</ErrorMessage>{!error&&decay.length>1&&<UtilityLineChart title="Exponential decay" xLabel="Elapsed time (half-lives)" yLabel="Remaining quantity" series={[{label:"Quantity",values:decay,color:"#9b76d0"}]} point={decayPoint}/>}<small>Uses exponential decay N = N₀(½)^(t/t½). Quantity units must match; time and half-life use the same time unit.</small></div>;
 }
 
+const CONSTANT_CATEGORIES = [
+  { id: "universal", label: "Universal physical", symbols: ["c", "h"] },
+  { id: "electromagnetic", label: "Electromagnetic", symbols: ["e"] },
+  { id: "statistical", label: "Statistical and thermodynamic", symbols: ["Nₐ", "kB", "R"] },
+  { id: "mechanical", label: "Mechanics and gravity", symbols: ["g₀"] },
+];
 export function PhysicalConstantsUtility(_props: UtilityComponentProps) {
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(""), [category, setCategory] = useState("all"), [copied, setCopied] = useState("");
   const constants = [
-    ["Speed of light in vacuum", "c", "299,792,458", "m·s⁻¹", "exact"],
-    ["Planck constant", "h", "6.62607015 × 10⁻³⁴", "J·s", "exact"],
-    ["Elementary charge", "e", "1.602176634 × 10⁻¹⁹", "C", "exact"],
-    ["Avogadro constant", "Nₐ", "6.02214076 × 10²³", "mol⁻¹", "exact"],
-    ["Boltzmann constant", "kB", "1.380649 × 10⁻²³", "J·K⁻¹", "exact"],
-    ["Molar gas constant", "R", "8.31446261815324", "J·mol⁻¹·K⁻¹", "from exact SI constants"],
-    ["Standard gravity", "g₀", "9.80665", "m·s⁻²", "conventional value"],
+    { name: "Speed of light in vacuum", symbol: "c", value: "299,792,458", unit: "m·s⁻¹", status: "exact", category: "universal", plain: "c = 299792458 m/s" },
+    { name: "Planck constant", symbol: "h", value: "6.62607015 × 10⁻³⁴", unit: "J·s", status: "exact", category: "universal", plain: "h = 6.62607015e-34 J s" },
+    { name: "Elementary charge", symbol: "e", value: "1.602176634 × 10⁻¹⁹", unit: "C", status: "exact", category: "electromagnetic", plain: "e = 1.602176634e-19 C" },
+    { name: "Avogadro constant", symbol: "Nₐ", value: "6.02214076 × 10²³", unit: "mol⁻¹", status: "exact", category: "statistical", plain: "Na = 6.02214076e23 /mol" },
+    { name: "Boltzmann constant", symbol: "kB", value: "1.380649 × 10⁻²³", unit: "J·K⁻¹", status: "exact", category: "statistical", plain: "kB = 1.380649e-23 J/K" },
+    { name: "Molar gas constant", symbol: "R", value: "8.31446261815324", unit: "J·mol⁻¹·K⁻¹", status: "from exact SI constants", category: "statistical", plain: "R = 8.31446261815324 J/(mol K)" },
+    { name: "Standard gravity", symbol: "g₀", value: "9.80665", unit: "m·s⁻²", status: "conventional value", category: "mechanical", plain: "g0 = 9.80665 m/s^2" },
   ];
-  const visible = constants.filter(row => row.join(" ").toLowerCase().includes(query.trim().toLowerCase()));
-  return <div className="utility-chemistry"><Field label="Search constants" value={query} onChange={setQuery}/><div className="utility-constants-list" role="list">{visible.map(([name, symbol, value, unit, status]) => <article className="utility-constant" key={symbol} role="listitem"><div><strong>{name}</strong><span>{symbol} = {value} {unit}</span></div><small>{status}</small></article>)}</div><small>Exact values follow the SI defining constants. R is calculated from exact kB and Nₐ. Standard gravity is conventional. Source: BIPM, The International System of Units (SI Brochure), 9th edition.</small></div>;
+  const visible = constants.filter(row => (category === "all" || row.category === category) && `${row.name} ${row.symbol} ${row.value} ${row.unit} ${row.status}`.toLowerCase().includes(query.trim().toLowerCase()));
+  const copy = (symbol: string, plain: string) => void navigator.clipboard.writeText(plain).then(() => setCopied(symbol)).catch(() => setCopied(""));
+  return <div className="utility-chemistry">
+    <Field label="Search constants" value={query} onChange={setQuery}/>
+    <label className="utility-chem-field"><span>Category</span><select value={category} onChange={event => setCategory(event.target.value)}><option value="all">All categories</option>{CONSTANT_CATEGORIES.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}</select></label>
+    <div className="utility-constants-list" role="list">{visible.map(row => <article className="utility-constant" key={row.symbol} role="listitem"><div><strong>{row.name}</strong><span>{row.symbol} = {row.value} {row.unit}</span></div><small>{row.status}</small><button type="button" className="utility-chem-action" onClick={() => copy(row.symbol, row.plain)} aria-label={`Copy ${row.name} in plain notation`}>{copied === row.symbol ? "Copied" : `Copy ${row.symbol} in plain notation`}</button></article>)}</div>
+    <small>Exact values follow the SI defining constants. R is calculated from exact kB and Nₐ. Standard gravity is conventional. Source: BIPM, The International System of Units (SI Brochure), 9th edition.</small>
+  </div>;
 }
