@@ -212,6 +212,15 @@ function getWorker() {
       diagnostics.downloadMs = message.downloadMs;
       diagnostics.initializationMs = message.initializationMs;
       publishDiagnostics();
+      for (const load of pendingLoads.values()) load.onProgress?.({
+        phase: message.modelReused ? "ready" : "initializing-model",
+        device: message.device,
+        precision: message.precision,
+        modelLoadMs: message.modelLoadMs,
+        downloadMs: message.downloadMs,
+        initializationMs: message.initializationMs,
+        modelReused: message.modelReused,
+      });
       for (const request of pending.values()) request.onProgress?.({
         phase: message.modelReused ? "ready" : "initializing-model",
         device: message.device, precision: message.precision,

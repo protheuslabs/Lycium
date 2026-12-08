@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { estimateSpeechMinutes, normalizeTextReaderSettings, readingLineCount, splitReadingWords } from "./textToSpeechReaderModel";
+import { estimateSpeechMinutes, normalizeTextReaderSettings, readingLineCount, splitReadingWords, splitSpeechIntoChunks } from "./textToSpeechReaderModel";
 
 describe("browser text reader settings", () => {
   it("normalizes saved text, voice, and a supported speech rate", () => {
     expect(normalizeTextReaderSettings({ text: "Read this", voiceURI: "en-test", rate: 1.4 })).toEqual({ text: "Read this", voiceURI: "en-test", rate: 1.4, speedWpm: 300, rulerEnabled: false });
-    expect(normalizeTextReaderSettings({ text: "x".repeat(20_050), rate: 8 }).text).toHaveLength(20_000);
+    expect(normalizeTextReaderSettings({ text: "x".repeat(20_050), rate: 8 }).text).toHaveLength(20_050);
     expect(normalizeTextReaderSettings({ rate: .2 }).rate).toBe(.6);
     expect(normalizeTextReaderSettings(null).rate).toBe(1);
   });
@@ -20,5 +20,18 @@ describe("browser text reader settings", () => {
     expect(normalizeTextReaderSettings({ speedWpm: 900 }).speedWpm).toBe(800);
     expect(splitReadingWords(" One\n two   three ")).toEqual(["One", "two", "three"]);
     expect(readingLineCount("One\ntwo\n")).toBe(3);
+  });
+
+  it("groups sentence boundaries and preserves paragraph breaks for progressive generation", () => {
+    const chunks = splitSpeechIntoChunks("First sentence. Second sentence.\n\nA new paragraph follows.");
+    expect(chunks.map(chunk => chunk.text)).toEqual(["First sentence. Second sentence.", "A new paragraph follows."]);
+    expect(chunks.map(chunk => chunk.id)).toEqual(["0", "1"]);
+  });
+
+  it("supports substantial passages without a fixed document character cap", () => {
+    const passage = Array.from({ length: 1600 }, (_, index) => `Sentence ${index + 1} explains a useful idea.`).join(" ");
+    const chunks = splitSpeechIntoChunks(passage);
+    expect(chunks.length).toBeGreaterThan(1);
+    expect(chunks.map(chunk => chunk.text).join(" ")).toBe(passage);
   });
 });

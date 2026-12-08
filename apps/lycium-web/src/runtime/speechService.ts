@@ -19,8 +19,9 @@ import {
 
 export type SpeechBackend = "auto" | "webgpu" | "wasm";
 export type SpeechPrecision = "fp32" | "fp16" | "q8" | "q4" | "q4f16";
+export type SpeechConfiguration = { backend: SpeechBackend; precisions: readonly SpeechPrecision[] };
 export type { NarratedSegment };
-export type SpeechVoice = { id: string; name: string; language: string };
+export type SpeechVoice = { id: string; name: string; language: string; accent: string; gender: "female" | "male" };
 export type GeneratedSpeech = NarratedSegment & { modelId: string; voiceId: string; timing: null };
 export type SpeechGenerateOptions = Omit<KokoroGenerationOptions, "voice"> & { modelId?: string; voiceId?: string };
 export type SpeechModel = {
@@ -33,6 +34,7 @@ export type SpeechModel = {
   voices: readonly SpeechVoice[];
   backends: readonly SpeechBackend[];
   precisions: readonly SpeechPrecision[];
+  configurations: readonly SpeechConfiguration[];
   estimatedDownloadBytes: number;
   license: "Apache-2.0";
   voiceLicense: "Apache-2.0";
@@ -43,8 +45,10 @@ export type SpeechModel = {
 const kokoroInfo = narrationModelInfo();
 const kokoroVoices: readonly SpeechVoice[] = KOKORO_VOICE_IDS.map(id => ({
   id,
-  name: id.slice(3).replace(/(^|_)([a-z])/g, (_, _separator: string, letter: string) => " " + letter.toUpperCase()).trim(),
+  name: id.slice(3, 4).toUpperCase() + id.slice(4),
   language: id.startsWith("bf_") || id.startsWith("bm_") ? "en-GB" : "en-US",
+  accent: id.startsWith("bf_") || id.startsWith("bm_") ? "British English" : "American English",
+  gender: id.startsWith("af_") || id.startsWith("bf_") ? "female" : "male",
 }));
 
 export const SPEECH_MODELS: readonly SpeechModel[] = [{
@@ -57,6 +61,11 @@ export const SPEECH_MODELS: readonly SpeechModel[] = [{
   voices: kokoroVoices,
   backends: ["auto", "webgpu", "wasm"],
   precisions: ["fp32", "fp16", "q8", "q4", "q4f16"],
+  configurations: [
+    { backend: "auto", precisions: ["fp32"] },
+    { backend: "webgpu", precisions: ["fp32", "fp16"] },
+    { backend: "wasm", precisions: ["q8", "q4", "q4f16"] },
+  ],
   estimatedDownloadBytes: kokoroInfo.estimatedModelBytes,
   license: "Apache-2.0",
   voiceLicense: "Apache-2.0",
@@ -89,7 +98,7 @@ export function checkSpeechCompatibility(modelId: string, backend: SpeechBackend
   const model = SPEECH_MODELS.find(item => item.id === modelId);
   if (!model) return { compatible: false, reason: `Unknown speech model: ${modelId}` };
   if (!model.backends.includes(backend)) return { compatible: false, reason: `${backend} is not supported by ${model.name}.` };
-  if (!model.precisions.includes(precision)) return { compatible: false, reason: `${precision} is not supported by ${model.name}.` };
+  if (!model.configurations.some(configuration => configuration.backend === backend && configuration.precisions.includes(precision))) return { compatible: false, reason: `${backend} with ${precision} precision has not been verified for ${model.name}.` };
   return { compatible: true as const, reason: null };
 }
 

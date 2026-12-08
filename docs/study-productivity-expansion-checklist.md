@@ -130,6 +130,21 @@ Reference Manager verification (2026-12-07): three deterministic manager model t
 
 Text-to-Speech Reader verification (2026-12-07): three deterministic model tests pass; Playwright passed desktop/mobile for speech request text, pause/resume/stop, saved text/rate, Quick Tools, responsive layout, and light/dark rendering. Reviewed desktop/mobile screenshots in both themes. TypeScript and metadata parity (74 registered tools) pass. Speech API is mocked in deterministic browser tests; audible output and voice quality depend on the user's browser/device.
 
+## Active backlog batch — Neural Text-to-Speech Studio
+
+- [x] Replace the primary browser-only speech path with the shared Kokoro service while retaining browser speech, speed reading, and the reading ruler as secondary aids.
+- [x] Add all registered Kokoro English voices, on-demand previews, distinct synthesis/playback speed, explicit backend/precision choices, opt-in draft saving, chunk progress, sequential retry, and progressive playback.
+- [x] Assemble a complete WAV from validated PCM sample payloads with one correct container header; do not concatenate complete WAV files.
+- [x] Verify real Kokoro generation and Bella preview in Chrome on Apple Silicon/WebGPU; review actual desktop (1280px) and mobile (412px) dark-theme layouts.
+- [x] Verify two-segment progressive readiness, sentence display, playback/pause, warm model reuse, and a downloaded multi-segment WAV container.
+- [x] Run a cache-resistant 959-word/21-segment integrated generation fixture; verify WebGPU remained active, no fallback occurred, seek to 0:10, continuous timeline motion, and sentence display.
+- [ ] Verify previews for multiple voices, downloaded-file playback, light theme and Quick Tools popup layouts.
+- [ ] Verify seeking/rate controls, cancellation/retry, model unload, explicit WASM, and unsupported WebGPU errors.
+- [ ] Compare identical multi-minute passages across isolated benchmark, TTS Studio, and Lecture Player, including generation RTF, queue wait, preparation time, UI responsiveness, and measurable memory.
+- [ ] Record human voice-quality review and sustained-generation performance separately from automated test results.
+
+Implementation status: UI and shared service integration are implemented. Typecheck, focused tests, tool metadata, production build, a 7:21 cache-resistant WebGPU generation run, a two-segment WAV export, and desktop/mobile dark-theme rendering pass. Build emits an upstream `kokoro-js` `import.meta` warning. Measurable memory, human voice-quality review, downloaded-file playback, light-theme/Quick Tools rendering, remaining settings/error coverage, and the Lecture Player comparison remain pending. No additional model, paid hosting, or centralized audio storage is introduced.
+
 ## Active backlog batch — Speed Reader and Reading Ruler
 
 - [x] Extend the existing Text-to-Speech Reader instead of registering overlapping reader utilities.
