@@ -66,6 +66,7 @@ One compact file per registered tool. Registry identity, route, classification, 
 | [Habit Tracker](habit-tracker.md) | utility | Study & Teaching | High | reviewed |
 | [Goal Tracker](goal-tracker.md) | utility | Study & Teaching | High | reviewed |
 | [Grade Tracker](grade-tracker.md) | utility | Study & Teaching | High | reviewed |
+| [Mind Map and Concept Map](mind-concept-map.md) | utility | Study & Teaching | High | reviewed |
 | [Academic Planner](academic-planner.md) | utility | Study & Teaching | Medium | implemented |
 | [Notebook](notebook.md) | utility | Study & Teaching | Flagship candidate | reviewed |
 | [Reference Manager](reference-manager.md) | utility | Study & Teaching | Flagship candidate | reviewed |

@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { Activity, Atom, Calculator, Ruler, FlaskConical, Scale, Percent, Divide, Sigma, Superscript, SquareFunction, Triangle, Wind, TestTube2, Timer, LibraryBig, Zap, Cable, ArrowLeftRight, Gauge, Rotate3D, Binary, GraduationCap, AlignLeft, BookText, BookOpenText, BookCopy, Volume2, Dices, TrendingUp, ChartNoAxesCombined, FileJson, Database, BadgeDollarSign, Headphones, AudioLines, ListTodo, CalendarClock, CalendarRange, Flame, Flag, CalendarRange as AcademicCalendar } from "lucide-react";
+import { Activity, Atom, Calculator, Ruler, FlaskConical, Scale, Percent, Divide, Sigma, Superscript, SquareFunction, Triangle, Wind, TestTube2, Timer, LibraryBig, Zap, Cable, ArrowLeftRight, Gauge, Rotate3D, Binary, GraduationCap, AlignLeft, BookText, BookOpenText, BookCopy, Volume2, Dices, TrendingUp, ChartNoAxesCombined, FileJson, Database, BadgeDollarSign, Headphones, AudioLines, ListTodo, CalendarClock, CalendarRange, Flame, Flag, CalendarRange as AcademicCalendar, Network } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import ScientificCalculator from "./ScientificCalculator";
 import UnitConverter from "./UnitConverter";
@@ -24,6 +24,7 @@ import { NotebookUtility } from "./Notebook";
 import { ReferenceManagerUtility } from "./ReferenceManager";
 import { TextToSpeechReaderUtility } from "./TextToSpeechReader";
 import { GradeTrackerUtility } from "./GradeTracker";
+import { ConceptMapUtility } from "./ConceptMap";
 import { BreakEvenUtility, CompoundInterestUtility, LoanCalculatorUtility, MarginMarkupUtility, NpvUtility } from "./FinanceUtilities";
 import { CorrelationUtility, CsvJsonUtility, InflationUtility, RandomDatasetUtility, RoiUtility } from "./DataUtilities";
 
@@ -99,6 +100,7 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "reference-manager", name: "Reference Manager", description: "Save and search sources, keep reading notes, and reuse Lycium's citation formatter.", subject: "Study & Teaching", route: "/utilities/reference-manager", icon: BookCopy, component: ReferenceManagerUtility, recommendations: ["practice"] },
   { id: "text-to-speech-reader", name: "Text-to-Speech Reader", description: "Read study text aloud, one word at a time, or follow it with a reading ruler.", subject: "Study & Teaching", route: "/utilities/text-to-speech-reader", icon: Volume2, component: TextToSpeechReaderUtility, recommendations: ["practice"] },
   { id: "grade-tracker", name: "Grade Tracker", description: "Track course grades and credits and calculate a semester GPA.", subject: "Study & Teaching", route: "/utilities/grade-tracker", icon: GraduationCap, component: GradeTrackerUtility, recommendations: ["practice"] },
+  { id: "mind-concept-map", name: "Mind Map and Concept Map", description: "Organize study ideas in mind maps or explain them with labeled concept relationships.", subject: "Study & Teaching", route: "/utilities/mind-concept-map", icon: Network, component: ConceptMapUtility, recommendations: ["practice"] },
   { id: "random-picker", name: "Random Picker", description: "Select one random entry from a supplied list of names, questions, or choices.", subject: "Study & Teaching", route: "/utilities/random-picker", icon: Dices, component: RandomPickerUtility, recommendations: ["practice"] },
   { id: "compound-interest", name: "Compound Interest Calculator", description: "Project a balance with regular end-of-period contributions and compound interest.", subject: "Business & Finance", route: "/utilities/compound-interest", icon: Percent, component: CompoundInterestUtility, recommendations: ["practice"] },
   { id: "loan-calculator", name: "Loan Calculator", description: "Estimate fixed-rate monthly payments, total interest, and amortization.", subject: "Business & Finance", route: "/utilities/loan-calculator", icon: Scale, component: LoanCalculatorUtility, recommendations: ["practice"] },

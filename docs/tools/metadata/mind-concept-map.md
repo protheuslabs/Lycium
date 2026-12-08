@@ -1,0 +1,37 @@
+tool: mind-concept-map
+name: "Mind Map and Concept Map"
+classification: utility
+subject: "Study & Teaching"
+route: /utilities/mind-concept-map
+priority: high
+review_status: reviewed
+last_substantive_review: 2026-12-07
+---
+
+# Mind Map and Concept Map
+
+## External references
+
+- [React Flow documentation](https://reactflow.dev/) — React node and edge editor used for the interactive canvas.
+- [React Flow package](https://www.npmjs.com/package/@xyflow/react) — MIT license; version 13.0.3 supports React and React DOM 18+, including Lycium's React 19.
+- [Mind Elixir documentation](https://docs.mind-elixir.com/) — evaluated as a mind-mapping alternative; a hierarchy-focused mind map core does not cover Lycium's shared concept-map workflow with labeled cross-links as directly.
+
+## Existing capability and dependency audit
+
+- No mind map or concept map exists in the utility registry.
+- Orvane's graph model represents functions, datasets, and coordinates rather than ideas and propositions. Slideshow is a presentation editor with a different document and lifecycle.
+- `@xyflow/react` supplies the interactive node canvas, touch and keyboard interactions, zoom, pan, minimap, and connection handling. Its MIT license and React 19 compatibility were checked before installation.
+- Mind and concept views use one local graph model. Mind maps emphasize branches; concept maps make proposition labels and cross-links prominent.
+
+## Product scope
+
+Create a browser-local map with editable idea nodes, labeled hierarchical relationships, additional cross-links, two layouts, drag-to-arrange, and a parallel accessible idea list and form controls. No login or cloud sync is required.
+
+## Acceptance evidence
+
+- Deterministic model tests cover layout variants, node and link validation, link edits/deletion, subtree removal, and malformed storage repair.
+- Browser checks cover direct route, Quick Tools, persistence, desktop/mobile, light/dark, and rendered canvas behavior.
+
+## Improvement history
+
+Implemented 2026-12-07 using React Flow 13.0.3. See the Study Productivity Expansion checklist for model, browser, type, metadata, and rendered-review results.

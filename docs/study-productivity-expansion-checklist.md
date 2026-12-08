@@ -145,6 +145,14 @@ Speed Reader and Reading Ruler verification (2026-12-07): three focused model te
 
 Grade Tracker verification (2026-12-07): three deterministic model tests pass; TypeScript and metadata parity (75 registered tools) pass. Playwright desktop/mobile checks passed for credit-weighted term GPA, course grade edits, reload persistence, Quick Tools, and light/dark rendering. Desktop/mobile screenshots in both themes were reviewed.
 
+## Active backlog batch — Mind Map and Concept Map
+
+- [x] Audit Orvane graphing, Slideshow, dependencies, and maintained React diagram libraries; use React Flow for interactive node/edge behavior.
+- [x] Implement one browser-local graph model with mind-map and concept-map layouts, editable ideas, labeled branch relationships, and cross-links.
+- [x] Verify deterministic model behavior, direct route, Quick Tools, persistence, desktop/mobile, themes, and rendered UI.
+
+Mind Map and Concept Map verification (2026-12-07): three deterministic model tests pass; TypeScript, metadata parity (76 registered tools), and diff checks pass. Four Chromium desktop/mobile route and Quick Tools checks pass, including browser persistence and labeled links. Desktop dark and mobile light screenshots were reviewed after correcting React Flow SVG sizing and theme tokens.
+
 ## Additional backlog
 
 - [x] Exam Countdown (multiple persistent exam deadlines).
@@ -160,7 +168,7 @@ Grade Tracker verification (2026-12-07): three deterministic model tests pass; T
 - [x] Text-to-Speech Reader using browser speech voices; lecture playback stays in the unified Lecture Player.
 - [x] Reference Manager reusing Citation Formatter models.
 - [ ] Reading Progress Tracker.
-- [ ] Mind Map and Concept Map using one shared mapping implementation.
+- [x] Mind Map and Concept Map using one shared mapping implementation.
 - [ ] Memorization Trainer and Vocabulary Builder, integrated with Flashcards/spaced repetition where suitable.
 - [x] Grade Tracker reusing current grade calculation models.
 - [ ] Degree Planner and Study Workload Calculator.
@@ -182,6 +190,7 @@ Grade Tracker verification (2026-12-07): three deterministic model tests pass; T
 - [x] Batch 13: add a browser-native Text-to-Speech Reader without replacing lecture narration.
 - [x] Batch 14: add and verify a Grade Tracker that reuses the GPA calculation model.
 - [x] Batch 15: extend the existing reader with timed speed reading and an adjustable reading ruler.
+- [x] Batch 16: implement and verify shared Mind Map and Concept Map editor using React Flow.
 - [ ] Batch 4+: implement backlog products in coherent groups after audits.
 
 Do not build a Study Desk dashboard until its underlying tools have proven independent value.
