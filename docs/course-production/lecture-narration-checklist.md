@@ -1,72 +1,46 @@
 # Lecture narration and synchronization checklist
 
-Persistent implementation record for the [unified lecture playback contract](../architecture/unified-lecture-playback.md). Complete work incrementally through the existing player and artifact workflow; do not create a second playback architecture.
+Persistent implementation record for the [unified lecture playback contract](../architecture/unified-lecture-playback.md). Keep the existing Lecture Player as the sole learner playback controller.
 
-## Audit findings
+## Current runtime architecture
 
-- [x] Current official OpenAI guidance marks `gpt-4o-mini-tts` deprecated with shutdown on 2027-01-06 and recommends a workflow migration to `gpt-realtime-2.1-mini` through the Realtime API; that model is not supported by the current `/v1/audio/speech` endpoint. This is an urgent compatibility deadline for the existing learner-generated narration route, not evidence that Realtime is the chosen production voice path. [Deprecations](https://developers.openai.com/api/docs/deprecations) · [Text-to-speech guide](https://developers.openai.com/api/docs/guides/text-to-speech)
-- [x] Kokoro-82M model listing declares Apache-2.0; review voice/model-card terms and actual sample quality separately before commercial product selection. [Kokoro-82M model card](https://huggingface.co/hexgrad/Kokoro-82M)
-- [x] Existing Slideshow documents have stable ordered sentence IDs, canonical notes, and sentence-start native cues.
-- [x] The learner course player has a continuous timeline, passive app embeddings, captions, transcript, fullscreen, and existing video integration.
-- [x] Existing OpenAI TTS is authenticated and quota-limited on the API; the browser keeps generated MP3 clips in a per-device cache and requests them during learner playback.
-- [ ] Existing learner-generated audio is not a published lecture asset; anonymous learners cannot use the generated voice path.
-- [ ] Cached TTS bytes provide duration but no verified sentence/scene timing manifest; sentence cues are not synchronized to generated narration.
-- [x] Without authoritative media durations, the current course timeline identifies itself as a position axis and seeks by slide/sentence; it does not show a fabricated total runtime.
-- [x] The native Slideshow JSON artifact is versioned and published through the existing educational artifact repository.
-- [ ] The current artifact repository has no separate media asset references or immutable timing-manifest association.
-- [ ] Library Supabase Storage buckets and publication policies exist, but they are designed for licensed source materials and are not yet evaluated or integrated for narration audio.
-- [x] Slideshow now carries optional `spokenText` and `captionText` while keeping canonical `text` as the exact notes transcript. The player uses spoken wording for narration, caption wording for captions, and withholds word highlighting if the strings differ.
+- [x] Runtime default: Kokoro-82M in a dedicated browser worker; no narration service or provider credential is required.
+- [x] Load the model only after a learner requests narration. Use the quantized WASM path by default for predictable output and broad browser coverage; fallback to browser speech if inference or audio playback fails.
+- [x] Buffer the requested sentence before playback, then adapt lookahead from measured generation speed and playback rate (2–8 segments). Cancel obsolete queued requests after a seek and reuse a browser-local cache capped at 180 segments and 64 MiB.
+- [x] Use actual waveform duration for within-sentence progress. Sentence audio boundaries drive captions, native visual cues, and slide transitions; word alignment is not inferred.
+- [x] Keep the authenticated OpenAI handler as optional authoring infrastructure. The learner player no longer calls the API or depends on a hosted endpoint.
+- [ ] Benchmark browser model load, cold-start, per-sentence generation speed, memory, and browser compatibility on desktop and mobile.
+- [ ] Verify uninterrupted play under deliberately slow generation. One desktop run reached a later sentence and buffered for more than 30 seconds before recovering. The adaptive buffer now measures inference time without model initialization, but a long playback run has not yet verified that correction.
+- [x] Desktop Chrome smoke check: the local Kokoro WASM voice generated audio, the media clock advanced within a sentence, sentence text/captions progressed, and pause/resume worked. One later seek showed the buffering indicator. The model weights had already been fetched during a failed initialization, so this was not a cold-download benchmark.
+- [ ] Complete human listening/pronunciation review of `af_bella` against the existing Kokoro voice samples. Do not treat the model card's voice grades as Lycium's listening review.
+- [ ] Compare paragraph generation with sentence-level generation for prosody, pronunciation, and transitions.
+- [ ] Consider WebGPU only after measured quality and load-size results. Current default WASM `q8` maps to the 92.4 MB quantized model; WebGPU fp32 is about 326 MB. ONNX Runtime lists WebGPU on desktop Chromium and Android Chromium, with WASM available on the listed browser families. WebGPU remains an optional experiment.
+- [ ] Check actual output quality on representative hardware. The existing local Python Kokoro 0.9.4 MPS benchmark measured 0.058–0.068 real-time factor on this Apple Silicon host with 1.15 GiB peak process memory. Browser WASM real-time factor, generation latency, and memory have not yet been measured.
 
-## Work sequence
+## Source and cost comparison
 
-### Phase 1: Provider evaluation and listening samples
+| Source | Current evidence | Cost and limits |
+| --- | --- | --- |
+| Browser `speechSynthesis` | Already available as fallback; voices and timing vary by OS/browser. | No Lycium inference charge or model download. Word-boundary events vary by browser. |
+| Browser Kokoro ONNX | Implemented through `kokoro-js` 1.2.1 and Transformers.js in a worker. Official ONNX files include 92.4 MB quantized and 326 MB fp32 options. | No per-request inference cost or Lycium inference hosting. First-run model download and client memory/CPU are material; model download is cached where browser storage permits. |
+| Local hosted Kokoro | Existing Python/MPS comparison samples are checked in under [`narration-evaluation`](narration-evaluation/README.md). | No external inference cost on the local machine; requires the producer to run a Python environment and model weights. Not a learner-side production endpoint. |
+| Hosted Kokoro | DeepInfra currently lists $0.99 per 1M input characters and exposes streaming and a timestamp option. Replicate lists about $0.00082 per request on T4, with typical requests completing in about 4 seconds; actual cost depends on request size. | Usage charges recur with playback; anonymous learners would need a server-side credential proxy or each learner would need their own key. No service was provisioned. Timestamp precision, long-form streaming, and latency still need direct tests. [DeepInfra Kokoro pricing and API](https://deepinfra.com/hexgrad/Kokoro-82M), [Replicate Kokoro runtime and pricing](https://replicate.com/jaaari/kokoro-82m) |
+| OpenAI TTS | Existing authenticated API route can generate audio; it is not used by the learner player. | Paid, usage-based inference and requires a backend secret. The current model page lists $0.60 per 1M input text tokens and $12 per 1M output audio tokens; real lecture cost depends on metered token use. `gpt-4o-mini-tts` is scheduled to shut down 2027-01-06, so it is not a production choice. [OpenAI model pricing](https://developers.openai.com/api/docs/models/gpt-4o-mini-tts), [deprecation notice](https://developers.openai.com/api/docs/deprecations) |
+| Published audio | Future optional source; no assets are currently attached to immutable lecture revisions. | No inference charge at playback; object storage and bandwidth quotas/charges apply. Supabase library buckets are PDF/EPUB/image-only and remain unchanged. |
 
-- [x] Inspect current TTS deprecation/migration guidance and candidate local providers.
-- [x] Verify Kokoro 0.9.4 on Python 3.12, voice availability, Apache-2.0 model license and training-data attribution notes, and Apple Silicon behavior. The isolated environment used MPS inference on this host. Peak process memory was 1.15 GiB. [Kokoro model card](https://huggingface.co/hexgrad/Kokoro-82M)
-- [x] Select a 303-word excerpt from Average Atomic Mass revision 2, slides 6–10, with prose, formulas, measured isotope masses, abundance fractions, multiplication, units, pauses, and worked reasoning.
-- [x] Generate identical samples for two American and two British Kokoro voices. The files and measurements are in [`narration-evaluation`](narration-evaluation/README.md); measured MPS real-time factors ranged 0.058–0.068 on this host. No provider API cost was incurred for these local samples.
-- [ ] Generate an OpenAI Marin sample for the exact same excerpt. This workspace has no authenticated Lycium provider session available to request it.
-- [ ] Assess whether another open model merits an audio comparison. Qwen3-TTS offers 0.6B and 1.7B variants and custom voices, but no same-script listening comparison or local resource evaluation has been completed; capability claims alone do not establish better instructional quality.
-- [ ] Complete human listening comparison; leave provider selection open until reviewed.
+## Benchmark lecture and synchronization
 
-### Phase 2: Production generation
+- [x] Keep [Average Atomic Mass, revision 2](../../apps/lycium-web/public/educational-artifacts/chemistry-average-atomic-mass-v1/2.json) as the representative 13-scene chemistry lecture. It has 13 slide scripts, isotope abundance calculations, captions from canonical script text, and a Periodic Table demonstration.
+- [ ] In browser playback, verify sentence captions and native scenes change at generated clip boundaries; verify seek backward/forward, pause/resume, speed, volume, and slide transition.
+- [x] In local Chrome playback, verify generated audio, active sentence text/captions, continuously advancing media position, and pause/resume. A later sentence transition exposed a buffer wait exceeding 30 seconds; the inference metric was subsequently corrected, and the long-run playback check remains open.
+- [ ] Verify actual player rendering at desktop and mobile sizes with both cold and warm model caches.
+- [ ] Listen to the generated lecture and review chemical names, isotope notation, units, decimal values, equations, pauses, and spoken-vs-caption wording. Record human review separately from automated tests.
+- [ ] Test model download failure, inference failure, unavailable audio playback, cache eviction, rapid seeks, and reduced-motion/accessibility behavior.
+- [ ] Compare a fully narrated lecture against a video rendering of the same scenes when narration quality and synchronization have been reviewed.
 
-- [ ] Define a bounded provider-neutral generation boundary only after the actual candidate workflow is known.
-- [ ] Generate at production time and reuse outputs keyed by canonical/spoken script, provider, model, voice, and settings.
-- [ ] Keep credentials server-side; learners never need provider accounts.
-- [ ] Support repeatable partial regeneration when a sentence or pronunciation changes.
+## Model and provider references
 
-### Phase 3: Timing and pronunciation
-
-- [x] Preserve canonical academic text separately from optional reviewed spoken wording and caption wording.
-- [ ] Compare coherent paragraph generation against sentence segments for prosody and alignment.
-- [x] Inspect Kokoro's public inference timing path: its returned token timestamps are derived from predicted durations used for synthesis. The comparison outputs' final predicted token ends are within 0.15 seconds of measured clip duration. [Inference implementation](https://github.com/hexgrad/kokoro/blob/main/kokoro/pipeline.py)
-- [ ] Establish verified sentence and scene timing from audio segment boundaries or a maintained alignment implementation.
-- [ ] Add an optional validated timing manifest and invalidate it when audio/script/configuration changes.
-- [ ] Add cue offsets within a sentence only when an authoring use case and reliable timing source justify them.
-
-### Phase 4: Published assets
-
-- [ ] Extend immutable Slideshow artifact revisions with bounded narration asset references and provenance.
-- [ ] Reuse an appropriate existing storage service after validating media access controls and redistribution terms.
-- [ ] Validate media type, duration, size, hash, script revision, timing, and publication permissions.
-- [ ] Publish efficiently compressed audio plus a timing manifest without embedding media bytes in Slideshow JSON.
-
-### Phase 5: Existing player integration
-
-- [ ] Make validated narration audio the authoritative clock when available, within the existing controller and timeline.
-- [ ] Synchronize chapter, scene, sentence, captions, transcript, and deterministic application states on playback and seek.
-- [ ] Keep play/pause, click/tap, keyboard, speed, volume, fullscreen, and seek behavior consistent across native and video content.
-- [ ] Cover unavailable assets, slow/interrupted networks, provider failure, resume, speed changes, and mixed media.
-
-### Phase 6: Benchmark lecture
-
-- [ ] Choose the strongest reviewed General Chemistry I lecture revision.
-- [ ] Produce a narrated multi-scene segment with reviewed pronunciation, captions, and at least one synchronized native demonstration.
-- [ ] Inspect actual rendered playback on desktop and mobile; complete human listening review.
-- [ ] Compare native playback and a video render of the same lecture against the no-material-difference criterion.
-- [ ] Record automation evidence, human review, limitations, and next platform improvements separately.
-
-## Current environment note
-
-At the 2026-12-07 audit, the isolated temporary environment generated the four Kokoro samples linked above using MPS. No OpenAI Marin sample or independent forced-alignment review is available yet. No voice quality or provider is selected. The app repository still has no production-time published audio workflow or associated timing manifest.
+- Kokoro model license: [Apache-2.0 model card](https://huggingface.co/hexgrad/Kokoro-82M).
+- Browser package: [official Kokoro.js demo](https://github.com/hexgrad/kokoro/tree/main/kokoro.js/demo); [browser ONNX model card and file sizes](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/tree/main/onnx).
+- Browser execution support: [ONNX Runtime Web support matrix](https://onnxruntime.ai/docs/get-started/with-javascript/web.html).
+- Supabase quotas: [bandwidth](https://supabase.com/docs/guides/storage/serving/bandwidth), [storage](https://supabase.com/docs/guides/platform/manage-your-usage/storage-size), [upload limits](https://supabase.com/docs/guides/storage/uploads/file-limits).

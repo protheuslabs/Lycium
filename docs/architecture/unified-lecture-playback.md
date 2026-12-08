@@ -30,25 +30,40 @@ Keep the instructional representations separate:
 - `text`: canonical learner transcript, concatenated exactly into legacy slide notes.
 - `spokenText`: optional author-reviewed pronunciation or spoken-delivery wording.
 - `captionText`: optional learner-facing caption wording.
-- Published audio: versioned media asset associated with the exact script revision and provider configuration.
-- Timing manifest: verified sentence and scene offsets for that exact audio/script revision; optional word offsets only where alignment has been measured.
+- Runtime audio: generated sentence segment with its measured waveform duration; source and settings are identified for cache reuse.
+- Published audio: optional future versioned media source associated with the exact script revision and provider configuration.
+- Timing: use real generated clip boundaries for sentence and scene transitions. Keep word timing unavailable unless independently aligned.
 
 For old documents, absent optional text fields mean use canonical `text`. A spoken-text override changes narration but not the canonical academic notation. Because speech boundaries are not automatically aligned to transcript wording, suppress word-level highlighting unless a verified mapping exists. Sentence and scene changes require real provider boundaries, authored clip boundaries, or a validated alignment result.
 
-## Production and publication path
+## Runtime narration sources
 
-Build on the existing staged authoring and immutable Slideshow artifact workflow:
+The current learner source runs Kokoro in a browser worker. It loads only when
+playback is requested, generates the first sentence before playback starts,
+buffers at least two following sentences and increases lookahead when measured
+generation time is slower than playback (up to eight segments). It prioritizes
+the current sentence after a seek and cancels obsolete queued work. Sentence
+audio uses a browser-local cache capped at 180 entries and 64 MiB. If generation
+is slower than playback, the player pauses on a conventional buffering state
+until the next segment is ready. Browser speech synthesis remains a fallback.
 
-1. Validate the canonical lecture and separate spoken/caption representations.
-2. Generate narration during course production, using a selected provider and reusable output cache keyed by script and voice configuration.
-3. Establish sentence and cue timing from provider alignment, known segment boundaries, or a maintained forced-alignment library. Record when alignment is unavailable.
-4. Review the audio and visual synchronization; do not certify voice quality from automated tests.
-5. Publish audio and timing as versioned assets associated with the Slideshow revision. Avoid embedding audio bytes in the JSON document.
-6. Have learner playback fetch the published asset; playback must not require an AI account or generate speech on demand.
+Keep one small source boundary in the existing player. It can later select
+reviewed published audio or another runtime source without changing the lecture
+controller. Do not select paid inference implicitly. OpenAI TTS remains an
+authenticated authoring path only; using it for learners requires an explicit
+provider, cost, and hosting decision. Pre-generated media can be added later as
+an optional source bound to an immutable artifact revision.
 
-Investigate and reuse existing Supabase Storage and artifact-version publication conventions. The existing artifact repository versions JSON documents but currently has no narration asset association; the existing library storage buckets serve library resources and should not be repurposed without checking their access and licensing contracts. Add only the storage metadata and access policy needed for lecture assets.
+Sentence clip boundaries provide exact timing for captions and native cues.
+Kokoro's browser API exposes waveform duration but not verified word alignment,
+so word highlighting remains off. Sentence-level synthesis is used to give the
+player real synchronization boundaries; paragraph-level generation still needs
+a listening and prosody comparison before adoption.
 
-Provider choice is an evidence-based production decision. Compare actual audio on technical, long-form, voice, language, hardware, cost, licensing, and alignment dimensions. Browser speech remains a development/accessibility fallback and is not the quality baseline for published lectures. Keep provider secrets server-side.
+The current Supabase project has separate library buckets with PDF/EPUB/image
+restrictions. Do not use them for generated audio. A dedicated public audio
+bucket could fit the current Free storage and egress quotas, but it has not been
+created and needs measured usage before publication.
 
 ## Verification and acceptance
 

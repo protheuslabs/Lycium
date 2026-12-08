@@ -459,5 +459,8 @@
 .course-slideshow:fullscreen .course-slideshow-learning-layout { display:grid;grid-template-rows:minmax(0,1fr) auto;flex:1;width:100%;min-height:0; }
 .course-slideshow:fullscreen .course-lecture-toolbar { width:100%; }
 .course-slideshow:fullscreen .course-slideshow-stage { align-self:stretch;width:100%;height:100%;min-height:0;aspect-ratio:auto; }
-.lecture-narration-status { max-width:18rem;margin:0;padding:.2rem .5rem;font-size:.65rem;color:#cbd5e1; }
+.lecture-narration-status { max-width:18rem;margin:0;padding:.2rem .5rem;font-size:.65rem;color:var(--text-muted,#748196); }
+.lecture-narration-spinner { animation:lecture-narration-spin .9s linear infinite; }
+@keyframes lecture-narration-spin { to { transform:rotate(360deg); } }
 @media(prefers-reduced-motion:no-preference) { .course-lecture-timeline-segment i { transition:width .12s linear; } }
+@media(prefers-reduced-motion:reduce) { .lecture-narration-spinner { animation:none; } }

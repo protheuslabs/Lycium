@@ -1,3 +1,12 @@
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const require = createRequire(import.meta.url);
+const kokoroNodeEntry = fileURLToPath(import.meta.resolve("kokoro-js"));
+const transformersNodeEntry = createRequire(kokoroNodeEntry).resolve("@huggingface/transformers");
+const onnxWebNodeEntry = createRequire(transformersNodeEntry).resolve("onnxruntime-web");
+const onnxWebDist = dirname(onnxWebNodeEntry);
 const staticExport = process.env.NEXT_OUTPUT === "export";
 const configuredBasePath = process.env.NEXT_PUBLIC_LYCIUM_BASE_PATH ?? "/Lycium";
 const basePath = configuredBasePath === "/" ? "" : configuredBasePath.replace(/\/$/, "");
@@ -18,6 +27,23 @@ const nextConfig = {
   poweredByHeader: false,
   devIndicators: false,
   outputFileTracingRoot: new URL("../..", import.meta.url).pathname,
+  webpack(config) {
+    // These packages publish explicit browser entry points alongside Node
+    // entries. Force browser variants so Next's worker and server renderer do
+    // not traverse native onnxruntime-node binaries.
+    config.resolve.alias = {
+      ...config.resolve.alias,
+      "kokoro-js$": kokoroNodeEntry.replace(/kokoro\.js$/, "kokoro.web.js"),
+      "@huggingface/transformers$": transformersNodeEntry.replace(/transformers\.node\.(?:mjs|cjs)$/, "transformers.web.js"),
+      // kokoro-js 1.2.1's bundled ONNX runtime resolves these by bare asset
+      // name. Point Webpack at the matching artifacts shipped by its pinned
+      // Transformers.js dependency so the worker and WASM stay same-version.
+      "ort.bundle.min.mjs$": join(onnxWebDist, "ort.bundle.min.mjs"),
+      "ort-wasm-simd-threaded.jsep.mjs$": join(onnxWebDist, "ort-wasm-simd-threaded.jsep.mjs"),
+      "ort-wasm-simd-threaded.jsep.wasm$": join(onnxWebDist, "ort-wasm-simd-threaded.jsep.wasm"),
+    };
+    return config;
+  },
   images: {
     unoptimized: true,
   },
