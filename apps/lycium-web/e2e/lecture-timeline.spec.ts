@@ -15,6 +15,7 @@ function lectureFixture() {
 }
 
 async function mountLecture(page: import("@playwright/test").Page, presentationDocument = lectureFixture(), permissions = { allowInteraction: false, allowAssistance: false }, theme: "light" | "dark" = "light") {
+  await page.request.get("/Lycium/embed/slideshow?layout=responsive");
   await page.goto("/Lycium/");
   await page.evaluate(({ presentationDocument, permissions, theme }) => {
     const frame = window.document.createElement("iframe");
@@ -117,12 +118,19 @@ test("learner presentation enters and exits fullscreen on desktop", async ({ pag
   test.skip(testInfo.project.name !== "chromium", "Fullscreen browser support is verified in the desktop Chromium project.");
   const lecture = await mountLecture(page, lectureFixture(), { allowInteraction: false, allowAssistance: false }, "dark");
   const stage = lecture.locator(".course-slideshow");
+  await lecture.getByRole("button", { name: "Next sentence", exact: true }).click();
+  await expect(lecture.locator(".course-slideshow-caption")).toContainText("second sentence");
+  await lecture.getByRole("button", { name: "Previous sentence", exact: true }).click();
+  await expect(lecture.locator(".course-slideshow-caption")).toContainText("first sentence");
   await lecture.getByRole("button", { name: "Show transcript" }).click();
   await lecture.getByRole("list", { name: "Lecture sentences" }).getByRole("button").nth(1).evaluate(node => (node as HTMLButtonElement).click());
   await expect(lecture.frameLocator('iframe[title="Embedded Atom Studio"]').getByText("Carbon", { exact: true })).toBeVisible();
   await lecture.getByRole("button", { name: "Enter fullscreen" }).click();
   await expect(lecture.getByRole("button", { name: "Exit fullscreen" })).toBeVisible();
   await expect.poll(() => stage.evaluate(node => node.ownerDocument.fullscreenElement === node)).toBe(true);
+  const canvas = await lecture.locator(".course-slideshow-stage").boundingBox();
+  expect(canvas).not.toBeNull();
+  expect(Math.abs(canvas!.width / canvas!.height - 16 / 9)).toBeLessThan(0.03);
   await stage.screenshot({ path: resolve(process.cwd(), `../../docs/course-production/fixtures/lecture-player-fullscreen-dark-${testInfo.project.name}.png`) });
   await lecture.locator("body").press("Escape");
   await expect(lecture.getByRole("button", { name: "Enter fullscreen" })).toBeVisible();

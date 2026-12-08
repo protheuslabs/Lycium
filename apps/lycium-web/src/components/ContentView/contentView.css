@@ -451,3 +451,11 @@
     padding: 1rem;
   }
 }
+
+/* Keep the authored 1280×720 canvas proportional at every player size. */
+.course-slideshow-stage { width:min(100%,calc(var(--course-slide-max-height,68vh)*16/9));max-height:none; }
+.course-slideshow:fullscreen { display:flex;flex-direction:column; }
+.course-slideshow:fullscreen .course-slideshow-learning-layout { flex:1;min-height:0; }
+.course-slideshow:fullscreen .course-slideshow-stage { width:min(100%,calc(var(--course-slide-max-height,68vh)*16/9));aspect-ratio:16/9; }
+.lecture-narration-status { max-width:18rem;margin:0;padding:.2rem .5rem;font-size:.65rem;color:#cbd5e1; }
+@media(prefers-reduced-motion:no-preference) { .course-lecture-timeline-segment i { transition:width .12s linear; } }

@@ -4,6 +4,15 @@ import { getLectureNarration } from "./lectureNarrationCache";
 describe("lecture narration audio", () => {
   afterEach(() => vi.unstubAllGlobals());
 
+  it("plays a cached studio voice without requiring a new sign-in or provider request", async () => {
+    vi.stubGlobal("location", { origin: "https://lycium.test" });
+    vi.stubGlobal("caches", { open: vi.fn().mockResolvedValue({ match: vi.fn().mockResolvedValue(new Response(new Blob(["cached-audio"]))) }) });
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    expect((await getLectureNarration("Cached sentence.", undefined)).size).toBeGreaterThan(0);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("requests audio with the signed-in session and returns the MP3 blob", async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(new Blob(["audio"]), {
       status: 200,

@@ -25,13 +25,15 @@ async function trimCache(cache: Cache) {
 }
 
 /** Return a cached MP3 or generate it with the authenticated server-side provider. */
-export async function getLectureNarration(text: string, accessToken: string, signal?: AbortSignal): Promise<Blob> {
+export async function getLectureNarration(text: string, accessToken: string | undefined, signal?: AbortSignal): Promise<Blob> {
   const key = await cacheRequest(text);
   if (key && "caches" in globalThis) {
     const cache = await caches.open(CACHE_NAME);
     const cached = await cache.match(key);
     if (cached) return cached.blob();
   }
+
+  if (!accessToken) throw new Error("Sign in to generate Marin narration; no cached clip is available yet.");
 
   const response = await fetch(`${API_BASE}/v1/authoring/narration`, {
     method: "POST",

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { FileText, Maximize2, Minimize2, Pause, Play, SkipBack, SkipForward, Volume2 } from "lucide-react";
+import { CircleArrowLeft, CircleArrowRight, FileText, Maximize2, Minimize2, Pause, Play, SkipBack, SkipForward, Volume2 } from "lucide-react";
 import { createChemistryDemoLecture } from "../Slideshow/chemistryDemoLecture";
 import { orderSlideshowObjects, parseSlideshow } from "../Slideshow/slideshowModel";
 import { legacyLectureSentences, resolveLectureApplicationConfig } from "../Slideshow/lectureScene";
@@ -63,6 +63,7 @@ export default function CourseSlideshowBlock({ presentationRef, presentationVers
   const [showTranscript, setShowTranscript] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [stageMaxHeight, setStageMaxHeight] = useState<number | null>(null);
+  const [narrationProgress, setNarrationProgress] = useState(0);
   const [activeSentenceIndex, setActiveSentenceIndex] = useState(0);
   const [activeClipSeconds, setActiveClipSeconds] = useState<number | null>(null);
   const [activeVideoDuration, setActiveVideoDuration] = useState<number | null>(null);
@@ -106,7 +107,7 @@ export default function CourseSlideshowBlock({ presentationRef, presentationVers
   const activeTimelineSegment = timeline.segments[activeIndex];
   const timelineValue = activeTimelineSegment?.clipSeconds && activeClipSeconds !== null
     ? activeTimelineSegment.start + Math.max(0, Math.min(1, (activeClipSeconds - (activeTimelineSegment.clipStartSeconds ?? 0)) / activeTimelineSegment.clipSeconds)) * (activeTimelineSegment.end - activeTimelineSegment.start)
-    : slides.length > 1 ? (activeIndex + (sentences.length ? activeSentenceIndex / sentences.length : 0)) / slides.length : (sentences.length ? activeSentenceIndex / sentences.length : 0);
+    : slides.length > 1 ? (activeIndex + (sentences.length ? Math.max(narrationProgress, activeSentenceIndex / sentences.length) : 0)) / slides.length : (sentences.length ? Math.max(narrationProgress, activeSentenceIndex / sentences.length) : 0);
   const timelinePosition=timeline.positionAt(timelineValue);
 
   useEffect(() => {
@@ -141,7 +142,7 @@ export default function CourseSlideshowBlock({ presentationRef, presentationVers
     return () => { cancelAnimationFrame(frame); observer.disconnect(); window.removeEventListener("resize", measure); window.removeEventListener("scroll", measure, true); };
   }, []);
 
-  useEffect(() => { if (transcriptRef.current) transcriptRef.current.scrollTop = 0; setActiveSentenceIndex(0); setActiveWordRange(null); }, [active?.slide.id]);
+  useEffect(() => { if (transcriptRef.current) transcriptRef.current.scrollTop = 0; setActiveSentenceIndex(0); setNarrationProgress(0); setActiveWordRange(null); }, [active?.slide.id]);
   useEffect(() => {
     if (!activeVideoObject) { setVideoPlaying(false); return; }
     setVideoPlaying(false);
@@ -219,7 +220,15 @@ export default function CourseSlideshowBlock({ presentationRef, presentationVers
     if (boundary !== undefined) value = boundary;
     seekTimeline(value);
   };
-  const chooseSentence = (index: number) => { setManualSceneMode(true); setActiveSentenceIndex(Math.max(0, Math.min(sentences.length - 1, index))); };
+  const chooseSentence = (index: number) => { const target = Math.max(0, Math.min(sentences.length - 1, index)); setManualSceneMode(true); setActiveSentenceIndex(target); playbackRef.current?.seekSentence(target); };
+  const skip = (delta: number) => {
+    if (activeHasVideo) {
+      const start = activeVideoObject?.videoReference.startSeconds ?? 0;
+      const end = activeVideoObject?.videoReference.endSeconds ?? activeVideoDuration ?? Infinity;
+      const target = Math.max(start, Math.min(end, (activeClipSeconds ?? start) + delta * 10));
+      setActiveClipSeconds(target); setAppliedClipSeek(target);
+    } else chooseSentence(activeSentenceIndex + delta);
+  };
   const toggleFullscreen = async () => {
     const root = rootRef.current;
     if (!root) return;
@@ -236,7 +245,7 @@ export default function CourseSlideshowBlock({ presentationRef, presentationVers
   const transcriptControl = <button type="button" className="course-lecture-transcript-toggle" aria-label={showTranscript ? "Hide transcript" : "Show transcript"} aria-expanded={showTranscript} onClick={() => setShowTranscript(value => !value)}><FileText size={17}/><span>Transcript</span></button>;
   const fullscreenControl = <button type="button" className="course-lecture-fullscreen" aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"} title={isFullscreen ? "Exit fullscreen" : "Fullscreen"} onClick={() => void toggleFullscreen()}>{isFullscreen ? <Minimize2 size={18}/> : <Maximize2 size={18}/>}</button>;
   const renderControlGroups = (playControl: ReactNode, timeControl: ReactNode) => <>
-    <div className="course-lecture-control-group course-lecture-control-group-primary">{previousChapterButton}{playControl}{nextChapterButton}{volumeControl}{timeControl}</div>
+    <div className="course-lecture-control-group course-lecture-control-group-primary">{previousChapterButton}<button type="button" aria-label={activeHasVideo ? "Back 10 seconds" : "Previous sentence"} onClick={() => skip(-1)}><CircleArrowLeft size={20}/></button>{playControl}<button type="button" aria-label={activeHasVideo ? "Forward 10 seconds" : "Next sentence"} onClick={() => skip(1)}><CircleArrowRight size={20}/></button>{nextChapterButton}{volumeControl}{timeControl}</div>
     <div className="course-lecture-control-group course-lecture-control-group-secondary">{rateControl}{captionControl}{transcriptControl}{fullscreenControl}</div>
   </>;
 
@@ -290,7 +299,7 @@ export default function CourseSlideshowBlock({ presentationRef, presentationVers
         {activeHasVideo ? renderControlGroups(
           <button type="button" className="lecture-narration-play" aria-label={videoPlaying ? "Pause lecture" : "Play lecture"} aria-pressed={videoPlaying} onClick={togglePlayback}>{videoPlaying ? <Pause size={18}/> : <Play size={18}/>}</button>,
           activeVideoDuration !== null && activeClipSeconds !== null ? <span className="lecture-narration-time" aria-live="off">{formatTimelineTime(activeClipSeconds)} / {formatTimelineTime(activeVideoDuration)}</span> : null,
-        ) : <LectureNarrationControls ref={playbackRef} slideId={active.slide.id} script={narrationScript} hasNext={activeIndex < slides.length - 1} onNext={() => go(activeIndex + 1)} onSentenceChange={index => { setManualSceneMode(false); setActiveSentenceIndex(index); }} sentenceStarts={sentenceStarts} onWordRangeChange={canHighlightNarrationWords ? setActiveWordRange : () => setActiveWordRange(null)} rate={playbackRate} volume={playbackVolume} renderControls={({ play, time }) => renderControlGroups(play, time)} />}
+        ) : <LectureNarrationControls ref={playbackRef} slideId={active.slide.id} script={narrationScript} hasNext={activeIndex < slides.length - 1} onNext={() => go(activeIndex + 1)} onSentenceChange={index => { setManualSceneMode(false); setActiveSentenceIndex(index); }} sentenceStarts={sentenceStarts} onProgress={setNarrationProgress} onWordRangeChange={canHighlightNarrationWords ? setActiveWordRange : () => setActiveWordRange(null)} rate={playbackRate} volume={playbackVolume} renderControls={({ play, time }) => renderControlGroups(play, time)} />}
       </nav>
     </div>
     </div>

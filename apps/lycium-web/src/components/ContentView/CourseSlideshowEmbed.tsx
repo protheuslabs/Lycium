@@ -10,6 +10,7 @@ export default function CourseSlideshowEmbed({ block, interactiveApplications = 
   return <NativeApplicationEmbed
     applicationId="slideshow"
     responsivePresentation
+    showControls={false}
     height={640}
     title={presentationTitle ? `Lecture: ${presentationTitle.slice(0, 180)}` : "Course lecture presentation"}
     config={{ presentationDocument: block.presentationDocument, presentationRef: block.presentationRef, presentationVersion: block.presentationVersion, slideIndices: block.slideIndices, utilityInitialInput: block.utilityInitialInput, applicationLayout: "responsive" }}

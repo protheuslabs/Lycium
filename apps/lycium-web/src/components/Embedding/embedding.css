@@ -46,3 +46,5 @@
 .lycium-embed-loading { position:absolute; z-index:1; inset:0; display:grid; place-items:center; overflow:hidden; border-radius:inherit; pointer-events:none; }
 .lycium-embed-loading .lycium-workspace-skeleton { width:100%; height:100%; align-content:center; }
 .lycium-embed-loading .lycium-workspace-skeleton>.lycium-skeleton-image { min-height:0; height:100%; }
+.lycium-embed-page[data-presentation-layout="responsive"] .course-slideshow:fullscreen .course-slideshow-stage { width:min(100%,calc(var(--course-slide-max-height,68vh)*16/9));aspect-ratio:16/9; }
+.lycium-embed-page[data-presentation-layout="responsive"] .course-slideshow:fullscreen .course-slideshow-stage>svg { width:100%;height:100%; }
