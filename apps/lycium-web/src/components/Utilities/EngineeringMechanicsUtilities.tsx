@@ -39,5 +39,17 @@ export function ReynoldsNumberUtility() {
 export function NumberBaseUtility() {
   const [input, setInput] = useState("255"), [from, setFrom] = useState(10), [to, setTo] = useState(16); let result = "—", error = "";
   try { result = convertIntegerBase(input, from, to); } catch (cause) { error = cause instanceof Error ? cause.message : "Check the number and base."; }
-  return <div className="utility-chemistry"><div className="utility-chem-grid"><label className="utility-chem-field"><span>From base</span><select value={from} onChange={event => setFrom(Number(event.target.value))}>{[2,8,10,16].map(base=><option key={base} value={base}>{({2:"Binary",8:"Octal",10:"Decimal",16:"Hexadecimal"} as Record<number,string>)[base]}</option>)}</select></label><label className="utility-chem-field"><span>To base</span><select value={to} onChange={event => setTo(Number(event.target.value))}>{[2,8,10,16].map(base=><option key={base} value={base}>{({2:"Binary",8:"Octal",10:"Decimal",16:"Hexadecimal"} as Record<number,string>)[base]}</option>)}</select></label></div><Field label="Whole number" value={input} onChange={setInput} inputMode="text"/><Result>{result}</Result><ErrorMessage>{error}</ErrorMessage><small>Converts signed integers using exact arbitrary-precision arithmetic. Hexadecimal output uses uppercase digits; decimal fractions are not supported.</small></div>;
+  const bases: Array<[number, string]> = [[2,"Binary"],[8,"Octal"],[10,"Decimal"],[16,"Hexadecimal"]];
+  const allResults = bases.map(([base, label]) => {
+    try { return { label, value: convertIntegerBase(input, from, base) }; }
+    catch { return { label, value: "invalid input" }; }
+  });
+  return <div className="utility-chemistry">
+    <div className="utility-chem-grid"><label className="utility-chem-field"><span>From base</span><select value={from} onChange={event => setFrom(Number(event.target.value))}>{bases.map(([base,label])=><option key={base} value={base}>{label}</option>)}</select></label><label className="utility-chem-field"><span>To base</span><select value={to} onChange={event => setTo(Number(event.target.value))}>{bases.map(([base,label])=><option key={base} value={base}>{label}</option>)}</select></label></div>
+    <Field label="Whole number" value={input} onChange={setInput} inputMode="text"/>
+    <Result>{result}</Result>
+    <ErrorMessage>{error}</ErrorMessage>
+    <div className="utility-data-results" aria-label="All base equivalents"><div><span>Binary (base 2)</span><strong>{allResults[0]!.value}</strong></div><div><span>Octal (base 8)</span><strong>{allResults[1]!.value}</strong></div><div><span>Decimal (base 10)</span><strong>{allResults[2]!.value}</strong></div><div><span>Hexadecimal (base 16)</span><strong>{allResults[3]!.value}</strong></div></div>
+    <small>Converts signed integers using exact arbitrary-precision arithmetic. Hexadecimal output uses uppercase digits; decimal fractions are not supported.</small>
+  </div>;
 }

@@ -46,7 +46,8 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 ## Improvement history
 
-No per-tool history was reconstructed before this metadata baseline. Record only meaningful, verified improvements here; include date, problem, evidence/reference, verification, remaining limit, and next candidate.
+2026-12-08 — Added simultaneous binary, octal, decimal, and hexadecimal results in a shared result grid; Chromium verification shows 255 rendered as `11111111`, `377`, `255`, and `FF` together.
+
 
 ## Next review
 
@@ -56,4 +57,4 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
-- [ ] Display binary, octal, decimal and hexadecimal results simultaneously instead of requiring one destination at a time.
+- [x] Display binary, octal, decimal and hexadecimal results simultaneously instead of requiring one destination at a time.

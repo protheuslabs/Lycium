@@ -48,7 +48,8 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 ## Improvement history
 
-No per-tool history was reconstructed before this metadata baseline. Record only meaningful, verified improvements here; include date, problem, evidence/reference, verification, remaining limit, and next candidate.
+2026-12-08 — Added a parabola preview using the existing UtilityLineChart, with vertex label and root-separation/complex-root guidance derived from the current coefficients. Verified in Chromium on the route with real roots; TypeScript passes.
+
 
 ## Next review
 
@@ -58,4 +59,4 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
-- [ ] Add a small parabola preview showing real roots and the vertex. Clearly distinguish complex roots.
+- [x] Add a small parabola preview showing real roots and the vertex. Clearly distinguish complex roots.

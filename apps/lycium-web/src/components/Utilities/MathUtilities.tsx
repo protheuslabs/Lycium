@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { UtilityComponentProps } from "./utilityRegistry";
+import { UtilityLineChart } from "./UtilityLineChart";
 import { convertScientificNotation, countSignificantFigures, formatFraction, fractionDecimal, fractionOperation, percentageChange, percentageOf, reversePercentage, roundSignificantFigures, significantFigureOperation, solveQuadratic } from "./mathUtilityModel";
 
 function MathField({ label, value, onChange, placeholder }: { label: string; value: string; onChange: (value: string) => void; placeholder?: string }) {
@@ -69,5 +70,11 @@ export function QuadraticSolverUtility() {
       : solution.kind === "complex" ? solution.roots.map(root => `${root.real.toPrecision(6)} ${root.imaginary < 0 ? "−" : "+"} ${Math.abs(root.imaginary).toPrecision(6)}i`).join("; ")
       : solution.roots.map(root => `x = ${Number(root.real.toPrecision(10))}`).join("; ");
   } catch (cause) { error = cause instanceof Error ? cause.message : "Check the coefficients."; }
-  return <div className="utility-chemistry"><p className="utility-equation-preview">ax² + bx + c = 0</p><div className="utility-chem-grid"><MathField label="a" value={a} onChange={setA}/><MathField label="b" value={b} onChange={setB}/><MathField label="c" value={c} onChange={setC}/></div><MathResult>{result}</MathResult><MathError>{error}</MathError><small>Supports real and complex roots, linear equations when a = 0, and degenerate cases.</small></div>;
+  const rootA = Number(a), rootB = Number(b), rootC = Number(c);
+  const discriminant = rootB * rootB - 4 * rootA * rootC;
+  const realRoots = discriminant >= 0 && rootA !== 0;
+  const vertexX = rootA !== 0 ? -rootB / (2 * rootA) : 0;
+  const vertexY = rootA !== 0 ? rootA * vertexX * vertexX + rootB * vertexX + rootC : rootC;
+  const points = (rootA !== 0 || rootB !== 0) ? (() => { const range = Math.min(Math.max(Math.abs(rootA * 6 || 4), 4), 20), step = range * 2 / 24; return Array.from({ length: 25 }, (_, i) => { const x = -range + step * i; return rootA * x * x + rootB * x + rootC; }); })() : [];
+  return <div className="utility-chemistry"><p className="utility-equation-preview">ax² + bx + c = 0</p><div className="utility-chem-grid"><MathField label="a" value={a} onChange={setA}/><MathField label="b" value={b} onChange={setB}/><MathField label="c" value={c} onChange={setC}/></div><MathResult>{result}</MathResult><MathError>{error}</MathError>{realRoots && points.length > 0 && <UtilityLineChart title="Parabola preview" xLabel="x" yLabel="f(x)" series={[{label:"f(x)",values:points,color:"#5b8def"}]} marker={{fraction:0.5,label:`Vertex (${Number(vertexX.toPrecision(4))}, ${Number(vertexY.toPrecision(4))})`}}/>}{realRoots && <p className="utility-finance-detail">{discriminant === 0 ? "Repeated root at the vertex; the parabola touches the x-axis." : `Two real roots separated by ${Number(Math.sqrt(discriminant / Math.abs(rootA)).toPrecision(4)).toString()} along the x-axis.`}</p>}{!realRoots && rootA !== 0 && <p className="utility-finance-detail">Complex roots: the parabola does not cross the x-axis.</p>}<small>Supports real and complex roots, linear equations when a = 0, and degenerate cases.</small></div>;
 }
