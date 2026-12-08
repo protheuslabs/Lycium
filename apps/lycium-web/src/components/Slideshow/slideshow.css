@@ -57,3 +57,4 @@
 .slideshow-sorter-item svg{width:100%;aspect-ratio:16/9;background:#fff;border:1px solid #d9e0ec}
 @media(max-width:900px){.slideshow-sorter-grid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:5px}}
 @media(max-width:600px){.slideshow-sorter-grid{grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:3px}.slideshow-sorter-actions button{font-size:9px;padding:2px 3px}}
+.slideshow-script-summary{margin-left:7px;font-size:11px;color:#52657f;font-weight:600}
