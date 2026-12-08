@@ -67,6 +67,7 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 ## Improvement history
 
+- 2026-12-08 — Added a grid slide sorter with duplicate/reorder/delete actions and multi-select support in the existing sidebar. Unit tests and TypeScript pass; headless Chromium verified the grid renders with correct actions. Mobile/theme review remains open.
 - 2026-12-07 — Fixed hydration mismatches in template and saved-slide previews by deriving deterministic preview-only identities. Verified by the Slideshow hydration browser check on desktop and mobile, the deterministic model unit test, all 503 web unit tests, and TypeScript. Saved document identity remains unchanged. Follow-up mobile audit: the floating inspector obscured text placement and instructional-script controls. Mobile placement now temporarily hides the inspector and restores it after text creation; both script toggles sit above the inspector and hide it while the script is open. TypeScript and three focused mobile browser checks pass (PDF import/draw/unlock and two script interactions). Desktop live Atom embedding remains a separate unresolved browser failure.
 
 ## Next review
@@ -78,5 +79,5 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [ ] Presentation editor polish — Refine the slide navigator, central canvas and contextual inspector using established presentation-editor conventions.
-- [ ] Slide sorter — Add a dedicated grid view for selecting, rearranging, duplicating and deleting multiple slides.
+- [x] Slide sorter — Add a dedicated grid view for selecting, rearranging, duplicating and deleting multiple slides. 2026-12-08 evidence: grid verified in desktop Chromium; mobile/theme review pending.
 - [ ] Speaker notes workspace — Improve the existing lecture-script editor with a resizable notes pane, word count, estimated narration duration and spoken-text preview.
