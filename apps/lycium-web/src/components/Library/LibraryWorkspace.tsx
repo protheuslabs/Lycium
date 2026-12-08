@@ -10,6 +10,7 @@ import { browserPathForRoute } from "../../utils/courseRouting";
 import "./library.css";
 import { ContentBlock,SearchSnippet } from "./LibraryWorkspaceContent";
 import { BookCardSkeleton, Skeleton, SkeletonImage, SkeletonText } from "../Loading/Skeletons";
+import { readSavedLibraryPosition, readingProgressPercent, type SavedLibraryPosition } from "./libraryReadingProgress";
 
 
 const allNodes = (nodes: LibraryContentNode[]): LibraryContentNode[] => nodes.flatMap(node => [node, ...allNodes(node.children ?? [])]);
@@ -28,6 +29,7 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
   const [publicationId, setPublicationId] = useState("");
   const [edition, setEdition] = useState<LibraryEdition | null>(null);
   const [catalogEditions, setCatalogEditions] = useState<Record<string, LibraryEdition[]>>({});
+  const [readingHistory, setReadingHistory] = useState<Array<{ publication: LibraryPublication; edition: LibraryEdition; position: SavedLibraryPosition; progress: number }>>([]);
   const [toc, setToc] = useState<LibraryContentNode[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -118,6 +120,26 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
     }).catch(error => { if (live) { setLoadError(error instanceof Error ? error.message : "Library catalog could not be loaded."); setLoading(false); } });
     return () => { live = false; };
   }, [embedConfig]);
+
+  useEffect(() => {
+    if (!publications.length || !Object.keys(catalogEditions).length) return;
+    const history = publications.flatMap(book => (catalogEditions[book.id] ?? []).flatMap(bookEdition => {
+      let position: SavedLibraryPosition | null = null;
+      try {
+        position = readSavedLibraryPosition(localStorage.getItem(`lycium-library-position:v1:${book.id}:${bookEdition.id}`));
+        if (!position) {
+          const legacy = localStorage.getItem(`lycium-library-position-${book.id}`);
+          if (legacy && allNodes(bookEdition.content ?? []).some(node => node.id === legacy)) position = { sectionId: legacy };
+        }
+      } catch { /* The Library shelf stays available if browser storage is disabled. */ }
+      if (!position || !allNodes(bookEdition.content ?? []).some(node => node.id === position!.sectionId)) return [];
+      const sections = allNodes(bookEdition.content ?? []).filter(node => Boolean(node.contentPath || node.blocks?.length));
+      const progress = readingProgressPercent(position, sections.map(node => node.id), bookEdition.importReport.sourcePageCount);
+      return [{ publication: book, edition: bookEdition, position, progress }];
+    }));
+    history.sort((a, b) => Date.parse(b.position.updatedAt ?? "1970-01-01T00:00:00.000Z") - Date.parse(a.position.updatedAt ?? "1970-01-01T00:00:00.000Z"));
+    setReadingHistory(history.slice(0, 6));
+  }, [catalogEditions, publications, readerOpen]);
 
   useEffect(() => {
     if (!publicationId || !catalogEditions[publicationId]) return;
@@ -233,7 +255,7 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
   useEffect(() => {
     if (!readerOpen || !publication || !edition) return;
     try {
-      localStorage.setItem(`lycium-library-position:v1:${publication.id}:${edition.id}`, JSON.stringify({ sectionId, pageNumber: pdfPageNumber, readingMode, fontScale }));
+      localStorage.setItem(`lycium-library-position:v1:${publication.id}:${edition.id}`, JSON.stringify({ sectionId, pageNumber: pdfPageNumber, readingMode, fontScale, updatedAt: new Date().toISOString() }));
     } catch { /* Reading position is an optional convenience. */ }
   }, [edition, fontScale, pdfPageNumber, publication, readerOpen, readingMode, sectionId]);
 
@@ -420,6 +442,18 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
       <header className="library-catalog-heading"><div><span className="library-eyebrow">LYCIUM LIBRARY</span><h1>Library</h1><p>Read trusted, locally stored textbooks and learning resources.</p></div></header>
       <label className="library-search"><Search size={19}/><input type="search" aria-label="Search books, topics, authors, and subjects" placeholder="Search books, topics, authors, and subjects…" value={query} onChange={event => setQuery(event.target.value)}/></label>
       <div className="library-subject-filters" aria-label="Filter by subject">{subjects.map(subject => <button key={subject} aria-pressed={selectedSubject === subject} onClick={() => setSelectedSubject(subject)}>{subject}</button>)}</div>
+      {!normalizedQuery && readingHistory.length > 0 && <section className="library-reading-shelf" aria-labelledby="library-reading-shelf-title">
+        <div className="library-section-heading"><h2 id="library-reading-shelf-title">Continue reading</h2><span>Saved on this browser</span></div>
+        <div className="library-reading-progress-grid">{readingHistory.map(({ publication: book, edition: bookEdition, position, progress }) => {
+          const authorLine = book.authors.length > 2 ? `${book.authors.slice(0, 2).join(", ")} et al.` : book.authors.join(", ");
+          const lastRead = position.updatedAt ? `Last read ${new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(position.updatedAt))}` : "Saved reading position";
+          return <article className="library-reading-progress-card" key={`${book.id}:${bookEdition.id}`}>
+            <button type="button" className="library-reading-progress-open" aria-label={`Continue reading ${book.title}`} onClick={() => openPublication(book, bookEdition)}><BookOpen size={18}/><span><strong>{book.title}</strong><small>{authorLine || book.subjects[0] || "Open textbook"}</small></span><ArrowRight size={16}/></button>
+            <div className="library-reading-progress-track" role="progressbar" aria-label={`${book.title} reading progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}><span style={{ width: `${progress}%` }}/></div>
+            <div className="library-reading-progress-meta"><span>{lastRead}</span><strong>{progress}%</strong></div>
+          </article>;
+        })}</div>
+      </section>}
       {normalizedQuery && <section className="library-search-results" aria-label="Search results">
         <div className="library-search-results-heading"><div><span className="library-eyebrow">SEARCH</span><h2>Results for “{query.trim()}”</h2></div><div className="library-search-result-tabs" role="group" aria-label="Search result type">{(["all", "publications", "passages"] as const).map(mode => <button key={mode} aria-pressed={searchResultMode === mode} onClick={() => setSearchResultMode(mode)}>{mode === "all" ? "All results" : mode[0]!.toUpperCase() + mode.slice(1)}</button>)}</div></div>
         {searching && <p role="status">Searching Lycium Library…</p>}

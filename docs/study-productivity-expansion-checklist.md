@@ -169,13 +169,21 @@ Mind Map and Concept Map verification (2026-12-07): three deterministic model te
 - [x] Speed Reader and Reading Ruler integrated with Text-to-Speech Reader.
 - [x] Text-to-Speech Reader using browser speech voices; lecture playback stays in the unified Lecture Player.
 - [x] Reference Manager reusing Citation Formatter models.
-- [ ] Reading Progress Tracker.
+- [x] Reading Progress Tracker integrated into Library, reusing saved reader positions.
 - [x] Mind Map and Concept Map using one shared mapping implementation.
 - [ ] Memorization Trainer and Vocabulary Builder, integrated with Flashcards/spaced repetition where suitable.
 - [x] Grade Tracker reusing current grade calculation models.
 - [ ] Degree Planner and Study Workload Calculator.
 
 ## Delivery batches
+
+## Completed backlog batch — Library Reading Progress
+
+- [x] Audit existing Library position, bookmark, and reader resume state; the browser already stores per-edition section/page and presentation mode.
+- [x] Surface saved positions as a Library “Continue reading” shelf with progress estimates and last-read timestamps, reusing that local state.
+- [x] Verify deterministic progress calculations, direct Library route, storage restore, resume action, desktop/mobile, and rendered UI.
+
+Library Reading Progress verification (2026-12-07): three deterministic model tests pass; TypeScript passes. Desktop and mobile Chromium checks confirm saved section restore, estimated completion, last-read date, and resume behavior in dark and light themes. Desktop captures reviewed at 1280px; mobile captures reviewed at 412px.
 
 - [x] Batch 1: complete and verify Pomodoro on Quick Tools/mobile/light and dark themes.
 - [x] Batch 2: verify live Study Radio playback controls and narration mute coordination.
@@ -193,6 +201,7 @@ Mind Map and Concept Map verification (2026-12-07): three deterministic model te
 - [x] Batch 14: add and verify a Grade Tracker that reuses the GPA calculation model.
 - [x] Batch 15: extend the existing reader with timed speed reading and an adjustable reading ruler.
 - [x] Batch 16: implement and verify shared Mind Map and Concept Map editor using React Flow.
+- [x] Batch 17: surface local Library reading progress and resume saved reading positions.
 - [ ] Batch 4+: implement backlog products in coherent groups after audits.
 
 Do not build a Study Desk dashboard until its underlying tools have proven independent value.

@@ -193,6 +193,39 @@ test("Library reads and searches the Lycium-hosted textbook without its publishe
   expect(libraryRequests.some(path => path.includes("/editions/macewan-open-textbook-authoring-guide-b4a138c890b1965e92738fb136301cedffb974deb515e6d2cabe234b3227e9bb-r2/sections/") && path.endsWith(".json"))).toBe(true);
 });
 
+test("Library shows locally saved reading progress and resumes the saved section", async ({ page }) => {
+  await page.addInitScript(() => { if (!localStorage.getItem("lycium-theme-mode")) localStorage.setItem("lycium-theme-mode", "dark"); });
+  await page.goto("/Lycium/library/");
+  await expect(page.getByRole("heading", { name: "Library", exact: true })).toBeVisible();
+  const saved = await page.evaluate(async () => {
+    const manifest = await (await fetch("/Lycium/library-data/manifest.json")).json();
+    const publication = manifest.publications.find((item: { id: string }) => item.id === "louis-general-chemistry-science-majors");
+    const edition = manifest.editions.find((item: { id: string }) => item.id === publication?.editionIds?.[0]);
+    type Node = { id: string; title: string; contentPath?: string; blocks?: unknown[]; children?: Node[] };
+    const flatten = (nodes: Node[]): Node[] => nodes.flatMap(node => [node, ...flatten(node.children ?? [])]);
+    const sections = flatten(edition.content as Node[]).filter(node => Boolean(node.contentPath || node.blocks?.length));
+    const section = sections[Math.floor(sections.length / 2)]!;
+    const updatedAt = "2026-12-07T18:00:00.000Z";
+    localStorage.setItem(`lycium-library-position:v1:${publication.id}:${edition.id}`, JSON.stringify({ sectionId: section.id, pageNumber: 1, readingMode: "normalized", fontScale: 1, updatedAt }));
+    return { publicationId: publication.id, editionId: edition.id, title: publication.title, sectionId: section.id, sectionTitle: section.title, progress: Math.round((sections.indexOf(section) + 1) / sections.length * 100) };
+  });
+  await page.reload();
+  const shelf = page.getByRole("region", { name: "Continue reading" });
+  await expect(shelf.getByRole("button", { name: `Continue reading ${saved.title}` })).toBeVisible();
+  await expect(shelf.getByRole("progressbar", { name: `${saved.title} reading progress` })).toHaveAttribute("aria-valuenow", String(saved.progress));
+  await expect(shelf.getByText(/Last read/)).toBeVisible();
+  await expect.poll(() => shelf.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
+  await page.screenshot({ path: `test-results/library-reading-progress-${page.viewportSize()?.width ?? "desktop"}.png`, fullPage: true });
+  await page.evaluate(() => localStorage.setItem("lycium-theme-mode", "light"));
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.getByRole("region", { name: "Continue reading" }).getByRole("button", { name: `Continue reading ${saved.title}` })).toBeVisible();
+  await page.screenshot({ path: `test-results/library-reading-progress-light-${page.viewportSize()?.width ?? "desktop"}.png`, fullPage: true });
+  await shelf.getByRole("button", { name: `Continue reading ${saved.title}` }).click();
+  await expect(page.getByRole("heading", { name: saved.sectionTitle, exact: true })).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`[?&]book=${saved.publicationId}[&].*[?&]section=${saved.sectionId}|[?&]section=${saved.sectionId}`));
+});
+
 test("historical section URLs resolve to and retain their original edition", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "chromium", "Run the historical edition deep-link check once.");
   await page.goto("/Lycium/library/");
