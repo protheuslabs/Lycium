@@ -343,3 +343,12 @@
 .utility-file-preview{display:grid;gap:5px;font-size:.8rem;color:var(--lycium-color-text)}
 .utility-file-preview table{width:100%;border-collapse:collapse;font-size:.75rem}
 .utility-file-preview th,.utility-file-preview td{padding:4px 6px;border:1px solid var(--lycium-color-border);overflow-wrap:anywhere}
+
+.utility-calculator-history{margin:6px 0 0;padding:7px;font-size:.82rem}
+.utility-calculator-history summary{cursor:pointer;color:var(--lycium-color-text-muted)}
+.utility-calculator-history ul{margin:6px 0 0;padding:0;list-style:none;max-height:200px;overflow:auto;display:grid;gap:4px}
+.utility-calculator-history-item{display:flex;width:100%;justify-content:space-between;gap:8px;padding:4px 7px;border:0;border-radius:5px;background:var(--lycium-color-surface);color:var(--lycium-color-text);font:inherit;font-size:.78rem;cursor:pointer;text-align:left}
+.utility-calculator-history-item:hover{background:var(--lycium-color-accent-soft)}
+.utility-calculator-history-item output{font-variant-numeric:tabular-nums}
+.utility-calculator-history-empty{margin:6px 0 0;color:var(--lycium-color-text-muted);font-size:.76rem}
+.utility-calculator-history-clear{margin:6px 0 0;border:0;background:transparent;color:var(--lycium-color-accent);font:inherit;font-size:.76rem;cursor:pointer}

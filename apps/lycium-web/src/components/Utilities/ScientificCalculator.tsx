@@ -23,13 +23,15 @@ export default function ScientificCalculator({ initialInput = "", onResult }: Ut
   const [result, setResult] = useState<number | null>(null);
   const [answer, setAnswer] = useState<number | null>(null);
   const [error, setError] = useState("");
+  const [history, setHistory] = useState<Array<{ expression: string; result: string; }>>([]);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const calculate = () => {
     try {
       const source = expression.replace(/\bAns\b/g, answer === null ? "0" : `(${answer})`);
       const value = evaluateScientificExpression(source, angleMode);
-      setResult(value); setAnswer(value); setError(""); onResult?.(String(value));
+      setResult(value); setAnswer(value); setError(""); onResult?.(String(value)); setHistory(prev => [{ expression: source, result: String(value) }, ...prev].slice(0, 50));
     } catch (cause) { setResult(null); setError(cause instanceof Error ? cause.message : "Could not evaluate that expression."); }
   };
   const append = (token: string) => {
@@ -63,6 +65,7 @@ export default function ScientificCalculator({ initialInput = "", onResult }: Ut
   useEffect(() => { setExpression(initialInput); setResult(null); }, [initialInput]);
 
   return <section className="utility-calculator" aria-label="Scientific calculator">
+    <details className="utility-calculator-history" open={historyOpen} onToggle={event => setHistoryOpen((event.target as HTMLDetailsElement).open)}><summary>History ({history.length})</summary>{history.length === 0 ? <p className="utility-calculator-history-empty">No calculations yet.</p> : <ul aria-label="Calculation history">{history.slice(0, 10).map((entry, index) => <li key={`${entry.result}-${index}`}><form onSubmit={event => { event.preventDefault(); setExpression(entry.expression); setHistoryOpen(false);} }><button type="submit" className="utility-calculator-history-item"><span>{entry.expression}</span><output>{entry.result}</output></button></form></li>)}</ul>}{history.length > 0 && <button type="button" className="utility-calculator-history-clear" onClick={() => setHistory([])}>Clear history</button>}</details>
     <div className="utility-calculator-display">
       <div className="utility-calculator-display-toolbar">
         <div role="group" aria-label="Angle units"><button type="button" aria-pressed={angleMode === "deg"} onClick={() => setAngleMode("deg")}>DEG</button><button type="button" aria-pressed={angleMode === "rad"} onClick={() => setAngleMode("rad")}>RAD</button></div>

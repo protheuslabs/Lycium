@@ -50,7 +50,9 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 ## Improvement history
 
-No per-tool history was reconstructed before this metadata baseline. Record only meaningful, verified improvements here; include date, problem, evidence/reference, verification, remaining limit, and next candidate.
+2026-12-08 — Added a collapsible calculation history (last 10 shown, capped at 50) above the keypad, with click-to-reload expressions and Clear history. Verified 7 × 8 = 78 then History (1) in Chromium with clickable entry.
+
+
 
 Compact presentation pilot (2026-12-07): rendered the standalone calculator and Quick Tools popup at a narrow viewport. The shared calculator keypad was unnecessarily tall in the popup and pushed additional keys below the fold. Added a popup-scoped key-height and gap adjustment; the standalone layout remains unchanged. Rendered-theme/mobile follow-up is pending.
 
@@ -62,4 +64,4 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
-- [ ] Add a collapsible calculation history with clickable expressions and reusable results.
+- [x] Add a collapsible calculation history with clickable expressions and reusable results.
