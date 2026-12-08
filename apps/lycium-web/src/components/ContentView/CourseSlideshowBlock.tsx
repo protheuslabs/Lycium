@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { CircleArrowLeft, CircleArrowRight, FileText, Maximize2, Minimize2, Pause, Play, SkipBack, SkipForward, Volume2 } from "lucide-react";
+import { RotateCcw, RotateCw, FileText, Maximize2, Minimize2, Pause, Play, SkipBack, SkipForward, Volume2 } from "lucide-react";
 import { createChemistryDemoLecture } from "../Slideshow/chemistryDemoLecture";
 import { orderSlideshowObjects, parseSlideshow } from "../Slideshow/slideshowModel";
 import { legacyLectureSentences, resolveLectureApplicationConfig } from "../Slideshow/lectureScene";
@@ -245,7 +245,7 @@ export default function CourseSlideshowBlock({ presentationRef, presentationVers
   const transcriptControl = <button type="button" className="course-lecture-transcript-toggle" aria-label={showTranscript ? "Hide transcript" : "Show transcript"} aria-expanded={showTranscript} onClick={() => setShowTranscript(value => !value)}><FileText size={17}/><span>Transcript</span></button>;
   const fullscreenControl = <button type="button" className="course-lecture-fullscreen" aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"} title={isFullscreen ? "Exit fullscreen" : "Fullscreen"} onClick={() => void toggleFullscreen()}>{isFullscreen ? <Minimize2 size={18}/> : <Maximize2 size={18}/>}</button>;
   const renderControlGroups = (playControl: ReactNode, timeControl: ReactNode) => <>
-    <div className="course-lecture-control-group course-lecture-control-group-primary">{previousChapterButton}<button type="button" aria-label={activeHasVideo ? "Back 10 seconds" : "Previous sentence"} onClick={() => skip(-1)}><CircleArrowLeft size={20}/></button>{playControl}<button type="button" aria-label={activeHasVideo ? "Forward 10 seconds" : "Next sentence"} onClick={() => skip(1)}><CircleArrowRight size={20}/></button>{nextChapterButton}{volumeControl}{timeControl}</div>
+    <div className="course-lecture-control-group course-lecture-control-group-primary">{previousChapterButton}<button type="button" aria-label={activeHasVideo ? "Back 10 seconds" : "Previous sentence"} onClick={() => skip(-1)}><RotateCcw size={20} aria-hidden="true"/></button>{playControl}<button type="button" aria-label={activeHasVideo ? "Forward 10 seconds" : "Next sentence"} onClick={() => skip(1)}><RotateCw size={20} aria-hidden="true"/></button>{nextChapterButton}{volumeControl}{timeControl}</div>
     <div className="course-lecture-control-group course-lecture-control-group-secondary">{rateControl}{captionControl}{transcriptControl}{fullscreenControl}</div>
   </>;
 
@@ -274,7 +274,7 @@ export default function CourseSlideshowBlock({ presentationRef, presentationVers
     <div className="course-slideshow-learning-layout" style={{ "--course-slide-max-height": `${stageMaxHeight ?? 680}px` } as CSSProperties}>
       <div className="course-slideshow-stage" aria-live="polite">
         {playbackFeedback && <div className="course-playback-feedback" aria-hidden="true">{playbackFeedback === "pause" ? <Pause size={34} fill="currentColor"/> : <Play size={34} fill="currentColor"/>}</div>}
-        <svg viewBox="0 0 1280 720" role="img" aria-label={active.slide.title}>
+        <svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet" role="img" aria-label={active.slide.title}>
           <defs>
             <marker id={`course-arrow-${presentation.id}-${active.slide.id}`} markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0L8 3L0 6Z" fill="context-stroke" /></marker>
             <marker id={`course-arrow-start-${presentation.id}-${active.slide.id}`} markerWidth="10" markerHeight="10" refX="0" refY="3" orient="auto-start-reverse"><path d="M8 0L0 3L8 6Z" fill="context-stroke" /></marker>

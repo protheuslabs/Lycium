@@ -130,7 +130,11 @@ test("learner presentation enters and exits fullscreen on desktop", async ({ pag
   await expect.poll(() => stage.evaluate(node => node.ownerDocument.fullscreenElement === node)).toBe(true);
   const canvas = await lecture.locator(".course-slideshow-stage").boundingBox();
   expect(canvas).not.toBeNull();
-  expect(Math.abs(canvas!.width / canvas!.height - 16 / 9)).toBeLessThan(0.03);
+  const fullscreen = await stage.boundingBox();
+  expect(Math.abs(canvas!.width - fullscreen!.width)).toBeLessThan(2);
+  const toolbar = await lecture.locator(".course-lecture-toolbar").boundingBox();
+  expect(Math.abs(toolbar!.width - canvas!.width)).toBeLessThan(2);
+  await expect(lecture.locator(".course-slideshow-stage > svg")).toHaveAttribute("preserveAspectRatio", "xMidYMid meet");
   await stage.screenshot({ path: resolve(process.cwd(), `../../docs/course-production/fixtures/lecture-player-fullscreen-dark-${testInfo.project.name}.png`) });
   await lecture.locator("body").press("Escape");
   await expect(lecture.getByRole("button", { name: "Enter fullscreen" })).toBeVisible();
