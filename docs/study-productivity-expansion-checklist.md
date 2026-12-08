@@ -126,7 +126,16 @@ Reference Manager verification (2026-12-07): three deterministic manager model t
 - [x] Implement a standalone paste-and-listen reader with available voice selection, adjustable rate, play/pause/resume/stop, word/time estimates, and browser-local settings.
 - [x] Verify API control flow, direct route, Quick Tools, persistence, desktop/mobile, themes, and rendered UI.
 
-Text-to-Speech Reader verification (2026-12-07): two deterministic model tests pass; Playwright passed desktop/mobile for speech request text, pause/resume/stop, saved text/rate, Quick Tools, responsive layout, and light/dark rendering. Reviewed desktop/mobile screenshots in both themes. TypeScript and metadata parity (74 registered tools) pass. Speech API is mocked in deterministic browser tests; audible output and voice quality depend on the user's browser/device.
+Text-to-Speech Reader verification (2026-12-07): three deterministic model tests pass; Playwright passed desktop/mobile for speech request text, pause/resume/stop, saved text/rate, Quick Tools, responsive layout, and light/dark rendering. Reviewed desktop/mobile screenshots in both themes. TypeScript and metadata parity (74 registered tools) pass. Speech API is mocked in deterministic browser tests; audible output and voice quality depend on the user's browser/device.
+
+## Active backlog batch — Speed Reader and Reading Ruler
+
+- [x] Extend the existing Text-to-Speech Reader instead of registering overlapping reader utilities.
+- [x] Add timed one-word-at-a-time reading with adjustable 100–800 WPM speed and pause/resume/stop.
+- [x] Add a movable, keyboard-accessible reading ruler across source text lines and persist the preference locally.
+- [x] Verify deterministic text/rate/line models, desktop/mobile browser behavior, persistence, and rendered states.
+
+Speed Reader and Reading Ruler verification (2026-12-07): three focused model tests pass; TypeScript and metadata parity (75 tools) pass. Desktop and mobile Playwright checks pass for timed word progression controls, pause/resume, line navigation, saved reader settings, and theme rendering. Rendered mobile screenshots were reviewed.
 
 ## Active backlog batch — Grade Tracker
 
@@ -147,7 +156,7 @@ Grade Tracker verification (2026-12-07): three deterministic model tests pass; T
 - [x] Goal Tracker (measurable outcomes with progress and optional deadlines).
 - [x] Kanban Board (integrated into Task Manager as a third task view).
 - [x] Notebook integrated with existing lesson notes (Cornell, Markdown, outline, active recall, and Feynman modes).
-- [ ] Speed Reader and Reading Ruler.
+- [x] Speed Reader and Reading Ruler integrated with Text-to-Speech Reader.
 - [x] Text-to-Speech Reader using browser speech voices; lecture playback stays in the unified Lecture Player.
 - [x] Reference Manager reusing Citation Formatter models.
 - [ ] Reading Progress Tracker.
@@ -172,6 +181,7 @@ Grade Tracker verification (2026-12-07): three deterministic model tests pass; T
 - [x] Batch 12: add a local Reference Manager that calls the existing Citation Formatter model.
 - [x] Batch 13: add a browser-native Text-to-Speech Reader without replacing lecture narration.
 - [x] Batch 14: add and verify a Grade Tracker that reuses the GPA calculation model.
+- [x] Batch 15: extend the existing reader with timed speed reading and an adjustable reading ruler.
 - [ ] Batch 4+: implement backlog products in coherent groups after audits.
 
 Do not build a Study Desk dashboard until its underlying tools have proven independent value.

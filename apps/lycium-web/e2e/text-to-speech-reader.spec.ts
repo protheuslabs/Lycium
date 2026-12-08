@@ -15,12 +15,12 @@ test("Text-to-Speech Reader uses device speech controls and preserves text setti
   const reader = page.locator(".text-to-speech-reader");
   await expect(page.getByRole("heading", { name: "Text-to-Speech Reader" })).toBeVisible();
   await reader.getByLabel("Text to read").fill("Listen to this short passage about atoms and molecules.");
-  const speed = reader.getByRole("slider", { name: "Reading speed" });
+  const speed = reader.getByRole("slider", { name: "Speech rate" });
   await speed.focus();
   await speed.press("Home");
   for (let step = 0; step < 8; step += 1) await speed.press("ArrowRight");
   await expect(reader.getByText("9 words · about 1 min")).toBeVisible();
-  await reader.getByRole("button", { name: "Start reading" }).click();
+  await reader.getByRole("button", { name: "Start reading aloud" }).click();
   await expect(reader.getByRole("status")).toHaveText("Reading aloud");
   await expect.poll(() => page.evaluate(() => (window as Window & { __lyciumSpeechText?: string[] }).__lyciumSpeechText?.at(-1))).toBe("Listen to this short passage about atoms and molecules.");
   await reader.getByRole("button", { name: "Pause" }).click();
@@ -29,9 +29,21 @@ test("Text-to-Speech Reader uses device speech controls and preserves text setti
   await expect(reader.getByRole("status")).toHaveText("Reading aloud");
   await reader.getByRole("button", { name: "Stop" }).click();
   await expect(reader.getByRole("status")).toHaveText("Ready");
+  await reader.getByLabel("Text to read").fill("Listen\ncarefully to this passage.");
+  await reader.getByRole("button", { name: "Reading ruler off" }).click();
+  await expect(reader.getByRole("button", { name: "Reading ruler on" })).toHaveAttribute("aria-pressed", "true");
+  await reader.getByRole("button", { name: "Next line" }).click();
+  await expect(reader.getByLabel("Reading ruler")).toContainText("Line 2 of 2");
+  await reader.getByRole("button", { name: "Speed read" }).click();
+  await expect(reader.getByLabel("Speed reading word")).toContainText("1 / 5");
+  await expect(reader.getByLabel("Speed reading word")).toContainText("Listen");
+  await reader.getByRole("button", { name: "Pause speed read" }).click();
+  await expect(reader.getByRole("button", { name: "Resume speed read" })).toBeVisible();
+  await reader.getByRole("button", { name: "Stop" }).click();
   await page.reload();
-  await expect(page.locator(".text-to-speech-reader").getByLabel("Text to read")).toHaveValue("Listen to this short passage about atoms and molecules.");
-  await expect(page.locator(".text-to-speech-reader").getByLabel("Reading speed")).toHaveValue("1.4");
+  await expect(page.locator(".text-to-speech-reader").getByLabel("Text to read")).toHaveValue("Listen\ncarefully to this passage.");
+  await expect(page.locator(".text-to-speech-reader").getByLabel("Speech rate")).toHaveValue("1.4");
+  await expect(page.locator(".text-to-speech-reader").getByRole("button", { name: "Reading ruler on" })).toHaveAttribute("aria-pressed", "true");
   await expect.poll(() => page.locator(".text-to-speech-reader").evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
   await page.screenshot({ path: `test-results/text-to-speech-reader-dark-${page.viewportSize()?.width}.png`, fullPage: true });
 
