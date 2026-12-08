@@ -47,7 +47,8 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 ## Improvement history
 
-No per-tool history was reconstructed before this metadata baseline. Record only meaningful, verified improvements here; include date, problem, evidence/reference, verification, remaining limit, and next candidate.
+2026-12-08 — Added a CSV download button to the existing amortization schedule table. Verified in Chromium on the route; the schedule table and download button render and are clickable.
+
 
 ## Next review
 
@@ -57,4 +58,4 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
-- [ ] Add a downloadable amortization schedule showing monthly principal, interest and remaining balance.
+- [x] Add a downloadable amortization schedule showing monthly principal, interest and remaining balance.
