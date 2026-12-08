@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
+import os
+
 import httpx
 from fastapi import FastAPI, Header, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, Field
@@ -88,8 +90,9 @@ def _consume_narration_quota(user_id: str, now: datetime | None = None) -> None:
 
 def _generate_narration(payload: NarrationRequest, authorization: str | None) -> Response:
     user_id = _authenticated_supabase_user(authorization)
+    hosted_key = os.getenv("LYCIUM_NARRATION_OPENAI_API_KEY", "").strip()
     try:
-        profile = require_verified_active_agent_profile()
+        profile = {"provider_id": "openai", "agent_api_key": hosted_key} if hosted_key else require_verified_active_agent_profile()
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     if str(profile.get("provider_id") or "openai") != "openai":

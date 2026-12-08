@@ -35,12 +35,15 @@ export async function getLectureNarration(text: string, accessToken: string | un
 
   if (!accessToken) throw new Error("Sign in to generate Marin narration; no cached clip is available yet.");
 
-  const response = await fetch(`${API_BASE}/v1/authoring/narration`, {
+  const base = API_BASE.trim().replace(/\/+$/, "");
+  if (!base) throw new Error("Marin narration is not configured on this deployment. The site needs a hosted narration API URL.");
+  const response = await fetch(`${base}/v1/authoring/narration`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "audio/mpeg", Authorization: `Bearer ${accessToken}` },
     body: JSON.stringify({ text, voice: VOICE }),
     signal,
   });
+  if (response.status === 405) throw new Error("The configured narration server does not accept speech requests. Check the hosted API URL; GitHub Pages cannot generate narration.");
   if (!response.ok) {
     const payload = await response.json().catch(() => ({})) as { detail?: unknown };
     throw new Error(typeof payload.detail === "string" ? payload.detail : `Narration generation failed (${response.status}).`);

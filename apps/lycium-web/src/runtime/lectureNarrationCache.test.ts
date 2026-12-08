@@ -4,6 +4,11 @@ import { getLectureNarration } from "./lectureNarrationCache";
 describe("lecture narration audio", () => {
   afterEach(() => vi.unstubAllGlobals());
 
+  it("identifies a static-host routing failure instead of reporting a generic generation error", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("Method Not Allowed", { status: 405 })));
+    await expect(getLectureNarration("Test sentence.", "session-token")).rejects.toThrow("GitHub Pages cannot generate narration");
+  });
+
   it("plays a cached studio voice without requiring a new sign-in or provider request", async () => {
     vi.stubGlobal("location", { origin: "https://lycium.test" });
     vi.stubGlobal("caches", { open: vi.fn().mockResolvedValue({ match: vi.fn().mockResolvedValue(new Response(new Blob(["cached-audio"]))) }) });

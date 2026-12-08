@@ -1,0 +1,8 @@
+**
+!services/
+!services/lycium-api/
+!services/lycium-api/pyproject.toml
+!services/lycium-api/app/
+!services/lycium-api/app/**
+**/__pycache__/
+**/*.pyc
