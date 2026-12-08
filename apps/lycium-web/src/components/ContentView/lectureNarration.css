@@ -16,5 +16,13 @@
 .lecture-narration-volume{display:flex;align-items:center;gap:.35rem}
 .lecture-narration-volume input{width:68px;accent-color:var(--accent,#356bd5)}
 .lecture-narration-disclosure{font-size:.72rem;white-space:nowrap;color:var(--text-muted,#748196)}
+.lecture-narration-recovery{display:flex;gap:.5rem;align-items:center;margin:.35rem 0}
+.lecture-narration-recovery button{border:1px solid var(--border-subtle,#d7dee8);border-radius:6px;background:var(--surface-raised,#f4f6f9);color:inherit;padding:.35rem .65rem;font:inherit;cursor:pointer}
+.lecture-narration-diagnostics{margin:.35rem 0;color:var(--text-secondary,#536174);font-size:.75rem}
+.lecture-narration-diagnostics summary{cursor:pointer}
+.lecture-narration-diagnostics dl{display:grid;grid-template-columns:minmax(9rem,auto) 1fr;gap:.2rem .8rem}
+.lecture-narration-diagnostics dt{font-weight:600}
+.lecture-narration-diagnostics dd{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.lecture-narration-diagnostics p{margin:.35rem 0}
 @media(max-width:760px){.lecture-narration-controls{justify-content:center;gap:.35rem;flex-wrap:wrap}.lecture-narration-transport{justify-content:center}.lecture-narration-time{font-size:.78rem}.lecture-narration-volume input{width:55px}.lecture-narration-disclosure{width:100%;text-align:right;font-size:.68rem}}
 @media(prefers-reduced-motion:reduce){.lecture-narration *{scroll-behavior:auto}}

@@ -92,6 +92,9 @@ export default function CourseSlideshowBlock({ presentationRef, presentationVers
   const sentences = useMemo(() => active ? (active.slide.lecture?.sentences ?? legacyLectureSentences(active.slide.notes)) : [], [active?.slide.id, active?.slide.notes, active?.slide.lecture]);
   const narrationParts = useMemo(() => sentences.map(sentence => sentence.spokenText ?? sentence.text), [sentences]);
   const narrationScript = useMemo(() => narrationParts.join(""), [narrationParts]);
+  const upcomingNarrationSegments = useMemo(() => slides.slice(activeIndex + 1).flatMap(({ slide }) =>
+    (slide.lecture?.sentences ?? legacyLectureSentences(slide.notes)).map(sentence => (sentence.spokenText ?? sentence.text).trim()).filter(Boolean),
+  ), [activeIndex, slides]);
   const sentenceStarts = useMemo(() => narrationParts.map((_, index) => narrationParts.slice(0, index).reduce((offset, text) => offset + text.length, 0)), [narrationParts]);
   const canHighlightNarrationWords = sentences.every(sentence => !sentence.spokenText || sentence.spokenText === sentence.text);
   const sceneConfigs = useMemo(() => active ? resolveLectureApplicationConfig(active.slide, activeSentenceIndex) : new Map(), [active?.slide.id, activeSentenceIndex]);
@@ -299,7 +302,7 @@ export default function CourseSlideshowBlock({ presentationRef, presentationVers
         {activeHasVideo ? renderControlGroups(
           <button type="button" className="lecture-narration-play" aria-label={videoPlaying ? "Pause lecture" : "Play lecture"} aria-pressed={videoPlaying} onClick={togglePlayback}>{videoPlaying ? <Pause size={18}/> : <Play size={18}/>}</button>,
           activeVideoDuration !== null && activeClipSeconds !== null ? <span className="lecture-narration-time" aria-live="off">{formatTimelineTime(activeClipSeconds)} / {formatTimelineTime(activeVideoDuration)}</span> : null,
-        ) : <LectureNarrationControls ref={playbackRef} slideId={active.slide.id} script={narrationScript} hasNext={activeIndex < slides.length - 1} onNext={() => go(activeIndex + 1)} onSentenceChange={index => { setManualSceneMode(false); setActiveSentenceIndex(index); }} sentenceStarts={sentenceStarts} onProgress={setNarrationProgress} onWordRangeChange={canHighlightNarrationWords ? setActiveWordRange : () => setActiveWordRange(null)} rate={playbackRate} volume={playbackVolume} renderControls={({ play, time }) => renderControlGroups(play, time)} />}
+        ) : <LectureNarrationControls ref={playbackRef} slideId={active.slide.id} script={narrationScript} upcomingSegments={upcomingNarrationSegments} hasNext={activeIndex < slides.length - 1} onNext={() => go(activeIndex + 1)} onSentenceChange={index => { setManualSceneMode(false); setActiveSentenceIndex(index); }} sentenceStarts={sentenceStarts} onProgress={setNarrationProgress} onWordRangeChange={canHighlightNarrationWords ? setActiveWordRange : () => setActiveWordRange(null)} rate={playbackRate} volume={playbackVolume} renderControls={({ play, time }) => renderControlGroups(play, time)} />}
       </nav>
     </div>
     </div>

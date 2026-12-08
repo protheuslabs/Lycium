@@ -39,13 +39,22 @@ For old documents, absent optional text fields mean use canonical `text`. A spok
 ## Runtime narration sources
 
 The current learner source runs Kokoro in a browser worker. It loads only when
-playback is requested, generates the first sentence before playback starts,
-buffers at least two following sentences and increases lookahead when measured
-generation time is slower than playback (up to eight segments). It prioritizes
-the current sentence after a seek and cancels obsolete queued work. Sentence
-audio uses a browser-local cache capped at 180 entries and 64 MiB. If generation
-is slower than playback, the player pauses on a conventional buffering state
-until the next segment is ready. Browser speech synthesis remains a fallback.
+generated narration is requested and keeps the worker/model warm across segments.
+Automatic mode selects WebGPU when a usable adapter exists. It does not silently
+select WASM: on the measured Apple Silicon Chrome setup, WASM q8/q4 did not keep
+up with playback. If WebGPU is unavailable or initialization fails, the player
+explains the failure and lets the learner retry or explicitly choose the device
+voice. This benchmark does not establish that WebGPU is available or fast on all
+devices.
+
+The player waits for opening audio, then adapts its target buffer in seconds from
+measured generation speed and playback rate. Sequential advancement retains
+useful upcoming generation, while an explicit seek prioritizes the new position.
+Prefetch can continue across slide boundaries. Generated audio is returned to the
+player without waiting for best-effort cache writes or eviction; the browser-local
+audio cache is capped at 180 entries and 64 MiB. If generation falls behind, the
+playback clock pauses on a conventional buffering state until audio is ready;
+voice switching is explicit rather than an automatic response to latency.
 
 Keep one small source boundary in the existing player. It can later select
 reviewed published audio or another runtime source without changing the lecture
@@ -54,11 +63,16 @@ authenticated authoring path only; using it for learners requires an explicit
 provider, cost, and hosting decision. Pre-generated media can be added later as
 an optional source bound to an immutable artifact revision.
 
-Sentence clip boundaries provide exact timing for captions and native cues.
+Sentence clip boundaries provide timing for captions and native cues.
 Kokoro's browser API exposes waveform duration but not verified word alignment,
 so word highlighting remains off. Sentence-level synthesis is used to give the
 player real synchronization boundaries; paragraph-level generation still needs
-a listening and prosody comparison before adoption.
+a listening and prosody comparison before adoption. Local Apple Silicon Chrome
+samples measured WebGPU fp32 at 0.149–0.162 realtime factor, compared with WASM
+q8 at 2.547 and q4 at 1.909. These are short individual samples, not a sustained
+lecture result. The ten-minute continuous lecture acceptance run, human audio
+review, broader device coverage, and complete memory accounting remain open; see
+the [narration checklist](../course-production/lecture-narration-checklist.md).
 
 The current Supabase project has separate library buckets with PDF/EPUB/image
 restrictions. Do not use them for generated audio. A dedicated public audio

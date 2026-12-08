@@ -1,15 +1,66 @@
 export type KokoroProgress = {
-  phase: "loading-model" | "generating" | "ready";
+  phase: "loading-model" | "initializing-model" | "queued" | "generating" | "ready";
   progress?: number;
   file?: string;
   device?: "webgpu" | "wasm";
+  precision?: string;
+  modelLoadMs?: number;
+  downloadMs?: number;
+  initializationMs?: number;
+  modelReused?: boolean;
+  queueDepth?: number;
+  queueWaitMs?: number;
 };
+
+export type NarrationDiagnostics = {
+  backend: "webgpu" | "wasm" | "unknown";
+  precision: string;
+  modelLoadMs: number | null;
+  downloadMs: number | null;
+  initializationMs: number | null;
+  lastGenerationMs: number | null;
+  lastQueueWaitMs: number | null;
+  lastAudioPackMs: number | null;
+  lastAudioDurationSeconds: number | null;
+  lastRealTimeFactor: number | null;
+  queueDepth: number;
+  bufferedAudioSeconds: number;
+  cacheHits: number;
+  cancellations: number;
+  timeouts: number;
+  fallbackReason: string | null;
+};
+
+const diagnostics: NarrationDiagnostics = {
+  backend: "unknown", precision: "unknown", modelLoadMs: null, downloadMs: null,
+  initializationMs: null, lastGenerationMs: null, lastQueueWaitMs: null, lastAudioPackMs: null, lastAudioDurationSeconds: null,
+  lastRealTimeFactor: null, queueDepth: 0, bufferedAudioSeconds: 0,
+  cacheHits: 0, cancellations: 0, timeouts: 0, fallbackReason: null,
+};
+const diagnosticListeners = new Set<(value: NarrationDiagnostics) => void>();
+export function getNarrationDiagnostics() { return { ...diagnostics }; }
+export function subscribeNarrationDiagnostics(listener: (value: NarrationDiagnostics) => void) {
+  diagnosticListeners.add(listener);
+  listener(getNarrationDiagnostics());
+  return () => { diagnosticListeners.delete(listener); };
+}
+export function updateNarrationBufferDiagnostics(seconds: number) {
+  diagnostics.bufferedAudioSeconds = Math.max(0, seconds);
+  publishDiagnostics();
+}
+function publishDiagnostics() {
+  const value = getNarrationDiagnostics();
+  for (const listener of diagnosticListeners) listener(value);
+}
 
 export type NarratedSegment = {
   audio: Blob;
   durationSeconds: number;
   generationMs: number;
+  queueWaitMs: number;
+  audioPackMs: number;
   device: "webgpu" | "wasm";
+  precision: string;
   cached: boolean;
 };
 
@@ -18,11 +69,15 @@ export type RuntimeNarrationSource = {
   generate: typeof getBrowserKokoroNarration;
 };
 
+type Backend = "auto" | "webgpu" | "wasm";
+type Precision = "fp32" | "fp16" | "q8" | "q4" | "q4f16";
 type WorkerResponse =
-  | { type: "loading"; progress?: { status?: string; file?: string; progress?: number } }
-  | { type: "ready"; device: "webgpu" | "wasm"; modelLoadMs: number }
-  | { type: "audio"; id: number; audio: Blob; durationSeconds: number; generationMs: number; device: "webgpu" | "wasm" }
-  | { type: "error"; id?: number; message: string };
+  | { type: "loading"; progress?: { status?: string; file?: string; progress?: number; message?: string } }
+  | { type: "ready"; device: "webgpu" | "wasm"; precision: Precision; modelLoadMs: number; downloadMs: number; initializationMs: number; modelReused: boolean }
+  | { type: "started"; id: number; queueDepth: number; queueWaitMs: number; device: "webgpu" | "wasm"; precision: Precision }
+  | { type: "queue"; queueDepth: number }
+  | { type: "audio"; id: number; audio: Blob; durationSeconds: number; generationMs: number; audioPackMs: number; device: "webgpu" | "wasm"; precision: Precision; queueWaitMs: number }
+  | { type: "error"; id?: number; message: string; fatal?: boolean; fallbackReason?: string };
 
 type PendingRequest = {
   resolve: (segment: NarratedSegment) => void;
@@ -30,7 +85,10 @@ type PendingRequest = {
   signal?: AbortSignal;
   onAbort: () => void;
   onProgress?: (progress: KokoroProgress) => void;
-  timeoutId: ReturnType<typeof setTimeout>;
+  text: string;
+  priority: number;
+  backend: Backend;
+  precision: Precision;
 };
 
 type InFlightGeneration = {
@@ -46,15 +104,15 @@ const MODEL_ID = "onnx-community/Kokoro-82M-v1.0-ONNX";
 const VOICE = "af_bella";
 const MAX_CACHED_SEGMENTS = 180;
 const MAX_CACHED_AUDIO_BYTES = 64 * 1024 * 1024;
-const GENERATION_TIMEOUT_MS = 90_000;
 let worker: Worker | null = null;
+let activeRequestId: number | null = null;
 let nextId = 0;
 const pending = new Map<number, PendingRequest>();
 const inFlight = new Map<string, InFlightGeneration>();
 
-async function cacheKey(text: string) {
+async function cacheKey(text: string, backend: Backend, precision: Precision) {
   if (!globalThis.crypto?.subtle || typeof location === "undefined") return null;
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${MODEL_ID}\0${VOICE}\0${text}`));
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${MODEL_ID}\0${VOICE}\0${backend}\0${precision}\0${text}`));
   const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
   return new Request(new URL(`/.lycium-cache/kokoro/${hash}`, location.origin));
 }
@@ -87,6 +145,11 @@ function getWorker() {
   worker.addEventListener("message", (event: MessageEvent<WorkerResponse>) => {
     const message = event.data;
     if (message.type === "loading") {
+      if (message.progress?.status === "backend-fallback" && message.progress.message) {
+        diagnostics.fallbackReason = message.progress.message;
+        publishDiagnostics();
+      }
+      publishDiagnostics();
       for (const request of pending.values()) request.onProgress?.({
         phase: "loading-model",
         progress: message.progress?.progress,
@@ -94,36 +157,94 @@ function getWorker() {
       });
       return;
     }
+    if (message.type === "queue") {
+      diagnostics.queueDepth = message.queueDepth;
+      publishDiagnostics();
+      for (const request of pending.values()) request.onProgress?.({ phase: "queued", queueDepth: message.queueDepth });
+      return;
+    }
     if (message.type === "ready") {
-      for (const request of pending.values()) request.onProgress?.({ phase: "ready", device: message.device });
+      diagnostics.backend = message.device;
+      diagnostics.precision = message.precision;
+      diagnostics.modelLoadMs = message.modelLoadMs;
+      diagnostics.downloadMs = message.downloadMs;
+      diagnostics.initializationMs = message.initializationMs;
+      publishDiagnostics();
+      for (const request of pending.values()) request.onProgress?.({
+        phase: message.modelReused ? "ready" : "initializing-model",
+        device: message.device, precision: message.precision,
+        modelLoadMs: message.modelLoadMs, downloadMs: message.downloadMs, initializationMs: message.initializationMs,
+        modelReused: message.modelReused,
+      });
+      return;
+    }
+    if (message.type === "started") {
+      activeRequestId = message.id;
+      const request = pending.get(message.id);
+      diagnostics.queueDepth = message.queueDepth;
+      if (request) request.onProgress?.({ phase: "generating", device: message.device, precision: message.precision, queueDepth: message.queueDepth, queueWaitMs: message.queueWaitMs });
+      publishDiagnostics();
       return;
     }
     if (message.type === "audio") {
+      if (activeRequestId === message.id) activeRequestId = null;
       const request = pending.get(message.id);
       if (!request) return;
       pending.delete(message.id);
-      clearTimeout(request.timeoutId);
       request.signal?.removeEventListener("abort", request.onAbort);
-      request.onProgress?.({ phase: "ready", device: message.device });
+      diagnostics.backend = message.device;
+      diagnostics.precision = message.precision;
+      diagnostics.lastGenerationMs = message.generationMs;
+      diagnostics.lastQueueWaitMs = message.queueWaitMs;
+      diagnostics.lastAudioPackMs = message.audioPackMs;
+      diagnostics.lastAudioDurationSeconds = message.durationSeconds;
+      diagnostics.lastRealTimeFactor = message.generationMs / (message.durationSeconds * 1000);
+      diagnostics.queueDepth = Math.max(0, diagnostics.queueDepth - 1);
+      publishDiagnostics();
+      request.onProgress?.({ phase: "ready", device: message.device, precision: message.precision });
       request.resolve({
         audio: message.audio,
         durationSeconds: message.durationSeconds,
         generationMs: message.generationMs,
+        queueWaitMs: message.queueWaitMs,
+        audioPackMs: message.audioPackMs,
         device: message.device,
+        precision: message.precision,
         cached: false,
       });
       return;
     }
+    if (message.type === "error" && message.fatal && message.id !== undefined) {
+      diagnostics.timeouts += 1;
+      diagnostics.fallbackReason = message.fallbackReason ?? message.message;
+      publishDiagnostics();
+      const failed = pending.get(message.id);
+      if (activeRequestId === message.id) activeRequestId = null;
+      if (failed) {
+        pending.delete(message.id);
+        failed.signal?.removeEventListener("abort", failed.onAbort);
+        failed.reject(new Error(message.message));
+      }
+      const previousWorker = worker;
+      worker = null;
+      previousWorker?.terminate();
+      if (pending.size) {
+        const replacement = getWorker();
+        for (const [id, request] of [...pending].sort((a, b) => a[1].priority - b[1].priority)) replacement.postMessage({ type: "generate", id, text: request.text, voice: VOICE, priority: request.priority, backend: request.backend, precision: request.precision });
+      }
+      return;
+    }
     const request = message.id === undefined ? undefined : pending.get(message.id);
     if (!request) return;
+    if (activeRequestId === message.id) activeRequestId = null;
     pending.delete(message.id!);
-    clearTimeout(request.timeoutId);
     request.signal?.removeEventListener("abort", request.onAbort);
+    diagnostics.fallbackReason = message.fallbackReason ?? message.message;
+    publishDiagnostics();
     request.reject(new Error(message.message));
   });
   worker.addEventListener("error", event => {
     for (const request of pending.values()) {
-      clearTimeout(request.timeoutId);
       request.reject(new Error(event.message || "The local narration worker stopped."));
     }
     pending.clear();
@@ -133,43 +254,50 @@ function getWorker() {
   return worker;
 }
 
-function generateInWorker(text: string, signal?: AbortSignal, onProgress?: (progress: KokoroProgress) => void, priority = 0) {
+function generateInWorker(text: string, signal?: AbortSignal, onProgress?: (progress: KokoroProgress) => void, priority = 0, backend: Backend = "auto", precision: Precision = "fp32") {
   const id = ++nextId;
   const activeWorker = getWorker();
   return new Promise<NarratedSegment>((resolve, reject) => {
     const onAbort = () => {
       const request = pending.get(id);
-      if (request) clearTimeout(request.timeoutId);
+      if (!request) return;
       activeWorker.postMessage({ type: "cancel", id });
       pending.delete(id);
+      diagnostics.cancellations += 1;
+      publishDiagnostics();
       reject(new DOMException("Narration request was cancelled.", "AbortError"));
+      // An active ONNX call cannot be interrupted. Replace its worker on an
+      // explicit seek so obsolete work cannot delay the required next segment.
+      if (activeRequestId === id && worker === activeWorker) {
+        activeRequestId = null;
+        worker = null;
+        activeWorker.terminate();
+        const replacement = getWorker();
+        for (const [pendingId, queued] of [...pending].sort((a, b) => a[1].priority - b[1].priority)) {
+          replacement.postMessage({ type: "generate", id: pendingId, text: queued.text, voice: VOICE, priority: queued.priority, backend: queued.backend, precision: queued.precision });
+        }
+      }
     };
     if (signal?.aborted) {
       onAbort();
       return;
     }
-    const timeoutId = setTimeout(() => {
-      pending.delete(id);
-      signal?.removeEventListener("abort", onAbort);
-      activeWorker.postMessage({ type: "cancel", id });
-      reject(new Error("Local narration took too long to generate. Using browser speech."));
-    }, GENERATION_TIMEOUT_MS);
-    pending.set(id, { resolve, reject, signal, onAbort, onProgress, timeoutId });
+    pending.set(id, { resolve, reject, signal, onAbort, onProgress, text, priority, backend, precision });
     signal?.addEventListener("abort", onAbort, { once: true });
-    activeWorker.postMessage({ type: "generate", id, text, voice: VOICE, priority });
+    activeWorker.postMessage({ type: "generate", id, text, voice: VOICE, priority, backend, precision });
   });
 }
 
 /** Generates one sentence on-device. The worker stays warm; audio is cached locally. */
 export async function getBrowserKokoroNarration(
   text: string,
-  options: { signal?: AbortSignal; priority?: number; onProgress?: (progress: KokoroProgress) => void } = {},
+  options: { signal?: AbortSignal; priority?: number; backend?: Backend; precision?: Precision; useCache?: boolean; onProgress?: (progress: KokoroProgress) => void } = {},
 ): Promise<NarratedSegment> {
   const script = text.trim();
   if (!script) throw new Error("This lecture sentence is empty.");
   if (options.signal?.aborted) throw new DOMException("Narration request was cancelled.", "AbortError");
-  const key = await cacheKey(script).catch(() => null);
-  if (key && "caches" in globalThis) {
+  const key = await cacheKey(script, options.backend ?? "auto", options.precision ?? "fp32").catch(() => null);
+  if (options.useCache !== false && key && "caches" in globalThis) {
     try {
       const cache = await caches.open(CACHE_NAME);
       const saved = await cache.match(key);
@@ -177,13 +305,21 @@ export async function getBrowserKokoroNarration(
         const duration = Number(saved.headers.get("x-lycium-duration-seconds"));
         const generationMs = Number(saved.headers.get("x-lycium-generation-ms") ?? 0);
         const device = saved.headers.get("x-lycium-device") === "webgpu" ? "webgpu" : "wasm";
-        if (Number.isFinite(duration) && duration > 0) return {
-          audio: await saved.blob(),
-          durationSeconds: duration,
-          generationMs: Number.isFinite(generationMs) && generationMs > 0 ? generationMs : 0,
-          device,
-          cached: true,
-        };
+        const savedPrecision = saved.headers.get("x-lycium-precision") || "q8";
+        if (Number.isFinite(duration) && duration > 0) {
+          diagnostics.cacheHits += 1;
+          publishDiagnostics();
+          return {
+            audio: await saved.blob(),
+            durationSeconds: duration,
+            generationMs: Number.isFinite(generationMs) && generationMs > 0 ? generationMs : 0,
+            queueWaitMs: 0,
+            audioPackMs: 0,
+            device,
+            precision: savedPrecision,
+            cached: true,
+          };
+        }
         await cache.delete(key);
       }
     } catch {
@@ -192,7 +328,7 @@ export async function getBrowserKokoroNarration(
   }
   if (options.signal?.aborted) throw new DOMException("Narration request was cancelled.", "AbortError");
 
-  const requestKey = key?.url ?? `${VOICE}\0${script}`;
+  const requestKey = `${key?.url ?? `${VOICE}\0${script}`}\0${options.backend ?? "auto"}\0${options.precision ?? "fp32"}`;
   let flight = inFlight.get(requestKey);
   if (flight?.controller.signal.aborted) {
     inFlight.delete(requestKey);
@@ -209,23 +345,30 @@ export async function getBrowserKokoroNarration(
     };
     created.promise = generateInWorker(script, controller.signal, progress => {
       for (const subscriber of created.progressSubscribers) subscriber(progress);
-    }, options.priority).then(async segment => {
-      if (key && "caches" in globalThis) {
-        try {
-          const cache = await caches.open(CACHE_NAME);
-          await cache.put(key, new Response(segment.audio, { headers: {
-            "content-type": segment.audio.type || "audio/wav",
-            "x-lycium-cached-at": String(Date.now()),
-            "x-lycium-duration-seconds": String(segment.durationSeconds),
-            "x-lycium-device": segment.device,
-            "x-lycium-audio-bytes": String(segment.audio.size),
-            "x-lycium-generation-ms": String(segment.generationMs),
-          } }));
-          await trimCache(cache);
-        } catch {
-          // Browser storage is opportunistic; a quota/cache failure must not
-          // discard audio that has already been generated successfully.
-        }
+    }, options.priority, options.backend, options.precision).then(segment => {
+      if (options.useCache !== false && key && "caches" in globalThis) {
+        // Return usable audio immediately. Cache writes/eviction are best effort
+        // and must not stall the player's segment boundary.
+        void (async () => {
+          try {
+            const cache = await caches.open(CACHE_NAME);
+            await cache.put(key, new Response(segment.audio, { headers: {
+              "content-type": segment.audio.type || "audio/wav",
+              "x-lycium-cached-at": String(Date.now()),
+              "x-lycium-duration-seconds": String(segment.durationSeconds),
+              "x-lycium-device": segment.device,
+              "x-lycium-precision": segment.precision,
+              "x-lycium-audio-bytes": String(segment.audio.size),
+              "x-lycium-generation-ms": String(segment.generationMs),
+              "x-lycium-queue-wait-ms": String(segment.queueWaitMs),
+              "x-lycium-audio-pack-ms": String(segment.audioPackMs),
+            } }));
+            await trimCache(cache);
+          } catch {
+            // Browser storage is opportunistic; a quota/cache failure must not
+            // discard audio that has already been generated successfully.
+          }
+        })();
       }
       return segment;
     });

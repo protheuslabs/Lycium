@@ -2,27 +2,41 @@
 
 Persistent implementation record for the [unified lecture playback contract](../architecture/unified-lecture-playback.md). Keep the existing Lecture Player as the sole learner playback controller.
 
-## Current runtime architecture
+## Current runtime architecture and measured browser performance
 
-- [x] Runtime default: Kokoro-82M in a dedicated browser worker; no narration service or provider credential is required.
-- [x] Load the model only after a learner requests narration. Use the quantized WASM path by default for predictable output and broad browser coverage; fallback to browser speech if inference or audio playback fails.
-- [x] Buffer the requested sentence before playback, then adapt lookahead from measured generation speed and playback rate (2–8 segments). Cancel obsolete queued requests after a seek and reuse a browser-local cache capped at 180 segments and 64 MiB.
-- [x] Use actual waveform duration for within-sentence progress. Sentence audio boundaries drive captions, native visual cues, and slide transitions; word alignment is not inferred.
-- [x] Keep the authenticated OpenAI handler as optional authoring infrastructure. The learner player no longer calls the API or depends on a hosted endpoint.
-- [ ] Benchmark browser model load, cold-start, per-sentence generation speed, memory, and browser compatibility on desktop and mobile.
-- [ ] Verify uninterrupted play under deliberately slow generation. One desktop run reached a later sentence and buffered for more than 30 seconds before recovering. The adaptive buffer now measures inference time without model initialization, but a long playback run has not yet verified that correction.
-- [x] Desktop Chrome smoke check: the local Kokoro WASM voice generated audio, the media clock advanced within a sentence, sentence text/captions progressed, and pause/resume worked. One later seek showed the buffering indicator. The model weights had already been fetched during a failed initialization, so this was not a cold-download benchmark.
-- [ ] Complete human listening/pronunciation review of `af_bella` against the existing Kokoro voice samples. Do not treat the model card's voice grades as Lycium's listening review.
-- [ ] Compare paragraph generation with sentence-level generation for prosody, pronunciation, and transitions.
-- [ ] Consider WebGPU only after measured quality and load-size results. Current default WASM `q8` maps to the 92.4 MB quantized model; WebGPU fp32 is about 326 MB. ONNX Runtime lists WebGPU on desktop Chromium and Android Chromium, with WASM available on the listed browser families. WebGPU remains an optional experiment.
-- [ ] Check actual output quality on representative hardware. The existing local Python Kokoro 0.9.4 MPS benchmark measured 0.058–0.068 real-time factor on this Apple Silicon host with 1.15 GiB peak process memory. Browser WASM real-time factor, generation latency, and memory have not yet been measured.
+- [x] Kokoro-82M runs in a dedicated browser worker. No learner API credentials, hosted speech service, or permanent audio storage are required.
+- [x] Automatic browser Kokoro selects WebGPU fp32 only when Chrome provides an adapter. Automatic mode now reports a clear error when WebGPU is unavailable or model initialization fails; it does not silently choose a WASM configuration measured slower than playback. WASM remains available to the development benchmark only.
+- [x] Keep the worker/model warm across segments and slides. Loading starts only when the learner requests generated narration. The player buffers its opening audio before playback and adapts its seconds-based target to measured realtime factor and playback rate.
+- [x] Sequential progression preserves useful upcoming jobs; explicit seeking reprioritizes the requested segment. Lookahead can prefetch across slide boundaries. Audio is handed to the player without waiting for best-effort browser cache writes/eviction. Cache is bounded at 180 entries / 64 MiB.
+- [x] Use actual waveform duration for within-sentence progress. Sentence audio boundaries drive captions, native visual cues, and slide transitions; word alignment is not inferred. When generation falls behind, the playback clock buffers instead of switching voices. Device speech is an explicit recovery choice after an error.
+- [x] Keep the authenticated OpenAI handler as optional authoring infrastructure. The learner player does not call it or depend on a hosted endpoint.
+- [x] Apple Silicon Chrome backend comparison, one sample each, local dev route (results below). WebGPU fp32 is the only tested browser configuration that sustained faster-than-real-time generation.
+- [ ] Complete an uninterrupted 10-minute narrated lecture including native tools/animations. Existing sample lecture is only about 5–6 minutes; browser control timed out during the attempt, so the 10-minute acceptance test remains open.
+- [ ] Run sustained WebGPU playback across at least ten minutes; record interruptions, buffer duration, queue/cancel/duplicate counts, memory, and UI responsiveness. Existing measurements are short samples and cannot establish sustained throughput or thermal behavior.
+- [ ] Benchmark WebGPU fp16 and WASM q4f16; inspect actual total GPU/WASM memory. The browser benchmark's `performance.memory` is JavaScript heap only, not model or GPU memory.
+- [ ] Human listening and pronunciation review of `af_bella`; compare sentence, grouped-sentence, and paragraph delivery for prosody, startup time, and synchronization. Automated durations are not a substitute for listening.
+- [ ] Verify seeking/replay, pause/resume, 0.75×–2× playback, slide transitions, generated captions and demonstrations, cache reuse/eviction, slow-device behavior, WebGPU loss, errors/retry, and explicit device-voice recovery.
+- [ ] Verify mobile and desktop layouts, fresh/warm model caches, and supported browser behavior.
+
+### Local Apple Silicon Chrome measurements
+
+Measurements are from the dev-only benchmark route on this machine. They are individual samples, not averages or a sustained lecture test. First-run model download depends on cache state and network.
+
+| Backend/configuration | Model load | Sample audio | Generation | RTF | Result |
+| --- | ---: | ---: | ---: | ---: | --- |
+| WebGPU fp32 | cold: 119.60 s (117.75 s transfer, 1.85 s initialization) | 6.60 s | 1.07 s | 0.162 | Faster than playback |
+| WebGPU fp32 | warm sample | 8.57 s | 1.28 s | 0.149 | Faster than playback |
+| WASM q8 | warm: 4.78 s (2.78 s transfer, 2.00 s initialization) | 12.63 s | 32.15 s | 2.547 | Too slow for continuous playback |
+| WASM q4 | cold: 114.53 s (114.01 s transfer, 0.52 s initialization) | 12.30 s | 23.48 s | 1.909 | Too slow for continuous playback |
+
+The observed WebGPU timings support preferring WebGPU on this Apple Silicon Chrome setup. The two WASM samples justify disabling silent WASM fallback in automatic mode, but do not represent every device. The q8/q4 model sample's JS heap was 73/97 MiB; these numbers omit GPU/ONNX native allocations and are not total memory measurements. Audio quality has not yet received human review.
 
 ## Source and cost comparison
 
 | Source | Current evidence | Cost and limits |
 | --- | --- | --- |
 | Browser `speechSynthesis` | Already available as fallback; voices and timing vary by OS/browser. | No Lycium inference charge or model download. Word-boundary events vary by browser. |
-| Browser Kokoro ONNX | Implemented through `kokoro-js` 1.2.1 and Transformers.js in a worker. Official ONNX files include 92.4 MB quantized and 326 MB fp32 options. | No per-request inference cost or Lycium inference hosting. First-run model download and client memory/CPU are material; model download is cached where browser storage permits. |
+| Browser Kokoro ONNX | `kokoro-js` 1.2.1 in a worker. On this Apple Silicon Chrome run, WebGPU fp32 measured RTF 0.149–0.162; WASM q8/q4 measured 2.547/1.909. | No per-request inference cost or Lycium inference hosting. fp32 cold transfer took 117.75 s in this run; users need a fast connection and sufficient device memory. Browser/device compatibility varies. |
 | Local hosted Kokoro | Existing Python/MPS comparison samples are checked in under [`narration-evaluation`](narration-evaluation/README.md). | No external inference cost on the local machine; requires the producer to run a Python environment and model weights. Not a learner-side production endpoint. |
 | Hosted Kokoro | DeepInfra currently lists $0.99 per 1M input characters and exposes streaming and a timestamp option. Replicate lists about $0.00082 per request on T4, with typical requests completing in about 4 seconds; actual cost depends on request size. | Usage charges recur with playback; anonymous learners would need a server-side credential proxy or each learner would need their own key. No service was provisioned. Timestamp precision, long-form streaming, and latency still need direct tests. [DeepInfra Kokoro pricing and API](https://deepinfra.com/hexgrad/Kokoro-82M), [Replicate Kokoro runtime and pricing](https://replicate.com/jaaari/kokoro-82m) |
 | OpenAI TTS | Existing authenticated API route can generate audio; it is not used by the learner player. | Paid, usage-based inference and requires a backend secret. The current model page lists $0.60 per 1M input text tokens and $12 per 1M output audio tokens; real lecture cost depends on metered token use. `gpt-4o-mini-tts` is scheduled to shut down 2027-01-06, so it is not a production choice. [OpenAI model pricing](https://developers.openai.com/api/docs/models/gpt-4o-mini-tts), [deprecation notice](https://developers.openai.com/api/docs/deprecations) |
@@ -32,7 +46,8 @@ Persistent implementation record for the [unified lecture playback contract](../
 
 - [x] Keep [Average Atomic Mass, revision 2](../../apps/lycium-web/public/educational-artifacts/chemistry-average-atomic-mass-v1/2.json) as the representative 13-scene chemistry lecture. It has 13 slide scripts, isotope abundance calculations, captions from canonical script text, and a Periodic Table demonstration.
 - [ ] In browser playback, verify sentence captions and native scenes change at generated clip boundaries; verify seek backward/forward, pause/resume, speed, volume, and slide transition.
-- [x] In local Chrome playback, verify generated audio, active sentence text/captions, continuously advancing media position, and pause/resume. A later sentence transition exposed a buffer wait exceeding 30 seconds; the inference metric was subsequently corrected, and the long-run playback check remains open.
+- [x] In the dev-only local Chrome benchmark, verify generated audio can be played and inspect its measured duration and backend diagnostics. This does not satisfy the full lecture playback acceptance check.
+- [ ] Complete the 10-minute local Chrome lecture run. Browser automation timed out, so no claim is made about continuous playback, visual synchronization, or ten-minute stability.
 - [ ] Verify actual player rendering at desktop and mobile sizes with both cold and warm model caches.
 - [ ] Listen to the generated lecture and review chemical names, isotope notation, units, decimal values, equations, pauses, and spoken-vs-caption wording. Record human review separately from automated tests.
 - [ ] Test model download failure, inference failure, unavailable audio playback, cache eviction, rapid seeks, and reduced-motion/accessibility behavior.

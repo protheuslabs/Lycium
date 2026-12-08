@@ -53,4 +53,39 @@ describe("browser Kokoro narration request sharing", () => {
     await expect(getBrowserKokoroNarration("Retry after cancellation.")).resolves.toMatchObject({ durationSeconds: 1.25 });
     expect(generationCount).toBe(2);
   });
+
+  it("replaces a worker blocked by cancelled active inference and replays other queued work", async () => {
+    const sent: Array<{ worker: number; id: number; text: string }> = [];
+    let workerNumber = 0;
+    vi.stubGlobal("Worker", class MockWorker extends EventTarget {
+      readonly number = ++workerNumber;
+      postMessage(message: { type: string; id?: number; text?: string }) {
+        if (message.type !== "generate" || message.id === undefined) return;
+        sent.push({ worker: this.number, id: message.id, text: message.text ?? "" });
+        if (message.text === "stale active segment") {
+          setTimeout(() => this.dispatchEvent(new MessageEvent("message", { data: {
+            type: "started", id: message.id, queueDepth: 1, queueWaitMs: 0,
+            device: "wasm", precision: "q8",
+          } })), 0);
+          return;
+        }
+        if (this.number !== 2) return;
+        setTimeout(() => this.dispatchEvent(new MessageEvent("message", { data: {
+          type: "audio", id: message.id, audio: new Blob([new Uint8Array([1])], { type: "audio/wav" }),
+          durationSeconds: 1, generationMs: 100, audioPackMs: 0, device: "wasm", precision: "q8", queueWaitMs: 0,
+        } })), 0);
+      }
+      terminate() {}
+    });
+    const { getBrowserKokoroNarration } = await import("./browserKokoroNarration");
+    const controller = new AbortController();
+    const stale = getBrowserKokoroNarration("stale active segment", { signal: controller.signal });
+    const required = getBrowserKokoroNarration("required segment");
+    await new Promise(resolve => setTimeout(resolve, 20));
+    controller.abort();
+    await expect(stale).rejects.toMatchObject({ name: "AbortError" });
+    expect(workerNumber).toBe(2);
+    expect(sent.filter(item => item.text === "required segment").map(item => item.worker)).toEqual([1, 2]);
+    await expect(required).resolves.toMatchObject({ durationSeconds: 1, device: "wasm" });
+  });
 });

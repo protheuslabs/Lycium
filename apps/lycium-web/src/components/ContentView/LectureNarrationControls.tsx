@@ -2,13 +2,26 @@
 
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactNode } from "react";
 import { LoaderCircle, Pause, Play } from "lucide-react";
-import { browserKokoroNarrationSource, type NarratedSegment } from "../../runtime/browserKokoroNarration";
-import { getAdaptiveNarrationBufferSize, MIN_NARRATION_BUFFER_SEGMENTS } from "../../runtime/lectureNarrationBuffer";
+import {
+  browserKokoroNarrationSource,
+  getNarrationDiagnostics,
+  subscribeNarrationDiagnostics,
+  updateNarrationBufferDiagnostics,
+  type NarratedSegment,
+  type NarrationDiagnostics,
+} from "../../runtime/browserKokoroNarration";
+import {
+  BASE_NARRATION_BUFFER_SECONDS,
+  INITIAL_NARRATION_BUFFER_SECONDS,
+  getNarrationRealTimeFactor,
+  getTargetBufferedAudioSeconds,
+} from "../../runtime/lectureNarrationBuffer";
 import "./lectureNarration.css";
 
 type Props = {
   slideId: string;
   script: string;
+  upcomingSegments?: string[];
   hasNext: boolean;
   onNext: () => void;
   onSentenceChange?: (sentenceIndex: number) => void;
@@ -26,10 +39,16 @@ export type LecturePlaybackHandle = { togglePlayback: () => boolean; restart: ()
 export const LECTURE_PLAYBACK_RATES = [0.75, 1, 1.25, 1.5] as const;
 function formatTime(seconds: number) {
   const value = Math.max(0, Math.floor(seconds));
-  return `${Math.floor(value / 60)}:${String(value % 60).padStart(2, "0")}`;
+  return Math.floor(value / 60) + ":" + String(value % 60).padStart(2, "0");
+}
+function milliseconds(value: number | null) {
+  return value === null ? "—" : value >= 1000 ? (value / 1000).toFixed(2) + " s" : Math.round(value) + " ms";
 }
 
-const LectureNarrationControls = forwardRef<LecturePlaybackHandle, Props>(function LectureNarrationControls({ slideId, script, hasNext, onNext, onSentenceChange, sentenceStarts, onProgress, onWordRangeChange, suspended = false, rate, volume, renderControls }: Props, ref) {
+const LectureNarrationControls = forwardRef<LecturePlaybackHandle, Props>(function LectureNarrationControls({
+  slideId, script, upcomingSegments = [], hasNext, onNext, onSentenceChange, sentenceStarts, onProgress, onWordRangeChange,
+  suspended = false, rate, volume, renderControls,
+}: Props, ref) {
   const [supported, setSupported] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [buffering, setBuffering] = useState(false);
@@ -38,20 +57,27 @@ const LectureNarrationControls = forwardRef<LecturePlaybackHandle, Props>(functi
   const [audioDuration, setAudioDuration] = useState(0);
   const [activeSentence, setActiveSentence] = useState(0);
   const [message, setMessage] = useState("");
+  const [fatalError, setFatalError] = useState("");
   const [loadProgress, setLoadProgress] = useState<number | null>(null);
+  const [diagnostics, setDiagnostics] = useState<NarrationDiagnostics>(() => getNarrationDiagnostics());
+  const [deviceVoice, setDeviceVoice] = useState(false);
+  const [audioPreparationMs, setAudioPreparationMs] = useState<number | null>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
   const objectUrlRef = useRef("");
+  const audioPreparationStarted = useRef(0);
   const playbackActive = useRef(false);
   const requestSequence = useRef(0);
-  const generationControllers = useRef(new Map<number, AbortController>());
-  const segments = useRef(new Map<number, NarratedSegment>());
-  const segmentPromises = useRef(new Map<number, Promise<NarratedSegment>>());
+  const generationControllers = useRef(new Map<string, AbortController>());
+  const segments = useRef(new Map<string, NarratedSegment>());
+  const segmentPromises = useRef(new Map<string, Promise<NarratedSegment>>());
   const utteranceId = useRef(0);
   const suspensionActive = useRef(false);
   const resumeAfterSuspension = useRef(false);
   const playbackRate = useRef(rate);
-  const bufferAhead = useRef(MIN_NARRATION_BUFFER_SEGMENTS);
+  const previousSlideId = useRef(slideId);
   const lastGeneration = useRef<{ generationMs: number; durationSeconds: number } | null>(null);
+  const initialBufferPending = useRef(false);
+  const kokoroHasPlayed = useRef(false);
 
   const sentenceOffsets = useMemo(() => {
     if (sentenceStarts?.length) return sentenceStarts;
@@ -106,7 +132,7 @@ const LectureNarrationControls = forwardRef<LecturePlaybackHandle, Props>(functi
       if (token !== utteranceId.current || event.error === "canceled" || event.error === "interrupted") return;
       playbackActive.current = false;
       setPlaying(false);
-      setMessage("Narration could not start. Continue with the script or try another browser.");
+      setMessage("The selected device voice could not start. Retry or continue reading the script.");
       window.dispatchEvent(new CustomEvent("lycium:narration-state", { detail: { active: false } }));
     };
     window.speechSynthesis.resume();
@@ -114,149 +140,212 @@ const LectureNarrationControls = forwardRef<LecturePlaybackHandle, Props>(functi
     return true;
   }, [cancelSpeech, hasNext, onNext, onProgress, onSentenceChange, onWordRangeChange, rate, script, sentenceOffsets, volume]);
 
-  const getSegment = useCallback((index: number, priority: number, signal?: AbortSignal, progress = false) => {
-    const cached = segments.current.get(index);
+  const getSegment = useCallback((text: string, priority: number, progress = false) => {
+    const key = text.trim();
+    const cached = segments.current.get(key);
     if (cached) return Promise.resolve(cached);
-    const existing = segmentPromises.current.get(index);
+    const existing = segmentPromises.current.get(key);
     if (existing) return existing;
-    const controller = signal ? null : new AbortController();
-    const activeSignal = signal ?? controller!.signal;
-    if (controller) generationControllers.current.set(index, controller);
-    const operation = browserKokoroNarrationSource.generate(sentenceText(index), {
-      signal: activeSignal,
+    const controller = new AbortController();
+    generationControllers.current.set(key, controller);
+    const operation = browserKokoroNarrationSource.generate(key, {
+      signal: controller.signal,
       priority,
       onProgress: progress ? state => {
         if (state.phase === "loading-model") {
           setBuffering(true);
-          setMessage("Loading on-device narration model…");
+          setMessage("Loading Kokoro locally" + (state.progress === undefined ? "…" : " · " + Math.round(state.progress) + "%"));
           setLoadProgress(typeof state.progress === "number" ? state.progress : null);
+        } else if (state.phase === "initializing-model") {
+          setMessage("Preparing " + (state.device ?? "local") + " voice…");
+        } else if (state.phase === "queued") {
+          setMessage("Kokoro narration is queued. Playback will wait for its audio.");
+        } else if (state.phase === "generating") {
+          setMessage("Generating the next narration segment…");
         }
       } : undefined,
     }).then(segment => {
-      segments.current.set(index, segment);
+      segments.current.set(key, segment);
       lastGeneration.current = { generationMs: segment.generationMs, durationSeconds: segment.durationSeconds };
-      bufferAhead.current = getAdaptiveNarrationBufferSize(segment.generationMs, segment.durationSeconds, playbackRate.current);
       return segment;
     }).finally(() => {
-      if (segmentPromises.current.get(index) === operation) segmentPromises.current.delete(index);
-      if (generationControllers.current.get(index) === controller) generationControllers.current.delete(index);
+      if (segmentPromises.current.get(key) === operation) segmentPromises.current.delete(key);
+      if (generationControllers.current.get(key) === controller) generationControllers.current.delete(key);
     });
-    segmentPromises.current.set(index, operation);
+    segmentPromises.current.set(key, operation);
     return operation;
-  }, [sentenceText]);
+  }, []);
 
-  const prefetchAhead = useCallback((fromIndex: number, token: number) => {
-    for (let offset = 1; offset <= bufferAhead.current; offset += 1) {
-      const index = fromIndex + offset;
-      if (index >= sentenceOffsets.length || segments.current.has(index) || segmentPromises.current.has(index)) continue;
-      void getSegment(index, offset + 1).catch(() => {
-        if (token === requestSequence.current) setMessage("The next sentence is not ready yet. Playback will resume when it is buffered.");
-      });
+  const futureTextAt = useCallback((currentIndex: number, offset: number) => {
+    const local = sentenceText(currentIndex + offset);
+    if (local) return local;
+    return upcomingSegments[currentIndex + offset - sentenceOffsets.length]?.trim() ?? "";
+  }, [sentenceOffsets.length, sentenceText, upcomingSegments]);
+
+  const bufferedAudioSeconds = useCallback((fromIndex: number) => {
+    let total = 0;
+    let offset = 0;
+    while (true) {
+      const text = futureTextAt(fromIndex, offset);
+      if (!text) return total;
+      const segment = segments.current.get(text);
+      if (!segment) return total;
+      total += segment.durationSeconds;
+      offset += 1;
     }
-  }, [getSegment, sentenceOffsets.length]);
+  }, [futureTextAt]);
 
-  const playSentence = useCallback(async (index: number) => {
-    const token = requestSequence.current;
+  const prefetchAhead = useCallback(async (fromIndex: number, token: number, minimumSeconds?: number) => {
+    const fill = async (): Promise<boolean> => {
+      const currentText = sentenceText(fromIndex);
+      const rateFactor = lastGeneration.current
+        ? getNarrationRealTimeFactor(lastGeneration.current.generationMs, lastGeneration.current.durationSeconds, playbackRate.current)
+        : null;
+      const targetSeconds = rateFactor === null
+        ? INITIAL_NARRATION_BUFFER_SECONDS
+        : getTargetBufferedAudioSeconds(rateFactor, playbackRate.current);
+      const requiredSeconds = minimumSeconds ?? targetSeconds;
+      const readyOffset = minimumSeconds === undefined ? 1 : 0;
+      const readySeconds = bufferedAudioSeconds(fromIndex + readyOffset);
+      updateNarrationBufferDiagnostics(readySeconds);
+      if (!currentText || readySeconds >= requiredSeconds || token !== requestSequence.current) return true;
+      let offset = readyOffset;
+      while (futureTextAt(fromIndex, offset) && segments.current.has(futureTextAt(fromIndex, offset))) offset += 1;
+      const nextText = futureTextAt(fromIndex, offset);
+      if (!nextText) return true;
+      try {
+        await getSegment(nextText, 10 + offset);
+        return token === requestSequence.current ? fill() : false;
+      } catch (error) {
+        if (token !== requestSequence.current || (error instanceof DOMException && error.name === "AbortError")) return false;
+        const reason = error instanceof Error ? error.message : "unknown error";
+        setMessage("Kokoro could not prepare the next segment: " + reason);
+        setFatalError(reason);
+        return false;
+      }
+    };
+    return fill();
+  }, [bufferedAudioSeconds, futureTextAt, getSegment, sentenceText]);
+
+  const playSentence = useCallback(async (index: number, intent: "sequential" | "seek" = "sequential") => {
+    if (deviceVoice) { speakFrom(index); return; }
+    const token = intent === "seek" ? ++requestSequence.current : requestSequence.current;
     const target = Math.max(0, Math.min(sentenceOffsets.length - 1, index));
-    if (target < 0) return;
+    const targetText = sentenceText(target);
+    if (!targetText) return;
+    if (intent === "seek") {
+      for (const [text, controller] of generationControllers.current) {
+        if (text !== targetText && !segments.current.has(text)) {
+          controller.abort();
+          generationControllers.current.delete(text);
+          segmentPromises.current.delete(text);
+        }
+      }
+      cancelSpeech();
+    }
+    audioRef.current?.pause();
     setActiveSentence(target);
     onSentenceChange?.(target);
     onWordRangeChange?.(null);
     setBuffering(true);
-    setMessage("Buffering narration…");
+    setFatalError("");
+    setMessage("Buffering Kokoro audio…");
     try {
-      const segment = await getSegment(target, 0, undefined, true);
+      const segment = await getSegment(targetText, 0, true);
       if (token !== requestSequence.current) return;
       const nextUrl = URL.createObjectURL(segment.audio);
       if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
       objectUrlRef.current = nextUrl;
+      audioPreparationStarted.current = performance.now();
+      setAudioPreparationMs(null);
       setAudioTime(0);
       setAudioDuration(segment.durationSeconds);
       setAudioUrl(nextUrl);
-      setBuffering(false);
       setLoadProgress(null);
-      setMessage(`Kokoro · ${segment.device === "webgpu" ? "WebGPU" : "WASM"}${segment.cached ? " · cached" : ""}`);
-      prefetchAhead(target, token);
+      setMessage("Kokoro · " + (segment.device === "webgpu" ? "WebGPU" : "WASM") + " " + segment.precision + (segment.cached ? " · cached" : ""));
+      if (!kokoroHasPlayed.current) {
+        initialBufferPending.current = true;
+        await prefetchAhead(target, token, INITIAL_NARRATION_BUFFER_SECONDS);
+        if (token !== requestSequence.current) return;
+        initialBufferPending.current = false;
+        setBuffering(false);
+      } else {
+        void prefetchAhead(target, token);
+      }
     } catch (error) {
       if (token !== requestSequence.current || (error instanceof DOMException && error.name === "AbortError")) return;
+      playbackActive.current = false;
+      setPlaying(false);
       setBuffering(false);
       setLoadProgress(null);
-      setMessage(`${error instanceof Error ? error.message : "Local Kokoro narration failed."} Using browser speech.`);
-      if (playbackActive.current && !speakFrom(target)) {
-        playbackActive.current = false;
-        setPlaying(false);
-      }
+      const reason = error instanceof Error ? error.message : "Unknown local narration failure.";
+      setMessage("Kokoro narration stopped: " + reason);
+      setFatalError(reason);
     }
-  }, [getSegment, onSentenceChange, onWordRangeChange, prefetchAhead, sentenceOffsets.length, speakFrom]);
+  }, [cancelSpeech, deviceVoice, getSegment, onSentenceChange, onWordRangeChange, prefetchAhead, sentenceOffsets.length, sentenceText, speakFrom]);
 
-  const cancelObsolete = useCallback((keepIndex?: number) => {
-    requestSequence.current += 1;
-    for (const [index, controller] of generationControllers.current) {
-      if (index !== keepIndex) {
-        controller.abort();
-        generationControllers.current.delete(index);
-        segmentPromises.current.delete(index);
-      }
-    }
-    for (const index of segments.current.keys()) {
-      if (keepIndex === undefined || Math.abs(index - keepIndex) > bufferAhead.current) segments.current.delete(index);
-    }
-    cancelSpeech();
-    return requestSequence.current;
-  }, [cancelSpeech]);
-
-  const prepare = useCallback((index: number) => {
-    cancelObsolete(index);
-    if (audioRef.current) audioRef.current.pause();
+  const prepareForSeek = useCallback((index: number) => {
+    audioRef.current?.pause();
     setAudioUrl("");
     setAudioDuration(0);
     setAudioTime(0);
-    void playSentence(index);
-  }, [cancelObsolete, playSentence]);
+    setFatalError("");
+    void playSentence(index, "seek");
+  }, [playSentence]);
+
+  const seekSentence = useCallback((index: number) => {
+    const target = Math.max(0, Math.min(sentenceOffsets.length - 1, index));
+    setActiveSentence(target);
+    onProgress?.(target / Math.max(1, sentenceOffsets.length));
+    prepareForSeek(target);
+  }, [onProgress, prepareForSeek, sentenceOffsets.length]);
 
   useEffect(() => {
-    setSupported(typeof window !== "undefined" && ("speechSynthesis" in window || "Audio" in window));
-    return () => {
-      for (const controller of generationControllers.current.values()) controller.abort();
-      cancelSpeech();
-      if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
-      window.dispatchEvent(new CustomEvent("lycium:narration-state", { detail: { active: false } }));
-    };
+    setSupported(typeof window !== "undefined" && "Audio" in window);
+    return subscribeNarrationDiagnostics(setDiagnostics);
+  }, []);
+
+  useEffect(() => () => {
+    for (const controller of generationControllers.current.values()) controller.abort();
+    cancelSpeech();
+    if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
+    updateNarrationBufferDiagnostics(0);
+    window.dispatchEvent(new CustomEvent("lycium:narration-state", { detail: { active: false } }));
   }, [cancelSpeech]);
 
   useEffect(() => {
+    if (previousSlideId.current === slideId) return;
+    previousSlideId.current = slideId;
+    // Retire stale UI continuations while keeping the old in-flight work alive
+    // for its text cache and any cross-slide prefetch already queued.
+    requestSequence.current += 1;
     setActiveSentence(0);
     setMessage("");
-    suspensionActive.current = false;
-    resumeAfterSuspension.current = false;
-    cancelObsolete(0);
-    if (playbackActive.current) prepare(0);
-  }, [slideId]);
+    if (playbackActive.current) void playSentence(0, "sequential");
+  }, [playSentence, slideId]);
 
   useEffect(() => {
     playbackRate.current = rate;
-    if (lastGeneration.current) {
-      bufferAhead.current = getAdaptiveNarrationBufferSize(
-        lastGeneration.current.generationMs,
-        lastGeneration.current.durationSeconds,
-        rate,
-      );
-    }
     const audio = audioRef.current;
     if (!audio) return;
     audio.playbackRate = rate;
     audio.volume = volume;
-  }, [audioUrl, rate, volume]);
+    if (audioUrl && audio.paused && playing && !buffering) void audio.play().catch(() => {});
+  }, [audioUrl, buffering, playing, rate, volume]);
 
   useEffect(() => {
     const audio = audioRef.current;
-    if (!audioUrl || !audio || !playing || suspended) return;
-    void audio.play().catch(() => {
-      setMessage("This browser could not play the generated audio. Using browser speech.");
-      setAudioUrl("");
-      if (!speakFrom(activeSentence)) { playbackActive.current = false; setPlaying(false); }
+    if (!audioUrl || !audio || !playing || suspended || buffering) return;
+    void audio.play().catch(error => {
+      if (!playbackActive.current) return;
+      playbackActive.current = false;
+      setPlaying(false);
+      setBuffering(false);
+      const reason = error instanceof Error ? error.message : "The browser could not decode or play the local audio.";
+      setMessage("Kokoro audio could not be played: " + reason);
+      setFatalError(reason);
     });
-  }, [activeSentence, audioUrl, playing, speakFrom, suspended]);
+  }, [activeSentence, audioUrl, buffering, playing, suspended]);
 
   useEffect(() => {
     if (suspended) {
@@ -277,13 +366,13 @@ const LectureNarrationControls = forwardRef<LecturePlaybackHandle, Props>(functi
     playbackActive.current = true;
     setPlaying(true);
     window.dispatchEvent(new CustomEvent("lycium:narration-state", { detail: { active: true } }));
-    if (audioUrl && audioRef.current) void audioRef.current.play().catch(() => prepare(activeSentence));
-    else if (supported) prepare(activeSentence);
-    else speakFrom(activeSentence);
-  }, [activeSentence, audioUrl, prepare, speakFrom, supported, suspended]);
+    if (deviceVoice) speakFrom(activeSentence);
+    else if (audioUrl && audioRef.current) void audioRef.current.play().catch(() => {});
+    else void playSentence(activeSentence, "sequential");
+  }, [activeSentence, audioUrl, deviceVoice, playSentence, speakFrom, suspended]);
 
   const togglePlayback = useCallback(() => {
-    if (!supported) { setMessage("Narrated playback is not supported in this browser."); return false; }
+    if (!supported) { setMessage("Generated audio playback is not supported in this browser."); return false; }
     if (playing) {
       playbackActive.current = false;
       setPlaying(false);
@@ -295,25 +384,46 @@ const LectureNarrationControls = forwardRef<LecturePlaybackHandle, Props>(functi
     playbackActive.current = true;
     setPlaying(true);
     window.dispatchEvent(new CustomEvent("lycium:narration-state", { detail: { active: true } }));
-    if (buffering && !audioUrl) return true;
-    if (!audioUrl) prepare(activeSentence);
+    if (deviceVoice) speakFrom(activeSentence);
+    else if (fatalError || !audioUrl) {
+      setFatalError("");
+      void playSentence(activeSentence, fatalError ? "seek" : "sequential");
+    }
     return true;
-  }, [activeSentence, audioUrl, buffering, playing, prepare, supported]);
+  }, [activeSentence, audioUrl, deviceVoice, fatalError, playSentence, playing, speakFrom, supported]);
 
   const restart = useCallback(() => {
     onWordRangeChange?.(null);
-    if (activeSentence === 0 && audioUrl && audioRef.current) audioRef.current.currentTime = 0;
-    else prepare(0);
     setActiveSentence(0);
+    if (audioUrl && activeSentence === 0 && audioRef.current) audioRef.current.currentTime = 0;
+    else {
+      setAudioUrl("");
+      setAudioDuration(0);
+      setAudioTime(0);
+      void playSentence(0, "seek");
+    }
     onSentenceChange?.(0);
-  }, [activeSentence, audioUrl, onSentenceChange, onWordRangeChange, prepare]);
+  }, [activeSentence, audioUrl, onSentenceChange, onWordRangeChange, playSentence]);
 
-  const seekSentence = useCallback((index: number) => {
-    const target = Math.max(0, Math.min(sentenceOffsets.length - 1, index));
-    setActiveSentence(target);
-    onProgress?.(target / Math.max(1, sentenceOffsets.length));
-    prepare(target);
-  }, [onProgress, prepare, sentenceOffsets]);
+  const chooseDeviceVoice = useCallback(() => {
+    if (!("speechSynthesis" in window)) return;
+    setDeviceVoice(true);
+    setFatalError("");
+    setAudioUrl("");
+    setBuffering(false);
+    playbackActive.current = true;
+    setPlaying(true);
+    setMessage("Using your device voice because Kokoro stopped: " + fatalError);
+    window.dispatchEvent(new CustomEvent("lycium:narration-state", { detail: { active: true } }));
+    speakFrom(activeSentence);
+  }, [activeSentence, fatalError, speakFrom]);
+  const retryKokoro = useCallback(() => {
+    setDeviceVoice(false);
+    setFatalError("");
+    setAudioUrl("");
+    setAudioDuration(0);
+    void prepareForSeek(activeSentence);
+  }, [activeSentence, prepareForSeek]);
 
   useImperativeHandle(ref, () => ({ togglePlayback, restart, seekSentence }), [restart, seekSentence, togglePlayback]);
 
@@ -321,17 +431,26 @@ const LectureNarrationControls = forwardRef<LecturePlaybackHandle, Props>(functi
     play: <button type="button" className="lecture-narration-play" aria-label={buffering ? "Buffering narration" : playing ? "Pause lecture" : "Play lecture"} aria-pressed={playing} disabled={!script.trim()} onClick={togglePlayback}>{buffering ? <LoaderCircle className="lecture-narration-spinner" size={18} aria-hidden="true"/> : playing ? <Pause size={18}/> : <Play size={18}/>}</button>,
     time: audioDuration > 0 ? <span className="lecture-narration-time" aria-live="off">Sentence {activeSentence + 1} · {formatTime(audioTime)}</span> : null,
   };
+  const realTimeFactor = diagnostics.lastGenerationMs !== null && diagnostics.lastAudioDurationSeconds !== null
+    ? getNarrationRealTimeFactor(diagnostics.lastGenerationMs, diagnostics.lastAudioDurationSeconds, rate) : null;
 
   return <>
-    <audio ref={audioRef} src={audioUrl || undefined} preload="auto" onLoadedMetadata={event => setAudioDuration(event.currentTarget.duration || audioDuration)} onTimeUpdate={event => {
+    <audio ref={audioRef} src={audioUrl || undefined} preload="auto" onCanPlay={() => {
+      if (audioPreparationStarted.current) setAudioPreparationMs(performance.now() - audioPreparationStarted.current);
+      if (!initialBufferPending.current) setBuffering(false);
+    }} onPlaying={() => { kokoroHasPlayed.current = true; if (!initialBufferPending.current) setBuffering(false); }} onLoadedMetadata={event => setAudioDuration(event.currentTarget.duration || audioDuration)} onTimeUpdate={event => {
       const audio = event.currentTarget;
       setAudioTime(audio.currentTime);
       onProgress?.((activeSentence + audio.currentTime / Math.max(0.01, audio.duration || audioDuration)) / Math.max(1, sentenceOffsets.length));
     }} onEnded={() => {
-      segments.current.delete(activeSentence);
       if (!playbackActive.current) return;
+      if (deviceVoice) {
+        if (hasNext) onNext();
+        else { playbackActive.current = false; setPlaying(false); }
+        return;
+      }
       const next = activeSentence + 1;
-      if (next < sentenceOffsets.length) prepare(next);
+      if (next < sentenceOffsets.length) void playSentence(next, "sequential");
       else if (hasNext) onNext();
       else {
         playbackActive.current = false;
@@ -340,14 +459,36 @@ const LectureNarrationControls = forwardRef<LecturePlaybackHandle, Props>(functi
       }
     }} onError={() => {
       if (!audioUrl || !playbackActive.current) return;
-      setMessage("Local audio could not be played. Using browser speech.");
-      setAudioUrl("");
-      if (!speakFrom(activeSentence)) { playbackActive.current = false; setPlaying(false); }
+      const reason = "The browser could not decode or play the generated Kokoro audio.";
+      playbackActive.current = false;
+      setPlaying(false);
+      setBuffering(false);
+      setMessage("Kokoro audio failed: " + reason);
+      setFatalError(reason);
     }}/>
+
     {renderControls(controls)}
     <p className="lecture-narration-status" role="status" aria-live="polite">
-      {buffering && loadProgress !== null ? `Loading Kokoro model · ${Math.round(loadProgress)}%` : message}
+      {buffering && loadProgress !== null ? "Loading Kokoro model · " + Math.round(loadProgress) + "%" : message}
     </p>
+    {fatalError && <div className="lecture-narration-recovery" role="group" aria-label="Narration recovery">
+      <button type="button" onClick={retryKokoro}>Retry Kokoro</button>
+      {"speechSynthesis" in window && <button type="button" onClick={chooseDeviceVoice}>Use device voice</button>}
+    </div>}
+    {process.env.NODE_ENV === "development" && <details className="lecture-narration-diagnostics">
+      <summary>Narration diagnostics</summary>
+      <dl>
+        <dt>Backend / precision</dt><dd>{diagnostics.backend} · {diagnostics.precision}</dd>
+        <dt>Model load / download / init</dt><dd>{milliseconds(diagnostics.modelLoadMs)} / {milliseconds(diagnostics.downloadMs)} / {milliseconds(diagnostics.initializationMs)}</dd>
+        <dt>Queue / inference / packing</dt><dd>{milliseconds(diagnostics.lastQueueWaitMs)} / {milliseconds(diagnostics.lastGenerationMs)} / {milliseconds(diagnostics.lastAudioPackMs)}</dd>
+        <dt>Generated audio / RTF</dt><dd>{diagnostics.lastAudioDurationSeconds?.toFixed(2) ?? "—"} s / {realTimeFactor?.toFixed(3) ?? "—"}</dd>
+        <dt>Audio preparation</dt><dd>{milliseconds(audioPreparationMs)}</dd>
+        <dt>Queue / ready audio</dt><dd>{diagnostics.queueDepth} queued / {diagnostics.bufferedAudioSeconds.toFixed(1)} s</dd>
+        <dt>Cache hits / cancelled / timeouts</dt><dd>{diagnostics.cacheHits} / {diagnostics.cancellations} / {diagnostics.timeouts}</dd>
+        <dt>Fallback reason</dt><dd>{diagnostics.fallbackReason ?? "None"}</dd>
+      </dl>
+      <p>Target ready audio: {BASE_NARRATION_BUFFER_SECONDS}s base; initial segment is generated before playback.</p>
+    </details>}
   </>;
 });
 
