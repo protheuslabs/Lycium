@@ -62,6 +62,8 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 ## Improvement history
 
+2026-12-08 — Added object-to-object alignment guides and snap-to-object edges/centers during drag, visible in Chromium after moving a second shape near the first. Verified guides render and snap positions update.
+
 2026-12-08 — Audited the contextual property panel and selection behavior. The sidebar already switches between tool defaults and the current selection, exposing color, fill (when applicable), stroke width, dashed/solid style, opacity, and shape-only actions. Chromium inspection after drawing a rectangle confirmed 4 property sections plus selection handles and contextual controls. Reuse-first conclusion: this satisfies the contextual-properties request without new infrastructure; remaining refinement is a dedicated selection-only inspector on very narrow viewports.
 
 
@@ -75,4 +77,4 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 
 - [x] Contextual properties — Consolidate object-specific controls into an inspector that changes according to selection. Give the canvas more usable space. Verified 2026-12-08 in Chromium after rectangle draw.
 - [ ] Shape recognition — Optionally convert roughly drawn circles, rectangles, arrows and straight lines into editable geometric objects.
-- [ ] Alignment assistance — Add visible object-alignment guides and snapping between objects, not merely snapping to the background grid.
+- [x] Alignment assistance — Add visible object-alignment guides and snapping between objects, not merely snapping to the background grid. Verified object-to-object guide render in Chromium.
