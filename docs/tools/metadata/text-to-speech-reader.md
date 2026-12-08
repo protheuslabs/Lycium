@@ -1,21 +1,61 @@
 ---
 tool: text-to-speech-reader
-name: "Text-to-Speech Studio"
-classification: utility
-subject: "Study & Teaching"
-route: /utilities/text-to-speech-reader
+name: "Speech Studio"
+classification: studio
+subject: "Audio"
+route: /tools/speech
 priority: flagship-candidate
 review_status: implementation-in-progress
-last_substantive_review: 2026-12-07
+last_substantive_review: 2026-12-08
+maturity: M2
 ---
 
-# Text-to-Speech Studio
+# Speech Studio
 
 ## External references
 
 - [MDN: SpeechSynthesis](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesis) — browser API reference for available voices and direct playback.
 - [NaturalReader feature overview](https://help.naturalreaders.com/en/articles/8823808-what-features-are-available-in-naturalreader-ai-text-to-speech-personal-version) — text editing, voice selection, follow-along listening, and export interaction references.
-- [ElevenLabs Studio overview](https://elevenlabs.io/docs/help-center/product/studio/studio/what-is-studio) — voice/model settings, playback, and export interaction references.
+- [ElevenLabs Studio overview](https://elevenlabs.io/docs/eleven-creative/products/studio) — script, voice assignment, captions, timeline, and export workflow reference.
+- [Speechify Studio pricing and plan comparison](https://speechify.com/pricing-studio/) — Studio credits and export/rights restrictions; vendor terms and plans can change.
+- [Murf pricing](https://murf.ai/pricing) and [Studio workflow](https://help.murf.ai/murf-studio-basics) — script-block workflow and plan-dependent download/commercial restrictions; verify at selection time.
+
+## Open-source implementation research (reviewed 2026-12-08)
+
+Repository code is not the same license as dependencies, model weights, voice assets, or training data. The notes below are initial source review, not legal advice; recheck pinned revisions and every artifact before adopting or redistributing anything.
+
+| Reference and relevant paths | What its implementation offers | License, browser fit, limits, reuse decision |
+| --- | --- | --- |
+| [Speech Note](https://github.com/mkiol/dsnote), `src/*_engine.cpp/.hpp`, `config/models.json`, `src/speech_service.cpp` | Large local TTS/STT/translation engine catalog; metadata driven downloadable models with size and checksums; native speech service. | App MPL-2.0; each engine/runtime/model has its own terms, including GPL/AGPL components. Qt/C++ desktop/Sailfish, not a browser runtime. Useful catalog lifecycle and explicit engine separation patterns; adapting engines is high effort and license-by-license. Next: revisit as an ASR/model-catalog research source, not a code dependency. |
+| [Supertonic](https://github.com/supertone-oss-archive/supertonic), `web/` | Real browser inference with ONNX Runtime Web; WebGPU/WASM, separate duration/text/vector/vocoder assets, voice-style data, and local WAV construction. | Repository MIT; separate Supertonic 3 weights use OpenRAIL-M restrictions and voice/style terms must be verified independently. Browser implementation exists. Repository was archived 2026-09-09; model assets now use the archive. Medium integration: strongest direct browser-model candidate in this list, but maintenance risk and terms matter. Next: add to model evaluation queue; inspect the pinned browser demo and benchmark before integration. |
+| [VoiceStudio](https://github.com/debpalash/VoiceStudio), `electron/`, `backend/`, engine guides | Extensive production workflows: projects, audiobooks, multi-voice, batch generation, pronunciation, transcription, model install/unload and device monitoring. | App AGPL-3.0-only; model/dependency/voice assets separately licensed. Default OmniVoice card weights are CC-BY-NC; tokenizer terms add further restrictions. Desktop Electron + Python/native backend; not browser-local. High integration and license risk. Next: workflow reference only; do not reuse default model assets. |
+| [Out Loud](https://github.com/light-cloud-com/out-loud), TTS worker, Electron main process, local API, browser extensions | Kokoro worker lifecycle, pause markup, voice blending, local extension API, accessibility modes. | App PolyForm Noncommercial 1.0; bundled Kokoro, espeak-ng, ONNX and other components retain separate terms. Inference is in a native Electron worker; extensions call its localhost API and do not implement browser inference. Not eligible for Lycium code reuse. Next: compare UX patterns only; do not integrate. |
+| [LocalVoice Studio](https://github.com/Archetipo95/localvoice-studio), worker/model-loading path, tests | Browser Kokoro studio; Worker, WebGPU preference with WASM retry, local model cache, responsive UI, mock-device and accessibility tests. | README identifies Kokoro/`kokoro-js`/Transformers.js/ONNX; Kokoro weights Apache-2.0 and runtime licenses remain separate. App license file exists but the license text was not verified in this pass; treat app reuse as UNVERIFIED. Browser-local. Next: inspect worker protocol and a11y test ideas; do not copy code until app license is verified. |
+| [Textusound](https://github.com/mmacy/textusound), worker protocol, generation/cache and player | Very close browser Kokoro workflow; off-thread inference, browser model caching, sentence chunking, live seek/progress, local WAV, keyboard/screen-reader transport and save picker. | App CC0; Kokoro, `kokoro-js`, Transformers.js Apache-2.0; fonts OFL-1.1. Browser Chrome/Edge WebGPU and Firefox/Safari WASM. The overlap is high, so prefer targeted study of cache/job invalidation, file-save activation, and accessible seeking over copying a second application. Next: compare the worker protocol to Lycium before changing buffering/export. |
+| [TTS Studio](https://github.com/opengptloop/tts-studio), `src/tts_studio/engines/`, routers, `frontend/src/pages/` | Multi-engine Kokoro/Kitten/Pocket/Piper dispatch, downloadable model/voice catalogs, load/unload, system telemetry, jobs, file exports, local OpenAI-compatible API. | `pyproject.toml` declares no license and repo root shows no LICENSE: application license UNVERIFIED. Model/package/voice licenses vary; README explicitly defers to upstream. Python/FastAPI runs inference locally on the host; the web UI is a frontend to that service, not browser-local inference. High integration/hosting mismatch. Next: inspect provider capability tables and model lifecycle patterns only; no dependency. |
+| [Handy](https://github.com/cjpais/Handy), Tauri/Rust backend and model setup | Offline speech-to-text desktop dictation; Whisper or Parakeet selection, Silero VAD, device acceleration, downloads and global shortcut insertion. | App MIT; Whisper.cpp MIT; model weights and Silero assets need their own pinned terms. Desktop OS integration, not browser inference. Medium/high porting effort. Next: reference model lifecycle/VAD separation for the future STT product, no code import. |
+| [Vibe](https://github.com/thewh1teagle/vibe), `server/`, local HTTP API and desktop app | Local audio/video transcription, batch jobs, timestamped/subtitle formats, model choice, diarization and optional local AI; a companion runner can load/unload models. | App MIT; bundled engine, models, diarization and optional AI/API components have separate licenses and privacy/cost behavior. Native desktop/server, not browser-local. Next: use as STT output/workflow reference; inspect artifact licenses before considering any runtime. |
+
+### Browser inference comparison with Lycium
+
+Lycium already uses the same basic `kokoro-js` + worker + WebGPU/WASM architecture seen in Textusound and LocalVoice Studio. Reuse opportunity is algorithmic rather than adding another Kokoro implementation: compare browser cache versioning, worker job invalidation/cancellation, accessible timeline controls and file-save flows. Supertonic is genuinely a different browser model and the only high-priority direct candidate from these repositories; its archived status, model terms, pronunciation and sustained performance must be resolved first. Speech Note and desktop multi-engine projects are not evidence that their engines run in a web worker.
+
+### Additional product identities (reviewed 2026-12-08)
+
+- [ElevenReader](https://elevenlabs.io/docs/help-center/product/mobile-apps/elevenreader/what-is-elevenreader) is the reading/library product: documents, webpages, scanned text and ebooks across mobile and web. Keep it distinct from ElevenLabs Studio, which targets audio creation/editing.
+- [CastReader](https://castreader.com/) is a reader for web pages and files (PDF/EPUB/Word/TXT), with extension/mobile workflows and paid monthly listening; it is not the similarly named casting software.
+- [TTSMaker](https://ttsmaker.app/terms/) now names a web service with browser-local Supertonic 3 voices and separate cloud voices/transcription. The distinct [ttsmaker.com](https://ttsmaker.com/terms-of-service) service has different terms and legacy API/product surfaces. Do not merge their claims: `.app` says no public API/bots, browser model OpenRAIL-M restrictions; cloud output rights are not granted by that model license.
+- [Balabolka](https://www.cross-plus-a.com/license.htm) is a Windows desktop shell over installed SAPI/other voices. Its own license prohibits incorporating Balabolka/utilities into other software; voice rights are separate. No browser code reuse.
+- [Speech Central](https://speechcentral.net/) is a native document/web reader with file import, bookmarks/comments, accessibility, offline system voices and optional cloud voices; app/store terms differ by platform. Useful for Library Reader scope, not TTS engine reuse.
+- [Intelligent Speaker](https://intelligent-speaker.com/) is a browser extension and listening feed for webpages/files, with downloadable/cache playback; its marketing privacy claim is not a local-inference guarantee. Treat synthesis as provider-backed unless verified otherwise.
+- [Audioread](https://audioread.com/pricing) is a hosted article/PDF/email-to-audio reader; confirm current import limits, data handling and subscription at use time. No public browser engine was identified.
+- [Peech](https://getpeech.com/) is a mobile-first document/OCR and audiobook reader (PDF/EPUB/DOCX/PPTX/text/photos); its model and export terms need separate review. It is a reader reference, not an open runtime.
+- [Readvox](https://readvox.com/) and [Readvox web reader](https://kt-apps.com/readvox/) refer to overlapping but not clearly identical offerings. The latter says web imports use selectable-text PDFs and device voices/local library; OCR and background playback are mobile-only. Resolve publisher/product identity before claims or integration.
+- “Udderance” resolves to [Udderance AAC](https://github.com/divestedcg/udderance-android-wrapper), an Android offline communication tool, not a general audiobook studio. Wrapper AGPL-3.0-or-later; underlying speech engines/voices are separate.
+- “SherpaTTS” is ambiguous between Android engine products and the [sherpa-onnx runtime](https://github.com/k2-fsa/sherpa-onnx), which has browser WASM support for some models/tasks. Runtime compatibility does not grant rights to model/voice assets; verify each. Keep on STT/TTS evaluation list, not selected for integration yet.
+- “Text2Audio” is a generic product name with multiple unrelated services; no unique canonical source was established from the supplied name. Request a specific URL before evaluating it.
+- [DocsToAudio](https://docstoaudio.online/) is a document-to-audiobook web service with chapter/M4B workflows. Its [privacy policy](https://docstoaudio.online/privacy) says online text is sent to external speech providers and background conversion stores parsed chapter text; it is a hosted workflow reference, not a local/privacy implementation template.
+- [Wondercraft](https://www.wondercraft.ai/audiobook) is a hosted collaborative audio production workspace: PDF/EPUB import, voice assignment, timeline, music/SFX, sharing and paid credits/plans. It broadens the production benchmark beyond a single TTS output player; no open implementation is supplied.
 
 ## Existing capability audit
 
@@ -29,6 +69,31 @@ last_substantive_review: 2026-12-07
 Generate long-form speech locally. The current studio includes a substantial text editor, word/character counts, estimated duration, opt-in draft persistence, the implemented Kokoro model and its 28 English voices, on-demand voice previews, separate synthesis and playback speed, advanced backend/precision selection, model download/initialization progress, sentence-aware generation chunks, progressive playback, cancellation/retry, and full-passage WAV export.
 
 Speed reading, reading ruler, and device speech playback remain available under secondary Reading Aids.
+
+Speech Studio is the long-form, local audio production workspace. The compact Speech Reader is a separate Quick Tools surface for short paste-and-listen tasks, backed by the same shared speech service. Library document reading, OCR, bookmarks, and chapter navigation remain Library Reader responsibilities unless an audited workflow shows otherwise.
+
+## Competitive maturity assessment
+
+- **Maturity:** M2 — independently useful. This is not a claim of competitive parity. Existing Chrome/Apple Silicon evidence demonstrates real local neural generation, voice selection, progressive segment playback, and a valid downloadable WAV without account, API key, quota, or hosted inference. The promoted Studio and compact Reader now render at desktop/mobile widths in the light theme; this confirms layout and route availability, not full usability or output quality.
+- **Scope and core workflows:** Enter or paste long-form text → select a Kokoro voice and supported device configuration → generate/cancel/retry segmented speech → listen/seek through generated segments → download WAV. Compact workflow: paste a short passage → select voice → generate locally → listen/download.
+- **Capability comparison (reviewed 2026-12-08):**
+
+  | Workflow capability | Lycium Speech Studio | ElevenLabs Studio | NaturalReader Personal | Speechify Studio | Murf Studio |
+  | --- | --- | --- | --- | --- | --- |
+  | Script editing and voice selection | One script, one Kokoro voice per generation | Script blocks can use voices/models; edits can require regeneration | Document/library reading and voice selection | Creative Studio editor and voice options | Script blocks/sub-blocks and voice assignment |
+  | Local private neural generation | Yes, browser-local Kokoro | Hosted vendor service | Hosted product workflow; personal use terms apply | Hosted product workflow | Hosted product workflow |
+  | Progressive long-form listening | Yes, completed segments can play while generation continues | Studio timeline/caption workflow; plan/service dependent | Follow-along document reading | Studio project workflow | Preview block workflow |
+  | Section-level editing/regeneration | Sentence-aware segments; no rich section timeline yet | Script/caption workflow | Document reading focus | Project/voiceover workflow | Script blocks |
+  | Download formats | WAV only; MP3 not implemented | MP3/WAV options vary by tier/quality | Personal MP3 export restrictions and plan limits apply | MP3 export restricted by plan | Downloads restricted by plan |
+  | Documents/OCR/history/project organization | Not yet | Studio projects and media workflows | Document imports/library; paid restrictions vary | Studio projects | Studio projects |
+
+- **Evidence and limitations:** Official product pages above checked on 2026-12-08. NaturalReader's official materials state personal voices/output are for private personal listening and separately describe paid/limited exports; Speechify's Studio pricing documents credit and export/rights distinctions; Murf's pricing is dynamic and must be rechecked before a user-facing comparison. Vendor marketing is not independent quality evidence. No controlled blind audio-quality comparison is complete.
+- **Capability gaps:** no verified second model, no model/voice assignment per paragraph, no selected-text generation or segment-level regenerate UI, no MP3 encoder/export, no document import/OCR, project files, sections, bookmarks, offline package management, or cross-device history.
+- **Usability/visual gaps:** light-theme desktop/mobile layouts were reviewed; dark theme and assistive-technology behavior remain unverified. Audio controls are not yet a true persistent transport independent of editor scroll. Voice discovery is a long select rather than searchable/filterable previews.
+- **Performance/reliability gaps:** measured generation is useful on Apple Silicon WebGPU, but peak memory, sustained slow-device results, WASM flow, full downloaded WAV verification, and same-passage Lecture Player comparison remain open. Audio quality and scientific pronunciation need human listening review.
+- **Differentiation:** local generation with no account, generation quota, or hosted inference; maintain an explicit privacy boundary and interoperable WAV output.
+- **Prioritized work:** (1) complete the generation/cancel/retry/settings/output test matrix, dark theme, and human voice review; (2) verify total export quality and memory; (3) evaluate encoder licensing and MP3 without making it a dependency for existing WAV; (4) only then benchmark a second model.
+- **M3 advancement conditions:** complete the above functional/output/browser/reliability checks, resolve critical usability and accessibility issues, and document limitations with reproducible evidence. M4 additionally requires controlled task and output comparisons showing credible results against dedicated TTS products across a clearly bounded use case.
 
 ## Constraints and verified limitations
 
@@ -48,11 +113,18 @@ Speed reading, reading ruler, and device speech playback remain available under 
 - [ ] Verify seeking, playback rate, cancellation, retry, explicit WASM, and unsupported WebGPU errors.
 - [x] Validate an exported multi-segment WAV container, sample rate, channels, encoding, data length, and duration.
 - [ ] Validate downloaded WAV browser playback and long-form export integrity.
-- [ ] Inspect standalone and Quick Tools layouts at desktop/mobile widths and light/dark themes.
+- [x] Inspect standalone and Quick Tools layouts in the light theme at desktop/mobile widths.
+- [ ] Inspect dark theme, keyboard navigation, assistive technology, and Quick Tools popup discoverability.
 - [ ] Compare the same passage and settings in the isolated benchmark, this studio, and Lecture Player; record sustained throughput, queue time, audio preparation, UI responsiveness, and measurable memory.
 - [ ] Verify model unload releases worker resources without losing completed audio.
+- [x] Inspect promoted Speech Studio and compact Speech Reader in Chrome desktop/mobile in the light theme; confirm the legacy URL opens the promoted workspace.
+- [ ] Inspect dark theme, keyboard navigation, assistive technology, and Quick Tools popup discoverability.
 
 ## Improvement history
+
+2026-12-08 — Reference-first visual pass: reviewed current [ElevenCreative Studio documentation](https://elevenlabs.io/docs/eleven-creative/products/studio) and its documented Audio project organization (script, contextual settings, chapters, and timeline); this was documentation review, not a logged-in hands-on inspection. The live Lycium Studio desktop render showed the complete audio/settings panel sticking over the text editor during scroll. Removed that sticky overlap in the Studio-specific stylesheet; post-change desktop rendering and computed style confirmed the panel is `position: static` and follows the editor in document flow. Mobile and dark-theme post-change review remain open; no maturity change is implied. Next design review: evaluate a compact persistent transport separately from the full generation panel, then inspect script editing at dark theme and on mobile.
+
+2026-12-08: promoted the existing local Kokoro experience to the Speech Studio registry and `/tools/speech`, preserved `/utilities/text-to-speech-reader` as a compatibility page, and added a compact `/utilities/speech-reader` Quick Tools surface backed by the same `speechService`. The compact surface reuses the existing voice preference and does not load or persist script text. Verified all three routes in Chrome at desktop/mobile sizes with the light theme; the promoted workspace keeps its two-column desktop layout and stacks controls on mobile. TypeScript, metadata validation, the LOC guard, whitespace validation, and 567 app tests pass. Static export, dark theme, accessibility interaction, and generation/error handling through the promoted routes remain pending.
 
 2026-12-07: replaced the reader’s primary browser-only speech path with the shared Kokoro service while retaining device speech as a separate reading aid. The public utility route and registry ID remain stable. Typecheck, focused chunking/WAV/service tests (9 tests), metadata coverage (76 tools), and production build pass. The build retains a warning from `kokoro-js` about direct `import.meta` access in the existing worker import chain.
 

@@ -1,5 +1,13 @@
 # TOOL-002 — AI Speech-to-Text
 
+## Competitive maturity
+
+- **Current maturity:** unassessed/proposed (M0 is not assigned until its scope and user journey are reviewed). Repository audit found video transcript inputs but no Lycium transcription engine, shared recognition service, or registered Speech-to-Text product.
+- **Core references:** TurboScribe, Otter, and Descript are initiative candidates, not verified endorsements or feature-parity targets. Recheck current product scope, imports, export restrictions, pricing, privacy, and model/runtime licenses at primary sources when selecting an implementation.
+- **Workflow and capability matrix:** no implemented Lycium transcription workflow exists to compare yet. The first bounded comparison should cover audio/video import, local/hosted processing choice, language handling, transcript editing, timestamp accuracy, synchronized seeking, and TXT/SRT/VTT/JSON export without claiming diarization or word timing unless measured.
+- **Gaps and differentiation hypotheses:** no ASR service or UI; potential browser-local processing, no account requirement, portable exports, and explicit privacy controls are hypotheses to validate against real hardware and output quality.
+- **Next maturity condition:** audit supported model/runtime licenses, download size, memory, browser support, cost and representative transcription quality, then demonstrate a complete import-to-export user journey before assigning M1.
+
 ## Product identity
 
 - **Classification:** utility.

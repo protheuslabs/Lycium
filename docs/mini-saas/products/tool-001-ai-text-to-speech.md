@@ -2,7 +2,7 @@
 
 ## Product identity
 
-- **Classification:** utility.
+- **Classification:** studio (Speech Studio), with a compact Speech Reader utility.
 - **Target users:** Students, independent learners, content creators, podcasters, musicians, and educators.
 - **Primary use cases:** Natural local neural speech, voice selection, playback, and downloads.
 - **Strategic function:** Acquisition + shared capability; no measured market or revenue claim.
@@ -15,11 +15,13 @@
 - **Related implementation:** Text-to-Speech Reader route, now Text-to-Speech Studio; shared browser-local `speechService`, Kokoro, browser `speechSynthesis`.
 - **Disposition:** Expand the existing registered utility; do not add a competing TTS route or inference engine.
 - **Reuse constraints:** Do not create duplicate registries, inference services, document stores, or utilities. Reuse existing contracts only where their semantics fit.
+- **Current service architecture:** `docs/architecture/shared-speech-service.md` documents the actual browser worker and provider metadata. Only Kokoro is registered; Supertonic 3 is the next browser-model evaluation candidate. Speech Note's multi-engine catalog is a desktop/native pattern, not a browser runtime.
 
 ## External references
 
 - **Reference candidates from the initiative:** ElevenLabs, Murf, PlayHT.
 - **Current evidence:** Verified: ElevenLabs Studio currently documents paragraph/voice editing, timeline/caption panels, and MP3/WAV export; its output quality and available formats vary by plan. Free/Starter/Creator output is documented as 128 kbps MP3 or WAV derived from a 128 kbps source, while higher plans offer 16-bit/44.1 kHz WAV or 192 kbps MP3. [Official docs](https://elevenlabs.io/docs/eleven-creative/products/studio). Murf/PlayHT not rechecked.
+- **Implementation research:** Source-level findings for Speech Note, Supertonic, VoiceStudio, Out Loud, LocalVoice Studio, Textusound, TTS Studio, Handy, and Vibe—including per-layer license status, browser fit, architecture paths and reuse decisions—are maintained in the linked Speech Studio metadata and shared-service architecture record.
 - **Research rule:** Verify each vendor’s actual product, platform, privacy terms, licenses, and present free/paid limits before implementation. Features and quotas change; do not treat reference candidates or marketing claims as established facts.
 
 ## Technical prerequisites
@@ -37,7 +39,7 @@ References: ElevenLabs, Murf, PlayHT.
 
 Prerequisites: SVC-01, basic SVC-03.
 
-Current status (2026-12-07): Text-to-Speech Studio now uses the shared browser-local Kokoro service for voice previews, chunked progressive generation, playback, diagnostics, and WAV export. Integrated Chrome/WebGPU testing recorded a 10.21 s cold model load and generated 7:21 of audio across 21 segments without fallback; sampled segment RTFs were 0.161–0.189. Memory measurement, human listening, WASM coverage, light-theme/Quick Tools review, and same-passage Lecture Player comparison remain open.
+Current status (2026-12-08): promoted the existing shared browser-local Kokoro workflow to Speech Studio at `/tools/speech`, preserved the former URL as a static-compatible page, and added a short-passage Speech Reader in Quick Tools using the same service. Existing integrated Chrome/WebGPU evidence recorded a 10.21 s cold model load and generated 7:21 of audio across 21 segments without fallback; sampled segment RTFs were 0.161–0.189. Studio, compact Reader, and legacy routes now render at desktop/mobile widths in the light theme. Memory measurement, human listening, WASM coverage, dark theme/accessibility, generated WAV playback on the promoted page, and same-passage Lecture Player comparison remain open. Current maturity is M2 (independently useful), not competitive parity; see the dated assessment in `docs/tools/metadata/text-to-speech-reader.md`.
 
 Implementation:
 
@@ -81,11 +83,11 @@ Acceptance: Real audible output, valid downloadable files, substantial multi-min
 
 ## Backlog management
 
-- **Status:** Existing product; current Text-to-Speech Studio is implemented, acceptance/research remain open.
+- **Status:** Existing product; Speech Studio promoted and Speech Reader added, acceptance/research remain open.
 - **Priority:** P1 — initial priority #1. Ranking is a provisional judgment from the user’s initial list, not measured demand.
 - **Relative difficulty:** 3/5 (planning estimate, not a delivery commitment).
 - **Dependencies:** SVC-01, basic SVC-03.
 - **Blocking conditions:** Unverified external capabilities/licensing and the dependencies above; any recurring service or hosted workflow also requires explicit approval.
-- **Next actionable task:** Complete the current TTS Studio acceptance backlog (human listening, measured memory, WASM/device matrix, export integrity, and same-passage Lecture Player comparison) before adding another speech model.
+- **Next actionable task:** Inspect both new browser presentations, complete the core quality/error/accessibility review, human listening, measured memory, WASM/device matrix, export integrity, and same-passage Lecture Player comparison before adding another speech model.
 - **Remaining research:** Current competitor feature/policy review; license and privacy review for selected code/models/assets; hardware/browser benchmark; product-specific user workflow validation.
 - **History:** 2026-12-07 — backlog entry created from the Mini-SaaS initiative; no production route or functionality added in this planning batch.

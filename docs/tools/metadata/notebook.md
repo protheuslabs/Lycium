@@ -6,6 +6,7 @@ subject: "Study & Teaching"
 route: /utilities/notebook
 priority: flagship-candidate
 review_status: reviewed
+maturity: unassessed
 last_substantive_review: 2026-12-07
 ---
 

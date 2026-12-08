@@ -48,6 +48,8 @@ duration. The service keeps generation, model selection, and model lifecycle
 separate from lecture playback policy. Other consumers should integrate through
 this API rather than creating another inference worker.
 
+See the [shared speech service and model evaluation record](shared-speech-service.md) for the browser worker boundary, license distinctions, and reviewed Kokoro/Supertonic/Phonon/Pocket/Kitten/sherpa-onnx queue.
+
 The current learner source runs Kokoro in a browser worker. It loads only when
 generated narration is requested and keeps the worker/model warm across segments.
 Automatic mode selects WebGPU when a usable adapter exists. It does not silently

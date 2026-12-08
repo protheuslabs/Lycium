@@ -20,6 +20,11 @@ for (const [classification, relativePath] of registryFiles) {
 }
 
 const ids = new Set();
+const coreMaturityIds = new Set([
+  "orvane", "flashcards", "blackboard", "slideshow", "molecule", "practice",
+  "task-manager", "mind-concept-map", "notebook", "text-to-speech-reader", "speech-reader",
+]);
+const maturityValues = new Set(["unassessed", "M0", "M1", "M2", "M3", "M4", "M5"]);
 for (const entry of entries) {
   if (ids.has(entry.id)) failures.push(`Duplicate registry id: ${entry.id}`);
   ids.add(entry.id);
@@ -30,6 +35,9 @@ for (const entry of entries) {
   }
   const text = readFileSync(file, "utf8");
   const fields = Object.fromEntries([...text.matchAll(/^(tool|classification|subject|route):\s*([^\n]+)$/gm)].map(([, key, value]) => [key, value.replace(/^"|"$/g, "")]));
+  const maturity = text.match(/^maturity:\s*([^\n]+)$/m)?.[1];
+  if (coreMaturityIds.has(entry.id) && !maturityValues.has(maturity)) failures.push(`${entry.id}: core tool maturity is missing or invalid (use unassessed or M0–M5 with a reviewed assessment)`);
+  else if (maturity && !maturityValues.has(maturity)) failures.push(`${entry.id}: invalid maturity value ${maturity}`);
   for (const key of ["tool", "classification", "subject", "route"]) {
     if (fields[key] !== entry[key === "tool" ? "id" : key]) failures.push(`${entry.id}: ${key} metadata is ${fields[key] ?? "missing"}, registry has ${entry[key === "tool" ? "id" : key]}`);
   }

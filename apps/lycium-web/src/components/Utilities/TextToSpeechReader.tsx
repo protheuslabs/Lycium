@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AudioLines, Check, ChevronDown, ChevronUp, CircleAlert, Download, LoaderCircle, Pause, Play, RotateCcw, SkipBack, SkipForward, Sparkles, Square, Volume2, X } from "lucide-react";
+import { AudioLines, Check, CircleAlert, Download, LoaderCircle, Pause, Play, RotateCcw, SkipBack, SkipForward, Sparkles, Square, Volume2, X } from "lucide-react";
 import {
   SPEECH_MODELS,
   checkSpeechCompatibility,
@@ -16,82 +16,20 @@ import {
   type SpeechPrecision,
   type SpeechProgress,
 } from "../../runtime/speechService";
-import { DEFAULT_TEXT_READER_SETTINGS, estimateSpeechMinutes, normalizeTextReaderSettings, readingLineCount, splitReadingWords, splitSpeechIntoChunks, type SpeechChunk, type TextReaderSettings } from "./textToSpeechReaderModel";
+import { estimateSpeechMinutes, splitReadingWords, splitSpeechIntoChunks, type SpeechChunk } from "./textToSpeechReaderModel";
 import { assembleWav } from "./textToSpeechAudio";
+import { DEFAULT_SETTINGS, estimateGeneratedAudioSeconds, extensionlessSpeechFilename, formatSpeechTime, readSpeechStudioSettings, STORAGE_KEY, type ReadingPlayback, type SpeechStudioSettings } from "./textToSpeechReaderSettings";
+import SpeechReadingAids from "./SpeechReadingAids";
 import "./textToSpeechReader.css";
 
-const STORAGE_KEY = "lycium-tts-settings-v2";
-const LEGACY_STORAGE_KEY = "lycium-text-reader-v1";
-const DEFAULT_VOICE = "af_bella";
 const PREVIEW_TEXT = "A clear voice can make a long passage easier to follow. This is a short sample of the selected speaker.";
 const BACKENDS: SpeechBackend[] = ["auto", "webgpu", "wasm"];
 const PRECISIONS: SpeechPrecision[] = ["fp32", "fp16", "q8", "q4", "q4f16"];
-
-type Settings = TextReaderSettings & {
-  voiceId: string;
-  backend: SpeechBackend;
-  precision: SpeechPrecision;
-  synthesisSpeed: number;
-  playbackSpeed: number;
-  saveDraft: boolean;
-  filename: string;
-};
 type Segment = SpeechChunk & { status: "pending" | "generating" | "ready" | "error"; audio?: Blob; durationSeconds?: number; error?: string };
 type Playback = "idle" | "playing" | "paused" | "speed-reading" | "speed-paused";
 
-const DEFAULT_SETTINGS: Settings = {
-  ...DEFAULT_TEXT_READER_SETTINGS,
-  text: "",
-  voiceId: DEFAULT_VOICE,
-  backend: "auto",
-  precision: "fp32",
-  synthesisSpeed: 1,
-  playbackSpeed: 1,
-  saveDraft: false,
-  filename: "lycium-speech",
-};
-
-function readSettings(): Settings {
-  try {
-    const current = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") as Partial<Settings> | null;
-    const legacy = current ? null : JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY) || "null") as Partial<TextReaderSettings> | null;
-    const raw = (current ?? legacy ?? {}) as Partial<Settings>;
-    const reading = normalizeTextReaderSettings(raw);
-    const backend = BACKENDS.includes(raw.backend as SpeechBackend) ? raw.backend as SpeechBackend : "auto";
-    const storedPrecision = PRECISIONS.includes(raw.precision as SpeechPrecision) ? raw.precision as SpeechPrecision : backend === "wasm" ? "q8" : "fp32";
-    const precision = checkSpeechCompatibility(SPEECH_MODELS[0].id, backend, storedPrecision).compatible ? storedPrecision : backend === "wasm" ? "q8" : "fp32";
-    const savedDraft = raw.saveDraft === true;
-    const voiceId = listSpeechVoices(SPEECH_MODELS[0].id).some(voice => voice.id === raw.voiceId) ? String(raw.voiceId) : DEFAULT_VOICE;
-    return {
-      ...reading,
-      text: savedDraft && typeof raw.text === "string" ? raw.text : "",
-      voiceId,
-      backend,
-      precision,
-      synthesisSpeed: typeof raw.synthesisSpeed === "number" && Number.isFinite(raw.synthesisSpeed) ? Math.min(2, Math.max(.5, raw.synthesisSpeed)) : 1,
-      playbackSpeed: typeof raw.playbackSpeed === "number" && Number.isFinite(raw.playbackSpeed) ? Math.min(2, Math.max(.5, raw.playbackSpeed)) : 1,
-      saveDraft: savedDraft,
-      filename: typeof raw.filename === "string" && raw.filename.trim() ? raw.filename : "lycium-speech",
-    };
-  } catch { return DEFAULT_SETTINGS; }
-}
-
-function formatTime(seconds: number) {
-  const value = Math.max(0, Math.floor(Number.isFinite(seconds) ? seconds : 0));
-  return `${Math.floor(value / 60)}:${String(value % 60).padStart(2, "0")}`;
-}
-
-function extensionlessName(value: string) {
-  return value.trim().replace(/\.wav$/i, "").replace(/[\\/:*?"<>|\u0000-\u001f]/g, "-").replace(/\s+/g, "-").slice(0, 100) || "lycium-speech";
-}
-
-function getEstimatedAudioSeconds(text: string, rate: number) {
-  const wordCount = text.trim() ? text.trim().split(/\s+/u).length : 0;
-  return wordCount ? (wordCount / (175 * rate)) * 60 : 0;
-}
-
 export function TextToSpeechReaderUtility() {
-  const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
+  const [settings, setSettings] = useState<SpeechStudioSettings>(DEFAULT_SETTINGS);
   const [loaded, setLoaded] = useState(false);
   const [segments, setSegments] = useState<Segment[]>([]);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -110,7 +48,7 @@ export function TextToSpeechReaderUtility() {
   const [position, setPosition] = useState(0);
   const [speedIndex, setSpeedIndex] = useState(0);
   const [rulerLine, setRulerLine] = useState(0);
-  const [readingPlayback, setReadingPlayback] = useState<"idle" | "speaking" | "paused" | "speed-reading" | "speed-paused">("idle");
+  const [readingPlayback, setReadingPlayback] = useState<ReadingPlayback>("idle");
   const speechRef = useRef<SpeechSynthesisUtterance | null>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
   const generationController = useRef<AbortController | null>(null);
@@ -130,7 +68,7 @@ export function TextToSpeechReaderUtility() {
   const wordsForSpeed = useMemo(() => splitReadingWords(settings.text), [settings.text]);
   const words = useMemo(() => settings.text.trim().split(/\s+/u).filter(Boolean).length, [settings.text]);
   const characters = settings.text.length;
-  const estimatedSeconds = getEstimatedAudioSeconds(settings.text, settings.synthesisSpeed);
+  const estimatedSeconds = estimateGeneratedAudioSeconds(settings.text, settings.synthesisSpeed);
   const readyDuration = useMemo(() => {
     let seconds = 0;
     for (const segment of segments) {
@@ -151,7 +89,7 @@ export function TextToSpeechReaderUtility() {
   const supportedPrecisions = PRECISIONS.filter(precision => checkSpeechCompatibility(model.id, settings.backend, precision).compatible);
 
   useEffect(() => {
-    setSettings(readSettings());
+    setSettings(readSpeechStudioSettings());
     setLoaded(true);
     const available = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
     if (available) {
@@ -248,7 +186,7 @@ export function TextToSpeechReaderUtility() {
     return () => window.clearInterval(interval);
   }, [readingPlayback, settings.speedWpm, wordsForSpeed.length]);
 
-  const updateSettings = useCallback((updates: Partial<Settings>) => setSettings(current => ({ ...current, ...updates })), []);
+  const updateSettings = useCallback((updates: Partial<SpeechStudioSettings>) => setSettings(current => ({ ...current, ...updates })), []);
 
   const cancelGeneration = useCallback(() => {
     generationJob.current += 1;
@@ -371,7 +309,7 @@ export function TextToSpeechReaderUtility() {
         previewAudio.src = nextUrl;
         void previewAudio.play().catch(() => setStatus("Voice preview is ready. Press play below to listen."));
       }
-      setStatus(`Preview ready · ${selectedVoice?.name} · ${formatTime(segment.durationSeconds)}`);
+      setStatus(`Preview ready · ${selectedVoice?.name} · ${formatSpeechTime(segment.durationSeconds)}`);
     } catch (error) {
       if (!controller.signal.aborted) setStatus(`Voice preview failed: ${error instanceof Error ? error.message : "unknown error"}`);
     } finally {
@@ -440,10 +378,10 @@ export function TextToSpeechReaderUtility() {
       const url = URL.createObjectURL(wav);
       const anchor = document.createElement("a");
       anchor.href = url;
-      anchor.download = `${extensionlessName(settings.filename)}.wav`;
+      anchor.download = `${extensionlessSpeechFilename(settings.filename)}.wav`;
       anchor.click();
       URL.revokeObjectURL(url);
-      setStatus(`Downloaded ${anchor.download} · ${formatTime(segments.reduce((sum, segment) => sum + (segment.durationSeconds ?? 0), 0))}`);
+      setStatus(`Downloaded ${anchor.download} · ${formatSpeechTime(segments.reduce((sum, segment) => sum + (segment.durationSeconds ?? 0), 0))}`);
     } catch (error) { setStatus(`WAV export failed: ${error instanceof Error ? error.message : "unknown error"}`); }
     finally { setExporting(false); }
   };
@@ -464,7 +402,6 @@ export function TextToSpeechReaderUtility() {
   };
 
   const startSpeedRead = () => { if (!wordsForSpeed.length) return; setSpeedIndex(0); setReadingPlayback("speed-reading"); };
-  const lines = settings.text.split("\n");
   const currentProgress = currentDuration > 0 ? elapsedDuration : 0;
   const generationRtf = diagnostics.lastRealTimeFactor;
   const remainingSeconds = estimatedSeconds > 0 ? Math.max(0, estimatedSeconds - readyDuration) : 0;
@@ -474,7 +411,7 @@ export function TextToSpeechReaderUtility() {
   return <div className="tts-app" aria-busy={!loaded || isGenerating}>
     <section className="tts-workspace" aria-label="Neural text-to-speech studio">
       <header className="tts-heading">
-        <div className="tts-title-lockup"><span className="tts-mark"><AudioLines size={22} aria-hidden="true"/></span><div><p className="tts-eyebrow">LOCAL SPEECH STUDIO</p><h2>Text to speech</h2></div></div>
+        <div className="tts-title-lockup"><span className="tts-mark"><AudioLines size={22} aria-hidden="true"/></span><div><p className="tts-eyebrow">LOCAL SPEECH STUDIO</p><h2>Speech Studio</h2></div></div>
         <span className="tts-local-badge"><span/> Runs on your device</span>
       </header>
       <p className="tts-intro">Turn your writing into natural speech. Your text and audio stay in this browser.</p>
@@ -504,13 +441,13 @@ export function TextToSpeechReaderUtility() {
 
             <div className="tts-timeline">
               <input aria-label="Seek through generated speech" type="range" min={0} max={Math.max(readyDuration, .1)} step={.1} value={Math.min(currentProgress, readyDuration)} onChange={event => seekToTime(Number(event.target.value))} disabled={!readyDuration} />
-              <div className="tts-time-row"><span>{formatTime(currentProgress)}</span><span>{allReady ? formatTime(readyDuration) : `${formatTime(readyDuration)} generated · ${formatTime(Math.max(0, estimatedSeconds - readyDuration))} estimated remaining`}</span></div>
+              <div className="tts-time-row"><span>{formatSpeechTime(currentProgress)}</span><span>{allReady ? formatSpeechTime(readyDuration) : `${formatSpeechTime(readyDuration)} generated · ${formatSpeechTime(Math.max(0, estimatedSeconds - readyDuration))} estimated remaining`}</span></div>
             </div>
             <div className="tts-player-controls">
               <div className="tts-player-transport"><button type="button" onClick={() => seekToTime(0, playback === "playing")} disabled={!readyDuration} aria-label="Restart"><RotateCcw size={16}/></button><button type="button" onClick={() => seekToTime(currentProgress - 10)} disabled={!readyDuration} aria-label="Back 10 seconds"><SkipBack size={17}/><small>10</small></button><button type="button" className="tts-play-button" onClick={() => playback === "playing" ? (audioRef.current?.pause(), setPlayback("paused")) : playGenerated()} disabled={!readyCount} aria-label={playback === "playing" ? "Pause speech" : "Play speech"}>{playback === "playing" ? <Pause size={19} fill="currentColor"/> : <Play size={19} fill="currentColor"/>}</button><button type="button" onClick={() => seekToTime(currentProgress + 10)} disabled={!readyDuration} aria-label="Forward 10 seconds"><SkipForward size={17}/><small>10</small></button></div>
               <label className="tts-volume-control"><Volume2 size={16} aria-hidden="true"/><span className="tts-sr-only">Volume</span><input type="range" min={0} max={1} step={.05} value={volume} onChange={event => setVolume(Number(event.target.value))}/></label>
             </div>
-            <div className="tts-playback-settings"><label>Playback speed<select aria-label="Audio playback speed" value={settings.playbackSpeed} onChange={event => updateSettings({ playbackSpeed: Number(event.target.value) })}>{[.75, 1, 1.25, 1.5, 1.75, 2].map(speed => <option key={speed} value={speed}>{speed}×</option>)}</select></label><label>Output filename<input aria-label="Output filename" value={settings.filename} onChange={event => updateSettings({ filename: event.target.value })} onBlur={() => updateSettings({ filename: extensionlessName(settings.filename) })}/></label><button type="button" className="tts-download-button" onClick={() => void downloadWav()} disabled={!allReady || exporting}>{exporting ? <LoaderCircle size={16} className="tts-spin"/> : <Download size={16}/>}Download WAV</button></div>
+            <div className="tts-playback-settings"><label>Playback speed<select aria-label="Audio playback speed" value={settings.playbackSpeed} onChange={event => updateSettings({ playbackSpeed: Number(event.target.value) })}>{[.75, 1, 1.25, 1.5, 1.75, 2].map(speed => <option key={speed} value={speed}>{speed}×</option>)}</select></label><label>Output filename<input aria-label="Output filename" value={settings.filename} onChange={event => updateSettings({ filename: event.target.value })} onBlur={() => updateSettings({ filename: extensionlessSpeechFilename(settings.filename) })}/></label><button type="button" className="tts-download-button" onClick={() => void downloadWav()} disabled={!allReady || exporting}>{exporting ? <LoaderCircle size={16} className="tts-spin"/> : <Download size={16}/>}Download WAV</button></div>
           </div>
         </section>
 
@@ -526,7 +463,7 @@ export function TextToSpeechReaderUtility() {
           </section>
 
           <section className="tts-panel tts-generate-panel"><div className="tts-panel-heading"><div><h3>Generate</h3><p>Speech is created locally, segment by segment.</p></div></div>
-            <div className="tts-generation-summary"><span>{segments.length ? `${readyCount}/${segments.length} segments` : `${words.toLocaleString()} words`}</span><span>{isGenerating && estimatedRemainingGeneration !== null ? `~${formatTime(estimatedRemainingGeneration)} left` : `~${formatTime(estimatedSeconds)} audio`}</span></div>
+            <div className="tts-generation-summary"><span>{segments.length ? `${readyCount}/${segments.length} segments` : `${words.toLocaleString()} words`}</span><span>{isGenerating && estimatedRemainingGeneration !== null ? `~${formatSpeechTime(estimatedRemainingGeneration)} left` : `~${formatSpeechTime(estimatedSeconds)} audio`}</span></div>
             {progress && <div className="tts-loading-status" aria-live="polite"><LoaderCircle size={15} className="tts-spin"/><span>{progress.phase === "loading-model" ? `Downloading model${progress.progress === undefined ? "…" : ` · ${Math.round(progress.progress)}%`}` : progress.phase === "initializing-model" ? "Initializing model…" : progress.phase === "queued" ? `Waiting in queue${progress.queueDepth ? ` · ${progress.queueDepth} jobs` : ""}` : progress.phase === "generating" ? "Generating speech…" : "Model ready"}</span>{typeof progress.progress === "number" && <progress max={100} value={progress.progress} aria-label="Model download progress"/>}</div>}
             <div className="tts-generate-actions">{isGenerating ? <button type="button" className="tts-primary-button" onClick={cancelGeneration}><Square size={16}/>Cancel generation</button> : <button type="button" className="tts-primary-button" onClick={() => void generateDocument()} disabled={!settings.text.trim() || !compatibility.compatible || allReady}>{failedCount > 0 ? <RotateCcw size={16}/> : allReady ? <Check size={16}/> : <Sparkles size={16}/>}{failedCount > 0 ? "Retry generation" : allReady ? "Speech generated" : readyCount ? "Continue generation" : "Generate speech"}</button>}{readyCount > 0 && !isGenerating && !previewBusy && <button type="button" className="tts-icon-button" aria-label="Unload model to free memory" title="Unload model to free memory" onClick={() => { stopAudio(); unloadSpeechModel(model.id); setStatus("Speech model unloaded to free device memory. Generated audio is kept."); }}><Square size={15}/></button>}</div>
             {failedCount > 0 && <p className="tts-error-note"><CircleAlert size={15}/>{segments.find(segment => segment.status === "error")?.error ?? "A segment could not be generated."}</p>}
@@ -536,35 +473,7 @@ export function TextToSpeechReaderUtility() {
         </aside>
       </div>
 
-      <details className="tts-reading-aids">
-        <summary>Reading aids <span>Device voice, speed reading, and reading ruler</span></summary>
-        <div className="tts-aids-grid">
-          <section>
-            <h3>Device voice reader</h3>
-            <p>This browser voice plays directly and cannot create a downloadable audio file.</p>
-            <div className="tts-aid-controls">
-              <label className="tts-field-label">Device voice<select aria-label="Device speech voice" value={settings.voiceURI} onChange={event => updateSettings({ voiceURI: event.target.value })}><option value="">Browser default</option>{readingVoices.map(voice => <option key={voice.voiceURI} value={voice.voiceURI}>{voice.name} · {voice.lang}{voice.default ? " · default" : ""}</option>)}</select></label>
-              <label className="tts-range-label"><span>Device speech rate <output>{settings.rate.toFixed(1)}×</output></span><input type="range" min="0.6" max="2" step="0.1" value={settings.rate} onChange={event => updateSettings({ rate: Number(event.target.value) })}/></label>
-              <div className="tts-aid-buttons">
-                <button type="button" onClick={startReadingAloud} disabled={!settings.text.trim() || !readingVoices.length}><Play size={14}/>Read with device voice</button>
-                {readingPlayback === "speaking" ? <button type="button" onClick={() => { window.speechSynthesis.pause(); setReadingPlayback("paused"); }}><Pause size={14}/>Pause</button> : readingPlayback === "paused" ? <button type="button" onClick={() => { window.speechSynthesis.resume(); setReadingPlayback("speaking"); }}><Play size={14}/>Resume</button> : null}
-                {readingPlayback !== "idle" && <button type="button" onClick={() => { window.speechSynthesis.cancel(); setReadingPlayback("idle"); }}><Square size={14}/>Stop</button>}
-              </div>
-              {readingPlayback === "speaking" || readingPlayback === "paused" ? <div className="tts-device-follow-along" aria-label="Speech follows the text" aria-live="off"><p>{settings.text.slice(0, position)}<mark>{settings.text.slice(position, position + 90)}</mark>{settings.text.slice(position + 90)}</p></div> : null}
-            </div>
-          </section>
-          <section>
-            <h3>Speed reading and focus</h3>
-            <label className="tts-range-label"><span>Speed reading <output>{settings.speedWpm} WPM</output></span><input type="range" min="100" max="800" step="25" value={settings.speedWpm} onChange={event => updateSettings({ speedWpm: Number(event.target.value) })}/></label>
-            <div className="tts-aid-buttons">
-              <button type="button" onClick={startSpeedRead} disabled={!wordsForSpeed.length}><Play size={14}/>Start speed read</button>
-              {readingPlayback === "speed-reading" ? <button type="button" onClick={() => setReadingPlayback("speed-paused")}><Pause size={14}/>Pause</button> : readingPlayback === "speed-paused" ? <button type="button" onClick={() => setReadingPlayback("speed-reading")}><Play size={14}/>Resume</button> : null}
-              <button type="button" aria-pressed={settings.rulerEnabled} onClick={() => updateSettings({ rulerEnabled: !settings.rulerEnabled })}>Reading ruler {settings.rulerEnabled ? "on" : "off"}</button>
-            </div>
-            {readingPlayback === "speed-reading" || readingPlayback === "speed-paused" ? <div className="tts-speed-stage" aria-live="off"><span>{speedIndex + 1} / {wordsForSpeed.length}</span><strong>{wordsForSpeed[speedIndex] ?? ""}</strong></div> : settings.rulerEnabled && !!settings.text ? <div className="tts-reading-ruler"><div><button type="button" aria-label="Previous line" onClick={() => setRulerLine(line => Math.max(0, line - 1))} disabled={!rulerLine}><ChevronUp size={16}/></button><span>Line {rulerLine + 1} of {readingLineCount(settings.text)}</span><button type="button" aria-label="Next line" onClick={() => setRulerLine(line => Math.min(lines.length - 1, line + 1))} disabled={rulerLine >= lines.length - 1}><ChevronDown size={16}/></button></div><article>{lines.map((line, index) => <p key={index} className={index === rulerLine ? "is-focused" : undefined}>{line || " "}</p>)}</article></div> : null}
-          </section>
-        </div>
-      </details>
+      <SpeechReadingAids settings={settings} updateSettings={updateSettings} voices={readingVoices} playback={readingPlayback} position={position} words={wordsForSpeed} speedIndex={speedIndex} rulerLine={rulerLine} onStartDeviceRead={startReadingAloud} onPauseDeviceRead={() => { window.speechSynthesis.pause(); setReadingPlayback("paused"); }} onResumeDeviceRead={() => { window.speechSynthesis.resume(); setReadingPlayback("speaking"); }} onStopDeviceRead={() => { window.speechSynthesis.cancel(); setReadingPlayback("idle"); }} onStartSpeedRead={startSpeedRead} onPauseSpeedRead={() => setReadingPlayback("speed-paused")} onResumeSpeedRead={() => setReadingPlayback("speed-reading")} onRulerLineChange={setRulerLine}/>
 
       {playback !== "idle" && currentSegment && <div className="tts-live-caption" aria-live="off"><BookOpenIcon/><p>{currentSegment.text}</p></div>}
       <p className="tts-status" role="status" aria-live="polite">{status || (isGenerating ? `Generating ${readyCount} of ${segments.length} segments…` : failedCount ? "Generation paused after an error; completed audio is preserved." : allReady ? "Audio ready for playback and WAV export." : "Ready when you are.")}</p>

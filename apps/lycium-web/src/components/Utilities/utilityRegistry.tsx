@@ -22,7 +22,7 @@ import { GoalTrackerUtility } from "./GoalTracker";
 import { AcademicPlannerUtility } from "./AcademicPlanner";
 import { NotebookUtility } from "./Notebook";
 import { ReferenceManagerUtility } from "./ReferenceManager";
-import { TextToSpeechReaderUtility } from "./TextToSpeechReader";
+import { SpeechReaderUtility } from "./SpeechReader";
 import { GradeTrackerUtility } from "./GradeTracker";
 import { ConceptMapUtility } from "./ConceptMap";
 import { BreakEvenUtility, CompoundInterestUtility, LoanCalculatorUtility, MarginMarkupUtility, NpvUtility } from "./FinanceUtilities";
@@ -98,7 +98,7 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "academic-planner", name: "Academic Planner", description: "Plan a semester calendar for classes, assignment deadlines, and study sessions.", subject: "Study & Teaching", route: "/utilities/academic-planner", icon: AcademicCalendar, component: AcademicPlannerUtility, recommendations: ["practice"] },
   { id: "notebook", name: "Notebook", description: "Write lesson-linked and personal study notes with Cornell, outline, active recall, Feynman, or Markdown formats.", subject: "Study & Teaching", route: "/utilities/notebook", icon: BookOpenText, component: NotebookUtility, recommendations: ["practice"] },
   { id: "reference-manager", name: "Reference Manager", description: "Save and search sources, keep reading notes, and reuse Lycium's citation formatter.", subject: "Study & Teaching", route: "/utilities/reference-manager", icon: BookCopy, component: ReferenceManagerUtility, recommendations: ["practice"] },
-  { id: "text-to-speech-reader", name: "Text-to-Speech Studio", description: "Generate private, on-device neural speech from long passages, preview voices, play audio progressively, and export WAV files.", subject: "Study & Teaching", route: "/utilities/text-to-speech-reader", icon: AudioLines, component: TextToSpeechReaderUtility, recommendations: ["practice"] },
+  { id: "speech-reader", name: "Speech Reader", description: "Quickly turn a short passage into private, on-device neural speech.", subject: "Study & Teaching", route: "/utilities/speech-reader", icon: AudioLines, component: SpeechReaderUtility, recommendations: ["practice"] },
   { id: "grade-tracker", name: "Grade Tracker", description: "Track course grades and credits and calculate a semester GPA.", subject: "Study & Teaching", route: "/utilities/grade-tracker", icon: GraduationCap, component: GradeTrackerUtility, recommendations: ["practice"] },
   { id: "mind-concept-map", name: "Mind Map and Concept Map", description: "Organize study ideas in mind maps or explain them with labeled concept relationships.", subject: "Study & Teaching", route: "/utilities/mind-concept-map", icon: Network, component: ConceptMapUtility, recommendations: ["practice"] },
   { id: "random-picker", name: "Random Picker", description: "Select one random entry from a supplied list of names, questions, or choices.", subject: "Study & Teaching", route: "/utilities/random-picker", icon: Dices, component: RandomPickerUtility, recommendations: ["practice"] },

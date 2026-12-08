@@ -2,7 +2,7 @@
 
 Updated: 2026-12-07
 
-This checklist tracks the continuing tool improvement and public distribution work. The earlier 50 utility expansion is complete; reuse the existing catalog rather than recreating tools. As of 2026-12-07 the registries contain 66 utilities and 10 Studios (76 total); registry counts are the source of truth.
+This checklist tracks the continuing tool improvement and public distribution work. The earlier 50 utility expansion is complete; reuse the existing catalog rather than recreating tools. As of 2026-12-08 the registries contain 66 utilities and 11 Studios (77 total); registry counts are the source of truth.
 
 ## Audit baseline
 
@@ -33,6 +33,35 @@ This checklist tracks the continuing tool improvement and public distribution wo
 - [x] Apply the workflow to this requested directory improvement and registry/sitemap audit.
 - [x] Create one metadata file per registry entry, a compact catalog index, and a checker that detects missing, stale, or orphaned metadata.
 - [x] Add official reference starting points and clearly mark per-tool implementation audits/history as pending instead of inventing findings.
+- [x] Establish the permanent M0–M5 competitive maturity standard in the development guide, skill, and existing per-tool metadata convention; require real implementation and rendered-UX evidence, with `unassessed` as the valid state for unaudited tools.
+
+## Active batch: Speech Studio promotion and compact reader
+
+- [x] Audit shared TTS service, current Kokoro implementation, registry/routes, Quick Tools and current product metadata; confirmed a single Kokoro inference path and no speech recognition implementation.
+- [x] Promote existing TTS to the Studio registry and `/tools/speech`; maintain `/utilities/text-to-speech-reader` with a static-compatible legacy page.
+- [x] Add a compact Speech Reader utility using the same shared service and existing voice preference; do not persist user script text.
+- [x] Record Speech Studio scope, dated primary-source comparison matrix, M2 evidence, gaps, differentiation and advancement conditions in existing metadata.
+- [x] Research the nine named open-source speech repositories at implementation-path level; distinguish application, dependency, model, voice and training licenses; resolve named consumer products against official sources and record uncertainty.
+- [x] Add Supertonic 3 to the shared speech model evaluation queue beside Kokoro, Phonon, Pocket TTS and KittenTTS; do not add a second inference engine before the evaluation.
+- [x] Verify registry metadata parity, typecheck, deterministic tests, and direct Studio, compact Reader, and legacy route coverage.
+- [x] Inspect actual light-theme Studio and compact Reader renders at desktop and mobile widths; verify the legacy Studio URL and responsive layout.
+- [ ] Verify static export, dark theme, keyboard and assistive technology, cancel/retry, voice persistence, and generated WAV playback in the promoted Studio and compact Reader.
+- [ ] Human-review voice quality and pronunciation; measure warm/cold performance and peak memory; update assessment from observed evidence.
+- [ ] Continue Batch B model evaluation only after Batch A acceptance gaps are resolved; preserve Kokoro voice quality.
+
+## Ongoing competitive maturity passes
+
+- [x] Identify core product references in `docs/tool-development.md` and establish per-tool evidence fields in the existing metadata convention.
+- [ ] Review each listed core tool's actual functionality and rendered experience before assigning M0–M5; keep unreviewed tools unassessed.
+- [ ] In each recurring pass, address a high-impact capability, workflow, usability, accessibility, output, performance, or reliability gap and state evidence required to advance maturity.
+- [ ] Verify reference claims against current primary sources, with dated pricing/terms, licenses, and technical constraints.
+
+## Reference-first design and educational workflow coverage
+
+- [x] Establish reference-first visual/interaction review in the development guide, improvement skill, and existing metadata convention; require dated evidence, actual workflow inspection where accessible, and honest access limits.
+- [x] Add an educational workflow gap register to the existing Mini-SaaS roadmap; record cross-tool/external workflows as validated findings or labeled hypotheses, with response type, dependencies, importance, competitive target, and next validation.
+- [ ] Gather direct student/educator evidence for the four starter workflow hypotheses before promoting them into implementation commitments.
+- [ ] Select recurring visual pilots from observed friction, inspect primary reference workflows, implement bounded changes, and verify resulting desktop/mobile/theme renders. Do not infer competitive maturity from layout changes.
 
 ## Active batch: Mini-SaaS Product Initiative roadmap
 
@@ -57,6 +86,8 @@ This checklist tracks the continuing tool improvement and public distribution wo
 - [ ] Continue the prioritized metadata/reference audit across all 76 registered tools; do not infer that a populated metadata file is a substantive UX or license review.
 
 Planning verification (2026-12-07): generated and checked one linked specification for each TOOL-001 through TOOL-050; all 50 IDs have references, dependencies, proposed experience/phases, acceptance direction, status, difficulty, blockers, and next tasks. Registry baseline is 66 utilities + 10 Studios. Research verified official pages for TTS (ElevenLabs), browser ASR feasibility (Transformers.js), captions (Submagic), voice enhancement (Adobe Podcast), background removal (Photoroom), screenshot/mockup (Shots), screen recording (Loom), PDF annotation (Smallpdf), and resume builders (Canva/Resume.io). Other competitors and product-specific model/library licenses remain explicitly unverified. No production product routes or paid services were added.
+
+Speech Studio promotion verification (2026-12-08): `check:tool-metadata` verified 77 registered tools; web TypeScript, LOC guard, diff whitespace check, and the full app Vitest run passed (567 tests). Chrome rendered Speech Studio at `/Lycium/tools/speech`, compact Speech Reader at `/Lycium/utilities/speech-reader`, and the legacy `/Lycium/utilities/text-to-speech-reader` at 1440×900 and 390×844. These checks used the light theme. Static export, dark theme, accessibility interaction, generation/cancel/retry in the promoted routes, and listening remain open. Code-level source review and license qualifications are recorded in Speech Studio metadata; Supertonic is queued but not integrated.
 
 Software discovery and layout pilot verification (2026-12-07): added DS-001–DS-009 and the primary-source evidence protocol. The running app was inspected at default theme, 1440×900 and 390×844. Calculator popup keys are shorter while retaining all controls; Task Manager uses available desktop width and stays stacked on mobile; Molecule Studio retains a full canvas and moves common elements below it without overlap on mobile. The full dark-theme visual review and catalog-wide hands-on implementation audit remain open. `pnpm check:tool-metadata` reports 76 registered tools; `@lycium/web typecheck` passed. The scorecard validator confirms 50 specs and 50 complete 1–5 rows.
 

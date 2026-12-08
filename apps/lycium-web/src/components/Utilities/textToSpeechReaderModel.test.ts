@@ -1,7 +1,23 @@
 import { describe, expect, it } from "vitest";
 import { estimateSpeechMinutes, normalizeTextReaderSettings, readingLineCount, splitReadingWords, splitSpeechIntoChunks } from "./textToSpeechReaderModel";
+import { estimateGeneratedAudioSeconds, extensionlessSpeechFilename, formatSpeechTime } from "./textToSpeechReaderSettings";
+import { formatLectureAudioTime, getLectureSentenceOffsets } from "../ContentView/lectureNarrationFormat";
 
 describe("browser text reader settings", () => {
+  it("formats generated-audio estimates and safe WAV filenames", () => {
+    expect(estimateGeneratedAudioSeconds("one two three", 1)).toBeCloseTo(3 / 175 * 60);
+    expect(estimateGeneratedAudioSeconds("  ", 1)).toBe(0);
+    expect(formatSpeechTime(3661.9)).toBe("61:01");
+    expect(extensionlessSpeechFilename("  lecture draft.wav ")).toBe("lecture-draft");
+    expect(extensionlessSpeechFilename("bad/name?.wav")).toBe("bad-name-");
+  });
+
+  it("keeps lecture sentence offsets aligned with provided or segmented text", () => {
+    expect(getLectureSentenceOffsets("First. Second!", [0, 8])).toEqual([0, 8]);
+    expect(getLectureSentenceOffsets("First. Second!")).toEqual([0, 7]);
+    expect(formatLectureAudioTime(65.9)).toBe("1:05");
+  });
+
   it("normalizes saved text, voice, and a supported speech rate", () => {
     expect(normalizeTextReaderSettings({ text: "Read this", voiceURI: "en-test", rate: 1.4 })).toEqual({ text: "Read this", voiceURI: "en-test", rate: 1.4, speedWpm: 300, rulerEnabled: false });
     expect(normalizeTextReaderSettings({ text: "x".repeat(20_050), rate: 8 }).text).toHaveLength(20_050);

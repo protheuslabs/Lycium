@@ -1,4 +1,4 @@
-import { Activity, Atom, BookOpenCheck, FlaskConical, Hexagon, Layers3, PenTool, Presentation, CircleDot } from "lucide-react";
+import { Activity, Atom, AudioLines, BookOpenCheck, FlaskConical, Hexagon, Layers3, PenTool, Presentation, CircleDot } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { UTILITY_REGISTRY } from "../Utilities/utilityRegistry";
 
@@ -16,6 +16,7 @@ export const STUDIO_REGISTRY: StudioEntry[] = [
   { id: "blackboard", name: "Blackboard", description: "Draw and arrange scientific illustrations.", subject: "Creative", route: "/tools/blackboard", classification: "studio", icon: PenTool },
   { id: "slideshow", name: "Slideshow", description: "Build presentations with scientific illustrations.", subject: "Creative", route: "/tools/slideshow", classification: "studio", icon: Presentation },
   { id: "practice", name: "Practice Studio", description: "Build focused practice sessions.", subject: "Learning", route: "/tools/practice", classification: "studio", icon: BookOpenCheck },
+  { id: "text-to-speech-reader", name: "Speech Studio", description: "Produce long-form neural narration with on-device voices and downloadable audio.", subject: "Audio", route: "/tools/speech", classification: "studio", icon: AudioLines },
 ];
 
 export const UTILITY_ENTRIES = UTILITY_REGISTRY.map(item => ({ ...item, classification: "utility" as const }));

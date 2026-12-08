@@ -20,6 +20,8 @@ import {
   getTargetBufferedAudioSeconds,
 } from "../../runtime/lectureNarrationBuffer";
 import "./lectureNarration.css";
+import LectureNarrationDiagnostics from "./LectureNarrationDiagnostics";
+import { formatLectureAudioTime, getLectureSentenceOffsets } from "./lectureNarrationFormat";
 
 type Props = {
   slideId: string;
@@ -40,13 +42,6 @@ type Props = {
 export type LecturePlaybackHandle = { togglePlayback: () => boolean; restart: () => void; seekSentence: (index: number) => void };
 
 export const LECTURE_PLAYBACK_RATES = [0.75, 1, 1.25, 1.5] as const;
-function formatTime(seconds: number) {
-  const value = Math.max(0, Math.floor(seconds));
-  return Math.floor(value / 60) + ":" + String(value % 60).padStart(2, "0");
-}
-function milliseconds(value: number | null) {
-  return value === null ? "—" : value >= 1000 ? (value / 1000).toFixed(2) + " s" : Math.round(value) + " ms";
-}
 
 const LectureNarrationControls = forwardRef<LecturePlaybackHandle, Props>(function LectureNarrationControls({
   slideId, script, upcomingSegments = [], hasNext, onNext, onSentenceChange, sentenceStarts, onProgress, onWordRangeChange,
@@ -86,15 +81,7 @@ const LectureNarrationControls = forwardRef<LecturePlaybackHandle, Props>(functi
   const prefetchedText = useRef(new Set<string>());
   const crossSlidePrefetchedText = useRef(new Set<string>());
 
-  const sentenceOffsets = useMemo(() => {
-    if (sentenceStarts?.length) return sentenceStarts;
-    if (!script) return [];
-    if (typeof Intl.Segmenter === "function") return Array.from(
-      new Intl.Segmenter(undefined, { granularity: "sentence" }).segment(script), part => part.index,
-    );
-    return [0, ...Array.from(script.matchAll(/[.!?]\s+/g), match => match.index + match[0].length)]
-      .filter(offset => offset < script.length);
-  }, [script, sentenceStarts]);
+  const sentenceOffsets = useMemo(() => getLectureSentenceOffsets(script, sentenceStarts), [script, sentenceStarts]);
 
   const sentenceText = useCallback((index: number) => script.slice(
     sentenceOffsets[index] ?? 0,
@@ -446,7 +433,7 @@ const LectureNarrationControls = forwardRef<LecturePlaybackHandle, Props>(functi
 
   const controls = {
     play: <button type="button" className="lecture-narration-play" aria-label={buffering ? "Buffering narration" : playing ? "Pause lecture" : "Play lecture"} aria-pressed={playing} disabled={!script.trim()} onClick={togglePlayback}>{buffering ? <LoaderCircle className="lecture-narration-spinner" size={18} aria-hidden="true"/> : playing ? <Pause size={18}/> : <Play size={18}/>}</button>,
-    time: audioDuration > 0 ? <span className="lecture-narration-time" aria-live="off">Sentence {activeSentence + 1} · {formatTime(audioTime)}</span> : null,
+    time: audioDuration > 0 ? <span className="lecture-narration-time" aria-live="off">Sentence {activeSentence + 1} · {formatLectureAudioTime(audioTime)}</span> : null,
   };
   const realTimeFactor = diagnostics.lastGenerationMs !== null && diagnostics.lastAudioDurationSeconds !== null
     ? getNarrationRealTimeFactor(diagnostics.lastGenerationMs, diagnostics.lastAudioDurationSeconds, rate) : null;
@@ -501,25 +488,7 @@ const LectureNarrationControls = forwardRef<LecturePlaybackHandle, Props>(functi
       <button type="button" onClick={retryKokoro}>Retry Kokoro</button>
       {"speechSynthesis" in window && <button type="button" onClick={chooseDeviceVoice}>Use device voice</button>}
     </div>}
-    {process.env.NODE_ENV === "development" && <details className="lecture-narration-diagnostics">
-      <summary>Narration diagnostics</summary>
-      <dl>
-        <dt>Backend / precision</dt><dd>{diagnostics.backend} · {diagnostics.precision}</dd>
-        <dt>Model load / download / init</dt><dd>{milliseconds(diagnostics.modelLoadMs)} / {milliseconds(diagnostics.downloadMs)} / {milliseconds(diagnostics.initializationMs)}</dd>
-        <dt>Queue / inference / packing</dt><dd>{milliseconds(diagnostics.lastQueueWaitMs)} / {milliseconds(diagnostics.lastGenerationMs)} / {milliseconds(diagnostics.lastAudioPackMs)}</dd>
-        <dt>Generated audio / RTF</dt><dd>{diagnostics.lastAudioDurationSeconds?.toFixed(2) ?? "—"} s / {realTimeFactor?.toFixed(3) ?? "—"}</dd>
-        <dt>Segments / total audio / inference</dt><dd>{diagnostics.generatedSegments} / {diagnostics.totalAudioSeconds.toFixed(1)} s / {milliseconds(diagnostics.totalGenerationMs)}</dd>
-        <dt>Backend changes / prefetch used</dt><dd>{diagnostics.backendChanges} / {diagnostics.prefetchedSegmentsUsed} (cross-slide {diagnostics.crossSlidePrefetchUsed})</dd>
-        <dt>Seek-cancelled segments</dt><dd>{diagnostics.seekAbortedSegments}</dd>
-        <dt>Sentence boundary waits</dt><dd>{diagnostics.sentenceBoundaryWaitCount} · avg {diagnostics.sentenceBoundaryWaitCount ? (diagnostics.sentenceBoundaryWaitMs / diagnostics.sentenceBoundaryWaitCount).toFixed(0) : "0"} ms · max {diagnostics.sentenceBoundaryWaitMaxMs.toFixed(0)} ms</dd>
-        <dt>Slide boundary waits</dt><dd>{diagnostics.slideBoundaryWaitCount} · avg {diagnostics.slideBoundaryWaitCount ? (diagnostics.slideBoundaryWaitMs / diagnostics.slideBoundaryWaitCount).toFixed(0) : "0"} ms · max {diagnostics.slideBoundaryWaitMaxMs.toFixed(0)} ms</dd>
-        <dt>Audio preparation</dt><dd>{milliseconds(audioPreparationMs)}</dd>
-        <dt>Queue / ready audio</dt><dd>{diagnostics.queueDepth} queued / {diagnostics.bufferedAudioSeconds.toFixed(1)} s</dd>
-        <dt>Cache hits / cancelled / timeouts</dt><dd>{diagnostics.cacheHits} / {diagnostics.cancellations} / {diagnostics.timeouts}</dd>
-        <dt>Fallback reason</dt><dd>{diagnostics.fallbackReason ?? "None"}</dd>
-      </dl>
-      <p>Target ready audio: {BASE_NARRATION_BUFFER_SECONDS}s base; initial segment is generated before playback. Renderer memory measurement is unavailable in this browser build.</p>
-    </details>}
+    {process.env.NODE_ENV === "development" && <LectureNarrationDiagnostics diagnostics={diagnostics} audioPreparationMs={audioPreparationMs} realTimeFactor={realTimeFactor} baseBufferSeconds={BASE_NARRATION_BUFFER_SECONDS}/>}
   </>;
 });
 

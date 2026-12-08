@@ -80,6 +80,10 @@ describe("Quick Tools preferences and tool classification", () => {
     }
     expect(TOOL_REGISTRY.length).toBeGreaterThan(UTILITY_REGISTRY.length);
     expect(getUtility("element-lookup")?.route).toBe("/utilities/element-lookup");
+    expect(getUtility("speech-reader")?.route).toBe("/utilities/speech-reader");
+    expect(getUtility("speech-reader")?.name).toBe("Speech Reader");
+    expect(TOOL_REGISTRY.find(item => item.id === "text-to-speech-reader")?.route).toBe("/tools/speech");
+    expect(TOOL_REGISTRY.find(item => item.id === "text-to-speech-reader")?.name).toBe("Speech Studio");
     expect(getContextualUtilityIds(["molecule"])).toEqual(expect.arrayContaining(["scientific-calculator", "unit-converter", "element-lookup"]));
     expect(getContextualUtilityIds(["orvane"])).toEqual(expect.arrayContaining(["scientific-calculator", "unit-converter"]));
     expect(getContextualUtilityIds(["molecule"]).every(id => ids.includes(id))).toBe(true);

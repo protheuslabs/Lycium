@@ -8,6 +8,10 @@ Use the [software discovery source registry](../../software-discovery-sources.md
 
 During a substantive per-tool review, list only capabilities that matter to that tool’s agreed user journey and mark each with one of these states: `implemented`, `partial`, `missing`, `improve`, `not applicable`, `research`, or `intentionally excluded`. Link implemented/partial claims to code paths or acceptance evidence; for missing/improve items state the user impact and next action; for research state the unresolved evidence; for intentional exclusions record the boundary and reason. Do not fill matrices by guessing from a route or marketing description. Existing entries without a reviewed matrix remain pending until selected in the prioritized audit.
 
+## Reference-first design review
+
+For a substantial redesign, add a concise `Design reference review` to the existing tool metadata: primary and optional secondary product reference, implementation reference if relevant, dated URLs, observed interaction/layout patterns, desktop/mobile evidence or access limitations, current Lycium friction, prioritized change, and actual post-change verification. Inspect the real product workflow where accessible; cite documentation as documentation, not as proof of hands-on UI behavior. Link retained screenshots only when captured in the repository or other durable workspace location. Keep product-category findings in these tool records or their existing `TOOL-###` specs; do not create a parallel design scorecard.
+
 ## Index
 
 | Tool | Type | Subject | Priority | Metadata |
@@ -76,7 +80,8 @@ During a substantive per-tool review, list only capabilities that matter to that
 | [Academic Planner](academic-planner.md) | utility | Study & Teaching | Medium | implemented |
 | [Notebook](notebook.md) | utility | Study & Teaching | Flagship candidate | reviewed |
 | [Reference Manager](reference-manager.md) | utility | Study & Teaching | Flagship candidate | reviewed |
-| [Text-to-Speech Studio](text-to-speech-reader.md) | utility | Study & Teaching | Flagship candidate | implementation in progress |
+| [Speech Studio](text-to-speech-reader.md) | studio | Audio | Flagship candidate | implementation in progress; maturity M2 |
+| [Speech Reader](speech-reader.md) | utility | Study & Teaching | Standard | implementation in progress; compact access to shared Speech Studio service |
 | [Random Picker](random-picker.md) | utility | Study & Teaching | High | cataloged; implementation audit pending |
 | [Compound Interest Calculator](compound-interest.md) | utility | Business & Finance | Standard | cataloged; implementation audit pending |
 | [Loan Calculator](loan-calculator.md) | utility | Business & Finance | Standard | cataloged; implementation audit pending |
@@ -106,6 +111,10 @@ Reference links are starting points, not endorsement or permission to reuse code
 - Noisli documents independent sound layers and saved combinations; compare the workflow while keeping Lycium audio procedurally generated and local.
 
 ## Audit state
+
+## Competitive maturity records
+
+For every core tool, include a `Competitive maturity assessment` in its metadata. Use `M0`–`M5` only when supported by a dated implementation and rendered-UX review; otherwise write `unassessed`. Include scope/workflows, primary and secondary references, a workflow capability matrix, evidence, capability/usability/performance gaps, differentiation, prioritized tasks, and explicit advancement conditions. The assessment belongs beside the tool's existing audit and improvement history, not in a separate maturity database. The checklist and discovery workflow govern review cadence. The first assessments remain `unassessed` for core products whose actual workflow/render has not been reviewed; cataloging is not an assessment.
 
 - Every registered entry must have a metadata file and appear in the index; registry counts are checked by `pnpm check:tool-metadata`.
 - Registry identity and route fields are copied from the current source registry as of 2026-12-07; run the metadata coverage check after registry changes.

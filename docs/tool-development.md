@@ -9,7 +9,38 @@ Record new tool proposals in the [studio and utility backlog](tool-backlog.md).
 
 Use the [software discovery source registry](software-discovery-sources.md) as an ongoing lead source for product opportunities, competitor references, and open-source implementation approaches. Discovery is not backlog approval: check for overlap, learner demand, differentiation, local feasibility, license, cost, and maintenance before scheduling work. Put dated, source-linked findings in the current tool's metadata or the relevant `TOOL-###` product specification; verify important claims against primary sources.
 
+## Competitive maturity standard
+
+Lycium's long-term objective is for core tools to become credible alternatives to dedicated products in their defined scope. Use the existing per-tool metadata and recurring improvement workflow; do not create a second tracking system or infer maturity from deployment, feature count, or passing tests.
+
+Use these maturity levels only after reviewing real functionality and the user experience:
+
+- **M0 Proposed** — scope is proposed; a usable product workflow is not implemented.
+- **M1 Functional** — the primary workflow works, but the tool is not yet independently useful or dependable enough for regular use.
+- **M2 Independently useful** — users can complete a meaningful task without relying on another Lycium product; important polish or reliability gaps remain.
+- **M3 Polished and reliable** — core workflows, output quality, accessibility, responsive layout, and failure handling are verified for the stated scope.
+- **M4 Competitive** — evidence shows the defined workflows and outcomes are credible against established dedicated software; major capability, usability, performance, and reliability gaps are closed or intentionally differentiated.
+- **M5 Leading in scope** — repeated comparative evidence demonstrates a leading outcome in a clearly bounded product scope.
+
+For core tools, metadata should record primary and secondary references, scope and core workflows, a capability comparison, the maturity level **or `unassessed`**, evidence and review date, capability/UX/performance gaps, differentiation, prioritized work, and the conditions for the next level. `unassessed` is required until an actual implementation and rendered experience have been reviewed. Keep comparisons source-linked and dated; label unverified details and time-sensitive restrictions. Each improvement pass should choose a consequential gap that advances the next maturity condition, then record actual verification and remaining limits.
+
+## Reference-first product and visual review
+
+Before a substantial tool redesign, choose a primary product reference for the same user workflow, a secondary reference when useful, and an implementation reference only when a code/library decision is involved. Inspect current first-party documentation and, where accessible, the actual rendered interface while completing a representative workflow; a marketing page or screenshot alone is not interaction evidence. Record the review date, URLs, access limits, observed layout and control patterns, desktop/mobile behavior, and the specific Lycium gap in that tool's existing metadata or `TOOL-###` spec. Use screenshots only when they are actually captured and retained; never invent their location or imply a reference was tested when it was inaccessible.
+
+Translate useful patterns to Lycium's workflow and design tokens without copying branding, proprietary code, or assets. Review standalone, Quick Tools, and embedded surfaces separately where applicable. Make a bounded change, inspect the resulting populated/active state at relevant desktop/mobile sizes and themes, and do one refinement pass if the concrete target remains unmet. Record what changed, evidence actually checked, limitations, and the next prioritized gap. Keep layout decisions grounded in the task: avoid nested framing, oversized type, excessive copy, or controls that obscure active work when the current render shows that cost. Do not redesign the catalog in one batch or mark a tool mature from visual polish alone.
+
+Initial competitive references are hypotheses to verify through the discovery workflow: Text-to-Speech (Speechify, ElevenLabs, NaturalReader), Speech-to-Text (TurboScribe, Otter, Descript), Orvane (Desmos, GeoGebra), Flashcards (Quizlet, Anki), Blackboard (Excalidraw, Miro, tldraw), Slideshow (PowerPoint, Google Slides, Gamma), Molecule Studio (MolView, Avogadro), Practice Studio (ALEKS, MyLab, Khan Academy), Task Manager (Todoist, TickTick), Concept Map (XMind, MindMeister), and Notebook (Notion, OneNote, Obsidian). Do not treat this list as endorsement, feature parity, or a requirement to copy these products.
+
+For speech specifically, keep production and reading workflows distinct where that improves usability. Evaluate neural voice quality, model choice and hardware fit, document import/OCR, synchronized reading, history/bookmarks, long-form editing, multi-voice production, export, offline availability, accessibility, and cross-tool handoffs against actual user journeys. Place each capability in Speech Studio, Library Reader, compact Speech Reader, or an existing product according to its workflow.
+
 For the 50-product mini-SaaS initiative, use the [initiative roadmap](mini-saas-product-initiative.md) and its [individual product specifications](mini-saas/products/). These proposals extend or compose existing tools where overlap is documented. Do not add a product route merely because it appears in the backlog; implement only a bounded, verified user workflow with approved dependencies.
+
+## Educational workflow coverage
+
+The long-term product objective is to reduce unnecessary external handoffs across learning, teaching, research, productivity, and educational content creation through real value, not lock-in. During recurring research and improvement cycles, record observed or user-reported workflow gaps in the existing [initiative roadmap](mini-saas-product-initiative.md) or the relevant existing tool metadata/spec. For each gap capture the task and affected users, external tools used, current Lycium alternative and limits, candidate response (improve an existing tool, add a tool, connect existing capabilities, or integrate an external service), required shared capabilities, strategic priority, competitive quality target, evidence/confidence, and next validation.
+
+Prefer improving or composing existing Lycium capabilities. Add a new product only when the workflow has distinct independent value and no existing product can serve it without distortion. External integrations must preserve user choice, portability, privacy, and cost approval boundaries. Treat coverage as a prioritized portfolio goal, not a mandate to implement every conceivable task; do not equate more routes with better coverage.
 
 ## Adding a utility
 

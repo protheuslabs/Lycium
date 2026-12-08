@@ -1,3 +1,5 @@
+import { createKokoroCacheKey, readCachedKokoroSegment, writeCachedKokoroSegment } from "./browserKokoroAudioCache";
+
 export type KokoroProgress = {
   phase: "loading-model" | "initializing-model" | "queued" | "generating" | "ready";
   progress?: number;
@@ -139,46 +141,14 @@ type InFlightGeneration = {
   progressSubscribers: Set<(progress: KokoroProgress) => void>;
 };
 
-const CACHE_NAME = "lycium-speech-kokoro-v1";
-const MODEL_ID = "onnx-community/Kokoro-82M-v1.0-ONNX";
 export const KOKORO_LECTURE_DEFAULT_VOICE = "af_bella";
-const MAX_CACHED_SEGMENTS = 180;
-const MAX_CACHED_AUDIO_BYTES = 64 * 1024 * 1024;
+const MODEL_ID = "onnx-community/Kokoro-82M-v1.0-ONNX";
 let worker: Worker | null = null;
 let activeRequestId: number | null = null;
 let nextId = 0;
 const pending = new Map<number, PendingRequest>();
 const pendingLoads = new Map<number, { resolve: () => void; reject: (error: Error) => void; onProgress?: (progress: KokoroProgress) => void; signal?: AbortSignal; onAbort: () => void }>();
 const inFlight = new Map<string, InFlightGeneration>();
-
-async function cacheKey(text: string, voice: string, speed: number, backend: Backend, precision: Precision) {
-  if (!globalThis.crypto?.subtle || typeof location === "undefined") return null;
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${MODEL_ID}\0${voice}\0${speed}\0${backend}\0${precision}\0${text}`));
-  const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
-  return new Request(new URL(`/.lycium-cache/kokoro/${hash}`, location.origin));
-}
-
-async function trimCache(cache: Cache) {
-  const keys = await cache.keys();
-  const entries = await Promise.all(keys.map(async request => {
-    const response = await cache.match(request);
-    const audioBytes = Number(response?.headers.get("x-lycium-audio-bytes") ?? 0);
-    return {
-      request,
-      timestamp: Number(response?.headers.get("x-lycium-cached-at") ?? 0),
-      bytes: audioBytes > 0 ? audioBytes : (await response?.blob())?.size ?? 0,
-    };
-  }));
-  entries.sort((left, right) => left.timestamp - right.timestamp);
-  let totalBytes = entries.reduce((total, entry) => total + entry.bytes, 0);
-  let count = entries.length;
-  for (const entry of entries) {
-    if (count <= MAX_CACHED_SEGMENTS && totalBytes <= MAX_CACHED_AUDIO_BYTES) break;
-    await cache.delete(entry.request);
-    count -= 1;
-    totalBytes -= entry.bytes;
-  }
-}
 
 function getWorker() {
   if (worker) return worker;
@@ -427,34 +397,13 @@ export async function getBrowserKokoroNarration(
   const speed = options.speed ?? 1;
   if (!KOKORO_VOICE_IDS.includes(voice as typeof KOKORO_VOICE_IDS[number])) throw new Error(`Unsupported Kokoro voice: ${voice}`);
   if (!Number.isFinite(speed) || speed < 0.5 || speed > 2) throw new Error("Kokoro speech speed must be between 0.5 and 2.");
-  const key = await cacheKey(script, voice, speed, options.backend ?? "auto", options.precision ?? "fp32").catch(() => null);
-  if (options.useCache !== false && key && "caches" in globalThis) {
-    try {
-      const cache = await caches.open(CACHE_NAME);
-      const saved = await cache.match(key);
-      if (saved) {
-        const duration = Number(saved.headers.get("x-lycium-duration-seconds"));
-        const generationMs = Number(saved.headers.get("x-lycium-generation-ms") ?? 0);
-        const device = saved.headers.get("x-lycium-device") === "webgpu" ? "webgpu" : "wasm";
-        const savedPrecision = saved.headers.get("x-lycium-precision") || "q8";
-        if (Number.isFinite(duration) && duration > 0) {
-          diagnostics.cacheHits += 1;
-          publishDiagnostics();
-          return {
-            audio: await saved.blob(),
-            durationSeconds: duration,
-            generationMs: Number.isFinite(generationMs) && generationMs > 0 ? generationMs : 0,
-            queueWaitMs: 0,
-            audioPackMs: 0,
-            device,
-            precision: savedPrecision,
-            cached: true,
-          };
-        }
-        await cache.delete(key);
-      }
-    } catch {
-      // Storage restrictions should disable the cache, not local inference.
+  const key = await createKokoroCacheKey(script, voice, speed, options.backend ?? "auto", options.precision ?? "fp32").catch(() => null);
+  if (options.useCache !== false && key) {
+    const saved = await readCachedKokoroSegment(key);
+    if (saved) {
+      diagnostics.cacheHits += 1;
+      publishDiagnostics();
+      return saved;
     }
   }
   if (options.signal?.aborted) throw new DOMException("Narration request was cancelled.", "AbortError");
@@ -477,29 +426,10 @@ export async function getBrowserKokoroNarration(
     created.promise = generateInWorker(script, controller.signal, progress => {
       for (const subscriber of created.progressSubscribers) subscriber(progress);
     }, options.priority, options.backend, options.precision, voice, speed).then(segment => {
-      if (options.useCache !== false && key && "caches" in globalThis) {
+      if (options.useCache !== false && key) {
         // Return usable audio immediately. Cache writes/eviction are best effort
         // and must not stall the player's segment boundary.
-        void (async () => {
-          try {
-            const cache = await caches.open(CACHE_NAME);
-            await cache.put(key, new Response(segment.audio, { headers: {
-              "content-type": segment.audio.type || "audio/wav",
-              "x-lycium-cached-at": String(Date.now()),
-              "x-lycium-duration-seconds": String(segment.durationSeconds),
-              "x-lycium-device": segment.device,
-              "x-lycium-precision": segment.precision,
-              "x-lycium-audio-bytes": String(segment.audio.size),
-              "x-lycium-generation-ms": String(segment.generationMs),
-              "x-lycium-queue-wait-ms": String(segment.queueWaitMs),
-              "x-lycium-audio-pack-ms": String(segment.audioPackMs),
-            } }));
-            await trimCache(cache);
-          } catch {
-            // Browser storage is opportunistic; a quota/cache failure must not
-            // discard audio that has already been generated successfully.
-          }
-        })();
+        writeCachedKokoroSegment(key, segment);
       }
       return segment;
     });
