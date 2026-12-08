@@ -4,11 +4,11 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import ToolWorkspaceHeader from "../Tools/ToolWorkspaceHeader";
 import "../Tools/toolFrame.css";
-import { checkPracticeAnswer, generateProblem, parsePracticeConfig, practiceCatalog, type PracticeConfig } from "./practiceEngine";
+import { checkPracticeAnswer, generateProblem, getProgressiveHints, parsePracticeConfig, practiceCatalog, type PracticeConfig } from "./practiceEngine";
 import { Equation, EquationChoices, QuantityCard } from "./PracticeInteractions";
 import PracticeInteraction from "./PracticeInteraction";
 import type { ConversionFamily } from "./conversionRuntime";
-import { emptyWork, normalizePracticeSession, readSession, SESSION_KEY, startSession, type Attempt, type PracticeWork } from "./practiceSession";
+import { emptyWork, groupMissedPractice, missedPracticeQueue, normalizePracticeSession, readSession, SESSION_KEY, startMissedReview, startSession, type Attempt, type PracticeWork } from "./practiceSession";
 import { useSupabaseCourseAuth } from "../../hooks/useSupabaseCourseAuth";
 import { hostedSupabaseLearnerRecordsRepository } from "../../runtime/supabaseLearnerRecordsRepository";
 import "./practice.css";
@@ -110,8 +110,11 @@ export default function PracticeWorkspace({ standaloneHref }: { standaloneHref?:
     }
   }, [auth.session, ready, preview, session]);
 
-  const skill = session.skills[session.index % session.skills.length];
-  const seed = (session.seed + session.index) >>> 0;
+  const scheduled = session.reviewQueue?.[session.index];
+  const skill = scheduled
+    ? session.skills.find(item => item.id === scheduled.skillId) ?? session.skills[0]
+    : session.skills[session.index % session.skills.length];
+  const seed = scheduled?.seed ?? ((session.seed + session.index) >>> 0);
   useEffect(() => {
     setDraft(format(skill));
     setSeedDraft(String(seed));
@@ -178,9 +181,17 @@ export default function PracticeWorkspace({ standaloneHref }: { standaloneHref?:
         url.searchParams.delete("setup");
         window.history.replaceState(null, "", url);
       }}>Start practice</button>
-      </section> : finished ? <section className="practice-prompt"><h2>Session results</h2>
+      </section> : finished ? <section className="practice-results">
+        <div className="practice-results-heading"><p>Session complete</p><h2>Session results</h2></div>
         <p>{session.length && !session.ended ? `${session.completed} of ${session.length} problems solved` : `${session.completed} problems solved`}</p>
         <p>{session.attempts.filter(attempt => attempt.result === "incorrect").length} incorrect checks · {session.attempts.filter(attempt => attempt.assisted).length} assisted checks</p>
+        {groupMissedPractice(session).length > 0 && <section className="practice-review" aria-label="Review missed concepts">
+          <h3>Review missed concepts</h3>
+          <ul>{groupMissedPractice(session).map(group => <li key={group.skillId}>
+            <div><strong>{group.title}</strong><span>{group.category} · {group.count} missed {group.count === 1 ? "problem" : "problems"}</span></div>
+          </li>)}</ul>
+          <button className="practice-primary" type="button" onClick={() => setSession(startMissedReview(session, missedPracticeQueue(session)))}>Retry missed problems</button>
+        </section>}
         <Link href="/practice">Choose another skill</Link>
       </section> : <Problem skill={skill} seed={seed} mode={session.mode} work={session.work}
         position={session.index + 1} length={session.length} completed={session.completed}
@@ -208,7 +219,8 @@ function Problem({ skill, seed, mode, work, position, length, completed, update,
       update={update} onNext={onNext} />;
   }
   const problem = generateProblem(skill, seed);
-  const { operation, answer, feedback, hint, solution } = work;
+  const hints = getProgressiveHints(skill, problem);
+  const { operation, answer, feedback, solution } = work;
   const independent = mode === "independent";
   const calculations = problem.steps;
   const total = independent ? 1 : calculations?.length ?? 2;
@@ -257,6 +269,7 @@ function Problem({ skill, seed, mode, work, position, length, completed, update,
         }, { ...attempt(final ? "answer" : "calculation", answer, result), stepId: calculation?.id });
       }
     }}>
+      <div className="practice-answer-area" aria-label="Your work"><h3>Your work</h3>
       {chooseEquation && <EquationChoices value={operation} onChange={value => update({ operation: value })} symbols={skill.symbols} />}
       {!done && !chooseEquation && <label>{calculation?.label ?? "Calculate the result"}
         <small>Round to {calculation?.decimals ?? skill.answer.decimals} decimal places.</small>
@@ -264,13 +277,19 @@ function Problem({ skill, seed, mode, work, position, length, completed, update,
       </label>}
       {!done && <button className="practice-primary" type="submit" disabled={chooseEquation ? !operation : !answer.trim()}>{step + 1 < total ? "Check step" : "Check answer"}</button>}
       <p role="status">{feedback}</p>
+      </div>
     </form>
     <div className="practice-actions">
-      {!done && <button type="button" aria-expanded={hint} onClick={() => update({ hint: !hint, assisted: true })}>Hint</button>}
+      {!done && <button type="button" aria-expanded={work.hintLevel > 0} disabled={work.hintLevel >= hints.length}
+        onClick={() => update({ hint: true, hintLevel: Math.min(work.hintLevel + 1, hints.length), assisted: true })}>
+        {work.hintLevel >= hints.length ? "All hints shown" : `Show hint ${work.hintLevel + 1} of ${hints.length}`}
+      </button>}
       <button type="button" aria-expanded={solution} onClick={() => update({ solution: !solution, assisted: true })}>Worked solution</button>
       <button type="button" onClick={onNext}>{position === length ? "Finish session" : done ? "Next problem" : "Skip problem"}</button>
     </div>
-    {hint && <p>{skill.hint}</p>}
+    {work.hintLevel > 0 && <ul className="practice-hints" aria-live="polite">
+      {hints.slice(0, work.hintLevel).map((item, index) => <li className="practice-hint" key={`${index}-${item}`}>{item}</li>)}
+    </ul>}
     {solution && (calculations ? <ol>{calculations.map(item => <li key={item.id}>{item.label}: {item.explanation} ≈ {item.expected} {item.unit}</li>)}</ol> :
       <p>{skill.hint} {problem.given} {problem.symbol} {problem.factor} ≈ {problem.expected} {skill.answer.unit}.</p>)}
   </section>
@@ -286,6 +305,7 @@ function ConversionPracticeProblem({ skill, seed, mode, work, position, length, 
   update: (patch: Partial<PracticeWork>, attempt?: Attempt) => void; onNext: () => void;
 }) {
   const problem = generateProblem(skill, seed);
+  const hints = getProgressiveHints(skill, problem);
   const interaction = problem.interactions[Math.min(work.step, problem.interactions.length - 1)];
   const done = work.step >= problem.interactions.length;
   const interactionWork = work.interactionData[interaction.id] ?? work.interactionData.legacy ?? { response: "", feedback: "", status: "idle" as const };
@@ -300,6 +320,7 @@ function ConversionPracticeProblem({ skill, seed, mode, work, position, length, 
       <p>{problem.prompt}</p>
       {problem.equation && <p className="practice-math practice-equation">{problem.equation}</p>}
     </header>
+    <section className="practice-answer-area" aria-label="Your work"><h3>Your work</h3>
     {problem.interactions.slice(0, work.step).map(previous => {
       const previousWork = work.interactionData[previous.id] ?? (previous.id === problem.interactions[0].id ? work.interactionData.legacy : undefined);
       return previousWork ? <PracticeInteraction key={previous.id} interaction={previous} partIndex={problem.interactions.indexOf(previous)} serialized={previousWork.response}
@@ -325,17 +346,22 @@ function ConversionPracticeProblem({ skill, seed, mode, work, position, length, 
           stepId: interaction.id, response, result: correct ? "correct" : "incorrect", assisted: work.assisted,
         });
       }} />}
-    {!done && mode === "guided" && <div className="practice-active-assistance"><button type="button" onClick={() => update({ hint: !work.hint, assisted: true })}>Hint</button></div>}
+    {!done && mode === "guided" && <div className="practice-active-assistance"><button type="button" aria-expanded={work.hintLevel > 0}
+      disabled={work.hintLevel >= hints.length}
+      onClick={() => update({ hint: true, hintLevel: Math.min(work.hintLevel + 1, hints.length), assisted: true })}>
+      {work.hintLevel >= hints.length ? "All hints shown" : `Show hint ${work.hintLevel + 1} of ${hints.length}`}
+    </button></div>}
     {!done && problem.interactions.slice(work.step + 1).length > 0 && <ol className="practice-upcoming-parts" aria-label="Remaining problem parts">
       {problem.interactions.slice(work.step + 1).map(part => <li key={part.id}>{part.prompt}</li>)}
     </ol>}
+    </section>
     <div className="practice-actions">
       {skill.metadata?.workedSolution && <button type="button" onClick={() => update({ solution: !work.solution, assisted: true })}>Worked solution</button>}
       <button type="button" onClick={onNext}>{position === length ? "Finish session" : done ? "Next problem" : "Skip problem"}</button>
     </div>
-    {mode === "guided" && work.hint && !done && <p>{skill.metadata?.hints[work.step] ?? (interaction.type === "conversion-chain"
-      ? `Arrange the factors so every intermediate unit and species cancels, leaving only ${interaction.target.unit} ${interaction.target.species}.`
-      : "Use the quantities established in the earlier parts, then check your reasoning and units.")}</p>}
+    {mode === "guided" && work.hintLevel > 0 && !done && <ul className="practice-hints" aria-live="polite">
+      {hints.slice(0, work.hintLevel).map((item, index) => <li className="practice-hint" key={`${index}-${item}`}>{item}</li>)}
+    </ul>}
     {work.solution && skill.metadata?.workedSolution && <p>{skill.metadata.workedSolution}</p>}
   </section>;
 }

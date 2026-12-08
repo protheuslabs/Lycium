@@ -108,6 +108,24 @@
 .practice-focused .practice-prompt h2 { margin-block: .7rem .45rem; font-size: clamp(1.15rem, 2vw, 1.4rem); }
 .practice-focused .practice-prompt > p:not(.practice-equation) { margin-block: .35rem; }
 .practice-focused .practice-prompt progress { height: .3rem; margin-block: .55rem 1rem; }
+.practice-focused .practice-answer-area {
+  margin-block: 1.1rem;
+  padding: clamp(.85rem, 2vw, 1.1rem);
+  border-radius: .8rem;
+  background: color-mix(in srgb, var(--lycium-color-text) 4%, transparent);
+}
+.practice-focused .practice-answer-area > h3 { margin: 0 0 .8rem; font-size: .9rem; }
+.practice-focused .practice-hint { padding: .75rem .85rem; border-left: 3px solid var(--lycium-color-accent); background: var(--lycium-color-accent-soft); border-radius: 0 .5rem .5rem 0; }
+.practice-focused .practice-results { display: grid; gap: .7rem; padding: clamp(1rem, 3vw, 1.5rem); border-radius: 1rem; background: var(--lycium-color-surface); }
+.practice-results-heading p { margin: 0; color: var(--lycium-color-accent); font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.practice-results-heading h2 { margin: .3rem 0 0; }
+.practice-results > p { margin: 0; color: var(--lycium-color-text-muted); }
+.practice-review { display: grid; gap: .65rem; margin-block: .5rem; padding-top: .8rem; border-top: 1px solid var(--lycium-color-border); }
+.practice-review h3 { margin: 0; font-size: 1rem; }
+.practice-review ul { display: grid; gap: .4rem; margin: 0; padding: 0; list-style: none; }
+.practice-review li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .7rem .8rem; border-radius: .6rem; background: color-mix(in srgb, var(--lycium-color-text) 4%, transparent); }
+.practice-review li div { display: grid; gap: .2rem; }
+.practice-review li span { color: var(--lycium-color-text-muted); font-size: .8rem; }
 .practice-equation {
   display: grid;
   place-items: center;

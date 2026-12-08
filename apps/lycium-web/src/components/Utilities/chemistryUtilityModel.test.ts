@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { balanceEquation, calculateMolarity, molarMass, moleMass, solveDilution } from "./chemistryUtilityModel";
+import { balanceEquation, calculateMassMolarity, calculateMolarity, molarMass, moleMass, reactionAtomCountComparison, solveDilution } from "./chemistryUtilityModel";
 
 describe("molar mass utility", () => {
   it("calculates common formulas using shared chemistry data", () => {
@@ -20,6 +20,12 @@ describe("equation balancer utility", () => {
   it("returns an explicit error for malformed or unsolvable equations", () => {
     expect(balanceEquation("not an equation")).toHaveProperty("error");
     expect(balanceEquation("H2 -> H2 + O2")).toHaveProperty("error");
+  });
+  it("shows entered element imbalances alongside conserved balanced counts", () => {
+    expect(reactionAtomCountComparison("H2 + O2 -> H2O",[2,1,2])).toEqual([
+      {element:"H",enteredReactants:2,enteredProducts:2,balancedReactants:4,balancedProducts:4},
+      {element:"O",enteredReactants:2,enteredProducts:1,balancedReactants:2,balancedProducts:2},
+    ]);
   });
 });
 
@@ -45,6 +51,10 @@ describe("molarity utility", () => {
   it("rejects zero or invalid volume and negative amount", () => {
     expect(() => calculateMolarity(1, 0)).toThrow();
     expect(() => calculateMolarity(-1, 1)).toThrow();
+  });
+  it("derives molarity directly from formula and solute mass", () => {
+    expect(calculateMassMolarity("NaCl",29.22,1).molarity).toBeCloseTo(0.5,4);
+    expect(()=>calculateMassMolarity("H2O",-1,1)).toThrow("non-negative");
   });
 });
 

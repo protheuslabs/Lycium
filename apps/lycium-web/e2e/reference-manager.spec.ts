@@ -16,6 +16,18 @@ test("Reference Manager saves searchable sources and formats them locally", asyn
   await manager.getByRole("button", { name: "Save reference" }).click();
   await expect(manager.getByRole("status")).toHaveText("Reference saved on this device.");
   await expect(manager.getByLabel("Formatted citation")).toContainText("Lovelace, A., & Turing, A.");
+  await manager.getByLabel("Filter collection").selectOption("__all__");
+  await manager.getByLabel("New collection name").fill("Research project");
+  await manager.getByRole("button", { name: "Create collection" }).click();
+  await manager.getByLabel("Filter collection").selectOption("__all__");
+  await manager.getByLabel("Select Notes on the Analytical Engine").check();
+  await manager.getByLabel("Add selection to collection").selectOption({ label: "Research project" });
+  await manager.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(manager.getByLabel("Filter collection")).toContainText("Research project · 1");
+  await page.getByLabel("Bibliography export format").selectOption("RIS");
+  const bibliographyDownload = page.waitForEvent("download");
+  await manager.getByRole("button", { name: "Export" }).click();
+  expect((await bibliographyDownload).suggestedFilename()).toMatch(/\.ris$/);
   await manager.getByLabel("Citation style").selectOption("MLA");
   await expect(manager.getByLabel("Formatted citation")).toContainText("Notes on the Analytical Engine");
   await manager.getByRole("button", { name: "Copy citation" }).click();
@@ -31,6 +43,7 @@ test("Reference Manager saves searchable sources and formats them locally", asyn
   await expect(page.locator(".reference-manager").getByLabel("Citation style")).toHaveValue("MLA");
   await expect.poll(() => page.locator(".reference-manager").evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
   await page.screenshot({ path: `test-results/reference-manager-dark-${page.viewportSize()?.width}.png`, fullPage: true });
+  await manager.getByLabel("Select Notes on the Analytical Engine").uncheck();
   await page.locator(".reference-manager").getByRole("button", { name: "Delete" }).click();
   await expect(page.locator(".reference-manager").getByText("No saved references yet.")).toBeVisible();
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("lycium-reference-manager-v1") || "{}").references.length)).toBe(0);

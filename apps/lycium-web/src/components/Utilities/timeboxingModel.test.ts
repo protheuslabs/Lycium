@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addTimebox, DEFAULT_TIMEBOX_DATA, formatTimeboxMinute, parseTimeInput, removeTimebox, selectTimeboxes, toggleTimebox } from "./timeboxingModel";
+import { addTimebox, DEFAULT_TIMEBOX_DATA, formatTimeboxMinute, moveTimebox, parseTimeInput, removeTimebox, selectTimeboxes, toggleTimebox } from "./timeboxingModel";
 
 const block = (id: string, startMinute: number, endMinute: number, date = "2026-12-08") => ({ id, title: `Block ${id}`, date, startMinute, endMinute, done: false });
 
@@ -23,5 +23,13 @@ describe("timeboxing model", () => {
     expect(parseTimeInput("25:30")).toBeNull();
     expect(parseTimeInput("09:80")).toBeNull();
     expect(formatTimeboxMinute(13 * 60 + 5)).toBe("1:05 PM");
+  });
+
+  it("moves blocks while preserving duration and rejecting collisions or out-of-day moves", () => {
+    const data = addTimebox(addTimebox(DEFAULT_TIMEBOX_DATA, block("a", 540, 600)), block("b", 660, 720));
+    const moved = moveTimebox(data, "a", 600);
+    expect(moved.blocks[0]).toMatchObject({ id: "a", startMinute: 600, endMinute: 660 });
+    expect(moveTimebox(data, "a", 630)).toBe(data);
+    expect(moveTimebox(data, "a", 1400)).toBe(data);
   });
 });

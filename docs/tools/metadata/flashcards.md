@@ -54,8 +54,16 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 ## Improvement history
 
-No per-tool history was reconstructed before this metadata baseline. Record only meaningful, verified improvements here; include date, problem, evidence/reference, verification, remaining limit, and next candidate.
+- **2026-12-08 — Deck management, Learn mode, and optional neural pronunciation.** Actual desktop and mobile review showed the deck picker needed compact grid browsing and clearer actions, while the study path needed a typed-answer loop. Added list/grid deck browsing with card totals, FSRS due counts and direct Study/Edit actions; Learn mode normalizes typed text, checks before reveal and queues missed cards for one targeted pass without changing FSRS scheduling; added opt-in Kokoro voices through the shared speech service, lazy generation, and a 12-item temporary in-memory audio URL cache. Browser speech remains the default until neural mode is explicitly enabled. Evidence: desktop browser interaction verified grid/list switching, counts, Study action, wrong-answer feedback, targeted retry and completion; 390px render verified the mobile deck picker and a now-stacked Flashcards header. A visually found absolute-title collision was fixed in a Flashcards-scoped mobile override. All 577 web unit tests, TypeScript, the 77-tool metadata parity check, and `git diff --check` pass. The Playwright runner cannot bind its configured `127.0.0.1:5001` web server (`listen EPERM`); equivalent primary flows were checked in the running browser, but automated browser tests did not execute. Kokoro’s model was not downloaded or acoustically evaluated in this pass; the verified acceptance is that it stays opt-in and lazy, not that pronunciation quality was validated. Next: evaluate actual Kokoro pronunciation/performance on sample cards and continue remaining first-cycle items.
 
 ## Next review
 
 Inspect the actual desktop and mobile tool, light and dark themes, primary interaction, direct route, embedded/Quick Tools presentation when applicable, persistence, accessibility, and existing tests. Choose one bounded improvement only when evidence supports it.
+
+## Competitive refinement candidates — first cycle
+
+These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
+
+- [x] Deck management redesign — Improve deck browsing with a list/grid toggle, card counts, due-review indicators and clearer study actions.
+- [x] Learn mode — Add typed-answer practice followed by targeted repetition of incorrect answers. Reuse the existing study and scheduling models.
+- [x] Neural pronunciation — Integrate the shared speech service as an optional pronunciation source rather than relying entirely on stock browser voices. Generate audio lazily and cache it.

@@ -8,6 +8,11 @@ test("ambient mixer restores independent levels and saved presets", async ({ pag
   await page.goto("/Lycium/utilities/ambient-sound-mixer");
   const mixer = page.getByRole("region", { name: "Ambient sound mixer", exact: true });
   await expect(mixer).toBeVisible();
+  const rainToggle = mixer.getByRole("button", { name: "Turn on Rain" });
+  await rainToggle.click();
+  await expect(mixer.getByRole("button", { name: "Turn off Rain" })).toHaveAttribute("aria-pressed", "true");
+  await expect(mixer.getByRole("slider", { name: "Rain volume" })).toHaveValue("35");
+  await mixer.getByRole("button", { name: "Stop all sounds" }).click();
   const rain = mixer.getByRole("slider", { name: "Rain volume" });
   const brownNoise = mixer.getByRole("slider", { name: "Brown noise volume" });
   await rain.focus();

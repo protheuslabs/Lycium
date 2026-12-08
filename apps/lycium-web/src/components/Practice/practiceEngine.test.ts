@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkPracticeAnswer, generateProblem, parsePracticeConfig, practiceCatalog, type LegacyPracticeConfig } from "./practiceEngine";
+import { checkPracticeAnswer, generateProblem, getProgressiveHints, parsePracticeConfig, practiceCatalog, type LegacyPracticeConfig } from "./practiceEngine";
 
 describe("practice generation", () => {
   it("reproduces problems from exported settings and seed", () => {
@@ -31,5 +31,20 @@ describe("practice generation", () => {
     expect(checkPracticeAnswer("2.50e-1", "0.25")).toBe("correct");
     expect(checkPracticeAnswer("0.26", "0.25")).toBe("incorrect");
     expect(checkPracticeAnswer("0.25 mol", "0.25")).toBe("invalid");
+  });
+
+  it("reveals deterministic staged hints without including the generated answer", () => {
+    const skill = practiceCatalog.find((item): item is LegacyPracticeConfig => item.version !== 3)!;
+    const problem = generateProblem(skill, 42);
+    const hints = getProgressiveHints(skill, problem);
+    expect(hints).toHaveLength(2);
+    expect(hints[0]).toBe(skill.hint);
+    expect(hints[1]).toContain(String(problem.given));
+    expect(hints[1]).not.toContain(problem.expected);
+
+    const authored = practiceCatalog.find(item => item.version === 3);
+    if (authored?.version === 3) {
+      expect(getProgressiveHints(authored, generateProblem(authored, 42))).toEqual(authored.metadata?.hints);
+    }
   });
 });

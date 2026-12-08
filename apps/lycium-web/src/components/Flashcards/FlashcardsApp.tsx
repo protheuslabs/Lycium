@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
-import { BookOpen, Ellipsis, HelpCircle, Library, Palette, Pencil, Plus, Search, Trash2, Upload } from "lucide-react";
+import { BookOpen, Ellipsis, Grid2X2, HelpCircle, Library, List, Palette, Pencil, Plus, Search, Trash2, Upload } from "lucide-react";
 import dynamic from "next/dynamic";
 import ToolFrame from "../Tools/ToolFrame";
 import ToolWorkspaceHeader from "../Tools/ToolWorkspaceHeader";
@@ -14,6 +14,7 @@ import FlashcardDeckPicker from "./FlashcardDeckPicker";
 import FlashcardImportDialog from "./FlashcardImportDialog";
 import FlashcardBackupActions from "./FlashcardBackupActions";
 import SandboxFileActions from "../Sandbox/SandboxFileActions";
+import { reviewAvailability } from "./spacedReview";
 import "./flashcards.css";
 
 const SpacedReviewPanel = dynamic(() => import("./SpacedReviewPanel"), { loading: () => <p role="status">Opening daily review…</p> });
@@ -24,6 +25,7 @@ export default function FlashcardsApp() {
   const [mode, setMode] = useState<"study" | "review" | "cards">("study");
   const [importing, setImporting] = useState(false), [focused, setFocused] = useState(false);
   const [query, setQuery] = useState("");
+  const [deckLayout, setDeckLayout] = useState<"list" | "grid">("list");
   const [message, setMessage] = useState("");
   const store = snapshot?.store;
   const activeId = selectedId ?? store?.decks[0]?.id;
@@ -82,21 +84,25 @@ export default function FlashcardsApp() {
         {!store ? <main id="fc-main" className="fc-loading" aria-busy="true"><Library size={24} /><p>Opening your decks…</p></main> : <>
           <div className="flashcards-layout">
             <aside className="flashcards-sidebar" id="fc-sidebar" aria-label="Flashcard decks">
-              <div className="fc-sidebar-top"><h2>My decks <span>{store.decks.length}</span></h2><button className="fc-icon" onClick={createDeck} aria-label="Create deck"><Plus size={18} /></button></div>
+              <div className="fc-sidebar-top"><h2>My decks <span>{store.decks.length}</span></h2><div className="fc-sidebar-actions"><div className="fc-deck-view-switch" role="group" aria-label="Deck layout"><button className="fc-icon" aria-label="List view" aria-pressed={deckLayout === "list"} onClick={() => setDeckLayout("list")}><List size={16}/></button><button className="fc-icon" aria-label="Grid view" aria-pressed={deckLayout === "grid"} onClick={() => setDeckLayout("grid")}><Grid2X2 size={16}/></button></div><button className="fc-icon" onClick={createDeck} aria-label="Create deck"><Plus size={18} /></button></div></div>
               {store.decks.length > 3 && <label className="fc-search"><Search size={15} /><input type="search" aria-label="Find a deck" placeholder="Find a deck" value={query} onChange={(event) => setQuery(event.target.value)} /></label>}
-              <div className="fc-deck-list">{store.decks.filter((item) => item.title.toLocaleLowerCase().includes(query.toLocaleLowerCase())).map((item) => <div key={item.id} className={"fc-deck-entry" + (item.id === activeId ? " is-selected" : "")}>
+              <div className={"fc-deck-list" + (deckLayout === "grid" ? " is-grid" : "")}>{store.decks.filter((item) => item.title.toLocaleLowerCase().includes(query.toLocaleLowerCase())).map((item) => {
+                const dueCount = reviewAvailability(item, store.schedules ?? {}, new Date()).due.length;
+                const title = item.title || "Untitled deck";
+                return <div key={item.id} className={"fc-deck-entry" + (item.id === activeId ? " is-selected" : "")}>
                 <button className="fc-deck-item" aria-current={item.id === activeId ? "true" : undefined} onClick={() => selectDeck(item.id)}>
-                  <span className="fc-deck-marker" style={{ backgroundColor: item.color ?? DECK_COLORS[0].value }} /><span><strong>{item.title || "Untitled deck"}</strong><small>{item.cards.length} {item.cards.length === 1 ? "card" : "cards"}</small></span>
+                  <span className="fc-deck-marker" style={{ backgroundColor: item.color ?? DECK_COLORS[0].value }} /><span><strong>{title}</strong><small>{item.cards.length} {item.cards.length === 1 ? "card" : "cards"}</small><small className={dueCount ? "fc-deck-due is-due" : "fc-deck-due"}>{dueCount} due</small></span>
                 </button>
-                <button className="fc-icon fc-deck-edit" aria-label={item.id === activeId && mode === "cards" ? "Study deck" : `Edit ${item.title || "untitled deck"}`} title={item.id === activeId && mode === "cards" ? "Study deck" : "Edit deck"} onClick={() => selectDeck(item.id, item.id === activeId && mode === "cards" ? "study" : "cards")}>{item.id === activeId && mode === "cards" ? <BookOpen size={15} /> : <Pencil size={15} />}</button>
-              </div>)}</div>
+                <button className="fc-icon fc-deck-study" aria-label={`Study ${title}`} title={`Study ${title}`} onClick={() => selectDeck(item.id, "study")}><BookOpen size={15}/><span>Study</span></button>
+                <button className="fc-icon fc-deck-edit" aria-label={item.id === activeId && mode === "cards" ? "Study deck" : `Edit ${title}`} title={item.id === activeId && mode === "cards" ? "Study deck" : "Edit deck"} onClick={() => selectDeck(item.id, item.id === activeId && mode === "cards" ? "study" : "cards")}>{item.id === activeId && mode === "cards" ? <BookOpen size={15} /> : <Pencil size={15} />}</button>
+              </div>})}</div>
               {!store.decks.length && <p className="fc-sidebar-empty">Your decks will appear here. Start with your own notes or a sample.</p>}
               <div className="fc-sidebar-bottom"><button className="fc-text-button" onClick={() => setImporting(true)}><Upload size={15} /> Import a deck</button><p><span className="fc-save-dot" />{snapshot.writable ? "Saved on this browser" : "Changes kept in memory"}</p><small>Export a backup to take your decks with you.</small></div>
             </aside>
 
             <main id="fc-main" tabIndex={-1} className="flashcards-main">
               {!deck ? <section className="fc-welcome"><span className="fc-welcome-icon"><BookOpen size={30} /></span><p className="fc-eyebrow">Make room for what matters</p><h2>Learn it. Recall it. Keep it.</h2><p>A focused place for your questions, definitions, and discoveries. Create a deck or bring in the notes you already have.</p><div className="fc-centered-actions"><button className="fc-button fc-primary" onClick={createDeck}><Plus size={17} /> Create a deck</button><button className="fc-button" onClick={() => setImporting(true)}><Upload size={16} /> Import notes</button></div><button className="fc-text-button" onClick={addStarter}>Try a chemistry sample →</button></section> : <>
-                <FlashcardDeckPicker decks={store.decks} selectedId={deck.id} onSelect={selectDeck} onCreate={createDeck} />
+                <FlashcardDeckPicker decks={store.decks} schedules={store.schedules ?? {}} layout={deckLayout} onLayoutChange={setDeckLayout} selectedId={deck.id} onSelect={selectDeck} onCreate={createDeck} />
                 {mode === "cards" && <div className="fc-deck-heading">
                   {mode !== "cards" ? <div className="fc-deck-summary"><h2>{deck.title || "Untitled deck"}</h2>{deck.description && <p>{deck.description}</p>}</div> :
                     <div className="fc-deck-title-fields"><label className="sr-only" htmlFor="fc-deck-title">Deck title</label><input id="fc-deck-title" className="fc-title-input" value={deck.title} placeholder="Untitled deck" maxLength={200} onChange={(event) => updateDeck({ ...deck, title: event.target.value })} onBlur={() => { if (!deck.title.trim()) updateDeck({ ...deck, title: "Untitled deck" }); }} /><label className="sr-only" htmlFor="fc-deck-description">Deck description</label><input id="fc-deck-description" className="fc-description-input" value={deck.description} maxLength={2000} placeholder="Add a description to your deck" onChange={(event) => updateDeck({ ...deck, description: event.target.value })} /></div>}

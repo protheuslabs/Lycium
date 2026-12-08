@@ -52,3 +52,9 @@ No per-tool history was reconstructed before this metadata baseline. Record only
 ## Next review
 
 Inspect the actual desktop and mobile tool, light and dark themes, primary interaction, direct route, embedded/Quick Tools presentation when applicable, persistence, accessibility, and existing tests. Choose one bounded improvement only when evidence supports it.
+
+## Competitive refinement candidates — first cycle
+
+These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
+
+- [x] Add reverse calculation mode for required selling price from cost and desired margin. Reuses finance input/output conventions; validates target margin below 100%. Browser review verified the $100 cost / 20% margin result and rejection at 100%; model and TypeScript checks pass.

@@ -36,6 +36,13 @@ export function calculateMarginAndMarkup(revenue: number, cost: number) {
   return { profit, marginPercent: revenue === 0 ? null : profit / revenue * 100, markupPercent: cost === 0 ? null : profit / cost * 100 };
 }
 
+export function requiredSellingPrice(cost: number, targetMarginPercent: number) {
+  if (![cost, targetMarginPercent].every(Number.isFinite) || cost < 0 || targetMarginPercent < 0 || targetMarginPercent >= 100) throw new Error("Cost must be nonnegative and target margin must be from 0% up to (but not including) 100%.");
+  const price = cost / (1 - targetMarginPercent / 100);
+  if (!Number.isFinite(price)) throw new Error("Required selling price is outside the supported numeric range.");
+  return { price, profit: price - cost };
+}
+
 export function calculateNpv(cashFlowsInput: string, discountRatePercent: number) {
   const cashFlows = cashFlowsInput.split(/[\s,;]+/).filter(Boolean).map(Number);
   if (!cashFlows.length || cashFlows.length > 1000 || cashFlows.some(value => !Number.isFinite(value))) throw new Error("Enter 1 to 1,000 finite cash flows, starting with the amount at time 0.");

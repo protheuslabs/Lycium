@@ -52,3 +52,9 @@ No per-tool history was reconstructed before this metadata baseline. Record only
 ## Next review
 
 Inspect the actual desktop and mobile tool, light and dark themes, primary interaction, direct route, embedded/Quick Tools presentation when applicable, persistence, accessibility, and existing tests. Choose one bounded improvement only when evidence supports it.
+
+## Competitive refinement candidates — first cycle
+
+These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
+
+- [x] Add adjustable reading-speed presets for careful study, normal reading and public speaking. Each preset updates the existing reading-rate control; the normal, careful and public-speaking values remain explicit estimates and can still be edited. Verified on desktop/mobile.

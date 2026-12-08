@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { CalendarDays, Check, Clock3, Trash2 } from "lucide-react";
-import { addTimebox, DEFAULT_TIMEBOX_DATA, formatTimeboxMinute, parseTimeInput, removeTimebox, selectTimeboxes, toggleTimebox } from "./timeboxingModel";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { CalendarDays, Check, Clock3, Trash2, ChevronDown, ChevronUp } from "lucide-react";
+import { addTimebox, DEFAULT_TIMEBOX_DATA, formatTimeboxMinute, moveTimebox, parseTimeInput, removeTimebox, selectTimeboxes, toggleTimebox } from "./timeboxingModel";
 import type { TimeboxData } from "./timeboxingModel";
 
 const STORAGE_KEY = "lycium-timeboxes-v1";
@@ -25,6 +25,7 @@ export function TimeboxingPlannerUtility() {
   const [start, setStart] = useState("09:00");
   const [end, setEnd] = useState("10:00");
   const [error, setError] = useState("");
+  const drag = useRef<{id:string;y:number;start:number}|null>(null);
   useEffect(() => { setData(readTimeboxes()); try { setDate(localStorage.getItem(SELECTED_DATE_KEY) || today()); } catch { setDate(today()); } setLoaded(true); }, []);
   useEffect(() => { if (loaded) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch { /* Remain usable in this session if storage is unavailable. */ } } }, [data, loaded]);
   useEffect(() => { if (loaded) { try { localStorage.setItem(SELECTED_DATE_KEY, date); } catch { /* Keep the selected day for this session. */ } } }, [date, loaded]);
@@ -39,9 +40,11 @@ export function TimeboxingPlannerUtility() {
     if (next === data) { setError("That time overlaps another block, or the title is empty."); return; }
     setData(next); setTitle(""); setError("");
   };
+  const shiftBlock=(id:string,delta:number)=>{const block=blocks.find(item=>item.id===id);if(!block)return;const next=moveTimebox(data,id,block.startMinute+delta);if(next===data){setError("That move overlaps another block or falls outside this day.");return;}setData(next);setError("");};
+  const finishDrag=(event:React.PointerEvent<HTMLLIElement>)=>{const active=drag.current;if(!active||active.id!==event.currentTarget.dataset.blockId)return;const delta=Math.round((event.clientY-active.y)/15)*15;drag.current=null;if(delta===0)return;const next=moveTimebox(data,active.id,active.start+delta);if(next===data)setError("That move overlaps another block or falls outside this day.");else{setData(next);setError("");}};
 
   return <section className="timeboxing-planner" aria-label="Timeboxing Planner" aria-busy={!loaded}>
-    <header><div><span><CalendarDays size={18}/> Daily timebox</span><p>Give focused work a place in your day. Blocks on the same day cannot overlap.</p></div></header>
+    <header><div><span><CalendarDays size={18}/> Daily timebox</span><p>Drag a block to move it in 15-minute steps, or use its move buttons. Blocks on the same day cannot overlap.</p></div></header>
     <label className="timeboxing-date"><span>Planning day</span><input aria-label="Planning day" type="date" value={date} onChange={event => setDate(event.target.value)}/></label>
     <form className="timeboxing-form" onSubmit={addBlock}>
       <label><span>Task or activity</span><input aria-label="Task or activity" placeholder="Read chapter 4" value={title} onChange={event => setTitle(event.target.value)} required maxLength={100}/></label>
@@ -50,7 +53,7 @@ export function TimeboxingPlannerUtility() {
       <button type="submit">Add time block</button>
     </form>
     {error && <p className="timeboxing-error" role="alert">{error}</p>}
-    {!loaded ? <p role="status">Loading your plan…</p> : blocks.length === 0 ? <div className="timeboxing-empty"><Clock3 size={20}/><p>No blocks planned for this day yet.</p></div> : <ol className="timeboxing-list" aria-live="polite">{blocks.map(block => <li key={block.id} className={block.done ? "is-done" : ""}><button type="button" className="timeboxing-complete" aria-label={`${block.done ? "Reopen" : "Complete"} ${block.title}`} aria-pressed={block.done} onClick={() => setData(current => toggleTimebox(current, block.id))}>{block.done && <Check size={14}/>}</button><div><strong>{block.title}</strong><span>{formatTimeboxMinute(block.startMinute)}–{formatTimeboxMinute(block.endMinute)}</span></div><button type="button" className="timeboxing-delete" aria-label={`Delete ${block.title}`} onClick={() => setData(current => removeTimebox(current, block.id))}><Trash2 size={15}/></button></li>)}</ol>}
+    {!loaded ? <p role="status">Loading your plan…</p> : blocks.length === 0 ? <div className="timeboxing-empty"><Clock3 size={20}/><p>No blocks planned for this day yet.</p></div> : <div className="timeboxing-day-scroll"><div className="timeboxing-day-view" aria-label={`Schedule for ${date}`}><div className="timeboxing-hour-gutter" aria-hidden="true">{Array.from({length:24},(_,hour)=><span key={hour} style={{top:`${hour*60}px`}}>{formatTimeboxMinute(hour*60)}</span>)}</div><ol className="timeboxing-day-blocks" aria-label="Scheduled time blocks">{blocks.map(block=><li key={block.id} data-block-id={block.id} onPointerDown={event=>{if((event.target as HTMLElement).closest("button"))return;drag.current={id:block.id,y:event.clientY,start:block.startMinute};event.currentTarget.setPointerCapture(event.pointerId);}} onPointerUp={finishDrag} onPointerCancel={()=>{drag.current=null;}} className={block.done ? "is-done" : ""} style={{top:`${block.startMinute}px`,height:`${Math.max(block.endMinute-block.startMinute,38)}px`}}><div className="timeboxing-day-block-heading"><span>{formatTimeboxMinute(block.startMinute)}–{formatTimeboxMinute(block.endMinute)}</span><div><button type="button" className="timeboxing-move" aria-label={`Move ${block.title} 15 minutes earlier`} onClick={()=>shiftBlock(block.id,-15)}><ChevronUp size={14}/></button><button type="button" className="timeboxing-move" aria-label={`Move ${block.title} 15 minutes later`} onClick={()=>shiftBlock(block.id,15)}><ChevronDown size={14}/></button><button type="button" className="timeboxing-complete" aria-label={`${block.done ? "Reopen" : "Complete"} ${block.title}`} aria-pressed={block.done} onClick={() => setData(current => toggleTimebox(current, block.id))}>{block.done && <Check size={14}/>}</button><button type="button" className="timeboxing-delete" aria-label={`Delete ${block.title}`} onClick={() => setData(current => removeTimebox(current, block.id))}><Trash2 size={14}/></button></div></div><strong>{block.title}</strong></li>)}</ol></div></div>}
     <footer>Plans are saved on this device and are not synced with course schedules or Pomodoro tasks.</footer>
   </section>;
 }

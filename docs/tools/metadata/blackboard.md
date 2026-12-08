@@ -67,3 +67,11 @@ No per-tool history was reconstructed before this metadata baseline. Record only
 ## Next review
 
 Inspect the actual desktop and mobile tool, light and dark themes, primary interaction, direct route, embedded/Quick Tools presentation when applicable, persistence, accessibility, and existing tests. Choose one bounded improvement only when evidence supports it.
+
+## Competitive refinement candidates — first cycle
+
+These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
+
+- [ ] Contextual properties — Consolidate object-specific controls into an inspector that changes according to selection. Give the canvas more usable space.
+- [ ] Shape recognition — Optionally convert roughly drawn circles, rectangles, arrows and straight lines into editable geometric objects.
+- [ ] Alignment assistance — Add visible object-alignment guides and snapping between objects, not merely snapping to the background grid.

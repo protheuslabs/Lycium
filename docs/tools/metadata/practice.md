@@ -59,8 +59,16 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 ## Improvement history
 
-No per-tool history was reconstructed before this metadata baseline. Record only meaningful, verified improvements here; include date, problem, evidence/reference, verification, remaining limit, and next candidate.
+2026-12-08: Added cumulative, deterministic staged hints for legacy and authored problems, plus session-end missed-concept groups that retry the exact saved skill/seed queue. Refined the problem workspace with a clear “Your work” area and a lighter distinct surface. Verified a live guided session revealed both hints, recorded an incorrect equation choice, grouped the missed concept, and retried the identical generated problem; deterministic hint/session tests passed, TypeScript passed, and desktop/mobile renders were reviewed with no 375px horizontal overflow. Remaining limit: concept grouping uses authored topic/category and retry repeats the same generated values; broader diagnostic classification needs richer error taxonomy.
 
 ## Next review
 
 Inspect the actual desktop and mobile tool, light and dark themes, primary interaction, direct route, embedded/Quick Tools presentation when applicable, persistence, accessibility, and existing tests. Choose one bounded improvement only when evidence supports it.
+
+## Competitive refinement candidates — first cycle
+
+These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
+
+- [x] Progressive hints — Add deterministic, staged hints that guide students through solving a problem without immediately revealing the answer.
+- [x] Mistake review — At the end of a session, group missed problems by concept or error type and offer a targeted retry session.
+- [x] Practice workspace refinement — Give the problem, answer interaction and working area distinct visual roles. Reduce unnecessary containers and secondary controls.

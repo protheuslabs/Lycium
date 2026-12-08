@@ -52,3 +52,9 @@ No per-tool history was reconstructed before this metadata baseline. Record only
 ## Next review
 
 Inspect the actual desktop and mobile tool, light and dark themes, primary interaction, direct route, embedded/Quick Tools presentation when applicable, persistence, accessibility, and existing tests. Choose one bounded improvement only when evidence supports it.
+
+## Competitive refinement candidates — first cycle
+
+These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
+
+- [x] Add a simple visual comparison of initial solution, added solvent and final solution volume. The calculated volume case visualizes the solved initial/final mixture volumes and derives the added-solvent remainder; the comparison is omitted when volumes cannot be represented as nonnegative solvent addition. Verified on desktop/mobile.

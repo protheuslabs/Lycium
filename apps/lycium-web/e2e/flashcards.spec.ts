@@ -29,6 +29,72 @@ test("completes, restarts, and reviews only this round's missed cards", async ({
   await expect(page.getByLabel("Study cards")).toContainText("Needs review (0)");
 });
 
+test("typed-answer Learn mode checks answers then repeats only the missed card", async ({ page }) => {
+  await sample(page);
+  await page.getByRole("button", { name: "Switch to typed-answer Learn mode" }).click();
+  await expect(page.getByRole("button", { name: "Switch to flip-card mode" })).toHaveAttribute("aria-pressed", "true");
+
+  await page.getByLabel("Type your answer").fill("The number of protons in its nucleus");
+  await page.getByRole("button", { name: "Check answer" }).click();
+  await expect(page.locator(".fc-typed-feedback")).toContainText("matches");
+  await page.getByRole("button", { name: "Know it — mark known" }).click();
+
+  await page.getByLabel("Type your answer").fill("not sure");
+  await page.getByRole("button", { name: "Check answer" }).click();
+  await expect(page.locator(".fc-typed-feedback")).toContainText("Compare your response");
+  await page.getByRole("button", { name: "Still learning — move to review" }).click();
+
+  await page.getByLabel("Type your answer").fill("H2O");
+  await page.getByRole("button", { name: "Check answer" }).click();
+  await expect(page.locator(".fc-typed-feedback")).toContainText("matches");
+  await page.getByRole("button", { name: "Know it — mark known" }).click();
+  await expect(page.locator(".fc-round-progress")).toContainText("/ 1 graded");
+  await expect(page.locator(".fc-card-prompt")).toContainText("pH");
+
+  await page.getByLabel("Type your answer").fill("The acidity or basicity of an aqueous solution");
+  await page.getByRole("button", { name: "Check answer" }).click();
+  await page.getByRole("button", { name: "Know it — mark known" }).click();
+  await expect(page.getByRole("heading", { name: "Targeted practice complete" })).toBeVisible();
+});
+
+test("deck list and grid expose counts, due indicators, and direct study actions", async ({ page }) => {
+  await sample(page);
+  const mobile = (page.viewportSize()?.width ?? 1280) < 800;
+  if (mobile) {
+    const header = page.locator(".flashcards-header");
+    const back = await header.locator(".tool-workspace-back").boundingBox();
+    const title = await header.locator("h1").boundingBox();
+    const actions = await header.locator(".tool-workspace-header-actions").boundingBox();
+    expect(back && title && actions).toBeTruthy();
+    expect(title!.y).toBeGreaterThanOrEqual(back!.y + back!.height - 1);
+    expect(title!.y).toBeGreaterThanOrEqual(actions!.y + actions!.height - 1);
+  }
+  if (mobile) await page.getByLabel("Choose deck", { exact: true }).click();
+  await page.getByRole("button", { name: "Grid view" }).click();
+  await expect(page.locator(mobile ? ".fc-mobile-deck-picker .fc-deck-list.is-grid" : ".fc-deck-list.is-grid")).toBeVisible();
+  await expect(page.locator(mobile ? ".fc-mobile-deck-picker .fc-deck-item" : ".fc-deck-item").first()).toContainText("3 cards");
+  await expect(page.locator(mobile ? ".fc-mobile-deck-picker .fc-deck-item" : ".fc-deck-item").first()).toContainText("0 due");
+  if (mobile) await page.getByRole("button", { name: /Chemistry fundamentals/ }).click();
+  else await page.getByRole("button", { name: "Study Chemistry fundamentals" }).click();
+  await expect(page.locator(".fc-round-progress")).toContainText("/ 3 graded");
+  if (mobile) await page.getByLabel("Choose deck", { exact: true }).click();
+  await page.getByRole("button", { name: "List view" }).click();
+  await expect(page.locator(mobile ? ".fc-mobile-deck-picker .fc-deck-list.is-grid" : ".fc-deck-list.is-grid")).toHaveCount(0);
+});
+
+test("on-device Kokoro pronunciation is opt-in and remembers its setting without loading audio", async ({ page }) => {
+  await sample(page);
+  await page.getByLabel("Study settings", { exact: true }).click();
+  await page.getByLabel("Use on-device Kokoro voice").check();
+  await expect(page.getByLabel("Kokoro voice")).toContainText("Bella");
+  await expect(page.locator(".fc-settings")).toContainText("model downloads only on first use");
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("lycium-flashcard-speech-v1") ?? "null"))).toMatchObject({ neural: true });
+  await page.reload();
+  await page.getByLabel("Study settings", { exact: true }).click();
+  await expect(page.getByLabel("Use on-device Kokoro voice")).toBeChecked();
+  await expect(page.getByRole("button", { name: "Read current side aloud" })).toBeEnabled();
+});
+
 test("study mode offers one clear reveal action and keeps management in the editor", async ({ page }, testInfo) => {
   await sample(page);
   await expect(page.getByLabel("Deck title", { exact: true })).toHaveCount(0);

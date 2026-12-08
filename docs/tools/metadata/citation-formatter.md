@@ -5,15 +5,15 @@ classification: utility
 subject: "Study & Teaching"
 route: /utilities/citation-formatter
 priority: high
-review_status: cataloged-implementation-review-pending
-last_substantive_review: not-recorded
+review_status: reviewed
+last_substantive_review: 2026-12-08
 ---
 
 # Citation Formatter
 
 ## Purpose and users
 
-Format a basic APA, MLA, or Chicago reference from supplied metadata. Primary users are learners and educators; confirm any narrower audience during the implementation review.
+Format APA, MLA, or Chicago author-date references from book, journal-article, and website metadata. Primary users are learners and educators who need a quick, reviewable citation without opening a full reference library.
 
 ## Development priority
 
@@ -26,29 +26,44 @@ High. This is a provisional initiative priority, not an adoption ranking. Review
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.
-- Current implementation strengths, user-facing limitations, persistence details, and candidate code changes have not yet been individually audited; do not infer a defect from this pending status.
+- Source type controls the metadata fields and CSL item type. Authors, title, year, publisher/site, journal details, DOI, ISBN, and URL are available where relevant.
+- Citation.js is loaded on demand; citations are formatted with its CSL engine. APA is supplied by Citation.js's CSL plugin; MLA 9 and Chicago 18 author-date use the official CSL style files bundled locally.
+- Formatting is a local operation. The focused formatter does not save a personal reference library.
 
 ## Candidate first-pass improvement
 
-Check first-use clarity, local persistence, and export/recovery; remove one friction point only if the current flow demonstrates it. This is a review hypothesis, not a known deficiency.
+The earlier single-source template could not distinguish book, periodical, and website rules and could not represent journal-volume/page details. The replacement form asks only for fields needed by each selected source type and formats those records through CSL.
 
 ## Review focus and constraints
 
-- **Review focus:** Check anonymous first-use flow, clear defaults, persistence, mobile use, and accessible controls.
-- **Correctness constraints:** Make scoring and timing assumptions explicit; grading scales and institutional policies vary.
+- **Review focus:** Check all three source types, all available styles, first-use defaults, mobile use, and accessible form labels.
+- **Correctness constraints:** Citation rules vary by edition and institution. Verify generated output against the selected guide before submitting academic work; this formatter supports APA, MLA 9, and Chicago 18 author-date.
 - **Architecture:** Reuse the current standalone route and Quick Tools utility component; keep public core use independent of authentication where the tool permits.
 
 ## Existing test coverage
 
-- `apps/lycium-web/e2e/chemistry-utilities.spec.ts`
-- `apps/lycium-web/e2e/quick-tools.spec.ts`
+- `apps/lycium-web/src/components/Utilities/citationJsEngine.test.ts`
+- `apps/lycium-web/src/components/Utilities/AcademicAdvancedUtilityModel.test.ts`
+- `apps/lycium-web/e2e/citation-formatter.spec.ts`
 
 Coverage mapping is provisional. A matching path is not proof of complete behavior coverage; inspect the tests and run the relevant subset during a substantive review.
 
 ## Improvement history
 
-No per-tool history was reconstructed before this metadata baseline. Record only meaningful, verified improvements here; include date, problem, evidence/reference, verification, remaining limit, and next candidate.
+2026-12-08: Added source-type-aware formatting for books, journal articles, and websites with APA, MLA 9, and Chicago 18 author-date CSL output. The shared engine is Citation.js (MIT); the two repository-bundled third-party styles are from the CSL Styles project (CC BY-SA 3.0) and retain the project attribution. APA/MLA/Chicago and source-field mappings pass deterministic engine tests. The rendered route was manually exercised for all three source types at desktop width; typecheck and all 587 web unit tests passed. Citation correctness should still be checked against a user's assigned edition; this is not a full institutional style validator.
 
 ## Next review
 
-Inspect the actual desktop and mobile tool, light and dark themes, primary interaction, direct route, embedded/Quick Tools presentation when applicable, persistence, accessibility, and existing tests. Choose one bounded improvement only when evidence supports it.
+Next: inspect the mobile route and confirm screen-reader behavior for loading/formatting updates. Consider additional CSL styles only when demand and license review justify the bundle cost.
+
+## Competitive refinement candidates — first cycle
+
+These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
+
+- [x] Add source-type selection for books, journal articles and websites, using the shared CSL engine as Reference Manager.
+
+## Implementation references and licenses
+
+- [Citation.js](https://github.com/citation-js/citation-js) — browser-capable, modular JavaScript citation parsing and formatting; MIT application code. Relevant modules: `@citation-js/core`, `@citation-js/plugin-csl`, `@citation-js/plugin-bibtex`, and `@citation-js/plugin-ris`.
+- [CSL Styles](https://github.com/citation-style-language/styles) — bundled MLA 9 and Chicago 18 author-date styles are CC BY-SA 3.0. The utility surfaces attribution to learners.
+- Integration difficulty: moderate; plugin setup and raw CSL loading are isolated in `citationJsEngine.ts` and dynamically imported so the citation engine is not needed until the utility formats a complete source.

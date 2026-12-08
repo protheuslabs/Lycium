@@ -1,5 +1,5 @@
 import { parseFormula } from "../../chemistry-core";
-import { balanceReaction, parseReactionText } from "../Reaction/reactionModel";
+import { balanceReaction, parseReactionText, speciesComposition } from "../Reaction/reactionModel";
 
 export function molarMass(formula: string) { return parseFormula(formula).molarMass; }
 export function moleMass(formula: string, value: number, mode: "mass" | "moles" | "particles") {
@@ -11,6 +11,11 @@ export function moleMass(formula: string, value: number, mode: "mass" | "moles" 
 export function calculateMolarity(moles: number, liters: number) {
   if (!Number.isFinite(moles) || moles < 0 || !Number.isFinite(liters) || liters <= 0) throw new Error("Moles must be non-negative and volume must be greater than zero.");
   return moles / liters;
+}
+export function calculateMassMolarity(formula: string, massGrams: number, liters: number) {
+  if (!Number.isFinite(massGrams) || massGrams < 0) throw new Error("Solute mass must be a finite, non-negative amount.");
+  const mass = molarMass(formula), moles = massGrams / mass, molarity = calculateMolarity(moles, liters);
+  return { mass, moles, molarity };
 }
 export function solveDilution(values: [number | null, number | null, number | null, number | null]) {
   if (values.filter(value => value !== null).length !== 3 || values.some(value => value !== null && (!Number.isFinite(value) || value < 0))) throw new Error("Enter exactly three non-negative values; leave one unknown.");
@@ -26,4 +31,15 @@ export function balanceEquation(equation: string) {
     const result = balanceReaction(parseReactionText(equation));
     return result.status === "balanced" ? result.coefficients : { error: result.message };
   } catch (error) { return { error: error instanceof Error ? error.message : "Invalid chemical equation." }; }
+}
+
+export function reactionAtomCountComparison(equation: string, coefficients: number[]) {
+  const document = parseReactionText(equation), species = [...document.reactants, ...document.products];
+  if (species.length !== coefficients.length || coefficients.some(value => !Number.isSafeInteger(value) || value <= 0)) throw new Error("Balanced coefficients do not match the reaction species.");
+  const compositions = species.map(speciesComposition), elements = [...new Set(compositions.flatMap(item => [...item.counts.keys()]))].sort();
+  return elements.map(element => {
+    const sideCount = (start:number,end:number, weighted:boolean) => species.slice(start,end).reduce((sum,item,index) => sum+(compositions[start+index]!.counts.get(element)??0)*(weighted?coefficients[start+index]!:item.coefficient),0);
+    const split=document.reactants.length;
+    return {element, enteredReactants:sideCount(0,split,false),enteredProducts:sideCount(split,species.length,false),balancedReactants:sideCount(0,split,true),balancedProducts:sideCount(split,species.length,true)};
+  });
 }

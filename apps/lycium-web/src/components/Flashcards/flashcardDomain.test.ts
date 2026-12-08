@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { emptyStore, moveCard, parseFlashcardStore, recordReview, removeDeck, replaceDeck, starterDeck, toggleStar } from "./flashcardDomain";
-import { createStudySession, restartSession, sessionReducer, sessionSummary, studyShortcut } from "./flashcardSession";
+import { createStudySession, createStudySessionForCards, normalizeTypedAnswer, restartSession, sessionReducer, sessionSummary, studyShortcut, typedAnswerMatches } from "./flashcardSession";
 
 describe("flashcard study domain", () => {
   const initial = () => ({ ...emptyStore(), decks: [structuredClone(starterDeck)] });
@@ -72,6 +72,19 @@ describe("flashcard study domain", () => {
     expect(studyShortcut("2", false, false)).toBeNull();
     expect(studyShortcut("2", true, true)).toBeNull();
     expect(studyShortcut("2", true, false)).toEqual({ type: "grade", grade: "known" });
+  });
+
+  it("normalizes typed answers conservatively while ignoring case and common punctuation", () => {
+    expect(typedAnswerMatches("  Water!  ", "water.")).toBe(true);
+    expect(typedAnswerMatches("The   number of protons", "the number of protons")).toBe(true);
+    expect(typedAnswerMatches("H2O", "H₂O")).toBe(true);
+    expect(typedAnswerMatches("", "water")).toBe(false);
+    expect(normalizeTypedAnswer("The, answer!  ")).toBe("the answer");
+  });
+
+  it("starts a clean targeted repetition round from only missed card IDs", () => {
+    const repeated = createStudySessionForCards(["missed-b", "missed-a", "missed-b"]);
+    expect(repeated).toMatchObject({ cardIds: ["missed-b", "missed-a"], position: 0, visited: ["missed-b"], flipped: false, completed: false, grades: {} });
   });
 
   it("keeps favorites independent from grades and filters them at session start", () => {

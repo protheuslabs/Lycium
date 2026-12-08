@@ -82,3 +82,11 @@ Responsive layout pilot (2026-12-07): rendered Molecule Studio at a narrow viewp
 ## Next review
 
 Inspect the actual desktop and mobile tool, light and dark themes, primary interaction, direct route, embedded/Quick Tools presentation when applicable, persistence, accessibility, and existing tests. Choose one bounded improvement only when evidence supports it.
+
+## Competitive refinement candidates — first cycle
+
+These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
+
+- [ ] Contextual atom editing — Selecting an atom or bond opens relevant editing controls without requiring repeated navigation through global toolbars.
+- [ ] Hydrogen visibility — Allow switching between explicit hydrogens and simplified skeletal representations while preserving the underlying molecular structure.
+- [ ] Molecular validation overlay — Visually identify problematic valence, incomplete structures or unsupported configurations directly on the affected atoms. Reuse existing chemistry validation.

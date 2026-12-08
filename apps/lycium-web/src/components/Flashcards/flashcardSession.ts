@@ -18,6 +18,20 @@ export function createStudySession(deck: FlashcardDeck, history: FlashcardHistor
   return { cardIds, position: 0, flipped: false, completed: false, visited: cardIds.length ? [cardIds[0]] : [], grades: {} };
 }
 
+export function createStudySessionForCards(cardIds: string[]): StudySession {
+  const uniqueIds = [...new Set(cardIds)];
+  return { cardIds: uniqueIds, position: 0, flipped: false, completed: false, visited: uniqueIds.slice(0, 1), grades: {} };
+}
+
+export function normalizeTypedAnswer(value: string): string {
+  return value.normalize("NFKC").toLocaleLowerCase().replace(/[.,!?;:]+/g, " ").replace(/\s+/g, " ").trim();
+}
+
+export function typedAnswerMatches(answer: string, expected: string): boolean {
+  const normalized = normalizeTypedAnswer(answer);
+  return Boolean(normalized) && normalized === normalizeTypedAnswer(expected);
+}
+
 function atPosition(session: StudySession, position: number): StudySession {
   const id = session.cardIds[position];
   return { ...session, position, flipped: false, visited: id && !session.visited.includes(id) ? [...session.visited, id] : session.visited };

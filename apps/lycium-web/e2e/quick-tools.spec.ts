@@ -132,4 +132,10 @@ test("unit converter lets either quantity be edited and shows its conversion fac
   await expect(page.getByText("1 m = 0.001 km")).toBeVisible();
   await page.getByRole("spinbutton", { name: "Converted value" }).fill("2");
   await expect(page.getByRole("spinbutton", { name: "Value to convert" })).toHaveValue("2000");
+  await page.getByLabel("Measurement").selectOption("temperature");
+  await expect(page.getByRole("region", { name: "Recent conversion pairs" }).getByRole("button").first()).toBeVisible();
+  await page.getByRole("region", { name: "Recent conversion pairs" }).getByRole("button", { name: /kilometer/i }).click();
+  await expect(page.getByLabel("Measurement")).toHaveValue("length");
+  await page.reload();
+  await expect(page.getByRole("region", { name: "Recent conversion pairs" }).getByRole("button", { name: /kilometer/i })).toBeVisible();
 });

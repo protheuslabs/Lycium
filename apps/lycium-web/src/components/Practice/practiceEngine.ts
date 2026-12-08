@@ -134,6 +134,14 @@ export function generateProblem(config: PracticeConfig, seed: number): Conversio
   return { given, factor, expected, steps, symbol: divide ? "÷" : "×" };
 }
 
+export function getProgressiveHints(skill: PracticeConfig, problem: ConversionProblem | LegacyProblem) {
+  if (skill.version === 3) return skill.metadata?.hints.length
+    ? skill.metadata.hints
+    : ["Identify the quantities and units given in the problem.", "Arrange the known relationship so the requested quantity and units remain."];
+  const legacyProblem = problem as LegacyProblem;
+  return [skill.hint, `Substitute ${legacyProblem.given} and ${legacyProblem.factor} into the relationship; keep the units attached.`];
+}
+
 export function checkPracticeAnswer(input: string, expected: string) {
   const value = input.trim();
   if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value) ||

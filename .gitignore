@@ -38,3 +38,7 @@ apps/lycium-web/public/schemas/
 *.njsproj
 *.sln
 *.sw?
+
+# Generated build and local package-store artifacts
+.next-ci-verify
+.pnpm-store

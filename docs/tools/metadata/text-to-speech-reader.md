@@ -133,3 +133,11 @@ Integrated browser sample (Chrome, Apple Silicon, WebGPU fp32): cold model load 
 Sustained integrated run: a cache-resistant 959-word fixture produced 7:21 of audio over 21 segments. During active monitoring, 21/21 segments completed with WebGPU still active and no fallback; per-segment RTF samples were 0.161–0.189, with the final segment at 1.66 s / RTF 0.165. The app had enough generated audio to seek to 0:10 and play with continuous timeline movement and synchronized sentence display. Runtime diagnostics accumulate generation and cache metrics across the page session, so these per-segment numbers should not be presented as a precisely timed aggregate. Duplicate-text cache replay was also observed and excluded from claims about fresh inference. This does not measure peak memory or prove uninterrupted playback for the full 7:21.
 
 Remaining verification: measurable memory, the same-passage Lecture Player comparison, the complete settings/error/cancellation matrix, WASM fallback, downloaded-file playback, multiple-voice listening, voice-quality review, and light-theme/Quick Tools rendering. Do not mark this tool production-accepted until these are exercised; retain the browser narration alternative and report that runtime/browser/device differences can affect results.
+
+## Competitive refinement candidates — first cycle
+
+These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
+
+- [ ] Professional workspace — Script editor as the main surface, collapsible voice/settings sidebar and a compact persistent audio transport. Avoid the previous sticky panel overlap.
+- [ ] Section-level generation — Allow users to regenerate selected paragraphs without regenerating the entire script. Track generated, modified and pending sections.
+- [ ] MP3 export — Introduce a verified browser-compatible encoder alongside WAV, with selectable export quality and correct metadata.

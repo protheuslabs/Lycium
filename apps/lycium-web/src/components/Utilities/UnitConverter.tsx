@@ -9,6 +9,7 @@ export default function UnitConverter({ initialInput = "1", initialCategory = "l
   const instanceId = useId();
   const [category, setCategory] = useState<UnitCategory>(initialCategory);
   const [value, setValue] = useState(initialInput);
+  const [recentPairs, setRecentPairs] = useState<{category:UnitCategory;from:string;to:string}[]>([]);
   const selected = UNIT_CATEGORIES.find(item => item.id === category) ?? UNIT_CATEGORIES[0]!;
   const [from, setFrom] = useState(selected.units[0]!.id);
   const [to, setTo] = useState(selected.units[1]?.id ?? selected.units[0]!.id);
@@ -25,17 +26,22 @@ export default function UnitConverter({ initialInput = "1", initialCategory = "l
   }, [category, from, to]);
 
   useEffect(() => {
-    const units = UNIT_CATEGORIES.find(item => item.id === category)!.units;
-    setFrom(units[0]!.id); setTo(units[1]?.id ?? units[0]!.id);
-  }, [category]);
+    try { const parsed=JSON.parse(localStorage.getItem("lycium.unit-converter.recent-pairs")??"[]");if(Array.isArray(parsed))setRecentPairs(parsed.filter((item):item is {category:UnitCategory;from:string;to:string}=>item&&UNIT_CATEGORIES.some(group=>group.id===item.category)&&typeof item.from==="string"&&typeof item.to==="string").slice(0,6)); } catch { setRecentPairs([]); }
+  }, []);
+  useEffect(() => { try { localStorage.setItem("lycium.unit-converter.recent-pairs",JSON.stringify(recentPairs)); } catch { /* Recent choices are a convenience; conversion itself remains available. */ } },[recentPairs]);
+  useEffect(() => { if(from===to)return;setRecentPairs(previous=>[{category,from,to},...previous.filter(item=>item.category!==category||item.from!==from||item.to!==to)].slice(0,6)); },[category,from,to]);
   useEffect(() => { setValue(initialInput); }, [initialInput]);
-  useEffect(() => { if (initialCategory) setCategory(initialCategory); }, [initialCategory]);
+  useEffect(() => { if (initialCategory) { const group=UNIT_CATEGORIES.find(item=>item.id===initialCategory);if(group){setCategory(group.id);setFrom(group.units[0]!.id);setTo(group.units[1]?.id??group.units[0]!.id);} } }, [initialCategory]);
+
+  const changeCategory=(next:UnitCategory)=>{const group=UNIT_CATEGORIES.find(item=>item.id===next)!;setCategory(next);setFrom(group.units[0]!.id);setTo(group.units[1]?.id??group.units[0]!.id)};
+  const restorePair=(pair:{category:UnitCategory;from:string;to:string})=>{setCategory(pair.category);setFrom(pair.from);setTo(pair.to)};
 
   const selectStyles = { backgroundColor: "var(--lycium-color-surface-raised)", color: "var(--lycium-color-text)" };
   return <section className="utility-converter" aria-label="Unit converter">
     <label className="utility-field-label" htmlFor={`unit-converter-category-${instanceId}`}>Measurement</label>
-    <select id={`unit-converter-category-${instanceId}`} value={category} style={selectStyles} onChange={event => setCategory(event.target.value as UnitCategory)}>{UNIT_CATEGORIES.map(item=><option key={item.id} value={item.id}>{item.label}</option>)}</select>
+    <select id={`unit-converter-category-${instanceId}`} value={category} style={selectStyles} onChange={event => changeCategory(event.target.value as UnitCategory)}>{UNIT_CATEGORIES.map(item=><option key={item.id} value={item.id}>{item.label}</option>)}</select>
     <div className="utility-converter-units"><label><span className="utility-field-label">From</span><input aria-label="Value to convert" type="number" value={value} onChange={event => setValue(event.target.value)} placeholder="Enter a value"/><select aria-label="Convert from" value={from} style={selectStyles} onChange={event => setFrom(event.target.value)}>{selected.units.map(unit=><option key={unit.id} value={unit.id}>{unit.label} ({unit.id})</option>)}</select></label><button type="button" className="utility-swap-button" aria-label="Swap units" title="Swap units" onClick={() => {setFrom(to);setTo(from)}}><ArrowDownUp size={17}/></button><label><span className="utility-field-label">To</span><input aria-label="Converted value" type="number" value={result === null ? "" : String(result)} onChange={event => { const next = event.target.value; if (!next.trim()) { setValue(""); return; } const number = Number(next); if (Number.isFinite(number)) setValue(String(convertUnits(number, category, to, from))); }} placeholder="Result"/><select aria-label="Convert to" value={to} style={selectStyles} onChange={event => setTo(event.target.value)}>{selected.units.map(unit=><option key={unit.id} value={unit.id}>{unit.label} ({unit.id})</option>)}</select></label></div>
     <div className="utility-conversion-result" aria-live="polite">{result === null ? <span>Enter a valid number to convert.</span> : <><div><small>Conversion factor</small><output>{conversionSample}</output></div><button type="button" aria-label="Copy converted value" title="Copy result" onClick={() => { void navigator.clipboard?.writeText(String(result)); onResult?.(String(result)); }}><Copy size={16}/></button></>}</div>
+    {recentPairs.length>0&&<section className="utility-recent-conversions" aria-label="Recent conversion pairs"><strong>Recent pairs</strong><div>{recentPairs.map((pair,index)=>{const group=UNIT_CATEGORIES.find(item=>item.id===pair.category)!,source=group.units.find(unit=>unit.id===pair.from)!,target=group.units.find(unit=>unit.id===pair.to)!;return <button type="button" key={`${pair.category}:${pair.from}:${pair.to}:${index}`} aria-pressed={category===pair.category&&from===pair.from&&to===pair.to} onClick={()=>restorePair(pair)}>{source.label} → {target.label}</button>})}</div></section>}
   </section>;
 }

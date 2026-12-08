@@ -108,7 +108,12 @@ export async function mockVerifiedAiConnection(page: Page) {
         status: "ready",
         request,
         course,
-        course_snapshot: { id: "e2e-generated-course", title, status: "needs_sources", structure: course },
+        course_snapshot: {
+          id: "e2e-generated-course",
+          title,
+          status: "needs_sources",
+          structure: course,
+        },
       }),
     });
   });
@@ -240,9 +245,9 @@ export async function seedReadyForReviewCourse(page: Page) {
     const existingCourses = JSON.parse(window.localStorage.getItem("lycium-local-course-drafts") ?? "[]");
     window.localStorage.setItem("lycium-local-course-drafts", JSON.stringify([readyCourse, publishedCourse, ...existingCourses.filter((course: { key?: string }) => course.key !== readyCourse.key && course.key !== publishedCourse.key)]));
   });
-  // CourseCatalog reads local drafts during initialization. Mutating localStorage
-  // in the already-mounted page does not notify the same document, so reload to
-  // make the seeded course visible to the real catalog experience.
+  // CourseCatalog reads local drafts during initialization; a same-document
+  // localStorage write does not notify the mounted page, so reload to make a
+  // seeded course visible to the real catalog experience.
   await page.reload();
 }
 

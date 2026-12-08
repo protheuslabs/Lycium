@@ -204,8 +204,8 @@
 .course-lecture-toolbar button:hover:not(:disabled),.course-lecture-toolbar button:focus-visible { background:rgb(255 255 255 / 12%); }
 .course-lecture-toolbar button:disabled { opacity:.38; }
 .course-lecture-toolbar .lecture-narration-play { width:2.5rem;height:2.5rem; }
-.course-lecture-toolbar .course-lecture-caption-toggle[aria-pressed="true"] { outline:1px solid currentColor;outline-offset:-2px; }
-.course-lecture-toolbar .course-lecture-transcript-toggle { gap:.4rem;padding-inline:.45rem; }
+.course-lecture-toolbar .course-lecture-caption-toggle[aria-pressed="true"] { outline:0;background:rgb(255 255 255 / 16%); }
+.course-lecture-toolbar .course-lecture-transcript-toggle { width:2.4rem;padding-inline:.35rem; }
 .course-lecture-toolbar .lecture-narration-time { padding-inline:.25rem;color:#e5e7eb;font-variant-numeric:tabular-nums;white-space:nowrap; }
 .course-lecture-toolbar .lecture-narration-rate select { min-width:3.6rem;padding:.45rem 1.15rem .45rem .45rem;border:0;border-radius:.4rem;color:inherit;background-color:transparent;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23e5e7eb' d='m2 4 4 4 4-4z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .28rem center;appearance:none;font:inherit; }
 .course-lecture-toolbar .lecture-narration-rate option { color:#f3f4f6;background:#17191f; }
@@ -222,14 +222,14 @@
 @media(max-width:640px){.reader-header-top{align-items:center;flex-wrap:wrap}.reader-header-course-tools{margin-left:auto}.course-slideshow-heading{align-items:flex-start;flex-wrap:wrap}.course-slideshow-chapter-picker{width:100%;justify-content:flex-start}.course-slideshow-chapter-picker select{max-width:calc(100vw - 8rem)}}
 .course-lecture-video-audio-note { margin:.2rem 0;color:var(--lycium-color-text-muted);font-size:.8rem; }
 .course-lecture-timeline { position:relative;display:flex;align-items:center;min-width:0;width:100%;height:1.15rem;margin:0 0 .05rem;color:#e5e7eb;font-size:.78rem; }
-.course-lecture-timeline-track { position:absolute;inset:50% 0 auto;height:.28rem;transform:translateY(-50%);pointer-events:none; }
+.course-lecture-timeline-track { position:absolute;inset:50% 0 auto;height:.36rem;transform:translateY(-50%);pointer-events:none; }
 .course-lecture-timeline-segment { position:absolute;top:0;height:100%;overflow:hidden;border-right:3px solid #17191f;background:#50535b; }
 .course-lecture-timeline-segment[data-active] { background:#50535b; }
 .course-lecture-timeline-segment i { display:block;height:100%;background:#60a5fa; }
 .course-lecture-timeline input { position:relative;z-index:1;flex:1;width:100%;min-width:0;height:1.15rem;margin:0;appearance:none;background:transparent;touch-action:pan-y; }
-.course-lecture-timeline input::-webkit-slider-runnable-track { height:.28rem;background:transparent; }
-.course-lecture-timeline input::-moz-range-track { height:.28rem;background:transparent; }
-.course-lecture-timeline input::-webkit-slider-thumb { width:.85rem;height:.85rem;margin-top:-.29rem;border:0;border-radius:50%;appearance:none;background:#60a5fa; }
+.course-lecture-timeline input::-webkit-slider-runnable-track { height:.36rem;background:transparent; }
+.course-lecture-timeline input::-moz-range-track { height:.36rem;background:transparent; }
+.course-lecture-timeline input::-webkit-slider-thumb { width:.85rem;height:.85rem;margin-top:-.245rem;border:0;border-radius:50%;appearance:none;background:#60a5fa; }
 .course-lecture-timeline input::-moz-range-thumb { width:.85rem;height:.85rem;border:0;border-radius:50%;background:#60a5fa; }
 .course-lecture-timeline input:focus-visible { outline:2px solid #93c5fd;outline-offset:2px;border-radius:.35rem; }
 .course-lecture-timeline-label { position:absolute;z-index:3;bottom:calc(100% + .4rem);left:50%;max-width:min(80%,26rem);overflow:hidden;padding:.35rem .55rem;border:1px solid rgb(255 255 255 / 12%);border-radius:.35rem;background:#252830;color:#fff;text-overflow:ellipsis;white-space:nowrap;opacity:0;pointer-events:none;transform:translate(-50%,.2rem);transition:opacity .12s ease,transform .12s ease; }

@@ -14,6 +14,12 @@ export function calculateGpa(gradesInput: string, creditsInput: string, scale: G
   return grades.reduce((total, grade, index) => total + points[grade]! * credits[index]!, 0) / credits.reduce((sum, credit) => sum + credit, 0);
 }
 
+export function combineGpaPeriods(periods: { gpa: number; credits: number }[]) {
+  if (!periods.length || periods.some(period => !Number.isFinite(period.gpa) || period.gpa < 0 || period.gpa > 5 || !Number.isFinite(period.credits) || period.credits <= 0)) throw new Error("Enter valid GPA values and positive graded credits for each period.");
+  const credits = periods.reduce((total, period) => total + period.credits, 0);
+  return periods.reduce((total, period) => total + period.gpa * period.credits, 0) / credits;
+}
+
 export function calculateWeightedGrade(scoresInput: string, weightsInput: string) {
   const scores = scoresInput.split(/[\s,;]+/).filter(Boolean).map(Number);
   const weights = weightsInput.split(/[\s,;]+/).filter(Boolean).map(Number);

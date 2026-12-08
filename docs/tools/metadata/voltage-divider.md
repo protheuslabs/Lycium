@@ -53,3 +53,9 @@ No per-tool history was reconstructed before this metadata baseline. Record only
 ## Next review
 
 Inspect the actual desktop and mobile tool, light and dark themes, primary interaction, direct route, embedded/Quick Tools presentation when applicable, persistence, accessibility, and existing tests. Choose one bounded improvement only when evidence supports it.
+
+## Competitive refinement candidates — first cycle
+
+These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
+
+- [x] Display a live voltage-divider diagram labeling input, output and both resistors. Browser review verified the 12 V, 1 kΩ, 2 kΩ → 8 V result and diagram labels on desktop and 375px mobile; no horizontal overflow.

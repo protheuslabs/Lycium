@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateGpa, calculateWeightedGrade, countText, estimateDuration, requiredFinalExamScore } from "./AcademicUtilityModel";
+import { calculateGpa, calculateWeightedGrade, combineGpaPeriods, countText, estimateDuration, requiredFinalExamScore } from "./AcademicUtilityModel";
 
 describe("GPA calculation", () => {
   it("supports credit weighting and selectable grade scales", () => {
@@ -9,6 +9,11 @@ describe("GPA calculation", () => {
   it("rejects unknown grades and mismatched credits", () => {
     expect(() => calculateGpa("A, Z", "3, 3", "4.0")).toThrow("Use letter grades");
     expect(() => calculateGpa("A, B", "3", "4.0")).toThrow("one credit value");
+  });
+  it("combines old and current GPA periods by completed graded credits", () => {
+    expect(combineGpaPeriods([{ gpa: 3.5, credits: 30 }, { gpa: 4, credits: 15 }])).toBe(3.6666666666666665);
+    expect(() => combineGpaPeriods([{ gpa: 5.1, credits: 3 }])).toThrow("valid GPA values");
+    expect(() => combineGpaPeriods([{ gpa: 4, credits: 0 }])).toThrow("positive graded credits");
   });
 });
 

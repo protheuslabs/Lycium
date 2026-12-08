@@ -60,3 +60,9 @@ No per-tool history was reconstructed before this metadata baseline. Record only
 ## Next review
 
 Assess perceived audio quality if hardware listening is available; keep DataMind as the initial provider unless a concrete quality or browser limitation emerges.
+
+## Competitive refinement candidates — first cycle
+
+These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
+
+- [ ] Upgrade the existing persistent radio dock with clearer playback and volume controls, plus actual track metadata where the provider supplies it.

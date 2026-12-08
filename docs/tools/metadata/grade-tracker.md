@@ -31,3 +31,13 @@ Store a browser-local course list, grade scale, and editable letter grades. Calc
 ## Improvement history
 
 Implemented 2026-12-07. See the Study Productivity Expansion checklist for test and rendered-review results.
+
+## Competitive refinement candidates — first cycle
+
+These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
+
+- [x] Add semester-based grade history and a cumulative GPA view.
+
+## Improvement history
+
+- **2026-12-08 — Semester history and cumulative GPA.** Added an explicit named-term archive action that snapshots current courses and clears the active term, a read-only history with course/credit/grade details, and cumulative GPA weighted across current and archived course credits. Existing grade-tracker v1 local data remains readable and is migrated with an empty history. The shared GPA weighting model is reused. Deterministic model tests and TypeScript passed; live desktop and 390px mobile review verified archive, a 3.75 historical term across four credits, subsequent 4.00 current-term performance, 3.88 cumulative GPA, and persistence after reload (after waiting for the gradebook’s `aria-busy` load state). Playwright could not start its configured server because `listen EPERM` blocked `127.0.0.1:5001`; an E2E assertion was added but not run. The live theme review was dark only; stored history is currently read-only and a mistaken entry can be removed with confirmation.

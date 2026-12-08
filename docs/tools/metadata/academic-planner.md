@@ -35,3 +35,9 @@ Task checklists remain in Task Manager, and detailed daily focus blocks remain i
 ## Improvement history
 
 Implemented and reviewed on 2026-12-07. The selected calendar date and month persist across reloads and internal navigation. Task Manager retains checklists and Timeboxing Planner retains detailed daily blocks.
+
+## Competitive refinement candidates — first cycle
+
+These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
+
+- [ ] Support recurring class events throughout the selected semester rather than requiring individual event creation.

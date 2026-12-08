@@ -33,3 +33,9 @@ Create browser-local measurable goals with a title, target, unit, optional due d
 ## Improvement history
 
 Implemented and reviewed on 2026-12-07. Three deterministic model tests pass. Playwright passed desktop and mobile for goal creation, progress updates and completion, reload persistence, and Quick Tools discovery and popup bounds. Light/dark screenshots were reviewed at desktop and mobile widths. Pomodoro remains responsible for focus minutes; Task Manager handles actions and checklists.
+
+## Competitive refinement candidates — first cycle
+
+These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
+
+- [ ] Add intermediate milestones that users can mark complete while working toward larger goals.

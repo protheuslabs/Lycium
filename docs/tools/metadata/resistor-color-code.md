@@ -52,3 +52,9 @@ No per-tool history was reconstructed before this metadata baseline. Record only
 ## Next review
 
 Inspect the actual desktop and mobile tool, light and dark themes, primary interaction, direct route, embedded/Quick Tools presentation when applicable, persistence, accessibility, and existing tests. Choose one bounded improvement only when evidence supports it.
+
+## Competitive refinement candidates — first cycle
+
+These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
+
+- [x] Supplement the band menus with a resistor illustration; clicking each accessible band cycles through valid colors for that band's electrical role. Browser review confirmed Band 1 Brown → Red updates 1 kΩ to 2 kΩ, and desktop/mobile layouts remain within the viewport.

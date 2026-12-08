@@ -13,6 +13,15 @@ export function toggleTimebox(data: TimeboxData, id: string): TimeboxData {
   return { blocks: data.blocks.map(block => block.id === id ? { ...block, done: !block.done } : block) };
 }
 
+export function moveTimebox(data: TimeboxData, id: string, startMinute: number): TimeboxData {
+  const current = data.blocks.find(block => block.id === id);
+  if (!current) return data;
+  const duration = current.endMinute - current.startMinute;
+  if (!Number.isInteger(startMinute) || startMinute < 0 || startMinute + duration > 1440) return data;
+  if (data.blocks.some(item => item.id !== id && item.date === current.date && startMinute < item.endMinute && startMinute + duration > item.startMinute)) return data;
+  return { blocks: data.blocks.map(block => block.id === id ? { ...block, startMinute, endMinute: startMinute + duration } : block).sort((a, b) => a.date.localeCompare(b.date) || a.startMinute - b.startMinute) };
+}
+
 export function removeTimebox(data: TimeboxData, id: string): TimeboxData {
   return { blocks: data.blocks.filter(block => block.id !== id) };
 }

@@ -1,5 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { calculateBreakEven, calculateLoan, calculateMarginAndMarkup, calculateNpv, compoundBalance } from "./FinanceUtilityModel";
+import { calculateBreakEven, calculateLoan, calculateMarginAndMarkup, calculateNpv, compoundBalance, requiredSellingPrice } from "./FinanceUtilityModel";
+import { annualizedRoi, purchasingPower } from "./DataUtilityModel";
+
+describe("finance improvement calculations", () => {
+  it("annualizes a one-time investment and rejects invalid durations", () => {
+    expect(annualizedRoi(1000, 1250, 3)).toBeCloseTo(7.7217, 3);
+    expect(annualizedRoi(1000, 0, 2)).toBe(-100);
+    expect(() => annualizedRoi(1000, 1250, 0)).toThrow("duration greater than 0");
+  });
+  it("compares future replacement cost and real purchasing power", () => {
+    expect(purchasingPower(100, 3, 10).futureCost).toBeCloseTo(134.3916, 3);
+    expect(purchasingPower(100, 3, 10).futurePurchasingPower).toBeCloseTo(74.409, 2);
+    expect(purchasingPower(100, 0, 10).purchasingPowerLossPercent).toBe(0);
+  });
+});
 
 describe("compound interest with end-of-period contributions", () => {
   it("projects compounding and contributions at zero and positive rates", () => {
@@ -40,6 +54,9 @@ describe("break-even and margin metrics", () => {
     expect(calculateMarginAndMarkup(125, 100)).toEqual({ profit: 25, marginPercent: 20, markupPercent: 25 });
     expect(calculateMarginAndMarkup(0, 0).marginPercent).toBeNull();
     expect(calculateMarginAndMarkup(100, 0).markupPercent).toBeNull();
+    expect(requiredSellingPrice(100,20)).toEqual({price:125,profit:25});
+    expect(requiredSellingPrice(0,50)).toEqual({price:0,profit:0});
+    expect(()=>requiredSellingPrice(100,100)).toThrow("target margin");
   });
 });
 

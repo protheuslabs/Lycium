@@ -48,8 +48,14 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 ## Improvement history
 
-No per-tool history was reconstructed before this metadata baseline. Record only meaningful, verified improvements here; include date, problem, evidence/reference, verification, remaining limit, and next candidate.
+2026-12-08: Added direct molarity calculation from solute mass and chemical formula by reusing shared molar-mass data; existing amount-in-moles mode remains available. Verified 29.22 g NaCl in 1 L produces 0.50000 mol/L; model tests, TypeScript, and rendered route review passed. Remaining limit: formula support follows the shared chemistry parser.
 
 ## Next review
 
 Inspect the actual desktop and mobile tool, light and dark themes, primary interaction, direct route, embedded/Quick Tools presentation when applicable, persistence, accessibility, and existing tests. Choose one bounded improvement only when evidence supports it.
+
+## Competitive refinement candidates — first cycle
+
+These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
+
+- [x] Support direct mass-based concentration calculation using a chemical formula and the existing molar mass engine.

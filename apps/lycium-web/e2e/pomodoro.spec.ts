@@ -51,6 +51,25 @@ test("Pomodoro standalone modes, theme, and timer state work across reload", asy
   await expect(page.getByRole("region", { name: "Focus timer" }).getByRole("timer")).toHaveAccessibleName(/elapsed/);
 });
 
+test("Pomodoro immersive mode uses the viewport and restores its normal layout", async ({ page }) => {
+  await page.addInitScript((focusState) => { localStorage.setItem("lycium-theme-mode", "dark"); localStorage.setItem("lycium-focus-state-v2", JSON.stringify(focusState)); }, initialFocusState);
+  await page.goto("/Lycium/utilities/pomodoro-timer");
+  const app = page.getByRole("region", { name: "Focus timer" });
+  await app.getByRole("button", { name: "Enter immersive focus" }).click();
+  await expect.poll(() => page.evaluate(() => Boolean(document.fullscreenElement))).toBe(true);
+  await expect(app.getByText("CURRENT TASK")).toBeVisible();
+  await expect(app.getByLabel("Design concept")).toBeHidden();
+  const sizes = await app.evaluate(node => ({ width: node.getBoundingClientRect().width, viewport: innerWidth }));
+  expect(sizes.width).toBeGreaterThanOrEqual(sizes.viewport - 1);
+  await page.keyboard.press("Escape");
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement === null)).toBe(true);
+  await app.getByRole("button", { name: "Enter immersive focus" }).click();
+  await expect.poll(() => page.evaluate(() => Boolean(document.fullscreenElement))).toBe(true);
+  await app.getByRole("button", { name: "Exit immersive focus" }).click();
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement === null)).toBe(true);
+  await expect(app.getByLabel("Design concept")).toBeVisible();
+});
+
 test("Pomodoro is searchable and usable inside Quick Tools", async ({ page }) => {
   await page.addInitScript((focusState) => {
     localStorage.setItem("lycium-theme-mode", "light");

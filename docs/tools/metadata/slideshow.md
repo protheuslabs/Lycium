@@ -72,3 +72,11 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 ## Next review
 
 Inspect the actual desktop and mobile tool, light and dark themes, primary interaction, direct route, embedded/Quick Tools presentation when applicable, persistence, accessibility, and existing tests. Prioritize the unresolved desktop live Atom embedding browser finding, then choose another bounded improvement only when evidence supports it.
+
+## Competitive refinement candidates — first cycle
+
+These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
+
+- [ ] Presentation editor polish — Refine the slide navigator, central canvas and contextual inspector using established presentation-editor conventions.
+- [ ] Slide sorter — Add a dedicated grid view for selecting, rearranging, duplicating and deleting multiple slides.
+- [ ] Speaker notes workspace — Improve the existing lecture-script editor with a resizable notes pane, word count, estimated narration duration and spoken-text preview.

@@ -28,6 +28,7 @@ const nextConfig = {
   devIndicators: false,
   outputFileTracingRoot: new URL("../..", import.meta.url).pathname,
   webpack(config) {
+    config.module.rules.push({ test: /\.csl$/, resourceQuery: /raw/, type: "asset/source" });
     // These packages publish explicit browser entry points alongside Node
     // entries. Force browser variants so Next's worker and server renderer do
     // not traverse native onnxruntime-node binaries.

@@ -1,9 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { BookOpenText, Plus, Search } from "lucide-react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { BookOpenText, Check, Plus, Search, X } from "lucide-react";
 import { createBrowserStorageRepository } from "@lycium/data-access";
 import type { LessonNoteEntry, LessonNoteFormat } from "@lycium/data-access";
+import { createId, DECK_COLORS, MAX_CARDS } from "../Flashcards/flashcardDomain";
+import { useFlashcardStore } from "../Flashcards/useFlashcardStore";
+import NotebookRichTextEditor from "./NotebookRichTextEditor";
 
 const storage = createBrowserStorageRepository();
 const SELECTED_NOTE_KEY = "lycium-notebook-selected-v1";
@@ -29,6 +32,15 @@ export function NotebookUtility() {
   const [selectedId, setSelectedId] = useState("");
   const [query, setQuery] = useState("");
   const [titleDraft, setTitleDraft] = useState("");
+  const [selectedText, setSelectedText] = useState("");
+  const [flashcardOpen, setFlashcardOpen] = useState(false);
+  const [flashcardFront, setFlashcardFront] = useState("");
+  const [flashcardBack, setFlashcardBack] = useState("");
+  const [flashcardDeck, setFlashcardDeck] = useState("");
+  const [flashcardDeckTitle, setFlashcardDeckTitle] = useState("Notebook flashcards");
+  const [flashcardMessage, setFlashcardMessage] = useState("");
+  const flashcards = useFlashcardStore();
+  const flashcardStore = flashcards.snapshot?.store;
 
   useEffect(() => {
     const found = storage.readLessonNotes();
@@ -52,6 +64,7 @@ export function NotebookUtility() {
   }, [notes, query]);
   const selected = notes.find(note => noteId(note) === selectedId) ?? matching[0];
   const activeFormat = formats.find(format => format.id === selected?.format) ?? formats[0];
+  const selectedDeckId = flashcardDeck || flashcardStore?.decks[0]?.id || "new";
 
   useEffect(() => setTitleDraft(selected?.sectionTitle ?? ""), [selectedId, selected?.sectionTitle]);
 
@@ -66,22 +79,71 @@ export function NotebookUtility() {
     const note: LessonNoteEntry = { courseKey: "notebook", sectionKey, storageKey: `lycium-lesson-note-notebook-${sectionKey}`, courseTitle: "Personal notes", sectionTitle: "Untitled note", note: starter.markdown, format: "markdown", personal: true };
     save(note, {});
     setSelectedId(noteId(note));
+    setSelectedText("");
+    setFlashcardOpen(false);
     localStorage.setItem(SELECTED_NOTE_KEY, noteId(note));
     setQuery("");
   };
 
+  const openFlashcard = (front = selectedText) => {
+    setFlashcardFront(front);
+    setFlashcardBack("");
+    setFlashcardMessage("");
+    setFlashcardDeck(current => current || flashcardStore?.decks[0]?.id || "new");
+    setFlashcardOpen(true);
+  };
+
+  const addFlashcard = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!flashcardStore) return setFlashcardMessage("Flashcards are still loading. Try again in a moment.");
+    const front = flashcardFront.trim(), back = flashcardBack.trim();
+    if (!front || !back) return setFlashcardMessage("Add text to both sides of the card.");
+    if (front.length > 20_000 || back.length > 20_000) return setFlashcardMessage("Each side must be 20,000 characters or fewer.");
+    const now = new Date().toISOString();
+    const card = { id: createId("card"), front, back, createdAt: now, updatedAt: now };
+    if (selectedDeckId === "new") {
+      if (flashcardStore.decks.length >= 100) return setFlashcardMessage("Your Flashcards library has reached its 100-deck limit.");
+      const deck = { id: createId("deck"), title: flashcardDeckTitle.trim() || "Notebook flashcards", description: "Created from Notebook study notes.", color: DECK_COLORS[flashcardStore.decks.length % DECK_COLORS.length].value, cards: [card], createdAt: now, updatedAt: now };
+      flashcards.commit({ ...flashcardStore, decks: [...flashcardStore.decks, deck] });
+      setFlashcardDeck(deck.id);
+    } else {
+      const deck = flashcardStore.decks.find(item => item.id === selectedDeckId);
+      if (!deck) return setFlashcardMessage("Choose or create a Flashcards deck.");
+      if (deck.cards.length >= MAX_CARDS) return setFlashcardMessage("This deck has reached its 5,000-card limit.");
+      flashcards.commit({ ...flashcardStore, decks: flashcardStore.decks.map(item => item.id === deck.id ? { ...item, cards: [...item.cards, card], updatedAt: now } : item) });
+      setFlashcardDeck(deck.id);
+    }
+    setFlashcardOpen(false);
+    setFlashcardFront("");
+    setFlashcardBack("");
+    setFlashcardMessage("Flashcard saved to your local Flashcards library.");
+  };
+
   return <section className="lycium-notebook" aria-label="Notebook" aria-busy={!loaded}>
-    <header className="lycium-notebook-heading"><div><span><BookOpenText size={18} aria-hidden="true"/> Your notes</span><p>Lesson notes and personal study notes, together on this device.</p></div><button type="button" onClick={createNote}><Plus size={15}/> New note</button></header>
+    <header className="lycium-notebook-heading"><div><span><BookOpenText size={18} aria-hidden="true"/> Notebook</span><p>Lesson notes and personal study notes, together on this device.</p></div><button type="button" onClick={createNote}><Plus size={15}/> New note</button></header>
     <div className="lycium-notebook-layout">
       <aside className="lycium-notebook-list" aria-label="Notes">
         <label className="lycium-notebook-search"><Search size={15} aria-hidden="true"/><span className="sr-only">Search notes</span><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search your notes"/></label>
-        {!loaded ? <p className="lycium-notebook-empty">Loading notes…</p> : matching.length ? <ul>{matching.map(note => <li key={noteId(note)}><button type="button" aria-current={selected && noteId(selected) === noteId(note) ? "page" : undefined} onClick={() => { setSelectedId(noteId(note)); localStorage.setItem(SELECTED_NOTE_KEY, noteId(note)); }}><strong>{note.sectionTitle}</strong><span>{note.courseTitle}</span><small>{note.note.replace(/[#>*_`\n]/g, " ").trim().slice(0, 88) || "No note text yet"}</small></button></li>)}</ul> : <p className="lycium-notebook-empty">{query ? "No notes match your search." : "Your lesson notes will appear here. Create a personal note to get started."}</p>}
+        {!loaded ? <p className="lycium-notebook-empty">Loading notes…</p> : matching.length ? <ul>{matching.map(note => <li key={noteId(note)}><button type="button" aria-current={selected && noteId(selected) === noteId(note) ? "page" : undefined} onClick={() => { setSelectedId(noteId(note)); setSelectedText(""); setFlashcardOpen(false); localStorage.setItem(SELECTED_NOTE_KEY, noteId(note)); }}><strong>{note.sectionTitle}</strong><span>{note.courseTitle}</span><small>{note.note.replace(/[#>*_`\n]/g, " ").trim().slice(0, 88) || "No note text yet"}</small></button></li>)}</ul> : <p className="lycium-notebook-empty">{query ? "No notes match your search." : "Your lesson notes will appear here. Create a personal note to get started."}</p>}
       </aside>
       {selected ? <article className="lycium-notebook-editor" aria-label={`Editing ${selected.sectionTitle}`}>
-        <div className="lycium-notebook-fields"><label>Title<input aria-label="Note title" value={titleDraft} maxLength={120} onChange={event => { setTitleDraft(event.target.value); save(selected, { sectionTitle: event.target.value || "Untitled note" }); }}/></label><label>Format<select aria-label="Note format" value={selected.format} onChange={event => save(selected, { format: event.target.value as LessonNoteFormat })}>{formats.map(format => <option key={format.id} value={format.id}>{format.name}</option>)}</select></label></div>
+        <div className="lycium-notebook-fields"><label>Title<input aria-label="Note title" value={titleDraft} maxLength={120} onChange={event => { setTitleDraft(event.target.value); save(selected, { sectionTitle: event.target.value || "Untitled note" }); }}/></label><label>Format<select aria-label="Note format" value={selected.format} onChange={event => save(selected, { format: event.target.value as LessonNoteFormat })}>{formats.map(format => <option key={format.id} value={format.id}>{format.name}</option>)}</select></label><button className="lycium-notebook-create-card" type="button" onClick={() => openFlashcard()}><Plus size={15}/> Create flashcard</button></div>
         <p className="lycium-notebook-hint">{activeFormat.hint}</p>
-        <label><span className="sr-only">Note contents</span><textarea aria-label="Note contents" value={selected.note} onChange={event => save(selected, { note: event.target.value })} placeholder={starter[selected.format]}/></label>
-        <footer>{selected.personal ? "Personal note" : `Lesson note · ${selected.courseTitle}`} · Saved on this device</footer>
+        <NotebookRichTextEditor key={noteId(selected)} value={selected.note || starter[selected.format]} onChange={note => save(selected, { note })}
+          onSelectionChange={setSelectedText} onUseSelection={openFlashcard}/>
+        {flashcardOpen && <form className="lycium-notebook-flashcard" onSubmit={addFlashcard}>
+          <div className="lycium-notebook-flashcard-heading"><strong>New flashcard</strong><button type="button" aria-label="Close flashcard form" onClick={() => setFlashcardOpen(false)}><X size={16}/></button></div>
+          <label>Front<textarea aria-label="Flashcard front" rows={2} maxLength={20_000} value={flashcardFront} onChange={event => setFlashcardFront(event.target.value)}/></label>
+          <label>Back<textarea aria-label="Flashcard back" rows={3} maxLength={20_000} value={flashcardBack} onChange={event => setFlashcardBack(event.target.value)}/></label>
+          <label>Deck<select aria-label="Flashcard deck" value={selectedDeckId} onChange={event => setFlashcardDeck(event.target.value)}>
+            {flashcardStore?.decks.map(deck => <option key={deck.id} value={deck.id}>{deck.title || "Untitled deck"}</option>)}<option value="new">Create a new deck</option>
+          </select></label>
+          {selectedDeckId === "new" && <label>New deck name<input aria-label="New flashcard deck name" maxLength={200} value={flashcardDeckTitle} onChange={event => setFlashcardDeckTitle(event.target.value)}/></label>}
+          <button type="submit"><Check size={15}/> Add to Flashcards</button>
+          {flashcardMessage && <p role="status">{flashcardMessage}</p>}
+        </form>}
+        {flashcardMessage && !flashcardOpen && <p className="lycium-notebook-saved-status" role="status">{flashcardMessage}</p>}
+        <footer>{selected.personal ? "Personal note" : `Lesson note · ${selected.courseTitle}`} · Saved on this device · Markdown text remains portable</footer>
       </article> : <div className="lycium-notebook-welcome"><BookOpenText size={28}/><h2>{loaded && !notes.length ? "Start a notebook" : "Choose a note"}</h2><p>{loaded && !notes.length ? "Notes you write inside a course will also appear here." : "Select a note from your library to read or edit it."}</p>{loaded && !notes.length && <button type="button" onClick={createNote}>Create a note</button>}</div>}
     </div>
   </section>;

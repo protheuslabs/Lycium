@@ -35,3 +35,9 @@ Provide a compact Quick Tools workflow for pasting a short passage, selecting a 
 ## Improvement history
 
 2026-12-08: added compact UI over the shared `speechService`; reads the existing Speech Studio voice preference and stores no passage text. Browser inspection is pending.
+
+## Competitive refinement candidates — first cycle
+
+These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
+
+- [ ] Display the current spoken sentence with synchronized highlighting while generated audio plays. Keep the compact workflow focused.

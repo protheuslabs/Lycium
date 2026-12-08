@@ -45,3 +45,9 @@ Implemented and reviewed on 2026-12-07. Five deterministic model tests pass. Pla
 Kanban improvement (2026-12-07): added To do, In progress, and Done stages within the existing Task Manager. Legacy completion state migrates into stages, and stage movement keeps the existing `done` field compatible with task filters and completion controls.
 
 Workspace layout pilot (2026-12-07): a rendered narrow standalone view showed an outer card around the already surfaced multi-view task workspace and a narrow fixed workspace width. Removed that outer card framing and allowed a wider standalone workspace; on wide containers the creation form now presents task fields on one row. Mobile retains its stacked form. Desktop/wide-theme follow-up is pending.
+
+## Competitive refinement candidates — first cycle
+
+These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
+
+- [ ] Introduce recurring tasks with daily, weekly and custom recurrence schedules. Reference: Todoist.

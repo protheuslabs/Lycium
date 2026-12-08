@@ -63,3 +63,11 @@ No per-tool history was reconstructed before this metadata baseline. Record only
 ## Next review
 
 Inspect the actual desktop and mobile tool, light and dark themes, primary interaction, direct route, embedded/Quick Tools presentation when applicable, persistence, accessibility, and existing tests. Choose one bounded improvement only when evidence supports it.
+
+## Competitive refinement candidates — first cycle
+
+These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
+
+- [ ] Equation editing — Make reactant and product terms individually editable, with coefficient controls and visible balancing feedback.
+- [ ] Atom conservation visualization — Show consistent atom colors or labels across supported mapped reactions so students can follow conservation during playback.
+- [ ] Reaction extent control — Allow students to adjust the amount of reaction completed and observe remaining reactants, limiting reagent and products under the modeled assumptions.

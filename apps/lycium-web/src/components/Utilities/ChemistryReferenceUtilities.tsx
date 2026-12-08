@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { UtilityComponentProps } from "./utilityRegistry";
 import { calculateEmpiricalFormula, solveGasLaw, solveHalfLife, solvePH } from "./chemistryReferenceUtilityModel";
+import { UtilityLineChart } from "./UtilityLineChart";
 
 function Field({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
   return <label className="utility-chem-field"><span>{label}</span><input inputMode="decimal" value={value} onChange={event => onChange(event.target.value)}/></label>;
@@ -46,9 +47,14 @@ const halfLifeLabels: Record<HalfLifeVariable, string> = { initial: "Initial qua
 export function HalfLifeUtility() {
   const [unknown, setUnknown] = useState<HalfLifeVariable>("remaining"), [values, setValues] = useState<Record<HalfLifeVariable, string>>({ initial: "100", remaining: "", time: "10", halfLife: "5" });
   let result = "—", error = "";
-  try { const known = Object.fromEntries(Object.entries(values).map(([key, value]) => [key, value === "" ? null : Number(value)])) as Record<HalfLifeVariable, number | null>; result = `${format(solveHalfLife(unknown, known))}${unknown === "time" || unknown === "halfLife" ? " time units" : ""}`; }
+  let knownValues: Record<HalfLifeVariable, number | null> = { initial: null, remaining: null, time: null, halfLife: null };
+  try { knownValues = Object.fromEntries(Object.entries(values).map(([key, value]) => [key, value === "" ? null : Number(value)])) as Record<HalfLifeVariable, number | null>; result = `${format(solveHalfLife(unknown, knownValues))}${unknown === "time" || unknown === "halfLife" ? " time units" : ""}`; }
   catch (cause) { error = cause instanceof Error ? cause.message : "Check the quantities."; }
-  return <div className="utility-chemistry"><label className="utility-chem-field"><span>Solve for</span><select value={unknown} onChange={event => { const next = event.target.value as HalfLifeVariable; setUnknown(next); setValues(old => ({ ...old, [unknown]: "", [next]: "" })); }}><option value="initial">Initial quantity</option><option value="remaining">Remaining quantity</option><option value="time">Elapsed time</option><option value="halfLife">Half-life</option></select></label><div className="utility-chem-grid">{(Object.keys(halfLifeLabels) as HalfLifeVariable[]).map(key => <Field key={key} label={halfLifeLabels[key]} value={values[key]} onChange={value => setValues(old => ({ ...old, [key]: value }))}/>)}</div><Result>{result}</Result><ErrorMessage>{error}</ErrorMessage><small>Uses exponential decay N = N₀(½)^(t/t½). Quantity units must match; time and half-life use the same time unit.</small></div>;
+  const n0 = knownValues.initial, half = knownValues.halfLife;
+  const decay = n0 !== null && n0 >= 0 && half !== null && half > 0 ? Array.from({length:13},(_,i)=>n0*Math.pow(.5,i/4)) : [];
+  const solvedRemaining = !error && unknown === "remaining" && n0 !== null && knownValues.time !== null && half !== null && half > 0 ? solveHalfLife("remaining", knownValues) : null;
+  const decayPoint = solvedRemaining !== null && n0! > 0 ? { xFraction: knownValues.time! / (3 * half!), yFraction: solvedRemaining / n0!, label: `At ${format(knownValues.time!)}: ${format(solvedRemaining)}` } : undefined;
+  return <div className="utility-chemistry"><label className="utility-chem-field"><span>Solve for</span><select value={unknown} onChange={event => { const next = event.target.value as HalfLifeVariable; setUnknown(next); setValues(old => ({ ...old, [unknown]: "", [next]: "" })); }}><option value="initial">Initial quantity</option><option value="remaining">Remaining quantity</option><option value="time">Elapsed time</option><option value="halfLife">Half-life</option></select></label><div className="utility-chem-grid">{(Object.keys(halfLifeLabels) as HalfLifeVariable[]).map(key => <Field key={key} label={halfLifeLabels[key]} value={values[key]} onChange={value => setValues(old => ({ ...old, [key]: value }))}/>)}</div><Result>{result}</Result><ErrorMessage>{error}</ErrorMessage>{!error&&decay.length>1&&<UtilityLineChart title="Exponential decay" xLabel="Elapsed time (half-lives)" yLabel="Remaining quantity" series={[{label:"Quantity",values:decay,color:"#9b76d0"}]} point={decayPoint}/>}<small>Uses exponential decay N = N₀(½)^(t/t½). Quantity units must match; time and half-life use the same time unit.</small></div>;
 }
 
 export function PhysicalConstantsUtility(_props: UtilityComponentProps) {

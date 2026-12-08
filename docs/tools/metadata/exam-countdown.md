@@ -33,3 +33,9 @@ Store several named exam dates locally, sort them by date, show days/hours/minut
 ## Improvement history
 
 Implemented and reviewed on 2026-12-07. Three deterministic model tests pass. Playwright passed on desktop and mobile through the direct route and Quick Tools, covering empty state, adding and ordering multiple exams, countdown values, reload persistence, and popup viewport bounds. Rendered screenshots were inspected in light and dark themes at 1280px and 412px widths. The metadata parity check confirms 67 registered tools. Repository typecheck remains blocked by two unrelated errors in lecture narration components.
+
+## Competitive refinement candidates — first cycle
+
+These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
+
+- [ ] Add an upcoming-exams timeline with visual urgency indicators and countdown progress.

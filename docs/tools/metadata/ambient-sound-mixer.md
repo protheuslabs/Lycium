@@ -6,7 +6,7 @@ subject: "Study & Teaching"
 route: /utilities/ambient-sound-mixer
 priority: flagship-candidate
 review_status: implementation-and-rendered-review-complete-acoustic-review-pending
-last_substantive_review: 2026-12-07
+last_substantive_review: 2026-12-08
 ---
 
 # Ambient Sound Mixer
@@ -28,6 +28,7 @@ Flagship candidate. This is a provisional initiative priority, not an adoption r
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.
 - Sliders, saved presets, active levels, and stop-all work in the standalone route. Current levels and presets are stored in browser local storage.
 - A persistent app-layout Web Audio host receives mix updates, so generated playback can continue across internal page navigation.
+- The first-cycle rendered audit found nine independent source sliders and preset controls, but no sound affordance or active-state grouping. The controls are now arranged as recognizable, independently adjustable sound tiles; tapping a tile toggles it at a gentle 35% default, and sliders retain per-source control.
 - Initial source review found every layer reused the same white-noise buffer. Each active layer now gets an independent generated buffer, with distinct white, pink, or brown noise according to the selected source.
 - The standalone interface was rendered and inspected in desktop/mobile sizes and light/dark themes. Browser checks verify slider independence, saving/restoring presets, stop-all, and viewport bounds through the shared desktop/mobile projects.
 - Acoustic listening review remains incomplete; deterministic signal tests establish different noise generation but do not establish that the ambience sounds natural or pleasing.
@@ -57,3 +58,15 @@ No per-tool history was reconstructed before this metadata baseline. Record only
 ## Next review
 
 Listen to each generated texture and a few combinations on representative speakers/headphones, then tune only where audible evidence shows a weakness. Verify that the active sound continues across an internal navigation and stops when all levels are zero. The current tests verify storage and model behavior, not subjective acoustic quality.
+
+## Competitive refinement candidates — first cycle
+
+These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
+
+- [x] Replace the predominantly form-like controls with individual sound tiles, recognizable icons and independent volume sliders. Reference: Noisli. Verified responsive standalone route and desktop/mobile browser coverage for independent levels, preset persistence, stop-all and popup bounds.
+
+## Design reference review — 2026-12-08
+
+- [Noisli sound mixer features](https://www.noisli.com/features) and its public landing-page preview show selectable sound layers and combinations. Its authenticated app workspace was unavailable without signing in, so Lycium adopts only the independently verified source selection and saved-combination pattern.
+- The tile UI preserves the existing browser-generated sound model; labels remain explicit that audio is procedural and not streamed. Acoustic quality remains unreviewed.
+- Browser regressions passed on desktop and mobile. This closes the visual/interaction candidate only; it does not establish acoustic quality.

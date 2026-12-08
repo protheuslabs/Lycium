@@ -48,8 +48,14 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 ## Improvement history
 
-No per-tool history was reconstructed before this metadata baseline. Record only meaningful, verified improvements here; include date, problem, evidence/reference, verification, remaining limit, and next candidate.
+2026-12-08: Added a dimensional-analysis chain that shows the mass-to-moles conversion factor with canceled units, followed by the Avogadro particle conversion. Verified 18.015 g H2O resolves to 1.0000 mol and 6.0221e+23 particles; focused chemistry model tests, TypeScript, and desktop/mobile rendered review passed with no mobile horizontal overflow. Remaining limit: displayed precision follows the existing converter output policy.
 
 ## Next review
 
 Inspect the actual desktop and mobile tool, light and dark themes, primary interaction, direct route, embedded/Quick Tools presentation when applicable, persistence, accessibility, and existing tests. Choose one bounded improvement only when evidence supports it.
+
+## Competitive refinement candidates — first cycle
+
+These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
+
+- [x] Display the calculation as a dimensional-analysis conversion chain with canceled units.

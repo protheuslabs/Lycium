@@ -1,15 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { formatCitation, pickRandomEntry, pomodoroSeconds } from "./AcademicAdvancedUtilityModel";
+import { validateCitationInput, pickRandomEntry, pomodoroSeconds } from "./AcademicAdvancedUtilityModel";
 
-describe("basic citation formatting", () => {
-  it("formats supplied author, title, year, and publisher in common styles", () => {
-    expect(formatCitation("APA", "Ada Lovelace", "Notes on the Engine", "1843", "Scientific Memoirs", "")).toBe("Lovelace, A. (1843). Notes on the Engine. Scientific Memoirs.");
-    expect(formatCitation("MLA", "Ada Lovelace", "Notes on the Engine", "1843", "Scientific Memoirs", "https://example.org")).toBe("Lovelace, Ada. “Notes on the Engine.” Scientific Memoirs, 1843. https://example.org.");
-    expect(formatCitation("Chicago", "Ada Lovelace; Alan Turing", "Notes", "2024", "Lycium Press", "")).toContain("Lovelace, Ada, and Alan Turing.");
+describe("citation metadata validation", () => {
+  it("accepts supplied source identity and a four-digit year with suffix", () => {
+    expect(() => validateCitationInput({ authors: "Lovelace, Ada", title: "Notes", year: "2024a" })).not.toThrow();
   });
   it("requires minimum bibliographic metadata", () => {
-    expect(() => formatCitation("APA", "", "Book", "2024", "Publisher", "")).toThrow("author, a title, and a year");
-    expect(() => formatCitation("APA", "A Person", "Book", "24", "Publisher", "")).toThrow("four-digit");
+    expect(() => validateCitationInput({ authors: "", title: "Book", year: "2024" })).toThrow("author, a title, and a year");
+    expect(() => validateCitationInput({ authors: "A Person", title: "Book", year: "24" })).toThrow("four-digit");
   });
 });
 
