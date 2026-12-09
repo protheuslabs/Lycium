@@ -70,3 +70,14 @@ test("assessment assistance is hidden and embedded workspaces are isolated",asyn
   await page.keyboard.press("Control+z");
   await expect(studios.nth(1).getByText("Oxygen",{exact:true})).toHaveCount(0);
 });
+
+for (const { query, counts } of [
+  { query: "", counts: ["0", "0", "0"] },
+  { query: "?element=Na", counts: ["11", "12", "11"] },
+  { query: "?element=NotAnElement", counts: ["0", "0", "0"] },
+]) {
+  test(`initializes Atom Studio from its URL (${query || "no query"})`, async ({ page }) => {
+    await page.goto(`/Lycium/tools/atom${query}`);
+    await expect(page.locator(".atom-count-controls b")).toHaveText(counts);
+  });
+}
