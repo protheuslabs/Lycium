@@ -47,7 +47,8 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 ## Improvement history
 
-No per-tool history was reconstructed before this metadata baseline. Record only meaningful, verified improvements here; include date, problem, evidence/reference, verification, remaining limit, and next candidate.
+2026-12-08 — Added a categorized mathematical-template palette below the LaTeX source: Calculus (definite/indefinite integral, limit, derivative, partial), Matrices and vectors, Fractions and ratios, and Relations/arrows. Clicking a template appends its LaTeX into the editor. Verified in Chromium: 5 templates render under Calculus, dropdown switches categories, and clicking "Definite integral" appends `\int_{a}^{b} f(x)\,dx` to the source.
+
 
 ## Next review
 
@@ -57,4 +58,4 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
-- [ ] Add a categorized palette of commonly used mathematical templates, such as integrals, limits, matrices and fractions.
+- [x] Add a categorized palette of commonly used mathematical templates, such as integrals, limits, matrices and fractions.
