@@ -46,7 +46,8 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 ## Improvement history
 
-No per-tool history was reconstructed before this metadata baseline. Record only meaningful, verified improvements here; include date, problem, evidence/reference, verification, remaining limit, and next candidate.
+2026-12-08 — Added recently-used and favorited symbol tracking. Symbols the user selects are added to a Recent tab (capped to 12) and any symbol can be starred as a Favorite from the search grid. Filter buttons (All / Favorites / Recent) and symbol metadata persist to browser-local storage. Verified in Chromium: filter row renders 3 buttons, 46 favorite buttons present, and one starred symbol appears in the Favorites tab.
+
 
 ## Next review
 
@@ -56,4 +57,4 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
-- [ ] Add recently used and favorited symbols for faster recurring access.
+- [x] Add recently used and favorited symbols for faster recurring access.

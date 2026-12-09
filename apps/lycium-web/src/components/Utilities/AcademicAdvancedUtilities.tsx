@@ -28,11 +28,28 @@ const symbols = [
   ["Operators", [["±","plus minus"],["×","multiply"],["÷","divide"],["·","dot product"],["√","square root"],["∑","summation"],["∏","product"],["∫","integral"],["∂","partial derivative"],["∇","nabla"],["∞","infinity"],["≈","approximately equal"],["≠","not equal"],["≤","less than or equal"],["≥","greater than or equal"]]],
   ["Chemistry and physics", [["→","reaction arrow"],["⇌","equilibrium arrow"],["°","degree"],["℃","degrees celsius"],["℉","degrees fahrenheit"],["Å","angstrom"],["ℏ","reduced planck constant"],["₀","subscript zero"],["₁","subscript one"],["₂","subscript two"],["₃","subscript three"],["⁰","superscript zero"],["¹","superscript one"],["²","superscript two"],["³","superscript three"]]],
 ] as const;
+const RECENT_KEY = "lycium-math-symbol-recent-v1";
+const FAVORITES_KEY = "lycium-math-symbol-favorites-v1";
+const readStored = (key: string): string[] => { try { const raw = localStorage.getItem(key); const value = raw ? JSON.parse(raw) : []; return Array.isArray(value) ? value.filter(item => typeof item === "string") : []; } catch { return []; } };
+const writeStored = (key: string, values: string[]) => { try { localStorage.setItem(key, JSON.stringify(values)); } catch { /* Local storage may be unavailable. */ } };
 export function MathSymbolPickerUtility() {
-  const [query, setQuery] = useState(""), [selected, setSelected] = useState(""), [status, setStatus] = useState(""); const normalized = normalizeSymbolSearch(query);
+  const [query, setQuery] = useState(""), [selected, setSelected] = useState(""), [status, setStatus] = useState(""), [recent, setRecent] = useState<string[]>([]), [favorites, setFavorites] = useState<string[]>([]), [filter, setFilter] = useState<"all" | "favorites" | "recent">("all");
+  const normalized = normalizeSymbolSearch(query);
+  useEffect(() => { setRecent(readStored(RECENT_KEY)); setFavorites(readStored(FAVORITES_KEY)); }, []);
   const groups = useMemo(() => symbols.map(([group, entries]) => [group, entries.filter(([symbol, name]) => !normalized || `${symbol} ${name}`.toLocaleLowerCase().includes(normalized))] as const).filter(([, entries]) => entries.length), [normalized]);
-  const choose = async (symbol: string) => { setSelected(symbol); try { await navigator.clipboard.writeText(symbol); setStatus(`${symbol} copied to clipboard.`); } catch { setStatus(`${symbol} selected. Clipboard access is unavailable in this context.`); } };
-  return <div className="utility-chemistry"><Field label="Search symbols" value={query} onChange={setQuery}/><div className="utility-symbol-groups">{groups.map(([group, entries])=><section key={group}><h3>{group}</h3><div>{entries.map(([symbol,name])=><button type="button" key={symbol} aria-label={`${name}, ${symbol}`} title={name} onClick={()=>void choose(symbol)}>{symbol}</button>)}</div></section>)}{!groups.length&&<p>No matching symbols.</p>}</div>{selected&&<Output>{selected}</Output>}<p className="utility-symbol-status" aria-live="polite">{status}</p><small>Select a symbol to copy it for use in an equation, document, or message.</small></div>;
+  const visibleRecent = recent.filter(symbol => !normalized || symbol.toLocaleLowerCase().includes(normalized)).slice(0, 12);
+  const visibleFavorites = favorites.filter(symbol => !normalized || symbol.toLocaleLowerCase().includes(normalized));
+  const toggleFavorite = (symbol: string) => setFavorites(previous => { const isFavorite = previous.includes(symbol); const next = isFavorite ? previous.filter(item => item !== symbol) : [...previous, symbol]; writeStored(FAVORITES_KEY, next); return next; });
+  const choose = async (symbol: string) => {
+    setSelected(symbol);
+    setRecent(previous => { const next = [symbol, ...previous.filter(item => item !== symbol)].slice(0, 12); writeStored(RECENT_KEY, next); return next; });
+    try { await navigator.clipboard.writeText(symbol); setStatus(`${symbol} copied to clipboard.`); }
+    catch { setStatus(`${symbol} selected. Clipboard access is unavailable in this context.`); }
+  };
+  return <div className="utility-chemistry"><Field label="Search symbols" value={query} onChange={setQuery}/><div className="utility-symbol-filter" role="group" aria-label="Symbol filters">{(["all","favorites","recent"] as const).map(option => <button type="button" key={option} aria-pressed={filter === option} onClick={() => setFilter(option)}>{option === "all" ? "All" : option === "favorites" ? "Favorites" : "Recent"}</button>)}</div>
+      {filter === "recent" && <div className="utility-symbol-groups"><section><h3>Recently used</h3><div>{visibleRecent.length ? visibleRecent.map(symbol => <button type="button" key={symbol} aria-label={symbol} onClick={() => void choose(symbol)}>{symbol}</button>) : <p className="utility-symbol-empty">Symbols you use will appear here.</p>}</div></section></div>}
+      {filter === "favorites" && <div className="utility-symbol-groups"><section><h3>Favorites</h3><div>{visibleFavorites.length ? visibleFavorites.map(symbol => <button type="button" key={symbol} aria-label={symbol} onClick={() => void choose(symbol)}>{symbol}</button>) : <p className="utility-symbol-empty">Mark any symbol as a favorite with the ☆ button.</p>}</div></section></div>}
+      {filter === "all" && <div className="utility-symbol-groups">{groups.map(([group, entries])=><section key={group}><h3>{group}</h3><div>{entries.map(([symbol,name])=><span key={symbol} className="utility-symbol-button-wrap"><button type="button" aria-label={`${name}, ${symbol}`} title={name} onClick={()=>void choose(symbol)}>{symbol}</button><button type="button" className="utility-symbol-favorite" aria-label={favorites.includes(symbol) ? `Remove ${name} from favorites` : `Add ${name} to favorites`} aria-pressed={favorites.includes(symbol)} onClick={()=>toggleFavorite(symbol)}>{favorites.includes(symbol) ? "★" : "☆"}</button></span>)}</div></section>)}{!groups.length&&<p>No matching symbols.</p>}</div>}{selected&&<Output>{selected}</Output>}<p className="utility-symbol-status" aria-live="polite">{status}</p><small>Select a symbol to copy it for use in an equation, document, or message.</small></div>;
 }
 
 export function LatexEquationUtility() {
