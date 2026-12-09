@@ -17,7 +17,7 @@ import {
   toggleStudyChecklistItem,
   toggleStudyTask,
 } from "./studyTaskModel";
-import type { StudyTask, StudyTaskData } from "./studyTaskModel";
+import type { StudyTask, StudyTaskData, StudyTaskRecurrence } from "./studyTaskModel";
 
 const STORAGE_KEY = "lycium-study-tasks-v1";
 type TaskView = "list" | "matrix" | "board";
@@ -58,6 +58,8 @@ export function StudyTaskManagerUtility() {
   const [priority, setPriority] = useState<StudyTask["priority"]>("medium");
   const [urgent, setUrgent] = useState(false);
   const [important, setImportant] = useState(false);
+  const [recurrence, setRecurrence] = useState<StudyTaskRecurrence>("none");
+  const [recurrenceInterval, setRecurrenceInterval] = useState("1");
 
   useEffect(() => {
     setData(readStudyTasks());
@@ -89,8 +91,8 @@ export function StudyTaskManagerUtility() {
     event.preventDefault();
     if (!title.trim()) return;
     const selectedList = data.lists.some(list => list.id === taskListId) ? taskListId : data.lists[0]?.id ?? "inbox";
-    setData(current => createStudyTask(current, { title, listId: selectedList, dueDate, priority, urgent, important }, createId(), Date.now()));
-    setTitle(""); setDueDate(""); setPriority("medium"); setUrgent(false); setImportant(false);
+    setData(current => createStudyTask(current, { title, listId: selectedList, dueDate, priority, urgent, important }, createId(), Date.now(), recurrence === "none" ? undefined : { recurrence, recurrenceIntervalDays: recurrence === "custom" ? Math.max(1, Number(recurrenceInterval) || 1) : undefined }));
+    setTitle(""); setDueDate(""); setPriority("medium"); setUrgent(false); setImportant(false); setRecurrence("none"); setRecurrenceInterval("1");
   };
 
   const addList = (event: FormEvent<HTMLFormElement>) => {
@@ -140,6 +142,8 @@ export function StudyTaskManagerUtility() {
       <label><span>List</span><select aria-label="Task list" value={data.lists.some(list => list.id === taskListId) ? taskListId : data.lists[0]?.id ?? "inbox"} onChange={event => setTaskListId(event.target.value)}>{data.lists.map(list => <option value={list.id} key={list.id}>{list.name}</option>)}</select></label>
       <label><span>Due date</span><input aria-label="Task due date" type="date" value={dueDate} onChange={event => setDueDate(event.target.value)}/></label>
       <label><span>Priority</span><select aria-label="Task priority" value={priority} onChange={event => setPriority(event.target.value as StudyTask["priority"])}><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
+      <label><span>Recurrence</span><select aria-label="Task recurrence" value={recurrence} onChange={event => setRecurrence(event.target.value as StudyTaskRecurrence)}><option value="none">One-off</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="custom">Custom (every N days)</option></select></label>
+      {recurrence === "custom" && <label><span>Every N days</span><input aria-label="Custom recurrence interval (days)" type="number" min="1" max="180" value={recurrenceInterval} onChange={event => setRecurrenceInterval(event.target.value)}/></label>}
       <div className="study-task-flags"><label><input type="checkbox" checked={urgent} onChange={event => setUrgent(event.target.checked)}/> Urgent</label><label><input type="checkbox" checked={important} onChange={event => setImportant(event.target.checked)}/> Important</label></div>
       <button type="submit">Add task</button>
     </form>

@@ -13,8 +13,22 @@ export type StudyTask = {
   stage: StudyTaskStage;
   checklist: StudyChecklistItem[];
   createdAt: number;
+  recurrence?: StudyTaskRecurrence;
+  recurrenceIntervalDays?: number;
 };
 export type StudyTaskList = { id: string; name: string };
+export type StudyTaskRecurrence = "none" | "daily" | "weekly" | "custom";
+
+export function nextRecurrenceDate(dueDate: string, recurrence: StudyTaskRecurrence, intervalDays = 1): string {
+  if (recurrence === "none" || !dueDate) return "";
+  const source = new Date(`${dueDate}T00:00:00`);
+  if (Number.isNaN(source.getTime())) return "";
+  const next = new Date(source);
+  if (recurrence === "daily") next.setDate(next.getDate() + 1);
+  else if (recurrence === "weekly") next.setDate(next.getDate() + 7);
+  else next.setDate(next.getDate() + Math.max(1, Math.min(180, Math.trunc(intervalDays))));
+  return next.toISOString().slice(0, 10);
+}
 export type StudyTaskData = { tasks: StudyTask[]; lists: StudyTaskList[] };
 export type NewStudyTask = Pick<StudyTask, "title" | "listId" | "dueDate" | "priority" | "urgent" | "important">;
 
@@ -23,12 +37,18 @@ export const DEFAULT_STUDY_TASK_DATA: StudyTaskData = {
   lists: [{ id: "inbox", name: "Inbox" }],
 };
 
-export function createStudyTask(data: StudyTaskData, input: NewStudyTask, id: string, createdAt: number): StudyTaskData {
+export type RecurrenceInput = { recurrence: StudyTaskRecurrence; recurrenceIntervalDays?: number };
+
+export function createStudyTask(data: StudyTaskData, input: NewStudyTask, id: string, createdAt: number, recurrence?: RecurrenceInput): StudyTaskData {
   const title = input.title.trim();
   if (!title) return data;
   return {
     ...data,
-    tasks: [{ ...input, id, title, done: false, stage: "todo", checklist: [], createdAt }, ...data.tasks],
+    tasks: [{
+      ...input,
+      id, title, done: false, stage: "todo", checklist: [], createdAt,
+      ...(recurrence && recurrence.recurrence !== "none" ? { recurrence: recurrence.recurrence, ...(typeof recurrence.recurrenceIntervalDays === "number" ? { recurrenceIntervalDays: recurrence.recurrenceIntervalDays } : {}) } : {}),
+    }, ...data.tasks],
   };
 }
 
@@ -38,6 +58,16 @@ export function createStudyTaskList(data: StudyTaskData, name: string, id: strin
   return { ...data, lists: [...data.lists, { id, name: cleanName }] };
 }
 
+export function recurrenceSpawnOnComplete(data: StudyTaskData, taskId: string): StudyTaskData {
+  const task = data.tasks.find(item => item.id === taskId);
+  if (!task?.recurrence || task.recurrence === "none" || !task.dueDate) return toggleStudyTask(data, taskId);
+  const recurrence = task.recurrence, intervalDays = task.recurrenceIntervalDays ?? 1;
+  const nextDue = nextRecurrenceDate(task.dueDate, recurrence, intervalDays);
+  if (!nextDue) return toggleStudyTask(data, taskId);
+  const copy: StudyTask = { ...task, id: `${task.id}-r-${Date.now()}`, dueDate: nextDue };
+  const toggled = toggleStudyTask(data, taskId);
+  return { ...toggled, tasks: [...toggled.tasks, copy] };
+}
 export function toggleStudyTask(data: StudyTaskData, taskId: string): StudyTaskData {
   return { ...data, tasks: data.tasks.map(task => task.id === taskId ? { ...task, done: !task.done, stage: task.done ? "todo" : "done" } : task) };
 }

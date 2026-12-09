@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { StudyTaskData } from "./studyTaskModel";
 import {
   addStudyChecklistItem,
   createStudyTask,
@@ -10,6 +11,8 @@ import {
   normalizeStudyTaskData,
   removeStudyTask,
   selectStudyTasks,
+  nextRecurrenceDate,
+  recurrenceSpawnOnComplete,
   toggleStudyChecklistItem,
   toggleStudyTask,
 } from "./studyTaskModel";
@@ -62,5 +65,24 @@ describe("browser-local study task model", () => {
     expect(doing.tasks[0]).toMatchObject({ stage: "in-progress", done: false });
     expect(moveStudyTask(doing, "task-1", "done").tasks[0]).toMatchObject({ stage: "done", done: true });
     expect(moveStudyTask(doing, "task-1", "todo").tasks[0]).toMatchObject({ stage: "todo", done: false });
+  });
+});
+
+describe("task recurrence", () => {
+  it("nextRecurrenceDate handles daily, weekly, and custom intervals", () => {
+    expect(nextRecurrenceDate("2026-12-08", "none")).toBe("");
+    expect(nextRecurrenceDate("", "daily")).toBe("");
+    expect(nextRecurrenceDate("2026-12-08", "daily")).toBe("2026-12-09");
+    expect(nextRecurrenceDate("2026-12-08", "weekly")).toBe("2026-12-15");
+    expect(nextRecurrenceDate("2026-12-08", "custom", 5)).toBe("2026-12-13");
+  });
+  it("recurrenceSpawnOnComplete spawns a new open task and closes the original", () => {
+    const base: StudyTaskData = { tasks: [{ id: "t1", title: "Read", listId: "inbox", dueDate: "2026-12-08", priority: "medium", urgent: false, important: false, stage: "todo", createdAt: 1, checklist: [], done: false, recurrence: "daily", recurrenceIntervalDays: 1 }], lists: [{ id: "inbox", name: "Inbox" }] };
+    const result = recurrenceSpawnOnComplete(base, "t1");
+    expect(result.tasks.filter((task: { id: string }) => task.id === "t1").at(0)?.done).toBe(true);
+    expect(result.tasks).toHaveLength(2);
+    const spawned = result.tasks.find((task: { id: string }) => task.id.startsWith("t1-r-"));
+    expect(spawned?.dueDate).toBe("2026-12-09");
+    expect(spawned?.done).toBe(false);
   });
 });
