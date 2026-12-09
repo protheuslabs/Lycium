@@ -14,7 +14,7 @@ test("renders all elements and supports inspection, search, trends, and comparis
   await page.getByRole("gridcell", { name: "Hydrogen, atomic number 1" }).click();
   await page.getByRole("button", { name: "Compare" }).click();
   await expect(page.locator(".periodic-compare-panel article")).toHaveCount(1);
-  if (testInfo.project.name === "chromium") await page.screenshot({ path: "/private/tmp/lycium-periodic-table-desktop.png", fullPage: true });
+  if (testInfo.project.name === "chromium") await page.screenshot({ path: testInfo.outputPath("lycium-periodic-table-desktop.png"), fullPage: true });
 });
 
 test("uses the same periodic table as the Molecule Studio element picker", async ({ page }, testInfo) => {
@@ -28,6 +28,6 @@ test("uses the same periodic table as the Molecule Studio element picker", async
   await expect(dialog).toBeHidden();
   if (testInfo.project.name === "chromium") {
     await page.getByRole("button", { name: "Periodic Table" }).click();
-    await page.screenshot({ path: "/private/tmp/lycium-element-picker.png", fullPage: true });
+    await page.screenshot({ path: testInfo.outputPath("lycium-element-picker.png"), fullPage: true });
   }
 });
