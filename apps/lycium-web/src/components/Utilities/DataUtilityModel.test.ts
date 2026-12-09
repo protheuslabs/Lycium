@@ -28,6 +28,20 @@ describe("finance and data utility models", () => {
     expect(() => jsonToCsv('[{"a":1},{"b":2}]')).toThrow(/same/);
   });
 
+  it("retains explicit empty rows without treating blank separators as data", () => {
+    expect(JSON.parse(csvToJson('a,b\r\n,\r\n\r\n"x",""\r\n,')))
+      .toEqual([{ a: "", b: "" }, { a: "x", b: "" }, { a: "", b: "" }]);
+    expect(JSON.parse(csvToJson(jsonToCsv('[{"a":""},{"a":"x"},{"a":null}]'))))
+      .toEqual([{ a: "" }, { a: "x" }, { a: "" }]);
+    expect(() => csvToJson("a,b\n\n")).toThrow(/at least one data row/);
+  });
+
+  it("maps reordered properties to the first record's column order", () => {
+    expect(jsonToCsv('[{"name":"Ada","score":95},{"score":88,"name":"Lin"}]'))
+      .toBe("name,score\r\nAda,95\r\nLin,88");
+    expect(() => jsonToCsv('[{"a":1,"b":2},{"a":3,"c":4}]')).toThrow(/same/);
+  });
+
   it("creates reproducible seeded datasets for supported distributions", () => {
     expect(generateDataset("seed", 12, "normal")).toEqual(generateDataset("seed", 12, "normal"));
     expect(generateDataset("seed", 12, "uniform")).not.toEqual(generateDataset("other", 12, "uniform"));
