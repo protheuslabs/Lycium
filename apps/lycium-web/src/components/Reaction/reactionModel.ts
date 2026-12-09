@@ -148,6 +148,26 @@ export function particleOutcome(document: ReactionDocument) {
   return { batches, limiting, exactProportions, remaining, products: formed, valid: true };
 }
 
+export function scaleOutcomeToExtent(
+  document: ReactionDocument,
+  outcome: ReturnType<typeof createReactionPlaybackPlan>,
+  fraction: number,
+) {
+  if (!outcome.valid || !Number.isFinite(fraction) || fraction < 0 || fraction > 1 || fraction === 1) return outcome;
+  const reactants = aggregateParticleSpecies(document.reactants, document.particleQuantities);
+  const products = aggregateParticleSpecies(document.products);
+  const coefficientDivisor = [...reactants, ...products].reduce((current, item) => Number(gcd(BigInt(current), BigInt(item.species.coefficient))), 0) || 1;
+  const reactantCoefficients = reactants.map(item => item.species.coefficient / coefficientDivisor);
+  const productCoefficients = products.map(item => item.species.coefficient / coefficientDivisor);
+  const available = reactants.map(item => item.quantity);
+  const fullBatches = outcome.batches;
+  const targetBatches = Math.max(0, fullBatches * fraction);
+  const consumed = reactants.map((_, index) => Math.min(available[index]!, targetBatches * reactantCoefficients[index]!));
+  const remaining = Object.fromEntries(reactants.map((item, index) => [item.species.id, Math.max(0, available[index]! - consumed[index]!)]));
+  const formed = Object.fromEntries(products.map((item, index) => [item.species.id, targetBatches * productCoefficients[index]!]));
+  return { ...outcome, batches: targetBatches, remaining, products: formed };
+}
+
 export type ReactionAtomPair = { from: string; to: string; element: string };
 export type ReactionPlaybackPlan = { valid: boolean; batches: number; remaining: Record<string, number>; products: Record<string, number>; representation: "mapped-water" | "group-schematic" | "counts-only"; atomPairs?: ReactionAtomPair[]; reason?: string };
 export type ReactionMappedAtom = { id: string; element: string };
