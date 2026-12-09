@@ -40,4 +40,4 @@ Implemented and reviewed on 2026-12-07. The selected calendar date and month per
 
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
-- [ ] Support recurring class events throughout the selected semester rather than requiring individual event creation.
+- [x] Support recurring class events throughout the selected semester rather than requiring individual event creation.

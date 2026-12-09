@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
-import { addAcademicEvent, DEFAULT_ACADEMIC_PLANNER, degreeProgress, eventsOnDate, formatAcademicTime, removeAcademicEvent, weeklyWorkload } from "./academicPlannerModel";
+import { addAcademicEvent, DEFAULT_ACADEMIC_PLANNER, degreeProgress, expandRecurringClass, eventsOnDate, formatAcademicTime, removeAcademicEvent, weeklyWorkload } from "./academicPlannerModel";
 import type { AcademicEvent, AcademicPlannerData } from "./academicPlannerModel";
 
 const STORAGE_KEY = "lycium-academic-planner-v1";
@@ -20,6 +20,7 @@ export function AcademicPlannerUtility() {
   const [course, setCourse] = useState("");
   const [kind, setKind] = useState<AcademicEvent["kind"]>("deadline");
   const [allDay, setAllDay] = useState(true);
+  const [recurrence, setRecurrence] = useState<"none" | "weekly" | "biweekly">("none");
   const [start, setStart] = useState("09:00");
   const [end, setEnd] = useState("10:00");
   const [error, setError] = useState("");
@@ -40,7 +41,7 @@ export function AcademicPlannerUtility() {
     event.preventDefault();
     const parse = (value: string) => { const [hour, minute] = value.split(":").map(Number); return hour * 60 + minute; };
     const item: AcademicEvent = { id: crypto.randomUUID(), title, course, date: selected, startMinute: allDay ? null : parse(start), endMinute: allDay ? null : parse(end), kind };
-    const next = addAcademicEvent(data, item);
+    const next = recurrence === "none" ? addAcademicEvent(data, item) : expandRecurringClass(data, item, recurrence).reduce(addAcademicEvent, data);
     if (next === data) { setError("Enter a title and a valid time range."); return; }
     setData(next); setTitle(""); setError("");
   };
@@ -60,7 +61,7 @@ export function AcademicPlannerUtility() {
     <section className="academic-day" aria-label="Selected day events"><div className="academic-day-heading"><h2>{new Date(`${selected}T12:00:00`).toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" })}</h2><span>{selectedEvents.length} {selectedEvents.length === 1 ? "event" : "events"}</span></div>
       {!loaded ? <p role="status">Loading your calendar…</p> : selectedEvents.length === 0 ? <p className="academic-empty">Nothing scheduled. Add a class, deadline, or study session.</p> : <ul className="academic-event-list">{selectedEvents.map(item => <li key={item.id}><span className={`academic-kind kind-${item.kind}`}>{item.kind}</span><div><strong>{item.title}</strong><span>{[item.course, formatAcademicTime(item.startMinute, item.endMinute)].filter(Boolean).join(" · ")}</span></div><button type="button" aria-label={`Delete ${item.title}`} onClick={() => setData(current => removeAcademicEvent(current,item.id))}><Trash2 size={15}/></button></li>)}</ul>}
     </section>
-    <form className="academic-event-form" onSubmit={addEvent}><h3>Add to calendar</h3><label>Title<input aria-label="Event title" value={title} onChange={event => setTitle(event.target.value)} placeholder="Biology lecture or lab report due" required maxLength={100}/></label><label>Course or category<input aria-label="Course or category" value={course} onChange={event => setCourse(event.target.value)} placeholder="Biology 101" maxLength={60}/></label><label>Type<select aria-label="Event type" value={kind} onChange={event => setKind(event.target.value as AcademicEvent["kind"])}><option value="class">Class</option><option value="deadline">Deadline</option><option value="study">Study</option></select></label><label className="academic-all-day"><input type="checkbox" checked={allDay} onChange={event => setAllDay(event.target.checked)}/> All day</label>{!allDay && <><label>Start<input aria-label="Event start" type="time" value={start} onChange={event => setStart(event.target.value)} required/></label><label>End<input aria-label="Event end" type="time" value={end} onChange={event => setEnd(event.target.value)} required/></label></>}<button type="submit">Add event</button>{error && <p role="alert">{error}</p>}</form>
+    <form className="academic-event-form" onSubmit={addEvent}><h3>Add to calendar</h3><label>Title<input aria-label="Event title" value={title} onChange={event => setTitle(event.target.value)} placeholder="Biology lecture or lab report due" required maxLength={100}/></label><label>Course or category<input aria-label="Course or category" value={course} onChange={event => setCourse(event.target.value)} placeholder="Biology 101" maxLength={60}/></label><label>Type<select aria-label="Event type" value={kind} onChange={event => setKind(event.target.value as AcademicEvent["kind"])}><option value="class">Class</option><option value="deadline">Deadline</option><option value="study">Study</option></select></label><label><span>Repeat</span><select aria-label="Event recurrence" value={recurrence} onChange={event => setRecurrence(event.target.value as "none" | "weekly" | "biweekly")}><option value="none">Does not repeat</option><option value="weekly">Weekly until semester end</option><option value="biweekly">Biweekly until semester end</option></select></label><label className="academic-all-day"><input type="checkbox" checked={allDay} onChange={event => setAllDay(event.target.checked)}/> All day</label>{!allDay && <><label>Start<input aria-label="Event start" type="time" value={start} onChange={event => setStart(event.target.value)} required/></label><label>End<input aria-label="Event end" type="time" value={end} onChange={event => setEnd(event.target.value)} required/></label></>}<button type="submit">Add event</button>{error && <p role="alert">{error}</p>}</form>
     <footer>Calendar and semester dates are saved on this device. Use Task Manager for checklists and Timeboxing Planner for detailed daily focus blocks.</footer>
   </section>;
 }

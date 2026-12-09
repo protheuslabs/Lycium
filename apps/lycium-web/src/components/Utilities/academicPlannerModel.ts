@@ -15,6 +15,26 @@ export function weeklyWorkload(events: AcademicEvent[]) {
 }
 
 export function isDateKey(value: string) { if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false; const date = new Date(`${value}T00:00:00`); return !Number.isNaN(date.getTime()) && `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}` === value; }
+
+export type EventRecurrence = "weekly" | "biweekly";
+
+/** Expand a recurring class event into concrete weekly/biweekly occurrences inside the semester. */
+export function expandRecurringClass(data: AcademicPlannerData, template: AcademicEvent, cadence: "weekly" | "biweekly", count = 16): AcademicEvent[] {
+  if (!isDateKey(template.date)) return [template];
+  const end = data.semesterEnd && isDateKey(data.semesterEnd) ? Date.parse(`${data.semesterEnd}T12:00:00`) : template.date ? Date.parse(`${template.date}T12:00:00`) : NaN;
+  const stepDays = cadence === "weekly" ? 7 : 14;
+  const base = Date.parse(`${template.date}T12:00:00`);
+  if (!Number.isFinite(base)) return [template];
+  const limit = Number.isFinite(end) ? Math.min(end + 86_400_000, base + count * stepDays * 86_400_000) : base + count * stepDays * 86_400_000;
+  const events: AcademicEvent[] = [];
+  for (let at = base; at < limit; at += stepDays * 86_400_000) {
+    const date = new Date(at).toISOString().slice(0, 10);
+    if (data.semesterStart && isDateKey(data.semesterStart) && date < data.semesterStart) continue;
+    events.push({ ...template, id: `${template.id}-${date}`, date });
+  }
+  return events.length ? events : [template];
+}
+
 export function addAcademicEvent(data: AcademicPlannerData, event: AcademicEvent): AcademicPlannerData {
   if (!event.title.trim() || !isDateKey(event.date) || (event.startMinute !== null && (event.startMinute < 0 || event.startMinute >= 1440)) || (event.endMinute !== null && (event.endMinute <= (event.startMinute ?? -1) || event.endMinute > 1440))) return data;
   return { ...data, events: [...data.events, { ...event, title: event.title.trim(), course: event.course.trim() }].sort((a,b) => a.date.localeCompare(b.date) || (a.startMinute ?? 1440) - (b.startMinute ?? 1440)) };

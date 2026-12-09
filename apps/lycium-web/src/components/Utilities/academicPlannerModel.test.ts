@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addAcademicEvent, DEFAULT_ACADEMIC_PLANNER, degreeProgress, eventsInRange, eventsOnDate, formatAcademicTime, isDateKey, removeAcademicEvent, updateSemester, weeklyWorkload } from "./academicPlannerModel";
+import { addAcademicEvent, DEFAULT_ACADEMIC_PLANNER, degreeProgress, eventsInRange, eventsOnDate, expandRecurringClass, formatAcademicTime, isDateKey, removeAcademicEvent, updateSemester, weeklyWorkload } from "./academicPlannerModel";
 
 const event = (id: string, date: string, startMinute: number | null = null) => ({ id, title: `Event ${id}`, course: "Chemistry", date, startMinute, endMinute: startMinute === null ? null : startMinute + 60, kind: "class" as const });
 describe("academic planner model", () => {
@@ -27,5 +27,16 @@ describe("academic planner model", () => {
   });
   it("totals scheduled class and study workload without counting deadlines", () => {
     expect(weeklyWorkload([event("class", "2027-01-12", 540), { ...event("study", "2027-01-13", 600), kind: "study" }, { ...event("due", "2027-01-14"), kind: "deadline" }])).toMatchObject({ minutes: 120, hours: 2, classMinutes: 60, studyMinutes: 60 });
+  });
+});
+
+describe("recurring class events", () => {
+  it("expandRecurringClass expands weekly and biweekly class templates inside the semester", () => {
+    const data = { semesterStart: "2026-01-05", semesterEnd: "2026-02-10", events: [], degreeName: "", degreeRequirements: [] };
+    const template = { id: "bio", title: "Biology lecture", course: "BIO 101", date: "2026-01-08", startMinute: 540, endMinute: 630, kind: "class" as const };
+    const weekly = expandRecurringClass(data, template, "weekly");
+    expect(weekly.map(item => item.date)).toEqual(["2026-01-08", "2026-01-15", "2026-01-22", "2026-01-29", "2026-02-05"]);
+    const biweekly = expandRecurringClass(data, template, "biweekly");
+    expect(biweekly.map(item => item.date)).toEqual(["2026-01-08", "2026-01-22", "2026-02-05"]);
   });
 });
