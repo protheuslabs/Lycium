@@ -5,8 +5,8 @@ classification: utility
 subject: "Business & Finance"
 route: /utilities/profit-margin-calculator
 priority: standard
-review_status: cataloged-implementation-review-pending
-last_substantive_review: not-recorded
+review_status: reviewed
+last_substantive_review: 2026-12-09
 ---
 
 # Profit Margin and Markup Calculator
@@ -21,12 +21,12 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 
 ## External references
 
-- [Calculator.net](https://www.calculator.net/) — Study a broad, free calculator directory; compare focused task entry, explanatory assumptions, results, and related-tool navigation. Do not copy its code or descriptive text.
+- [Calculator.net Margin Calculator](https://www.calculator.net/margin-calculator.html) — Competitive benchmark, URL and form reviewed 2026-12-09. Its labeled inputs ask for a minimum of two known values before solving for the others. Lycium can retain explicit modes and prompt for each mode's missing values.
+- [Shopify Profit Margin Calculator](https://www.shopify.com/tools/profit-margin-calculator) — Workflow reference, reviewed 2026-12-09. Pairs item cost and markup controls with currency/percent labels and defines margin against selling price. Lycium can distinguish an unentered percent or amount from a deliberate zero and keep the formula denominators explicit.
 
 ## Verified baseline
 
-- Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.
-- Current implementation strengths, user-facing limitations, persistence details, and candidate code changes have not yet been individually audited; do not infer a defect from this pending status.
+- In both modes, a cleared field previously reached the calculator as numeric zero. For example, clearing cost showed 100% margin at a positive selling price. Each mode now waits for its own inputs while still allowing an explicit zero.
 
 ## Candidate first-pass improvement
 
@@ -40,6 +40,8 @@ Check whether rate period, timing convention, and calculation assumptions are ex
 
 ## Existing test coverage
 
+- `apps/lycium-web/e2e/finance-utility-results.spec.ts`
+- `apps/lycium-web/src/components/Utilities/FinanceUtilityModel.test.ts`
 - `apps/lycium-web/e2e/chemistry-utilities.spec.ts`
 - `apps/lycium-web/e2e/quick-tools.spec.ts`
 
@@ -47,11 +49,11 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 ## Improvement history
 
-No per-tool history was reconstructed before this metadata baseline. Record only meaningful, verified improvements here; include date, problem, evidence/reference, verification, remaining limit, and next candidate.
+- 2026-12-09 — Prevented incomplete inputs from producing valid-looking outputs, based on a reproduced blank-as-zero defect and the required-input patterns above. Verified with standalone/Quick Tools browser coverage and finance model checks. No maturity level assigned.
 
 ## Next review
 
-Inspect the actual desktop and mobile tool, light and dark themes, primary interaction, direct route, embedded/Quick Tools presentation when applicable, persistence, accessibility, and existing tests. Choose one bounded improvement only when evidence supports it.
+Check whether displaying cost and revenue as the respective markup and margin denominators improves comprehension, especially when one denominator is zero.
 
 ## Competitive refinement candidates — first cycle
 
