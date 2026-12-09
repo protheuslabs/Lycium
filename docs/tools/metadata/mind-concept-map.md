@@ -41,4 +41,4 @@ Implemented 2026-12-07 using React Flow 13.0.3. See the Study Productivity Expan
 
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
-- [ ] Add multiple named, saved maps with a project picker. Expand toward a dedicated mapping Studio as the workflow develops.
+- [x] Add multiple named, saved maps with a project picker. Expand toward a dedicated mapping Studio as the workflow develops.

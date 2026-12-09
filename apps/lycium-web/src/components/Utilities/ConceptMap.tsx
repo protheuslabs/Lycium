@@ -8,9 +8,21 @@ import type { Edge, Node, OnConnect, OnEdgesChange, OnNodesChange } from "@xyflo
 import "@xyflow/react/dist/style.css";
 import { GitFork, Network, Plus, Trash2 } from "lucide-react";
 
+
 const STORAGE_KEY = "lycium-concept-map-v1";
+const MAPS_INDEX_KEY = "lycium-concept-maps-index-v1";
+type MapEntry = { id: string; title: string };
+const readMapsIndex = (): MapEntry[] => {
+  try {
+    const raw = localStorage.getItem(MAPS_INDEX_KEY);
+    const value = raw ? JSON.parse(raw) : [];
+    return Array.isArray(value) ? value.filter(item => typeof item === "object" && item !== null && typeof (item as MapEntry).id === "string" && typeof (item as MapEntry).title === "string").slice(0, 50) : [];
+  } catch { return []; }
+};
+const writeMapsIndex = (entries: MapEntry[]) => { try { localStorage.setItem(MAPS_INDEX_KEY, JSON.stringify(entries)); } catch { /* Local storage may be unavailable. */ } };
+const mapStorageKey = (id: string) => `${STORAGE_KEY}:${id}`;
+const readMapById = (id: string): ConceptMapData => { try { return normalizeConceptMap(JSON.parse(localStorage.getItem(mapStorageKey(id)) || "null")); } catch { return EMPTY_CONCEPT_MAP; } };
 type IdeaNode = Node<{ label: string }>;
-function readMap(): ConceptMapData { try { return normalizeConceptMap(JSON.parse(localStorage.getItem(STORAGE_KEY) || "null")); } catch { return EMPTY_CONCEPT_MAP; } }
 function newId() { return typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`; }
 function flowNodesFor(map: ConceptMapData): IdeaNode[] {
   const positions = mapLayout(map);
@@ -24,15 +36,28 @@ function flowEdgesFor(map: ConceptMapData): Edge[] {
 
 export function ConceptMapUtility() {
   const [map, setMap] = useState(EMPTY_CONCEPT_MAP);
+  const [mapEntries, setMapEntries] = useState<MapEntry[]>(() => readMapsIndex());
+  const [activeMapId, setActiveMapId] = useState<string>(() => readMapsIndex()[0]?.id ?? "");
+  const [newMapTitle, setNewMapTitle] = useState(""), [renameDraft, setRenameDraft] = useState("");
   const [loaded, setLoaded] = useState(false);
   const [selectedId, setSelectedId] = useState("root");
   const [flowNodes, setFlowNodes] = useState<IdeaNode[]>(() => flowNodesFor(EMPTY_CONCEPT_MAP));
   const [flowEdges, setFlowEdges] = useState<Edge[]>(() => flowEdgesFor(EMPTY_CONCEPT_MAP));
   const [draft, setDraft] = useState(""); const [relation, setRelation] = useState(""); const [parentId, setParentId] = useState("root");
   const [linkSource, setLinkSource] = useState("root"); const [linkTarget, setLinkTarget] = useState(""); const [linkLabel, setLinkLabel] = useState(""); const [error, setError] = useState("");
-  useEffect(() => { const saved = readMap(); setMap(saved); setSelectedId(saved.nodes[0]!.id); setParentId(saved.nodes[0]!.id); setLinkSource(saved.nodes[0]!.id); setFlowNodes(flowNodesFor(saved)); setFlowEdges(flowEdgesFor(saved)); setLoaded(true); }, []);
+  useEffect(() => {
+    const entries = readMapsIndex();
+    const activeId = entries[0]?.id ?? "";
+    const activeMap = activeId ? readMapById(activeId) : EMPTY_CONCEPT_MAP;
+    setMapEntries(entries); setActiveMapId(activeId); setMap(activeMap); setSelectedId(activeMap.nodes[0]!.id); setParentId(activeMap.nodes[0]!.id); setLinkSource(activeMap.nodes[0]!.id);
+    setFlowNodes(flowNodesFor(activeMap)); setFlowEdges(flowEdgesFor(activeMap)); setLoaded(true);
+  }, []);
+  useEffect(() => {
+    if (!loaded || !activeMapId) return;
+    try { localStorage.setItem(mapStorageKey(activeMapId), JSON.stringify(map)); const entries = readMapsIndex().filter(item => item.id !== activeMapId); writeMapsIndex([{ id: activeMapId, title: map.title || "Untitled map" }, ...entries]); } catch { setError("Could not save this map in browser storage."); }
+  }, [map, loaded, activeMapId]);
   useEffect(() => { if (loaded) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(map)); } catch { setError("Could not save this map in browser storage."); } } }, [map, loaded]);
-  useEffect(() => { const sync = (event: StorageEvent) => { if (event.key === STORAGE_KEY) { const next = readMap(); setMap(next); setFlowNodes(flowNodesFor(next)); setFlowEdges(flowEdgesFor(next)); } }; window.addEventListener("storage", sync); return () => window.removeEventListener("storage", sync); }, []);
+  useEffect(() => { const sync = (event: StorageEvent) => { if (activeMapId && event.key === mapStorageKey(activeMapId)) { const next = readMapById(activeMapId); setMap(next); setFlowNodes(flowNodesFor(next)); setFlowEdges(flowEdgesFor(next)); } }; window.addEventListener("storage", sync); return () => window.removeEventListener("storage", sync); }, [activeMapId]);
 
   const selected = map.nodes.find(node => node.id === selectedId) ?? map.nodes[0]!;
   const onNodesChange: OnNodesChange<IdeaNode> = useCallback(changes => setFlowNodes(current => changes.applyTo(current)), []);
@@ -70,7 +95,15 @@ export function ConceptMapUtility() {
   useEffect(() => setFlowEdges(edges), [edges]);
 
   return <section className="concept-map" aria-label="Mind Map and Concept Map" aria-busy={!loaded}>
-    <header className="concept-map-heading"><div><span><Network size={18} aria-hidden="true"/> One map workspace</span><p>Arrange ideas, connect concepts, and label their relationships. Maps stay in this browser.</p></div><label>Map title<input aria-label="Map title" maxLength={100} value={map.title} onChange={event => setMap(current => ({ ...current, title: event.target.value }))}/></label></header>
+    <header className="concept-map-heading"><div><span><Network size={18} aria-hidden="true"/> Project workspace</span><p>Arrange ideas, connect concepts, and label their relationships. Maps stay in this browser.</p></div>
+      <div className="concept-map-projects">
+        <label>Map project<select aria-label="Current map project" value={activeMapId} onChange={event => { const nextId = event.target.value; const nextMap = nextId ? readMapById(nextId) : EMPTY_CONCEPT_MAP; setActiveMapId(nextId); setMap(nextMap); setSelectedId(nextMap.nodes[0]!.id); setParentId(nextMap.nodes[0]!.id); setLinkSource(nextMap.nodes[0]!.id); setFlowNodes(flowNodesFor(nextMap)); setFlowEdges(flowEdgesFor(nextMap)); }}>{mapEntries.map(entry => <option key={entry.id} value={entry.id}>{entry.title}</option>)}{!mapEntries.length && <option value="">My study map</option>}</select></label>
+        <form onSubmit={event => { event.preventDefault(); const title = newMapTitle.trim() || `Map ${mapEntries.length + 1}`; const id = `map-${crypto.randomUUID()}`; const nextMap = { ...EMPTY_CONCEPT_MAP, id: (EMPTY_CONCEPT_MAP as unknown as {id?:string}).id }; void nextMap.id; const freshMap: ConceptMapData = { version: 1, kind: map.kind, title, nodes: [{ id: "root", text: "Main idea", parentId: null, relation: "" }], links: [] }; try { localStorage.setItem(mapStorageKey(id), JSON.stringify(freshMap)); const entries = readMapsIndex(); writeMapsIndex([{ id, title }, ...entries]); setMapEntries(readMapsIndex()); setActiveMapId(id); setMap(freshMap); setSelectedId("root"); setParentId("root"); setLinkSource("root"); setFlowNodes(flowNodesFor(freshMap)); setFlowEdges(flowEdgesFor(freshMap)); setNewMapTitle(""); setError(""); } catch { setError("Could not save this map in browser storage."); } }}>
+          <input type="text" aria-label="New map name" placeholder="New map name" maxLength={100} value={newMapTitle} onChange={event => setNewMapTitle(event.target.value)}/><button type="submit" aria-label="Create new map">New map</button>
+        </form>
+        {activeMapId && mapEntries.some(entry => entry.id === activeMapId) && <><label>Rename to<input aria-label="Rename map" type="text" value={renameDraft} placeholder={map.title} maxLength={100} onChange={event => setRenameDraft(event.target.value)}/></label><button type="button" className="concept-map-rename" disabled={!renameDraft.trim() || renameDraft.trim() === map.title} onClick={() => { const next = { ...map, title: renameDraft.trim() }; setMap(next); const entries = readMapsIndex().map(entry => entry.id === activeMapId ? { ...entry, title: next.title } : entry); writeMapsIndex(entries); setMapEntries(entries); setRenameDraft(""); }} aria-label="Apply new map name">Rename</button>
+        <button type="button" className="concept-map-delete" aria-label={`Delete map ${map.title}`} onClick={() => { const entries = readMapsIndex().filter(entry => entry.id !== activeMapId); writeMapsIndex(entries); setMapEntries(entries); try { localStorage.removeItem(mapStorageKey(activeMapId)); } catch { /* Local storage may be unavailable. */ } const nextId = entries[0]?.id ?? ""; const nextMap = nextId ? readMapById(nextId) : EMPTY_CONCEPT_MAP; setActiveMapId(nextId); setMap(nextMap); setSelectedId(nextMap.nodes[0]!.id); setParentId(nextMap.nodes[0]!.id); setLinkSource(nextMap.nodes[0]!.id); setFlowNodes(flowNodesFor(nextMap)); setFlowEdges(flowEdgesFor(nextMap)); }}>Delete</button></>}
+      </div><label>Map title<input aria-label="Map title" maxLength={100} value={map.title} onChange={event => setMap(current => ({ ...current, title: event.target.value }))}/></label></header>
     <div className="concept-map-kind" role="group" aria-label="Map type"><button type="button" aria-pressed={map.kind === "mind"} onClick={() => changeKind("mind")}><GitFork size={15}/> Mind map</button><button type="button" aria-pressed={map.kind === "concept"} onClick={() => changeKind("concept")}><Network size={15}/> Concept map</button><span>{map.kind === "mind" ? "Branch related ideas around a central topic." : "Explain ideas with labeled propositions and cross-links."}</span></div>
     <div className={`concept-map-canvas is-${map.kind}`} role="region" aria-label={`${map.kind === "mind" ? "Mind" : "Concept"} map editor`}>
       <ReactFlow nodes={flowNodes} edges={flowEdges} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} onConnect={onConnect} onNodeClick={onNodeClick} onNodeDragStop={onNodeDragStop} fitView fitViewOptions={{ padding: .2 }} nodesConnectable nodesDraggable deleteKeyCode={null}>
