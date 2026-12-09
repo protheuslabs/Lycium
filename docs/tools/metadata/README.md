@@ -4,6 +4,10 @@ One compact file per registered tool. Registry identity, route, classification, 
 
 Use the [software discovery source registry](../../software-discovery-sources.md) for ongoing product, competitor, library, model, and open-source research. Add actionable, dated references to the relevant tool file under **External references**; label the reference role (competitor, user evidence, technical implementation, standards/data), record what was verified and what remains uncertain, and link to the primary source used to confirm claims or licenses. For a proposed product, maintain the same evidence in its `TOOL-###` spec. Do not treat a directory listing as proof of product claims, free access, or reuse rights.
 
+## Daily rotation record
+
+Use the live Studio and Utility registries for eligibility and each tool's metadata as the persistent record. The latest dated substantive review and successfully merged user-facing improvement are separate rotation signals. Keep previous history; if a date or count cannot be reconstructed from dated metadata or commit history, mark it unknown rather than inventing it. Drafts and pending checks do not reset the successful-improvement date. Keep reprioritization, verification limits, and the next candidate in the tool's own file.
+
 ## Capability review convention
 
 During a substantive per-tool review, list only capabilities that matter to that tool’s agreed user journey and mark each with one of these states: `implemented`, `partial`, `missing`, `improve`, `not applicable`, `research`, or `intentionally excluded`. Link implemented/partial claims to code paths or acceptance evidence; for missing/improve items state the user impact and next action; for research state the unresolved evidence; for intentional exclusions record the boundary and reason. Do not fill matrices by guessing from a route or marketing description. Existing entries without a reviewed matrix remain pending until selected in the prioritized audit.
