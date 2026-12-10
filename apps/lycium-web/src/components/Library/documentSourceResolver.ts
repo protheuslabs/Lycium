@@ -1,7 +1,7 @@
 import type { LibraryEdition } from "@lycium/contracts";
 import { libraryAssetUrl } from "./libraryRepository";
 
-export type DocumentSourceKind = "managed" | "external_http";
+export type DocumentSourceKind = "managed" | "external_http" | "torrent_gateway";
 
 export type ResolvedDocumentSource = {
   kind: DocumentSourceKind;
@@ -17,6 +17,7 @@ export type ResolvedDocumentSource = {
 
 export type ExternalDocumentMetadata = {
   url: string;
+  deliveryMode?: "torrent_gateway";
   format?: "pdf" | "epub";
   provider?: string;
   licenseName?: string;
@@ -26,6 +27,24 @@ export type ExternalDocumentMetadata = {
   alternativeUrls?: string[];
 };
 
+function isLocalTorrentGatewayUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return (
+      url.protocol === "http:" &&
+      (url.hostname === "127.0.0.1" || url.hostname === "localhost" || url.hostname === "[::1]") &&
+      url.port === "8765" &&
+      /^\/v1\/documents\/[a-z0-9-]+\.pdf$/i.test(url.pathname) &&
+      !url.username &&
+      !url.password &&
+      !url.search &&
+      !url.hash
+    );
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Resolves either a Lycium-managed document path or an authorized external HTTP/HTTPS
  * document source for an edition, without requiring local storage for external books.
@@ -33,6 +52,20 @@ export type ExternalDocumentMetadata = {
 export function resolveEditionDocumentSource(
   edition: LibraryEdition & { externalSource?: ExternalDocumentMetadata },
 ): ResolvedDocumentSource | null {
+  if (edition.externalSource?.deliveryMode === "torrent_gateway") {
+    if (!isLocalTorrentGatewayUrl(edition.externalSource.url)) return null;
+    return {
+      kind: "torrent_gateway",
+      url: edition.externalSource.url,
+      format: "pdf",
+      provider: "Local Library Gateway",
+      licenseName: edition.externalSource.licenseName,
+      fileSizeBytes: edition.externalSource.fileSizeBytes,
+      integrityHash: edition.externalSource.integrityHash,
+      lastVerifiedAt: edition.externalSource.lastVerifiedAt,
+    };
+  }
+
   if (edition.externalSource?.url && /^https:\/\//i.test(edition.externalSource.url)) {
     return {
       kind: "external_http",
