@@ -73,67 +73,72 @@ export function QrGeneratorUtility() {
   };
 
   return (
-    <div className="utility-chemistry">
-      <div className="utility-chip-row" role="group" aria-label="QR code payload type">
-        <button type="button" className="utility-chip" aria-pressed={mode === "url"} onClick={() => setMode("url")}>URL / Text</button>
-        <button type="button" className="utility-chip" aria-pressed={mode === "wifi"} onClick={() => setMode("wifi")}>Wi-Fi Card</button>
-        <button type="button" className="utility-chip" aria-pressed={mode === "email"} onClick={() => setMode("email")}>Email</button>
-      </div>
-
-      {mode === "url" && (
-        <label className="utility-chem-field"><span>URL or plain text</span><input aria-label="QR link or text" value={text} onChange={e => setText(e.target.value)} /></label>
-      )}
-
-      {mode === "wifi" && (
-        <div className="utility-subgrid">
-          <label className="utility-chem-field"><span>Network SSID</span><input value={ssid} onChange={e => setSsid(e.target.value)} /></label>
-          <label className="utility-chem-field"><span>Security</span><select value={wifiSecurity} onChange={e => setWifiSecurity(e.target.value as WifiSecurity)}><option value="WPA">WPA / WPA2</option><option value="WEP">WEP</option><option value="nopass">Open (no password)</option></select></label>
-          {wifiSecurity !== "nopass" && <label className="utility-chem-field"><span>Password</span><input value={password} onChange={e => setPassword(e.target.value)} /></label>}
+    <div className="utility-qr-studio">
+      <div className="utility-qr-settings">
+        <div className="utility-chip-row" role="group" aria-label="QR code payload type">
+          <button type="button" className="utility-chip" aria-pressed={mode === "url"} onClick={() => setMode("url")}>URL / Text</button>
+          <button type="button" className="utility-chip" aria-pressed={mode === "wifi"} onClick={() => setMode("wifi")}>Wi-Fi Card</button>
+          <button type="button" className="utility-chip" aria-pressed={mode === "email"} onClick={() => setMode("email")}>Email</button>
         </div>
-      )}
 
-      {mode === "email" && (
-        <div className="utility-subgrid">
-          <label className="utility-chem-field"><span>Email address</span><input value={emailAddress} onChange={e => setEmailAddress(e.target.value)} /></label>
-          <label className="utility-chem-field"><span>Subject</span><input value={emailSubject} onChange={e => setEmailSubject(e.target.value)} /></label>
-        </div>
-      )}
+        {mode === "url" && (
+          <label className="utility-chem-field"><span>Website URL or plain text</span><input aria-label="QR link or text" value={text} onChange={e => setText(e.target.value)} /></label>
+        )}
 
-      <div className="utility-subgrid">
-        <label className="utility-chem-field">
-          <span>Error correction</span>
-          <select value={ecc} onChange={e => setEcc(e.target.value as QrEccLevel)}>
-            <option value="L">L (7% recovery)</option>
-            <option value="M">M (15% recovery)</option>
-            <option value="Q">Q (25% recovery)</option>
-            <option value="H">H (30% recovery)</option>
-          </select>
-        </label>
-        <div className="utility-row-actions">
-          <label className="utility-chem-field"><span>Dark</span><input type="color" value={safeFg} onChange={e => setFgColor(e.target.value)} /></label>
-          <label className="utility-chem-field"><span>Light</span><input type="color" value={safeBg} onChange={e => setBgColor(e.target.value)} /></label>
-        </div>
-      </div>
-
-      {!contrast.aaNormal && (
-        <div className="utility-verdict is-fail">Low color contrast ({contrast.ratio.toFixed(1)}:1). Keep ≥ 4.5:1 so phone cameras scan reliably.</div>
-      )}
-
-      {error && <p role="alert">{error}</p>}
-
-      {qr && (
-        <>
-          <div style={{ display: "grid", placeItems: "center", padding: 14, background: "var(--lycium-color-surface)", borderRadius: 10, border: "1px solid var(--lycium-color-border)" }}>
-            <div style={{ width: "min(220px, 65vw)" }} dangerouslySetInnerHTML={{ __html: qr.svg }} />
-            <small style={{ marginTop: 8, color: "var(--lycium-color-text-muted)" }}>Version {qr.version} · {qr.size}×{qr.size} modules · generated locally with no redirect tracking</small>
+        {mode === "wifi" && (
+          <div className="utility-subgrid">
+            <label className="utility-chem-field"><span>Network SSID</span><input value={ssid} onChange={e => setSsid(e.target.value)} /></label>
+            <label className="utility-chem-field"><span>Security</span><select value={wifiSecurity} onChange={e => setWifiSecurity(e.target.value as WifiSecurity)}><option value="WPA">WPA / WPA2</option><option value="WEP">WEP</option><option value="nopass">Open (no password)</option></select></label>
+            {wifiSecurity !== "nopass" && <label className="utility-chem-field"><span>Password</span><input value={password} onChange={e => setPassword(e.target.value)} /></label>}
           </div>
+        )}
+
+        {mode === "email" && (
+          <div className="utility-subgrid">
+            <label className="utility-chem-field"><span>Email address</span><input value={emailAddress} onChange={e => setEmailAddress(e.target.value)} /></label>
+            <label className="utility-chem-field"><span>Subject</span><input value={emailSubject} onChange={e => setEmailSubject(e.target.value)} /></label>
+          </div>
+        )}
+
+        <div className="utility-subgrid">
+          <label className="utility-chem-field">
+            <span>Error correction</span>
+            <select value={ecc} onChange={e => setEcc(e.target.value as QrEccLevel)}>
+              <option value="L">L (7% recovery)</option>
+              <option value="M">M (15% recovery)</option>
+              <option value="Q">Q (25% recovery)</option>
+              <option value="H">H (30% recovery)</option>
+            </select>
+          </label>
           <div className="utility-row-actions">
-            <button type="button" className="utility-primary-button" style={{ flex: 1 }} onClick={downloadSvg}><Download size={15} /> Download SVG</button>
-            <button type="button" className="utility-chem-action" onClick={downloadPng}><Download size={15} /> Download PNG</button>
+            <label className="utility-chem-field"><span>Dark</span><input type="color" value={safeFg} onChange={e => setFgColor(e.target.value)} /></label>
+            <label className="utility-chem-field"><span>Light</span><input type="color" value={safeBg} onChange={e => setBgColor(e.target.value)} /></label>
           </div>
-        </>
-      )}
-      {status && <p role="status">{status}</p>}
+        </div>
+
+        {!contrast.aaNormal && (
+          <div className="utility-verdict is-fail">Low color contrast ({contrast.ratio.toFixed(1)}:1). Keep ≥ 4.5:1 so phone cameras scan reliably.</div>
+        )}
+        {error && <p role="alert">{error}</p>}
+      </div>
+
+      <div className="utility-qr-preview-pane">
+        {qr && (
+          <>
+            <div className="utility-qr-card">
+              <div style={{ width: "min(220px, 100%)" }} dangerouslySetInnerHTML={{ __html: qr.svg }} />
+            </div>
+            <small style={{ color: "var(--lycium-color-text-muted)", textAlign: "center" }}>
+              Version {qr.version} · {qr.size}×{qr.size} modules · Local processing
+            </small>
+            <div className="utility-qr-downloads">
+              <button type="button" className="utility-primary-button" style={{ width: "100%" }} onClick={downloadPng}><Download size={15} /> Download PNG</button>
+              <button type="button" className="utility-chem-action" style={{ width: "100%" }} onClick={downloadSvg}><Download size={15} /> Download SVG</button>
+            </div>
+          </>
+        )}
+        {status && <p role="status">{status}</p>}
+      </div>
     </div>
   );
 }
