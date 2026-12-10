@@ -13,6 +13,12 @@ test("renders all elements and supports inspection, search, trends, and comparis
   await expect(page.getByText("Color by")).toBeVisible();
   await page.getByRole("gridcell", { name: "Hydrogen, atomic number 1" }).click();
   await page.getByRole("button", { name: "Compare" }).click();
+  await expect(page.locator(".periodic-compare-drawer")).toBeVisible();
+  await expect(page.locator(".periodic-compare-panel article")).toHaveCount(1);
+  await page.getByRole("gridcell", { name: "Helium, atomic number 2" }).click();
+  await expect(page.locator(".periodic-compare-panel article")).toHaveCount(2);
+  await expect(page.locator(".periodic-compare-table")).toContainText("Electronegativity");
+  await page.getByRole("button", { name: "Remove Hydrogen from comparison" }).click();
   await expect(page.locator(".periodic-compare-panel article")).toHaveCount(1);
   if (testInfo.project.name === "chromium") await page.screenshot({ path: "/private/tmp/lycium-periodic-table-desktop.png", fullPage: true });
 });

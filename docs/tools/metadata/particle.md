@@ -61,7 +61,7 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 ## Improvement history
 
-No per-tool history was reconstructed before this metadata baseline. Record only meaningful, verified improvements here; include date, problem, evidence/reference, verification, remaining limit, and next candidate.
+First-cycle competitive refinements (2026-12-09): added `ParticleMeasurementChart.tsx` and bounded sample recording (`appendParticleHistorySample`) in `ParticleStudio.tsx` plotting live pressure (`pressure2D`), kinetic temperature (`kineticTemperature`), mean speed, total KE, and number density over simulation time with metric toggles plus pause/resume and reset controls. Verification: TypeScript, `particlePhysics.test.ts`, and LOC guard pass (live browser execution pending).
 
 ## Next review
 
@@ -71,4 +71,4 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
-- [ ] Add a live measurement history chart for pressure, temperature and other supported simulation measurements, with pause and reset. Reference: PhET.
+- [x] Add a live measurement history chart for pressure, temperature and other supported simulation measurements, with pause and reset. Reference: PhET.

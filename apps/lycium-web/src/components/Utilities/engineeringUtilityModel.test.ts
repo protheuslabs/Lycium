@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateResistance, decodeResistorBands, solveElectricalPower, solveOhmsLaw, solveVoltageDivider } from "./engineeringUtilityModel";
+import { calculateResistance, decodeResistorBands, solveElectricalPower, solveElectricalPowerWithPrefixes, solveOhmsLaw, solveVoltageDivider } from "./engineeringUtilityModel";
 
 describe("Ohm’s law", () => {
   it("solves each variable from the other two", () => {
@@ -58,6 +58,24 @@ describe("electrical power calculator", () => {
     expect(solveElectricalPower("resistance", { power: 24, voltage: null, current: 2, resistance: null })).toBe(6);
     expect(solveElectricalPower("voltage", { power: 24, voltage: null, current: null, resistance: 6 })).toBe(12);
   });
+  it("converts selectable SI prefixes across electrical quantities", () => {
+    const mW = solveElectricalPowerWithPrefixes(
+      "power",
+      { power: null, voltage: 5, current: 20, resistance: null },
+      { power: "m", voltage: "", current: "m", resistance: "" },
+    );
+    expect(mW.baseValue).toBeCloseTo(0.1, 6);
+    expect(mW.value).toBeCloseTo(100, 6);
+
+    const kOhm = solveElectricalPowerWithPrefixes(
+      "resistance",
+      { power: 100, voltage: 10, current: null, resistance: null },
+      { power: "m", voltage: "", current: "", resistance: "k" },
+    );
+    expect(kOhm.baseValue).toBeCloseTo(1000, 6);
+    expect(kOhm.value).toBeCloseTo(1, 6);
+  });
+
   it("validates minimum inputs and consistency of additional values", () => {
     expect(() => solveElectricalPower("power", { power: null, voltage: 12, current: null, resistance: null })).toThrow("at least two");
     expect(() => solveElectricalPower("power", { power: null, voltage: 12, current: 2, resistance: 7 })).toThrow("inconsistent");

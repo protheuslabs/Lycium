@@ -28,10 +28,15 @@ describe("finance and data utility models", () => {
     expect(() => jsonToCsv('[{"a":1},{"b":2}]')).toThrow(/same/);
   });
 
-  it("creates reproducible seeded datasets for supported distributions", () => {
+  it("creates reproducible seeded datasets and optional target correlation", () => {
     expect(generateDataset("seed", 12, "normal")).toEqual(generateDataset("seed", 12, "normal"));
     expect(generateDataset("seed", 12, "uniform")).not.toEqual(generateDataset("other", 12, "uniform"));
     expect(generateDataset("seed", 10, "integer").every(({ y }) => Number.isInteger(y) && y >= 0 && y <= 100)).toBe(true);
+    const corrRows = generateDataset("corr-seed", 30, "normal", 0.8);
+    const mx = corrRows.reduce((s, p) => s + p.x, 0) / corrRows.length, my = corrRows.reduce((s, p) => s + p.y, 0) / corrRows.length;
+    const r = corrRows.reduce((s, p) => s + (p.x - mx) * (p.y - my), 0) / (Math.hypot(...corrRows.map(p => p.x - mx)) * Math.hypot(...corrRows.map(p => p.y - my)));
+    expect(r).toBeCloseTo(0.8, 3);
+    expect(() => generateDataset("seed", 10, "normal", 1.5)).toThrow("between -1 and 1");
     expect(() => generateDataset("", 2, "normal")).toThrow();
   });
 

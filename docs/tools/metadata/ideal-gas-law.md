@@ -46,7 +46,7 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 ## Improvement history
 
-No per-tool history was reconstructed before this metadata baseline. Record only meaningful, verified improvements here; include date, problem, evidence/reference, verification, remaining limit, and next candidate.
+First-cycle competitive refinements (2026-12-09): added unit selectors for pressure (`kPa`, `atm`, `bar`, `Pa`, `mmHg`, `psi`), volume (`L`, `mL`, `m³`), and temperature (`K`, `°C`, `°F`) backed by `solveGasLawWithUnits` in `chemistryReferenceUtilityModel.ts`, converting inputs to consistent `kPa·L·mol·K` calculation units and displaying the consistent SI note whenever non-SI units are chosen. Verification: TypeScript and 10 chemistry reference model unit tests pass; Playwright assertion added to `chemistry-utilities.spec.ts` (live browser execution pending).
 
 ## Next review
 
@@ -56,4 +56,4 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
-- [ ] Add common pressure, volume and temperature unit selectors with automatic conversion to consistent calculation units.
+- [x] Add common pressure, volume and temperature unit selectors with automatic conversion to consistent calculation units.

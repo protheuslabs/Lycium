@@ -2,7 +2,20 @@
 
 import { useState } from "react";
 import type { UtilityComponentProps } from "./utilityRegistry";
-import { calculateEmpiricalFormula, solveGasLaw, solveHalfLife, solvePH } from "./chemistryReferenceUtilityModel";
+import {
+  calculateEmpiricalFormulaSteps,
+  solveGasLawWithUnits,
+  solveHalfLife,
+  solvePHProfile,
+  type EmpiricalFormulaBreakdown,
+  type GasUnits,
+  type GasVariable,
+  type PHProfile,
+  type PHVariable,
+  type PressureUnit,
+  type TemperatureUnit,
+  type VolumeUnit,
+} from "./chemistryReferenceUtilityModel";
 import { UtilityLineChart } from "./UtilityLineChart";
 
 function Field({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
@@ -16,30 +29,131 @@ export function EmpiricalFormulaUtility() {
   const [input, setInput] = useState("40.00, 6.72, 53.28");
   const [basis, setBasis] = useState<"percent" | "mass">("percent");
   const [symbols, setSymbols] = useState("C, H, O");
-  let formula = "—", error = "";
-  try { formula = calculateEmpiricalFormula(symbols, input.split(",").map(Number), basis); }
+  let formula = "—", error = "", breakdown: EmpiricalFormulaBreakdown | null = null;
+  try {
+    breakdown = calculateEmpiricalFormulaSteps(symbols, input.split(",").map(Number), basis);
+    formula = breakdown.formula;
+  }
   catch (cause) { error = cause instanceof Error ? cause.message : "Check elements and composition."; }
-  return <div className="utility-chemistry"><label className="utility-chem-field"><span>Composition type</span><select value={basis} onChange={event => setBasis(event.target.value as typeof basis)}><option value="percent">Mass percentages</option><option value="mass">Sample masses (g)</option></select></label><Field label="Element symbols (same order)" value={symbols} onChange={setSymbols}/><Field label={basis === "percent" ? "Mass percentages" : "Element masses (g)"} value={input} onChange={setInput}/><Result>{formula}</Result><ErrorMessage>{error}</ErrorMessage><small>Enter matching comma-separated elements and values. Percentage entries need not sum exactly to 100. Ratios are approximated only when a small integer multiplier fits; otherwise the ratio is reported as unresolved.</small></div>;
+  return <div className="utility-chemistry">
+    <label className="utility-chem-field"><span>Composition type</span><select value={basis} onChange={event => setBasis(event.target.value as typeof basis)}><option value="percent">Mass percentages</option><option value="mass">Sample masses (g)</option></select></label>
+    <Field label="Element symbols (same order)" value={symbols} onChange={setSymbols}/>
+    <Field label={basis === "percent" ? "Mass percentages" : "Element masses (g)"} value={input} onChange={setInput}/>
+    <Result>{formula}</Result>
+    <ErrorMessage>{error}</ErrorMessage>
+    {breakdown && <div className="utility-chem-table-wrap" aria-label="Empirical formula calculation steps">
+      <table>
+        <caption>Mass-to-moles, mole-ratio, and whole-number steps{breakdown.multiplier > 1 ? ` (×${breakdown.multiplier} multiplier)` : ""}</caption>
+        <thead>
+          <tr><th>Element</th><th>{basis === "percent" ? "Mass (%)" : "Mass (g)"}</th><th>Molar mass</th><th>Moles</th><th>Mole ratio</th><th>Whole count</th></tr>
+        </thead>
+        <tbody>
+          {breakdown.rows.map(row => <tr key={row.symbol}>
+            <td><strong>{row.symbol}</strong></td>
+            <td>{row.inputValue.toPrecision(4)}</td>
+            <td>{row.atomicWeight.toFixed(3)}</td>
+            <td>{row.moles.toPrecision(4)}</td>
+            <td>{row.moleRatio.toPrecision(4)}</td>
+            <td><strong>{row.wholeCount}</strong></td>
+          </tr>)}
+        </tbody>
+      </table>
+    </div>}
+    <small>Enter matching comma-separated elements and values. Percentage entries need not sum exactly to 100. Ratios are approximated only when a small integer multiplier fits; otherwise the ratio is reported as unresolved.</small>
+  </div>;
 }
 
-type GasVariable = "pressure" | "volume" | "moles" | "temperature";
-const gasLabels: Record<GasVariable, string> = { pressure: "Pressure (kPa)", volume: "Volume (L)", moles: "Amount (mol)", temperature: "Temperature (K)" };
+const PRESSURE_UNITS: { value: PressureUnit; label: string }[] = [
+  { value: "kPa", label: "kPa" }, { value: "atm", label: "atm" }, { value: "bar", label: "bar" },
+  { value: "Pa", label: "Pa" }, { value: "mmHg", label: "mmHg" }, { value: "psi", label: "psi" },
+];
+const VOLUME_UNITS: { value: VolumeUnit; label: string }[] = [
+  { value: "L", label: "L" }, { value: "mL", label: "mL" }, { value: "m3", label: "m³" },
+];
+const TEMPERATURE_UNITS: { value: TemperatureUnit; label: string }[] = [
+  { value: "K", label: "K" }, { value: "C", label: "°C" }, { value: "F", label: "°F" },
+];
+const gasNames: Record<GasVariable, string> = { pressure: "Pressure", volume: "Volume", moles: "Amount", temperature: "Temperature" };
+function gasUnitLabel(key: GasVariable, units: GasUnits) {
+  if (key === "moles") return "mol";
+  if (key === "temperature") return units.temperature === "K" ? "K" : `°${units.temperature}`;
+  if (key === "volume") return units.volume === "m3" ? "m³" : units.volume;
+  return units.pressure;
+}
+
 export function IdealGasUtility() {
-  const [unknown, setUnknown] = useState<GasVariable>("pressure"), [values, setValues] = useState<Record<GasVariable, string>>({ pressure: "", volume: "24.6", moles: "1", temperature: "298.15" });
-  let result = "—", error = "";
-  try { const known = Object.fromEntries(Object.entries(values).map(([key, value]) => [key, value === "" ? null : Number(value)])) as Record<GasVariable, number | null>; result = `${format(solveGasLaw(unknown, known))} ${unknown === "pressure" ? "kPa" : unknown === "volume" ? "L" : unknown === "moles" ? "mol" : "K"}`; }
-  catch (cause) { error = cause instanceof Error ? cause.message : "Check the gas values."; }
-  return <div className="utility-chemistry"><label className="utility-chem-field"><span>Solve for</span><select value={unknown} onChange={event => { const next = event.target.value as GasVariable; setUnknown(next); setValues(old => ({ ...old, [unknown]: "", [next]: "" })); }}><option value="pressure">Pressure</option><option value="volume">Volume</option><option value="moles">Amount</option><option value="temperature">Temperature</option></select></label><div className="utility-chem-grid">{(Object.keys(gasLabels) as GasVariable[]).map(key => <Field key={key} label={gasLabels[key]} value={values[key]} onChange={value => setValues(old => ({ ...old, [key]: value }))}/>)}</div><Result>{result}</Result><ErrorMessage>{error}</ErrorMessage><small>Uses PV = nRT with R = 8.314462618 kPa·L·mol⁻¹·K⁻¹. Enter exactly three known values; temperature must be absolute (kelvin).</small></div>;
+  const [unknown, setUnknown] = useState<GasVariable>("pressure");
+  const [values, setValues] = useState<Record<GasVariable, string>>({ pressure: "", volume: "24.6", moles: "1", temperature: "298.15" });
+  const [units, setUnits] = useState<GasUnits>({ pressure: "kPa", volume: "L", temperature: "K" });
+  let result = "—", error = "", consistentNote = "";
+  try {
+    const known = Object.fromEntries(Object.entries(values).map(([key, value]) => [key, value === "" ? null : Number(value)])) as Record<GasVariable, number | null>;
+    const solved = solveGasLawWithUnits(unknown, known, units);
+    result = `${format(solved.value)} ${gasUnitLabel(unknown, units)}`;
+    if (units.pressure !== "kPa" || units.volume !== "L" || units.temperature !== "K") {
+      const siUnit = unknown === "pressure" ? "kPa" : unknown === "volume" ? "L" : unknown === "moles" ? "mol" : "K";
+      consistentNote = `Consistent SI calculation: ${format(solved.consistentValue)} ${siUnit} (${format(solved.consistent.pressure ?? solved.consistentValue)} kPa, ${format(solved.consistent.volume ?? solved.consistentValue)} L, ${format(solved.consistent.temperature ?? solved.consistentValue)} K).`;
+    }
+  } catch (cause) { error = cause instanceof Error ? cause.message : "Check the gas values."; }
+  return <div className="utility-chemistry">
+    <label className="utility-chem-field"><span>Solve for</span><select value={unknown} onChange={event => { const next = event.target.value as GasVariable; setUnknown(next); setValues(old => ({ ...old, [unknown]: "", [next]: "" })); }}><option value="pressure">Pressure</option><option value="volume">Volume</option><option value="moles">Amount</option><option value="temperature">Temperature</option></select></label>
+    <div className="utility-chem-grid">
+      {(Object.keys(gasNames) as GasVariable[]).map(key => {
+        const unitText = gasUnitLabel(key, units);
+        const field = <Field label={`${gasNames[key]} (${unitText})`} value={values[key]} onChange={value => setValues(old => ({ ...old, [key]: value }))}/>;
+        if (key === "moles") return <div key={key}>{field}</div>;
+        const options = key === "pressure" ? PRESSURE_UNITS : key === "volume" ? VOLUME_UNITS : TEMPERATURE_UNITS;
+        return <div key={key} className="utility-unit-field">
+          {field}
+          <label className="utility-chem-field">
+            <span>Unit</span>
+            <select aria-label={`${gasNames[key]} unit`} value={units[key]} onChange={event => setUnits(old => ({ ...old, [key]: event.target.value }))}>
+              {options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+            </select>
+          </label>
+        </div>;
+      })}
+    </div>
+    <Result>{result}</Result>
+    {consistentNote && <p className="utility-finance-detail">{consistentNote}</p>}
+    <ErrorMessage>{error}</ErrorMessage>
+    <small>Uses PV = nRT with R = 8.314462618 kPa·L·mol⁻¹·K⁻¹. Inputs convert automatically from selected units to kPa, L, mol, and K before solving.</small>
+  </div>;
 }
 
-type PHVariable = "ph" | "poh" | "hydrogen" | "hydroxide";
 const phLabels: Record<PHVariable, string> = { ph: "pH", poh: "pOH", hydrogen: "[H⁺] (mol/L)", hydroxide: "[OH⁻] (mol/L)" };
 export function PHUtility() {
   const [unknown, setUnknown] = useState<PHVariable>("ph"), [values, setValues] = useState<Record<PHVariable, string>>({ ph: "", poh: "4", hydrogen: "", hydroxide: "" });
-  let result = "—", error = "";
-  try { const known = Object.fromEntries(Object.entries(values).map(([key, value]) => [key, value === "" ? null : Number(value)])) as Record<PHVariable, number | null>; result = `${phLabels[unknown]} = ${format(solvePH(unknown, known))}`; }
-  catch (cause) { error = cause instanceof Error ? cause.message : "Check pH values."; }
-  return <div className="utility-chemistry"><label className="utility-chem-field"><span>Solve for</span><select value={unknown} onChange={event => { const next = event.target.value as PHVariable; setUnknown(next); setValues(old => ({ ...old, [unknown]: "", [next]: "" })); }}><option value="ph">pH</option><option value="poh">pOH</option><option value="hydrogen">Hydrogen concentration</option><option value="hydroxide">Hydroxide concentration</option></select></label><div className="utility-chem-grid">{(Object.keys(phLabels) as PHVariable[]).map(key => <Field key={key} label={phLabels[key]} value={values[key]} onChange={value => setValues(old => ({ ...old, [key]: value }))}/>)}</div><Result>{result}</Result><ErrorMessage>{error}</ErrorMessage><small>Assumes dilute aqueous solution at 25 °C, where pH + pOH = 14 and Kw = 1.0 × 10⁻¹⁴. Strong-acid/base concentration relationships only; activities and weak-acid equilibria are not modeled.</small></div>;
+  let result = "—", error = "", profile: PHProfile | null = null;
+  try {
+    const known = Object.fromEntries(Object.entries(values).map(([key, value]) => [key, value === "" ? null : Number(value)])) as Record<PHVariable, number | null>;
+    profile = solvePHProfile(unknown, known);
+    result = `${phLabels[unknown]} = ${format(profile.result)}`;
+  } catch (cause) { error = cause instanceof Error ? cause.message : "Check pH values."; }
+  const clampedPh = profile ? Math.min(14, Math.max(0, profile.ph)) : 7;
+  const markerLeft = `${(clampedPh / 14) * 100}%`;
+  const outsideStandardRange = profile ? profile.ph < 0 || profile.ph > 14 : false;
+  return <div className="utility-chemistry">
+    <label className="utility-chem-field"><span>Solve for</span><select value={unknown} onChange={event => { const next = event.target.value as PHVariable; setUnknown(next); setValues(old => ({ ...old, [unknown]: "", [next]: "" })); }}><option value="ph">pH</option><option value="poh">pOH</option><option value="hydrogen">Hydrogen concentration</option><option value="hydroxide">Hydroxide concentration</option></select></label>
+    <div className="utility-chem-grid">{(Object.keys(phLabels) as PHVariable[]).map(key => <Field key={key} label={phLabels[key]} value={values[key]} onChange={value => setValues(old => ({ ...old, [key]: value }))}/>)}</div>
+    <Result>{result}</Result>
+    <ErrorMessage>{error}</ErrorMessage>
+    {profile && <div className="utility-ph-scale" role="region" aria-label={`pH scale indicator at pH ${format(profile.ph)}, ${profile.classification}`}>
+      <div className="utility-ph-scale-header">
+        <strong>{profile.classification}</strong>
+        <span>pH {format(profile.ph)} · pOH {format(profile.poh)}</span>
+      </div>
+      <div className="utility-ph-scale-track">
+        <span className="utility-ph-scale-marker" style={{ left: markerLeft }} title={`pH ${format(profile.ph)}`}/>
+      </div>
+      <div className="utility-ph-scale-ticks" aria-hidden="true">
+        <span>0 Acidic</span><span>7 Neutral</span><span>14 Basic</span>
+      </div>
+      {outsideStandardRange && <small>Calculated pH ({format(profile.ph)}) lies outside the 0–14 dilute benchmark; marker is clamped to the scale edge.</small>}
+      <small className="utility-ph-assumption">Assumes 25 °C (298.15 K), Kw = 1.0 × 10⁻¹⁴, so neutral pH = 7.00 and pH + pOH = 14. Kw rises with temperature, shifting neutral pH below 7 above 25 °C and above 7 below 25 °C.</small>
+    </div>}
+    <small>Strong-acid/base concentration relationships in dilute aqueous solution; ionic activities and weak-acid equilibria are not modeled.</small>
+  </div>;
 }
 
 type HalfLifeVariable = "initial" | "remaining" | "time" | "halfLife";
