@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { ArrowRight, Search } from "lucide-react";
 import Link from "next/link";
 import CatalogFooter from "../CatalogFooter/CatalogFooter";
@@ -35,9 +35,6 @@ export default function ToolsPage() {
   const [subject, setSubject] = useState<SubjectFilter>("All subjects");
   const [classification, setClassification] = useState<ListingFilter>("all");
   const [query, setQuery] = useState("");
-  useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("category") === "utilities") setClassification("utility");
-  }, []);
 
   const normalizedQuery = query.trim().toLowerCase();
   const matches = useMemo(() => DISCOVERABLE_TOOL_REGISTRY.filter(item => {

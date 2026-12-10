@@ -374,3 +374,73 @@
     transition: none;
   }
 }
+
+/* Full-viewport standalone Pomodoro workspace (overrides 31.25rem utility container) */
+.utility-page-main:has(.pomodoro-flagship) {
+  padding: 0;
+  max-width: none;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.utility-page-main:has(.pomodoro-flagship) .utility-page-intro,
+.utility-page-main:has(.pomodoro-flagship) .utility-page-details {
+  display: none;
+}
+
+.utility-page-workspace:has(.pomodoro-flagship) {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.utility-page-workspace:has(.pomodoro-flagship) .pomodoro-flagship {
+  flex: 1;
+  min-height: calc(100vh - 56px);
+  border-radius: 0;
+  padding: clamp(1.25rem, 3vw, 2.25rem) clamp(1.25rem, 4vw, 3rem);
+}
+
+.pomo-workspace-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  align-items: center;
+  width: min(1280px, 100%);
+  margin: 0 auto;
+}
+
+.pomo-workspace-grid.has-sidebar {
+  grid-template-columns: 1fr 340px;
+}
+
+@media (max-width: 900px) {
+  .pomo-workspace-grid.has-sidebar {
+    grid-template-columns: 1fr;
+  }
+}
+
+.utility-page-workspace:has(.pomodoro-flagship) .pomo-clock {
+  font-size: clamp(5rem, 14vw, 9.25rem);
+}
+
+.pomo-sidebar {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.15rem;
+  border-radius: 14px;
+  background: var(--pomo-surface);
+  border: 1px solid var(--pomo-border);
+  align-self: stretch;
+  align-content: start;
+}
