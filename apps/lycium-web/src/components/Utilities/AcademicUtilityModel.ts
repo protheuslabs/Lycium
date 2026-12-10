@@ -38,7 +38,8 @@ export function countText(text: string) {
   const words = text.match(/[\p{L}\p{N}][\p{L}\p{M}\p{N}'’_-]*(?:[.,][\p{N}]+)*/gu) ?? [];
   const sentences = text.trim() ? (text.trim().match(/[^.!?]+(?:[.!?]+|$)/g) ?? []).filter(value => /[\p{L}\p{N}]/u.test(value)).length : 0;
   const paragraphs = text.trim() ? text.trim().split(/\n\s*\n/).filter(value => value.trim()).length : 0;
-  return { words: words.length, characters: text.length, charactersWithoutSpaces: [...text].filter(character => !/\s/u.test(character)).length, sentences, paragraphs };
+  const characters = [...text];
+  return { words: words.length, characters: characters.length, charactersWithoutSpaces: characters.filter(character => !/\s/u.test(character)).length, sentences, paragraphs };
 }
 
 export function estimateDuration(words: number, wordsPerMinute: number) {
@@ -46,4 +47,24 @@ export function estimateDuration(words: number, wordsPerMinute: number) {
   const minutes = words / wordsPerMinute;
   const seconds = Math.round(minutes * 60);
   return { minutes, seconds: minutes * 60, display: `${Math.floor(seconds / 60)} min ${seconds % 60} sec` };
+}
+
+export function estimateReadingAndSpeaking(wordsInput: string, readingInput: string, speakingInput: string) {
+  const words = Number(wordsInput);
+  if (!wordsInput.trim() || !Number.isInteger(words) || words < 0) {
+    return { reading: null, speaking: null, errors: ["Enter a nonnegative whole number for word count."] };
+  }
+
+  const errors: string[] = [];
+  function estimate(input: string, label: string) {
+    const rate = Number(input);
+    if (!Number.isFinite(rate) || rate <= 0) {
+      errors.push(`Enter a positive ${label} rate.`);
+      return null;
+    }
+    return estimateDuration(words, rate).display;
+  }
+  const reading = estimate(readingInput, "reading");
+  const speaking = estimate(speakingInput, "speaking");
+  return { reading, speaking, errors };
 }
