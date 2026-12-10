@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "periodic-table",
+  "tier": "flagship-studio",
+  "referenceDoc": "docs/tools/metadata/periodic-table.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [],
+  "history": []
+}

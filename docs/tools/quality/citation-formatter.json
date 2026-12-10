@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "citation-formatter",
+  "tier": "advanced-utility",
+  "referenceDoc": "docs/tools/metadata/citation-formatter.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [],
+  "history": []
+}
