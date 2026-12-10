@@ -1,0 +1,375 @@
+
+/* Full-viewport standalone Pomodoro workspace (overrides 31.25rem utility container) */
+.utility-page-main:has(.pomodoro-flagship) {
+  padding: 0;
+  max-width: none;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.utility-page-main:has(.pomodoro-flagship) .utility-page-intro,
+.utility-page-main:has(.pomodoro-flagship) .utility-page-details {
+  display: none;
+}
+
+.utility-page-workspace:has(.pomodoro-flagship) {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.utility-page-workspace:has(.pomodoro-flagship) .pomodoro-flagship {
+  flex: 1;
+  min-height: calc(100vh - 56px);
+  border-radius: 0;
+  padding: clamp(1.25rem, 3vw, 2.25rem) clamp(1.25rem, 4vw, 3rem);
+}
+
+.pomo-workspace-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  align-items: center;
+  width: min(1280px, 100%);
+  margin: 0 auto;
+}
+
+.pomo-workspace-grid.has-sidebar {
+  grid-template-columns: 1fr 340px;
+}
+
+@media (max-width: 900px) {
+  .pomo-workspace-grid.has-sidebar {
+    grid-template-columns: 1fr;
+  }
+}
+
+.utility-page-workspace:has(.pomodoro-flagship) .pomo-clock {
+  font-size: clamp(5rem, 14vw, 9.25rem);
+}
+
+.pomo-sidebar {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.15rem;
+  border-radius: 14px;
+  background: var(--pomo-surface);
+  border: 1px solid var(--pomo-border);
+  align-self: stretch;
+  align-content: start;
+}
+
+/* Balanced standalone productivity workspace (replaces excessive 100vh stretch) */
+.utility-page-main:has(.pomodoro-flagship) {
+  padding: 1.25rem clamp(1rem, 3vw, 2rem) 2.5rem;
+  max-width: 1120px;
+  margin: 0 auto;
+  display: block;
+}
+
+.utility-page-workspace:has(.pomodoro-flagship) {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  display: block;
+}
+
+.utility-page-workspace:has(.pomodoro-flagship) .pomodoro-flagship:not(.is-immersive) {
+  min-height: auto;
+  border-radius: 16px;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+}
+
+.utility-page-workspace:has(.pomodoro-flagship) .pomodoro-flagship:not(.is-immersive) .pomo-clock {
+  font-size: clamp(3.5rem, 6vw, 4.75rem);
+  font-weight: 650;
+}
+
+.pomo-workspace-grid {
+  align-items: start;
+  gap: 1.5rem;
+}
+
+.pomo-sidebar {
+  align-self: start;
+}
+
+/* Circular progress ring & Focus audio bar */
+.pomo-ring-wrap {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 1.25rem;
+}
+
+.pomo-ring-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.pomo-ring-inner {
+  position: relative;
+  display: grid;
+  place-items: center;
+  gap: 0.15rem;
+}
+
+.pomo-ring-inner .pomo-clock {
+  font-size: 3.1rem !important;
+  margin: 0 !important;
+}
+
+.pomo-ring-inner .pomo-session-sub {
+  margin: 0;
+}
+
+.pomo-audio-bar {
+  width: min(1280px, 100%);
+  margin: 1.25rem auto 0;
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  background: var(--pomo-surface);
+  border: 1px solid var(--pomo-border);
+  display: grid;
+  gap: 0.75rem;
+}
+
+.pomo-audio-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.pomo-audio-header span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.pomo-audio-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+@media (max-width: 640px) {
+  .pomo-audio-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.pomo-audio-tile {
+  display: grid;
+  place-items: center;
+  gap: 0.35rem;
+  padding: 0.8rem 0.5rem;
+  border-radius: 10px;
+  border: 1px solid var(--pomo-border);
+  background: transparent;
+  color: var(--pomo-text);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.pomo-audio-tile[aria-pressed="true"] {
+  border-color: var(--pomo-accent);
+  background: rgba(96, 165, 250, 0.14);
+  font-weight: 600;
+}
+
+/* Full-bleed background scaling with the page */
+.utility-page-main:has(.pomodoro-flagship) {
+  padding: 0;
+  margin: 0;
+  max-width: none;
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.utility-page-workspace:has(.pomodoro-flagship) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.utility-page-workspace:has(.pomodoro-flagship) .pomodoro-flagship:not(.is-immersive) {
+  flex: 1;
+  min-height: calc(100vh - 104px);
+  border-radius: 0;
+  padding: clamp(1.5rem, 4vw, 3rem) clamp(1.25rem, 4vw, 3rem);
+  justify-content: space-between;
+}
+
+/* Keep countdown vertically and horizontally centered */
+.pomo-workspace-grid {
+  align-items: center;
+  justify-items: center;
+}
+
+.pomo-hero {
+  margin: auto;
+  justify-content: center;
+  align-items: center;
+}
+
+.pomo-sidebar {
+  width: 100%;
+  align-self: center;
+}
+
+/* Zero padding/margin on utility-page & utility-page-content for Pomodoro */
+.utility-page:has(.pomodoro-flagship) {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.utility-page-content:has(.pomodoro-flagship) {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.utility-page-main:has(.pomodoro-flagship) .utility-page-details {
+  display: none;
+}
+
+/* Preferred composition refinement: 340px ring, refined weight, borderless top-aligned task column */
+.utility-page-workspace:has(.pomodoro-flagship) .pomo-ring-wrap {
+  width: 340px;
+  height: 340px;
+  margin-bottom: 1.5rem;
+}
+
+.utility-page-workspace:has(.pomodoro-flagship) .pomo-ring-inner .pomo-clock {
+  font-size: 4.5rem !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.03em;
+}
+
+.utility-page-workspace:has(.pomodoro-flagship) .pomo-workspace-grid {
+  align-items: start;
+  gap: 2.5rem;
+  margin-top: 1rem;
+}
+
+.utility-page-workspace:has(.pomodoro-flagship) .pomo-sidebar {
+  align-self: start;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0.25rem 0;
+}
+
+.utility-page-workspace:has(.pomodoro-flagship) .pomo-audio-bar {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--pomo-border);
+  border-radius: 0;
+  padding: 1.15rem 0 0;
+}
+
+/* Keep counter dead-center on desktop without sidebar pushing it off-center */
+@media (min-width: 960px) {
+  .utility-page-workspace:has(.pomodoro-flagship) .pomo-workspace-grid.has-sidebar {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .utility-page-workspace:has(.pomodoro-flagship) .pomo-workspace-grid.has-sidebar .pomo-sidebar {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 310px;
+  }
+}
+
+/* Clean Pomodoro settings popup layout */
+.tool-help-dialog .pomodoro-settings {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.tool-help-dialog .pomodoro-settings h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1.05rem;
+}
+
+.tool-help-dialog .pomodoro-settings label:not(.focus-setting-check) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.85rem;
+}
+
+.tool-help-dialog .pomodoro-settings input[type="number"],
+.tool-help-dialog .pomodoro-settings select {
+  padding: 0.3rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--lycium-color-border, #cbd5e1);
+  background: var(--lycium-color-surface, transparent);
+  color: inherit;
+  font-size: 0.84rem;
+}
+
+.tool-help-dialog .pomodoro-settings .focus-setting-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+/* Fix Pomodoro settings popup layout: single-column flex stack, compact checkboxes */
+.tool-help-dialog .pomodoro-settings {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.75rem !important;
+}
+
+.tool-help-dialog .pomodoro-settings .pomo-phase-pills {
+  align-self: flex-start;
+  flex-wrap: wrap;
+}
+
+.tool-help-dialog .pomodoro-settings input[type="checkbox"] {
+  width: 16px !important;
+  height: 16px !important;
+  flex: 0 0 16px !important;
+  margin: 0;
+}
+
+.tool-help-dialog .pomodoro-settings .focus-setting-check {
+  justify-content: flex-start !important;
+}
