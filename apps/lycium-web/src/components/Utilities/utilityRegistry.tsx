@@ -39,7 +39,13 @@ import { ColorContrastUtility } from "./ColorContrastUtility";
 import { ImageRedactorUtility } from "./ImageRedactorUtility";
 import { PdfOrganizerUtility } from "./PdfOrganizerUtility";
 import { QrGeneratorUtility } from "./QrGeneratorUtility";
+import { CheckSquare, KeyRound } from "lucide-react";
 import { SqlScratchpadUtility } from "./SqlScratchpadUtility";
+import { PasswordGeneratorUtility } from "./PasswordGeneratorUtility";
+import { DecisionMatrixUtility } from "./DecisionMatrixUtility";
+import { PriorityMatrixUtility } from "./PriorityMatrixUtility";
+import { TimeTrackerUtility } from "./TimeTrackerUtility";
+import { ChecklistBuilderUtility } from "./ChecklistBuilderUtility";
 
 export type UtilityComponentProps = {
   initialInput?: string;
@@ -141,6 +147,11 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "pdf-organizer", name: "PDF Merger and Splitter", description: "Merge, reorder, rotate, and split PDF pages locally into derivative files without uploading coursework.", subject: "Study & Teaching", route: "/utilities/pdf-organizer", tileSize: "standard", icon: FileStack, component: PdfOrganizerUtility, recommendations: ["slideshow", "practice"] },
   { id: "qr-generator", name: "QR Code and Card Generator", description: "Generate offline SVG and PNG QR codes for URLs, Wi-Fi cards, and emails with live scan-contrast checks.", subject: "Study & Teaching", route: "/utilities/qr-generator", icon: QrCode, component: QrGeneratorUtility, recommendations: ["slideshow"] },
   { id: "sql-scratchpad", name: "SQL on CSV and JSON Scratchpad", description: "Run browser-local SQL queries over CSV, JSON, and Parquet datasets using lazy-loaded DuckDB-WASM.", subject: "Data & Analysis", route: "/utilities/sql-scratchpad", tileSize: "standard", icon: Database, component: SqlScratchpadUtility, recommendations: ["orvane"] },
+  { id: "password-generator", name: "Password Generator", description: "Generate cryptographically secure passwords, passphrases, and PINs locally with Web Crypto.", subject: "General", route: "/utilities/password-generator", icon: KeyRound, component: PasswordGeneratorUtility, recommendations: ["qr-generator"] },
+  { id: "decision-matrix", name: "Decision Matrix", description: "Compare options against weighted criteria with automatic scoring and ranking.", subject: "Study & Teaching", route: "/utilities/decision-matrix", tileSize: "standard", icon: Scale, component: DecisionMatrixUtility, recommendations: ["priority-matrix"] },
+  { id: "priority-matrix", name: "Priority Matrix", description: "Organize tasks into an interactive Eisenhower matrix (Do, Schedule, Delegate, Eliminate).", subject: "Study & Teaching", route: "/utilities/priority-matrix", tileSize: "standard", icon: CheckSquare, component: PriorityMatrixUtility, recommendations: ["decision-matrix", "planner"] },
+  { id: "time-tracker", name: "Time Tracker", description: "Track time by activity and project with a live stopwatch and local session log.", subject: "Study & Teaching", route: "/utilities/time-tracker", icon: Timer, component: TimeTrackerUtility, recommendations: ["pomodoro"] },
+  { id: "checklist-builder", name: "Checklist Builder", description: "Create reusable checklists with templates for exam prep, essays, and travel.", subject: "Study & Teaching", route: "/utilities/checklist-builder", icon: CheckSquare, component: ChecklistBuilderUtility, recommendations: ["priority-matrix"] },
 ];
 
 export function getUtility(id: string): UtilityEntry | undefined {

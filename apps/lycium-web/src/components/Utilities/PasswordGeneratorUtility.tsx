@@ -1,0 +1,212 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Check, Copy, Eye, EyeOff, RefreshCw, ShieldCheck } from "lucide-react";
+import {
+  DEFAULT_PASSWORD_OPTIONS,
+  estimateEntropyBits,
+  generateSecret,
+  strengthLabel,
+  type PasswordMode,
+  type PasswordOptions,
+} from "./passwordGeneratorModel";
+import "./studentUtilities.css";
+
+export function PasswordGeneratorUtility() {
+  const [opts, setOpts] = useState<PasswordOptions>(DEFAULT_PASSWORD_OPTIONS);
+  const [secret, setSecret] = useState("");
+  const [masked, setMasked] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [bulkList, setBulkList] = useState<string[]>([]);
+  const [error, setError] = useState("");
+
+  const regenerate = useCallback((nextOpts: PasswordOptions) => {
+    try {
+      setError("");
+      setSecret(generateSecret(nextOpts));
+      setBulkList([]);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not generate password.");
+    }
+  }, []);
+
+  useEffect(() => {
+    regenerate(opts);
+  }, [opts, regenerate]);
+
+  const entropy = useMemo(() => estimateEntropyBits(opts), [opts]);
+  const strength = useMemo(() => strengthLabel(entropy), [entropy]);
+
+  const updateOpts = (patch: Partial<PasswordOptions>) => {
+    setOpts((curr) => ({ ...curr, ...patch }));
+  };
+
+  const switchMode = (mode: PasswordMode) => {
+    const length = mode === "pin" ? 6 : mode === "passphrase" ? 4 : 20;
+    updateOpts({ mode, length });
+  };
+
+  const copySecret = async () => {
+    if (!secret) return;
+    try {
+      await navigator.clipboard.writeText(secret);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  const generateBulk = () => {
+    try {
+      setError("");
+      setBulkList(Array.from({ length: 5 }, () => generateSecret(opts)));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not generate bulk passwords.");
+    }
+  };
+
+  const minLen = opts.mode === "pin" ? 4 : opts.mode === "passphrase" ? 3 : 8;
+  const maxLen = opts.mode === "pin" ? 12 : opts.mode === "passphrase" ? 12 : 64;
+
+  return (
+    <div className="utility-chemistry">
+      <div className="utility-chip-row" role="group" aria-label="Generator mode">
+        <button type="button" className="utility-chip" aria-pressed={opts.mode === "password"} onClick={() => switchMode("password")}>Password</button>
+        <button type="button" className="utility-chip" aria-pressed={opts.mode === "passphrase"} onClick={() => switchMode("passphrase")}>Passphrase</button>
+        <button type="button" className="utility-chip" aria-pressed={opts.mode === "pin"} onClick={() => switchMode("pin")}>PIN</button>
+      </div>
+
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "0.6rem",
+          padding: "1rem",
+          borderRadius: 10,
+          border: "1px solid var(--lycium-color-border)",
+          background: "var(--lycium-color-surface)",
+        }}
+      >
+        <output
+          aria-live="polite"
+          style={{
+            flex: 1,
+            minWidth: 0,
+            fontFamily: "var(--lycium-font-mono, monospace)",
+            fontSize: "1.15rem",
+            fontWeight: 600,
+            wordBreak: "break-all",
+          }}
+        >
+          {masked ? "•".repeat(Math.min(32, secret.length || 12)) : secret}
+        </output>
+        <button type="button" className="utility-chip" aria-label={masked ? "Show password" : "Hide password"} onClick={() => setMasked((v) => !v)}>
+          {masked ? <Eye size={15} /> : <EyeOff size={15} />}
+        </button>
+        <button type="button" className="utility-chip" aria-label="Regenerate" onClick={() => regenerate(opts)}>
+          <RefreshCw size={15} />
+        </button>
+        <button type="button" className="utility-primary-button" style={{ minHeight: 34, padding: "0.35rem 0.75rem" }} onClick={() => void copySecret()}>
+          {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? "Copied" : "Copy"}
+        </button>
+      </div>
+
+      <div style={{ display: "grid", gap: "0.4rem" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.82rem" }}>
+          <strong style={{ color: strength.color }}>{strength.label}</strong>
+          <span style={{ color: "var(--lycium-color-text-muted)" }}>{entropy} bits of theoretical entropy</span>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 4 }}>
+          {Array.from({ length: 5 }, (_, i) => (
+            <span
+              key={i}
+              style={{
+                height: 5,
+                borderRadius: 999,
+                background: i < strength.segments ? strength.color : "var(--lycium-color-border)",
+              }}
+            />
+          ))}
+        </div>
+      </div>
+
+      <label className="utility-chem-field">
+        <span style={{ display: "flex", justifyContent: "space-between" }}>
+          <span>{opts.mode === "passphrase" ? "Word count" : opts.mode === "pin" ? "PIN length" : "Password length"}</span>
+          <strong>{opts.length} {opts.mode === "passphrase" ? "words" : "characters"}</strong>
+        </span>
+        <input
+          type="range"
+          min={minLen}
+          max={maxLen}
+          value={opts.length}
+          onChange={(e) => updateOpts({ length: Number(e.target.value) })}
+        />
+      </label>
+
+      {opts.mode === "password" && (
+        <div className="utility-subgrid">
+          <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.85rem", cursor: "pointer" }}>
+            <input type="checkbox" checked={opts.uppercase} onChange={(e) => updateOpts({ uppercase: e.target.checked })} />
+            Uppercase (A–Z)
+          </label>
+          <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.85rem", cursor: "pointer" }}>
+            <input type="checkbox" checked={opts.lowercase} onChange={(e) => updateOpts({ lowercase: e.target.checked })} />
+            Lowercase (a–z)
+          </label>
+          <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.85rem", cursor: "pointer" }}>
+            <input type="checkbox" checked={opts.numbers} onChange={(e) => updateOpts({ numbers: e.target.checked })} />
+            Numbers (0–9)
+          </label>
+          <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.85rem", cursor: "pointer" }}>
+            <input type="checkbox" checked={opts.symbols} onChange={(e) => updateOpts({ symbols: e.target.checked })} />
+            Symbols (!@#$)
+          </label>
+          <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.85rem", cursor: "pointer" }}>
+            <input type="checkbox" checked={opts.excludeAmbiguous} onChange={(e) => updateOpts({ excludeAmbiguous: e.target.checked })} />
+            Exclude ambiguous (0O1lI)
+          </label>
+        </div>
+      )}
+
+      {opts.mode === "passphrase" && (
+        <div className="utility-subgrid">
+          <label className="utility-chem-field">
+            <span>Separator</span>
+            <select value={opts.separator} onChange={(e) => updateOpts({ separator: e.target.value as PasswordOptions["separator"] })}>
+              <option value="-">Hyphen (-)</option>
+              <option value="_">Underscore (_)</option>
+              <option value=".">Period (.)</option>
+              <option value=" ">Space ( )</option>
+            </select>
+          </label>
+          <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.85rem", cursor: "pointer" }}>
+            <input type="checkbox" checked={opts.capitalize} onChange={(e) => updateOpts({ capitalize: e.target.checked })} />
+            Capitalize words
+          </label>
+        </div>
+      )}
+
+      <div className="utility-row-actions">
+        <button type="button" className="utility-chem-action" onClick={generateBulk}>Generate 5 at once</button>
+      </div>
+
+      {bulkList.length > 0 && (
+        <div className="utility-list-card">
+          {bulkList.map((item, idx) => (
+            <div key={idx} className="utility-list-row" style={{ fontFamily: "var(--lycium-font-mono, monospace)", fontSize: "0.84rem" }}>
+              <span>{item}</span>
+              <button type="button" className="utility-chip" onClick={() => void navigator.clipboard.writeText(item)}>Copy</button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {error && <p role="alert">{error}</p>}
+      <small style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "var(--lycium-color-text-muted)" }}>
+        <ShieldCheck size={14} /> Generated entirely on your device using Web Crypto. Nothing is stored or transmitted.
+      </small>
+    </div>
+  );
+}
