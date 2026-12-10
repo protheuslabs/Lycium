@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { estimateSpeechMinutes, normalizeTextReaderSettings, readingLineCount, splitReadingWords, splitSpeechIntoChunks } from "./textToSpeechReaderModel";
+import { activeTimedSentenceIndex, estimateSpeechMinutes, normalizeTextReaderSettings, readingLineCount, splitReadingWords, splitSpeechIntoChunks, splitSpeechSentences } from "./textToSpeechReaderModel";
 import { estimateGeneratedAudioSeconds, extensionlessSpeechFilename, formatSpeechTime } from "./textToSpeechReaderSettings";
 import { formatLectureAudioTime, getLectureSentenceOffsets } from "../ContentView/lectureNarrationFormat";
 
@@ -49,5 +49,14 @@ describe("browser text reader settings", () => {
     const chunks = splitSpeechIntoChunks(passage);
     expect(chunks.length).toBeGreaterThan(1);
     expect(chunks.map(chunk => chunk.text).join(" ")).toBe(passage);
+  });
+
+  it("splits sentences and resolves active spoken sentence by audio timestamp", () => {
+    expect(splitSpeechSentences("First sentence. Second sentence!\n\nThird line?")).toEqual(["First sentence.", "Second sentence!", "Third line?"]);
+    const timeline = [{ startSec: 0, endSec: 1.5 }, { startSec: 1.5, endSec: 3.2 }, { startSec: 3.2, endSec: 5 }];
+    expect(activeTimedSentenceIndex(timeline, 0.4)).toBe(0);
+    expect(activeTimedSentenceIndex(timeline, 1.5)).toBe(1);
+    expect(activeTimedSentenceIndex(timeline, 4.8)).toBe(2);
+    expect(activeTimedSentenceIndex([], 1)).toBe(-1);
   });
 });

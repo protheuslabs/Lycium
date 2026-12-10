@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "ohms-law",
+  "tier": "simple-utility",
+  "referenceDoc": "docs/tools/metadata/ohms-law.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [],
+  "history": []
+}

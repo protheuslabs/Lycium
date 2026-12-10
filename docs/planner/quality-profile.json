@@ -1,0 +1,18 @@
+{
+  "toolId": "planner",
+  "title": "Planner",
+  "tier": "flagship-studio",
+  "rubricVersion": "1.0.0",
+  "evaluatedAt": null,
+  "evaluator": null,
+  "overallScore": null,
+  "competitiveReferences": [
+    { "name": "Google Calendar", "url": "https://calendar.google.com/", "focus": "Primary calendar interaction, Day/Week/Month/Agenda views, recurring events" },
+    { "name": "TickTick", "url": "https://ticktick.com/", "focus": "Integrated task management and calendar timeboxing" },
+    { "name": "Morgen", "url": "https://www.morgen.so/", "focus": "Task scheduling and drag-to-calendar timeboxing" },
+    { "name": "Structured", "url": "https://structured.app/", "focus": "Daily planning and visual timeline" },
+    { "name": "MyStudyLife", "url": "https://mystudylife.com/", "focus": "Academic semesters, classes, assignments, and exams" },
+    { "name": "Sunsama", "url": "https://www.sunsama.com/", "focus": "Guided daily planning workflow" },
+    { "name": "Notion Calendar", "url": "https://www.notion.com/product/calendar", "focus": "Clean calendar UI and keyboard-driven navigation" }
+  ]
+}

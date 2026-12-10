@@ -380,3 +380,16 @@
 .concept-map-rename{border:1px solid var(--lycium-color-border);border-radius:6px;padding:5px 9px;background:var(--lycium-color-surface);color:var(--lycium-color-text);cursor:pointer;font:inherit;font-size:.72rem}
 .concept-map-rename:disabled{opacity:.4;cursor:default}
 .concept-map-delete{border:1px solid color-mix(in srgb,var(--lycium-color-danger,#b42318) 45%,transparent);border-radius:6px;padding:5px 9px;background:var(--lycium-color-surface);color:var(--lycium-color-danger,#b42318);cursor:pointer;font:inherit;font-size:.72rem}
+.utility-chem-table-wrap{overflow-x:auto;border:1px solid var(--lycium-color-border);border-radius:8px;background:var(--lycium-color-surface)}
+.utility-chem-table-wrap table{width:100%;border-collapse:collapse;font-size:.76rem;font-variant-numeric:tabular-nums}
+.utility-chem-table-wrap caption{padding:8px 10px;text-align:left;font-weight:700;color:var(--lycium-color-text-muted);font-size:.74rem;border-bottom:1px solid var(--lycium-color-border)}
+.utility-chem-table-wrap th,.utility-chem-table-wrap td{padding:6px 8px;text-align:right;border-top:1px solid var(--lycium-color-border);white-space:nowrap}
+.utility-chem-table-wrap th:first-child,.utility-chem-table-wrap td:first-child{text-align:left}
+.utility-chem-table-wrap th{background:var(--lycium-color-surface-raised);color:var(--lycium-color-text-muted);font-weight:700;border-top:0}
+.utility-unit-field{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:6px;align-items:end}
+.utility-ph-scale{display:grid;gap:7px;padding:10px 12px;border:1px solid var(--lycium-color-border);border-radius:8px;background:var(--lycium-color-surface)}
+.utility-ph-scale-header,.utility-ph-scale-ticks{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.78rem}
+.utility-ph-scale-header span,.utility-ph-scale-ticks{color:var(--lycium-color-text-muted);font-variant-numeric:tabular-nums}
+.utility-ph-scale-track{position:relative;height:14px;border-radius:999px;background:linear-gradient(90deg,#dc2626 0%,#f59e0b 25%,#eab308 38%,#10b981 50%,#06b6d4 65%,#3b82f6 82%,#6366f1 100%)}
+.utility-ph-scale-marker{position:absolute;top:50%;width:14px;height:20px;border:2px solid var(--lycium-color-surface-raised,#fff);border-radius:4px;background:var(--lycium-color-text);transform:translate(-50%,-50%);box-shadow:0 1px 4px #0004}
+.utility-ph-assumption,.utility-ph-scale>small{color:var(--lycium-color-text-muted);font-size:.73rem;line-height:1.4}

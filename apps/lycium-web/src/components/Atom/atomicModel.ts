@@ -117,6 +117,46 @@ export const ATOM_EXAMPLES: Record<string, AtomicDocument> = {
   chloride: createAtomicDocument(17, 18, 18),
 };
 
+export interface IsotopePreset {
+  massNumber: number;
+  neutrons: number;
+  label: string;
+}
+
+const NOTABLE_ISOTOPES: Record<number, number[]> = {
+  1: [1, 2, 3],
+  2: [3, 4],
+  3: [6, 7],
+  5: [10, 11],
+  6: [12, 13, 14],
+  7: [14, 15],
+  8: [16, 17, 18],
+  11: [23],
+  12: [24, 25, 26],
+  17: [35, 37],
+  19: [39, 40, 41],
+  26: [54, 56, 57, 58],
+  29: [63, 65],
+  35: [79, 81],
+  53: [127, 131],
+  92: [235, 238],
+};
+
+export function elementIsotopes(protons: number): IsotopePreset[] {
+  const element = getElement(protons);
+  if (!element) return [];
+  const baseMass = Math.max(protons, Math.round(element.atomicWeight.value));
+  const masses = new Set<number>(NOTABLE_ISOTOPES[protons] ?? [baseMass - 1, baseMass, baseMass + 1, baseMass + 2]);
+  return [...masses]
+    .filter(mass => Number.isInteger(mass) && mass >= protons)
+    .sort((a, b) => a - b)
+    .map(massNumber => ({
+      massNumber,
+      neutrons: massNumber - protons,
+      label: `${element.symbol}-${massNumber}`,
+    }));
+}
+
 export function atomicProperties(document: AtomicDocument) {
   const element = getElement(document.protons);
   const massNumber = document.protons + document.neutrons;

@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import type { UtilityComponentProps } from "./utilityRegistry";
 import { UtilityLineChart } from "./UtilityLineChart";
-import { convertScientificNotation, countSignificantFigures, formatFraction, fractionDecimal, fractionOperation, percentageChange, percentageOf, reversePercentage, roundSignificantFigures, significantFigureOperation, solveQuadratic } from "./mathUtilityModel";
+import { analyzeSignificantFigures, convertScientificNotation, formatFraction, fractionDecimal, fractionOperation, percentageChange, percentageOf, reversePercentage, roundSignificantFigures, significantFigureOperation, solveQuadratic } from "./mathUtilityModel";
+import "./utilityVisuals.css";
 
 function MathField({ label, value, onChange, placeholder }: { label: string; value: string; onChange: (value: string) => void; placeholder?: string }) {
   return <label className="utility-chem-field"><span>{label}</span><input value={value} onChange={event => onChange(event.target.value)} placeholder={placeholder ?? "0"}/></label>;
@@ -28,15 +29,50 @@ export function FractionCalculatorUtility() {
 
 type PercentageMode = "of" | "change" | "reverse";
 export function PercentageCalculatorUtility() {
-  const [mode, setMode] = useState<PercentageMode>("of"), [first, setFirst] = useState("100"), [second, setSecond] = useState("15");
-  let result = "—", error = "";
-  try {
-    const a = Number(first), b = Number(second);
-    const value = mode === "of" ? percentageOf(a, b) : mode === "change" ? percentageChange(a, b) : reversePercentage(a, b);
-    result = mode === "change" ? `${value.toFixed(2)}%` : String(Number(value.toPrecision(10)));
-  } catch (cause) { error = cause instanceof Error ? cause.message : "Check the values."; }
-  const labels = mode === "of" ? ["Value", "Percentage (%)"] : mode === "change" ? ["Starting value", "Ending value"] : ["Part", "Percentage (%)"];
-  return <div className="utility-chemistry"><label className="utility-chem-field"><span>Calculation</span><select value={mode} onChange={event => setMode(event.target.value as PercentageMode)}><option value="of">Percentage of a value</option><option value="change">Percentage change</option><option value="reverse">Find the original value</option></select></label><MathField label={labels[0]!} value={first} onChange={setFirst}/><MathField label={labels[1]!} value={second} onChange={setSecond}/><MathResult>{result}</MathResult><MathError>{error}</MathError><small>{mode === "of" ? "Result = value × percentage ÷ 100." : mode === "change" ? "Change is measured relative to the starting value." : "Original value = part ÷ (percentage ÷ 100)."}</small></div>;
+  const [active, setActive] = useState<PercentageMode>("of");
+  const [ofRate, setOfRate] = useState("15"), [ofBase, setOfBase] = useState("100");
+  const [fromVal, setFromVal] = useState("100"), [toVal, setToVal] = useState("120");
+  const [partVal, setPartVal] = useState("15"), [partRate, setPartRate] = useState("15");
+
+  const evalRow = (fn: () => string) => {
+    try { return { value: fn(), error: "" }; }
+    catch (cause) { return { value: "—", error: cause instanceof Error ? cause.message : "Check the values." }; }
+  };
+
+  const ofOut = evalRow(() => String(Number(percentageOf(Number(ofBase), Number(ofRate)).toPrecision(10))));
+  const changeOut = evalRow(() => `${percentageChange(Number(fromVal), Number(toVal)).toFixed(2)}%`);
+  const reverseOut = evalRow(() => String(Number(reversePercentage(Number(partVal), Number(partRate)).toPrecision(10))));
+  const activeOut = active === "of" ? ofOut : active === "change" ? changeOut : reverseOut;
+
+  return <div className="utility-chemistry">
+    <div className="utility-nl-equations">
+      <div className="utility-nl-row" data-active={active === "of"} onFocus={() => setActive("of")}>
+        <span>What is</span>
+        <input aria-label="Percentage of value rate (%)" inputMode="decimal" value={ofRate} onChange={event => { setActive("of"); setOfRate(event.target.value); }}/>
+        <span>% of</span>
+        <input aria-label="Base value" inputMode="decimal" value={ofBase} onChange={event => { setActive("of"); setOfBase(event.target.value); }}/>
+        <span>?</span>
+        <strong className="utility-nl-answer">= {ofOut.value}</strong>
+      </div>
+      <div className="utility-nl-row" data-active={active === "change"} onFocus={() => setActive("change")}>
+        <span>Percentage change from</span>
+        <input aria-label="Starting value" inputMode="decimal" value={fromVal} onChange={event => { setActive("change"); setFromVal(event.target.value); }}/>
+        <span>to</span>
+        <input aria-label="Ending value" inputMode="decimal" value={toVal} onChange={event => { setActive("change"); setToVal(event.target.value); }}/>
+        <strong className="utility-nl-answer">= {changeOut.value}</strong>
+      </div>
+      <div className="utility-nl-row" data-active={active === "reverse"} onFocus={() => setActive("reverse")}>
+        <input aria-label="Part value" inputMode="decimal" value={partVal} onChange={event => { setActive("reverse"); setPartVal(event.target.value); }}/>
+        <span>is</span>
+        <input aria-label="Part percentage (%)" inputMode="decimal" value={partRate} onChange={event => { setActive("reverse"); setPartRate(event.target.value); }}/>
+        <span>% of what original value?</span>
+        <strong className="utility-nl-answer">= {reverseOut.value}</strong>
+      </div>
+    </div>
+    <MathResult>{activeOut.value}</MathResult>
+    <MathError>{activeOut.error}</MathError>
+    <small>Edit any natural-language equation directly; the highlighted equation updates the main result readout.</small>
+  </div>;
 }
 
 export function ScientificNotationUtility({ initialInput = "0.00042" }: UtilityComponentProps) {
@@ -49,15 +85,50 @@ export function ScientificNotationUtility({ initialInput = "0.00042" }: UtilityC
 }
 
 type SigMode = "count" | "round" | "+" | "−" | "×" | "÷";
+function SigFigDigits({ label, input }: { label: string; input: string }) {
+  let analysis: ReturnType<typeof analyzeSignificantFigures> | null = null;
+  try { analysis = analyzeSignificantFigures(input); } catch { return null; }
+  return <div className="utility-sigfig-row">
+    <span className="utility-sigfig-digits" aria-label={`${label}: ${analysis.count} significant figures`}>
+      {analysis.tokens.map((token, idx) => (
+        <span key={idx} className="utility-sigfig-digit" data-kind={token.kind}>{token.char}</span>
+      ))}
+    </span>
+    <small>{analysis.count} sig fig{analysis.count === 1 ? "" : "s"}</small>
+  </div>;
+}
+
 export function SignificantFiguresUtility() {
   const [mode, setMode] = useState<SigMode>("round"), [first, setFirst] = useState("1.2345"), [second, setSecond] = useState("2.1"), [figures, setFigures] = useState("3");
-  let result = "—", error = "";
+  let result = "—", error = "", firstAnalysis: ReturnType<typeof analyzeSignificantFigures> | null = null;
+  let secondAnalysis: ReturnType<typeof analyzeSignificantFigures> | null = null;
   try {
-    if (mode === "count") result = `${countSignificantFigures(first)} significant figures`;
+    firstAnalysis = analyzeSignificantFigures(first);
+    if (mode !== "count" && mode !== "round") secondAnalysis = analyzeSignificantFigures(second);
+    if (mode === "count") result = `${firstAnalysis.count} significant figures`;
     else if (mode === "round") result = roundSignificantFigures(Number(first), Number(figures));
     else result = String(significantFigureOperation(Number(first), Number(second), mode, first, second));
   } catch (cause) { error = cause instanceof Error ? cause.message : "Check the values."; }
-  return <div className="utility-chemistry"><label className="utility-chem-field"><span>Operation</span><select value={mode} onChange={event => setMode(event.target.value as SigMode)}><option value="count">Count significant figures</option><option value="round">Round to significant figures</option><option value="+">Add</option><option value="−">Subtract</option><option value="×">Multiply</option><option value="÷">Divide</option></select></label><MathField label="First value" value={first} onChange={setFirst}/>{mode !== "count" && mode !== "round" && <MathField label="Second value" value={second} onChange={setSecond}/>}{mode === "round" && <MathField label="Significant figures (1–15)" value={figures} onChange={setFigures}/>}<MathResult>{result}</MathResult><MathError>{error}</MathError><small>Addition and subtraction follow decimal-place precision; multiplication and division follow significant-figure precision.</small></div>;
+  const hasAmbiguous = Boolean(firstAnalysis?.ambiguousTrailingZeros || secondAnalysis?.ambiguousTrailingZeros);
+  return <div className="utility-chemistry">
+    <label className="utility-chem-field"><span>Operation</span><select value={mode} onChange={event => setMode(event.target.value as SigMode)}><option value="count">Count significant figures</option><option value="round">Round to significant figures</option><option value="+">Add</option><option value="−">Subtract</option><option value="×">Multiply</option><option value="÷">Divide</option></select></label>
+    <MathField label="First value" value={first} onChange={setFirst}/>
+    {mode !== "count" && mode !== "round" && <MathField label="Second value" value={second} onChange={setSecond}/>}
+    {mode === "round" && <MathField label="Significant figures (1–15)" value={figures} onChange={setFigures}/>}
+    <MathResult>{result}</MathResult>
+    <MathError>{error}</MathError>
+    {firstAnalysis && <div className="utility-sigfig-box" aria-label="Significant digit breakdown">
+      <SigFigDigits label="First value" input={first}/>
+      {secondAnalysis && <SigFigDigits label="Second value" input={second}/>}
+      <div className="utility-sigfig-legend">
+        <span><i style={{ background: "#10b981" }}/>Significant</span>
+        <span><i style={{ background: "#94a3b8" }}/>Leading / placeholder</span>
+        <span><i style={{ background: "#f59e0b" }}/>Ambiguous trailing zero</span>
+      </div>
+      {hasAmbiguous && <small>Trailing zeros in a whole number without a decimal point are ambiguous (here treated as placeholders). Write a trailing decimal point (e.g. <code>1200.</code>) or scientific notation (e.g. <code>1.20e3</code>) to make precision explicit.</small>}
+    </div>}
+    <small>Addition and subtraction follow decimal-place precision; multiplication and division follow significant-figure precision.</small>
+  </div>;
 }
 
 export function QuadraticSolverUtility() {

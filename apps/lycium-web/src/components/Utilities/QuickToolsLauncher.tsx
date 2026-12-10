@@ -7,12 +7,14 @@ import { createPortal } from "react-dom";
 import { ArrowLeft, Grip, Search, Settings2, X } from "lucide-react";
 import ToolOpenInNewTab from "../Tools/ToolOpenInNewTab";
 import { UTILITY_REGISTRY, getContextualUtilityIds, getUtility } from "./utilityRegistry";
+import { filterReleaseVisible, isReleaseVisible } from "../../releaseVisibility";
 import { DEFAULT_QUICK_TOOLS_PREFERENCES, orderQuickTools, readQuickToolsPreferences, recordQuickToolUse, writeQuickToolsPreferences, type QuickToolsPreferences } from "./quickToolsPreferences";
 import PinnedUtilitiesControl from "./PinnedUtilitiesControl";
 import type { UnitCategory } from "./utilityModel";
 
 type Props = { recommendations?: string[]; initialUtilityId?: string; initialInput?: string; initialCategory?: UnitCategory; onResult?: (value: string) => void; className?: string };
-const utilityIds = UTILITY_REGISTRY.map(item => item.id);
+const DISCOVERABLE_UTILITY_REGISTRY = isReleaseVisible("tools") ? filterReleaseVisible(UTILITY_REGISTRY, item => item.id) : [];
+const utilityIds = DISCOVERABLE_UTILITY_REGISTRY.map(item => item.id);
 const labelForMode: Record<QuickToolsPreferences["displayMode"], string> = { hybrid: "Hybrid", pinned: "Pinned", recent: "Recently used", frequent: "Frequently used" };
 
 export default function QuickToolsLauncher({ recommendations = [], initialUtilityId, initialInput, initialCategory, onResult, className = "" }: Props) {
@@ -82,18 +84,18 @@ export default function QuickToolsLauncher({ recommendations = [], initialUtilit
     setActiveUtilityId(id); setCustomizing(false); setQuery("");
   };
   const close = () => { setOpen(false); setActiveUtilityId(null); setCustomizing(false); setQuery(""); triggerRef.current?.focus({ preventScroll: true }); };
-  const activeUtility = activeUtilityId ? getUtility(activeUtilityId) : undefined;
-  const subjects = useMemo(() => ["All", ...new Set(UTILITY_REGISTRY.map(item => item.subject))], []);
-  const matching = useMemo(() => UTILITY_REGISTRY.filter(item => (subject === "All" || item.subject === subject) && (!query.trim() || `${item.name} ${item.description} ${item.subject}`.toLowerCase().includes(query.trim().toLowerCase()))), [query, subject]);
+  const activeUtility = activeUtilityId ? DISCOVERABLE_UTILITY_REGISTRY.find(item => item.id === activeUtilityId) : undefined;
+  const subjects = useMemo(() => ["All", ...new Set(DISCOVERABLE_UTILITY_REGISTRY.map(item => item.subject))], []);
+  const matching = useMemo(() => DISCOVERABLE_UTILITY_REGISTRY.filter(item => (subject === "All" || item.subject === subject) && (!query.trim() || `${item.name} ${item.description} ${item.subject}`.toLowerCase().includes(query.trim().toLowerCase()))), [query, subject]);
   const matchingIds = new Set(matching.map(item => item.id));
   const matchesUtility = (item: (typeof UTILITY_REGISTRY)[number] | undefined): item is (typeof UTILITY_REGISTRY)[number] => Boolean(item && matchingIds.has(item.id));
   const contextualRecommendations = recommendations.length ? recommendations : getContextualRecommendations(pathname ?? "");
-  const contextualOrder = orderQuickTools(UTILITY_REGISTRY.map(item => item.id), preferences, contextualRecommendations);
+  const contextualOrder = orderQuickTools(DISCOVERABLE_UTILITY_REGISTRY.map(item => item.id), preferences, contextualRecommendations);
   const entries = contextualOrder.filter(id => matchingIds.has(id)).map(getUtility).filter(matchesUtility);
   const remaining = matching.filter(item => !contextualOrder.includes(item.id));
 
   return <>
-    <button ref={triggerRef} className={`quick-tools-trigger ${className}`.trim()} type="button" aria-label="Quick Tools" title="Quick Tools" aria-haspopup="dialog" aria-expanded={open} onClick={() => { if (open) close(); else { setOpen(true); placePanel(); } }}><Grip size={19} aria-hidden="true"/></button>
+    {DISCOVERABLE_UTILITY_REGISTRY.length > 0 && <button ref={triggerRef} className={`quick-tools-trigger ${className}`.trim()} type="button" aria-label="Quick Tools" title="Quick Tools" aria-haspopup="dialog" aria-expanded={open} onClick={() => { if (open) close(); else { setOpen(true); placePanel(); } }}><Grip size={19} aria-hidden="true"/></button>}
     {open && typeof document !== "undefined" && createPortal(<div className="quick-tools-overlay" onPointerDown={event => { if (event.target === event.currentTarget) close(); }}>
       <div ref={panelRef} className={`quick-tools-popover${activeUtility ? " has-utility" : ""}`} role="dialog" aria-label={activeUtility ? activeUtility.name : customizing ? "Customize Quick Tools" : "Quick Tools"} style={{ top: panelPosition.top, right: panelPosition.right }}>
         {activeUtility ? <>

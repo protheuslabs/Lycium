@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "scientific-notation",
+  "tier": "simple-utility",
+  "referenceDoc": "docs/tools/metadata/scientific-notation.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [],
+  "history": []
+}

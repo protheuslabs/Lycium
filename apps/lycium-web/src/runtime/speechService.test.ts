@@ -4,7 +4,10 @@ import { checkSpeechCompatibility, listSpeechModels, listSpeechVoices } from "./
 describe("browser-local speech model registry", () => {
   it("only lists the implemented Kokoro provider with real voice metadata", () => {
     const models = listSpeechModels();
-    expect(models.map(model => model.id)).toEqual(["onnx-community/Kokoro-82M-v1.0-ONNX"]);
+    expect(models.map(model => model.id)).toEqual([
+      "onnx-community/Kokoro-82M-v1.0-ONNX",
+      "klein-ml/Klein-TTS-X1.5-Flash",
+    ]);
     const voices = listSpeechVoices(models[0].id);
     expect(voices).toHaveLength(28);
     expect(voices.find(voice => voice.id === "af_bella")).toMatchObject({ name: "Bella", language: "en-US", accent: "American English", gender: "female" });

@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "sql-scratchpad",
+  "tier": "simple-utility",
+  "referenceDoc": "docs/tools/metadata/sql-scratchpad.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [],
+  "history": []
+}

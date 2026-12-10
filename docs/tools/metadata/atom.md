@@ -91,7 +91,7 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 ## Improvement history
 
-No per-tool history was reconstructed before this metadata baseline. Record only meaningful, verified improvements here; include date, problem, evidence/reference, verification, remaining limit, and next candidate.
+First-cycle competitive refinements (2026-12-09): added `elementIsotopes` in `atomicModel.ts` and a compact nuclide/isotope selector (`aria-label="Select isotope"`) in `AtomicConstruction.tsx` that updates neutron count, mass number, isotope notation, and the nucleus visualization together while remaining hidden in readonly/assessment modes. Verification: TypeScript and 21 `atomicModel.test.ts` unit tests pass; Playwright assertion added to `atom-studio.spec.ts` (live browser execution pending).
 
 ## Next review
 
@@ -101,4 +101,4 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
-- [ ] Add a compact isotope selection control that updates neutron count, isotope notation and the existing atom visualization together.
+- [x] Add a compact isotope selection control that updates neutron count, isotope notation and the existing atom visualization together.

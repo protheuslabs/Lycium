@@ -32,5 +32,7 @@ describe("slider animation", () => {
     expect(advanceAnimatedParameter(parameter, 3, 2).value).toBe(1.5);
     expect(advanceAnimatedParameter(parameter, 1, -2).value).toBe(0.5);
     expect(advanceAnimatedParameter(parameter, 0, 0).value).toBe(0);
+    expect(advanceAnimatedParameter(parameter, 4, 1, "loop").value).toBe(0);
+    expect(advanceAnimatedParameter(parameter, 3, 5, "once")).toMatchObject({ value: 2, finished: true });
   });
 });

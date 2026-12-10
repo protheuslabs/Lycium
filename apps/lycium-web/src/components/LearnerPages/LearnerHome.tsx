@@ -10,6 +10,7 @@ import { selectDiscoveryCourses, type LearningLibrary } from "../../utils/learni
 import LearningCourseCard from "./LearningCourseCard";
 import ContinueLearning from "./ContinueLearning";
 import { CourseCardSkeleton } from "../Loading/Skeletons";
+import { filterReleaseVisible, isReleaseVisible } from "../../releaseVisibility";
 
 type LearnerHomeProps = { library: LearningLibrary; onOpenCourse: (course: CourseEntry) => void; isLoadingCourses?: boolean };
 
@@ -19,6 +20,12 @@ export default function LearnerHome({ library, onOpenCourse, isLoadingCourses = 
     new Set(library.items.map(({ course }) => course.data.category).filter(Boolean)),
   );
   const featured = selectDiscoveryCourses(library.items, category);
+  const ecosystemLinks = filterReleaseVisible([
+    { id: "courses", href: COURSE_CATALOG_PATH, icon: BookOpen, title: "Courses", description: "Structured education" },
+    { id: "tools", href: "/tools", icon: Wrench, title: "Studios", description: "Experiment and explore" },
+    { id: "library", href: "/library", icon: Library, title: "Library", description: "Academic resources" },
+    { id: "practice", href: "/practice", icon: ClipboardCheck, title: "Practice", description: "Develop mastery" },
+  ], item => item.id);
   return (
     <main id="main-content" tabIndex={-1} className="learner-home">
       <section
@@ -31,23 +38,20 @@ export default function LearnerHome({ library, onOpenCourse, isLoadingCourses = 
           <p className="learner-hero-kicker">A new way to learn</p>
           <p className="learner-hero-intro">Study. Experiment. Understand.<br />Structured education, interactive instruments, and a growing library of human knowledge.</p>
           <div className="learner-hero-actions">
-            <Link href={COURSE_CATALOG_PATH} className="learner-primary-link">
+            {isReleaseVisible("courses") && <Link href={COURSE_CATALOG_PATH} className="learner-primary-link">
               Explore courses
               <ArrowRight size={18} aria-hidden="true" />
-            </Link>
-            <Link href="/tools" className="learner-hero-secondary">
+            </Link>}
+            {ecosystemLinks.some(item => item.id === "tools") && <Link href="/tools" className="learner-hero-secondary">
               Explore tools
               <ArrowUpRight size={18} aria-hidden="true" />
-            </Link>
+            </Link>}
           </div>
         </div>
       </section>
       <div className="learner-page-inner" aria-busy={isLoadingCourses}>
         <nav className="home-ecosystem-links" aria-label="Explore Lycium">
-          <Link href={COURSE_CATALOG_PATH}><BookOpen size={18} aria-hidden="true"/><strong>Courses</strong><span>Structured education</span></Link>
-          <Link href="/tools"><Wrench size={18} aria-hidden="true"/><strong>Studios</strong><span>Experiment and explore</span></Link>
-          <Link href="/library"><Library size={18} aria-hidden="true"/><strong>Library</strong><span>Academic resources</span></Link>
-          <Link href="/practice"><ClipboardCheck size={18} aria-hidden="true"/><strong>Practice</strong><span>Develop mastery</span></Link>
+          {ecosystemLinks.map(({ id, href, icon: Icon, title, description }) => <Link href={href} key={id}><Icon size={18} aria-hidden="true"/><strong>{title}</strong><span>{description}</span></Link>)}
         </nav>
         {library.active.length > 0 && (
           <section className="home-continue" aria-labelledby="home-continue-title">

@@ -210,9 +210,22 @@
 .tools-subject-group > header { display: flex; align-items: baseline; justify-content: space-between; gap: .7rem; margin-bottom: .42rem; }
 .tools-subject-group > header h3 { margin: 0; font-size: .87rem; font-weight: 650; }
 .tools-subject-group > header span { color: var(--lycium-color-text-muted); font-size: .7rem; }
-.tools-compact-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .45rem; }
-.tools-compact-card { display: flex; min-width: 0; min-height: 54px; align-items: center; gap: .6rem; padding: .48rem .55rem; border: 1px solid var(--lycium-color-border); border-radius: var(--lycium-radius-control); background: var(--lycium-color-surface-raised); color: var(--lycium-color-text); text-decoration: none; transition: border-color 140ms ease,background 140ms ease; }
-.tools-compact-card:hover { border-color: var(--lycium-color-accent); background: var(--lycium-color-accent-soft); color: var(--lycium-color-text); }
+.tools-bento-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: dense; grid-auto-rows: 64px; gap: 8px; }
+.tools-tile { display: flex; box-sizing: border-box; width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: hidden; border: 1px solid var(--lycium-color-border); border-radius: var(--lycium-radius-control); background: var(--lycium-color-surface-raised); color: var(--lycium-color-text); text-decoration: none; transition: border-color 140ms ease, background 140ms ease; }
+.tools-tile:hover { border-color: var(--lycium-color-accent); background: var(--lycium-color-accent-soft); color: var(--lycium-color-text); }
+.tools-tile-compact { grid-column: span 1; grid-row: span 1; align-items: center; gap: 8px; padding: 6px 10px; }
+.tools-tile-compact strong { overflow: hidden; font-size: .78rem; font-weight: 650; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.tools-tile-standard { grid-column: span 2; grid-row: span 1; align-items: center; gap: 10px; padding: 6px 12px; }
+.tools-tile-expanded { grid-column: span 2; grid-row: span 2; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); border-radius: 10px; }
+.tools-tile-expanded .tool-entry-preview { width: 100%; height: 100%; min-height: 0; max-height: none; border-left: 1px solid var(--lycium-color-border); }
+.tools-tile-expanded-body { display: flex; min-width: 0; min-height: 0; flex-direction: column; gap: 4px; padding: 8px 10px; }
+.tools-tile-expanded-head { display: flex; align-items: center; gap: 6px; }
+.tools-tile-expanded-head strong { font-size: .84rem; font-weight: 700; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tools-tile-expanded-head small { margin-left: auto; padding: 1px 6px; border-radius: 999px; background: var(--lycium-color-accent-soft); color: var(--lycium-color-accent); font-size: .6rem; font-weight: 700; }
+.tools-tile-expanded-body p { margin: 0; color: var(--lycium-color-text-muted); font-size: .71rem; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tools-tile-cta { display: inline-flex; align-items: center; gap: 4px; margin-top: auto; color: var(--lycium-color-accent); font-size: .69rem; font-weight: 650; }
+@media(max-width:900px) { .tools-bento-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media(max-width:480px) { .tools-bento-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; } .tools-tile-compact { padding: 6px 8px; } .tools-tile-expanded { grid-template-columns: minmax(0, 1fr); } .tools-tile-expanded .tool-entry-preview { display: none; } }
 .tools-compact-icon { display: grid; width: 30px; height: 30px; flex: 0 0 30px; place-items: center; border-radius: 7px; background: var(--lycium-color-accent-soft); color: var(--lycium-color-accent); }
 .tools-compact-copy { display: grid; min-width: 0; gap: .1rem; }
 .tools-compact-copy strong { overflow: hidden; font-size: .84rem; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }

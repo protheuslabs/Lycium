@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "text-to-speech-reader",
+  "tier": "flagship-studio",
+  "referenceDoc": "docs/tools/metadata/text-to-speech-reader.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [],
+  "history": []
+}

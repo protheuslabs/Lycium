@@ -49,10 +49,39 @@ export function CsvJsonUtility() {
 function rowsToCsv(rows: Array<{ x: number; y: number }>) { return `x,y\r\n${rows.map(({ x, y }) => `${x},${y}`).join("\r\n")}`; }
 export function RandomDatasetUtility() {
   const [seed, setSeed] = useState("lycium-demo"), [count, setCount] = useState("20"), [distribution, setDistribution] = useState<"uniform" | "normal" | "integer">("normal");
+  const [useCorrelation, setUseCorrelation] = useState(false), [targetR, setTargetR] = useState("0.75");
   let rows: Array<{ x: number; y: number }> = [], error = "";
-  try { rows = generateDataset(seed, Number(count), distribution); } catch (cause) { error = cause instanceof Error ? cause.message : "Check the dataset settings."; }
+  try {
+    const corr = useCorrelation ? (targetR.trim() === "" ? Number.NaN : Number(targetR)) : null;
+    rows = generateDataset(seed, Number(count), distribution, corr);
+  } catch (cause) { error = cause instanceof Error ? cause.message : "Check the dataset settings."; }
   const csv = useMemo(() => rowsToCsv(rows), [rows]);
-  return <div className="utility-chemistry"><div className="utility-chem-grid"><label className="utility-chem-field"><span>Seed</span><input type="text" maxLength={80} value={seed} onChange={event => setSeed(event.target.value)}/></label><Field label="Rows (1–1,000)" value={count} onChange={setCount}/><label className="utility-chem-field"><span>Y distribution</span><select value={distribution} onChange={event => setDistribution(event.target.value as typeof distribution)}><option value="uniform">Uniform (0 to 1)</option><option value="normal">Normal (mean 0, standard deviation 1)</option><option value="integer">Integer (0 to 100)</option></select></label></div><Result>{error ? "—" : `${rows.length} rows generated`}</Result><Alert>{error}</Alert>{!error&&<><p className="utility-finance-detail">Same seed and settings always produce the same x,y data.</p><Field label="CSV preview (first 10 rows)" value={rowsToCsv(rows.slice(0,10))} multiline readOnly/><button type="button" className="utility-chem-action" onClick={() => downloadText(csv, "lycium-random-dataset.csv", "text/csv")}>Download CSV</button></>}<small>Seeded pseudo-random demonstration data for testing charts and analysis; it is not cryptographically random.</small></div>;
+  let sampleCorr: number | null = null;
+  if (!error && useCorrelation && rows.length >= 2) {
+    const mx = rows.reduce((s, p) => s + p.x, 0) / rows.length, my = rows.reduce((s, p) => s + p.y, 0) / rows.length;
+    const num = rows.reduce((s, p) => s + (p.x - mx) * (p.y - my), 0);
+    const den = Math.hypot(...rows.map(p => p.x - mx)) * Math.hypot(...rows.map(p => p.y - my));
+    if (den > 0) sampleCorr = num / den;
+  }
+  return <div className="utility-chemistry">
+    <div className="utility-chem-grid">
+      <label className="utility-chem-field"><span>Seed</span><input type="text" maxLength={80} value={seed} onChange={event => setSeed(event.target.value)}/></label>
+      <Field label="Rows (1–1,000)" value={count} onChange={setCount}/>
+      <label className="utility-chem-field"><span>Y distribution</span><select value={distribution} onChange={event => setDistribution(event.target.value as typeof distribution)}><option value="uniform">Uniform (0 to 1)</option><option value="normal">Normal (mean 0, standard deviation 1)</option><option value="integer">Integer (0 to 100)</option></select></label>
+      <div className="utility-chem-field">
+        <label className="utility-inline-check"><input type="checkbox" checked={useCorrelation} onChange={event => setUseCorrelation(event.target.checked)}/><span>Target correlation (r)</span></label>
+        {useCorrelation && <input type="number" aria-label="Target correlation r (-1 to 1)" min="-1" max="1" step="0.05" value={targetR} onChange={event => setTargetR(event.target.value)}/>}
+      </div>
+    </div>
+    <Result>{error ? "—" : `${rows.length} rows generated${sampleCorr !== null ? ` · r = ${sampleCorr.toFixed(3)}` : ""}`}</Result>
+    <Alert>{error}</Alert>
+    {!error && <>
+      <p className="utility-finance-detail">Same seed and settings always produce the same x,y data{useCorrelation ? " with seeded x and correlated y" : ""}.</p>
+      <Field label="CSV preview (first 10 rows)" value={rowsToCsv(rows.slice(0, 10))} multiline readOnly/>
+      <button type="button" className="utility-chem-action" onClick={() => downloadText(csv, "lycium-random-dataset.csv", "text/csv")}>Download CSV</button>
+    </>}
+    <small>Seeded pseudo-random demonstration data for testing charts and analysis; it is not cryptographically random.</small>
+  </div>;
 }
 
 const samplePoints = "x,y\n1,2\n2,4\n3,5\n4,8";
