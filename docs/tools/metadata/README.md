@@ -93,6 +93,16 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [CSV and JSON Converter](csv-json-converter.md) | utility | Data & Analysis | Standard | cataloged; implementation audit pending |
 | [Random Dataset Generator](random-dataset-generator.md) | utility | Data & Analysis | Standard | cataloged; implementation audit pending |
 | [Correlation and Regression Calculator](correlation-regression.md) | utility | Data & Analysis | Standard | cataloged; implementation audit pending |
+| [Hypothesis Testing Calculator](hypothesis-testing.md) | utility | Mathematics | Standard | implementation audited; partial browser review pending |
+| [Regex Tester and Explainer](regex-tester.md) | utility | Study & Teaching | Standard | implementation audited; partial browser review pending |
+| [Boolean Algebra Playground](boolean-algebra.md) | utility | Mathematics | Standard | implementation audited; partial browser review pending |
+| [Writing Clarity Check](writing-clarity.md) | utility | Study & Teaching | Standard | implementation audited; partial browser review pending |
+| [Syllabus Schedule Extractor](syllabus-extractor.md) | utility | Study & Teaching | Standard | implementation audited; partial browser review pending |
+| [Timezone Overlap Finder](timezone-overlap.md) | utility | Study & Teaching | Standard | implementation audited; partial browser review pending |
+| [Group Expense Splitter](expense-splitter.md) | utility | Business & Finance | Standard | implementation audited; partial browser review pending |
+| [Subscription and Work-Hours Audit](subscription-budget.md) | utility | Business & Finance | Standard | implementation audited; partial browser review pending |
+| [Color Palette and Contrast Studio](color-contrast-studio.md) | utility | Study & Teaching | Standard | implementation audited; partial browser review pending |
+| [Image Crop and Redactor](image-redactor.md) | utility | Study & Teaching | Standard | implementation audited; partial browser review pending |
 
 ## Reference research notes
 

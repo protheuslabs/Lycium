@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { Activity, Atom, Calculator, Ruler, FlaskConical, Scale, Percent, Divide, Sigma, Superscript, SquareFunction, Triangle, Wind, TestTube2, Timer, LibraryBig, Zap, Cable, ArrowLeftRight, Gauge, Rotate3D, Binary, GraduationCap, AlignLeft, BookText, BookOpenText, BookCopy, Dices, TrendingUp, ChartNoAxesCombined, FileJson, Database, BadgeDollarSign, Headphones, AudioLines, ListTodo, CalendarClock, CalendarRange, Flame, Flag, CalendarRange as AcademicCalendar, Network } from "lucide-react";
+import { Activity, Atom, Calculator, Ruler, FlaskConical, Scale, Percent, Divide, Sigma, Superscript, SquareFunction, Triangle, Wind, TestTube2, Timer, LibraryBig, Zap, Cable, ArrowLeftRight, Gauge, Rotate3D, Binary, GraduationCap, AlignLeft, BookText, BookOpenText, BookCopy, Dices, TrendingUp, ChartNoAxesCombined, FileJson, Database, BadgeDollarSign, Headphones, AudioLines, ListTodo, CalendarClock, CalendarRange, Flame, Flag, CalendarRange as AcademicCalendar, Network, Regex, Cpu, FileCheck, CalendarPlus, Globe, Receipt, CreditCard, Palette, Crop } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import ScientificCalculator from "./ScientificCalculator";
 import UnitConverter from "./UnitConverter";
@@ -27,6 +27,16 @@ import { GradeTrackerUtility } from "./GradeTracker";
 import { ConceptMapUtility } from "./ConceptMap";
 import { BreakEvenUtility, CompoundInterestUtility, LoanCalculatorUtility, MarginMarkupUtility, NpvUtility } from "./FinanceUtilities";
 import { CorrelationUtility, CsvJsonUtility, InflationUtility, RandomDatasetUtility, RoiUtility } from "./DataUtilities";
+import { HypothesisTestingUtility } from "./HypothesisTestingUtility";
+import { RegexTesterUtility } from "./RegexTesterUtility";
+import { BooleanAlgebraUtility } from "./BooleanAlgebraUtility";
+import { WritingClarityUtility } from "./WritingClarityUtility";
+import { SyllabusExtractorUtility } from "./SyllabusExtractorUtility";
+import { TimezoneOverlapUtility } from "./TimezoneOverlapUtility";
+import { ExpenseSplitterUtility } from "./ExpenseSplitterUtility";
+import { SubscriptionBudgetUtility } from "./SubscriptionBudgetUtility";
+import { ColorContrastUtility } from "./ColorContrastUtility";
+import { ImageRedactorUtility } from "./ImageRedactorUtility";
 
 export type UtilityComponentProps = {
   initialInput?: string;
@@ -112,6 +122,16 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "csv-json-converter", name: "CSV and JSON Converter", description: "Convert ordinary tabular data between quoted CSV and JSON arrays of objects.", subject: "Data & Analysis", route: "/utilities/csv-json-converter", icon: FileJson, component: CsvJsonUtility, recommendations: ["practice"] },
   { id: "random-dataset-generator", name: "Random Dataset Generator", description: "Generate reproducible uniform, normal, or integer x,y sample data.", subject: "Data & Analysis", route: "/utilities/random-dataset-generator", icon: Database, component: RandomDatasetUtility, recommendations: ["orvane"] },
   { id: "correlation-regression", name: "Correlation and Regression Calculator", description: "Calculate Pearson correlation and a simple least-squares linear fit.", subject: "Data & Analysis", route: "/utilities/correlation-regression", icon: ChartNoAxesCombined, component: CorrelationUtility, recommendations: ["orvane"] },
+  { id: "hypothesis-testing", name: "Hypothesis Testing Calculator", description: "Run t-tests, z-tests, proportion tests, and chi-square goodness-of-fit with shaded p-value regions and confidence intervals.", subject: "Mathematics", route: "/utilities/hypothesis-testing", icon: Activity, component: HypothesisTestingUtility, recommendations: ["orvane", "practice"] },
+  { id: "regex-tester", name: "Regex Tester and Explainer", description: "Test regular expressions with live highlights, capture groups, and plain-English token explanations.", subject: "Study & Teaching", route: "/utilities/regex-tester", icon: Regex, component: RegexTesterUtility, recommendations: ["practice"] },
+  { id: "boolean-algebra", name: "Boolean Algebra Playground", description: "Evaluate boolean formulas into interactive truth tables, canonical forms, and Quine-McCluskey minimized SOP expressions.", subject: "Mathematics", route: "/utilities/boolean-algebra", icon: Cpu, component: BooleanAlgebraUtility, recommendations: ["orvane", "practice"] },
+  { id: "writing-clarity", name: "Writing Clarity Check", description: "Check readability, passive voice, hedge phrases, repeated words, and sentence pacing locally.", subject: "Study & Teaching", route: "/utilities/writing-clarity", icon: FileCheck, component: WritingClarityUtility, recommendations: ["practice"] },
+  { id: "syllabus-extractor", name: "Syllabus Schedule Extractor", description: "Extract dated exams and assignments with grade weights from pasted syllabus text and export .ics or local plans.", subject: "Study & Teaching", route: "/utilities/syllabus-extractor", icon: CalendarPlus, component: SyllabusExtractorUtility, recommendations: ["practice"] },
+  { id: "timezone-overlap", name: "Timezone Overlap Finder", description: "Compare member timezones and awake windows to find mutual meeting slots cleanly.", subject: "Study & Teaching", route: "/utilities/timezone-overlap", icon: Globe, component: TimezoneOverlapUtility, recommendations: ["practice"] },
+  { id: "expense-splitter", name: "Group Expense Splitter", description: "Split shared bills with optional tax and tip and compute minimum transfers to settle up.", subject: "Business & Finance", route: "/utilities/expense-splitter", icon: Receipt, component: ExpenseSplitterUtility, recommendations: ["practice"] },
+  { id: "subscription-budget", name: "Subscription and Work-Hours Audit", description: "Audit recurring subscriptions, 5-year opportunity cost, and true cost in hours worked.", subject: "Business & Finance", route: "/utilities/subscription-budget", icon: CreditCard, component: SubscriptionBudgetUtility, recommendations: ["practice"] },
+  { id: "color-contrast-studio", name: "Color Palette and Contrast Studio", description: "Test WCAG 2.1 AA/AAA color contrast ratios and generate harmonious palettes with CSS variables.", subject: "Study & Teaching", route: "/utilities/color-contrast-studio", icon: Palette, component: ColorContrastUtility, recommendations: ["slideshow", "blackboard"] },
+  { id: "image-redactor", name: "Image Crop and Redactor", description: "Redact sensitive regions by blackout or mosaic pixelation, crop to presets, and export metadata-free images.", subject: "Study & Teaching", route: "/utilities/image-redactor", icon: Crop, component: ImageRedactorUtility, recommendations: ["slideshow", "blackboard"] },
 ];
 
 export function getUtility(id: string): UtilityEntry | undefined {
