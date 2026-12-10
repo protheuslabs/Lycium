@@ -39,7 +39,9 @@ import { ColorContrastUtility } from "./ColorContrastUtility";
 import { ImageRedactorUtility } from "./ImageRedactorUtility";
 import { PdfOrganizerUtility } from "./PdfOrganizerUtility";
 import { QrGeneratorUtility } from "./QrGeneratorUtility";
+import { KeyRound } from "lucide-react";
 import { SqlScratchpadUtility } from "./SqlScratchpadUtility";
+import { PasswordGeneratorUtility } from "./PasswordGeneratorUtility";
 
 export type UtilityComponentProps = {
   initialInput?: string;
@@ -141,6 +143,7 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "pdf-organizer", name: "PDF Merger and Splitter", description: "Merge, reorder, rotate, and split PDF pages locally into derivative files without uploading coursework.", subject: "Study & Teaching", route: "/utilities/pdf-organizer", tileSize: "standard", icon: FileStack, component: PdfOrganizerUtility, recommendations: ["slideshow", "practice"] },
   { id: "qr-generator", name: "QR Code and Card Generator", description: "Generate offline SVG and PNG QR codes for URLs, Wi-Fi cards, and emails with live scan-contrast checks.", subject: "Study & Teaching", route: "/utilities/qr-generator", icon: QrCode, component: QrGeneratorUtility, recommendations: ["slideshow"] },
   { id: "sql-scratchpad", name: "SQL on CSV and JSON Scratchpad", description: "Run browser-local SQL queries over CSV, JSON, and Parquet datasets using lazy-loaded DuckDB-WASM.", subject: "Data & Analysis", route: "/utilities/sql-scratchpad", tileSize: "standard", icon: Database, component: SqlScratchpadUtility, recommendations: ["orvane"] },
+  { id: "password-generator", name: "Password Generator", description: "Generate cryptographically secure passwords, passphrases, and PINs locally with Web Crypto.", subject: "General", route: "/utilities/password-generator", icon: KeyRound, component: PasswordGeneratorUtility, recommendations: ["qr-generator"] },
 ];
 
 export function getUtility(id: string): UtilityEntry | undefined {
