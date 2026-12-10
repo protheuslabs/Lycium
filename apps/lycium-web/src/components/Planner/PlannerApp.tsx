@@ -7,6 +7,7 @@ import ToolWorkspaceHeader from "../Tools/ToolWorkspaceHeader";
 import { useSupabaseCourseAuth } from "../../hooks/useSupabaseCourseAuth";
 import {
   buildPlannerIcs,
+  computeDayEventLayout,
   DEFAULT_CALENDARS,
   expandEventsForDate,
   formatHourLabel,
@@ -190,6 +191,32 @@ export default function PlannerApp() {
 
       <div className="planner-body">
         <aside className="planner-sidebar" aria-label="Calendars and unscheduled tasks">
+          <section aria-label="Mini calendar">
+            <h2>{anchorDate.toLocaleDateString(undefined, { month: "long", year: "numeric" })}</h2>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 2, textAlign: "center", fontSize: "0.7rem" }}>
+              {["M", "T", "W", "T", "F", "S", "S"].map((d, idx) => <span key={idx} style={{ opacity: 0.6 }}>{d}</span>)}
+              {getMonthGridDates(anchorDate.getFullYear(), anchorDate.getMonth()).map((cell) => (
+                <button
+                  key={cell.iso}
+                  type="button"
+                  onClick={() => setAnchorDate(cell.date)}
+                  style={{
+                    border: 0,
+                    borderRadius: 4,
+                    padding: "3px 0",
+                    cursor: "pointer",
+                    background: cell.iso === toIsoDate(anchorDate) ? "var(--lycium-color-accent)" : "transparent",
+                    color: cell.iso === toIsoDate(anchorDate) ? "#fff" : "inherit",
+                    opacity: cell.inMonth ? 1 : 0.4,
+                    fontWeight: cell.iso === todayIso ? 700 : 400,
+                  }}
+                >
+                  {cell.date.getDate()}
+                </button>
+              ))}
+            </div>
+          </section>
+
           <section>
             <h2>My calendars</h2>
             <div className="planner-cal-list">
@@ -262,9 +289,13 @@ export default function PlannerApp() {
                   </div>
                   {displayedDays.map((d) => {
                     const iso = toIsoDate(d);
-                    const slotEvents = expandEventsForDate(events, iso).filter(
-                      (ev) => visibleCalendarIds.has(ev.calendarId) && Math.floor(ev.startHour) === hour,
+                    const dayLayout = computeDayEventLayout(
+                      expandEventsForDate(events, iso).filter((ev) => visibleCalendarIds.has(ev.calendarId)),
                     );
+                    const slotEvents = dayLayout.filter((item) => Math.floor(item.event.startHour) === hour);
+                    const nowDate = new Date();
+                    const showNowLine = iso === todayIso && nowDate.getHours() === hour;
+                    const nowTopPx = (nowDate.getMinutes() / 60) * 54;
                     return (
                       <div
                         key={`${iso}-${hour}`}
@@ -283,21 +314,38 @@ export default function PlannerApp() {
                           setDragTaskId(null);
                         }}
                       >
-                        {slotEvents.map((ev) => (
-                          <button
-                            key={ev.id}
-                            type="button"
-                            className="planner-event-block"
-                            style={{ background: calendarColor(ev.calendarId), height: `${Math.max(26, ev.durationHours * 54 - 4)}px` }}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setEditingEvent(ev);
-                            }}
-                          >
-                            <strong>{ev.title}</strong>
-                            <small>{formatHourLabel(ev.startHour)}</small>
-                          </button>
-                        ))}
+                        {showNowLine && (
+                          <div
+                            aria-hidden="true"
+                            style={{ position: "absolute", left: 0, right: 0, top: `${nowTopPx}px`, height: 2, background: "#ef4444", zIndex: 4, pointerEvents: "none" }}
+                          />
+                        )}
+                        {slotEvents.map(({ event: ev, column, totalColumns }) => {
+                          const topOffsetPx = (ev.startHour - Math.floor(ev.startHour)) * 54;
+                          const widthPct = 100 / totalColumns;
+                          return (
+                            <button
+                              key={ev.id}
+                              type="button"
+                              className="planner-event-block"
+                              style={{
+                                background: calendarColor(ev.calendarId),
+                                top: `${topOffsetPx + 1}px`,
+                                left: `calc(${column * widthPct}% + 2px)`,
+                                width: `calc(${widthPct}% - 4px)`,
+                                right: "auto",
+                                height: `${Math.max(24, ev.durationHours * 54 - 3)}px`,
+                              }}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setEditingEvent(ev);
+                              }}
+                            >
+                              <strong>{ev.title}</strong>
+                              <small>{formatHourLabel(ev.startHour)}</small>
+                            </button>
+                          );
+                        })}
                       </div>
                     );
                   })}
@@ -308,22 +356,41 @@ export default function PlannerApp() {
 
           {view === "agenda" && (
             <div className="planner-agenda-list">
-              {events.length === 0 ? (
-                <p style={{ opacity: 0.7 }}>No scheduled events yet. Click “+ Create” or any time slot to add one.</p>
-              ) : (
-                events.map((ev) => (
-                  <button
-                    key={ev.id}
-                    type="button"
-                    className="planner-task-card"
-                    style={{ borderLeft: `4px solid ${calendarColor(ev.calendarId)}`, textAlign: "left" }}
-                    onClick={() => setEditingEvent(ev)}
-                  >
-                    <strong>{ev.title}</strong>
-                    <small>{ev.dateIso} · {formatHourLabel(ev.startHour)} ({ev.durationHours}h)</small>
-                  </button>
-                ))
-              )}
+              {(() => {
+                const days = Array.from({ length: 14 }, (_, i) => {
+                  const d = new Date(anchorDate);
+                  d.setDate(anchorDate.getDate() + i);
+                  const iso = toIsoDate(d);
+                  const items = expandEventsForDate(events, iso)
+                    .filter((ev) => visibleCalendarIds.has(ev.calendarId))
+                    .sort((a, b) => a.startHour - b.startHour);
+                  return { d, iso, items };
+                }).filter((group) => group.items.length > 0);
+
+                if (days.length === 0) {
+                  return <p style={{ opacity: 0.7 }}>No scheduled events in the next 14 days. Click “+ Create” or any time slot to add one.</p>;
+                }
+
+                return days.map((group) => (
+                  <div key={group.iso} style={{ display: "grid", gap: "0.4rem" }}>
+                    <strong style={{ fontSize: "0.82rem", color: "var(--lycium-color-text-muted)" }}>
+                      {group.d.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}
+                    </strong>
+                    {group.items.map((ev) => (
+                      <button
+                        key={`${group.iso}-${ev.id}`}
+                        type="button"
+                        className="planner-task-card"
+                        style={{ borderLeft: `4px solid ${calendarColor(ev.calendarId)}`, textAlign: "left" }}
+                        onClick={() => setEditingEvent(ev)}
+                      >
+                        <strong>{ev.title}</strong>
+                        <small>{formatHourLabel(ev.startHour)} ({ev.durationHours}h)</small>
+                      </button>
+                    ))}
+                  </div>
+                ));
+              })()}
             </div>
           )}
 
