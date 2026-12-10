@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback,useEffect,useMemo,useRef,useState } from "react";
-import { ArrowLeft,ArrowRight,Bookmark,BookOpen,Check,ChevronDown,ChevronRight,ExternalLink,PanelLeftClose,PanelLeftOpen,Search,Type } from "lucide-react";
+import { ArrowLeft,ArrowRight,Bookmark,BookOpen,Check,ExternalLink,Link2,Maximize2,Minimize2,PanelLeftClose,PanelLeftOpen,Search,SlidersHorizontal,Type,Volume2 } from "lucide-react";
 import type { LibraryContentNode,LibraryEdition,LibraryPublication } from "@lycium/contracts";
 import type { LibrarySearchHit } from "@lycium/data-access";
 import LibraryPdfViewer from "./LibraryPdfViewer";
@@ -11,6 +11,29 @@ import "./library.css";
 import { ContentBlock,SearchSnippet } from "./LibraryWorkspaceContent";
 import { BookCardSkeleton, Skeleton, SkeletonImage, SkeletonText } from "../Loading/Skeletons";
 import { readSavedLibraryPosition, readingProgressPercent, type SavedLibraryPosition } from "./libraryReadingProgress";
+import {
+  isLocationBookmarked,
+  listEditionBookmarks,
+  removeEditionBookmark,
+  renameEditionBookmark,
+  toggleLocationBookmark,
+  type LibraryBookmark,
+} from "./libraryBookmarks";
+import {
+  columnWidthMaxCh,
+  DEFAULT_READING_PREFERENCES,
+  findTocNodeForPdfPage,
+  loadReadingPreferences,
+  saveReadingPreferences,
+  type NormalizedReadingPreferences,
+} from "./libraryPreferences";
+import { LibraryBookmarksPanel } from "./LibraryBookmarksPanel";
+import { LibraryCatalogView } from "./LibraryCatalogView";
+import { loadFavoritePublicationIds, removeFromReadingHistory, toggleFavoritePublication } from "./libraryPersonalStore";
+import { LibraryReaderSidebar, type ReaderSidebarTab } from "./LibraryReaderSidebar";
+import { LibraryAudioPlayer } from "./LibraryAudioPlayer";
+import { LibraryAnnotationsPanel } from "./LibraryAnnotationsPanel";
+import { addEditionAnnotation, listEditionAnnotations, removeEditionAnnotation, updateEditionAnnotationNote, type LibraryAnnotation } from "./libraryAnnotations";
 
 
 const allNodes = (nodes: LibraryContentNode[]): LibraryContentNode[] => nodes.flatMap(node => [node, ...allNodes(node.children ?? [])]);
@@ -46,7 +69,17 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
   const [sectionContents, setSectionContents] = useState<Record<string, LibraryContentNode>>({});
   const [sectionLoading, setSectionLoading] = useState(false);
   const [fontScale, setFontScale] = useState(1);
-  const [bookmark, setBookmark] = useState(false);
+  const [readingPrefs, setReadingPrefs] = useState<NormalizedReadingPreferences>(DEFAULT_READING_PREFERENCES);
+  const [bookmarks, setBookmarks] = useState<LibraryBookmark[]>([]);
+  const [bookmarksOpen, setBookmarksOpen] = useState(false);
+  const [prefsOpen, setPrefsOpen] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
+  const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
+  const [sidebarTab, setSidebarTab] = useState<ReaderSidebarTab>("contents");
+  const [audioOpen, setAudioOpen] = useState(false);
+  const [annotations, setAnnotations] = useState<LibraryAnnotation[]>([]);
+  const readerSearchInputRef = useRef<HTMLInputElement | null>(null);
   const [contentsOpen, setContentsOpen] = useState(true);
   const [sidebarPreferenceKey, setSidebarPreferenceKey] = useState("");
   const sidebarPreferenceLoadedKey = useRef("");
@@ -201,14 +234,26 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
     const params = initialSearchParamsRef.current;
     if (params?.get("book") === publication.id) {
       const requested = params.get("section");
+      const requestedPage = Number(params.get("page"));
+      const requestedMode = params.get("mode");
       if (requested && nodes.some(node => node.id === requested)) {
         if (params.get("edition") !== edition?.id) savePosition(publication.id, requested, edition?.id);
         const requestedNode = nodes.find(node => node.id === requested);
         if (sectionId !== requested) setSectionId(requested);
-        if (edition?.originalDocumentPath) {
+        if (requestedMode === "normalized") {
+          setReadingMode("normalized");
+        } else if (edition?.originalDocumentPath && (requestedMode === "original" || Number.isFinite(requestedPage) && requestedPage > 0 || !requestedMode)) {
           setReadingMode("original");
-          setPdfPageNumber(requestedNode?.sourcePage ?? 1);
+          setPdfPageNumber(Number.isFinite(requestedPage) && requestedPage > 0 ? Math.floor(requestedPage) : requestedNode?.sourcePage ?? 1);
         }
+        deepLinkAppliedRef.current = true;
+        return;
+      }
+      if (Number.isFinite(requestedPage) && requestedPage > 0 && edition?.originalDocumentPath) {
+        const matchedNode = findTocNodeForPdfPage(nodes, Math.floor(requestedPage)) ?? nodes[0];
+        if (matchedNode) setSectionId(matchedNode.id);
+        setReadingMode("original");
+        setPdfPageNumber(Math.floor(requestedPage));
         deepLinkAppliedRef.current = true;
         return;
       }
@@ -248,9 +293,25 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
   }, [boundedReadingNodes, edition?.id, edition?.importReport.sourcePageCount, embedConfig, onComplete, onProgress, pdfPageNumber, publicationId, readerOpen, readingMode, sectionId]);
 
   useEffect(() => {
-    if (!readerOpen || !publication) return;
-    try { setBookmark(localStorage.getItem(`lycium-library-bookmark:v1:${publication.id}:${edition?.id}`) === sectionId || localStorage.getItem(`lycium-library-bookmark-${publication.id}`) === sectionId); } catch { setBookmark(false); }
-  }, [readerOpen, sectionId, publication, edition?.id]);
+    const loaded = loadReadingPreferences();
+    setReadingPrefs(loaded);
+    setFontScale(loaded.fontScale);
+    setFavoriteIds(loadFavoritePublicationIds());
+  }, []);
+
+  useEffect(() => {
+    const onFullscreenChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", onFullscreenChange);
+    return () => document.removeEventListener("fullscreenchange", onFullscreenChange);
+  }, []);
+
+  useEffect(() => {
+    if (!publication || !edition) { setBookmarks([]); setAnnotations([]); return; }
+    setBookmarks(listEditionBookmarks(publication.id, edition.id, (id) => nodes.find(n => n.id === id)?.title));
+    setAnnotations(listEditionAnnotations(publication.id, edition.id));
+  }, [publication?.id, edition?.id, nodes]);
+
+  const bookmark = Boolean(isLocationBookmarked(bookmarks, readingMode, sectionId, pdfPageNumber));
 
   useEffect(() => {
     if (!readerOpen || !publication || !edition) return;
@@ -285,8 +346,13 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
   const handlePdfPageChange = useCallback((page: number) => {
     const start = embedConfig?.mode === "excerpt" ? embedConfig.startPdfPage ?? 1 : 1;
     const end = embedConfig?.mode === "excerpt" ? embedConfig.endPdfPage ?? edition?.importReport.sourcePageCount ?? Number.MAX_SAFE_INTEGER : edition?.importReport.sourcePageCount ?? Number.MAX_SAFE_INTEGER;
-    setPdfPageNumber(Math.max(start, Math.min(end, page)));
-  }, [edition?.importReport.sourcePageCount, embedConfig?.endPdfPage, embedConfig?.mode, embedConfig?.startPdfPage]);
+    const clamped = Math.max(start, Math.min(end, page));
+    setPdfPageNumber(clamped);
+    const matchedNode = findTocNodeForPdfPage(nodes, clamped);
+    if (matchedNode && matchedNode.id !== sectionId) {
+      setSectionId(matchedNode.id);
+    }
+  }, [edition?.importReport.sourcePageCount, embedConfig?.endPdfPage, embedConfig?.mode, embedConfig?.startPdfPage, nodes, sectionId]);
 
   useEffect(() => {
     if (!focusAnchor || !sectionContent?.blocks?.some(block => block.id === focusAnchor)) return;
@@ -360,10 +426,72 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
   };
   const closeReader = () => { setSectionId(""); setSectionContent(null); setReadingMode("normalized"); if (publication) savePosition(publication.id, ""); };
   const toggleBookmark = () => {
-    if (!publication) return;
-    const next = !bookmark;
-    setBookmark(next);
-    try { const key = `lycium-library-bookmark:v1:${publication.id}:${edition?.id}`; if (next) localStorage.setItem(key, sectionId); else localStorage.removeItem(key); } catch { /* Storage is optional. */ }
+    if (!publication || !edition) return;
+    const result = toggleLocationBookmark(publication.id, edition.id, {
+      mode: readingMode,
+      sectionId,
+      pageNumber: readingMode === "original" ? pdfPageNumber : undefined,
+      sectionTitle: selectedNode?.title,
+    });
+    setBookmarks(result.bookmarks);
+  };
+  const navigateBookmark = (bm: LibraryBookmark) => {
+    deepLinkAppliedRef.current = true;
+    setSectionId(bm.sectionId);
+    setFocusAnchor("");
+    if (bm.mode === "original" && edition?.originalDocumentPath) {
+      setReadingMode("original");
+      setPdfPageNumber(bm.pageNumber ?? 1);
+    } else {
+      setReadingMode("normalized");
+    }
+    if (publication && edition) savePosition(publication.id, bm.sectionId, edition.id);
+  };
+  const handleRenameBookmark = (bookmarkId: string, title: string) => {
+    if (!publication || !edition) return;
+    setBookmarks(renameEditionBookmark(publication.id, edition.id, bookmarkId, title));
+  };
+  const handleRemoveBookmark = (bookmarkId: string) => {
+    if (!publication || !edition) return;
+    setBookmarks(removeEditionBookmark(publication.id, edition.id, bookmarkId));
+  };
+  const updateReadingPrefs = (patch: Partial<NormalizedReadingPreferences>) => {
+    setReadingPrefs(current => {
+      const next = { ...current, ...patch };
+      saveReadingPreferences(next);
+      if (typeof patch.fontScale === "number") setFontScale(patch.fontScale);
+      return next;
+    });
+  };
+  const copyShareLink = async () => {
+    if (!publication || !edition) return;
+    const url = new URL(window.location.href);
+    url.searchParams.set("book", publication.id);
+    url.searchParams.set("edition", edition.id);
+    if (sectionId) url.searchParams.set("section", sectionId);
+    url.searchParams.set("mode", readingMode);
+    if (readingMode === "original") url.searchParams.set("page", String(pdfPageNumber));
+    else url.searchParams.delete("page");
+    try {
+      await navigator.clipboard.writeText(url.toString());
+      setLinkCopied(true);
+      window.setTimeout(() => setLinkCopied(false), 1800);
+    } catch {
+      setLinkCopied(false);
+    }
+  };
+  const toggleFullscreen = async () => {
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else if (document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen();
+      } else {
+        setIsFullscreen(value => !value);
+      }
+    } catch {
+      setIsFullscreen(value => !value);
+    }
   };
   const copyCitation = async (passage?: LibrarySearchHit["passage"]) => {
     if (!publication || !edition || !selectedNode) return;
@@ -372,6 +500,58 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
     const citation = `${publication.authors.join(", ")}. ${publication.title}: ${publication.subtitle ?? ""}. ${publication.publisher}, ${edition.publishedAt ?? edition.version}. ${selectedNode.title}${page}. ${publication.license.attribution} ${passage?.sourceUrl ?? selectedNode.sourceUrl ?? publication.sourceUrl}`;
     try { await navigator.clipboard.writeText(citation); setCitationCopied(true); window.setTimeout(() => setCitationCopied(false), 1800); } catch { setCitationCopied(false); }
   };
+
+  useEffect(() => {
+    if (!readerOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) {
+        if (event.key === "Escape") target.blur();
+        return;
+      }
+      if (event.key === "Escape") {
+        if (bookmarksOpen) setBookmarksOpen(false);
+        else if (prefsOpen) setPrefsOpen(false);
+        else if (isFullscreen) void toggleFullscreen();
+        return;
+      }
+      if (event.key === "/") {
+        event.preventDefault();
+        readerSearchInputRef.current?.focus();
+        return;
+      }
+      if (event.key === "f" || event.key === "F") {
+        event.preventDefault();
+        void toggleFullscreen();
+        return;
+      }
+      if (readingMode === "normalized") {
+        if (event.key === "+" || event.key === "=") {
+          event.preventDefault();
+          updateReadingPrefs({ fontScale: Math.min(1.5, Number((readingPrefs.fontScale + 0.1).toFixed(2))) });
+        } else if (event.key === "-") {
+          event.preventDefault();
+          updateReadingPrefs({ fontScale: Math.max(0.85, Number((readingPrefs.fontScale - 0.1).toFixed(2))) });
+        } else if (event.key === "ArrowLeft" || event.key === "PageUp") {
+          const idx = boundedReadingNodes.findIndex(n => n.id === sectionId);
+          if (idx > 0) openNode(boundedReadingNodes[idx - 1]!);
+        } else if (event.key === "ArrowRight" || event.key === "PageDown") {
+          const idx = boundedReadingNodes.findIndex(n => n.id === sectionId);
+          if (idx >= 0 && idx < boundedReadingNodes.length - 1) openNode(boundedReadingNodes[idx + 1]!);
+        }
+      } else if (readingMode === "original") {
+        if (event.key === "ArrowLeft" || event.key === "PageUp") {
+          event.preventDefault();
+          handlePdfPageChange(pdfPageNumber - 1);
+        } else if (event.key === "ArrowRight" || event.key === "PageDown") {
+          event.preventDefault();
+          handlePdfPageChange(pdfPageNumber + 1);
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [bookmarksOpen, boundedReadingNodes, handlePdfPageChange, isFullscreen, pdfPageNumber, prefsOpen, readerOpen, readingMode, readingPrefs.fontScale, sectionId]);
 
   if (loading) return <main id="main-content" className="library-catalog" aria-busy="true"><div className="library-catalog-inner"><header className="library-catalog-heading"><div><Skeleton height="2rem" width="14rem"/><Skeleton className="library-heading-description-skeleton" height=".9rem" width="24rem"/></div></header><Skeleton className="library-search" height="3.25rem"/><div className="library-subject-skeletons"><Skeleton height="2rem" width="6rem"/><Skeleton height="2rem" width="7rem"/><Skeleton height="2rem" width="5rem"/></div><div className="library-section-heading"><Skeleton height="1.3rem" width="15rem"/></div><div className="library-book-grid" aria-label="Loading books">{Array.from({length:4},(_,index)=><BookCardSkeleton key={index}/>)}</div><span className="sr-only" role="status">Loading library</span></div></main>;
   if (loadError) return <main id="main-content" className="library-catalog"><div className="library-catalog-inner"><header className="library-catalog-heading"><div><span className="library-eyebrow">LYCIUM LIBRARY</span><h1>Library</h1><p>Read trusted, locally stored textbooks and learning resources.</p></div></header><div className="library-empty" role="alert"><BookOpen size={24}/><strong>Library data could not be loaded</strong><span>{loadError}</span><button onClick={() => window.location.reload()}>Retry</button></div></div></main>;
@@ -382,7 +562,7 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
     const currentIndex = boundedReadingNodes.findIndex(node => node.id === sectionId);
     const previous = boundedReadingNodes[currentIndex - 1];
     const next = boundedReadingNodes[currentIndex + 1];
-    return <main id="main-content" className={`library-reader ${contentsOpen ? "has-toc" : "toc-collapsed"}`}>
+    return <main id="main-content" className={`library-reader ${contentsOpen ? "has-toc" : "toc-collapsed"} ${isFullscreen ? "is-fullscreen" : ""}`}>
       <header className="library-reader-bar">
         <button className="library-back-button" onClick={closeReader}><ArrowLeft size={16}/> Library</button>
         <strong>{publication.title}</strong>
@@ -390,14 +570,94 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
         {edition.originalDocumentPath && <div className="library-reader-mode" role="group" aria-label="Reading mode"><button aria-pressed={readingMode === "normalized"} onClick={() => setReadingMode("normalized")}>Text</button><button aria-pressed={readingMode === "original"} onClick={() => setReadingMode("original")}>Original PDF</button></div>}
         <div className="library-reader-actions">
           <button aria-label={contentsOpen ? "Hide table of contents" : "Show table of contents"} title={contentsOpen ? "Hide table of contents" : "Show table of contents"} onClick={() => setContentsOpen(value => !value)}>{contentsOpen ? <PanelLeftClose size={16}/> : <PanelLeftOpen size={16}/>}</button>
-          <label className="library-search-small"><Search size={15}/><input aria-label="Search this book" placeholder="Search this book" value={query} onChange={event => setQuery(event.target.value)}/></label>
-          {readingMode === "normalized" && <><button aria-label="Decrease text size" title="Decrease text size" onClick={() => setFontScale(value => Math.max(.85, value - .1))}><Type size={15}/><span>−</span></button><button aria-label="Increase text size" title="Increase text size" onClick={() => setFontScale(value => Math.min(1.5, value + .1))}><Type size={18}/><span>+</span></button></>}
-          <button aria-label={bookmark ? "Remove bookmark" : "Bookmark this section"} title={bookmark ? "Remove bookmark" : "Bookmark this section"} aria-pressed={bookmark} onClick={toggleBookmark}><Bookmark size={16} fill={bookmark ? "currentColor" : "none"}/></button>
+          <label className="library-search-small"><Search size={15}/><input ref={readerSearchInputRef} aria-label="Search this book" placeholder="Search this book (/)" value={query} onChange={event => setQuery(event.target.value)}/></label>
+          {readingMode === "normalized" && <>
+            <button aria-label="Decrease text size" title="Decrease text size (-)" onClick={() => updateReadingPrefs({ fontScale: Math.max(.85, Number((readingPrefs.fontScale - .1).toFixed(2))) })}><Type size={15}/><span>−</span></button>
+            <button aria-label="Increase text size" title="Increase text size (+)" onClick={() => updateReadingPrefs({ fontScale: Math.min(1.5, Number((readingPrefs.fontScale + .1).toFixed(2))) })}><Type size={18}/><span>+</span></button>
+            <button aria-label="Reading preferences" title="Reading preferences" aria-expanded={prefsOpen} onClick={() => { setPrefsOpen(v => !v); setBookmarksOpen(false); }}><SlidersHorizontal size={15}/></button>
+          </>}
+          <button aria-label={bookmark ? "Remove bookmark" : "Bookmark this location"} title={bookmark ? "Remove bookmark" : "Bookmark this location"} aria-pressed={bookmark} onClick={toggleBookmark}><Bookmark size={16} fill={bookmark ? "currentColor" : "none"}/></button>
+          <button aria-label="Manage bookmarks" title="Manage bookmarks" aria-expanded={bookmarksOpen} onClick={() => { setBookmarksOpen(v => !v); setPrefsOpen(false); }}><span>{bookmarks.length}</span></button>
+          <button aria-label={linkCopied ? "Link copied" : "Copy direct link"} title={linkCopied ? "Link copied" : "Copy direct link"} onClick={() => void copyShareLink()}>{linkCopied ? <Check size={15}/> : <Link2 size={15}/>}</button>
+          <button aria-label="Read aloud" title="Read aloud" aria-pressed={audioOpen} onClick={() => setAudioOpen(v => !v)}><Volume2 size={15}/></button>
+          <button aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen reading"} title={isFullscreen ? "Exit fullscreen (f)" : "Fullscreen reading (f)"} aria-pressed={isFullscreen} onClick={() => void toggleFullscreen()}>{isFullscreen ? <Minimize2 size={15}/> : <Maximize2 size={15}/>}</button>
         </div>
       </header>
+      {audioOpen && <LibraryAudioPlayer section={sectionContent ?? selectedNode} onClose={() => setAudioOpen(false)} />}
+      {bookmarksOpen && (
+        <LibraryBookmarksPanel
+          bookmarks={bookmarks}
+          onNavigate={(bm) => { navigateBookmark(bm); setBookmarksOpen(false); }}
+          onRename={handleRenameBookmark}
+          onRemove={handleRemoveBookmark}
+          onClose={() => setBookmarksOpen(false)}
+        />
+      )}
+      {prefsOpen && readingMode === "normalized" && (
+        <div className="library-prefs-popover" role="region" aria-label="Reading preferences">
+          <div className="library-pref-row">
+            <span>Line spacing</span>
+            <div className="library-pref-options">
+              {([1.45, 1.65, 1.85] as const).map(lh => (
+                <button key={lh} type="button" aria-pressed={readingPrefs.lineHeight === lh} onClick={() => updateReadingPrefs({ lineHeight: lh })}>{lh === 1.45 ? "Compact" : lh === 1.65 ? "Default" : "Relaxed"}</button>
+              ))}
+            </div>
+          </div>
+          <div className="library-pref-row">
+            <span>Column width</span>
+            <div className="library-pref-options">
+              {(["narrow", "medium", "wide"] as const).map(cw => (
+                <button key={cw} type="button" aria-pressed={readingPrefs.columnWidth === cw} onClick={() => updateReadingPrefs({ columnWidth: cw })}>{cw[0]!.toUpperCase() + cw.slice(1)}</button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
       <div className="library-reader-body" aria-busy={sectionLoading}>
-        {contentsOpen && <aside className="library-toc" aria-label="Table of contents"><h2>Contents</h2>{continuousSectionExcerpt ? boundedReadingNodes.map(node => <button className={`library-toc-item is-child ${node.id === sectionId ? "is-active" : ""}`} key={node.id} onClick={() => openNode(node)}>{node.title}</button>) : toc.map(chapter => <div className="library-toc-group" key={chapter.id}><div className="library-toc-row"><button className="library-toc-expander" aria-label={`${expanded.includes(chapter.id) ? "Collapse" : "Expand"} ${chapter.title}`} onClick={() => setExpanded(items => items.includes(chapter.id) ? items.filter(item => item !== chapter.id) : [...items, chapter.id])}>{expanded.includes(chapter.id) ? <ChevronDown size={14}/> : <ChevronRight size={14}/>}</button><button className={`library-toc-item is-chapter ${chapter.id === sectionId ? "is-active" : ""}`} onClick={() => openNode(chapter)}>{chapter.title}</button></div>{expanded.includes(chapter.id) && chapter.children?.map(child => <div className="library-toc-subgroup" key={child.id}><button className={`library-toc-item is-child ${child.id === sectionId ? "is-active" : ""}`} onClick={() => openNode(child)}><span className="library-toc-dot"/><span>{child.title}</span></button>{child.children?.map(subsection => <button className={`library-toc-item is-grandchild ${subsection.id === sectionId ? "is-active" : ""}`} key={subsection.id} onClick={() => openNode(subsection)}>{subsection.title}</button>)}</div>)}</div>)}</aside>}
-        {sectionLoading ? <article className="library-reading-pane library-reading-skeleton" aria-label="Loading reading section"><Skeleton height=".8rem" width="22%"/><Skeleton height="2rem" width="70%"/><SkeletonText lines={7}/><SkeletonImage ratio="16 / 8"/><span className="sr-only" role="status">Loading section</span></article> : readingMode === "original" && edition.originalDocumentPath ? <LibraryPdfViewer key={edition.id} source={libraryAssetUrl(edition.originalDocumentPath)} pageNumber={pdfPageNumber} onPageChange={handlePdfPageChange} startPage={embedConfig?.mode === "excerpt" ? embedConfig.startPdfPage : undefined} endPage={embedConfig?.mode === "excerpt" ? embedConfig.endPdfPage : undefined} preferenceKey={`lycium-library-pdf-view:v1:${publication.id}:${edition.id}`} label={publication.title}/> : continuousSectionExcerpt ? <article ref={readingPaneRef} className="library-reading-pane library-assigned-excerpt" onScroll={updateActiveExcerptSection} style={{ "--library-reading-scale": fontScale } as React.CSSProperties}>
+        {contentsOpen && (
+          <LibraryReaderSidebar
+            activeTab={sidebarTab}
+            onTabChange={setSidebarTab}
+            toc={toc}
+            boundedReadingNodes={boundedReadingNodes}
+            continuousSectionExcerpt={continuousSectionExcerpt}
+            expanded={expanded}
+            onToggleExpand={(chapterId) => setExpanded(items => items.includes(chapterId) ? items.filter(item => item !== chapterId) : [...items, chapterId])}
+            sectionId={sectionId}
+            onOpenNode={openNode}
+            hasOriginalPdf={Boolean(edition.originalDocumentPath)}
+            totalPages={edition.importReport.sourcePageCount ?? 1}
+            currentPage={pdfPageNumber}
+            onSelectPage={handlePdfPageChange}
+            bookmarks={bookmarks}
+            onNavigateBookmark={navigateBookmark}
+            onRenameBookmark={handleRenameBookmark}
+            onRemoveBookmark={handleRemoveBookmark}
+            query={query}
+            searchHits={searchHits}
+            searching={searching}
+            onOpenSearchHit={openSearchHit}
+            notesSlot={
+              <LibraryAnnotationsPanel
+                annotations={annotations}
+                currentSectionId={sectionId}
+                currentPageNumber={readingMode === "original" ? pdfPageNumber : selectedNode?.sourcePage}
+                publicationTitle={publication.title}
+                onAdd={(input) => setAnnotations(addEditionAnnotation(publication.id, edition.id, input))}
+                onUpdateNote={(id, note) => setAnnotations(updateEditionAnnotationNote(publication.id, edition.id, id, note))}
+                onRemove={(id) => setAnnotations(removeEditionAnnotation(publication.id, edition.id, id))}
+                onNavigate={(ann) => {
+                  setSectionId(ann.sectionId);
+                  if (ann.pageNumber && edition.originalDocumentPath) {
+                    setReadingMode("original");
+                    setPdfPageNumber(ann.pageNumber);
+                  }
+                }}
+              />
+            }
+          />
+        )}
+        {sectionLoading ? <article className="library-reading-pane library-reading-skeleton" aria-label="Loading reading section"><Skeleton height=".8rem" width="22%"/><Skeleton height="2rem" width="70%"/><SkeletonText lines={7}/><SkeletonImage ratio="16 / 8"/><span className="sr-only" role="status">Loading section</span></article> : readingMode === "original" && edition.originalDocumentPath ? <LibraryPdfViewer key={edition.id} source={libraryAssetUrl(edition.originalDocumentPath)} pageNumber={pdfPageNumber} onPageChange={handlePdfPageChange} startPage={embedConfig?.mode === "excerpt" ? embedConfig.startPdfPage : undefined} endPage={embedConfig?.mode === "excerpt" ? embedConfig.endPdfPage : undefined} preferenceKey={`lycium-library-pdf-view:v1:${publication.id}:${edition.id}`} label={publication.title}/> : continuousSectionExcerpt ? <article ref={readingPaneRef} className="library-reading-pane library-assigned-excerpt" onScroll={updateActiveExcerptSection} style={{ "--library-reading-scale": readingPrefs.fontScale, "--library-reading-line-height": readingPrefs.lineHeight, "--library-reading-max-width": columnWidthMaxCh(readingPrefs.columnWidth) } as React.CSSProperties}>
           <div className="library-content-column">
             {boundedReadingNodes.map(node => {
               const content = sectionContents[node.id];
@@ -412,7 +672,7 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
             })}
             <div className="library-attribution"><span>Source and license</span><p>{publication.license.attribution}</p><a href={publication.license.url} target="_blank" rel="noreferrer">{publication.license.name}</a>{edition.originalDocumentPath && <p><a href={libraryAssetUrl(edition.originalDocumentPath)} target="_blank" rel="noreferrer">View original PDF stored by Lycium <ExternalLink size={14}/></a></p>}<a href={selectedNode?.sourceUrl ?? publication.sourceUrl} target="_blank" rel="noreferrer">Original source record <ExternalLink size={14}/></a></div>
             <div className="library-reader-footer"><button disabled={!previous} onClick={() => previous && openNode(previous)}><ArrowLeft size={15}/> Previous section</button><button onClick={() => void copyCitation()}>{citationCopied ? <Check size={15}/> : null}{citationCopied ? "Citation copied" : "Copy citation"}</button><button disabled={!next} onClick={() => next && openNode(next)}>Next section <ArrowRight size={15}/></button></div>
-          </div></article> : <article ref={readingPaneRef} className="library-reading-pane" style={{ "--library-reading-scale": fontScale } as React.CSSProperties}>
+          </div></article> : <article ref={readingPaneRef} className="library-reading-pane" style={{ "--library-reading-scale": readingPrefs.fontScale, "--library-reading-line-height": readingPrefs.lineHeight, "--library-reading-max-width": columnWidthMaxCh(readingPrefs.columnWidth) } as React.CSSProperties}>
           <div className="library-content-column">
             <div className="library-reading-kicker">{selectedNode?.kind === "section" ? "SECTION" : selectedNode?.kind?.toUpperCase()} · {publication.subjects.join(" / ")}</div>
             <h1>{selectedNode?.title}</h1>
@@ -429,64 +689,47 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
     </main>;
   }
 
-  const normalizedQuery = query.trim().toLowerCase();
-  const subjects = ["All subjects", ...new Set(publications.flatMap(item => item.subjects))];
-  const searchPublicationIds = new Set(searchHits.map(hit => hit.publication.id));
-  const filteredPublications = publications.filter(item => {
-    const subjectMatch = selectedSubject === "All subjects" || item.subjects.includes(selectedSubject);
-    const metadataMatch = `${item.title} ${item.subtitle ?? ""} ${item.authors.join(" ")} ${item.publisher} ${item.subjects.join(" ")} ${(item.tags ?? []).join(" ")}`.toLowerCase().includes(normalizedQuery);
-    return subjectMatch && (!normalizedQuery || metadataMatch || searchPublicationIds.has(item.id));
-  });
-  return <main id="main-content" className="library-catalog">
-    <div className="library-catalog-inner">
-      <header className="library-catalog-heading"><div><span className="library-eyebrow">LYCIUM LIBRARY</span><h1>Library</h1><p>Read trusted, locally stored textbooks and learning resources.</p></div></header>
-      <label className="library-search"><Search size={19}/><input type="search" aria-label="Search books, topics, authors, and subjects" placeholder="Search books, topics, authors, and subjects…" value={query} onChange={event => setQuery(event.target.value)}/></label>
-      <div className="library-subject-filters" aria-label="Filter by subject">{subjects.map(subject => <button key={subject} aria-pressed={selectedSubject === subject} onClick={() => setSelectedSubject(subject)}>{subject}</button>)}</div>
-      {!normalizedQuery && readingHistory.length > 0 && <section className="library-reading-shelf" aria-labelledby="library-reading-shelf-title">
-        <div className="library-section-heading"><h2 id="library-reading-shelf-title">Continue reading</h2><span>Saved on this browser</span></div>
-        <div className="library-reading-progress-grid">{readingHistory.map(({ publication: book, edition: bookEdition, position, progress }) => {
-          const authorLine = book.authors.length > 2 ? `${book.authors.slice(0, 2).join(", ")} et al.` : book.authors.join(", ");
-          const lastRead = position.updatedAt ? `Last read ${new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(position.updatedAt))}` : "Saved reading position";
-          return <article className="library-reading-progress-card" key={`${book.id}:${bookEdition.id}`}>
-            <button type="button" className="library-reading-progress-open" aria-label={`Continue reading ${book.title}`} onClick={() => openPublication(book, bookEdition)}><BookOpen size={18}/><span><strong>{book.title}</strong><small>{authorLine || book.subjects[0] || "Open textbook"}</small></span><ArrowRight size={16}/></button>
-            <div className="library-reading-progress-track" role="progressbar" aria-label={`${book.title} reading progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}><span style={{ width: `${progress}%` }}/></div>
-            <div className="library-reading-progress-meta"><span>{lastRead}</span><strong>{progress}%</strong></div>
-          </article>;
-        })}</div>
-      </section>}
-      {normalizedQuery && <section className="library-search-results" aria-label="Search results">
-        <div className="library-search-results-heading"><div><span className="library-eyebrow">SEARCH</span><h2>Results for “{query.trim()}”</h2></div><div className="library-search-result-tabs" role="group" aria-label="Search result type">{(["all", "publications", "passages"] as const).map(mode => <button key={mode} aria-pressed={searchResultMode === mode} onClick={() => setSearchResultMode(mode)}>{mode === "all" ? "All results" : mode[0]!.toUpperCase() + mode.slice(1)}</button>)}</div></div>
-        {searching && <p role="status">Searching Lycium Library…</p>}
-        {searchError && <div className="library-search-failure" role="alert"><div><strong>Library search couldn’t complete.</strong><p>{searchError}</p></div><button onClick={() => setSearchAttempt(value => value + 1)}>Try again</button></div>}
-        {!searching && !searchError && searchResultMode !== "passages" && filteredPublications.length > 0 && <div className="library-search-publication-results">{filteredPublications.map(book => <button key={book.id} onClick={() => { const bookEdition = catalogEditions[book.id]?.[0]; const start = bookEdition && (allNodes(bookEdition.content).find(node => node.kind === "chapter") ?? bookEdition.content[0]); if (bookEdition && start) openPublication(book, bookEdition, start); setQuery(""); }}><BookOpen size={17}/><span><strong>{book.title}</strong><small>{book.publisher} · {book.subjects.join(", ")}</small></span><ArrowRight size={15}/></button>)}</div>}
-        {!searching && !searchError && searchResultMode !== "publications" && searchHits.map(hit => <div className="library-search-result" key={hit.passage.id}><button onClick={() => { openSearchHit(hit); setQuery(""); }}><span>{hit.publication.title} · {hit.edition.version} · {hit.node.title}{hit.passage.sourcePage ? ` · PDF p. ${hit.passage.sourcePage}` : ""}</span><small><SearchSnippet hit={hit}/></small></button>{hit.edition.originalDocumentPath && hit.passage.sourcePage && <button className="library-search-pdf-link" onClick={() => { openSourcePassage(hit); setQuery(""); }}>Open original PDF at page {hit.passage.sourcePage}</button>}</div>)}
-        {!searching && !searchError && !searchHits.length && !filteredPublications.length && <p className="library-search-no-results">No publication or passage matches. Try another term or subject.</p>}
-        {searchHasMore && searchResultMode !== "publications" && <button className="library-search-more" onClick={loadMoreSearch} disabled={searching}>{searching ? "Loading…" : "Show more passage results"}</button>}
-      </section>}
-      <section aria-labelledby="library-results-heading"><div className="library-section-heading"><h2 id="library-results-heading">{selectedSubject === "All subjects" ? "Open textbooks and resources" : `${selectedSubject} books`}</h2><span>{filteredPublications.length} {filteredPublications.length === 1 ? "title" : "titles"}</span></div>
-        {searchResultMode === "passages" && normalizedQuery ? <div className="library-empty"><Search size={22}/><strong>Showing passage matches</strong><span>Choose All results to see matching publications.</span></div> : filteredPublications.length ? <div className={`library-book-grid ${filteredPublications.length === 1 ? "is-single" : filteredPublications.length === 2 ? "is-double" : ""}`}>{filteredPublications.map(book => {
-          const bookEdition = catalogEditions[book.id]?.[0];
-          if (!bookEdition) return null;
-          const startNode = allNodes(bookEdition.content).find(node => node.kind === "chapter") ?? bookEdition.content[0];
-          const cover = book.coverAssetId ? bookEdition.assets.find(asset => asset.id === book.coverAssetId) : undefined;
-          const authorLine = book.authors.length > 2 ? `${book.authors.slice(0, 2).join(", ")} et al.` : book.authors.join(", ");
-          const subject = book.subjects[0] ?? "Lycium Library";
-          const coverTone = /chemistry/i.test(subject) ? "tone-chemistry" : /education|library science/i.test(subject) ? "tone-education" : /mathematics/i.test(subject) ? "tone-mathematics" : "tone-reference";
-          const publicationFormat = bookEdition.originalDocumentPath ? "Original PDF" : "Structured digital edition";
-          return <article className="library-book-card" key={book.id}>
-            <button className="library-book-open" onClick={() => openPublication(book, bookEdition, startNode)} aria-label={`Open ${book.title}, by ${authorLine || "author not listed"} · ${publicationFormat}`}>
-              <div className="library-book-model">
-                <span className="library-book-pages" aria-hidden="true"/>
-                <div className={`library-book-cover ${cover ? "has-cover-image" : `is-fallback ${coverTone}`}`}>
-                  {cover ? <img src={libraryAssetUrl(cover.path)} alt="" loading="lazy"/> : <><span className="library-cover-subject">{subject}</span><span className="library-cover-rings" aria-hidden="true"><i/><i/><i/></span><strong className="library-cover-title">{book.title}</strong><small>{book.publisher}</small></>}
-                </div>
-              </div>
-              <div className="library-book-info"><strong>{book.title}</strong><span>{authorLine || "Author not listed"}</span></div>
-            </button>
-          </article>;
-        })}</div> : <div className="library-empty"><BookOpen size={24}/><strong>No matching books</strong><span>Try a different search or subject.</span></div>}
-      </section>
-      <footer className="library-catalog-footer"><span>Text and search indexes are stored and served by Lycium. Source links are retained for attribution and provenance.</span><a href="https://creativecommons.org/licenses/" target="_blank" rel="noreferrer">About open licenses <ExternalLink size={13}/></a></footer>
-    </div>
-  </main>;
+  return (
+    <LibraryCatalogView
+      publications={publications}
+      catalogEditions={catalogEditions}
+      readingHistory={readingHistory}
+      favoriteIds={favoriteIds}
+      onToggleFavorite={(pubId) => setFavoriteIds(toggleFavoritePublication(pubId))}
+      onRemoveHistory={(pubId, edId) => {
+        removeFromReadingHistory(pubId, edId);
+        setReadingHistory(current => current.filter(item => !(item.publication.id === pubId && item.edition.id === edId)));
+      }}
+      query={query}
+      onQueryChange={setQuery}
+      selectedSubject={selectedSubject}
+      onSelectSubject={setSelectedSubject}
+      searchHits={searchHits}
+      searching={searching}
+      searchError={searchError}
+      searchHasMore={searchHasMore}
+      searchResultMode={searchResultMode}
+      onSearchResultModeChange={setSearchResultMode}
+      onRetrySearch={() => setSearchAttempt(value => value + 1)}
+      onLoadMoreSearch={loadMoreSearch}
+      onOpenPublication={openPublication}
+      onOpenSearchHit={openSearchHit}
+      onOpenSourcePassage={openSourcePassage}
+      onOpenBookmark={(book, bookEdition, bm) => {
+        setPublicationId(book.id);
+        setEdition(bookEdition);
+        setToc(bookEdition.content ?? []);
+        setExpanded((bookEdition.content ?? []).filter(n => n.kind === "chapter").map(n => n.id));
+        deepLinkAppliedRef.current = true;
+        setSectionId(bm.sectionId);
+        if (bm.mode === "original" && bookEdition.originalDocumentPath) {
+          setReadingMode("original");
+          setPdfPageNumber(bm.pageNumber ?? 1);
+        } else {
+          setReadingMode("normalized");
+        }
+        savePosition(book.id, bm.sectionId, bookEdition.id);
+      }}
+    />
+  );
 }

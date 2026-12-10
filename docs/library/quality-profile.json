@@ -1,0 +1,31 @@
+{
+  "toolId": "lycium-library",
+  "title": "Lycium Library",
+  "tier": "flagship-studio",
+  "rubricVersion": "1.0.0",
+  "evaluatedAt": null,
+  "evaluator": null,
+  "overallScore": null,
+  "competitiveReferences": [
+    { "name": "Apple Books", "url": "https://www.apple.com/apple-books/", "focus": "Personal library, reading history, collections, reading preferences" },
+    { "name": "Readwise Reader", "url": "https://readwise.io/read", "focus": "Original PDF and normalized text modes, annotations, integrated audio" },
+    { "name": "Adobe Acrobat", "url": "https://www.adobe.com/acrobat.html", "focus": "PDF navigation, page thumbnails, zoom controls, document search" },
+    { "name": "Zotero", "url": "https://www.zotero.org/support/pdf_reader", "focus": "Academic annotations, source-linked notes, highlighting, citations" },
+    { "name": "Google Books", "url": "https://books.google.com/", "focus": "Book discovery, publication metadata, full-text search" },
+    { "name": "Open Library", "url": "https://openlibrary.org/", "focus": "Catalog organization, subject discovery, reading lists" },
+    { "name": "OpenStax", "url": "https://openstax.org/", "focus": "Textbook reading workflows, chapter navigation" },
+    { "name": "Internet Archive BookReader", "url": "https://openlibrary.org/dev/docs/bookreader", "focus": "Original document fidelity, page navigation, thumbnails" }
+  ],
+  "functionalAreas": [
+    { "id": "catalog-discovery", "name": "Catalog and discovery", "score": null },
+    { "id": "personal-library", "name": "Personal library organization", "score": null },
+    { "id": "pdf-reader", "name": "PDF reader", "score": null },
+    { "id": "normalized-text-reader", "name": "Normalized text reader", "score": null },
+    { "id": "search", "name": "Search", "score": null },
+    { "id": "bookmarks-progress", "name": "Bookmarks and reading progress", "score": null },
+    { "id": "annotations", "name": "Annotations", "score": null },
+    { "id": "audio-reading", "name": "Audio reading", "score": null },
+    { "id": "course-integration", "name": "Course integration", "score": null },
+    { "id": "content-infrastructure", "name": "Content infrastructure", "score": null }
+  ]
+}
