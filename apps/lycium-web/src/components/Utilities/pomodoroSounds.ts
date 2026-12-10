@@ -59,7 +59,7 @@ export function playAlarmSound(soundId: PomodoroSoundId, volume = 0.85): void {
   const ctx = getAudioContext();
   if (!ctx || volume <= 0) return;
   const now = ctx.currentTime;
-  const gainLevel = Math.max(0.05, Math.min(1, volume)) * 0.75;
+  const gainLevel = Math.max(0.08, Math.min(1, volume));
 
   const tone = (freq: number, startOffset: number, duration: number, type: OscillatorType = "sine", mul = 1) => {
     const osc = ctx.createOscillator();
@@ -67,7 +67,7 @@ export function playAlarmSound(soundId: PomodoroSoundId, volume = 0.85): void {
     osc.type = type;
     osc.frequency.setValueAtTime(freq, now + startOffset);
     gain.gain.setValueAtTime(0.001, now + startOffset);
-    gain.gain.exponentialRampToValueAtTime(gainLevel * mul, now + startOffset + 0.01);
+    gain.gain.exponentialRampToValueAtTime(Math.min(1, gainLevel * mul), now + startOffset + 0.008);
     gain.gain.exponentialRampToValueAtTime(0.001, now + startOffset + duration);
     osc.connect(gain);
     gain.connect(ctx.destination);
@@ -76,20 +76,20 @@ export function playAlarmSound(soundId: PomodoroSoundId, volume = 0.85): void {
   };
 
   if (soundId === "ring") {
-    // Mechanical kitchen timer bell: rapid metallic strikes
-    for (let i = 0; i < 8; i += 1) {
-      const t = i * 0.075;
-      tone(2200, t, 0.09, "triangle", 0.9);
-      tone(3320, t, 0.08, "sine", 0.6);
-      tone(4450, t, 0.06, "sine", 0.35);
+    // Loud mechanical kitchen timer bell: 16 rapid metallic hammer strikes
+    for (let i = 0; i < 16; i += 1) {
+      const t = i * 0.065;
+      tone(1980, t, 0.1, "triangle", 0.95);
+      tone(2970, t, 0.09, "sine", 0.85);
+      tone(3960, t, 0.07, "sine", 0.6);
     }
   } else if (soundId === "chime") {
-    [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => tone(f, idx * 0.14, 0.85, "sine", 0.9));
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => tone(f, idx * 0.14, 0.9, "sine", 0.95));
   } else if (soundId === "digital") {
-    [0, 0.18, 0.36, 0.54].forEach((t) => tone(987.77, t, 0.11, "square", 0.5));
+    [0, 0.16, 0.32, 0.48, 0.64].forEach((t) => tone(1100, t, 0.11, "square", 0.75));
   } else {
-    tone(440, 0, 0.55, "sine", 0.85);
-    tone(554.37, 0.18, 0.65, "sine", 0.85);
+    tone(440, 0, 0.6, "sine", 0.9);
+    tone(554.37, 0.18, 0.7, "sine", 0.9);
   }
 }
 

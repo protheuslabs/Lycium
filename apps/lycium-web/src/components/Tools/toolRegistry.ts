@@ -9,6 +9,7 @@ export type StudioEntry = { id: string; name: string; description: string; subje
 export const STUDIO_REGISTRY: StudioEntry[] = [
   { id: "orvane", name: "Orvane", description: "Graph functions, datasets, and regression models.", subject: "Mathematics", route: "/tools/graph", classification: "studio", tileSize: "expanded", icon: Activity },
   { id: "flashcards", name: "Flashcards", description: "Create study decks and practice recall.", subject: "Study", route: "/tools/flashcards", classification: "studio", tileSize: "expanded", icon: Layers3 },
+  { id: "planner", name: "Planner", description: "Calendar, task inbox, and timeboxing for classes, work, and life.", subject: "Study", route: "/tools/planner", classification: "studio", tileSize: "expanded", icon: Layers3 },
   { id: "molecule", name: "Molecule Studio", description: "Construct Lewis structures and explore molecular properties.", subject: "Chemistry", route: "/tools/molecule", classification: "studio", tileSize: "expanded", icon: Hexagon },
   { id: "periodic-table", name: "Periodic Table", description: "Explore elements, electron configurations, and periodic trends.", subject: "Chemistry", route: "/tools/periodic-table", classification: "studio", tileSize: "standard", icon: Atom },
   { id: "atom", name: "Atom Studio", description: "Construct atoms, isotopes, ions, and orbital diagrams.", subject: "Chemistry", route: "/tools/atom", classification: "studio", tileSize: "standard", icon: Atom },

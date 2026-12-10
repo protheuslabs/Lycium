@@ -1,0 +1,57 @@
+import { describe, expect, it } from "vitest";
+import { buildPlannerIcs, expandEventsForDate, formatHourLabel, getWeekDates, removeSourceManagedEvents, toIsoDate, upsertSourceManagedEvent, type PlannerEvent } from "./plannerModel";
+
+describe("plannerModel", () => {
+  it("computes Monday-start week dates", () => {
+    const wed = new Date("2026-12-09T12:00:00");
+    const week = getWeekDates(wed);
+    expect(week).toHaveLength(7);
+    expect(toIsoDate(week[0]!)).toBe("2026-12-07");
+    expect(toIsoDate(week[6]!)).toBe("2026-12-13");
+  });
+
+  it("expands weekly recurring events", () => {
+    const events: PlannerEvent[] = [
+      { id: "1", title: "Chemistry", dateIso: "2026-12-07", startHour: 8, durationHours: 1.5, calendarId: "classes", recurrence: "weekly" },
+    ];
+    expect(expandEventsForDate(events, "2026-12-14")).toHaveLength(1);
+    expect(expandEventsForDate(events, "2026-12-15")).toHaveLength(0);
+  });
+
+  it("formats hours and builds valid ICS output", () => {
+    expect(formatHourLabel(9.5)).toBe("9:30 AM");
+    const ics = buildPlannerIcs([
+      { id: "e1", title: "Study", dateIso: "2026-12-09", startHour: 14, durationHours: 2, calendarId: "study", recurrence: "weekly" },
+    ]);
+    expect(ics).toContain("BEGIN:VCALENDAR");
+    expect(ics).toContain("SUMMARY:Study");
+    expect(ics).toContain("RRULE:FREQ=WEEKLY");
+  });
+
+  it("idempotently upserts and removes source-managed events", () => {
+    const first = upsertSourceManagedEvent([], {
+      title: "Midterm Exam",
+      dateIso: "2026-12-10",
+      startHour: 9,
+      durationHours: 2,
+      calendarId: "assignments",
+      source: { sourceType: "exam", sourceId: "chem-midterm-1", owner: "instructor", readOnly: true, deepLink: "/courses/chem-101" },
+    });
+    expect(first).toHaveLength(1);
+
+    const updated = upsertSourceManagedEvent(first, {
+      title: "Midterm Exam (Room 204)",
+      dateIso: "2026-12-11",
+      startHour: 10,
+      durationHours: 2,
+      calendarId: "assignments",
+      source: { sourceType: "exam", sourceId: "chem-midterm-1", owner: "instructor", readOnly: true, deepLink: "/courses/chem-101" },
+    });
+    expect(updated).toHaveLength(1);
+    expect(updated[0]?.title).toBe("Midterm Exam (Room 204)");
+    expect(updated[0]?.dateIso).toBe("2026-12-11");
+
+    const removed = removeSourceManagedEvents(updated, "exam", "chem-midterm-1");
+    expect(removed).toHaveLength(0);
+  });
+});

@@ -726,3 +726,26 @@
   font-size: 0.85rem;
   cursor: pointer;
 }
+
+/* Fix Pomodoro settings popup layout: single-column flex stack, compact checkboxes */
+.tool-help-dialog .pomodoro-settings {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.75rem !important;
+}
+
+.tool-help-dialog .pomodoro-settings .pomo-phase-pills {
+  align-self: flex-start;
+  flex-wrap: wrap;
+}
+
+.tool-help-dialog .pomodoro-settings input[type="checkbox"] {
+  width: 16px !important;
+  height: 16px !important;
+  flex: 0 0 16px !important;
+  margin: 0;
+}
+
+.tool-help-dialog .pomodoro-settings .focus-setting-check {
+  justify-content: flex-start !important;
+}

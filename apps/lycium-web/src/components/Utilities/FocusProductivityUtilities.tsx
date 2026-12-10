@@ -72,9 +72,9 @@ export function PomodoroTimerUtility() {
   const toggle = () => {
     const now=Date.now();
     if(!state.running){
-      if(state.sound){
+      if(state.sound && !soundPrefs.tickingEnabled){
         window.dispatchEvent(new Event("lycium:focus-audio-unlock"));
-        [0, 333, 666, 999].forEach((delay, idx) => {
+        [0, 1000, 2000, 3000].forEach((delay, idx) => {
           const factor = [1, 0.7, 0.45, 0.25][idx] ?? 0.25;
           window.setTimeout(() => playTickSound(soundPrefs.volume * factor), delay);
         });
