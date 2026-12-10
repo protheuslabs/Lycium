@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, HelpCircle, X } from "lucide-react";
 import QuickToolsLauncher from "../Utilities/QuickToolsLauncher";
 import ToolOpenInNewTab from "./ToolOpenInNewTab";
+import "./toolWorkspaceHeader.css";
 
 export type ToolHelpContent = {
   summary?: string;
@@ -134,7 +135,7 @@ export default function ToolWorkspaceHeader({
     </header>
     {helpOpen && help && (
       <div
-        className="library-modal-backdrop"
+        className="tool-help-backdrop"
         role="dialog"
         aria-modal="true"
         aria-label={`Help for ${title}`}
@@ -142,8 +143,8 @@ export default function ToolWorkspaceHeader({
           if (e.target === e.currentTarget) setHelpOpen(false);
         }}
       >
-        <div className="library-modal-card" style={{ maxWidth: "34rem" }}>
-          <button type="button" className="library-modal-close" aria-label="Close help" onClick={() => setHelpOpen(false)}>
+        <div className="tool-help-dialog">
+          <button type="button" className="tool-help-close" aria-label="Close help" onClick={() => setHelpOpen(false)}>
             <X size={18} />
           </button>
           <h2 style={{ marginTop: 0 }}>{title}</h2>

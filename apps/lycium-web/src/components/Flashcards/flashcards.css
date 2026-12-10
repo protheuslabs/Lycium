@@ -529,3 +529,36 @@
   background: var(--lycium-color-surface-raised);
   text-align: center;
 }
+
+/* Dedicated visual redesign: centered 880px workspace & 1.8:1 (760x420) Quizlet card proportions */
+.flashcards-layout.sidebar-collapsed .flashcards-main {
+  width: min(880px, 100%);
+  margin: 0 auto;
+  padding: clamp(1rem, 3vw, 2rem) clamp(1rem, 3vw, 1.5rem);
+}
+
+.fc-study-card,
+.fc-card-face,
+.fc-card {
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+  aspect-ratio: 1.8 / 1;
+  min-height: 360px;
+  font-family: var(--lycium-font-body, sans-serif);
+}
+
+@media (max-width: 640px) {
+  .fc-study-card,
+  .fc-card-face,
+  .fc-card {
+    aspect-ratio: auto;
+    min-height: 280px;
+  }
+}
+
+.fc-card-text,
+.fc-study-card p,
+.fc-study-card h3 {
+  font-family: var(--lycium-font-body, sans-serif);
+}

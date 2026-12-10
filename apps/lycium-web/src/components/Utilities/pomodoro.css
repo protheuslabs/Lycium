@@ -615,3 +615,59 @@
   width: 100%;
   align-self: center;
 }
+
+/* Zero padding/margin on utility-page & utility-page-content for Pomodoro */
+.utility-page:has(.pomodoro-flagship) {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.utility-page-content:has(.pomodoro-flagship) {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.utility-page-main:has(.pomodoro-flagship) .utility-page-details {
+  display: none;
+}
+
+/* Preferred composition refinement: 340px ring, refined weight, borderless top-aligned task column */
+.utility-page-workspace:has(.pomodoro-flagship) .pomo-ring-wrap {
+  width: 340px;
+  height: 340px;
+  margin-bottom: 1.5rem;
+}
+
+.utility-page-workspace:has(.pomodoro-flagship) .pomo-ring-inner .pomo-clock {
+  font-size: 4.5rem !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.03em;
+}
+
+.utility-page-workspace:has(.pomodoro-flagship) .pomo-workspace-grid {
+  align-items: start;
+  gap: 2.5rem;
+  margin-top: 1rem;
+}
+
+.utility-page-workspace:has(.pomodoro-flagship) .pomo-sidebar {
+  align-self: start;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0.25rem 0;
+}
+
+.utility-page-workspace:has(.pomodoro-flagship) .pomo-audio-bar {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--pomo-border);
+  border-radius: 0;
+  padding: 1.15rem 0 0;
+}
