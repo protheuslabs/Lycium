@@ -51,7 +51,7 @@
     {
       "id": "library-source:edition:siefken-ibl-linear-algebra-pdf",
       "source_kind": "repository",
-      "source_url": "https://raw.githubusercontent.com/siefkenj/IBLLinearAlgebra/master/dist/linearalgebra-book.pdf",
+      "source_url": "https://raw.githubusercontent.com/siefkenj/IBLLinearAlgebra/046a11a794e7555b0b3a70c89c8a0b39a50b28fa/dist/linearalgebra-book.pdf",
       "external_identifier": null,
       "source_version": "2024 PDF",
       "license": {
@@ -129,7 +129,7 @@
       "academic_level": "Undergraduate",
       "page_count": 525,
       "import_report": { "status": "source-only", "nodeCount": 0, "passageCount": 0, "assetCount": 1, "warnings": ["No PDF binary was uploaded. PDF.js reads the source PDF directly."] },
-      "is_current": false,
+      "is_current": true,
       "status": "published"
     },
     {
@@ -137,14 +137,14 @@
       "publication_id": "siefken-ibl-linear-algebra",
       "version": "2024 PDF",
       "published_at": "2024",
-      "source_url": "https://raw.githubusercontent.com/siefkenj/IBLLinearAlgebra/master/dist/linearalgebra-book.pdf",
+      "source_url": "https://raw.githubusercontent.com/siefkenj/IBLLinearAlgebra/046a11a794e7555b0b3a70c89c8a0b39a50b28fa/dist/linearalgebra-book.pdf",
       "source_record_id": "library-source:edition:siefken-ibl-linear-algebra-pdf",
       "extraction_revision": 1,
       "language": "en",
       "academic_level": "Undergraduate",
-      "page_count": null,
+      "page_count": 284,
       "import_report": { "status": "source-only", "nodeCount": 0, "passageCount": 0, "assetCount": 1, "warnings": ["No PDF binary was uploaded. PDF.js reads the source PDF directly."] },
-      "is_current": false,
+      "is_current": true,
       "status": "published"
     }
   ],
@@ -181,7 +181,7 @@
       "asset_kind": "original-document",
       "storage_bucket": null,
       "storage_path": null,
-      "external_url": "https://raw.githubusercontent.com/siefkenj/IBLLinearAlgebra/master/dist/linearalgebra-book.pdf",
+      "external_url": "https://raw.githubusercontent.com/siefkenj/IBLLinearAlgebra/046a11a794e7555b0b3a70c89c8a0b39a50b28fa/dist/linearalgebra-book.pdf",
       "media_type": "application/pdf",
       "content_sha256": null,
       "file_size_bytes": 2165856,
@@ -196,7 +196,7 @@
       },
       "access_level": "public",
       "source_record_id": "library-source:edition:siefken-ibl-linear-algebra-pdf",
-      "provenance": { "delivery": "external_http", "provider": "GitHub Raw", "verified_at": "2026-12-10", "http_status": 206, "range_supported": true, "cors": true, "mutable_url": true },
+      "provenance": { "delivery": "external_http", "provider": "GitHub Raw", "verified_at": "2026-12-10", "http_status": 206, "requested_range": "bytes=0-1023", "returned_bytes": 1024, "total_bytes": 2165856, "content_range": "bytes 0-1023/2165856", "content_range_exposed": false, "range_supported": true, "cors": true, "mutable_url": false, "commit": "046a11a794e7555b0b3a70c89c8a0b39a50b28fa", "browser_rendering_verified": false },
       "status": "published"
     }
   ]

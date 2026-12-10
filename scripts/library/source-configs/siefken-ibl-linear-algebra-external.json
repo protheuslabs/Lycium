@@ -6,7 +6,7 @@
   "publisher": "Jason Siefken",
   "subjects": ["Mathematics", "Linear Algebra"],
   "tags": ["linear algebra", "inquiry-based", "external-http"],
-  "sourceUrl": "https://github.com/siefkenj/IBLLinearAlgebra",
+  "sourceUrl": "https://siefkenj.github.io/IBLLinearAlgebra/",
   "license": {
     "name": "CC BY-SA 4.0",
     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
@@ -17,8 +17,8 @@
     "version": "2024 PDF",
     "publishedAt": "2024",
     "language": "en",
-    "externalUrl": "https://raw.githubusercontent.com/siefkenj/IBLLinearAlgebra/master/dist/linearalgebra-book.pdf",
-    "fileSizeBytes": 2165856,
-    "pageCount": 284
+    "pageCount": 284,
+    "externalUrl": "https://raw.githubusercontent.com/siefkenj/IBLLinearAlgebra/046a11a794e7555b0b3a70c89c8a0b39a50b28fa/dist/linearalgebra-book.pdf",
+    "fileSizeBytes": 2165856
   }
 }

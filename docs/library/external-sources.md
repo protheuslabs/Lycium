@@ -38,10 +38,22 @@ The `ResolvedDocumentSource` interface is designed to support:
 
 | Source | URL | Status | Content-Type | Size | Range / CORS | Classification |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Wikimedia Commons** | `https://upload.wikimedia.org/wikipedia/commons/a/a3/Jim_Hefferon_-_Linear_Algebra_%284th_Edition%29.pdf` | `HTTP/2 206` | `application/pdf` | 7,626,685 B | `accept-ranges: bytes`, `access-control-allow-origin: *`, exposes `Content-Range` & `Content-Length` | **Verified external range delivery** |
-| **GitHub Raw** | `https://raw.githubusercontent.com/siefkenj/IBLLinearAlgebra/master/dist/linearalgebra-book.pdf` | `HTTP/2 206` | `application/octet-stream` | 2,165,856 B | `accept-ranges: bytes`, `access-control-allow-origin: *`, `content-range: bytes 0-1023/2165856` | **Verified external range delivery** |
+| **Wikimedia Commons** | `https://upload.wikimedia.org/wikipedia/commons/a/a3/Jim_Hefferon_-_Linear_Algebra_%284th_Edition%29.pdf` | `206` | `application/pdf` | 7,626,685 B | valid `bytes 0-1023/7626685`, CORS `*`, `Content-Range` exposed | **Observed partial response** |
+| **GitHub Raw** | `https://raw.githubusercontent.com/siefkenj/IBLLinearAlgebra/046a11a794e7555b0b3a70c89c8a0b39a50b28fa/dist/linearalgebra-book.pdf` | `206` | `application/octet-stream` | 2,165,856 B | valid `bytes 0-1023/2165856`, CORS `*`, `Content-Range` not exposed | **Observed partial response; browser rendering unverified** |
 
 ## 6. Hosted External PDF Proof of Concept (2026-12-10)
+
+### Corrected ingestion verification
+
+The importer now maps `license` as structured JSONB, uses `original-document`, preserves the existing source/publication/edition/asset identifiers, writes provenance and import reports, and validates every REST response. Imports remain drafts until all records and read-backs succeed; publication happens last. Retries upsert the same IDs, and failures report recoverable draft state instead of success.
+
+The verifier distinguishes an advertised `Accept-Ranges` value from an observed successful `206`; validates the exact `Content-Range` against requested and received bytes; checks CORS exposure; follows only bounded, revalidated HTTPS redirects; retries with provider cooldown/backoff; and reads only the bounded probe before canceling the body. A `200` response that ignores `Range` is not eligible for PDF import. Endpoint checks do not claim browser rendering success.
+
+Live production verification found both existing records under their stable IDs, so no duplicate publications were created. Both remain published with their current editions and JSONB licenses. The asset rows have null `storage_bucket` and `storage_path`, confirming that no PDF binaries are stored in Supabase. The deployed Library reader was opened for each record and visibly rendered page 1: Siefken reported 284 pages and Hefferon 525. Their production import reports and asset provenance now distinguish this browser-render verification from the bounded endpoint probes.
+
+The Siefken edition is updated to 284 pages. Its official site points to the GitHub Raw PDF; the mutable `master` URL is replaced by the commit-pinned URL below. The commit-pinned URL and Wikimedia URL both returned a verified 1 KiB partial response from probes using the deployed Lycium origin. Siefken's response does not expose `Content-Range` to browser JavaScript, so PDF.js rendering remains explicitly unverified.
+
+Automated regression coverage passes for partial responses, ignored ranges, malformed ranges, CORS, invalid PDF data, redirects/timeouts, database failures, schema shape, recovery, idempotency, and accurate status reporting. The Open Textbook Library provider adapter produced a reproducible first-100 candidate artifact; that batch had zero import-eligible titles. A second sample (pages 50-59) also had zero, and the newest populated sample (pages 184-193) did not list direct PDFs. The findings and exact gates are in `docs/library/open-textbook-library-provider.md`; do not pad the collection with titles that cannot render or whose licensing is unclear.
 
 ### Source and license review
 
