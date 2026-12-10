@@ -35,7 +35,18 @@ export function LibraryBookInfoModal({
   ];
 
   return (
-    <div className="library-modal-backdrop" role="dialog" aria-modal="true" aria-label={`About ${publication.title}`}>
+    <div
+      className="library-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`About ${publication.title}`}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") onClose();
+      }}
+    >
       <div className="library-modal-card">
         <button type="button" className="library-modal-close" aria-label="Close book details" onClick={onClose}>
           <X size={18} />

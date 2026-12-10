@@ -431,23 +431,26 @@ export function LibraryCatalogView({
                         </div>
                       </button>
                       <div className="library-book-card-actions">
-                        <button
-                          type="button"
-                          className="library-icon-btn"
-                          aria-label={isFav ? `Remove ${book.title} from My Library` : `Save ${book.title} to My Library`}
-                          aria-pressed={isFav}
-                          onClick={() => onToggleFavorite(book.id)}
-                        >
-                          <Heart size={14} fill={isFav ? "currentColor" : "none"} />
-                        </button>
-                        <button
-                          type="button"
-                          className="library-icon-btn"
-                          aria-label={`Book info for ${book.title}`}
-                          onClick={() => setInfoPublication(book)}
-                        >
-                          <Info size={14} />
-                        </button>
+                        <span className="library-book-format-label">{bookEdition.originalDocumentPath ? "PDF" : "Digital"}</span>
+                        <div className="library-book-card-btns">
+                          <button
+                            type="button"
+                            className="library-icon-btn"
+                            aria-label={isFav ? `Remove ${book.title} from My Library` : `Save ${book.title} to My Library`}
+                            aria-pressed={isFav}
+                            onClick={() => onToggleFavorite(book.id)}
+                          >
+                            <Heart size={14} fill={isFav ? "currentColor" : "none"} />
+                          </button>
+                          <button
+                            type="button"
+                            className="library-icon-btn"
+                            aria-label={`Book info for ${book.title}`}
+                            onClick={() => setInfoPublication(book)}
+                          >
+                            <Info size={14} />
+                          </button>
+                        </div>
                       </div>
                     </article>
                   );
