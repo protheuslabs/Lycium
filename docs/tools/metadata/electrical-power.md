@@ -48,7 +48,7 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 ## Improvement history
 
-No per-tool history was reconstructed before this metadata baseline. Record only meaningful, verified improvements here; include date, problem, evidence/reference, verification, remaining limit, and next candidate.
+First-cycle competitive refinements (2026-12-09): added selectable SI prefix selectors (`µ`, `m`, base, `k`, `M`) for power, voltage, current, and resistance in `ElectricalPowerUtility`, backed by `solveElectricalPowerWithPrefixes` in `engineeringUtilityModel.ts`, plus a base-SI reference note whenever non-base prefixes are active. Verification: TypeScript, 11 `engineeringUtilityModel.test.ts` unit tests, and LOC guard pass; Playwright assertion added to `chemistry-utilities.spec.ts` (live browser execution pending).
 
 ## Next review
 
@@ -58,4 +58,4 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
-- [ ] Provide selectable SI prefixes for voltage, current, resistance and power, avoiding manual milli/kilo conversions.
+- [x] Provide selectable SI prefixes for voltage, current, resistance and power, avoiding manual milli/kilo conversions.

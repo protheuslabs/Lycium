@@ -8,6 +8,7 @@ import type { GraphLabels, GraphPoint } from "./graphDocument";
 import { graphExpressionCurve, prepareGraphPieces, type GraphExpression } from "./graphExpressions";
 import { findCrossings, findIntercepts, type Curve } from "./graphIntersections";
 import { exponentialRegression, linearRegression, numericPoints, type GraphDataset } from "./graphDataset";
+import GraphAnalysisOverlay, { computePositionedAnalysisDots, type PositionedAnalysisDot } from "./GraphAnalysisOverlay";
 import "./graphCanvas.css";
 
 export interface GraphCanvasHandle {
@@ -59,6 +60,7 @@ const GraphCanvas = forwardRef<GraphCanvasHandle, GraphCanvasProps>(function Gra
   pointMoveRef.current = onPointMove;
   const pointCoordsRef = useRef<((clientX: number, clientY: number) => { x: number; y: number } | null) | null>(null);
   const [pointPositions, setPointPositions] = useState<Array<{ id: string; left: number; top: number; color: string }>>([]);
+  const [analysisDots, setAnalysisDots] = useState<PositionedAnalysisDot[]>([]);
   const [areaPositions, setAreaPositions] = useState<{ start: number; end: number } | null>(null);
   const areaCoordRef = useRef<((clientX: number) => number) | null>(null);
 
@@ -174,6 +176,7 @@ const GraphCanvas = forwardRef<GraphCanvasHandle, GraphCanvasProps>(function Gra
             left: xScale(point.x),
             top: yScale(point.y),
           })));
+          setAnalysisDots(computePositionedAnalysisDots(chart, configRef.current.expressions, configRef.current.parameters, configRef.current.precision, library));
         };
         pointCoordsRef.current = (clientX, clientY) => {
           const meta = chart?.meta;
@@ -450,6 +453,7 @@ const GraphCanvas = forwardRef<GraphCanvasHandle, GraphCanvasProps>(function Gra
   return (
     <div className="graph-surface">
       <div ref={containerRef} className="graph-viewport" role="img" aria-label={accessibleLabel} />
+      <GraphAnalysisOverlay dots={analysisDots} />
       {areaPositions && onAreaBoundMove && (["start", "end"] as const).map((bound) => <button key={bound} type="button" className="graph-area-bound" style={{ left: areaPositions[bound] }} aria-label={`Move ${bound} area boundary`} title={`Drag ${bound} boundary`} onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); event.preventDefault(); }} onPointerMove={(event) => { if (event.currentTarget.hasPointerCapture(event.pointerId)) { const x = areaCoordRef.current?.(event.clientX); if (x !== undefined && Number.isFinite(x)) onAreaBoundMove(bound, x); } }} />)}
       {onPointMove && pointPositions.map((point, index) => <button key={point.id} type="button" className="graph-draggable-point" style={{ left: point.left, top: point.top, color: point.color }} aria-label={`Move point ${index + 1}`} title="Drag or use arrow keys to move point" onKeyDown={(event) => {
         const offset: Record<string, [number, number]> = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] };

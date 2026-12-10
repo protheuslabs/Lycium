@@ -1,0 +1,38 @@
+{
+  "toolId": "lycium-library",
+  "title": "Lycium Library",
+  "tier": "flagship-studio",
+  "rubricVersion": "1.0.0",
+  "evaluatedAt": null,
+  "evaluator": null,
+  "overallScore": null,
+  "competitiveReferences": [
+    { "name": "Apple Books", "url": "https://www.apple.com/apple-books/", "focus": "Primary visual polish: 2:3 book covers, borderless editorial cards, typography, collections" },
+    { "name": "Kobo", "url": "https://www.kobo.com/", "focus": "Scalable catalog density, category navigation, book discovery" },
+    { "name": "Google Play Books", "url": "https://play.google.com/store/books", "focus": "Clean book cards, navigation, personal library" },
+    { "name": "Libby", "url": "https://libbyapp.com/", "focus": "Digital library organization and reading discovery" },
+    { "name": "Barnes & Noble", "url": "https://www.barnesandnoble.com/", "focus": "Book information, browsing, category hierarchy" },
+    { "name": "Open Library", "url": "https://openlibrary.org/", "focus": "Open-access book discovery and collection organization" },
+    { "name": "Readwise Reader", "url": "https://readwise.io/read", "focus": "Original PDF and normalized text modes, annotations, integrated audio" },
+    { "name": "Adobe Acrobat", "url": "https://www.adobe.com/acrobat.html", "focus": "PDF navigation, page thumbnails, zoom controls, document search" },
+    { "name": "Zotero", "url": "https://www.zotero.org/support/pdf_reader", "focus": "Academic annotations, source-linked notes, highlighting, citations" },
+    { "name": "Internet Archive BookReader", "url": "https://openlibrary.org/dev/docs/bookreader", "focus": "Original document fidelity, page navigation, thumbnails" }
+  ],
+  "designDecisions": [
+    "Use authentic 2:3 book cover proportions with subtle spine highlight and elevation shadow, avoiding heavy outer card borders.",
+    "Keep action icons (Save to My Library, Book Info) tucked cleanly below book metadata rather than floating over cover art.",
+    "Use a scalable auto-fill grid (168px-196px columns on desktop, 2-column on mobile) so small and large collections both browse naturally."
+  ],
+  "functionalAreas": [
+    { "id": "catalog-discovery", "name": "Catalog and discovery", "score": null },
+    { "id": "personal-library", "name": "Personal library organization", "score": null },
+    { "id": "pdf-reader", "name": "PDF reader", "score": null },
+    { "id": "normalized-text-reader", "name": "Normalized text reader", "score": null },
+    { "id": "search", "name": "Search", "score": null },
+    { "id": "bookmarks-progress", "name": "Bookmarks and reading progress", "score": null },
+    { "id": "annotations", "name": "Annotations", "score": null },
+    { "id": "audio-reading", "name": "Audio reading", "score": null },
+    { "id": "course-integration", "name": "Course integration", "score": null },
+    { "id": "content-infrastructure", "name": "Content infrastructure", "score": null }
+  ]
+}

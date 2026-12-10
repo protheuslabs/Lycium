@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "net-present-value",
+  "tier": "simple-utility",
+  "referenceDoc": "docs/tools/metadata/net-present-value.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [],
+  "history": []
+}

@@ -111,16 +111,49 @@ function seedNumber(seed: string): number {
 }
 
 /** Deterministic seeded pseudo-random generator; no network or platform randomness. */
-export function generateDataset(seed: string, rows: number, distribution: "uniform" | "normal" | "integer") {
+export function generateDataset(
+  seed: string,
+  rows: number,
+  distribution: "uniform" | "normal" | "integer",
+  targetCorrelation?: number | null,
+) {
   if (!seed.trim() || seed.length > 80 || !Number.isInteger(rows) || rows < 1 || rows > 1000) throw new Error("Enter a seed (1–80 characters) and a whole row count from 1 to 1,000.");
+  if (targetCorrelation !== undefined && targetCorrelation !== null && (!Number.isFinite(targetCorrelation) || targetCorrelation < -1 || targetCorrelation > 1)) {
+    throw new Error("Target correlation must be between -1 and 1.");
+  }
   let state = seedNumber(seed);
   const random = () => { state = (state + 0x6D2B79F5) | 0; let t = Math.imul(state ^ (state >>> 15), 1 | state); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  const values = Array.from({ length: rows }, () => {
+  const sample = () => {
     if (distribution === "normal") { const a = Math.max(random(), Number.EPSILON), b = random(); return Math.sqrt(-2 * Math.log(a)) * Math.cos(2 * Math.PI * b); }
     const uniform = random();
     return distribution === "integer" ? Math.floor(uniform * 101) : uniform;
+  };
+  if (targetCorrelation === undefined || targetCorrelation === null) {
+    return Array.from({ length: rows }, (_, index) => ({ x: index + 1, y: sample() }));
+  }
+  const xs = Array.from({ length: rows }, sample);
+  const zs = Array.from({ length: rows }, sample);
+  if (rows < 2) return xs.map((x, index) => ({ x, y: zs[index]! }));
+
+  const meanOf = (values: number[]) => values.reduce((sum, v) => sum + v, 0) / values.length;
+  const xMean = meanOf(xs), zMean = meanOf(zs);
+  const xCentered = xs.map(v => v - xMean);
+  const zCentered = zs.map(v => v - zMean);
+  const xNorm = Math.hypot(...xCentered);
+  if (xNorm === 0) return xs.map((x, index) => ({ x, y: zs[index]! }));
+  const xUnit = xCentered.map(v => v / xNorm);
+  const proj = zCentered.reduce((sum, v, i) => sum + v * xUnit[i]!, 0);
+  const zPerp = zCentered.map((v, i) => v - proj * xUnit[i]!);
+  const zPerpNorm = Math.hypot(...zPerp);
+  const zNorm = Math.hypot(...zCentered) || xNorm;
+  const zPerpUnit = zPerpNorm > 0 ? zPerp.map(v => v / zPerpNorm) : xUnit;
+  const r = targetCorrelation;
+  const orthogonalWeight = Math.sqrt(Math.max(0, 1 - r * r));
+  return xs.map((x, i) => {
+    const rawY = zMean + zNorm * (r * xUnit[i]! + orthogonalWeight * zPerpUnit[i]!);
+    const y = distribution === "integer" ? Math.min(100, Math.max(0, Math.round(rawY))) : rawY;
+    return { x, y };
   });
-  return values.map((y, index) => ({ x: index + 1, y }));
 }
 
 export function analyzeLinearData(csv: string) {

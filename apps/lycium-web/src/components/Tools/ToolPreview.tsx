@@ -23,6 +23,57 @@ export default function ToolPreview({ id }: { id: string }) {
       <g className="tool-water-electrons"><circle cx="125" cy="18" r="3"/><circle cx="135" cy="14" r="3"/><circle cx="165" cy="14" r="3"/><circle cx="175" cy="18" r="3"/></g>
     </svg>
   </div>;
+  if (id === "planner") return <div className="tool-entry-preview tools-featured-preview" aria-hidden="true">
+    <svg viewBox="0 0 320 160" width="100%" height="100%">
+      <rect x="20" y="18" width="280" height="124" rx="8" fill="var(--lycium-color-surface-raised)" stroke="var(--lycium-color-border)" />
+      <line x1="20" y1="42" x2="300" y2="42" stroke="var(--lycium-color-border)" />
+      <rect x="34" y="54" width="60" height="32" rx="5" fill="#3b82f6" opacity="0.85" />
+      <rect x="106" y="72" width="60" height="44" rx="5" fill="#8b5cf6" opacity="0.85" />
+      <rect x="178" y="50" width="60" height="28" rx="5" fill="#10b981" opacity="0.85" />
+      <rect x="250" y="88" width="38" height="36" rx="5" fill="#d97706" opacity="0.85" />
+    </svg>
+  </div>;
+  if (id === "flashcards") return <div className="tool-entry-preview tools-featured-preview" aria-hidden="true">
+    <svg viewBox="0 0 320 160" width="100%" height="100%">
+      <rect x="52" y="28" width="216" height="104" rx="10" fill="var(--lycium-color-surface-raised)" stroke="var(--lycium-color-border)" />
+      <rect x="110" y="64" width="100" height="8" rx="4" fill="var(--lycium-color-text)" opacity="0.7" />
+      <rect x="130" y="82" width="60" height="6" rx="3" fill="var(--lycium-color-accent)" opacity="0.7" />
+    </svg>
+  </div>;
+  if (id === "blackboard") return <div className="tool-entry-preview tools-featured-preview" aria-hidden="true">
+    <svg viewBox="0 0 320 160" width="100%" height="100%">
+      <rect x="24" y="20" width="272" height="120" rx="8" fill="var(--lycium-color-surface-raised)" stroke="var(--lycium-color-border)" />
+      <path d="M55 110 Q 120 35, 195 95 T 265 55" fill="none" stroke="var(--lycium-color-accent)" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="195" cy="95" r="5" fill="#ef4444" />
+    </svg>
+  </div>;
+  if (id === "slideshow") return <div className="tool-entry-preview tools-featured-preview" aria-hidden="true">
+    <svg viewBox="0 0 320 160" width="100%" height="100%">
+      <rect x="36" y="22" width="190" height="116" rx="6" fill="var(--lycium-color-surface-raised)" stroke="var(--lycium-color-border)" />
+      <rect x="54" y="42" width="110" height="10" rx="4" fill="var(--lycium-color-accent)" opacity="0.8" />
+      <rect x="54" y="64" width="140" height="6" rx="3" fill="var(--lycium-color-text-muted)" opacity="0.5" />
+      <rect x="240" y="26" width="44" height="30" rx="4" fill="var(--lycium-color-surface-raised)" stroke="var(--lycium-color-border)" />
+      <rect x="240" y="64" width="44" height="30" rx="4" fill="var(--lycium-color-surface-raised)" stroke="var(--lycium-color-border)" />
+      <rect x="240" y="102" width="44" height="30" rx="4" fill="var(--lycium-color-surface-raised)" stroke="var(--lycium-color-border)" />
+    </svg>
+  </div>;
+  if (id === "practice") return <div className="tool-entry-preview tools-featured-preview" aria-hidden="true">
+    <svg viewBox="0 0 320 160" width="100%" height="100%">
+      <rect x="34" y="24" width="252" height="112" rx="8" fill="var(--lycium-color-surface-raised)" stroke="var(--lycium-color-border)" />
+      <circle cx="62" cy="58" r="8" fill="#10b981" />
+      <rect x="82" y="54" width="150" height="8" rx="4" fill="var(--lycium-color-text)" opacity="0.65" />
+      <circle cx="62" cy="94" r="8" fill="none" stroke="var(--lycium-color-border)" strokeWidth="2" />
+      <rect x="82" y="90" width="120" height="8" rx="4" fill="var(--lycium-color-text-muted)" opacity="0.5" />
+    </svg>
+  </div>;
+  if (id === "text-to-speech-reader") return <div className="tool-entry-preview tools-featured-preview" aria-hidden="true">
+    <svg viewBox="0 0 320 160" width="100%" height="100%">
+      {[40, 68, 96, 124, 152, 180, 208, 236, 264].map((x, idx) => {
+        const h = [28, 52, 76, 44, 88, 60, 40, 68, 32][idx]!;
+        return <rect key={x} x={x} y={80 - h / 2} width="12" height={h} rx="6" fill="var(--lycium-color-accent)" opacity={0.45 + (idx % 3) * 0.2} />;
+      })}
+    </svg>
+  </div>;
 
   return <div className="tool-entry-preview tool-periodic-preview tools-featured-preview" aria-hidden="true">
     <div className="tool-periodic-mini-grid">{["H","He","Li","Be","B","C","N","O","F","Ne","Na","Mg","Al","Si","P","S","Cl","Ar"].map((symbol,index) => <span key={symbol} data-accent={symbol === "O"}>{index + 1}<b>{symbol}</b></span>)}</div>

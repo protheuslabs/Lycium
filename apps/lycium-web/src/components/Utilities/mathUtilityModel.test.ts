@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { convertScientificNotation, countSignificantFigures, formatFraction, fractionDecimal, fractionOperation, parseFraction, percentageChange, percentageOf, reversePercentage, roundSignificantFigures, significantFigureOperation, simplifyFraction, solveQuadratic } from "./mathUtilityModel";
+import { analyzeSignificantFigures, convertScientificNotation, countSignificantFigures, formatFraction, fractionDecimal, fractionOperation, parseFraction, percentageChange, percentageOf, reversePercentage, roundSignificantFigures, significantFigureOperation, simplifyFraction, solveQuadratic } from "./mathUtilityModel";
 
 describe("fraction calculator", () => {
   it("parses, simplifies, and formats integers, fractions, and mixed values", () => {
@@ -53,6 +53,19 @@ describe("significant figures", () => {
     expect(countSignificantFigures("1.200e3")).toBe(4);
     expect(countSignificantFigures("0.00")).toBe(2);
   });
+  it("classifies significant, leading, and ambiguous trailing digits", () => {
+    const leading = analyzeSignificantFigures("0.00340");
+    expect(leading.count).toBe(3);
+    expect(leading.ambiguousTrailingZeros).toBe(false);
+    expect(leading.tokens.filter(t => t.kind === "significant").map(t => t.char).join("")).toBe("340");
+    expect(leading.tokens.filter(t => t.kind === "nonsignificant").map(t => t.char).join("")).toBe("000");
+
+    const whole = analyzeSignificantFigures("1200");
+    expect(whole.count).toBe(2);
+    expect(whole.ambiguousTrailingZeros).toBe(true);
+    expect(whole.tokens.filter(t => t.kind === "ambiguous")).toHaveLength(2);
+  });
+
   it("rounds and applies operation-specific precision", () => {
     expect(roundSignificantFigures(1.2345, 3)).toBe("1.23");
     expect(significantFigureOperation(1.2, 3.45, "+", "1.2", "3.45")).toBe("4.7");

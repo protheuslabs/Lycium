@@ -2,6 +2,25 @@ export type TextReaderSettings = { text: string; voiceURI: string; rate: number;
 export const DEFAULT_TEXT_READER_SETTINGS: TextReaderSettings = { text: "", voiceURI: "", rate: 1, speedWpm: 300, rulerEnabled: false };
 
 export type SpeechChunk = { id: string; text: string };
+export type TimedSpeechSentence = { index: number; text: string; startSec: number; endSec: number };
+
+export function splitSpeechSentences(text: string): string[] {
+  const normalized = text.replace(/\r\n?/g, "\n").trim();
+  if (!normalized) return [];
+  const paragraphs = normalized.split(/\n\s*\n+/).map(value => value.trim()).filter(Boolean);
+  return paragraphs.flatMap(paragraph =>
+    typeof Intl.Segmenter === "function"
+      ? Array.from(new Intl.Segmenter(undefined, { granularity: "sentence" }).segment(paragraph), part => part.segment.trim()).filter(Boolean)
+      : paragraph.match(/[^.!?]+(?:[.!?]+[”’"')\]]*|$)/gu)?.map(value => value.trim()).filter(Boolean) ?? [paragraph],
+  );
+}
+
+export function activeTimedSentenceIndex(sentences: readonly Pick<TimedSpeechSentence, "startSec" | "endSec">[], currentTime: number): number {
+  if (!sentences.length || !Number.isFinite(currentTime) || currentTime < 0) return -1;
+  const idx = sentences.findIndex(item => currentTime >= item.startSec && currentTime < item.endSec);
+  if (idx >= 0) return idx;
+  return currentTime >= sentences[sentences.length - 1]!.startSec ? sentences.length - 1 : 0;
+}
 
 /** Groups complete sentences for more natural prosody while keeping worker requests bounded. */
 export function splitSpeechIntoChunks(text: string, targetCharacters = 420): SpeechChunk[] {
@@ -34,9 +53,7 @@ export function splitSpeechIntoChunks(text: string, targetCharacters = 420): Spe
   };
 
   for (const paragraph of paragraphs) {
-    const sentences = typeof Intl.Segmenter === "function"
-      ? Array.from(new Intl.Segmenter(undefined, { granularity: "sentence" }).segment(paragraph), part => part.segment.trim()).filter(Boolean)
-      : paragraph.match(/[^.!?]+(?:[.!?]+[”’"')\]]*|$)/gu)?.map(value => value.trim()).filter(Boolean) ?? [paragraph];
+    const sentences = splitSpeechSentences(paragraph);
     let current = "";
     for (const sentence of sentences) {
       const pieces = sentence.length > targetCharacters * 1.8 ? splitLongSentence(sentence) : [sentence];

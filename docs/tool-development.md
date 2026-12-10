@@ -45,7 +45,7 @@ Prefer improving or composing existing Lycium capabilities. Add a new product on
 ## Adding a utility
 
 1. Implement the reusable interaction as a small React component in `apps/lycium-web/src/components/Utilities/`. Keep its deterministic domain logic in a UI-independent module and add focused unit tests.
-2. Register it once in `utilityRegistry.tsx`: stable ID, title, concise description, subject, standalone route, icon, component, and any relevant studio recommendations.
+2. Register it once in `utilityRegistry.tsx`: stable ID, title, concise description, subject, standalone route, optional `tileSize` (`"compact"` 1×1 default for utilities, `"standard"` 2×1 for advanced utilities, `"expanded"` 2×2 for Studios), icon, component, and any relevant studio recommendations. `tileSize` communicates functional scope, not quality, and stays independent of `classification` and quality profiles.
 3. Add the utility ID and `utilityStaticParams` support to the shared standalone utility route. The GitHub Pages export verifier reads the registry and checks that every registered utility has an exported route.
 4. Add or update its representation in the Tools directory through `toolRegistry.ts`; the directory consumes registry entries rather than maintaining a second utility list.
 5. Ensure the component works both inside the constrained Quick Tools popover and on the standalone page. Use existing Lycium design tokens, keyboard-accessible controls, visible validation, and responsive layouts.

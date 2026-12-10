@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculatePipeReynolds, calculateStressStrain, calculateTorque, convertIntegerBase, solveKinematics } from "./EngineeringAdvancedUtilityModel";
+import { calculatePipeReynolds, calculateStressStrain, calculateTorque, convertIntegerBase, solveKinematics, solveKinematicsProfile } from "./EngineeringAdvancedUtilityModel";
 
 describe("constant-acceleration kinematics", () => {
   it("solves velocity equation variables", () => {
@@ -10,6 +10,15 @@ describe("constant-acceleration kinematics", () => {
     expect(solveKinematics("displacement", "displacement", { initialVelocity: 0, finalVelocity: null, acceleration: 2, time: 3, displacement: null })).toBe(9);
     expect(solveKinematics("displacement", "time", { initialVelocity: 0, finalVelocity: null, acceleration: 2, time: null, displacement: 9 })).toBe(3);
   });
+  it("builds synchronized position and velocity trajectories over time", () => {
+    const profile = solveKinematicsProfile("velocity", "finalVelocity", { initialVelocity: 0, finalVelocity: null, acceleration: 2, time: 4, displacement: null });
+    expect(profile.finalVelocity).toBe(8);
+    expect(profile.displacement).toBe(16);
+    expect(profile.times).toHaveLength(25);
+    expect(profile.positions.at(-1)).toBeCloseTo(16);
+    expect(profile.velocities.at(-1)).toBeCloseTo(8);
+  });
+
   it("rejects missing values and non-real motion solutions", () => {
     expect(() => solveKinematics("velocity", "finalVelocity", { initialVelocity: 0, finalVelocity: null, acceleration: 1, time: null, displacement: null })).toThrow("other values");
     expect(() => solveKinematics("displacement", "time", { initialVelocity: 1, finalVelocity: null, acceleration: 0, time: null, displacement: -2 })).toThrow("nonnegative time");

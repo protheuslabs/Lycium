@@ -4,6 +4,10 @@ One compact file per registered tool. Registry identity, route, classification, 
 
 Use the [software discovery source registry](../../software-discovery-sources.md) for ongoing product, competitor, library, model, and open-source research. Add actionable, dated references to the relevant tool file under **External references**; label the reference role (competitor, user evidence, technical implementation, standards/data), record what was verified and what remains uncertain, and link to the primary source used to confirm claims or licenses. For a proposed product, maintain the same evidence in its `TOOL-###` spec. Do not treat a directory listing as proof of product claims, free access, or reuse rights.
 
+## Daily rotation record
+
+Use the live Studio and Utility registries for eligibility and each tool's metadata as the persistent record. The latest dated substantive review and successfully merged user-facing improvement are separate rotation signals. Keep previous history; if a date or count cannot be reconstructed from dated metadata or commit history, mark it unknown rather than inventing it. Drafts and pending checks do not reset the successful-improvement date. Keep reprioritization, verification limits, and the next candidate in the tool's own file.
+
 ## Capability review convention
 
 During a substantive per-tool review, list only capabilities that matter to that tool’s agreed user journey and mark each with one of these states: `implemented`, `partial`, `missing`, `improve`, `not applicable`, `research`, or `intentionally excluded`. Link implemented/partial claims to code paths or acceptance evidence; for missing/improve items state the user impact and next action; for research state the unresolved evidence; for intentional exclusions record the boundary and reason. Do not fill matrices by guessing from a route or marketing description. Existing entries without a reviewed matrix remain pending until selected in the prioritized audit.
@@ -93,6 +97,20 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [CSV and JSON Converter](csv-json-converter.md) | utility | Data & Analysis | Standard | cataloged; implementation audit pending |
 | [Random Dataset Generator](random-dataset-generator.md) | utility | Data & Analysis | Standard | cataloged; implementation audit pending |
 | [Correlation and Regression Calculator](correlation-regression.md) | utility | Data & Analysis | Standard | cataloged; implementation audit pending |
+| [Hypothesis Testing Calculator](hypothesis-testing.md) | utility | Mathematics | Standard | implementation audited; partial browser review pending |
+| [Regex Tester and Explainer](regex-tester.md) | utility | Study & Teaching | Standard | implementation audited; partial browser review pending |
+| [Boolean Algebra Playground](boolean-algebra.md) | utility | Mathematics | Standard | implementation audited; partial browser review pending |
+| [Writing Clarity Check](writing-clarity.md) | utility | Study & Teaching | Standard | implementation audited; partial browser review pending |
+| [Syllabus Schedule Extractor](syllabus-extractor.md) | utility | Study & Teaching | Standard | implementation audited; partial browser review pending |
+| [Timezone Overlap Finder](timezone-overlap.md) | utility | Study & Teaching | Standard | implementation audited; partial browser review pending |
+| [Group Expense Splitter](expense-splitter.md) | utility | Business & Finance | Standard | implementation audited; partial browser review pending |
+| [Subscription and Work-Hours Audit](subscription-budget.md) | utility | Business & Finance | Standard | implementation audited; partial browser review pending |
+| [Color Palette and Contrast Studio](color-contrast-studio.md) | utility | Study & Teaching | Standard | implementation audited; partial browser review pending |
+| [Image Crop and Redactor](image-redactor.md) | utility | Study & Teaching | Standard | implementation audited; partial browser review pending |
+| [PDF Merger and Splitter](pdf-organizer.md) | utility | Study & Teaching | Standard | implementation audited; partial browser review pending |
+| [QR Code and Card Generator](qr-generator.md) | utility | Study & Teaching | Standard | implementation audited; partial browser review pending |
+| [SQL on CSV and JSON Scratchpad](sql-scratchpad.md) | utility | Data & Analysis | Standard | implementation audited; partial browser review pending |
+| [Transcription Studio](transcription-studio.md) | studio | Audio | Flagship candidate | implementation audited; partial browser review pending |
 
 ## Reference research notes
 

@@ -16,6 +16,16 @@ import {
   type NarrationDiagnostics,
   type KokoroProgress,
 } from "./browserKokoroNarration";
+import { normalizeEducationalText } from "./educationalTextNormalization";
+import {
+  KLEIN_FLASH_DEFAULT_VOICE,
+  KLEIN_FLASH_MODEL_ID,
+  KLEIN_FLASH_REVISION,
+  generateKleinFlashSpeech,
+  getKleinBenchmarkMetrics,
+  loadKleinFlashModel,
+  unloadKleinFlashModel,
+} from "./kleinSpeechClient";
 
 export type SpeechBackend = "auto" | "webgpu" | "wasm";
 export type SpeechPrecision = "fp32" | "fp16" | "q8" | "q4" | "q4f16";
@@ -23,12 +33,12 @@ export type SpeechConfiguration = { backend: SpeechBackend; precisions: readonly
 export type { NarratedSegment };
 export type SpeechVoice = { id: string; name: string; language: string; accent: string; gender: "female" | "male" };
 export type GeneratedSpeech = NarratedSegment & { modelId: string; voiceId: string; timing: null };
-export type SpeechGenerateOptions = Omit<KokoroGenerationOptions, "voice"> & { modelId?: string; voiceId?: string };
+export type SpeechGenerateOptions = Omit<KokoroGenerationOptions, "voice"> & { modelId?: string; voiceId?: string; normalizeEducationalNotation?: boolean };
 export type SpeechModel = {
   id: string;
   revision: string;
   name: string;
-  provider: "kokoro-js";
+  provider: "kokoro-js" | "klein-onnx";
   runtime: "browser-local";
   languages: readonly string[];
   voices: readonly SpeechVoice[];
@@ -71,6 +81,28 @@ export const SPEECH_MODELS: readonly SpeechModel[] = [{
   voiceLicense: "Apache-2.0",
   capabilities: { generatedAudio: true, progressiveAudio: false, streaming: false, measuredDuration: true, wordTimings: false, sentenceTimings: false },
   measurements: { status: "measured", hardware: "Apple Silicon Mac with Chrome", backend: "WebGPU", precision: "fp32", realTimeFactor: 0.149, notes: "One warm isolated sample; not a sustained lecture result. See the lecture narration checklist for context and WASM comparisons." },
+},
+{
+  id: KLEIN_FLASH_MODEL_ID,
+  revision: KLEIN_FLASH_REVISION,
+  name: "Klein TTS X1.5 Flash (1.7M · Experimental)",
+  provider: "klein-onnx",
+  runtime: "browser-local",
+  languages: ["en-US"],
+  voices: [
+    { id: KLEIN_FLASH_DEFAULT_VOICE, name: "Klein Flash Default", language: "en-US", accent: "American English", gender: "female" },
+  ],
+  backends: ["auto", "wasm"],
+  precisions: ["fp32"],
+  configurations: [
+    { backend: "auto", precisions: ["fp32"] },
+    { backend: "wasm", precisions: ["fp32"] },
+  ],
+  estimatedDownloadBytes: 6_800_000,
+  license: "Apache-2.0",
+  voiceLicense: "Apache-2.0",
+  capabilities: { generatedAudio: true, progressiveAudio: false, streaming: false, measuredDuration: true, wordTimings: false, sentenceTimings: false },
+  measurements: { status: "not-measured", notes: "Experimental CPU/WASM ONNX provider; benchmark in Speech Studio diagnostics." },
 }];
 
 export type SpeechPlaybackOnlyProvider = {
@@ -113,20 +145,29 @@ export async function generateSpeech(text: string, options: SpeechGenerateOption
   const precision = options.precision ?? "fp32";
   const compatibility = checkSpeechCompatibility(modelId, backend, precision);
   if (!compatibility.compatible) throw new Error(compatibility.reason);
-  const segment = await getBrowserKokoroNarration(text, { ...options, voice: voice.id });
+  const spokenText = options.normalizeEducationalNotation === false ? text : normalizeEducationalText(text);
+  if (modelId === KLEIN_FLASH_MODEL_ID) {
+    const segment = await generateKleinFlashSpeech(spokenText, { voiceId: voice.id, speed: options.speed, signal: options.signal, onProgress: options.onProgress });
+    return { ...segment, modelId, voiceId, timing: null };
+  }
+  const segment = await getBrowserKokoroNarration(spokenText, { ...options, voice: voice.id });
   return { ...segment, modelId, voiceId, timing: null };
 }
 
 export async function loadSpeechModel(modelId = kokoroInfo.id, options: { backend?: SpeechBackend; precision?: SpeechPrecision; signal?: AbortSignal; onProgress?: (progress: SpeechProgress) => void } = {}) {
   const compatibility = checkSpeechCompatibility(modelId, options.backend ?? "auto", options.precision ?? "fp32");
   if (!compatibility.compatible) throw new Error(compatibility.reason);
+  if (modelId === KLEIN_FLASH_MODEL_ID) return loadKleinFlashModel(options);
   return loadBrowserKokoroModel(options);
 }
 
 export function unloadSpeechModel(modelId = kokoroInfo.id) {
   if (!SPEECH_MODELS.some(model => model.id === modelId)) throw new Error(`Unknown speech model: ${modelId}`);
+  if (modelId === KLEIN_FLASH_MODEL_ID) { unloadKleinFlashModel(); return; }
   unloadBrowserKokoroModel();
 }
+
+export { getKleinBenchmarkMetrics };
 
 export type SpeechProgress = KokoroProgress;
 export type SpeechDiagnostics = NarrationDiagnostics;

@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LyciumToolQualityProfile",
+  "type": "object",
+  "required": ["schemaVersion", "toolId", "tier", "referenceDoc", "status", "current", "findings", "history"],
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "1.0.0" },
+    "toolId": { "type": "string", "minLength": 1 },
+    "tier": { "type": "string", "enum": ["simple-utility", "advanced-utility", "studio", "flagship-studio"] },
+    "referenceDoc": { "type": "string", "pattern": "^docs/tools/metadata/.+\\.md$" },
+    "status": { "type": "string", "enum": ["unevaluated", "evaluated", "stale"] },
+    "current": {
+      "type": ["object", "null"],
+      "required": ["evaluatedAt", "evaluator", "confidence", "rubricVersion", "commitSha", "toolVersion", "overallScore", "dimensions"],
+      "properties": {
+        "evaluatedAt": { "type": "string" },
+        "evaluator": { "type": "string", "minLength": 1 },
+        "confidence": { "type": "string", "enum": ["low", "medium", "high"] },
+        "rubricVersion": { "type": "string", "minLength": 1 },
+        "commitSha": { "type": "string", "minLength": 1 },
+        "toolVersion": { "type": ["string", "null"] },
+        "overallScore": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+        "dimensions": { "type": "object" }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "severity", "effort", "affectedDimensions", "status", "evidence", "createdAt", "updatedAt"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "title": { "type": "string", "minLength": 1 },
+          "severity": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+          "effort": { "type": "string", "enum": ["xs", "s", "m", "l", "xl"] },
+          "affectedDimensions": { "type": "array", "items": { "type": "string" } },
+          "status": { "type": "string", "enum": ["open", "resolved", "deferred", "rejected"] },
+          "evidence": { "type": "array", "items": { "type": "string" } },
+          "createdAt": { "type": "string" },
+          "updatedAt": { "type": "string" },
+          "resolvedInCommit": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "history": { "type": "array" }
+  }
+}

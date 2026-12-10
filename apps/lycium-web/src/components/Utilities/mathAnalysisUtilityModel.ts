@@ -241,3 +241,72 @@ export function calculateDistribution(kind: DistributionKind, input: Distributio
   if (maximum <= minimum) throw new Error("Maximum must be greater than minimum.");
   return checkedDistributionResult({ mainLabel: "Probability density f(x)", mainValue: x < minimum || x > maximum ? 0 : 1 / (maximum - minimum), secondaryLabel: "Cumulative probability P(X ≤ x)", secondaryValue: x <= minimum ? 0 : x >= maximum ? 1 : (x - minimum) / (maximum - minimum), mean: minimum / 2 + maximum / 2, variance: (maximum - minimum) ** 2 / 12 });
 }
+
+export type DistributionChartPoint = { x: number; y: number; shaded: boolean; highlight?: boolean };
+export type DistributionChartData = {
+  discrete: boolean;
+  cutoff: number;
+  xMin: number;
+  xMax: number;
+  yMax: number;
+  points: DistributionChartPoint[];
+};
+
+export function buildDistributionChart(kind: DistributionKind, input: DistributionInputs): DistributionChartData {
+  calculateDistribution(kind, input);
+  if (kind === "normal") {
+    const mean = input.mean!, sd = input.sd!, x = input.x!;
+    const xMin = Math.min(mean - 4 * sd, x - 0.5 * sd);
+    const xMax = Math.max(mean + 4 * sd, x + 0.5 * sd);
+    const steps = 64;
+    const points = Array.from({ length: steps + 1 }, (_, i) => {
+      const xi = xMin + (xMax - xMin) * (i / steps);
+      const z = (xi - mean) / sd;
+      return { x: xi, y: Math.exp(-z * z / 2) / (sd * Math.sqrt(2 * Math.PI)), shaded: xi <= x };
+    });
+    return { discrete: false, cutoff: x, xMin, xMax, yMax: Math.max(...points.map(p => p.y), 1e-9), points };
+  }
+  if (kind === "exponential") {
+    const rate = input.rate!, x = input.x!;
+    const xMin = 0, xMax = Math.max(5 / rate, x * 1.25, 1 / rate);
+    const steps = 64;
+    const points = Array.from({ length: steps + 1 }, (_, i) => {
+      const xi = xMin + (xMax - xMin) * (i / steps);
+      return { x: xi, y: rate * Math.exp(-rate * xi), shaded: xi <= x };
+    });
+    return { discrete: false, cutoff: x, xMin, xMax, yMax: Math.max(...points.map(p => p.y), 1e-9), points };
+  }
+  if (kind === "uniform") {
+    const minimum = input.minimum!, maximum = input.maximum!, x = input.x!;
+    const span = maximum - minimum;
+    const pad = span * 0.2;
+    const xMin = Math.min(minimum - pad, x - pad * 0.5);
+    const xMax = Math.max(maximum + pad, x + pad * 0.5);
+    const height = 1 / span;
+    const clampedX = Math.max(minimum, Math.min(maximum, x));
+    const xs = [xMin, minimum, minimum, clampedX, maximum, maximum, xMax];
+    const ys = [0, 0, height, height, height, 0, 0];
+    const points = xs.map((xi, idx) => ({ x: xi, y: ys[idx]!, shaded: idx >= 2 && idx <= 3 && x >= minimum }));
+    return { discrete: false, cutoff: x, xMin, xMax, yMax: height * 1.15, points };
+  }
+  if (kind === "binomial") {
+    const n = input.n!, p = input.p!, k = input.k!;
+    const mean = n * p, sd = Math.sqrt(n * p * (1 - p));
+    const lo = n <= 30 ? 0 : Math.max(0, Math.min(k, Math.floor(mean - 4 * sd)));
+    const hi = n <= 30 ? n : Math.min(n, Math.max(k, Math.ceil(mean + 4 * sd)));
+    const points: DistributionChartPoint[] = [];
+    for (let i = lo; i <= hi; i += 1) {
+      points.push({ x: i, y: binomialMass(n, p, i), shaded: i <= k, highlight: i === k });
+    }
+    return { discrete: true, cutoff: k, xMin: lo - 0.5, xMax: hi + 0.5, yMax: Math.max(...points.map(pt => pt.y), 1e-9), points };
+  }
+  const rate = input.rate!, k = input.k!;
+  const sd = Math.sqrt(Math.max(rate, 1));
+  const lo = rate <= 15 ? 0 : Math.max(0, Math.min(k, Math.floor(rate - 4 * sd)));
+  const hi = Math.max(k + 2, Math.ceil(rate + 4 * sd), 8);
+  const points: DistributionChartPoint[] = [];
+  for (let i = lo; i <= hi; i += 1) {
+    points.push({ x: i, y: poissonMass(rate, i), shaded: i <= k, highlight: i === k });
+  }
+  return { discrete: true, cutoff: k, xMin: lo - 0.5, xMax: hi + 0.5, yMax: Math.max(...points.map(pt => pt.y), 1e-9), points };
+}

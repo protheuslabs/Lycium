@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "electrical-power",
+  "tier": "simple-utility",
+  "referenceDoc": "docs/tools/metadata/electrical-power.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [],
+  "history": []
+}

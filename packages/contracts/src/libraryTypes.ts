@@ -60,6 +60,16 @@ export type LibraryEdition = {
   extractionRevision?: number;
   path?: string;
   originalDocumentPath?: string;
+  externalSource?: {
+    url: string;
+    format?: "pdf" | "epub";
+    provider?: string;
+    licenseName?: string;
+    fileSizeBytes?: number;
+    integrityHash?: string;
+    lastVerifiedAt?: string;
+    alternativeUrls?: string[];
+  };
   language: string;
   academicLevel?: string;
   content: LibraryContentNode[];
