@@ -671,3 +671,21 @@
   border-radius: 0;
   padding: 1.15rem 0 0;
 }
+
+/* Keep counter dead-center on desktop without sidebar pushing it off-center */
+@media (min-width: 960px) {
+  .utility-page-workspace:has(.pomodoro-flagship) .pomo-workspace-grid.has-sidebar {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .utility-page-workspace:has(.pomodoro-flagship) .pomo-workspace-grid.has-sidebar .pomo-sidebar {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 310px;
+  }
+}
