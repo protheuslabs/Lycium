@@ -74,9 +74,9 @@ Substantial shared primitives must remain:
 | **1b** | `SVC-06B` PDF Mutation (separate from `pdfjs-dist` viewer) | `pdf-lib@1.17.1` (MIT) in `src/runtime/pdfMutation.ts` | **Implemented** (`/utilities/pdf-organizer`) | `PDF Organizer`, worksheet/packet export |
 | **1c** | `SVC-01C` Educational Text Normalization (model-independent TTS preprocessing) | Pure TS STEM-to-spoken-language normalizer (`src/runtime/educationalTextNormalization.ts`: `H₂SO₄`, `x² + y² = z²`, `6.022 × 10²³`, `25 °C`, `Na⁺`, `∫₀¹ x dx`) | **Implemented** (wired into `speechService.ts` & `kleinPhonemizer.ts`) | `Speech Studio`, `Kokoro`, `Klein Flash`, `Lecture Player` |
 | **2** | `SVC-09` Cross-Tool Artifact Handoff Protocol | Typed artifact envelopes (`schemaVersion`, `type`, `provenance`, `sourceRef`) backed by IndexedDB for large blobs + registry capability metadata | **Approved next** | `Syllabus Extractor`, `Transcription Studio`, `Notebook`, `Flashcards`, `Slideshow`, `Speech Studio`, `Practice` |
-| **3** | `SVC-03` Audio Decode, Normalization & Resample | Browser `AudioContext.decodeAudioData`, RMS/peak normalization, 16 kHz mono PCM resampling, overlap chunking | **Approved (after #2)** | `Transcription Studio`, `Audio Converter/Trimmer`, `Speech Studio` |
-| **4** | `SVC-02` Speech Recognition (ASR) | Model-independent ASR interface initially backed by `@huggingface/transformers` Whisper ONNX worker (WebGPU w/ WASM fallback, lazy download, progressive chunks, timestamps, long-audio soak tests) | **Approved (after #3)** | `Transcription Studio`, oral assessment/captions |
-| **5** | Browser Analytical SQL Engine | Lazy-loaded `@duckdb/duckdb-wasm` supporting CSV, JSON, Parquet, Arrow (verify static `/Lycium` export COOP/COEP single-thread bundle fit) | **Approved (after #4)** | `Local SQL-on-CSV/JSON Scratchpad`, future `Data Analysis Studio` |
+| **3** | `SVC-03` Audio Decode, Normalization & Resample | `src/runtime/audioProcessing.ts` (`decodeAudioBlobToMono16k`, `resampleLinearMono`, `normalizePeak`, `chunkMonoAudio`) | **Implemented** | `Transcription Studio`, future audio tools |
+| **4** | `SVC-02` Speech Recognition (ASR) | `src/runtime/asrService.ts` + `asr.worker.ts` (`@huggingface/transformers` Whisper ONNX, WebGPU/WASM fallback, timestamps) | **Implemented** | `Transcription Studio` |
+| **5** | Browser Analytical SQL Engine | `src/runtime/duckdbClient.ts` (lazy-loaded `@duckdb/duckdb-wasm`, CSV/JSON/Parquet) | **Implemented** | `SQL Scratchpad` (`/utilities/sql-scratchpad`) |
 
 ## Deferred Capabilities (Research Before Committing)
 

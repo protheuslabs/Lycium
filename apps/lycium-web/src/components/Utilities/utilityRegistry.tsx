@@ -39,6 +39,7 @@ import { ColorContrastUtility } from "./ColorContrastUtility";
 import { ImageRedactorUtility } from "./ImageRedactorUtility";
 import { PdfOrganizerUtility } from "./PdfOrganizerUtility";
 import { QrGeneratorUtility } from "./QrGeneratorUtility";
+import { SqlScratchpadUtility } from "./SqlScratchpadUtility";
 
 export type UtilityComponentProps = {
   initialInput?: string;
@@ -136,6 +137,7 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "image-redactor", name: "Image Crop and Redactor", description: "Redact sensitive regions by blackout or mosaic pixelation, crop to presets, and export metadata-free images.", subject: "Study & Teaching", route: "/utilities/image-redactor", icon: Crop, component: ImageRedactorUtility, recommendations: ["slideshow", "blackboard"] },
   { id: "pdf-organizer", name: "PDF Merger and Splitter", description: "Merge, reorder, rotate, and split PDF pages locally into derivative files without uploading coursework.", subject: "Study & Teaching", route: "/utilities/pdf-organizer", icon: FileStack, component: PdfOrganizerUtility, recommendations: ["slideshow", "practice"] },
   { id: "qr-generator", name: "QR Code and Card Generator", description: "Generate offline SVG and PNG QR codes for URLs, Wi-Fi cards, and emails with live scan-contrast checks.", subject: "Study & Teaching", route: "/utilities/qr-generator", icon: QrCode, component: QrGeneratorUtility, recommendations: ["slideshow"] },
+  { id: "sql-scratchpad", name: "SQL on CSV and JSON Scratchpad", description: "Run browser-local SQL queries over CSV, JSON, and Parquet datasets using lazy-loaded DuckDB-WASM.", subject: "Data & Analysis", route: "/utilities/sql-scratchpad", icon: Database, component: SqlScratchpadUtility, recommendations: ["orvane"] },
 ];
 
 export function getUtility(id: string): UtilityEntry | undefined {

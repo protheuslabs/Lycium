@@ -105,6 +105,8 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Image Crop and Redactor](image-redactor.md) | utility | Study & Teaching | Standard | implementation audited; partial browser review pending |
 | [PDF Merger and Splitter](pdf-organizer.md) | utility | Study & Teaching | Standard | implementation audited; partial browser review pending |
 | [QR Code and Card Generator](qr-generator.md) | utility | Study & Teaching | Standard | implementation audited; partial browser review pending |
+| [SQL on CSV and JSON Scratchpad](sql-scratchpad.md) | utility | Data & Analysis | Standard | implementation audited; partial browser review pending |
+| [Transcription Studio](transcription-studio.md) | studio | Audio | Flagship candidate | implementation audited; partial browser review pending |
 
 ## Reference research notes
 
