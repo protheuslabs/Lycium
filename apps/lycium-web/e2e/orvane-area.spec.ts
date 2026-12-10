@@ -53,9 +53,9 @@ test("graph files restore and export the order of functions, tables and points",
   expect(rowOrder[0].text).toContain("1");
   expect(rowOrder[1].text).toContain("a =");
   expect(rowOrder[3].dataset).toBe("Measurements");
-  await page.getByLabel("Export graph").click();
+  await page.locator(".graph-workspace-actions").getByLabel("Download", { exact: true }).click();
   const downloadPromise = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Export JSON" }).click();
+  await page.getByRole("button", { name: "Export graph JSON", exact: true }).click();
   const path = await (await downloadPromise).path();
   if (!path) throw new Error("Graph export was not downloaded.");
   const exported = JSON.parse(await readFile(path, "utf8"));
