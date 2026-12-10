@@ -35,10 +35,13 @@ const batch = await collectOtlCandidates({
 assert.equal(batch.receivedCount, 2);
 assert.equal(requested, 2);
 
-const probed = await probeOtlCandidates({ candidates: [normalized] }, {
-  verify: async () => ({ classification: "external_range", status: 206, contentRangeExposed: false }),
+const probed = await probeOtlCandidates({ candidates: [{ ...normalized, licenseVerified: true }] }, {
+  verify: async (_url, { requestRange }) => requestRange
+    ? { classification: "external_link_only", status: 206, contentRangeExposed: false }
+    : { classification: "external_full", status: 200, allowOrigin: "*" },
 });
-assert.equal(probed.importEligibleCount, 0);
-assert.equal(probed.candidates[0].probes.length, 1);
+assert.equal(probed.importEligibleCount, 1);
+assert.equal(probed.candidates[0].probes.length, 2);
+assert.equal(probed.candidates[0].probes[1].mode, "full");
 
 console.log("Open Textbook Library adapter tests passed.");

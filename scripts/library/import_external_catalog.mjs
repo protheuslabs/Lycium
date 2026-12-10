@@ -228,7 +228,7 @@ function createSupabaseClient(baseUrl, key, fetchImpl = fetch) {
 export async function importExternalPublication(config, { client, origin = ORIGIN, verify = verifyExternalPdfUrl } = {}) {
   const checkedConfig = validateConfig(config);
   const verification = await verify(checkedConfig.edition.externalUrl, { origin });
-  if (verification.classification !== "external_range") {
+  if (!["external_range", "external_full"].includes(verification.classification)) {
     return { publicationId: config.publicationId, status: "skipped", verification };
   }
   if (!client) throw new Error("A database client is required to import a verified publication.");
@@ -278,7 +278,7 @@ if (invokedAsScript) {
     try {
       const config = validateConfig(JSON.parse(readFileSync(configPath, "utf8")));
       const verification = await verifyExternalPdfUrl(config.edition.externalUrl, { origin: ORIGIN });
-      if (verification.classification !== "external_range") {
+      if (!["external_range", "external_full"].includes(verification.classification)) {
         report.push({ publicationId: config.publicationId, status: "skipped", verification });
       } else if (args.dryRun || !args.approve) {
         report.push({ publicationId: config.publicationId, status: args.dryRun ? "dry_run_ok" : "pending_approval", verification });
