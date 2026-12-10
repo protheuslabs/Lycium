@@ -1,18 +1,17 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Search } from "lucide-react";
 import Link from "next/link";
 import CatalogFooter from "../CatalogFooter/CatalogFooter";
 import { TOOL_REGISTRY, type ToolClassification } from "./toolRegistry";
-import { filterReleaseVisible, isReleaseVisible } from "../../releaseVisibility";
+import { APPLICATION_RELEASE_METADATA, applicationStatus, filterApplications, getPublicationRecommendation, isReleaseVisible, type ApplicationCatalogSurface } from "../../releaseVisibility";
 import ToolPreview from "./ToolPreview";
 
 const SUBJECTS = ["All subjects", "Mathematics", "Chemistry", "Engineering", "Business & Finance", "Data & Analysis", "General", "Study & teaching"] as const;
 type SubjectFilter = (typeof SUBJECTS)[number];
 type ListingFilter = "all" | ToolClassification;
 const FEATURED_STUDIO_IDS = ["orvane", "molecule", "periodic-table"];
-const DISCOVERABLE_TOOL_REGISTRY = isReleaseVisible("tools") ? filterReleaseVisible(TOOL_REGISTRY, item => item.id) : [];
 const LAUNCHER_TOOLS = [
   { id: "pomodoro-timer", label: "Focus Timer" },
   { id: "flashcards", label: "Flashcards" },
@@ -35,23 +34,38 @@ export default function ToolsPage() {
   const [subject, setSubject] = useState<SubjectFilter>("All subjects");
   const [classification, setClassification] = useState<ListingFilter>("all");
   const [query, setQuery] = useState("");
+  const [catalogView, setCatalogView] = useState<"public" | "experimental" | "development">("public");
+
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get("catalog");
+    if (requested === "experimental") setCatalogView("experimental");
+    else if (requested === "development" && process.env.NODE_ENV !== "production") setCatalogView("development");
+  }, []);
 
   const normalizedQuery = query.trim().toLowerCase();
-  const matches = useMemo(() => DISCOVERABLE_TOOL_REGISTRY.filter(item => {
+  const catalogEntries = useMemo(() => {
+    if (catalogView === "development") return [...TOOL_REGISTRY];
+    if (!isReleaseVisible("tools")) return [];
+    if (catalogView === "experimental") return filterApplications(TOOL_REGISTRY, item => item.id, "experimentalCatalog");
+    return filterApplications(TOOL_REGISTRY, item => item.id, "toolsPage");
+  }, [catalogView]);
+  const searchSurface: ApplicationCatalogSurface = catalogView === "development" ? "development" : catalogView === "experimental" ? "experimentalCatalog" : "search";
+  const searchEntries = useMemo(() => catalogView === "development" ? [...TOOL_REGISTRY] : !isReleaseVisible("tools") ? [] : filterApplications(TOOL_REGISTRY, item => item.id, searchSurface), [catalogView, searchSurface]);
+  const matches = useMemo(() => (normalizedQuery ? searchEntries : catalogEntries).filter(item => {
     const matchesSubject = subject === "All subjects" || subjectsForTool(item.subject).includes(subject);
     const matchesType = classification === "all" || item.classification === classification;
     const matchesQuery = !normalizedQuery || `${item.name} ${item.description} ${item.subject}`.toLowerCase().includes(normalizedQuery);
     return matchesSubject && matchesType && matchesQuery;
-  }), [classification, normalizedQuery, subject]);
+  }), [catalogEntries, classification, normalizedQuery, searchEntries, subject]);
 
   const visibleFeatured = FEATURED_STUDIO_IDS
-    .map(id => DISCOVERABLE_TOOL_REGISTRY.find(item => item.id === id))
+    .map(id => catalogEntries.find(item => item.id === id))
     .filter((item): item is (typeof TOOL_REGISTRY)[number] => Boolean(item && matches.some(match => match.id === item.id)));
 
-  const showQuickAccess = classification === "all" && subject === "All subjects" && !normalizedQuery;
+  const showQuickAccess = catalogView === "public" && classification === "all" && subject === "All subjects" && !normalizedQuery;
   const launcherTools = LAUNCHER_TOOLS.map(launcher => ({
     ...launcher,
-    tool: DISCOVERABLE_TOOL_REGISTRY.find(item => item.id === launcher.id),
+    tool: catalogEntries.find(item => item.id === launcher.id),
   })).filter((item): item is typeof item & { tool: (typeof TOOL_REGISTRY)[number] } => Boolean(item.tool));
   const groupedTools = SUBJECTS.slice(1).map(group => ({
     name: group,
@@ -65,6 +79,11 @@ export default function ToolsPage() {
           <p className="tools-launcher-kicker">LYCIUM</p>
           <h1 id="tools-launcher-title" className="learner-display-heading">Everything you need to study.</h1>
           <p className="tools-launcher-description">Free calculators, scientific simulations, flashcards, focus timers, and academic tools. All in one place.</p>
+          <nav aria-label="Application catalog views">
+            <Link href="/tools" aria-current={catalogView === "public" ? "page" : undefined}>Published</Link>{" · "}
+            <Link href="/tools?catalog=experimental" aria-current={catalogView === "experimental" ? "page" : undefined}>Experimental</Link>
+            {process.env.NODE_ENV !== "production" && <>{" · "}<Link href="/tools?catalog=development" aria-current={catalogView === "development" ? "page" : undefined}>Development catalog</Link></>}
+          </nav>
           <label className="tools-directory-search tools-page-search">
             <Search size={17} aria-hidden="true" />
             <input type="search" aria-label="Search tools" placeholder="Find a study tool…" value={query} onChange={event => setQuery(event.target.value)} />
@@ -86,6 +105,15 @@ export default function ToolsPage() {
             </Link>)}
           </div>
         </section>}
+
+        {catalogView === "development" && <details className="tools-publication-review">
+          <summary>Publication review recommendations ({TOOL_REGISTRY.length})</summary>
+          <p>Recommendations are evidence prompts for human review. They never change publication status automatically.</p>
+          <ul>{TOOL_REGISTRY.map(item => {
+            const recommendation = getPublicationRecommendation(item.id, APPLICATION_RELEASE_METADATA);
+            return <li key={item.id}><strong>{item.name}</strong>: {applicationStatus(item.id, APPLICATION_RELEASE_METADATA)}; recommended {recommendation.recommendedStatus}. {recommendation.reasons[0]}</li>;
+          })}</ul>
+        </details>}
 
         <section className="tools-explore-section" aria-labelledby="tools-explore-title">
           <div className="tools-section-heading tools-explore-heading">

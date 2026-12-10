@@ -57,6 +57,9 @@ import { ReadingTrackerUtility } from "./ReadingTrackerUtility";
 import { TextExpanderUtility } from "./TextExpanderUtility";
 import { DailyJournalUtility } from "./DailyJournalUtility";
 import { DevEncodingUtility } from "./DevEncodingUtility";
+import { RoutineBuilderUtility } from "./RoutineBuilderUtility";
+import { MealPlannerUtility } from "./MealPlannerUtility";
+import { InvoiceStudioUtility } from "./InvoiceStudioUtility";
 
 export type UtilityComponentProps = {
   initialInput?: string;
@@ -174,6 +177,9 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "text-expander", name: "Text Expander", description: "Create, search, and copy reusable text snippets and email templates locally.", subject: "Study & Teaching", route: "/utilities/text-expander", icon: FileText, component: TextExpanderUtility, recommendations: ["writing-clarity"] },
   { id: "daily-journal", name: "Daily Journal", description: "Write daily reflection entries with optional prompts, stored locally by date.", subject: "Study & Teaching", route: "/utilities/daily-journal", icon: BookOpen, component: DailyJournalUtility, recommendations: ["planner"] },
   { id: "dev-encoding", name: "UUID, Base64 & Timestamp Suite", description: "Generate UUID v4s, encode/decode Base64 and URLs, and convert Unix timestamps.", subject: "General", route: "/utilities/dev-encoding", icon: Code2, component: DevEncodingUtility, recommendations: ["json-studio"] },
+  { id: "routine-builder", name: "Routine Builder", description: "Build reusable morning, study, and evening routines with step durations.", subject: "Study & Teaching", route: "/utilities/routine-builder", icon: CheckSquare, component: RoutineBuilderUtility, recommendations: ["pomodoro", "planner"] },
+  { id: "meal-planner", name: "Meal & Grocery Planner", description: "Plan weekly meals and manage your grocery checklist locally.", subject: "General", route: "/utilities/meal-planner", icon: CheckSquare, component: MealPlannerUtility, recommendations: ["checklist-builder"] },
+  { id: "invoice-studio", name: "Invoice Studio", description: "Create clean invoices with line items, tax calculation, and print-to-PDF export.", subject: "Business & Finance", route: "/utilities/invoice-studio", tileSize: "standard", icon: FileSpreadsheet, component: InvoiceStudioUtility, recommendations: ["expense-splitter"] },
 ];
 
 export function getUtility(id: string): UtilityEntry | undefined {
