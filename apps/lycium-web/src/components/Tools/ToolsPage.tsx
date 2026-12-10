@@ -5,12 +5,14 @@ import { ArrowRight, Search } from "lucide-react";
 import Link from "next/link";
 import CatalogFooter from "../CatalogFooter/CatalogFooter";
 import { TOOL_REGISTRY, type ToolClassification } from "./toolRegistry";
+import { filterReleaseVisible, isReleaseVisible } from "../../releaseVisibility";
 import ToolPreview from "./ToolPreview";
 
 const SUBJECTS = ["All subjects", "Mathematics", "Chemistry", "Engineering", "Business & Finance", "Data & Analysis", "General", "Study & teaching"] as const;
 type SubjectFilter = (typeof SUBJECTS)[number];
 type ListingFilter = "all" | ToolClassification;
 const FEATURED_STUDIO_IDS = ["orvane", "molecule", "periodic-table"];
+const DISCOVERABLE_TOOL_REGISTRY = isReleaseVisible("tools") ? filterReleaseVisible(TOOL_REGISTRY, item => item.id) : [];
 const LAUNCHER_TOOLS = [
   { id: "pomodoro-timer", label: "Focus Timer" },
   { id: "flashcards", label: "Flashcards" },
@@ -38,7 +40,7 @@ export default function ToolsPage() {
   }, []);
 
   const normalizedQuery = query.trim().toLowerCase();
-  const matches = useMemo(() => TOOL_REGISTRY.filter(item => {
+  const matches = useMemo(() => DISCOVERABLE_TOOL_REGISTRY.filter(item => {
     const matchesSubject = subject === "All subjects" || subjectsForTool(item.subject).includes(subject);
     const matchesType = classification === "all" || item.classification === classification;
     const matchesQuery = !normalizedQuery || `${item.name} ${item.description} ${item.subject}`.toLowerCase().includes(normalizedQuery);
@@ -46,13 +48,13 @@ export default function ToolsPage() {
   }), [classification, normalizedQuery, subject]);
 
   const visibleFeatured = FEATURED_STUDIO_IDS
-    .map(id => TOOL_REGISTRY.find(item => item.id === id))
+    .map(id => DISCOVERABLE_TOOL_REGISTRY.find(item => item.id === id))
     .filter((item): item is (typeof TOOL_REGISTRY)[number] => Boolean(item && matches.some(match => match.id === item.id)));
 
   const showQuickAccess = classification === "all" && subject === "All subjects" && !normalizedQuery;
   const launcherTools = LAUNCHER_TOOLS.map(launcher => ({
     ...launcher,
-    tool: TOOL_REGISTRY.find(item => item.id === launcher.id),
+    tool: DISCOVERABLE_TOOL_REGISTRY.find(item => item.id === launcher.id),
   })).filter((item): item is typeof item & { tool: (typeof TOOL_REGISTRY)[number] } => Boolean(item.tool));
   const groupedTools = SUBJECTS.slice(1).map(group => ({
     name: group,
@@ -103,14 +105,48 @@ export default function ToolsPage() {
           </div>
 
           {groupedTools.length > 0 ? <div className="tools-subject-groups">
-            {groupedTools.map(group => <section className="tools-subject-group" key={group.name} aria-labelledby={`tools-subject-${group.name.replaceAll(/[^a-z0-9]+/gi, "-").toLowerCase()}`}>
-              <header><h3 id={`tools-subject-${group.name.replaceAll(/[^a-z0-9]+/gi, "-").toLowerCase()}`}>{group.name}</h3><span>{group.tools.length} {group.tools.length === 1 ? "tool" : "tools"}</span></header>
-              <div className="tools-compact-grid">{group.tools.map(item => <Link href={item.route} className="tools-compact-card" key={item.id}>
-                <span className="tools-compact-icon"><item.icon size={17} aria-hidden="true" /></span>
-                <span className="tools-compact-copy"><strong>{item.name}</strong><span>{item.description}</span><small>{item.classification === "studio" ? "Studio" : "Utility"}</small></span>
-                <ArrowRight className="tools-compact-arrow" size={15} aria-hidden="true" />
-              </Link>)}</div>
-            </section>)}
+            {groupedTools.map(group => {
+              const rank = { expanded: 0, standard: 1, compact: 2 } as const;
+              const sorted = [...group.tools].sort((a, b) => rank[a.tileSize] - rank[b.tileSize]);
+              return (
+                <section className="tools-subject-group" key={group.name} aria-labelledby={`tools-subject-${group.name.replaceAll(/[^a-z0-9]+/gi, "-").toLowerCase()}`}>
+                  <header><h3 id={`tools-subject-${group.name.replaceAll(/[^a-z0-9]+/gi, "-").toLowerCase()}`}>{group.name}</h3><span>{group.tools.length} {group.tools.length === 1 ? "tool" : "tools"}</span></header>
+                  <div className="tools-bento-grid">{sorted.map(item => {
+                    if (item.tileSize === "expanded") {
+                      return (
+                        <Link href={item.route} className="tools-tile tools-tile-expanded" data-tile-size="expanded" key={item.id}>
+                          <ToolPreview id={item.id} />
+                          <div className="tools-tile-expanded-body">
+                            <div className="tools-tile-expanded-head">
+                              <span className="tools-compact-icon"><item.icon size={17} aria-hidden="true" /></span>
+                              <strong>{item.name}</strong>
+                              <small>{item.classification === "studio" ? "Studio" : "App"}</small>
+                            </div>
+                            <p>{item.description}</p>
+                            <span className="tools-tile-cta">Open workspace <ArrowRight size={14} aria-hidden="true" /></span>
+                          </div>
+                        </Link>
+                      );
+                    }
+                    if (item.tileSize === "standard") {
+                      return (
+                        <Link href={item.route} className="tools-tile tools-tile-standard" data-tile-size="standard" key={item.id}>
+                          <span className="tools-compact-icon"><item.icon size={17} aria-hidden="true" /></span>
+                          <span className="tools-compact-copy"><strong>{item.name}</strong><span>{item.description}</span></span>
+                          <ArrowRight className="tools-compact-arrow" size={15} aria-hidden="true" />
+                        </Link>
+                      );
+                    }
+                    return (
+                      <Link href={item.route} className="tools-tile tools-tile-compact" data-tile-size="compact" key={item.id} title={item.description}>
+                        <span className="tools-compact-icon"><item.icon size={16} aria-hidden="true" /></span>
+                        <strong>{item.name}</strong>
+                      </Link>
+                    );
+                  })}</div>
+                </section>
+              );
+            })}
           </div> : <p className="tools-no-results">No tools match these filters.</p>}
         </section>
       </main>

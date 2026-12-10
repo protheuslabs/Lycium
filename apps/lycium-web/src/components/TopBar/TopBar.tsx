@@ -7,6 +7,7 @@ import Modal from "../Modal/Modal";
 import SiteSearch from "./SiteSearch";
 import SiteOptions from "./SiteOptions";
 import QuickToolsLauncher from "../Utilities/QuickToolsLauncher";
+import { filterReleaseVisible, isReleaseVisible } from "../../releaseVisibility";
 import { ASSESSMENTS_PATH, COURSE_CATALOG_PATH, DASHBOARD_PATH, LIBRARY_PATH, LYCIUM_ROUTE_ROOT, PRACTICE_PATH, TOOLS_PATH } from "../../utils/courseRouting";
 import type { LyciumAccountAuth, RouteInfo } from "../../courseTypes";
 
@@ -20,13 +21,13 @@ type TopBarProps = {
 export default function TopBar({ onOpenCatalog, onOpenSettings, currentPage, auth }: TopBarProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const navigation = [
-    { label: "Courses", ariaLabel: "Courses", href: COURSE_CATALOG_PATH, active: currentPage === "home" || currentPage === "directory", icon: Library },
-    { label: "Library", ariaLabel: "Library", href: LIBRARY_PATH, active: currentPage === "library", icon: BookOpen },
-    { label: "Practice", ariaLabel: "Practice", href: PRACTICE_PATH, active: currentPage === "practice", icon: NotebookPen },
-    { label: "Assessments", ariaLabel: "Assessments", href: ASSESSMENTS_PATH, active: currentPage === "assessments", icon: ClipboardCheck },
-    { label: "Tools", ariaLabel: "Tools", href: TOOLS_PATH, active: currentPage === "tools", icon: Wrench },
-  ];
+  const navigation = filterReleaseVisible([
+    { id: "courses", label: "Courses", ariaLabel: "Courses", href: COURSE_CATALOG_PATH, active: currentPage === "home" || currentPage === "directory", icon: Library },
+    { id: "library", label: "Library", ariaLabel: "Library", href: LIBRARY_PATH, active: currentPage === "library", icon: BookOpen },
+    { id: "practice", label: "Practice", ariaLabel: "Practice", href: PRACTICE_PATH, active: currentPage === "practice", icon: NotebookPen },
+    { id: "assessments", label: "Assessments", ariaLabel: "Assessments", href: ASSESSMENTS_PATH, active: currentPage === "assessments", icon: ClipboardCheck },
+    { id: "tools", label: "Tools", ariaLabel: "Tools", href: TOOLS_PATH, active: currentPage === "tools", icon: Wrench },
+  ], item => item.id);
   const openCatalog = (event: MouseEvent<HTMLAnchorElement>) => {
     if (onOpenCatalog && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
       event.preventDefault();
@@ -56,9 +57,9 @@ export default function TopBar({ onOpenCatalog, onOpenSettings, currentPage, aut
           <div className="top-bar-search"><SiteSearch /></div>
           <div className="top-bar-actions">
             <button className="top-bar-tool top-bar-search-toggle" type="button" aria-label="Search courses" aria-haspopup="dialog" onClick={() => setIsSearchOpen(true)} title="Search courses"><Search size={21} aria-hidden="true" /></button>
-            <Link href={DASHBOARD_PATH} className="top-bar-tool" aria-label="Dashboard" title="Dashboard" aria-current={currentPage === "learning" ? "page" : undefined}>
+            {isReleaseVisible("dashboard") && <Link href={DASHBOARD_PATH} className="top-bar-tool" aria-label="Dashboard" title="Dashboard" aria-current={currentPage === "learning" ? "page" : undefined}>
               <LayoutDashboard size={19} aria-hidden="true" />
-            </Link>
+            </Link>}
             <QuickToolsLauncher className="top-bar-tool" />
             {auth && !auth.restoring && <SiteOptions onOpenSettings={onOpenSettings} auth={auth} />}
           </div>
