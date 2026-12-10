@@ -115,31 +115,31 @@ export default function ToolsPage() {
                     if (item.tileSize === "expanded") {
                       return (
                         <Link href={item.route} className="tools-tile tools-tile-expanded" data-tile-size="expanded" key={item.id}>
-                          <ToolPreview id={item.id} />
                           <div className="tools-tile-expanded-body">
                             <div className="tools-tile-expanded-head">
-                              <span className="tools-compact-icon"><item.icon size={17} aria-hidden="true" /></span>
+                              <span className="tools-compact-icon"><item.icon size={15} aria-hidden="true" /></span>
                               <strong>{item.name}</strong>
-                              <small>{item.classification === "studio" ? "Studio" : "App"}</small>
+                              <small>Studio</small>
                             </div>
                             <p>{item.description}</p>
-                            <span className="tools-tile-cta">Open workspace <ArrowRight size={14} aria-hidden="true" /></span>
+                            <span className="tools-tile-cta">Open <ArrowRight size={13} aria-hidden="true" /></span>
                           </div>
+                          <ToolPreview id={item.id} />
                         </Link>
                       );
                     }
                     if (item.tileSize === "standard") {
                       return (
                         <Link href={item.route} className="tools-tile tools-tile-standard" data-tile-size="standard" key={item.id}>
-                          <span className="tools-compact-icon"><item.icon size={17} aria-hidden="true" /></span>
+                          <span className="tools-compact-icon"><item.icon size={16} aria-hidden="true" /></span>
                           <span className="tools-compact-copy"><strong>{item.name}</strong><span>{item.description}</span></span>
-                          <ArrowRight className="tools-compact-arrow" size={15} aria-hidden="true" />
+                          <ArrowRight className="tools-compact-arrow" size={14} aria-hidden="true" />
                         </Link>
                       );
                     }
                     return (
                       <Link href={item.route} className="tools-tile tools-tile-compact" data-tile-size="compact" key={item.id} title={item.description}>
-                        <span className="tools-compact-icon"><item.icon size={16} aria-hidden="true" /></span>
+                        <span className="tools-compact-icon"><item.icon size={15} aria-hidden="true" /></span>
                         <strong>{item.name}</strong>
                       </Link>
                     );
