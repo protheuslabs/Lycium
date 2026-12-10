@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(24);
+select plan(25);
 
 insert into public.source_records (id, source_kind, source_url, status)
 values
@@ -28,17 +28,19 @@ values
   ('test-public-passage', 'test-public-edition', 'test-public-node', 'chemistry', 'The limiting reactant determines theoretical yield.', 12, 'https://example.test/public', 'Test Press', '{"identifier":"CC-BY-4.0","attribution":"Test Press"}', 'published'),
   ('test-draft-passage', 'test-draft-edition', 'test-draft-node', 'private', 'Private atom content.', 2, 'https://example.test/draft', 'Test Press', '{"identifier":"CC-BY-4.0","attribution":"Test Press"}', 'draft');
 
-insert into public.library_assets (id, edition_id, content_node_id, asset_kind, storage_bucket, storage_path, media_type, content_sha256, attribution, license, access_level, status)
+insert into public.library_assets (id, edition_id, content_node_id, asset_kind, storage_bucket, storage_path, external_url, media_type, content_sha256, file_size_bytes, attribution, license, access_level, status)
 values
-  ('test-public-asset', 'test-public-edition', 'test-public-node', 'figure', 'library-public', 'test/public.png', 'image/png', repeat('a', 64), 'Test Press', '{"identifier":"CC-BY-4.0","attribution":"Test Press"}', 'public', 'published'),
-  ('test-private-asset', 'test-draft-edition', 'test-draft-node', 'original-document', 'library-private', 'test/private.pdf', 'application/pdf', repeat('b', 64), 'Test Press', '{"identifier":"CC-BY-4.0","attribution":"Test Press"}', 'restricted', 'draft');
+  ('test-public-asset', 'test-public-edition', 'test-public-node', 'figure', 'library-public', 'test/public.png', null, 'image/png', repeat('a', 64), 256, 'Test Press', '{"identifier":"CC-BY-4.0","attribution":"Test Press"}', 'public', 'published'),
+  ('test-private-asset', 'test-draft-edition', 'test-draft-node', 'original-document', 'library-private', 'test/private.pdf', null, 'application/pdf', repeat('b', 64), 512, 'Test Press', '{"identifier":"CC-BY-4.0","attribution":"Test Press"}', 'restricted', 'draft'),
+  ('test-external-original', 'test-public-edition', null, 'original-document', null, null, 'https://example.test/book.pdf', 'application/pdf', null, 4096, 'Test Press', '{"identifier":"CC-BY-4.0","attribution":"Test Press"}', 'public', 'published');
 
 set local role anon;
 select is((select count(*) from public.library_publications), 1::bigint, 'public users see only published publications');
 select is((select count(*) from public.library_editions), 1::bigint, 'public users see only published editions');
 select is((select count(*) from public.library_content_nodes), 1::bigint, 'public users see only published document nodes');
 select is((select count(*) from public.library_passages), 1::bigint, 'public users cannot read draft passages');
-select is((select count(*) from public.library_assets), 1::bigint, 'public users see only licensed assets in the public bucket');
+select is((select count(*) from public.library_assets), 2::bigint, 'public users see licensed Storage and external assets');
+select is((select external_url from public.library_assets where id = 'test-external-original'), 'https://example.test/book.pdf', 'public external asset retains its source URL');
 select throws_ok($$select * from public.source_records$$, '42501', null, 'raw source records remain server-side');
 select is((select count(*) from public.search_library('limiting reactant', null, null, false, 10, 0)), 1::bigint, 'full-text search returns the correct public edition passage');
 select is((select count(*) from public.search_library('private atom', null, null, true, 10, 0)), 0::bigint, 'search does not leak draft content');

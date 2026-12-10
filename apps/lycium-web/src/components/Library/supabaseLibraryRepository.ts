@@ -23,7 +23,11 @@ const optionalString = (row: Row, key: string) => typeof row[key] === "string" ?
 const strings = (row: Row, key: string) => Array.isArray(row[key]) ? (row[key] as unknown[]).filter((item): item is string => typeof item === "string") : [];
 const jsonObject = <T,>(row: Row, key: string): T => row[key] as T;
 const status = (value: unknown): "draft" | "published" | "restricted" => value === "draft" || value === "restricted" ? value : "published";
-const publicStoragePath = (row: Row) => `supabase:${string(row, "storage_bucket")}/${string(row, "storage_path")}`;
+const publicStoragePath = (row: Row) => {
+  const externalUrl = optionalString(row, "external_url");
+  if (externalUrl && /^https:\/\//i.test(externalUrl)) return externalUrl;
+  return `supabase:${string(row, "storage_bucket")}/${string(row, "storage_path")}`;
+};
 
 function mapPublication(row: Row, editionIds: string[] = []): LibraryPublication {
   return {

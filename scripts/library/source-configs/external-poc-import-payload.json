@@ -1,0 +1,203 @@
+{
+  "schemaVersion": "lycium-library-external-poc-v1",
+  "importedAt": "2026-12-10",
+  "binaryUpload": false,
+  "sources": [
+    {
+      "id": "library-source:publication:hefferon-linear-algebra-4e",
+      "source_kind": "publisher",
+      "source_url": "https://hefferon.net/linearalgebra/",
+      "external_identifier": null,
+      "source_version": "2020",
+      "license": {
+        "name": "CC BY 3.0 US",
+        "identifier": "CC-BY-3.0-US",
+        "url": "https://creativecommons.org/licenses/by/3.0/us/",
+        "attribution": "Jim Hefferon, Linear Algebra (4th Edition), CC BY 3.0 US. The Wikimedia Commons source file also records GFDL 1.2 or later."
+      },
+      "metadata": { "record_type": "publication", "edition": "4th Edition", "pdf_source": "Wikimedia Commons" },
+      "status": "published"
+    },
+    {
+      "id": "library-source:edition:hefferon-linear-algebra-4e-pdf",
+      "source_kind": "repository",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Jim_Hefferon_-_Linear_Algebra_%284th_Edition%29.pdf",
+      "external_identifier": null,
+      "source_version": "4th Edition (2020 PDF)",
+      "license": {
+        "name": "CC BY 3.0 US",
+        "identifier": "CC-BY-3.0-US",
+        "url": "https://creativecommons.org/licenses/by/3.0/us/",
+        "attribution": "Jim Hefferon, Linear Algebra (4th Edition), CC BY 3.0 US. The Wikimedia Commons source file also records GFDL 1.2 or later."
+      },
+      "metadata": { "record_type": "edition", "publication_id": "hefferon-linear-algebra-4e", "delivery": "external_http", "verified_at": "2026-12-10", "http_status": 206, "accept_ranges": "bytes", "cors": "access-control-allow-origin: *" },
+      "status": "published"
+    },
+    {
+      "id": "library-source:publication:siefken-ibl-linear-algebra",
+      "source_kind": "publisher",
+      "source_url": "https://siefkenj.github.io/IBLLinearAlgebra/",
+      "external_identifier": null,
+      "source_version": "2024",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Jason Siefken, Linear Algebra, copyright 2024, CC BY-SA 4.0 unless otherwise noted. Incorporated content retains its original copyright and licensing."
+      },
+      "metadata": { "record_type": "publication", "edition": "2024 PDF", "pdf_source": "Official author-hosted GitHub Raw download" },
+      "status": "published"
+    },
+    {
+      "id": "library-source:edition:siefken-ibl-linear-algebra-pdf",
+      "source_kind": "repository",
+      "source_url": "https://raw.githubusercontent.com/siefkenj/IBLLinearAlgebra/master/dist/linearalgebra-book.pdf",
+      "external_identifier": null,
+      "source_version": "2024 PDF",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Jason Siefken, Linear Algebra, copyright 2024, CC BY-SA 4.0 unless otherwise noted. Incorporated content retains its original copyright and licensing."
+      },
+      "metadata": { "record_type": "edition", "publication_id": "siefken-ibl-linear-algebra", "delivery": "external_http", "verified_at": "2026-12-10", "http_status": 206, "accept_ranges": "bytes", "cors": "access-control-allow-origin: *", "mutable_url": true },
+      "status": "published"
+    }
+  ],
+  "publications": [
+    {
+      "id": "hefferon-linear-algebra-4e",
+      "title": "Linear Algebra",
+      "subtitle": "Fourth Edition",
+      "publication_type": "textbook",
+      "authors": ["Jim Hefferon"],
+      "editors": [],
+      "publisher": "Orthogonal Publishing L3C",
+      "published_at": "2020",
+      "subjects": ["Mathematics", "Linear Algebra"],
+      "tags": ["linear algebra", "textbook", "external-http"],
+      "language": "en",
+      "source_url": "https://hefferon.net/linearalgebra/",
+      "source_record_id": "library-source:publication:hefferon-linear-algebra-4e",
+      "cover_asset_id": null,
+      "license": {
+        "name": "CC BY 3.0 US",
+        "identifier": "CC-BY-3.0-US",
+        "url": "https://creativecommons.org/licenses/by/3.0/us/",
+        "attribution": "Jim Hefferon, Linear Algebra (4th Edition), CC BY 3.0 US. The Wikimedia Commons source file also records GFDL 1.2 or later."
+      },
+      "isbn": null,
+      "external_identifiers": [],
+      "status": "published"
+    },
+    {
+      "id": "siefken-ibl-linear-algebra",
+      "title": "Linear Algebra for Inquiry-Based Learning",
+      "subtitle": "IBL Linear Algebra",
+      "publication_type": "textbook",
+      "authors": ["Jason Siefken"],
+      "editors": [],
+      "publisher": "Jason Siefken",
+      "published_at": "2024",
+      "subjects": ["Mathematics", "Linear Algebra"],
+      "tags": ["linear algebra", "inquiry-based", "external-http"],
+      "language": "en",
+      "source_url": "https://siefkenj.github.io/IBLLinearAlgebra/",
+      "source_record_id": "library-source:publication:siefken-ibl-linear-algebra",
+      "cover_asset_id": null,
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Jason Siefken, Linear Algebra, copyright 2024, CC BY-SA 4.0 unless otherwise noted. Incorporated content retains its original copyright and licensing."
+      },
+      "isbn": null,
+      "external_identifiers": [],
+      "status": "published"
+    }
+  ],
+  "editions": [
+    {
+      "id": "hefferon-linear-algebra-4e-pdf",
+      "publication_id": "hefferon-linear-algebra-4e",
+      "version": "4th Edition",
+      "published_at": "2020",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Jim_Hefferon_-_Linear_Algebra_%284th_Edition%29.pdf",
+      "source_record_id": "library-source:edition:hefferon-linear-algebra-4e-pdf",
+      "extraction_revision": 1,
+      "language": "en",
+      "academic_level": "Undergraduate",
+      "page_count": 525,
+      "import_report": { "status": "source-only", "nodeCount": 0, "passageCount": 0, "assetCount": 1, "warnings": ["No PDF binary was uploaded. PDF.js reads the source PDF directly."] },
+      "is_current": false,
+      "status": "published"
+    },
+    {
+      "id": "siefken-ibl-linear-algebra-pdf",
+      "publication_id": "siefken-ibl-linear-algebra",
+      "version": "2024 PDF",
+      "published_at": "2024",
+      "source_url": "https://raw.githubusercontent.com/siefkenj/IBLLinearAlgebra/master/dist/linearalgebra-book.pdf",
+      "source_record_id": "library-source:edition:siefken-ibl-linear-algebra-pdf",
+      "extraction_revision": 1,
+      "language": "en",
+      "academic_level": "Undergraduate",
+      "page_count": null,
+      "import_report": { "status": "source-only", "nodeCount": 0, "passageCount": 0, "assetCount": 1, "warnings": ["No PDF binary was uploaded. PDF.js reads the source PDF directly."] },
+      "is_current": false,
+      "status": "published"
+    }
+  ],
+  "assets": [
+    {
+      "id": "original-document:hefferon-linear-algebra-4e-pdf",
+      "edition_id": "hefferon-linear-algebra-4e-pdf",
+      "content_node_id": null,
+      "asset_kind": "original-document",
+      "storage_bucket": null,
+      "storage_path": null,
+      "external_url": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Jim_Hefferon_-_Linear_Algebra_%284th_Edition%29.pdf",
+      "media_type": "application/pdf",
+      "content_sha256": null,
+      "file_size_bytes": 7626685,
+      "alt": "Linear Algebra (Fourth Edition) original PDF by Jim Hefferon",
+      "caption": "Externally hosted original PDF; served directly by Wikimedia Commons.",
+      "attribution": "Jim Hefferon, Linear Algebra (4th Edition), CC BY 3.0 US. The Wikimedia Commons source file also records GFDL 1.2 or later.",
+      "license": {
+        "name": "CC BY 3.0 US",
+        "identifier": "CC-BY-3.0-US",
+        "url": "https://creativecommons.org/licenses/by/3.0/us/",
+        "attribution": "Jim Hefferon, Linear Algebra (4th Edition), CC BY 3.0 US. The Wikimedia Commons source file also records GFDL 1.2 or later."
+      },
+      "access_level": "public",
+      "source_record_id": "library-source:edition:hefferon-linear-algebra-4e-pdf",
+      "provenance": { "delivery": "external_http", "provider": "Wikimedia Commons", "verified_at": "2026-12-10", "http_status": 206, "range_supported": true, "cors": true },
+      "status": "published"
+    },
+    {
+      "id": "original-document:siefken-ibl-linear-algebra-pdf",
+      "edition_id": "siefken-ibl-linear-algebra-pdf",
+      "content_node_id": null,
+      "asset_kind": "original-document",
+      "storage_bucket": null,
+      "storage_path": null,
+      "external_url": "https://raw.githubusercontent.com/siefkenj/IBLLinearAlgebra/master/dist/linearalgebra-book.pdf",
+      "media_type": "application/pdf",
+      "content_sha256": null,
+      "file_size_bytes": 2165856,
+      "alt": "Linear Algebra for Inquiry-Based Learning original PDF by Jason Siefken",
+      "caption": "Externally hosted original PDF; served directly by GitHub Raw.",
+      "attribution": "Jason Siefken, Linear Algebra, copyright 2024, CC BY-SA 4.0 unless otherwise noted. Incorporated content retains its original copyright and licensing.",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Jason Siefken, Linear Algebra, copyright 2024, CC BY-SA 4.0 unless otherwise noted. Incorporated content retains its original copyright and licensing."
+      },
+      "access_level": "public",
+      "source_record_id": "library-source:edition:siefken-ibl-linear-algebra-pdf",
+      "provenance": { "delivery": "external_http", "provider": "GitHub Raw", "verified_at": "2026-12-10", "http_status": 206, "range_supported": true, "cors": true, "mutable_url": true },
+      "status": "published"
+    }
+  ]
+}

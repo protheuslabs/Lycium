@@ -27,3 +27,43 @@ The `ResolvedDocumentSource` interface is designed to support:
 - Local browser caching (Cache API / IndexedDB) and selective full-text indexing.
 - On-demand promotion of external publications into managed, course-ready editions.
 - Additional formats (EPUB) and authorized decentralized delivery.
+
+## 4. Live Endpoint Verification Log (2026-12-09)
+
+- `https://assets.openstax.org/oscms-prodcms/media/documents/CalculusVolume1-OP_s2c2Z5d.pdf` — `HTTP/2 403` (`content-type: application/xml`). Outdated/restricted direct asset key; requires resolving current OpenStax CMS asset URLs.
+- `https://library.oapen.org/bitstream/handle/20.500.12657/30789/642886.pdf` — `HTTP/2 403` (`content-type: text/html`). Blocked by upstream bot/access protection on direct `HEAD` probe.
+- **Status at that time:** External streaming remained **unverified** in production until a live CORS + `Accept-Ranges: bytes` PDF endpoint was confirmed and imported into Supabase `library_assets.external_url`. The follow-up PoC is recorded below.
+
+## 5. Verified External Range Delivery Endpoints (2026-12-10)
+
+| Source | URL | Status | Content-Type | Size | Range / CORS | Classification |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Wikimedia Commons** | `https://upload.wikimedia.org/wikipedia/commons/a/a3/Jim_Hefferon_-_Linear_Algebra_%284th_Edition%29.pdf` | `HTTP/2 206` | `application/pdf` | 7,626,685 B | `accept-ranges: bytes`, `access-control-allow-origin: *`, exposes `Content-Range` & `Content-Length` | **Verified external range delivery** |
+| **GitHub Raw** | `https://raw.githubusercontent.com/siefkenj/IBLLinearAlgebra/master/dist/linearalgebra-book.pdf` | `HTTP/2 206` | `application/octet-stream` | 2,165,856 B | `accept-ranges: bytes`, `access-control-allow-origin: *`, `content-range: bytes 0-1023/2165856` | **Verified external range delivery** |
+
+## 6. Hosted External PDF Proof of Concept (2026-12-10)
+
+### Source and license review
+
+- **Hefferon, Linear Algebra (Fourth Edition):** The exact Commons file page identifies Jim Hefferon, the fourth edition, 525 pages, 7,626,685 bytes, and licenses the file under CC BY 3.0 US and GFDL 1.2 or later. Because this configuration points at the Commons-hosted copy, the catalog license uses the Commons file's CC BY 3.0 US terms; attribution retains the additional GFDL notice. ([Commons file record](https://commons.wikimedia.org/wiki/File:Jim_Hefferon_-_Linear_Algebra_(4th_Edition).pdf); [Hefferon's edition page](https://hefferon.net/linearalgebra/)).
+- **Siefken, Linear Algebra for Inquiry-Based Learning:** The author's book page identifies the PDF and CC BY-SA 4.0 terms. The front matter describes the 2024 copyright and says embedded third-party content may retain its own terms. The catalog attribution carries this exception forward. The external PDF is served from GitHub's mutable `master` branch; pin a commit or stable release before treating this as a durable source. ([Author's book page](https://siefkenj.github.io/IBLLinearAlgebra/); [front matter](https://siefkenj.github.io/IBLLinearAlgebra/assets/textbook/frontmatter-4.html)).
+- Direct metadata configs: `scripts/library/source-configs/hefferon-linear-algebra-4e-external.json` and `scripts/library/source-configs/siefken-ibl-linear-algebra-external.json`. Idempotent payload: `scripts/library/source-configs/external-poc-import-payload.json`.
+
+### Schema and import
+
+- Checked repository-root `.env.supabase.local` and `apps/lycium-web/.env*`; no local Supabase import credentials were available. No key was requested, emitted, committed, or placed in frontend configuration. The metadata-only payload was executed through the connected Supabase integration against the established Lycium project.
+- Schema review found that `library_assets.external_url` existed, but the public-asset check constraint and RLS policy only admitted assets in `library-public` storage. Added migrations `20261210000100_library_public_external_asset_delivery.sql` and `20261210000101_library_public_external_asset_read.sql`: published external assets are publicly readable only when their URL is HTTPS and storage bucket/path are null. Existing publication/edition status checks remain in force. External URLs are delivery metadata, not access control.
+- Imported/upserted two publications, two editions, two public PDF assets, and four source records using stable IDs; both editions were promoted as current. No PDF binaries were uploaded. Repeated the same payload: counts remained 2 publications, 2 editions, 2 assets, and 4 source records, with both editions current.
+- Storage was unchanged by both imports: 6 objects, 42,589,601 total bytes; 1 PDF object, 42,160,930 bytes. Thus the POC consumed no additional PDF storage.
+
+### Production browser verification
+
+- Production Library (`https://protheuslabs.github.io/Lycium/library/`) lists both additions as **Original PDF** and shows five total titles. The published asset query returns the external records.
+- Opened the Siefken record in the production reader. PDF.js rendered page 1 and exposed 284 pages; the page text and vector diagrams were visible. Changed the page number to 12, bookmarked page 12, returned to the catalog, and reopened from Continue Reading. It restored page 12 and the bookmark remained present. The Hefferon record was also opened in Original PDF mode in production; its PDF.js view rendered page 1 of 525 with extracted text.
+- Independent external endpoint probes verified `Range: bytes=0-1023` received `206 Partial Content` and the expected `Content-Range` totals for both sources (table above). The production page loaded the external PDFs directly through PDF.js; no Lycium storage URL was used for those documents. The interactive DevTools session did not yield a reliable per-request production transferred-byte total or capture of the browser's exact `Range` header. Therefore production-browser range-header details and actual transferred byte totals remain **unverified**; the provider range probes are verified.
+- Progress and bookmarks are saved in this browser's Library state (the UI labels the history “Saved on this browser”); cross-device persistence was not tested. Reopen restored the tested Siefken PDF position.
+
+### Implementation notes and limitations
+
+- Updated the asset URL resolver so a valid external HTTPS URL is returned directly and not rewritten as a Supabase Storage path; added a repository test for external URL and byte-size mapping. This client code change is in the workspace and must be included in the deployed build for the behavior to remain available after the next app deployment.
+- This is a POC with third-party availability, bandwidth, and CORS subject to change. Commons supports byte ranges and CORS for the tested file. GitHub Raw currently supports ranges and CORS but its `master` URL is mutable. Reverify both endpoints before relying on them operationally.

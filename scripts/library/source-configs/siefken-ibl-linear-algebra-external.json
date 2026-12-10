@@ -1,0 +1,23 @@
+{
+  "publicationId": "siefken-ibl-linear-algebra",
+  "title": "Linear Algebra for Inquiry-Based Learning",
+  "subtitle": "IBL Linear Algebra",
+  "authors": ["Jason Siefken"],
+  "publisher": "Jason Siefken",
+  "subjects": ["Mathematics", "Linear Algebra"],
+  "tags": ["linear algebra", "inquiry-based", "external-http"],
+  "sourceUrl": "https://github.com/siefkenj/IBLLinearAlgebra",
+  "license": {
+    "name": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "attribution": "Jason Siefken, Linear Algebra, copyright 2024, CC BY-SA 4.0 unless otherwise noted. Incorporated content retains its original copyright and licensing."
+  },
+  "edition": {
+    "id": "siefken-ibl-linear-algebra-pdf",
+    "version": "2024 PDF",
+    "publishedAt": "2024",
+    "language": "en",
+    "externalUrl": "https://raw.githubusercontent.com/siefkenj/IBLLinearAlgebra/master/dist/linearalgebra-book.pdf",
+    "fileSizeBytes": 2165856
+  }
+}
