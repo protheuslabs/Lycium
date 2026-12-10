@@ -46,8 +46,28 @@ async function verifyWith(fetchImpl, init = {}) {
 }
 
 {
+  let sawRange = false;
+  const result = await verifyWith(async (_url, init) => {
+    sawRange = Boolean(init.headers.Range);
+    return pdfResponse({ status: 200, contentRange: "", headers: { "accept-ranges": "none" } });
+  }, { requestRange: false });
+  assert.equal(sawRange, false);
+  assert.equal(result.classification, "external_full");
+  assert.equal(result.requestedRange, null);
+}
+
+{
   const result = await verifyWith(async () => pdfResponse({ contentRange: "bytes 1-8/100" }));
   assert.equal(result.classification, "incompatible");
+}
+
+{
+  const client = { async upsert() {}, async verify() {}, async publish() {} };
+  const result = await importExternalPublication(config, {
+    client,
+    verify: async () => ({ classification: "external_full", finalUrl: config.edition.externalUrl, status: 200, returnedBytes: 1024, rangeObserved: false, allowOrigin: "*", browserRenderingVerified: false }),
+  });
+  assert.equal(result.status, "imported");
 }
 
 {

@@ -79,3 +79,11 @@ Automated regression coverage passes for partial responses, ignored ranges, malf
 
 - Updated the asset URL resolver so a valid external HTTPS URL is returned directly and not rewritten as a Supabase Storage path; added a repository test for external URL and byte-size mapping. This client code change is in the workspace and must be included in the deployed build for the behavior to remain available after the next app deployment.
 - This is a POC with third-party availability, bandwidth, and CORS subject to change. Commons supports byte ranges and CORS for the tested file. GitHub Raw currently supports ranges and CORS but its `master` URL is mutable. Reverify both endpoints before relying on them operationally.
+
+## Full-file external delivery and licensing review (2026-12-10)
+
+External delivery is not synonymous with range support. A browser-readable ordinary GET (`200`, valid PDF signature, and compatible CORS) is sufficient to classify a source as technically eligible for `external_full`; Lycium does not store or proxy the file. Missing `Access-Control-Expose-Headers` may prevent JavaScript from observing `Content-Range` without preventing ordinary CORS retrieval. Missing `Access-Control-Allow-Origin` is a different, blocking condition for PDF.js cross-origin fetches.
+
+PDF.js checks whether `Content-Length`, `Accept-Ranges: bytes`, and compatible encoding are visible before enabling HTTP range loading. If the required capability headers are hidden, PDF.js falls back to a full fetch. The existing Lycium viewer leaves `disableRange` unset (default false), so this fallback is automatic. An explicit per-source `disableRange: true` can document/force a full-file policy, but cannot fix CORS. Keep technical delivery, license clearance, and actual PDF.js rendering separately recorded.
+
+Do not apply a blanket license to all OpenStax titles. Current OpenStax help/FAQ pages describe the library as CC BY-NC-SA, while some older title-specific PDF pages state CC BY 4.0. Verify the exact edition, the file's own license notice, and current provider policy before marking an asset license-cleared. The current measured provider results and OTL resolver findings are in [provider compatibility matrix](provider-compatibility-matrix.md).

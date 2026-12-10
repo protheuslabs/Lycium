@@ -110,14 +110,22 @@ export async function probeOtlCandidates(batch, { origin = DEFAULT_ORIGIN, verif
     const direct = candidate.formats.filter((format) => format.delivery === "probe_required");
     const probes = [];
     for (const format of direct) {
-      const result = await verify(format.url, { origin });
-      probes.push({ url: format.url, classification: result.classification, status: result.status ?? null, contentRangeExposed: result.contentRangeExposed ?? false, browserRenderingVerified: false });
+      const rangeResult = await verify(format.url, { origin, requestRange: true });
+      probes.push({ mode: "range", url: format.url, ...rangeResult, browserRenderingVerified: false });
+      if (rangeResult.classification !== "external_range" || !rangeResult.contentRangeExposed) {
+        const fullResult = await verify(format.url, { origin, requestRange: false });
+        probes.push({ mode: "full", url: format.url, ...fullResult, browserRenderingVerified: false });
+      }
     }
     const licenseClear = candidate.licenseVerified === true;
-    const deliveryClear = probes.some((probe) => probe.classification === "external_range" && probe.contentRangeExposed);
+    const deliveryClear = probes.some((probe) =>
+      (probe.classification === "external_range" && probe.contentRangeExposed) ||
+      probe.classification === "external_full"
+    );
     const blockers = [];
-    if (!licenseClear) blockers.push(candidate.licenseReview);
-    else if (!licenseClear) blockers.push("exact license URL/version has not been independently verified");
+    if (!licenseClear) blockers.push(candidate.licenseReview === "license_details_required"
+      ? "Exact license URL/version has not been independently verified"
+      : candidate.licenseReview);
     if (!deliveryClear) blockers.push(probes.length ? "no direct PDF passed range plus CORS-exposure checks" : "no direct PDF URL listed");
     results.push({ ...candidate, probes, importEligible: licenseClear && deliveryClear, importBlockers: blockers });
   }

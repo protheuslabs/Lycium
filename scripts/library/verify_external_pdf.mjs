@@ -34,9 +34,11 @@ async function boundedRequest(url, { origin, timeoutMs, range, fetchImpl }) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
+        const headers = { Origin: origin };
+        if (range) headers.Range = range;
         response = await fetchImpl(nextUrl, {
           redirect: "manual",
-          headers: { Origin: origin, Range: range },
+          headers,
           signal: controller.signal,
         });
       } catch (error) {
@@ -105,6 +107,7 @@ export async function verifyExternalPdfUrl(url, {
   timeoutMs = 12000,
   requestedStart = 0,
   requestedEnd = 1023,
+  requestRange = true,
   fetchImpl = fetch,
 } = {}) {
   if (!isAuthorizedPublicHttpsUrl(url)) {
@@ -114,7 +117,7 @@ export async function verifyExternalPdfUrl(url, {
     return { url, classification: "incompatible", reason: "Verification origin must be a public HTTPS origin." };
   }
 
-  const range = `bytes=${requestedStart}-${requestedEnd}`;
+  const range = requestRange ? `bytes=${requestedStart}-${requestedEnd}` : null;
   try {
     const response = await boundedRequest(url, { origin: new URL(origin).origin, timeoutMs, range, fetchImpl });
     const status = response.status;
@@ -130,12 +133,13 @@ export async function verifyExternalPdfUrl(url, {
     const bytes = await readAtMost(response, requestedEnd - requestedStart + 1);
     const validPdf = new TextDecoder().decode(bytes.subarray(0, 5)) === "%PDF-";
     const parsedRange = parseContentRange(contentRangeHeader);
-    const exactRange = status === 206 && parsedRange?.start === requestedStart &&
+    const exactRange = requestRange && status === 206 && parsedRange?.start === requestedStart &&
       parsedRange.end === requestedStart + bytes.byteLength - 1 && bytes.byteLength > 0;
     const validPartial = exactRange && bytes.byteLength <= requestedEnd - requestedStart + 1;
 
     if (status === 429 || status >= 500) return { url, finalUrl, status, classification: "temporarily_unavailable", reason: `HTTP ${status}` };
     if (status !== 200 && status !== 206) return { url, finalUrl, status, classification: "incompatible", reason: `HTTP ${status}` };
+    if (!requestRange && status !== 200) return { url, finalUrl, status, classification: "incompatible", reason: "A request without Range did not return a complete HTTP 200 response." };
     if (!validPdf) return { url, finalUrl, status, contentType, classification: "incompatible", reason: "The requested bytes do not begin with a PDF signature." };
     if (!corsAllowed) return { url, finalUrl, status, allowOrigin, classification: "external_link_only", reason: "CORS does not permit the deployed Lycium origin." };
     if (status === 206 && !validPartial) return { url, finalUrl, status, contentRange: contentRangeHeader, returnedBytes: bytes.byteLength, classification: "incompatible", reason: "Partial response does not match the requested byte range." };
