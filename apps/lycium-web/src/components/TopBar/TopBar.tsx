@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type MouseEvent } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { BookOpen, ClipboardCheck, LayoutDashboard, Library, Menu, NotebookPen, Search, Wrench } from "lucide-react";
 import Link from "next/link";
 import Modal from "../Modal/Modal";
@@ -21,6 +21,15 @@ type TopBarProps = {
 export default function TopBar({ onOpenCatalog, onOpenSettings, currentPage, auth }: TopBarProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isStandalone, setIsStandalone] = useState(false);
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("standalone") === "1") {
+      setIsStandalone(true);
+    }
+  }, []);
+
+  if (isStandalone) return null;
   const navigation = filterReleaseVisible([
     { id: "courses", label: "Courses", ariaLabel: "Courses", href: COURSE_CATALOG_PATH, active: currentPage === "home" || currentPage === "directory", icon: Library },
     { id: "library", label: "Library", ariaLabel: "Library", href: LIBRARY_PATH, active: currentPage === "library", icon: BookOpen },
