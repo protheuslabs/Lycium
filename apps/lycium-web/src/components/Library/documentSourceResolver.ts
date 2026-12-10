@@ -33,7 +33,7 @@ export type ExternalDocumentMetadata = {
 export function resolveEditionDocumentSource(
   edition: LibraryEdition & { externalSource?: ExternalDocumentMetadata },
 ): ResolvedDocumentSource | null {
-  if (edition.externalSource?.url && /^https?:\/\//i.test(edition.externalSource.url)) {
+  if (edition.externalSource?.url && /^https:\/\//i.test(edition.externalSource.url)) {
     return {
       kind: "external_http",
       url: edition.externalSource.url,
@@ -48,7 +48,7 @@ export function resolveEditionDocumentSource(
   }
 
   if (edition.originalDocumentPath) {
-    const isExternalUrl = /^https?:\/\//i.test(edition.originalDocumentPath);
+    const isExternalUrl = /^https:\/\//i.test(edition.originalDocumentPath);
     return {
       kind: isExternalUrl ? "external_http" : "managed",
       url: isExternalUrl ? edition.originalDocumentPath : libraryAssetUrl(edition.originalDocumentPath),

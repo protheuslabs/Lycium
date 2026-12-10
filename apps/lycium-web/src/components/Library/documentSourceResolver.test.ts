@@ -61,4 +61,16 @@ describe("documentSourceResolver", () => {
     });
     expect(hasNormalizedContent(withContent)).toBe(true);
   });
+
+  it("rejects insecure plain http:// external URLs", () => {
+    const insecure = {
+      ...makeEdition(),
+      externalSource: {
+        url: "http://example.org/insecure.pdf",
+        provider: "Test",
+        format: "pdf" as const,
+      },
+    };
+    expect(resolveEditionDocumentSource(insecure)).toBeNull();
+  });
 });

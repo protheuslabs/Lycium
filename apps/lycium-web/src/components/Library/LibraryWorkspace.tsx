@@ -166,7 +166,10 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
           if (legacy && allNodes(bookEdition.content ?? []).some(node => node.id === legacy)) position = { sectionId: legacy };
         }
       } catch { /* The Library shelf stays available if browser storage is disabled. */ }
-      if (!position || !allNodes(bookEdition.content ?? []).some(node => node.id === position!.sectionId)) return [];
+      if (!position) return [];
+      const hasNode = allNodes(bookEdition.content ?? []).some(node => node.id === position!.sectionId);
+      const isMetadataOnlyPdf = position!.sectionId === "__original_pdf__" && Boolean(resolveEditionDocumentSource(bookEdition));
+      if (!hasNode && !isMetadataOnlyPdf) return [];
       const sections = allNodes(bookEdition.content ?? []).filter(node => Boolean(node.contentPath || node.blocks?.length));
       const progress = readingProgressPercent(position, sections.map(node => node.id), bookEdition.importReport.sourcePageCount);
       return [{ publication: book, edition: bookEdition, position, progress }];
@@ -266,7 +269,7 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
   }, [nodes, publication, edition, readerOpen, sectionId]);
 
   useEffect(() => {
-    if (!sectionId) { setSectionContent(null); return; }
+    if (!sectionId || sectionId === "__original_pdf__") { setSectionContent(null); return; }
     let live = true;
     setSectionLoading(true);
     libraryRepository.getSection(sectionId).then(content => { if (live) setSectionContent(content); }).catch(error => { if (live) setLoadError(error instanceof Error ? error.message : "Section content could not be loaded."); }).finally(() => { if (live) setSectionLoading(false); });

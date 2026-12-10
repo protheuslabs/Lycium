@@ -23,6 +23,8 @@ export function ExpenseSplitterUtility() {
   const [payerId, setPayerId] = useState("u1");
   const [amount, setAmount] = useState("");
   const [taxTip, setTaxTip] = useState("0");
+  const [splitAmongIds, setSplitAmongIds] = useState<string[]>(DEFAULT_PARTICIPANTS.map(p => p.id));
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [copied, setCopied] = useState("");
 
   useEffect(() => {
@@ -52,12 +54,33 @@ export function ExpenseSplitterUtility() {
     e.preventDefault();
     const val = Number(amount);
     if (!title.trim() || !(val > 0)) return;
-    setExpenses(curr => [
-      ...curr,
-      { id: `e${Date.now()}`, title: title.trim(), payerId: participants.some(p => p.id === payerId) ? payerId : participants[0]!.id, amount: val, taxTipPercent: Number(taxTip) || 0, splitAmongIds: participants.map(p => p.id) },
-    ]);
+    const validSplit = splitAmongIds.filter(id => participants.some(p => p.id === id));
+    const finalSplit = validSplit.length ? validSplit : participants.map(p => p.id);
+    const nextExpense: SplitExpense = {
+      id: editingId ?? `e${Date.now()}`,
+      title: title.trim(),
+      payerId: participants.some(p => p.id === payerId) ? payerId : participants[0]!.id,
+      amount: val,
+      taxTipPercent: Number(taxTip) || 0,
+      splitAmongIds: finalSplit,
+    };
+    setExpenses(curr =>
+      editingId ? curr.map(item => (item.id === editingId ? nextExpense : item)) : [...curr, nextExpense],
+    );
+    setEditingId(null);
     setTitle("");
     setAmount("");
+    setTaxTip("0");
+    setSplitAmongIds(participants.map(p => p.id));
+  };
+
+  const startEdit = (exp: SplitExpense) => {
+    setEditingId(exp.id);
+    setTitle(exp.title);
+    setPayerId(exp.payerId);
+    setAmount(String(exp.amount));
+    setTaxTip(String(exp.taxTipPercent ?? 0));
+    setSplitAmongIds(exp.splitAmongIds.length ? exp.splitAmongIds : participants.map(p => p.id));
   };
 
   const copySummary = async () => {
@@ -78,14 +101,30 @@ export function ExpenseSplitterUtility() {
       </div>
 
       <form onSubmit={addExpense} className="utility-list-card">
-        <strong style={{ fontSize: ".8rem" }}>Add shared expense</strong>
+        <strong style={{ fontSize: ".8rem" }}>{editingId ? "Edit shared expense" : "Add shared expense"}</strong>
         <div className="utility-subgrid">
           <label className="utility-chem-field"><span>Item</span><input aria-label="Expense description" value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Airbnb, Uber, Utilities" /></label>
           <label className="utility-chem-field"><span>Paid by</span><select aria-label="Paid by" value={payerId} onChange={e => setPayerId(e.target.value)}>{participants.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
           <label className="utility-chem-field"><span>Amount ($)</span><input aria-label="Expense amount" inputMode="decimal" value={amount} onChange={e => setAmount(e.target.value)} placeholder="45.00" /></label>
-          <label className="utility-chem-field"><span>Tax / Tip (%)</span><input aria-label="Tax or tip percentage" inputMode="decimal" value={taxTip} onChange={e => setTaxTip(e.target.value)} /></label>
+          <label className="utility-chem-field"><span>Tax/Tip (%)</span><input aria-label="Tax or tip percent" inputMode="decimal" value={taxTip} onChange={e => setTaxTip(e.target.value)} placeholder="0" /></label>
         </div>
-        <button type="submit" className="utility-primary-button">Add expense</button>
+        <div className="utility-chip-row" style={{ flexWrap: "wrap", alignItems: "center" }}>
+          <span style={{ fontSize: "0.75rem", opacity: 0.75 }}>Split among:</span>
+          {participants.map(p => (
+            <label key={p.id} className="utility-chip" style={{ display: "inline-flex", alignItems: "center", gap: 4, cursor: "pointer" }}>
+              <input
+                type="checkbox"
+                checked={splitAmongIds.includes(p.id)}
+                onChange={() => setSplitAmongIds(curr => curr.includes(p.id) ? curr.filter(id => id !== p.id) : [...curr, p.id])}
+              />
+              {p.name}
+            </label>
+          ))}
+        </div>
+        <div className="utility-row-actions">
+          <button type="submit" className="utility-primary-button">{editingId ? "Save expense" : "Add expense"}</button>
+          {editingId && <button type="button" className="utility-chip" onClick={() => { setEditingId(null); setTitle(""); setAmount(""); }}>Cancel</button>}
+        </div>
       </form>
 
       {expenses.length > 0 && (
@@ -96,7 +135,10 @@ export function ExpenseSplitterUtility() {
             return (
               <div key={exp.id} className="utility-list-row">
                 <span><strong>{exp.title}</strong> · paid by {payer} (${exp.amount.toFixed(2)}{exp.taxTipPercent ? ` + ${exp.taxTipPercent}%` : ""})</span>
-                <button type="button" className="utility-chip" onClick={() => setExpenses(curr => curr.filter(item => item.id !== exp.id))}>Remove</button>
+                <div className="utility-row-actions">
+                  <button type="button" className="utility-chip" onClick={() => startEdit(exp)}>Edit</button>
+                  <button type="button" className="utility-chip" onClick={() => setExpenses(curr => curr.filter(item => item.id !== exp.id))}>Remove</button>
+                </div>
               </div>
             );
           })}
@@ -105,6 +147,14 @@ export function ExpenseSplitterUtility() {
 
       <div className="utility-data-results">
         <div><span>Total group spending</span><strong><output aria-live="polite">{formatCurrencyCents(summary.totalCents)}</output></strong></div>
+        {summary.balances.map(b => (
+          <div key={b.id}>
+            <span>{b.name}</span>
+            <strong style={{ color: b.netCents > 0 ? "#16a34a" : b.netCents < 0 ? "#dc2626" : undefined }}>
+              {b.netCents >= 0 ? `+${formatCurrencyCents(b.netCents)}` : formatCurrencyCents(b.netCents)}
+            </strong>
+          </div>
+        ))}
       </div>
 
       <div className="utility-verdict is-reject">

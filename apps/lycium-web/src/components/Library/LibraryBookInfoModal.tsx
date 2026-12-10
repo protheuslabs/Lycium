@@ -4,6 +4,7 @@ import { useState } from "react";
 import { BookOpen, ExternalLink, Heart, X } from "lucide-react";
 import type { LibraryEdition, LibraryPublication } from "@lycium/contracts";
 import { libraryAssetUrl } from "./libraryRepository";
+import { hasNormalizedContent, resolveEditionDocumentSource } from "./documentSourceResolver";
 
 export function LibraryBookInfoModal({
   publication,
@@ -29,9 +30,10 @@ export function LibraryBookInfoModal({
     : undefined;
   const coverUrl = coverAsset ? libraryAssetUrl(coverAsset.path) : "";
   const pageCount = activeEdition?.importReport.sourcePageCount;
+  const resolvedDoc = activeEdition ? resolveEditionDocumentSource(activeEdition) : null;
   const formats = [
-    "Normalized Text",
-    ...(activeEdition?.originalDocumentPath ? ["Original PDF"] : []),
+    ...(activeEdition && hasNormalizedContent(activeEdition) ? ["Normalized Text"] : []),
+    ...(resolvedDoc ? [resolvedDoc.kind === "external_http" ? "External PDF" : "Original PDF"] : []),
   ];
 
   return (

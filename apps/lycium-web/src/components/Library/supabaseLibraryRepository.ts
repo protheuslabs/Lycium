@@ -77,7 +77,19 @@ function mapEdition(row: Row, nodes: Row[] = [], assets: Row[] = []): LibraryEdi
   return {
     id: string(row, "id"), publicationId: string(row, "publication_id"), version: string(row, "version"),
     publishedAt: optionalString(row, "published_at"), importedAt: optionalString(row, "imported_at"), sourceUrl: string(row, "source_url"),
-    originalDocumentPath: original ? publicStoragePath(original) : undefined, language: string(row, "language", "en"),
+    originalDocumentPath: original ? publicStoragePath(original) : undefined,
+    ...(original && typeof original.external_url === "string" && /^https:\/\//i.test(original.external_url)
+      ? {
+          externalSource: {
+            url: original.external_url,
+            format: "pdf" as const,
+            ...(typeof original.file_size_bytes === "number" ? { fileSizeBytes: original.file_size_bytes } : {}),
+            ...(typeof original.content_sha256 === "string" && original.content_sha256 ? { integrityHash: original.content_sha256 } : {}),
+            ...(typeof original.license === "string" && original.license ? { licenseName: original.license } : {}),
+          },
+        }
+      : {}),
+    language: string(row, "language", "en"),
     academicLevel: optionalString(row, "academic_level"), content: nestNodes(nodes), assets: mappedAssets, importReport: report,
     status: status(row.status),
   };

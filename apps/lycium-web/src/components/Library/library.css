@@ -185,7 +185,10 @@
   .library-reader-actions { gap:0; }
   .library-reader-actions button { padding:.3rem; }
   .library-reader-actions button span { display:none; }
-  .library-search-small { display:none; }
+  .library-search-small { width:36px; min-width:36px; overflow:hidden; transition:width .16s ease; }
+  .library-search-small:focus-within { width:min(38vw,150px); border-color:var(--lycium-color-accent); }
+  .library-search-small input { width:0; padding:0; }
+  .library-search-small:focus-within input { width:100%; }
   .library-reader-footer { justify-content:flex-start; }
 }
 .library-reading-progress{height:4px;background:var(--lycium-border,#d9e1eb);overflow:hidden}.library-reading-progress>span{display:block;height:100%;background:var(--lycium-accent,#315da8);transition:width .2s}.library-open-full{display:inline-flex;align-items:center;gap:5px;color:var(--lycium-accent,#315da8);font-size:.8rem;white-space:nowrap}
