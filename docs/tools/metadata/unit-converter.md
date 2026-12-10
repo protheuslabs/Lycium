@@ -5,8 +5,8 @@ classification: utility
 subject: "Science"
 route: /utilities/unit-converter
 priority: standard
-review_status: cataloged-implementation-review-pending
-last_substantive_review: not-recorded
+review_status: implementation-audited-partial-browser-review-pending
+last_substantive_review: 2026-12-10
 ---
 
 # Unit Converter
@@ -21,13 +21,13 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 
 ## External references
 
-- [Calculator.net](https://www.calculator.net/) — Study a broad, free calculator directory; compare focused task entry, explanatory assumptions, results, and related-tool navigation. Do not copy its code or descriptive text.
-- [NIST Fundamental Physical Constants](https://pml.nist.gov/cuu/Constants/index.html) — Use as an authoritative reference for constants, units, uncertainty, and adjustment/version dates; never silently present stale values as current.
+- [Calculator.net Conversion Calculator](https://www.calculator.net/conversion-calculator.html) — **Competitive benchmark and workflow reference, reviewed 2026-12-10.** Presents the currently supported units as source and destination choices grouped by measurement type. Lycium can keep the convenience of saved choices while validating that both choices still belong to a live group.
+- [NIST Guide to the SI, Appendix B.8](https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8) — **Technical reference, reviewed 2026-12-10.** Lists conversion factors with explicitly named source and destination units. Use it to check unit identity and examples, not as a software benchmark; this repair leaves the existing factors unchanged.
 
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.
-- Current implementation strengths, user-facing limitations, persistence details, and candidate code changes have not yet been individually audited; do not infer a defect from this pending status.
+- The converter supports bidirectional quantity entry and browser-local recent pairs. Before this pass, stored strings naming removed units or units outside the selected category could make the recent-pair display fail.
 
 ## Candidate first-pass improvement
 
@@ -41,14 +41,14 @@ Check whether result provenance, data version, units, and uncertainty are visibl
 
 ## Existing test coverage
 
-- `apps/lycium-web/e2e/quick-tools.spec.ts`
+- `apps/lycium-web/e2e/quick-tools.spec.ts` and `apps/lycium-web/e2e/conversion-compatibility.spec.ts`
 - `apps/lycium-web/src/components/Utilities/utilityModel.test.ts`
 
 Coverage mapping is provisional. A matching path is not proof of complete behavior coverage; inspect the tests and run the relevant subset during a substantive review.
 
 ## Improvement history
 
-No per-tool history was reconstructed before this metadata baseline. Record only meaningful, verified improvements here; include date, problem, evidence/reference, verification, remaining limit, and next candidate.
+- **2026-12-10 — Recover recent conversions with obsolete storage.** Validate both saved unit IDs against the current category and drop unsupported records while retaining working pairs and the six-pair limit. Standalone and Quick Tools use the same parser; model tests cover mismatched and retired IDs. No units or formulas changed. Next review: audit displayed conversion assumptions for affine units.
 
 ## Next review
 
