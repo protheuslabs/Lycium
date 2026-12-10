@@ -217,3 +217,27 @@
   gap: 0.25rem;
   font-size: 0.78rem;
 }
+
+/* Continuous month grid & outside-month styling */
+.planner-month-grid.is-continuous {
+  gap: 0;
+  padding: 0;
+  border-top: 1px solid var(--lycium-color-border);
+  border-left: 1px solid var(--lycium-color-border);
+}
+
+.planner-month-grid.is-continuous .planner-month-cell {
+  border: 0;
+  border-right: 1px solid var(--lycium-color-border);
+  border-bottom: 1px solid var(--lycium-color-border);
+  border-radius: 0;
+  min-height: 108px;
+}
+
+.planner-month-cell.is-outside {
+  opacity: 0.45;
+}
+
+.planner-month-cell.is-today strong {
+  color: var(--lycium-color-accent);
+}

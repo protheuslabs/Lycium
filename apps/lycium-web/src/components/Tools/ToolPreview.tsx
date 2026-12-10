@@ -12,12 +12,15 @@ export default function ToolPreview({ id }: { id: string }) {
   </div>;
 
   if (id === "molecule") return <div className="tool-entry-preview tool-molecule-preview tools-featured-preview">
-    <svg viewBox="0 0 320 160" aria-hidden="true">
-      <line x1="95" y1="80" x2="160" y2="52" stroke="var(--lycium-color-border)" strokeWidth="4" />
-      <line x1="160" y1="52" x2="225" y2="88" stroke="var(--lycium-color-border)" strokeWidth="4" />
-      <circle cx="95" cy="80" r="14" fill="#3b82f6" />
-      <circle cx="160" cy="52" r="18" fill="#ef4444" />
-      <circle cx="225" cy="88" r="14" fill="#3b82f6" />
+    <svg viewBox="0 0 300 160" aria-hidden="true">
+      <defs>
+        <radialGradient id="tool-water-oxygen" cx="34%" cy="28%" r="72%"><stop offset="0" stopColor="#fb7185"/><stop offset=".48" stopColor="#dc3545"/><stop offset="1" stopColor="#9f1d2c"/></radialGradient>
+        <radialGradient id="tool-water-hydrogen" cx="35%" cy="28%" r="72%"><stop offset="0" stopColor="#fff"/><stop offset=".58" stopColor="#dbeafe"/><stop offset="1" stopColor="#8aa4c5"/></radialGradient>
+      </defs>
+      <g className="tool-water-bonds"><line x1="129" y1="85" x2="80" y2="119"/><line x1="171" y1="85" x2="220" y2="119"/></g>
+      <circle className="tool-water-hydrogen" cx="65" cy="129" r="25"/><circle className="tool-water-hydrogen" cx="235" cy="129" r="25"/>
+      <circle className="tool-water-oxygen" cx="150" cy="69" r="43"/><ellipse className="tool-water-highlight" cx="136" cy="52" rx="13" ry="9"/>
+      <g className="tool-water-electrons"><circle cx="125" cy="18" r="3"/><circle cx="135" cy="14" r="3"/><circle cx="165" cy="14" r="3"/><circle cx="175" cy="18" r="3"/></g>
     </svg>
   </div>;
   if (id === "planner") return <div className="tool-entry-preview tools-featured-preview" aria-hidden="true">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Download, Plus, Trash2 } from "lucide-react";
 import TopBar from "../TopBar/TopBar";
 import ToolWorkspaceHeader from "../Tools/ToolWorkspaceHeader";
@@ -10,6 +10,7 @@ import {
   DEFAULT_CALENDARS,
   expandEventsForDate,
   formatHourLabel,
+  getMonthGridDates,
   getWeekDates,
   toIsoDate,
   type PlannerCalendar,
@@ -21,7 +22,20 @@ import {
 import "./planner.css";
 
 const STORAGE_KEY = "lycium-planner-studio:v1";
-const HOURS = Array.from({ length: 12 }, (_, i) => i + 7); // 7 AM - 6 PM
+const HOURS = Array.from({ length: 24 }, (_, i) => i);
+
+function toTimeInput(hourFloat: number): string {
+  const h = Math.floor(Math.max(0, Math.min(23.99, hourFloat)));
+  const m = Math.round((hourFloat - h) * 60) % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
+
+function fromTimeInput(val: string): number {
+  const [hStr, mStr] = val.split(":");
+  const h = Number(hStr) || 0;
+  const m = Number(mStr) || 0;
+  return h + m / 60;
+}
 
 export default function PlannerApp() {
   const auth = useSupabaseCourseAuth();
@@ -36,21 +50,27 @@ export default function PlannerApp() {
   const [taskDraft, setTaskDraft] = useState("");
   const [editingEvent, setEditingEvent] = useState<PlannerEvent | null>(null);
   const [dragTaskId, setDragTaskId] = useState<string | null>(null);
+  const hydratedRef = useRef(false);
+  const gridWrapRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
-      const parsed = JSON.parse(raw) as { calendars?: PlannerCalendar[]; events?: PlannerEvent[]; tasks?: PlannerTask[] };
-      if (parsed.calendars?.length) setCalendars(parsed.calendars);
-      if (Array.isArray(parsed.events)) setEvents(parsed.events);
-      if (Array.isArray(parsed.tasks)) setTasks(parsed.tasks);
+      if (raw) {
+        const parsed = JSON.parse(raw) as { calendars?: PlannerCalendar[]; events?: PlannerEvent[]; tasks?: PlannerTask[] };
+        if (parsed.calendars?.length) setCalendars(parsed.calendars);
+        if (Array.isArray(parsed.events)) setEvents(parsed.events);
+        if (Array.isArray(parsed.tasks)) setTasks(parsed.tasks);
+      }
     } catch {
       /* Optional */
     }
+    hydratedRef.current = true;
+    gridWrapRef.current?.scrollTo({ top: 8 * 54, behavior: "auto" });
   }, []);
 
   useEffect(() => {
+    if (!hydratedRef.current) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ calendars, events, tasks }));
     } catch {
@@ -222,7 +242,7 @@ export default function PlannerApp() {
           </section>
         </aside>
 
-        <main className="planner-grid-wrap">
+        <main ref={gridWrapRef} className="planner-grid-wrap">
           {(view === "week" || view === "day") && (
             <div className="planner-week-grid" style={view === "day" ? { gridTemplateColumns: "56px 1fr", minWidth: 0 } : undefined}>
               <div />
@@ -257,7 +277,7 @@ export default function PlannerApp() {
                           if (task) {
                             setEvents((curr) => [
                               ...curr,
-                              { id: `ev-${Date.now()}`, title: task.title, dateIso: iso, startHour: hour, durationHours: Math.max(0.5, task.durationMin / 60), calendarId: task.calendarId },
+                              { id: `ev-${Date.now()}`, title: task.title, dateIso: iso, startHour: hour, durationHours: Math.max(0.5, task.durationMin / 60), calendarId: task.calendarId, taskId: task.id },
                             ]);
                           }
                           setDragTaskId(null);
@@ -308,19 +328,25 @@ export default function PlannerApp() {
           )}
 
           {view === "month" && (
-            <div className="planner-month-grid">
-              {Array.from({ length: 28 }, (_, i) => {
-                const d = new Date(anchorDate.getFullYear(), anchorDate.getMonth(), i + 1);
-                const iso = toIsoDate(d);
-                const dayEvents = expandEventsForDate(events, iso).filter((ev) => visibleCalendarIds.has(ev.calendarId));
+            <div className="planner-month-grid is-continuous">
+              {["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"].map((wd) => (
+                <div key={wd} className="planner-day-header">{wd}</div>
+              ))}
+              {getMonthGridDates(anchorDate.getFullYear(), anchorDate.getMonth()).map((cell) => {
+                const dayEvents = expandEventsForDate(events, cell.iso).filter((ev) => visibleCalendarIds.has(ev.calendarId));
                 return (
-                  <div key={iso} className="planner-month-cell" onClick={() => openCreateModal(iso, 9)}>
-                    <strong>{i + 1}</strong>
+                  <div
+                    key={cell.iso}
+                    className={`planner-month-cell ${cell.inMonth ? "" : "is-outside"} ${cell.iso === todayIso ? "is-today" : ""}`}
+                    onClick={() => openCreateModal(cell.iso, 9)}
+                  >
+                    <strong>{cell.date.getDate()}</strong>
                     {dayEvents.slice(0, 3).map((ev) => (
-                      <span key={ev.id} style={{ background: calendarColor(ev.calendarId), color: "#fff", padding: "2px 5px", borderRadius: 4, fontSize: "0.7rem" }}>
+                      <span key={ev.id} style={{ background: calendarColor(ev.calendarId), color: "#fff", padding: "2px 5px", borderRadius: 4, fontSize: "0.7rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                         {ev.title}
                       </span>
                     ))}
+                    {dayEvents.length > 3 && <small style={{ opacity: 0.7 }}>+{dayEvents.length - 3} more</small>}
                   </div>
                 );
               })}
@@ -342,8 +368,22 @@ export default function PlannerApp() {
                 </select>
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "0.5rem" }}>
-                <input type="number" step="0.5" min="0" max="23" aria-label="Start hour" value={editingEvent.startHour} onChange={(e) => setEditingEvent({ ...editingEvent, startHour: Number(e.target.value) })} />
-                <input type="number" step="0.5" min="0.5" max="12" aria-label="Duration hours" value={editingEvent.durationHours} onChange={(e) => setEditingEvent({ ...editingEvent, durationHours: Number(e.target.value) })} />
+                <input
+                  type="time"
+                  aria-label="Start time"
+                  value={toTimeInput(editingEvent.startHour)}
+                  onChange={(e) => setEditingEvent({ ...editingEvent, startHour: fromTimeInput(e.target.value) })}
+                />
+                <input
+                  type="time"
+                  aria-label="End time"
+                  value={toTimeInput(editingEvent.startHour + editingEvent.durationHours)}
+                  onChange={(e) => {
+                    const endH = fromTimeInput(e.target.value);
+                    const dur = Math.max(0.25, endH - editingEvent.startHour);
+                    setEditingEvent({ ...editingEvent, durationHours: dur });
+                  }}
+                />
                 <select aria-label="Recurrence" value={editingEvent.recurrence ?? "none"} onChange={(e) => setEditingEvent({ ...editingEvent, recurrence: e.target.value as PlannerRecurrence })}>
                   <option value="none">No repeat</option>
                   <option value="daily">Daily</option>

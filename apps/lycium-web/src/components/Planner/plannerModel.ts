@@ -37,6 +37,7 @@ export type PlannerEvent = {
   location?: string;
   allDay?: boolean;
   recurrence?: PlannerRecurrence;
+  taskId?: string;
   source?: PlannerSourceRef;
 };
 
@@ -76,6 +77,17 @@ export function getWeekDates(anchor: Date): Date[] {
     const next = new Date(d);
     next.setDate(d.getDate() + i);
     return next;
+  });
+}
+
+export function getMonthGridDates(year: number, monthZeroIndexed: number): Array<{ date: Date; iso: string; inMonth: boolean }> {
+  const first = new Date(year, monthZeroIndexed, 1);
+  const startOffset = (first.getDay() + 6) % 7; // Monday = 0
+  const daysInMonth = new Date(year, monthZeroIndexed + 1, 0).getDate();
+  const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
+  return Array.from({ length: totalCells }, (_, i) => {
+    const d = new Date(year, monthZeroIndexed, 1 - startOffset + i);
+    return { date: d, iso: toIsoDate(d), inMonth: d.getMonth() === monthZeroIndexed };
   });
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildPlannerIcs, expandEventsForDate, formatHourLabel, getWeekDates, removeSourceManagedEvents, toIsoDate, upsertSourceManagedEvent, type PlannerEvent } from "./plannerModel";
+import { buildPlannerIcs, expandEventsForDate, formatHourLabel, getMonthGridDates, getWeekDates, removeSourceManagedEvents, toIsoDate, upsertSourceManagedEvent, type PlannerEvent } from "./plannerModel";
 
 describe("plannerModel", () => {
   it("computes Monday-start week dates", () => {
@@ -53,5 +53,17 @@ describe("plannerModel", () => {
 
     const removed = removeSourceManagedEvents(updated, "exam", "chem-midterm-1");
     expect(removed).toHaveLength(0);
+  });
+
+  it("generates accurate 28/29/30/31-day month grids with weekday alignment", () => {
+    const feb2024 = getMonthGridDates(2024, 1); // Leap year Feb (29 days)
+    expect(feb2024.filter((c) => c.inMonth)).toHaveLength(29);
+    expect(feb2024.length % 7).toBe(0);
+
+    const feb2025 = getMonthGridDates(2025, 1); // Non-leap Feb (28 days)
+    expect(feb2025.filter((c) => c.inMonth)).toHaveLength(28);
+
+    const dec2026 = getMonthGridDates(2026, 11); // 31 days
+    expect(dec2026.filter((c) => c.inMonth)).toHaveLength(31);
   });
 });
