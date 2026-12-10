@@ -54,6 +54,9 @@ import { MarkdownEditorUtility } from "./MarkdownEditorUtility";
 import { SignatureMakerUtility } from "./SignatureMakerUtility";
 import { JobTrackerUtility } from "./JobTrackerUtility";
 import { ReadingTrackerUtility } from "./ReadingTrackerUtility";
+import { TextExpanderUtility } from "./TextExpanderUtility";
+import { DailyJournalUtility } from "./DailyJournalUtility";
+import { DevEncodingUtility } from "./DevEncodingUtility";
 
 export type UtilityComponentProps = {
   initialInput?: string;
@@ -168,6 +171,9 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "signature-maker", name: "Signature Maker", description: "Draw a clean digital signature in your browser and export as a transparent PNG.", subject: "General", route: "/utilities/signature-maker", icon: PenTool, component: SignatureMakerUtility, recommendations: ["pdf-organizer"] },
   { id: "job-tracker", name: "Job Application Tracker", description: "Track job applications, interview stages, and offers locally in your browser.", subject: "Business & Finance", route: "/utilities/job-tracker", icon: FileSpreadsheet, component: JobTrackerUtility, recommendations: ["checklist-builder"] },
   { id: "reading-tracker", name: "Reading Tracker", description: "Track books, pages read, and completion percentages locally.", subject: "Study & Teaching", route: "/utilities/reading-tracker", icon: BookOpen, component: ReadingTrackerUtility, recommendations: ["library"] },
+  { id: "text-expander", name: "Text Expander", description: "Create, search, and copy reusable text snippets and email templates locally.", subject: "Study & Teaching", route: "/utilities/text-expander", icon: FileText, component: TextExpanderUtility, recommendations: ["writing-clarity"] },
+  { id: "daily-journal", name: "Daily Journal", description: "Write daily reflection entries with optional prompts, stored locally by date.", subject: "Study & Teaching", route: "/utilities/daily-journal", icon: BookOpen, component: DailyJournalUtility, recommendations: ["planner"] },
+  { id: "dev-encoding", name: "UUID, Base64 & Timestamp Suite", description: "Generate UUID v4s, encode/decode Base64 and URLs, and convert Unix timestamps.", subject: "General", route: "/utilities/dev-encoding", icon: Code2, component: DevEncodingUtility, recommendations: ["json-studio"] },
 ];
 
 export function getUtility(id: string): UtilityEntry | undefined {
