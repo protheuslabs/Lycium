@@ -164,7 +164,18 @@ export default function LibraryPdfViewer({ source, pageNumber, onPageChange, lab
         <button aria-label="Zoom in original PDF" onClick={() => zoom(1.15)}><Plus size={15}/></button>
       </div>
     </div>
-    {error ? <p className="library-pdf-error" role="alert">{error}</p> : busy ? <p role="status" className="library-pdf-loading">Loading original document…</p> : null}
+    {error ? (
+      <div className="library-pdf-error" role="alert">
+        <p>{error}</p>
+        {/^https?:\/\//i.test(source) && (
+          <a href={source} target="_blank" rel="noreferrer">
+            Open document directly on external host
+          </a>
+        )}
+      </div>
+    ) : busy ? (
+      <p role="status" className="library-pdf-loading">Loading original document…</p>
+    ) : null}
     <div className="library-pdf-frame" ref={frameRef} aria-label="Scrollable original document pages">
       {document && !busy && <div className="library-pdf-page-list" style={{ "--pdf-page-ratio": estimatedRatio } as React.CSSProperties}>
         {Array.from({ length: Math.max(0, lastPage - firstPage + 1) }, (_, index) => firstPage + index).map(number => <PdfPageView key={`${source}:${number}`} document={document} pageNumber={number} containerWidth={containerWidth} containerHeight={containerHeight} fitMode={fitMode} scale={scale} onError={handlePageError}/>) }

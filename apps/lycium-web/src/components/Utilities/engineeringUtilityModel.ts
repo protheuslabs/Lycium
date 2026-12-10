@@ -83,3 +83,27 @@ export function solveElectricalPower(unknown: PowerVariable, values: Record<Powe
   if (!Number.isFinite(result) || result <= 0) throw new Error(`The result is outside the supported numeric range (${a}=${x}, ${b}=${y}).`);
   return result;
 }
+
+export type SiPrefix = "u" | "m" | "" | "k" | "M";
+const SI_SCALE: Record<SiPrefix, number> = { u: 1e-6, m: 1e-3, "": 1, k: 1e3, M: 1e6 };
+export function siPrefixDisplay(prefix: SiPrefix) {
+  return prefix === "u" ? "µ" : prefix;
+}
+
+export function solveElectricalPowerWithPrefixes(
+  unknown: PowerVariable,
+  values: Record<PowerVariable, number | null>,
+  prefixes: Record<PowerVariable, SiPrefix>,
+) {
+  const baseValues = Object.fromEntries(
+    (Object.keys(values) as PowerVariable[]).map(key => [
+      key,
+      values[key] === null ? null : values[key]! * SI_SCALE[prefixes[key]],
+    ]),
+  ) as Record<PowerVariable, number | null>;
+  const solvedBase = solveElectricalPower(unknown, baseValues);
+  return {
+    value: solvedBase / SI_SCALE[prefixes[unknown]],
+    baseValue: solvedBase,
+  };
+}

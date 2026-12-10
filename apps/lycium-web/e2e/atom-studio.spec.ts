@@ -48,6 +48,9 @@ test("updates sodium ionization and carbon isotopes in standalone and with reduc
   await page.getByRole("button", { name: "Remove neutron" }).click();
   await page.getByRole("button", { name: "Add neutron" }).click();
   await expect(isotope.locator("sup")).toHaveText("14");
+  await page.getByLabel("Select isotope").selectOption("13");
+  await expect(isotope.locator("sup")).toHaveText("13");
+  await expect(counts.nth(1).locator("b")).toHaveText("7");
 });
 
 test("constructs and synchronizes an orbital diagram",async({page})=>{

@@ -52,7 +52,11 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 ## Improvement history
 
-No per-tool history was reconstructed before this metadata baseline. Record only meaningful, verified improvements here; include date, problem, evidence/reference, verification, remaining limit, and next candidate.
+First-cycle competitive refinements (2026-12-09):
+- Expression editor polish: extracted `OrvaneExpressionRow.tsx` with Desmos-style compact visibility toggle (`aria-pressed`), direct curve color selector, inline error status, and keyboard row navigation (`Alt+ArrowUp`/`Alt+ArrowDown`, `Cmd/Ctrl+Enter` to add a new expression row).
+- Interactive analysis points: added `findExtrema` and `collectGraphKeyPoints` in `graphIntersections.ts` plus `GraphAnalysisOverlay.tsx` inside `GraphCanvas.tsx`, rendering clickable intersection, root, y-intercept, and local extremum markers directly on the graph with selectable coordinate labels.
+- Parameter animation: extended `advanceAnimatedParameter` (`graphParameters.ts`) and `ParameterSliders.tsx` with `Bounce`, `Loop`, and `Once` looping modes alongside play/pause, `0.25×–4×` speed controls, reverse direction, and editable min/max/step bounds.
+Verification: TypeScript, all 23 Orvane tests (`graphParameters`, `graphIntersections`, `graphAgent`, `graphCalculus`), and LOC guard pass (live browser execution pending).
 
 ## Next review
 
@@ -62,6 +66,6 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
-- [ ] Expression editor polish — Adopt Desmos-style expression rows with compact visibility controls, color selection, inline errors and keyboard navigation.
-- [ ] Interactive analysis points — Display calculated intersections, roots and extrema directly on the graph, with selectable coordinate labels. Reuse existing graph analysis.
-- [ ] Parameter animation — Extend existing parameter sliders with play/pause, adjustable speed, bounds and looping. Useful for demonstrating transformations in lectures.
+- [x] Expression editor polish — Adopt Desmos-style expression rows with compact visibility controls, color selection, inline errors and keyboard navigation.
+- [x] Interactive analysis points — Display calculated intersections, roots and extrema directly on the graph, with selectable coordinate labels. Reuse existing graph analysis.
+- [x] Parameter animation — Extend existing parameter sliders with play/pause, adjustable speed, bounds and looping. Useful for demonstrating transformations in lectures.

@@ -10,6 +10,7 @@ type Fetcher = typeof fetch;
 const basePath = (process.env.NEXT_PUBLIC_LYCIUM_BASE_PATH ?? "/Lycium").replace(/\/$/, "");
 const dataRoot = `${basePath}/library-data`;
 export const libraryAssetUrl = (assetPath: string) => {
+  if (/^https:\/\//i.test(assetPath)) return assetPath;
   if (assetPath.startsWith("supabase:")) {
     const [bucket, ...parts] = assetPath.slice("supabase:".length).split("/");
     const projectUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");

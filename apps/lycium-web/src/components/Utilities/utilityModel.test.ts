@@ -91,5 +91,15 @@ describe("Quick Tools preferences and tool classification", () => {
     expect(getToolClassification("element-lookup")).toBe("utility");
     expect(getToolClassification("molecule")).toBe("studio");
     expect(getToolClassification("unknown")).toBeNull();
+    expect(TOOL_REGISTRY.every(item => ["compact", "standard", "expanded"].includes(item.tileSize))).toBe(true);
+    expect(TOOL_REGISTRY.find(item => item.id === "orvane")?.tileSize).toBe("expanded");
+    expect(TOOL_REGISTRY.find(item => item.id === "molecule")?.tileSize).toBe("expanded");
+    expect(TOOL_REGISTRY.find(item => item.id === "reaction")?.tileSize).toBe("standard");
+    expect(TOOL_REGISTRY.find(item => item.id === "atom")?.tileSize).toBe("standard");
+    expect(TOOL_REGISTRY.find(item => item.id === "particle")?.tileSize).toBe("standard");
+    expect(TOOL_REGISTRY.find(item => item.id === "periodic-table")?.tileSize).toBe("standard");
+    expect(TOOL_REGISTRY.find(item => item.id === "notebook")?.tileSize).toBe("standard");
+    expect(TOOL_REGISTRY.find(item => item.id === "task-manager")?.tileSize).toBe("standard");
+    expect(TOOL_REGISTRY.find(item => item.id === "fraction-calculator")?.tileSize).toBe("compact");
   });
 });

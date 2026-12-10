@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "quadratic-solver",
+  "tier": "simple-utility",
+  "referenceDoc": "docs/tools/metadata/quadratic-solver.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [],
+  "history": []
+}

@@ -1,0 +1,23 @@
+{
+  "publicationId": "hefferon-linear-algebra-4e",
+  "title": "Linear Algebra",
+  "subtitle": "Fourth Edition",
+  "authors": ["Jim Hefferon"],
+  "publisher": "Orthogonal Publishing L3C",
+  "subjects": ["Mathematics", "Linear Algebra"],
+  "tags": ["linear algebra", "textbook", "external-http"],
+  "sourceUrl": "https://hefferon.net/linearalgebra/",
+  "license": {
+    "name": "CC BY 3.0 US",
+    "url": "https://creativecommons.org/licenses/by/3.0/us/",
+    "attribution": "Jim Hefferon, Linear Algebra (4th Edition), CC BY 3.0 US. The Wikimedia Commons source file also records GFDL 1.2 or later."
+  },
+  "edition": {
+    "id": "hefferon-linear-algebra-4e-pdf",
+    "version": "4th Edition",
+    "publishedAt": "2020",
+    "language": "en",
+    "externalUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Jim_Hefferon_-_Linear_Algebra_%284th_Edition%29.pdf",
+    "fileSizeBytes": 7626685
+  }
+}

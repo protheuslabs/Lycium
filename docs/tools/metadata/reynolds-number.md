@@ -48,7 +48,7 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 ## Improvement history
 
-No per-tool history was reconstructed before this metadata baseline. Record only meaningful, verified improvements here; include date, problem, evidence/reference, verification, remaining limit, and next candidate.
+First-cycle competitive refinements (2026-12-09): added a 3-zone flow-regime visualization in `ReynoldsNumberUtility` showing Laminar (`< 2,300`), Transitional (`2,300–4,000`), and Turbulent (`> 4,000`) pipe-flow regions, live marker pin, and circular-pipe assumptions. Verification: TypeScript, 12 `EngineeringAdvancedUtilityModel.test.ts` unit tests, and LOC guard pass; Playwright assertion added to `chemistry-utilities.spec.ts` (live browser execution pending).
 
 ## Next review
 
@@ -58,4 +58,4 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
-- [ ] Add a flow-regime visualization showing laminar, transitional and turbulent regions under the relevant pipe-flow assumptions.
+- [x] Add a flow-regime visualization showing laminar, transitional and turbulent regions under the relevant pipe-flow assumptions.

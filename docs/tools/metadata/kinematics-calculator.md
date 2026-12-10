@@ -48,7 +48,7 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 ## Improvement history
 
-No per-tool history was reconstructed before this metadata baseline. Record only meaningful, verified improvements here; include date, problem, evidence/reference, verification, remaining limit, and next candidate.
+First-cycle competitive refinements (2026-12-09): added `solveKinematicsProfile` in `EngineeringAdvancedUtilityModel.ts` and synchronized `UtilityLineChart` plots for position `x(t)` and velocity `v(t)` over the shared `[0, t]` interval in `KinematicsUtility`. Verification: TypeScript, 12 `EngineeringAdvancedUtilityModel.test.ts` unit tests, and LOC guard pass; Playwright assertions added to `chemistry-utilities.spec.ts` (live browser execution pending).
 
 ## Next review
 
@@ -58,4 +58,4 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
-- [ ] Add synchronized position-versus-time and velocity-versus-time plots for constant-acceleration solutions.
+- [x] Add synchronized position-versus-time and velocity-versus-time plots for constant-acceleration solutions.

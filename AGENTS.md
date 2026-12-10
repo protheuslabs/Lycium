@@ -4,7 +4,7 @@
 
 Lycium follows a strict reuse-first engineering philosophy.
 
-Before implementing any new capability, inspect existing repository functionality, dependencies, infrastructure services, and established open-source implementations.
+Before implementing any new capability, inspect existing repository functionality, dependencies, infrastructure services, and the [shared primitive catalog](docs/shared-primitives.md) so tools reuse established implementations rather than creating parallel audio, PDF, ASR, data, or handoff stacks.
 
 Prefer integrating a reliable existing solution over developing an equivalent internal implementation.
 
