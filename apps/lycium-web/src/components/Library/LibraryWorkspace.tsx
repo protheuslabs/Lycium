@@ -34,6 +34,7 @@ import { LibraryReaderSidebar, type ReaderSidebarTab } from "./LibraryReaderSide
 import { LibraryAudioPlayer } from "./LibraryAudioPlayer";
 import { LibraryAnnotationsPanel } from "./LibraryAnnotationsPanel";
 import { addEditionAnnotation, listEditionAnnotations, removeEditionAnnotation, updateEditionAnnotationNote, type LibraryAnnotation } from "./libraryAnnotations";
+import { hasNormalizedContent, resolveEditionDocumentSource } from "./documentSourceResolver";
 
 
 const allNodes = (nodes: LibraryContentNode[]): LibraryContentNode[] => nodes.flatMap(node => [node, ...allNodes(node.children ?? [])]);
@@ -412,17 +413,19 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
         if (typeof position.fontScale === "number" && Number.isFinite(position.fontScale)) setFontScale(Math.max(.85, Math.min(1.5, position.fontScale)));
       }
     } catch { /* Older or unavailable local reading state is ignored. */ }
-    if (!target) return;
+    const resolvedSource = resolveEditionDocumentSource(bookEdition);
+    if (!target && !resolvedSource) return;
     setPublicationId(book.id);
     setEdition(bookEdition);
     setToc(content);
     setExpanded(content.filter(item => item.kind === "chapter").map(item => item.id));
-    const section = target.kind === "chapter" ? target.children?.find(item => item.contentPath || item.blocks?.length) ?? target : target;
-    setSectionId(section.id);
+    const section = target ? (target.kind === "chapter" ? target.children?.find(item => item.contentPath || item.blocks?.length) ?? target : target) : null;
+    const nextSectionId = section?.id ?? "__original_pdf__";
+    setSectionId(nextSectionId);
     setFocusAnchor("");
-    setReadingMode(restoredMode);
-    setPdfPageNumber(bookEdition.originalDocumentPath ? restoredPage : section.sourcePage ?? 1);
-    savePosition(book.id, section.id, bookEdition.id);
+    setReadingMode(resolvedSource && !hasNormalizedContent(bookEdition) ? "original" : restoredMode);
+    setPdfPageNumber(resolvedSource ? restoredPage : section?.sourcePage ?? 1);
+    savePosition(book.id, nextSectionId, bookEdition.id);
   };
   const closeReader = () => { setSectionId(""); setSectionContent(null); setReadingMode("normalized"); if (publication) savePosition(publication.id, ""); };
   const toggleBookmark = () => {
@@ -567,7 +570,7 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
         <button className="library-back-button" onClick={closeReader}><ArrowLeft size={16}/> Library</button>
         <strong>{publication.title}</strong>
         {embedConfig && <a className="library-open-full" href={`${browserPathForRoute("/library")}?book=${encodeURIComponent(publication.id)}${edition ? `&edition=${encodeURIComponent(edition.id)}` : ""}`} target="_blank" rel="noreferrer">Open full publication <ExternalLink size={13}/></a>}
-        {edition.originalDocumentPath && <div className="library-reader-mode" role="group" aria-label="Reading mode"><button aria-pressed={readingMode === "normalized"} onClick={() => setReadingMode("normalized")}>Text</button><button aria-pressed={readingMode === "original"} onClick={() => setReadingMode("original")}>Original PDF</button></div>}
+        {edition.originalDocumentPath && hasNormalizedContent(edition) && <div className="library-reader-mode" role="group" aria-label="Reading mode"><button aria-pressed={readingMode === "normalized"} onClick={() => setReadingMode("normalized")}>Text</button><button aria-pressed={readingMode === "original"} onClick={() => setReadingMode("original")}>Original PDF</button></div>}
         <div className="library-reader-actions">
           <button aria-label={contentsOpen ? "Hide table of contents" : "Show table of contents"} title={contentsOpen ? "Hide table of contents" : "Show table of contents"} onClick={() => setContentsOpen(value => !value)}>{contentsOpen ? <PanelLeftClose size={16}/> : <PanelLeftOpen size={16}/>}</button>
           <label className="library-search-small"><Search size={15}/><input ref={readerSearchInputRef} aria-label="Search this book" placeholder="Search this book (/)" value={query} onChange={event => setQuery(event.target.value)}/></label>
@@ -657,7 +660,7 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
             }
           />
         )}
-        {sectionLoading ? <article className="library-reading-pane library-reading-skeleton" aria-label="Loading reading section"><Skeleton height=".8rem" width="22%"/><Skeleton height="2rem" width="70%"/><SkeletonText lines={7}/><SkeletonImage ratio="16 / 8"/><span className="sr-only" role="status">Loading section</span></article> : readingMode === "original" && edition.originalDocumentPath ? <LibraryPdfViewer key={edition.id} source={libraryAssetUrl(edition.originalDocumentPath)} pageNumber={pdfPageNumber} onPageChange={handlePdfPageChange} startPage={embedConfig?.mode === "excerpt" ? embedConfig.startPdfPage : undefined} endPage={embedConfig?.mode === "excerpt" ? embedConfig.endPdfPage : undefined} preferenceKey={`lycium-library-pdf-view:v1:${publication.id}:${edition.id}`} label={publication.title}/> : continuousSectionExcerpt ? <article ref={readingPaneRef} className="library-reading-pane library-assigned-excerpt" onScroll={updateActiveExcerptSection} style={{ "--library-reading-scale": readingPrefs.fontScale, "--library-reading-line-height": readingPrefs.lineHeight, "--library-reading-max-width": columnWidthMaxCh(readingPrefs.columnWidth) } as React.CSSProperties}>
+        {sectionLoading && sectionId !== "__original_pdf__" ? <article className="library-reading-pane library-reading-skeleton" aria-label="Loading reading section"><Skeleton height=".8rem" width="22%"/><Skeleton height="2rem" width="70%"/><SkeletonText lines={7}/><SkeletonImage ratio="16 / 8"/><span className="sr-only" role="status">Loading section</span></article> : readingMode === "original" && resolveEditionDocumentSource(edition) ? <LibraryPdfViewer key={edition.id} source={resolveEditionDocumentSource(edition)!.url} pageNumber={pdfPageNumber} onPageChange={handlePdfPageChange} startPage={embedConfig?.mode === "excerpt" ? embedConfig.startPdfPage : undefined} endPage={embedConfig?.mode === "excerpt" ? embedConfig.endPdfPage : undefined} preferenceKey={`lycium-library-pdf-view:v1:${publication.id}:${edition.id}`} label={publication.title}/> : continuousSectionExcerpt ? <article ref={readingPaneRef} className="library-reading-pane library-assigned-excerpt" onScroll={updateActiveExcerptSection} style={{ "--library-reading-scale": readingPrefs.fontScale, "--library-reading-line-height": readingPrefs.lineHeight, "--library-reading-max-width": columnWidthMaxCh(readingPrefs.columnWidth) } as React.CSSProperties}>
           <div className="library-content-column">
             {boundedReadingNodes.map(node => {
               const content = sectionContents[node.id];
