@@ -484,3 +484,134 @@
 .pomo-sidebar {
   align-self: start;
 }
+
+/* Circular progress ring & Focus audio bar */
+.pomo-ring-wrap {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 1.25rem;
+}
+
+.pomo-ring-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.pomo-ring-inner {
+  position: relative;
+  display: grid;
+  place-items: center;
+  gap: 0.15rem;
+}
+
+.pomo-ring-inner .pomo-clock {
+  font-size: 3.1rem !important;
+  margin: 0 !important;
+}
+
+.pomo-ring-inner .pomo-session-sub {
+  margin: 0;
+}
+
+.pomo-audio-bar {
+  width: min(1280px, 100%);
+  margin: 1.25rem auto 0;
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  background: var(--pomo-surface);
+  border: 1px solid var(--pomo-border);
+  display: grid;
+  gap: 0.75rem;
+}
+
+.pomo-audio-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.pomo-audio-header span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.pomo-audio-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+@media (max-width: 640px) {
+  .pomo-audio-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.pomo-audio-tile {
+  display: grid;
+  place-items: center;
+  gap: 0.35rem;
+  padding: 0.8rem 0.5rem;
+  border-radius: 10px;
+  border: 1px solid var(--pomo-border);
+  background: transparent;
+  color: var(--pomo-text);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.pomo-audio-tile[aria-pressed="true"] {
+  border-color: var(--pomo-accent);
+  background: rgba(96, 165, 250, 0.14);
+  font-weight: 600;
+}
+
+/* Full-bleed background scaling with the page */
+.utility-page-main:has(.pomodoro-flagship) {
+  padding: 0;
+  margin: 0;
+  max-width: none;
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.utility-page-workspace:has(.pomodoro-flagship) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.utility-page-workspace:has(.pomodoro-flagship) .pomodoro-flagship:not(.is-immersive) {
+  flex: 1;
+  min-height: calc(100vh - 104px);
+  border-radius: 0;
+  padding: clamp(1.5rem, 4vw, 3rem) clamp(1.25rem, 4vw, 3rem);
+  justify-content: space-between;
+}
+
+/* Keep countdown vertically and horizontally centered */
+.pomo-workspace-grid {
+  align-items: center;
+  justify-items: center;
+}
+
+.pomo-hero {
+  margin: auto;
+  justify-content: center;
+  align-items: center;
+}
+
+.pomo-sidebar {
+  width: 100%;
+  align-self: center;
+}
