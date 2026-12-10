@@ -13,6 +13,7 @@ import {
   type SpeechVoice,
 } from "../../runtime/speechService";
 import { formatSpeechTime, type SpeechStudioSettings } from "./textToSpeechReaderSettings";
+import { isVerifiedStudioSpeechModel, speechModelReadinessMessage } from "../../runtime/speechModelReadiness";
 
 const BACKENDS: SpeechBackend[] = ["auto", "webgpu", "wasm"];
 const PRECISIONS: SpeechPrecision[] = ["fp32", "fp16", "q8", "q4", "q4f16"];
@@ -41,6 +42,7 @@ type Props = {
   onSettingInvalidateChange: (updates: Partial<SpeechStudioSettings>) => void;
   onUpdateSettings: (updates: Partial<SpeechStudioSettings>) => void;
   onPreviewVoice: () => void;
+  onReadAloud: () => void;
   onGeneratePending: () => void;
   onCancelGeneration: () => void;
   onModelUnloaded: () => void;
@@ -70,6 +72,7 @@ export default function SpeechStudioSidebar({
   onSettingInvalidateChange,
   onUpdateSettings,
   onPreviewVoice,
+  onReadAloud,
   onGeneratePending,
   onCancelGeneration,
   onModelUnloaded,
@@ -112,7 +115,7 @@ export default function SpeechStudioSidebar({
             }}
           >
             {SPEECH_MODELS.map(item => (
-              <option key={item.id} value={item.id}>{item.name}</option>
+              <option key={item.id} value={item.id} disabled={!isVerifiedStudioSpeechModel(item.id)}>{item.name}{isVerifiedStudioSpeechModel(item.id) ? "" : " (verification pending)"}</option>
             ))}
           </select>
         </label>
@@ -141,12 +144,17 @@ export default function SpeechStudioSidebar({
             type="button"
             className="tts-secondary-button"
             onClick={onPreviewVoice}
-            disabled={previewBusy || isGenerating}
+            disabled={previewBusy || isGenerating || !isVerifiedStudioSpeechModel(model.id)}
           >
             {previewBusy ? <LoaderCircle className="tts-spin" size={14} /> : <Play size={14} />}
             Preview
           </button>
         </div>
+
+        {!isVerifiedStudioSpeechModel(model.id) && <p className="tts-error-note" role="status">{speechModelReadinessMessage(model.id)}</p>}
+        <button type="button" className="tts-primary-button tts-read-aloud" onClick={onReadAloud} disabled={!words || !compatible || !isVerifiedStudioSpeechModel(model.id)}>
+          <Play size={14} aria-hidden="true" />Read aloud
+        </button>
 
         {previewUrl && (
           <div className="tts-preview-player">

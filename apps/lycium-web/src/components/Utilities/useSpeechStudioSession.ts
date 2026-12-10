@@ -14,6 +14,7 @@ import {
   type SpeechProgress,
 } from "../../runtime/speechService";
 import { assembleMp3, assembleWav } from "./textToSpeechAudio";
+import { isVerifiedStudioSpeechModel, speechModelReadinessMessage } from "../../runtime/speechModelReadiness";
 import {
   DEFAULT_SETTINGS,
   estimateGeneratedAudioSeconds,
@@ -228,6 +229,11 @@ export function useSpeechStudioSession() {
     const text = settings.text.trim();
     if (!text) { setStatus("Paste or type text to generate speech."); return; }
     if (isGenerating) return;
+    if (!isVerifiedStudioSpeechModel(model.id)) {
+      setStatus(speechModelReadinessMessage(model.id));
+      setProgress(null);
+      return;
+    }
 
     const working = sections.length ? sections.map(s => ({ ...s, chunks: s.chunks.map(c => ({ ...c })) })) : reconcileSpeechSections([], text);
     const targetSet = explicitSectionIndices ? new Set(explicitSectionIndices) : null;
