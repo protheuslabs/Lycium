@@ -689,3 +689,40 @@
     width: 310px;
   }
 }
+
+/* Clean Pomodoro settings popup layout */
+.tool-help-dialog .pomodoro-settings {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.tool-help-dialog .pomodoro-settings h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1.05rem;
+}
+
+.tool-help-dialog .pomodoro-settings label:not(.focus-setting-check) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.85rem;
+}
+
+.tool-help-dialog .pomodoro-settings input[type="number"],
+.tool-help-dialog .pomodoro-settings select {
+  padding: 0.3rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--lycium-color-border, #cbd5e1);
+  background: var(--lycium-color-surface, transparent);
+  color: inherit;
+  font-size: 0.84rem;
+}
+
+.tool-help-dialog .pomodoro-settings .focus-setting-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+}

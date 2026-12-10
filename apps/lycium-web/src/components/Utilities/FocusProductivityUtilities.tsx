@@ -7,7 +7,7 @@ import type { FocusMode, FocusPhase, PomodoroState } from "./pomodoroStore";
 import { AMBIENT_NOISE_COLORS, generateAmbientNoise, saveAmbientPreset, setAmbientLevel, stopAmbientMix } from "./ambientSoundModel";
 import { DATAMIND_EMBED_ORIGIN, parseDataMindStateMessage } from "./studyRadioModel";
 import type { StudyRadioPlaybackState } from "./studyRadioModel";
-import { DEFAULT_SOUND_PREFS, loadSoundPrefs, playAlarmSound, playTickSound, saveSoundPrefs, type PomodoroSoundId, type PomodoroSoundPrefs } from "./pomodoroSounds";
+import { DEFAULT_SOUND_PREFS, loadSoundPrefs, playAlarmSound, playTickSound, saveSoundPrefs, startAmbientSound, stopAmbientSound, type AmbientSoundKind, type PomodoroSoundId, type PomodoroSoundPrefs } from "./pomodoroSounds";
 import "./studyRadio.css";
 
 function useFocusState() {
@@ -38,6 +38,11 @@ export function PomodoroTimerUtility() {
   const remaining = focusRemaining(state, now);
   const modeLabel = state.mode === "pomodoro" ? phaseName(state.phase) : state.mode === "flow" ? "Flowmodoro" : state.mode === "stopwatch" ? "Stopwatch" : "Countdown";
   useEffect(() => {
+    if (!state.running || !soundPrefs.tickingEnabled) return;
+    const id = window.setInterval(() => playTickSound(soundPrefs.volume), 1000);
+    return () => window.clearInterval(id);
+  }, [state.running, soundPrefs.tickingEnabled, soundPrefs.volume]);
+  useEffect(() => {
     if (!state.running) return;
     const prev = document.title;
     document.title = `${clock(remaining)} · ${modeLabel} — Lycium`;
@@ -51,14 +56,16 @@ export function PomodoroTimerUtility() {
   const [activeAudio, setActiveAudio] = useState<string | null>(null);
   const toggleFocusAudio = (kind: string) => {
     if (activeAudio === kind) {
+      stopAmbientSound();
       setActiveAudio(null);
       return;
     }
     window.dispatchEvent(new Event("lycium:focus-audio-unlock"));
     if (kind === "radio") {
+      stopAmbientSound();
       window.dispatchEvent(new Event("lycium:radio-open"));
     } else {
-      playTickSound(soundPrefs.volume);
+      startAmbientSound(kind as AmbientSoundKind, soundPrefs.volume);
     }
     setActiveAudio(kind);
   };
