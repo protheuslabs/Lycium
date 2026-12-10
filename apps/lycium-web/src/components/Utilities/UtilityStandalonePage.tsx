@@ -6,7 +6,7 @@ import TopBar from "../TopBar/TopBar";
 import { useSupabaseCourseAuth } from "../../hooks/useSupabaseCourseAuth";
 import { getUtility, UTILITY_REGISTRY } from "./utilityRegistry";
 import type { UnitCategory } from "./utilityModel";
-import ToolOpenInNewTab from "../Tools/ToolOpenInNewTab";
+import ToolWorkspaceHeader from "../Tools/ToolWorkspaceHeader";
 
 export function UtilityStandalonePage({ utilityId }: { utilityId: string }) {
   const auth = useSupabaseCourseAuth();
@@ -26,10 +26,14 @@ export function UtilityStandalonePage({ utilityId }: { utilityId: string }) {
 
   return <div className="utility-page">
     <TopBar currentPage="tools" auth={auth} />
+    <ToolWorkspaceHeader
+      title={utility.name}
+      icon={<utility.icon size={18} aria-hidden="true" />}
+      standaloneHref={utility.route}
+      compact
+    />
     <main id="main-content" className="utility-page-main" tabIndex={-1}>
       <div className="utility-page-content">
-        <nav className="utility-breadcrumb" aria-label="Breadcrumb"><Link href="/tools">Tools</Link><span aria-hidden="true">/</span><Link href="/tools?category=utilities">Utilities</Link><span aria-hidden="true">/</span><span aria-current="page">{utility.name}</span></nav>
-        <header className="utility-page-intro"><div className="utility-page-icon"><utility.icon size={22} aria-hidden="true"/></div><div className="utility-page-intro-copy"><h1>{utility.name}</h1><p>{utility.description}</p></div><ToolOpenInNewTab href={utility.route} name={utility.name} className="utility-open-new-tab"/></header>
         <section className="utility-page-workspace" aria-label={utility.name}>
           <utility.component initialInput={initialInput} initialCategory={initialCategory}/>
         </section>
