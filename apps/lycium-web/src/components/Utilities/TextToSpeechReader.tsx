@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AudioLines, PanelRightOpen, X } from "lucide-react";
+import { getKleinBenchmarkMetrics } from "../../runtime/speechService";
 import { estimateSpeechMinutes, splitReadingWords } from "./textToSpeechReaderModel";
 import type { ReadingPlayback } from "./textToSpeechReaderSettings";
 import { sectionStartDurationSeconds } from "./textToSpeechSections";
@@ -249,6 +250,16 @@ export function TextToSpeechReaderUtility() {
               <dt>Queue / cache hits</dt><dd>{diagnostics.queueDepth} / {diagnostics.cacheHits}</dd>
               <dt>Audio duration / segments</dt><dd>{diagnostics.totalAudioSeconds.toFixed(1)} s / {diagnostics.generatedSegments}</dd>
               <dt>Fallback reason</dt><dd>{diagnostics.fallbackReason ?? "None"}</dd>
+              {session.model.provider === "klein-onnx" && (() => {
+                const klein = getKleinBenchmarkMetrics();
+                return (
+                  <>
+                    <dt>Klein init / first audio</dt><dd>{klein.modelLoadMs ?? "—"} ms / {klein.firstAudioMs ?? "—"} ms</dd>
+                    <dt>Klein RTF / assets</dt><dd>{klein.lastRealTimeFactor?.toFixed(3) ?? "—"} / {klein.totalAssetBytes ? `${(klein.totalAssetBytes / 1_000_000).toFixed(2)} MB` : "—"}</dd>
+                    <dt>JS Heap (Chrome)</dt><dd>{klein.usedJsHeapBytes ? `${(klein.usedJsHeapBytes / 1_048_576).toFixed(1)} MB` : "Unavailable"}</dd>
+                  </>
+                );
+              })()}
             </dl>
           </details>
         )}

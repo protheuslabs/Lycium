@@ -18,6 +18,7 @@ const MP3_BITRATES: Mp3QualityKbps[] = [96, 128, 192, 256];
 export type SpeechExportFormat = "wav" | "mp3";
 
 export type SpeechStudioSettings = TextReaderSettings & {
+  modelId: string;
   voiceId: string;
   backend: SpeechBackend;
   precision: SpeechPrecision;
@@ -34,6 +35,7 @@ export type ReadingPlayback = "idle" | "speaking" | "paused" | "speed-reading" |
 export const DEFAULT_SETTINGS: SpeechStudioSettings = {
   ...DEFAULT_TEXT_READER_SETTINGS,
   text: "",
+  modelId: SPEECH_MODELS[0].id,
   voiceId: DEFAULT_VOICE,
   backend: "auto",
   precision: "fp32",
@@ -56,10 +58,13 @@ export function readSpeechStudioSettings(): SpeechStudioSettings {
     const storedPrecision = PRECISIONS.includes(raw.precision as SpeechPrecision) ? raw.precision as SpeechPrecision : backend === "wasm" ? "q8" : "fp32";
     const precision = checkSpeechCompatibility(SPEECH_MODELS[0].id, backend, storedPrecision).compatible ? storedPrecision : backend === "wasm" ? "q8" : "fp32";
     const savedDraft = raw.saveDraft === true;
-    const voiceId = listSpeechVoices(SPEECH_MODELS[0].id).some(voice => voice.id === raw.voiceId) ? String(raw.voiceId) : DEFAULT_VOICE;
+    const modelId = SPEECH_MODELS.some(m => m.id === raw.modelId) ? String(raw.modelId) : SPEECH_MODELS[0].id;
+    const modelVoices = listSpeechVoices(modelId);
+    const voiceId = modelVoices.some(voice => voice.id === raw.voiceId) ? String(raw.voiceId) : modelVoices[0]!.id;
     return {
       ...reading,
       text: savedDraft && typeof raw.text === "string" ? raw.text : "",
+      modelId,
       voiceId,
       backend,
       precision,

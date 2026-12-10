@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { Activity, Atom, Calculator, Ruler, FlaskConical, Scale, Percent, Divide, Sigma, Superscript, SquareFunction, Triangle, Wind, TestTube2, Timer, LibraryBig, Zap, Cable, ArrowLeftRight, Gauge, Rotate3D, Binary, GraduationCap, AlignLeft, BookText, BookOpenText, BookCopy, Dices, TrendingUp, ChartNoAxesCombined, FileJson, Database, BadgeDollarSign, Headphones, AudioLines, ListTodo, CalendarClock, CalendarRange, Flame, Flag, CalendarRange as AcademicCalendar, Network, Regex, Cpu, FileCheck, CalendarPlus, Globe, Receipt, CreditCard, Palette, Crop } from "lucide-react";
+import { Activity, Atom, Calculator, Ruler, FlaskConical, Scale, Percent, Divide, Sigma, Superscript, SquareFunction, Triangle, Wind, TestTube2, Timer, LibraryBig, Zap, Cable, ArrowLeftRight, Gauge, Rotate3D, Binary, GraduationCap, AlignLeft, BookText, BookOpenText, BookCopy, Dices, TrendingUp, ChartNoAxesCombined, FileJson, Database, BadgeDollarSign, Headphones, AudioLines, ListTodo, CalendarClock, CalendarRange, Flame, Flag, CalendarRange as AcademicCalendar, Network, Regex, Cpu, FileCheck, CalendarPlus, Globe, Receipt, CreditCard, Palette, Crop, FileStack, QrCode } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import ScientificCalculator from "./ScientificCalculator";
 import UnitConverter from "./UnitConverter";
@@ -37,6 +37,8 @@ import { ExpenseSplitterUtility } from "./ExpenseSplitterUtility";
 import { SubscriptionBudgetUtility } from "./SubscriptionBudgetUtility";
 import { ColorContrastUtility } from "./ColorContrastUtility";
 import { ImageRedactorUtility } from "./ImageRedactorUtility";
+import { PdfOrganizerUtility } from "./PdfOrganizerUtility";
+import { QrGeneratorUtility } from "./QrGeneratorUtility";
 
 export type UtilityComponentProps = {
   initialInput?: string;
@@ -132,6 +134,8 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "subscription-budget", name: "Subscription and Work-Hours Audit", description: "Audit recurring subscriptions, 5-year opportunity cost, and true cost in hours worked.", subject: "Business & Finance", route: "/utilities/subscription-budget", icon: CreditCard, component: SubscriptionBudgetUtility, recommendations: ["practice"] },
   { id: "color-contrast-studio", name: "Color Palette and Contrast Studio", description: "Test WCAG 2.1 AA/AAA color contrast ratios and generate harmonious palettes with CSS variables.", subject: "Study & Teaching", route: "/utilities/color-contrast-studio", icon: Palette, component: ColorContrastUtility, recommendations: ["slideshow", "blackboard"] },
   { id: "image-redactor", name: "Image Crop and Redactor", description: "Redact sensitive regions by blackout or mosaic pixelation, crop to presets, and export metadata-free images.", subject: "Study & Teaching", route: "/utilities/image-redactor", icon: Crop, component: ImageRedactorUtility, recommendations: ["slideshow", "blackboard"] },
+  { id: "pdf-organizer", name: "PDF Merger and Splitter", description: "Merge, reorder, rotate, and split PDF pages locally into derivative files without uploading coursework.", subject: "Study & Teaching", route: "/utilities/pdf-organizer", icon: FileStack, component: PdfOrganizerUtility, recommendations: ["slideshow", "practice"] },
+  { id: "qr-generator", name: "QR Code and Card Generator", description: "Generate offline SVG and PNG QR codes for URLs, Wi-Fi cards, and emails with live scan-contrast checks.", subject: "Study & Teaching", route: "/utilities/qr-generator", icon: QrCode, component: QrGeneratorUtility, recommendations: ["slideshow"] },
 ];
 
 export function getUtility(id: string): UtilityEntry | undefined {

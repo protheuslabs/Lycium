@@ -15,7 +15,7 @@ Use the [software discovery source registry](software-discovery-sources.md) to r
 
 ## Proposed utilities
 
-Track implementation candidates and verified completion in the [utility implementation checklist](utility-implementation-checklist.md). Add focused proposals there when they fit Quick Tools and benefit from a standalone page. Check [Mini-SaaS Product Initiative](mini-saas-product-initiative.md) for overlap before scheduling any entry.
+Track implementation candidates and verified completion in the [utility implementation checklist](utility-implementation-checklist.md). Add focused proposals there when they fit Quick Tools and benefit from a standalone page. Check [Mini-SaaS Product Initiative](mini-saas-product-initiative.md) for overlap and the [Shared Primitive Catalog](shared-primitives.md) before implementing new shared capabilities.
 
 ### Student & Gen Z utility candidates (2026-12-09)
 
@@ -31,21 +31,19 @@ Track implementation candidates and verified completion in the [utility implemen
 | **Subscription Audit & "Hours-of-Work" Budget** | Track recurring subscriptions against hourly pay/allowance to show annual burn and hours-of-work cost. | Lightweight precursor inside `TOOL-045` scope; reuses Finance calculation patterns. | **Implemented (`/utilities/subscription-budget`)** — live browser review pending |
 | **Color Palette & WCAG Contrast Studio** | Generate harmonious palettes and check WCAG AA/AAA contrast ratios for decks and flyers. | Connects cleanly with `Slideshow`; pure relative-luminance color math. Zero new deps. | **Implemented (`/utilities/color-contrast-studio`)** — live browser review pending |
 | **Clean Image Crop, Resize & Redactor** | Blur/redact sensitive IDs/names on screenshots and crop/export social or slide aspect ratios locally. | Overlaps `TOOL-019` (`Professional Screenshot Studio`); reuses browser 2D Canvas (`SVC-08`) and EXIF-strip export. | **Implemented (`/utilities/image-redactor`)** — live browser review pending (`SVC-04` optional) |
-| **QR Code & Shareable Link Card Generator** | Create offline SVG/PNG QR codes for links, club forms, or Wi-Fi credentials without tracking redirects. | Standalone utility; needs a tiny permissive browser QR encoder library (e.g., `qrcode` / `uqr`). | **Needs 1 small QR encoder package** |
-| **Local SQL-on-CSV / JSON Scratchpad** | Run browser-local `SELECT`, `GROUP BY`, and `JOIN` queries over dropped CSV/JSON datasets. | Extends `CsvJsonUtility`; needs a client-side SQL/dataframe engine (`sql.js` WASM or `@duckdb/duckdb-wasm`). | **Needs client-side SQL WASM engine** |
-| **Private PDF Merger, Splitter & Organizer** | Merge, split, rotate, and reorder PDF pages in-browser without uploading homework to external sites. | Overlaps `TOOL-031` / `TOOL-033`; `pdfjs-dist` renders previews today, but **missing `SVC-06` PDF mutation** (`pdf-lib` + worker pipeline). | **Blocked on `SVC-06` PDF mutation lib** |
+| **QR Code & Shareable Link Card Generator** | Create offline SVG/PNG QR codes for links, club forms, or Wi-Fi credentials without tracking redirects. | Uses `uqr` (MIT, zero runtime deps) and contrast check from `colorContrastModel.ts`. | **Implemented (`/utilities/qr-generator`)** — live browser review pending |
+| **Local SQL-on-CSV / JSON Scratchpad** | Run browser-local `SELECT`, `GROUP BY`, and `JOIN` queries over dropped CSV/JSON datasets. | Extends `CsvJsonUtility`; approved `@duckdb/duckdb-wasm` lazy runtime (Priority #5 in [shared-primitives.md](shared-primitives.md)). | **Approved (Priority #5)** — verify static export WASM load |
+| **Private PDF Merger, Splitter & Organizer** | Merge, split, rotate, and reorder PDF pages in-browser without uploading homework to external sites. | Overlaps `TOOL-031` / `TOOL-033`; uses `SVC-06B` (`src/runtime/pdfMutation.ts`, `pdf-lib`) separate from `pdfjs-dist` preview. | **Implemented (`/utilities/pdf-organizer`)** — live browser review pending |
 | **Local Lecture & Voice-Note Transcriber** | Transcribe recorded lectures and voice memos locally with timestamps and send to `Notebook` / `Flashcards`. | Maps directly to `TOOL-002` + `TOOL-037`; **missing `SVC-02` speech recognition (ASR)** runtime (`Transformers.js` + Whisper ONNX, chunked audio decoding via Web Audio/`SVC-03`). | **Blocked on `SVC-02` ASR runtime & `SVC-03` audio decode/resample** |
 
 ### Missing core capabilities summary
 
-- **Already available today:** Deterministic TS domain-model pattern (`src/components/Utilities/*`), shared accessible SVG chart primitives (`UtilityLineChart.tsx`, `DistributionGraph`), browser `speechService` TTS + `@breezystack/lamejs` MP3 encoding (`SVC-01`), Web Audio synthesis (`AmbientSound`), `pdfjs-dist` read/render + `fflate` zip (`Slideshow`/`Library`), `Intl.DateTimeFormat` timezone data, HTML5 2D Canvas, and `localStorage` persistence.
-- **Missing core capabilities needed for the remaining items:**
-  1. **`SVC-02` Speech Recognition (ASR runtime):** No Whisper/ONNX or `Transformers.js` ASR worker exists yet (needed for Voice-Note Transcriber / `TOOL-002`).
-  2. **`SVC-03` General Audio Decode / Resample Pipeline:** `AudioContext.decodeAudioData` + 16 kHz mono PCM resampling helper is needed before feeding arbitrary MP3/M4A/WAV recordings into local ASR.
-  3. **`SVC-06` Client-Side PDF Mutation Library:** `pdfjs-dist` reads and renders PDFs, and `fflate` zips bundles, but no library (`pdf-lib`) is installed to merge, split, rotate, or write PDFs back out.
-  4. **Client-Side Tabular SQL / WASM Engine:** Needed only for `SQL-on-CSV / JSON` (`sql.js` vs `@duckdb/duckdb-wasm` size/license tradeoff).
-  5. **Browser QR Matrix Encoder:** Small dependency (`uqr` / `qrcode`) needed for offline SVG/PNG QR export.
-  6. **Cross-Tool Local Handoff Intents (Lightweight `SVC-09` extension):** Beyond `ElementLookup -> Atom`, `Notebook -> Flashcards`, and `Citation -> Reference Manager`, a consistent cross-utility handoff payload (e.g., *Syllabus Extractor -> Academic Planner / Exam Countdown*, *Transcriber -> Notebook / Flashcards*) avoids manual copy-paste.
+- **Already available today:** Deterministic TS domain-model pattern (`src/components/Utilities/*`), shared accessible SVG chart primitives (`UtilityLineChart.tsx`, `DistributionGraph`), browser `speechService` TTS + `@breezystack/lamejs` MP3 encoding (`SVC-01`), Web Audio synthesis (`AmbientSound`), `pdfjs-dist` read/render + `pdf-lib` mutation (`SVC-06B`) + `fflate` zip, `uqr` QR encoding, `Intl.DateTimeFormat` timezone data, HTML5 2D Canvas, and `localStorage` persistence. See [shared-primitives.md](shared-primitives.md) for APIs and constraints.
+- **Queued approved primitives (see [shared-primitives.md](shared-primitives.md)):**
+  1. **`SVC-09` Cross-Tool Artifact Handoff Protocol (Next):** Typed artifact envelopes (`schemaVersion`, `provenance`, `sourceRef`) with IndexedDB backing for large blobs.
+  2. **`SVC-03` Audio Decode / Resample Pipeline:** `AudioContext.decodeAudioData`, normalization, and 16 kHz mono PCM resampling/chunking.
+  3. **`SVC-02` Speech Recognition (ASR runtime):** Model-independent interface initially backed by `@huggingface/transformers` Whisper ONNX worker.
+  4. **Analytical SQL Engine:** Lazy-loaded `@duckdb/duckdb-wasm` verified against static export.
 
 ## Existing tool improvements
 

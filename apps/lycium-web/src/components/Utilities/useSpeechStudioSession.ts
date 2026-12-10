@@ -66,7 +66,7 @@ export function useSpeechStudioSession() {
   const preservePlaybackOnSourceChange = useRef(false);
   const activeTarget = useRef<{ sectionIndex: number; chunkIndex: number } | null>(null);
 
-  const model = SPEECH_MODELS[0];
+  const model = SPEECH_MODELS.find(item => item.id === settings.modelId) ?? SPEECH_MODELS[0];
   const voices = useMemo(() => listSpeechVoices(model.id), [model.id]);
   const selectedVoice = voices.find(voice => voice.id === settings.voiceId) ?? voices[0];
   const segments = useMemo(() => flattenSectionSegments(sections), [sections]);

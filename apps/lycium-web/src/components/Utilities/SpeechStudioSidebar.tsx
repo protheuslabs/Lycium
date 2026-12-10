@@ -95,7 +95,22 @@ export default function SpeechStudioSidebar({
 
         <label className="tts-field-label">
           Model
-          <select aria-label="Speech model" value={model.id} disabled>
+          <select
+            aria-label="Speech model"
+            value={model.id}
+            disabled={isGenerating || previewBusy}
+            onChange={event => {
+              const nextModel = SPEECH_MODELS.find(item => item.id === event.target.value) ?? SPEECH_MODELS[0];
+              const nextBackend = nextModel.backends.includes(settings.backend) ? settings.backend : nextModel.backends[0]!;
+              const nextPrecision = nextModel.precisions.includes(settings.precision) ? settings.precision : nextModel.precisions[0]!;
+              onSettingInvalidateChange({
+                modelId: nextModel.id,
+                voiceId: nextModel.voices[0]!.id,
+                backend: nextBackend,
+                precision: nextPrecision,
+              });
+            }}
+          >
             {SPEECH_MODELS.map(item => (
               <option key={item.id} value={item.id}>{item.name}</option>
             ))}

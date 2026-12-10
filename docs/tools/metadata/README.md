@@ -103,6 +103,8 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Subscription and Work-Hours Audit](subscription-budget.md) | utility | Business & Finance | Standard | implementation audited; partial browser review pending |
 | [Color Palette and Contrast Studio](color-contrast-studio.md) | utility | Study & Teaching | Standard | implementation audited; partial browser review pending |
 | [Image Crop and Redactor](image-redactor.md) | utility | Study & Teaching | Standard | implementation audited; partial browser review pending |
+| [PDF Merger and Splitter](pdf-organizer.md) | utility | Study & Teaching | Standard | implementation audited; partial browser review pending |
+| [QR Code and Card Generator](qr-generator.md) | utility | Study & Teaching | Standard | implementation audited; partial browser review pending |
 
 ## Reference research notes
 
