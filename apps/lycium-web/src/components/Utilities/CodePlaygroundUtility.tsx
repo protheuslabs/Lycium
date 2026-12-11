@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Monitor, MoreHorizontal, PanelLeft, Play, Plus, RefreshCw, Settings, Share2, Smartphone, Tablet } from "lucide-react";
 import "./codePlayground.css";
 import {
   buildSandboxedSrcDoc,
@@ -14,14 +15,21 @@ import {
 
 const PROJECTS_KEY = "lycium_code_sandbox_projects_v1";
 
+function LangBadge({ lang }: { lang: "html" | "css" | "js" }) {
+  const color = lang === "html" ? "#e34c26" : lang === "css" ? "#3b82f6" : "#eab308";
+  const label = lang === "html" ? "<>" : lang === "css" ? "#" : "JS";
+  return <span style={{ color, fontWeight: 700, fontSize: "10px", width: "16px", textAlign: "center" }}>{label}</span>;
+}
+
 export function CodePlaygroundUtility() {
   const [projects, setProjects] = useState<SandboxProject[]>(() => [makeProject("My Sandbox", "counter")]);
   const [activeProjectId, setActiveProjectId] = useState<string>(() => projects[0].id);
   const [activeFileId, setActiveFileId] = useState("html");
   const [pendingShared, setPendingShared] = useState<SandboxProject | null>(null);
-  const [newFileName, setNewFileName] = useState("");
-  const [newPkg, setNewPkg] = useState("");
   const [showExplorer, setShowExplorer] = useState(true);
+  const [showProjectMenu, setShowProjectMenu] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+  const [showPackages, setShowPackages] = useState(true);
   const [mobilePane, setMobilePane] = useState<"editor" | "preview">("editor");
   const [autoRun, setAutoRun] = useState(true);
   const [clearOnRun, setClearOnRun] = useState(true);
@@ -32,13 +40,8 @@ export function CodePlaygroundUtility() {
   const [logs, setLogs] = useState<ConsoleEntry[]>([]);
   const [logFilter, setLogFilter] = useState<"all" | "error" | "log">("all");
   const [replInput, setReplInput] = useState("");
-  const [showFind, setShowFind] = useState(false);
-  const [showSettings, setShowSettings] = useState(false);
   const [consoleCollapsed, setConsoleCollapsed] = useState(false);
-  const [findQuery, setFindQuery] = useState("");
-  const [replaceQuery, setReplaceQuery] = useState("");
   const [runKey, setRunKey] = useState(0);
-  const [copied, setCopied] = useState(false);
   const [shared, setShared] = useState(false);
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState("");
@@ -146,55 +149,14 @@ export function CodePlaygroundUtility() {
     setRunKey((k) => k + 1);
   };
 
-  const loadPreset = (key: string) => {
-    const p = PRESETS[key];
-    if (!p) return;
-    updateProject((proj) => ({
-      ...proj,
-      packages: p.packages ?? [],
-      files: [
-        { id: "html", name: "index.html", lang: "html", content: p.html },
-        { id: "css", name: "styles.css", lang: "css", content: p.css },
-        { id: "js", name: "script.js", lang: "js", content: p.js },
-      ],
-    }));
-    setActiveFileId("html");
-    setLogs([]);
-    setRunKey((k) => k + 1);
-  };
-
-  const createProject = () => {
-    const name = window.prompt("New project name:", `Project ${projects.length + 1}`);
-    if (!name?.trim()) return;
-    const proj = makeProject(name.trim(), "counter");
-    setProjects((prev) => [...prev, proj]);
-    setActiveProjectId(proj.id);
-    setActiveFileId(proj.files[0].id);
-  };
-
-  const duplicateProject = () => {
-    const copy: SandboxProject = { ...activeProject, id: crypto.randomUUID(), name: `${activeProject.name} (Copy)`, files: activeProject.files.map((f) => ({ ...f })) };
-    setProjects((prev) => [...prev, copy]);
-    setActiveProjectId(copy.id);
-  };
-
-  const deleteProject = () => {
-    if (projects.length <= 1 || !window.confirm(`Delete project "${activeProject.name}"?`)) return;
-    const next = projects.filter((p) => p.id !== activeProject.id);
-    setProjects(next);
-    setActiveProjectId(next[0].id);
-    setActiveFileId(next[0].files[0]?.id ?? "html");
-  };
-
-  const addFile = (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = newFileName.trim();
+  const createNewFile = () => {
+    const raw = window.prompt("New file name (e.g. utils.js, card.css):", "utils.js");
+    const trimmed = raw?.trim();
     if (!trimmed) return;
     const name = trimmed.includes(".") ? trimmed : `${trimmed}.js`;
     const id = `${Date.now()}-${name}`;
     updateProject((proj) => ({ ...proj, files: [...proj.files, { id, name, lang: inferLang(name), content: "" }] }));
     setActiveFileId(id);
-    setNewFileName("");
   };
 
   const removeFile = (id: string) => {
@@ -206,23 +168,15 @@ export function CodePlaygroundUtility() {
     if (activeFileId === id) setActiveFileId(next[0].id);
   };
 
-  const addPackage = (e: React.FormEvent) => {
-    e.preventDefault();
-    const pkg = newPkg.trim();
-    if (!pkg || activeProject.packages.includes(pkg)) return;
-    updateProject((proj) => ({ ...proj, packages: [...proj.packages, pkg] }));
-    setNewPkg("");
-  };
-
-  const openInNewTab = () => {
-    const escaped = srcDoc.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
-    const wrapper = `<!doctype html><html><body style="margin:0;overflow:hidden"><iframe sandbox="allow-scripts" style="border:0;width:100vw;height:100vh" srcdoc="${escaped}"></iframe></body></html>`;
-    const url = URL.createObjectURL(new Blob([wrapper], { type: "text/html" }));
-    window.open(url, "_blank", "noopener,noreferrer");
+  const addPackagePrompt = () => {
+    const pkg = window.prompt("Add npm package from esm.sh (e.g. canvas-confetti):");
+    if (!pkg?.trim() || activeProject.packages.includes(pkg.trim())) return;
+    updateProject((proj) => ({ ...proj, packages: [...proj.packages, pkg.trim()] }));
   };
 
   const lineCount = activeFile.content.split("\n").length;
   const visibleLogs = logs.filter((l) => logFilter === "all" || l.level === logFilter);
+  const errorCount = logs.filter((l) => l.level === "error").length;
 
   return (
     <div className="cp-ide">
@@ -230,17 +184,8 @@ export function CodePlaygroundUtility() {
         <div className="cp-toolbar" style={{ background: "#1e293b", borderBottom: "1px solid #3b82f6" }}>
           <span style={{ fontSize: "12px" }}>Shared project detected ({pendingShared.files.length} files). Review before running untrusted code.</span>
           <div className="cp-toolbar-group">
-            <button
-              type="button"
-              onClick={() => {
-                setProjects((prev) => [...prev, pendingShared]);
-                setActiveProjectId(pendingShared.id);
-                setActiveFileId(pendingShared.files[0]?.id ?? "html");
-                setPendingShared(null);
-              }}
-              className="cp-btn cp-btn-primary"
-            >
-              Save as New Project &amp; Run
+            <button type="button" onClick={() => { setProjects((prev) => [...prev, pendingShared]); setActiveProjectId(pendingShared.id); setActiveFileId(pendingShared.files[0]?.id ?? "html"); setPendingShared(null); }} className="cp-btn cp-btn-primary">
+              Save &amp; Run
             </button>
             <button type="button" onClick={() => setPendingShared(null)} className="cp-btn">Dismiss</button>
           </div>
@@ -249,33 +194,52 @@ export function CodePlaygroundUtility() {
 
       <div className="cp-toolbar">
         <div className="cp-toolbar-group">
-          <button type="button" onClick={() => setShowExplorer((s) => !s)} className="cp-btn">{showExplorer ? "Hide Files" : "Files"}</button>
-          <select value={activeProject.id} onChange={(e) => { setActiveProjectId(e.target.value); const np = projects.find((p) => p.id === e.target.value); if (np?.files[0]) setActiveFileId(np.files[0].id); }} className="cp-select">
+          <button type="button" onClick={() => setShowExplorer((s) => !s)} className={`cp-icon-btn ${showExplorer ? "is-active" : ""}`} title="Toggle Explorer" aria-label="Toggle Explorer">
+            <PanelLeft size={15} />
+          </button>
+          <select value={activeProject.id} onChange={(e) => { setActiveProjectId(e.target.value); const np = projects.find((p) => p.id === e.target.value); if (np?.files[0]) setActiveFileId(np.files[0].id); }} className="cp-select" aria-label="Select project">
             {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
-          <button type="button" onClick={createProject} className="cp-btn">+ Project</button>
-          <button type="button" onClick={duplicateProject} className="cp-btn">Dup</button>
-          {projects.length > 1 && <button type="button" onClick={deleteProject} className="cp-btn">Del</button>}
-          <select onChange={(e) => { if (e.target.value) loadPreset(e.target.value); }} defaultValue="" className="cp-select">
-            <option value="" disabled>Templates...</option>
-            {Object.entries(PRESETS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
-          </select>
-          <label className="cp-autorun"><input type="checkbox" checked={Boolean(activeProject.tailwind)} onChange={(e) => updateProject((p) => ({ ...p, tailwind: e.target.checked }))} />Tailwind</label>
-          <button type="button" onClick={() => setShowSettings((s) => !s)} className={`cp-btn ${showSettings ? "cp-btn-active" : ""}`}>Settings</button>
+          <button type="button" onClick={() => { const name = window.prompt("New project name:", `Project ${projects.length + 1}`); if (!name?.trim()) return; const proj = makeProject(name.trim(), "counter"); setProjects((p) => [...p, proj]); setActiveProjectId(proj.id); setActiveFileId(proj.files[0].id); }} className="cp-icon-btn" title="New Project" aria-label="New Project">
+            <Plus size={15} />
+          </button>
+          <button type="button" onClick={() => setShowProjectMenu((m) => !m)} className={`cp-icon-btn ${showProjectMenu ? "is-active" : ""}`} title="Project Options" aria-label="Project Options">
+            <MoreHorizontal size={15} />
+          </button>
         </div>
 
         <div className="cp-toolbar-group">
-          {(["100%", "768px", "375px"] as const).map((vp) => (
-            <button key={vp} type="button" onClick={() => setViewport(vp)} className={`cp-btn ${viewport === vp ? "cp-btn-active" : ""}`}>
-              {vp === "100%" ? "Desktop" : vp === "768px" ? "Tablet" : "Mobile"}
-            </button>
-          ))}
-          <button type="button" onClick={() => setShowFind((f) => !f)} className="cp-btn">Find</button>
-          <button type="button" onClick={async () => { const enc = btoa(encodeURIComponent(JSON.stringify(files))); await navigator.clipboard.writeText(`${window.location.origin}${window.location.pathname}#code=${enc}`); setShared(true); setTimeout(() => setShared(false), 1500); }} className="cp-btn">{shared ? "Link Copied!" : "Share"}</button>
-          <button type="button" onClick={openInNewTab} className="cp-btn">Open Tab</button>
-          <button type="button" onClick={triggerRun} className="cp-btn cp-btn-primary">Run</button>
+          <div className="cp-segmented" role="group" aria-label="Preview viewport">
+            <button type="button" onClick={() => setViewport("100%")} className={`cp-icon-btn ${viewport === "100%" ? "is-active" : ""}`} title="Desktop"><Monitor size={14} /></button>
+            <button type="button" onClick={() => setViewport("768px")} className={`cp-icon-btn ${viewport === "768px" ? "is-active" : ""}`} title="Tablet"><Tablet size={14} /></button>
+            <button type="button" onClick={() => setViewport("375px")} className={`cp-icon-btn ${viewport === "375px" ? "is-active" : ""}`} title="Mobile"><Smartphone size={14} /></button>
+          </div>
+          <button type="button" onClick={() => setShowSettings((s) => !s)} className={`cp-icon-btn ${showSettings ? "is-active" : ""}`} title="Editor Settings" aria-label="Editor Settings">
+            <Settings size={15} />
+          </button>
+          <button type="button" onClick={async () => { const enc = btoa(encodeURIComponent(JSON.stringify(files))); await navigator.clipboard.writeText(`${window.location.origin}${window.location.pathname}#code=${enc}`); setShared(true); setTimeout(() => setShared(false), 1500); }} className="cp-btn" style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
+            <Share2 size={13} />{shared ? "Copied!" : "Share"}
+          </button>
+          <button type="button" onClick={triggerRun} className="cp-btn cp-btn-primary" style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
+            <Play size={13} />Run
+          </button>
         </div>
       </div>
+
+      {showProjectMenu && (
+        <div className="cp-toolbar" style={{ background: "#121212", padding: "6px 12px" }}>
+          <div className="cp-toolbar-group">
+            <select onChange={(e) => { const p = PRESETS[e.target.value]; if (!p) return; updateProject((proj) => ({ ...proj, packages: p.packages ?? [], files: [{ id: "html", name: "index.html", lang: "html", content: p.html }, { id: "css", name: "styles.css", lang: "css", content: p.css }, { id: "js", name: "script.js", lang: "js", content: p.js }] })); setActiveFileId("html"); setShowProjectMenu(false); }} defaultValue="" className="cp-select">
+              <option value="" disabled>Load Template...</option>
+              {Object.entries(PRESETS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+            </select>
+            <label className="cp-autorun"><input type="checkbox" checked={Boolean(activeProject.tailwind)} onChange={(e) => updateProject((p) => ({ ...p, tailwind: e.target.checked }))} />Tailwind CSS</label>
+            <button type="button" onClick={() => { const copy = { ...activeProject, id: crypto.randomUUID(), name: `${activeProject.name} (Copy)`, files: activeProject.files.map((f) => ({ ...f })) }; setProjects((p) => [...p, copy]); setActiveProjectId(copy.id); setShowProjectMenu(false); }} className="cp-btn">Duplicate</button>
+            {projects.length > 1 && <button type="button" onClick={() => { if (!window.confirm(`Delete "${activeProject.name}"?`)) return; const next = projects.filter((p) => p.id !== activeProject.id); setProjects(next); setActiveProjectId(next[0].id); setShowProjectMenu(false); }} className="cp-btn">Delete</button>}
+          </div>
+          <button type="button" onClick={() => setShowProjectMenu(false)} className="cp-btn">Close</button>
+        </div>
+      )}
 
       {showSettings && (
         <div className="cp-toolbar" style={{ background: "#121212", padding: "6px 12px" }}>
@@ -288,17 +252,6 @@ export function CodePlaygroundUtility() {
         </div>
       )}
 
-      {showFind && (
-        <div className="cp-toolbar" style={{ background: "#121212", padding: "6px 12px" }}>
-          <div className="cp-toolbar-group">
-            <input type="text" placeholder="Find..." value={findQuery} onChange={(e) => setFindQuery(e.target.value)} className="cp-select" />
-            <input type="text" placeholder="Replace..." value={replaceQuery} onChange={(e) => setReplaceQuery(e.target.value)} className="cp-select" />
-            <button type="button" onClick={() => { if (!findQuery) return; updateProject((proj) => ({ ...proj, files: proj.files.map((f) => (f.id === activeFile.id ? { ...f, content: activeFile.content.split(findQuery).join(replaceQuery) } : f)) })); }} className="cp-btn">Replace All</button>
-          </div>
-          <button type="button" onClick={() => setShowFind(false)} className="cp-btn">Close</button>
-        </div>
-      )}
-
       <div className="cp-mobile-tabs">
         <button type="button" onClick={() => setMobilePane("editor")} className={`cp-btn ${mobilePane === "editor" ? "cp-btn-active" : ""}`}>Editor</button>
         <button type="button" onClick={() => setMobilePane("preview")} className={`cp-btn ${mobilePane === "preview" ? "cp-btn-active" : ""}`}>Preview &amp; Console</button>
@@ -307,50 +260,49 @@ export function CodePlaygroundUtility() {
       <div ref={workspaceRef} className="cp-workspace" style={{ gridTemplateColumns: showExplorer ? `190px minmax(0, ${editorPct}fr) 4px minmax(0, ${100 - editorPct}fr)` : `minmax(0, ${editorPct}fr) 4px minmax(0, ${100 - editorPct}fr)`, userSelect: dragging ? "none" : undefined }}>
         {showExplorer && (
           <aside className="cp-explorer">
-            <div className="cp-explorer-title">Explorer</div>
-            <form onSubmit={addFile} style={{ display: "flex", gap: "4px", padding: "0 4px 8px" }}>
-              <input type="text" placeholder="new.js" value={newFileName} onChange={(e) => setNewFileName(e.target.value)} style={{ minWidth: 0, flex: 1, background: "#1c1c1c", color: "#e5e5e5", border: "1px solid #303030", borderRadius: "4px", padding: "4px 6px", fontSize: "11px" }} />
-              <button type="submit" className="cp-btn" style={{ padding: "3px 7px" }}>+</button>
-            </form>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "2px 4px 6px" }}>
+              <span className="cp-explorer-title" style={{ padding: 0 }}>Explorer</span>
+              <button type="button" onClick={createNewFile} className="cp-icon-btn" title="New File" style={{ padding: "2px" }}><Plus size={13} /></button>
+            </div>
             {files.map((f) => (
               <div key={f.id} style={{ display: "flex", alignItems: "center", gap: "2px" }}>
                 {renamingId === f.id ? (
                   <input type="text" value={renameValue} autoFocus onChange={(e) => setRenameValue(e.target.value)} onBlur={() => { const t = renameValue.trim(); if (t) updateProject((p) => ({ ...p, files: p.files.map((x) => (x.id === f.id ? { ...x, name: t, lang: inferLang(t) } : x)) })); setRenamingId(null); }} onKeyDown={(e) => { if (e.key === "Enter") (e.currentTarget as HTMLInputElement).blur(); if (e.key === "Escape") setRenamingId(null); }} style={{ flex: 1, minWidth: 0, background: "#1c1c1c", color: "#fff", border: "1px solid #3b82f6", borderRadius: "4px", padding: "4px 6px", fontSize: "12px" }} />
                 ) : (
                   <button type="button" onClick={() => setActiveFileId(f.id)} onDoubleClick={() => { setRenamingId(f.id); setRenameValue(f.name); }} className={`cp-file-btn ${activeFile.id === f.id ? "is-active" : ""}`} style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}>
-                    <span style={{ fontSize: "9px", color: "#737373", textTransform: "uppercase" }}>{f.lang}</span>
+                    <LangBadge lang={f.lang} />
                     <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{f.name}</span>
                   </button>
                 )}
                 {files.length > 1 && <button type="button" onClick={() => removeFile(f.id)} style={{ background: "transparent", border: "none", color: "#737373", cursor: "pointer", padding: "0 4px", fontSize: "12px" }}>×</button>}
               </div>
             ))}
-            <div className="cp-explorer-title" style={{ marginTop: "14px" }}>Packages (esm.sh)</div>
-            <form onSubmit={addPackage} style={{ display: "flex", gap: "4px", padding: "0 4px 6px" }}>
-              <input type="text" placeholder="canvas-confetti" value={newPkg} onChange={(e) => setNewPkg(e.target.value)} style={{ minWidth: 0, flex: 1, background: "#1c1c1c", color: "#e5e5e5", border: "1px solid #303030", borderRadius: "4px", padding: "4px 6px", fontSize: "11px" }} />
-              <button type="submit" className="cp-btn" style={{ padding: "3px 7px" }}>+</button>
-            </form>
-            {activeProject.packages.map((pkg) => (
-              <div key={pkg} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "2px 8px", fontSize: "11px", color: "#a3a3a3" }}>
-                <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{pkg}</span>
-                <button type="button" onClick={() => updateProject((p) => ({ ...p, packages: p.packages.filter((x) => x !== pkg) }))} style={{ background: "transparent", border: "none", color: "#737373", cursor: "pointer" }}>×</button>
-              </div>
-            ))}
+
+            <button type="button" onClick={() => setShowPackages((p) => !p)} className="cp-explorer-title" style={{ marginTop: "14px", background: "transparent", border: "none", textAlign: "left", cursor: "pointer" }}>
+              {showPackages ? "▾" : "▸"} Packages ({activeProject.packages.length})
+            </button>
+            {showPackages && (
+              <>
+                {activeProject.packages.map((pkg) => (
+                  <div key={pkg} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "2px 8px", fontSize: "11px", color: "#a3a3a3" }}>
+                    <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{pkg}</span>
+                    <button type="button" onClick={() => updateProject((p) => ({ ...p, packages: p.packages.filter((x) => x !== pkg) }))} style={{ background: "transparent", border: "none", color: "#737373", cursor: "pointer" }}>×</button>
+                  </div>
+                ))}
+                <button type="button" onClick={addPackagePrompt} className="cp-file-btn" style={{ color: "#737373", fontSize: "11px" }}>+ Add package</button>
+              </>
+            )}
           </aside>
         )}
 
         <div className={`cp-editor-pane ${mobilePane !== "editor" ? "cp-is-hidden-mobile" : ""}`}>
-          <div style={{ display: "flex", gap: "2px", padding: "4px 8px 0", background: "#121212", borderBottom: "1px solid #262626", overflowX: "auto" }}>
+          <div className="cp-tabs-bar">
             {files.map((f) => (
-              <button key={f.id} type="button" onClick={() => setActiveFileId(f.id)} style={{ padding: "5px 10px", fontSize: "12px", fontFamily: "ui-monospace, monospace", border: "none", borderTopLeftRadius: "6px", borderTopRightRadius: "6px", cursor: "pointer", background: activeFile.id === f.id ? "#0d0d0d" : "transparent", color: activeFile.id === f.id ? "#ffffff" : "#737373" }}>{f.name}</button>
+              <button key={f.id} type="button" onClick={() => setActiveFileId(f.id)} className={`cp-tab ${activeFile.id === f.id ? "is-active" : ""}`}>
+                <LangBadge lang={f.lang} />
+                <span>{f.name}</span>
+              </button>
             ))}
-          </div>
-          <div className="cp-pane-header">
-            <span>{activeFile.name}</span>
-            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-              <span>Ln {cursor.ln}, Col {cursor.col} · {lineCount} lines</span>
-              <button type="button" onClick={async () => { await navigator.clipboard.writeText(activeFile.content); setCopied(true); setTimeout(() => setCopied(false), 1500); }} className="cp-btn" style={{ padding: "2px 8px" }}>{copied ? "Copied!" : "Copy"}</button>
-            </div>
           </div>
           <div className="cp-editor-body">
             <div ref={gutterRef} className="cp-gutter" style={{ fontSize: `${fontSize}px` }}>{Array.from({ length: lineCount }, (_, i) => <div key={i}>{i + 1}</div>)}</div>
@@ -373,8 +325,11 @@ export function CodePlaygroundUtility() {
 
         <div className={`cp-right-pane ${mobilePane !== "preview" ? "cp-is-hidden-mobile" : ""}`}>
           <div className="cp-pane-header">
-            <span>Preview ({viewport === "100%" ? "Desktop" : viewport}) · <span style={{ color: "#22c55e" }}>● Live</span></span>
-            <button type="button" onClick={() => setPreviewDark((d) => !d)} className="cp-btn" style={{ padding: "1px 6px", fontSize: "11px" }}>{previewDark ? "Dark Canvas" : "Light Canvas"}</button>
+            <span>Preview · <span style={{ color: "#22c55e" }}>● Live</span></span>
+            <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+              <button type="button" onClick={triggerRun} className="cp-icon-btn" title="Refresh Preview"><RefreshCw size={13} /></button>
+              <button type="button" onClick={() => setPreviewDark((d) => !d)} className="cp-btn" style={{ padding: "2px 6px", fontSize: "11px" }}>{previewDark ? "Dark" : "Light"}</button>
+            </div>
           </div>
           <div className="cp-preview-wrap" style={{ background: previewDark ? "#101010" : "#e5e5e5" }}>
             <iframe ref={iframeRef} key={runKey} title="Code Sandbox Preview" sandbox="allow-scripts" srcDoc={srcDoc} style={{ width: viewport }} className="cp-iframe" />
@@ -405,6 +360,11 @@ export function CodePlaygroundUtility() {
           </div>
         </div>
       </div>
+
+      <footer className="cp-statusbar">
+        <span>Local project · Saved{errorCount > 0 ? ` · ${errorCount} error(s)` : ""}</span>
+        <span>Ln {cursor.ln}, Col {cursor.col} · Spaces: 2 · UTF-8 · {activeFile.lang.toUpperCase()}</span>
+      </footer>
     </div>
   );
 }
