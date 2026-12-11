@@ -1,0 +1,139 @@
+export interface ConsoleEntry {
+  level: "log" | "warn" | "error";
+  text: string;
+  line?: number;
+  time: string;
+}
+
+export interface IdeFile {
+  id: string;
+  name: string;
+  lang: "html" | "css" | "js";
+  content: string;
+}
+
+export interface SandboxProject {
+  id: string;
+  name: string;
+  files: IdeFile[];
+  packages: string[];
+  tailwind?: boolean;
+}
+
+export const PRESETS: Record<string, { label: string; html: string; css: string; js: string; packages?: string[] }> = {
+  counter: {
+    label: "Interactive Counter",
+    html: `<div class="card">\n  <h2>Counter</h2>\n  <p id="count">0</p>\n  <div class="row">\n    <button id="dec">-</button>\n    <button id="inc">+</button>\n  </div>\n</div>`,
+    css: `body { font-family: system-ui, sans-serif; display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f7f7f8; color: #171717; }\n.card { background: #fff; border: 1px solid #e2e2e5; border-radius: 10px; padding: 24px 32px; text-align: center; }\n#count { font-size: 2.5rem; font-weight: 700; margin: 12px 0; }\n.row { display: flex; gap: 8px; justify-content: center; }\nbutton { padding: 8px 16px; border-radius: 6px; border: 1px solid #e2e2e5; background: #2563eb; color: #fff; font-weight: 600; cursor: pointer; }`,
+    js: `let n = 0;\nconst el = document.getElementById("count");\ndocument.getElementById("inc").onclick = () => { n++; el.textContent = n; console.log("Incremented:", { count: n }); };\ndocument.getElementById("dec").onclick = () => { n--; el.textContent = n; console.log("Decremented:", { count: n }); };\nconsole.log("Counter initialized");`,
+  },
+  canvas: {
+    label: "Canvas Wave",
+    html: `<canvas id="c" width="420" height="220"></canvas>`,
+    css: `body { margin: 0; display: grid; place-items: center; min-height: 100vh; background: #101010; }\ncanvas { border: 1px solid #303030; border-radius: 8px; }`,
+    js: `const c = document.getElementById("c");\nconst ctx = c.getContext("2d");\nlet t = 0;\nfunction draw() {\n  ctx.fillStyle = "#101010";\n  ctx.fillRect(0, 0, c.width, c.height);\n  ctx.strokeStyle = "#3b82f6";\n  ctx.lineWidth = 2;\n  ctx.beginPath();\n  for (let x = 0; x < c.width; x++) {\n    const y = c.height / 2 + Math.sin(x * 0.03 + t) * 40;\n    x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);\n  }\n  ctx.stroke();\n  t += 0.05;\n  requestAnimationFrame(draw);\n}\ndraw();\nconsole.log("Wave animation started");`,
+  },
+  fetchDemo: {
+    label: "Fetch API Demo",
+    html: `<div class="wrap">\n  <button id="load">Load Todo</button>\n  <pre id="out">Click to fetch...</pre>\n</div>`,
+    css: `body { font-family: system-ui, sans-serif; padding: 24px; background: #f7f7f8; color: #171717; }\nbutton { padding: 8px 14px; border-radius: 6px; border: none; background: #2563eb; color: #fff; cursor: pointer; }\npre { background: #fff; border: 1px solid #e2e2e5; padding: 12px; border-radius: 8px; margin-top: 12px; }`,
+    js: `document.getElementById("load").onclick = async () => {\n  const res = await fetch("https://jsonplaceholder.typicode.com/todos/1");\n  const data = await res.json();\n  document.getElementById("out").textContent = JSON.stringify(data, null, 2);\n  console.log("Fetched todo:", data);\n};`,
+  },
+  gridCard: {
+    label: "CSS Grid Layout",
+    html: `<div class="grid">\n  <div class="tile">1</div>\n  <div class="tile">2</div>\n  <div class="tile">3</div>\n  <div class="tile">4</div>\n</div>`,
+    css: `body { font-family: system-ui, sans-serif; padding: 24px; background: #101010; color: #f5f5f5; }\n.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }\n.tile { background: #181818; border: 1px solid #303030; border-radius: 8px; padding: 28px; text-align: center; font-weight: 700; }`,
+    js: `console.log("Grid rendered");`,
+  },
+};
+
+export function makeProject(name: string, presetKey = "counter"): SandboxProject {
+  const p = PRESETS[presetKey] ?? PRESETS.counter;
+  return {
+    id: crypto.randomUUID(),
+    name,
+    packages: p.packages ?? [],
+    tailwind: false,
+    files: [
+      { id: "html", name: "index.html", lang: "html", content: p.html },
+      { id: "css", name: "styles.css", lang: "css", content: p.css },
+      { id: "js", name: "script.js", lang: "js", content: p.js },
+    ],
+  };
+}
+
+export function inferLang(name: string): "html" | "css" | "js" {
+  const lower = name.toLowerCase();
+  if (lower.endsWith(".html") || lower.endsWith(".htm")) return "html";
+  if (lower.endsWith(".css")) return "css";
+  return "js";
+}
+
+function escapeHtml(s: string): string {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+export function highlightCode(code: string, lang: "html" | "css" | "js"): string {
+  let out = escapeHtml(code);
+  if (lang === "html") {
+    out = out
+      .replace(/(&lt;!--[\s\S]*?--&gt;)/g, '<span style="color:#6a9955">$1</span>')
+      .replace(/(&lt;\/?[a-zA-Z0-9-]+)([\s\S]*?)(\/?&gt;)/g, (_, open, attrs, close) => {
+        const coloredAttrs = attrs.replace(
+          /([a-zA-Z-:]+)(=)("[^"]*"|'[^']*')/g,
+          '<span style="color:#9cdcfe">$1</span>$2<span style="color:#ce9178">$3</span>'
+        );
+        return `<span style="color:#569cd6">${open}</span>${coloredAttrs}<span style="color:#569cd6">${close}</span>`;
+      });
+  } else if (lang === "css") {
+    out = out
+      .replace(/(\/\*[\s\S]*?\*\/)/g, '<span style="color:#6a9955">$1</span>')
+      .replace(/([a-zA-Z-]+)(\s*:)/g, '<span style="color:#9cdcfe">$1</span>$2')
+      .replace(/(#[0-9a-fA-F]{3,8}\b)/g, '<span style="color:#ce9178">$1</span>')
+      .replace(/\b(\d+(?:px|rem|em|vh|vw|%|s|ms)?)\b/g, '<span style="color:#b5cea8">$1</span>');
+  } else {
+    out = out
+      .replace(/(\/\/[^\n]*|\/\*[\s\S]*?\*\/)/g, '<span style="color:#6a9955">$1</span>')
+      .replace(/("[^"\n]*"|'[^'\n]*'|`[^`]*`)/g, '<span style="color:#ce9178">$1</span>')
+      .replace(/\b(const|let|var|function|return|if|else|for|while|switch|case|break|new|class|import|export|from|async|await|true|false|null|undefined)\b/g, '<span style="color:#569cd6">$1</span>')
+      .replace(/\b(\d+(?:\.\d+)?)\b/g, '<span style="color:#b5cea8">$1</span>');
+  }
+  return out + "\n";
+}
+
+export function buildSandboxedSrcDoc(project: SandboxProject, sessionToken: string): { srcDoc: string; blobUrls: string[] } {
+  const htmlAll = project.files.filter((f) => f.lang === "html").map((f) => f.content).join("\n");
+  const cssAll = project.files.filter((f) => f.lang === "css").map((f) => f.content).join("\n");
+  const jsFiles = project.files.filter((f) => f.lang === "js");
+
+  const imports: Record<string, string> = {};
+  const blobUrls: string[] = [];
+  for (const pkg of project.packages) {
+    imports[pkg] = `https://esm.sh/${pkg}`;
+  }
+  for (const jf of jsFiles) {
+    const blobUrl = URL.createObjectURL(new Blob([jf.content], { type: "application/javascript" }));
+    blobUrls.push(blobUrl);
+    imports[`./${jf.name}`] = blobUrl;
+  }
+
+  const entryScript = jsFiles[0]?.name ? `import "./${jsFiles[0].name}";` : "";
+  const tailwindTag = project.tailwind ? `<script src="https://cdn.tailwindcss.com"><\/script>` : "";
+  const consoleBridge = `<script>
+    (function(){
+      const token = ${JSON.stringify(sessionToken)};
+      const fmt = a => typeof a === "object" ? JSON.stringify(a, null, 2) : String(a);
+      const send = (level, args, line) => parent.postMessage({ source: "lycium-playground", token, level, text: args.map(fmt).join(" "), line }, "*");
+      ["log","warn","error"].forEach(l => { const orig = console[l]; console[l] = (...a) => { send(l, a); orig.apply(console, a); }; });
+      window.onerror = (msg, _src, line) => send("error", [msg], line);
+      window.addEventListener("message", (ev) => {
+        if (ev.data && ev.data.type === "lycium-repl" && ev.data.token === token) {
+          try { send("log", [eval(ev.data.code)]); } catch (err) { send("error", [err.message]); }
+        }
+      });
+    })();
+  <\/script>`;
+
+  const srcDoc = `<!doctype html><html><head>${tailwindTag}<style>${cssAll}</style>${consoleBridge}<script type="importmap">${JSON.stringify({ imports })}<\/script></head><body>${htmlAll}<script type="module">${entryScript}<\/script></body></html>`;
+  return { srcDoc, blobUrls };
+}
