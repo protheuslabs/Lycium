@@ -157,6 +157,9 @@ const ID_CATEGORY_OVERRIDES: Record<string, ToolCategoryId> = {
   "notebook-studio": "developer-tools",
   "ui-designer": "design-images",
   "3d-studio": "design-images",
+  "website-builder": "developer-tools",
+  "floor-plan-designer": "design-images",
+  "architecture-designer": "developer-tools",
   "proposal-builder": "business-finance",
   "memory-palace": "study-learning",
 

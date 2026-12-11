@@ -1,0 +1,144 @@
+export interface CompetitiveReference {
+  name: string;
+  url: string;
+  category: "benchmark" | "visual" | "workflow" | "technical";
+  relevance: string;
+}
+
+export const TOOL_COMPETITIVE_REFERENCES: Record<string, CompetitiveReference[]> = {
+  "code-playground": [
+    { name: "CodePen", url: "https://codepen.io/", category: "benchmark", relevance: "Split HTML/CSS/JS editor with instant live preview" },
+    { name: "StackBlitz", url: "https://stackblitz.com/", category: "workflow", relevance: "Browser-local IDE with Explorer, tabs, and console" },
+    { name: "CodeSandbox", url: "https://codesandbox.io/", category: "visual", relevance: "Multi-file project workspace and dependency management" },
+    { name: "Replit", url: "https://replit.com/", category: "workflow", relevance: "Interactive console REPL and instant run workflow" },
+    { name: "CodeMirror 6", url: "https://codemirror.net/", category: "technical", relevance: "Extensible browser code editor engine" },
+  ],
+  "api-studio": [
+    { name: "Postman", url: "https://www.postman.com/", category: "benchmark", relevance: "HTTP method, headers, body, and response inspection" },
+    { name: "Hoppscotch", url: "https://hoppscotch.io/", category: "visual", relevance: "Lightweight browser-first API request workspace" },
+    { name: "Bruno", url: "https://www.usebruno.com/", category: "workflow", relevance: "Local-first API collection and environment workflow" },
+  ],
+  "database-designer": [
+    { name: "dbdiagram.io", url: "https://dbdiagram.io/", category: "benchmark", relevance: "Table schema definition and SQL DDL export" },
+    { name: "DrawSQL", url: "https://drawsql.app/", category: "visual", relevance: "Visual relational table and column layout" },
+  ],
+  "database-studio": [
+    { name: "DuckDB UI", url: "https://duckdb.org/", category: "benchmark", relevance: "Browser-local SQL query editor and schema explorer" },
+    { name: "DBeaver", url: "https://dbeaver.io/", category: "workflow", relevance: "Schema browser + SQL execution results grid" },
+  ],
+  "algorithm-visualizer": [
+    { name: "VisuAlgo", url: "https://visualgo.net/", category: "benchmark", relevance: "Step-by-step sorting and data structure animation" },
+    { name: "Algorithm Visualizer", url: "https://algorithm-visualizer.org/", category: "visual", relevance: "Interactive bar-chart sorting comparison" },
+  ],
+  "terminal-trainer": [
+    { name: "OverTheWire", url: "https://overthewire.org/", category: "benchmark", relevance: "Interactive shell command practice" },
+    { name: "explainshell", url: "https://explainshell.com/", category: "workflow", relevance: "Command syntax and flag learning" },
+  ],
+  "personal-wiki": [
+    { name: "Obsidian", url: "https://obsidian.md/", category: "benchmark", relevance: "Local-first Markdown notes with [[wikilinks]]" },
+    { name: "TiddlyWiki", url: "https://tiddlywiki.com/", category: "workflow", relevance: "Single-browser-session interlinked personal wiki" },
+  ],
+  "memory-palace": [
+    { name: "MemoryOS", url: "https://memoryos.com/", category: "benchmark", relevance: "Spatial loci and visual cue association" },
+    { name: "Anki", url: "https://apps.ankiweb.net/", category: "workflow", relevance: "Active recall quiz workflow" },
+  ],
+  "idea-incubator": [
+    { name: "Milanote", url: "https://milanote.com/", category: "visual", relevance: "Structured idea capture and staging" },
+    { name: "Productboard", url: "https://www.productboard.com/", category: "benchmark", relevance: "Impact vs Effort prioritization scoring" },
+  ],
+  "scenario-planner": [
+    { name: "Causal", url: "https://causal.app/", category: "benchmark", relevance: "Best/Base/Worst case probability modeling" },
+    { name: "Kumu", url: "https://kumu.io/", category: "visual", relevance: "Scenario mapping and assumptions" },
+  ],
+  "pricing-simulator": [
+    { name: "Baremetrics", url: "https://baremetrics.com/", category: "benchmark", relevance: "MRR, LTV, and churn modeling" },
+    { name: "ChartMogul", url: "https://chartmogul.com/", category: "workflow", relevance: "SaaS unit economics simulation" },
+  ],
+  "kpi-dashboard": [
+    { name: "Geckoboard", url: "https://www.geckoboard.com/", category: "visual", relevance: "Target vs current KPI progress cards" },
+    { name: "Metabase", url: "https://www.metabase.com/", category: "benchmark", relevance: "Lightweight metric tracking" },
+  ],
+  "sop-builder": [
+    { name: "Process Street", url: "https://www.process.st/", category: "benchmark", relevance: "Checklist-driven SOP workflows" },
+    { name: "Scribe", url: "https://scribehow.com/", category: "workflow", relevance: "Step-by-step procedure documentation" },
+  ],
+  "proposal-builder": [
+    { name: "PandaDoc", url: "https://www.pandadoc.com/", category: "benchmark", relevance: "Executive summary and line-item pricing" },
+    { name: "Bonsai", url: "https://www.hellobonsai.com/", category: "workflow", relevance: "Freelance proposal & scope export" },
+  ],
+  "form-builder": [
+    { name: "Tally", url: "https://tally.so/", category: "benchmark", relevance: "Clean block-based form creation and preview" },
+    { name: "Typeform", url: "https://www.typeform.com/", category: "visual", relevance: "Interactive form presentation" },
+  ],
+  "subtitle-editor": [
+    { name: "Subtitle Edit", url: "https://www.nikse.dk/subtitleedit", category: "benchmark", relevance: "Timestamp cue editing and .SRT export" },
+    { name: "Kapwing", url: "https://www.kapwing.com/", category: "workflow", relevance: "Browser-based subtitle authoring" },
+  ],
+  "diagram-studio": [
+    { name: "Excalidraw", url: "https://excalidraw.com/", category: "visual", relevance: "Draggable node-and-connector diagramming" },
+    { name: "Draw.io", url: "https://app.diagrams.net/", category: "benchmark", relevance: "Flowchart and architecture diagramming" },
+  ],
+  "audio-editor": [
+    { name: "Audacity", url: "https://www.audacityteam.org/", category: "benchmark", relevance: "Audio trimming and playback speed control" },
+    { name: "WavePad", url: "https://www.nch.com.au/wavepad/", category: "workflow", relevance: "Quick clip trimming and inspection" },
+  ],
+  "financial-modeling": [
+    { name: "Causal", url: "https://causal.app/", category: "benchmark", relevance: "12-month revenue, OpEx, and cash runway tables" },
+    { name: "Pry", url: "https://pry.co/", category: "workflow", relevance: "Startup cash-flow projection" },
+  ],
+  "spreadsheet-studio": [
+    { name: "Google Sheets", url: "https://sheets.google.com/", category: "benchmark", relevance: "Multi-sheet grid with =SUM/=AVG formulas and CSV export" },
+    { name: "EtherCalc", url: "https://ethercalc.net/", category: "technical", relevance: "Lightweight browser spreadsheet" },
+  ],
+  "vector-studio": [
+    { name: "Figma", url: "https://www.figma.com/", category: "benchmark", relevance: "Vector shape canvas with properties inspector" },
+    { name: "Inkscape", url: "https://inkscape.org/", category: "workflow", relevance: "SVG editing and export" },
+  ],
+  "notebook-studio": [
+    { name: "Observable", url: "https://observablehq.com/", category: "benchmark", relevance: "Browser-native Markdown + executable JS cells" },
+    { name: "Jupyter", url: "https://jupyter.org/", category: "workflow", relevance: "Cell-by-cell execution and output" },
+  ],
+  "ui-designer": [
+    { name: "Figma", url: "https://www.figma.com/", category: "benchmark", relevance: "Component frames and properties inspector" },
+    { name: "Framer", url: "https://www.framer.com/", category: "visual", relevance: "Interactive UI layout prototyping" },
+  ],
+  "3d-studio": [
+    { name: "Three.js Editor", url: "https://threejs.org/editor/", category: "benchmark", relevance: "Browser 3D primitive and scene inspection" },
+    { name: "Spline", url: "https://spline.design/", category: "visual", relevance: "Lightweight web 3D design" },
+  ],
+  "website-builder": [
+    { name: "Webflow", url: "https://webflow.com/", category: "benchmark", relevance: "Section-based landing page builder and HTML export" },
+    { name: "Framer", url: "https://www.framer.com/", category: "visual", relevance: "Hero, Features, and CTA section composition" },
+  ],
+  "floor-plan-designer": [
+    { name: "Floorplanner", url: "https://floorplanner.com/", category: "benchmark", relevance: "2D room and furniture grid placement" },
+    { name: "RoomSketcher", url: "https://www.roomsketcher.com/", category: "visual", relevance: "Interactive furniture layout" },
+  ],
+  "architecture-designer": [
+    { name: "Eraser.io", url: "https://www.eraser.io/", category: "benchmark", relevance: "Cloud/system architecture node diagrams" },
+    { name: "Lucidchart", url: "https://www.lucidchart.com/", category: "workflow", relevance: "Client/API/Service/DB topology" },
+  ],
+  "ocr-scanner": [
+    { name: "OCR.space", url: "https://ocr.space/", category: "benchmark", relevance: "Image-to-text extraction" },
+    { name: "Tesseract.js", url: "https://tesseract.projectnaptha.com/", category: "technical", relevance: "Browser-local WASM OCR engine" },
+  ],
+  "pdf-to-image": [
+    { name: "PDF24", url: "https://tools.pdf24.org/", category: "benchmark", relevance: "Render PDF pages to PNG images" },
+    { name: "iLovePDF", url: "https://www.ilovepdf.com/", category: "workflow", relevance: "Page-by-page image export" },
+  ],
+  "qr-scanner": [
+    { name: "ZXing", url: "https://github.com/zxing-js/library", category: "technical", relevance: "Browser QR code decoding" },
+    { name: "QRCode Monkey", url: "https://www.qrcode-monkey.com/", category: "visual", relevance: "QR code workflow" },
+  ],
+  "svg-optimizer": [
+    { name: "SVGOMG", url: "https://jakearchibald.github.io/svgomg/", category: "benchmark", relevance: "Strip metadata and whitespace with byte savings" },
+  ],
+  "favicon-generator": [
+    { name: "RealFaviconGenerator", url: "https://realfavicongenerator.net/", category: "benchmark", relevance: "Multi-size favicon PNG export" },
+    { name: "favicon.io", url: "https://favicon.io/", category: "workflow", relevance: "Text/emoji-to-favicon generation" },
+  ],
+  "duplicate-file-finder": [
+    { name: "Czkawka", url: "https://github.com/qarmin/czkawka", category: "benchmark", relevance: "Hash-based duplicate file detection" },
+    { name: "dupeGuru", url: "https://dupeguru.voltaicideas.net/", category: "workflow", relevance: "Duplicate file grouping" },
+  ],
+};

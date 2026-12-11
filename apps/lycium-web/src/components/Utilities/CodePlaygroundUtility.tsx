@@ -41,6 +41,8 @@ export function CodePlaygroundUtility() {
   const [logs, setLogs] = useState<ConsoleEntry[]>([]);
   const [logFilter, setLogFilter] = useState<"all" | "error" | "log">("all");
   const [replInput, setReplInput] = useState("");
+  const [replHistory, setReplHistory] = useState<string[]>([]);
+  const [replIdx, setReplIdx] = useState(-1);
   const [consoleCollapsed, setConsoleCollapsed] = useState(false);
   const [consoleHeight, setConsoleHeight] = useState(140);
   const [draggingConsole, setDraggingConsole] = useState(false);
@@ -520,9 +522,50 @@ export function CodePlaygroundUtility() {
                   {visibleLogs.length === 0 ? <div style={{ color: "#525252" }}>No console output yet.</div> : visibleLogs.map((l, i) => <div key={i} style={{ color: l.level === "error" ? "#f87171" : l.level === "warn" ? "#fbbf24" : "#e5e5e5" }}><span style={{ color: "#525252" }}>[{l.time}]</span> {l.line ? `[L${l.line}] ` : ""}&gt; {l.text}</div>)}
                   <div ref={consoleEndRef} />
                 </div>
-                <form onSubmit={(e) => { e.preventDefault(); if (!replInput.trim()) return; iframeRef.current?.contentWindow?.postMessage({ type: "lycium-repl", token: sessionToken, code: replInput }, "*"); setReplInput(""); }} style={{ display: "flex", gap: "6px", borderTop: "1px solid #262626", paddingTop: "4px", marginTop: "4px" }}>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const raw = replInput.trim();
+                    if (!raw) return;
+                    setReplHistory((h) => [raw, ...h.slice(0, 29)]);
+                    setReplIdx(-1);
+                    const time = new Date().toLocaleTimeString([], { hour12: false });
+                    if (raw === "clear") {
+                      setLogs([]);
+                    } else if (raw === "help") {
+                      setLogs((prev) => [...prev, { level: "log", time, text: "Commands: clear, files, run, help — or any JS expression" }]);
+                    } else if (raw === "files") {
+                      setLogs((prev) => [...prev, { level: "log", time, text: files.map((f) => f.name).join("  ") }]);
+                    } else if (raw === "run") {
+                      triggerRun();
+                    } else {
+                      iframeRef.current?.contentWindow?.postMessage({ type: "lycium-repl", token: sessionToken, code: raw }, "*");
+                    }
+                    setReplInput("");
+                  }}
+                  style={{ display: "flex", gap: "6px", borderTop: "1px solid #262626", paddingTop: "4px", marginTop: "4px" }}
+                >
                   <span style={{ color: "#3b82f6" }}>&gt;</span>
-                  <input type="text" value={replInput} onChange={(e) => setReplInput(e.target.value)} placeholder="Evaluate JS in preview..." style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: "#e5e5e5", fontSize: "12px", fontFamily: "inherit" }} />
+                  <input
+                    type="text"
+                    value={replInput}
+                    onChange={(e) => setReplInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "ArrowUp" && replHistory.length > 0) {
+                        e.preventDefault();
+                        const next = Math.min(replHistory.length - 1, replIdx + 1);
+                        setReplIdx(next);
+                        setReplInput(replHistory[next]);
+                      } else if (e.key === "ArrowDown") {
+                        e.preventDefault();
+                        const next = replIdx - 1;
+                        setReplIdx(next);
+                        setReplInput(next >= 0 ? replHistory[next] : "");
+                      }
+                    }}
+                    placeholder="JS or command (help, clear, files, run)..."
+                    style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: "#e5e5e5", fontSize: "12px", fontFamily: "inherit" }}
+                  />
                 </form>
               </>
             )}
