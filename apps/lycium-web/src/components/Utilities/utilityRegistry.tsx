@@ -90,6 +90,10 @@ import { ResponsivePreviewUtility } from "./ResponsivePreviewUtility";
 import { WorkloadPlannerUtility } from "./WorkloadPlannerUtility";
 import { TravelPlannerUtility } from "./TravelPlannerUtility";
 import { HomeMaintenanceUtility } from "./HomeMaintenanceUtility";
+import { EventPlannerUtility } from "./EventPlannerUtility";
+import { ScreenTimeJournalUtility } from "./ScreenTimeJournalUtility";
+import { RecipeStudioUtility } from "./RecipeStudioUtility";
+import { WardrobePlannerUtility } from "./WardrobePlannerUtility";
 
 export type UtilityComponentProps = {
   initialInput?: string;
@@ -240,6 +244,10 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "workload-planner", name: "Workload Planner", description: "Compare daily commitments against available hours to spot overloaded days.", subject: "Study & Teaching", route: "/utilities/workload-planner", icon: CalendarClock, component: WorkloadPlannerUtility, recommendations: ["planner", "time-tracker"] },
   { id: "travel-planner", name: "Travel Planner", description: "Organize trip itineraries, locations, and booking notes locally.", subject: "General", route: "/utilities/travel-planner", icon: Globe, component: TravelPlannerUtility, recommendations: ["packing-list"] },
   { id: "home-maintenance", name: "Home Maintenance Tracker", description: "Track recurring home or dorm maintenance tasks, intervals, and next due dates.", subject: "General", route: "/utilities/home-maintenance", icon: CheckSquare, component: HomeMaintenanceUtility, recommendations: ["chore-planner"] },
+  { id: "event-planner", name: "Event Planner", description: "Plan events with checklists, guest lists, and RSVP tracking locally.", subject: "General", route: "/utilities/event-planner", icon: CalendarPlus, component: EventPlannerUtility, recommendations: ["planner", "meeting-planner"] },
+  { id: "screen-time-journal", name: "Screen Time Journal", description: "Log daily screen time by app and category to track digital habits.", subject: "Study & Teaching", route: "/utilities/screen-time-journal", icon: Timer, component: ScreenTimeJournalUtility, recommendations: ["distraction-log", "pomodoro"] },
+  { id: "recipe-studio", name: "Recipe Studio", description: "Save recipes with ingredients, servings, and step-by-step instructions locally.", subject: "General", route: "/utilities/recipe-studio", icon: BookOpenText, component: RecipeStudioUtility, recommendations: ["meal-grocery"] },
+  { id: "wardrobe-planner", name: "Wardrobe Planner", description: "Organize clothing items by category and season locally.", subject: "General", route: "/utilities/wardrobe-planner", icon: Sparkles, component: WardrobePlannerUtility, recommendations: ["packing-list"] },
 ];
 
 export function getUtility(id: string): UtilityEntry | undefined {
