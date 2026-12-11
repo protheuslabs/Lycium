@@ -211,6 +211,22 @@
 .tools-subject-group > header h3 { margin: 0; font-size: .87rem; font-weight: 650; }
 .tools-subject-group > header span { color: var(--lycium-color-text-muted); font-size: .7rem; }
 .tools-bento-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: dense; grid-auto-rows: 64px; gap: 8px; }
+.tools-marketplace-layout { display: flex; flex-direction: row; align-items: flex-start; gap: 28px; }
+.tools-sidebar { width: 220px; flex-shrink: 0; position: sticky; top: 80px; }
+.tools-sidebar-nav { display: flex; flex-direction: column; gap: 2px; }
+.tools-sidebar-btn { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 12px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--lycium-color-text-muted, #737373); font-size: 0.875rem; text-align: left; cursor: pointer; transition: background 0.15s, color 0.15s, border-color 0.15s; }
+.tools-sidebar-btn:hover { background: var(--lycium-color-control-hover, rgba(0, 0, 0, 0.05)); color: var(--lycium-color-text, #171717); }
+.tools-sidebar-btn[aria-pressed="true"] { background: var(--lycium-color-surface, #f0f0f1); color: var(--lycium-color-text, #171717); font-weight: 600; border-color: var(--lycium-color-border, #e2e2e5); }
+.tools-sidebar-divider { height: 1px; background: var(--lycium-color-border, #e2e2e5); margin: 6px 0; }
+.tools-marketplace-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 28px; }
+@media(max-width:900px) {
+  .tools-bento-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tools-marketplace-layout { flex-direction: column; gap: 16px; }
+  .tools-sidebar { width: 100%; position: static; }
+  .tools-sidebar-nav { flex-direction: row; overflow-x: auto; padding-bottom: 6px; }
+  .tools-sidebar-btn { width: auto; white-space: nowrap; }
+  .tools-sidebar-divider { display: none; }
+}
 .tools-tile { display: flex; box-sizing: border-box; width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: hidden; border: 1px solid var(--lycium-color-border); border-radius: var(--lycium-radius-control); background: var(--lycium-color-surface-raised); color: var(--lycium-color-text); text-decoration: none; transition: border-color 140ms ease, background 140ms ease; }
 .tools-tile:hover { border-color: var(--lycium-color-accent); background: var(--lycium-color-accent-soft); color: var(--lycium-color-text); }
 .tools-tile-compact { grid-column: span 1; grid-row: span 1; align-items: center; gap: 8px; padding: 6px 10px; }
