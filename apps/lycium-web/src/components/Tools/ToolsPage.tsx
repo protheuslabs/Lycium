@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, Search } from "lucide-react";
+import { ArrowRight, LayoutGrid, Search } from "lucide-react";
 import Link from "next/link";
 import CatalogFooter from "../CatalogFooter/CatalogFooter";
 import { TOOL_REGISTRY, type ToolClassification } from "./toolRegistry";
@@ -93,16 +93,6 @@ export default function ToolsPage() {
           {showQuickAccess && <p className="tools-launcher-footnote">Free · No account required for public tools</p>}
         </section>
 
-        {visibleFeatured.length > 0 && classification !== "utility" && <section className="tools-featured-section" aria-labelledby="tools-featured-title">
-          <div className="tools-section-heading"><h2 id="tools-featured-title">Featured studios</h2></div>
-          <div className="tools-featured-grid">
-            {visibleFeatured.map(item => <Link href={item.route} className={`tools-featured-card${item.id === "orvane" ? " is-spotlight" : ""}`} key={item.id}>
-              <ToolPreview id={item.id} />
-              <div className="tools-featured-copy"><h3>{item.name}</h3><p>{item.description}</p><span>{item.id === "orvane" ? "Open workspace" : "Studio"}<ArrowRight size={14} aria-hidden="true" /></span></div>
-            </Link>)}
-          </div>
-        </section>}
-
         {catalogView === "development" && <details className="tools-publication-review">
           <summary>Publication review recommendations ({TOOL_REGISTRY.length})</summary>
           <p>Recommendations are evidence prompts for human review. They never change publication status automatically.</p>
@@ -113,30 +103,77 @@ export default function ToolsPage() {
         </details>}
 
         <section className="tools-explore-section" aria-labelledby="tools-explore-title">
-          <div className="tools-section-heading tools-explore-heading">
-            <h2 id="tools-explore-title">Explore tools</h2>
-            <span>{matches.length} {matches.length === 1 ? "tool" : "tools"}</span>
-          </div>
-          <div className="tools-filter-row">
-            <div className="tools-subject-filters" role="group" aria-label="Filter by category">
-              <button type="button" aria-pressed={selectedCategory === "all"} onClick={() => setSelectedCategory("all")}>All categories</button>
-              {TOOL_CATEGORIES.map(option => (
+          <div className="flex flex-col gap-8 md:flex-row md:items-start">
+            <aside className="w-full shrink-0 md:w-56" aria-label="Tool categories">
+              <nav className="flex gap-1 overflow-x-auto pb-2 md:sticky md:top-20 md:flex-col md:overflow-visible md:pb-0">
                 <button
-                  key={option.id}
                   type="button"
-                  aria-pressed={selectedCategory === option.id}
-                  onClick={() => setSelectedCategory(option.id)}
+                  aria-pressed={selectedCategory === "all"}
+                  onClick={() => setSelectedCategory("all")}
+                  className={`flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors ${
+                    selectedCategory === "all"
+                      ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900"
+                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-white"
+                  }`}
                 >
-                  {option.label}
+                  <LayoutGrid size={15} aria-hidden="true" />
+                  <span>All tools</span>
                 </button>
-              ))}
-            </div>
-            <div className="tools-type-filters" role="group" aria-label="Filter by tool type">
-              {(["all", "studio", "utility"] as const).map(option => <button key={option} type="button" aria-pressed={classification === option} onClick={() => setClassification(option)}>{option === "all" ? "All" : option === "studio" ? "Studios" : "Utilities"}</button>)}
-            </div>
-          </div>
+                <div className="my-1.5 hidden border-t border-slate-200 md:block dark:border-slate-800" />
+                {TOOL_CATEGORIES.map(option => (
+                  <button
+                    key={option.id}
+                    type="button"
+                    aria-pressed={selectedCategory === option.id}
+                    onClick={() => setSelectedCategory(option.id)}
+                    className={`shrink-0 rounded-lg px-3 py-1.5 text-left text-sm transition-colors ${
+                      selectedCategory === option.id
+                        ? "bg-slate-900 font-medium text-white dark:bg-white dark:text-slate-900"
+                        : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-white"
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </nav>
+            </aside>
 
-          {groupedTools.length > 0 ? <div className="tools-subject-groups">
+            <div className="min-w-0 flex-1 space-y-8">
+              <div className="tools-section-heading tools-explore-heading">
+                <div className="tools-type-filters" role="group" aria-label="Filter by tool type">
+                  {(["all", "studio", "utility"] as const).map(option => (
+                    <button
+                      key={option}
+                      type="button"
+                      aria-pressed={classification === option}
+                      onClick={() => setClassification(option)}
+                    >
+                      {option === "all" ? "All" : option === "studio" ? "Studios" : "Utilities"}
+                    </button>
+                  ))}
+                </div>
+                <span className="text-sm text-slate-500">{matches.length} {matches.length === 1 ? "tool" : "tools"}</span>
+              </div>
+
+              {visibleFeatured.length > 0 && classification !== "utility" && selectedCategory === "all" && !normalizedQuery && (
+                <section className="tools-featured-section" aria-labelledby="tools-featured-title">
+                  <div className="tools-section-heading"><h2 id="tools-featured-title">Featured applications</h2></div>
+                  <div className="tools-featured-grid">
+                    {visibleFeatured.map(item => (
+                      <Link href={item.route} className={`tools-featured-card${item.id === "orvane" ? " is-spotlight" : ""}`} key={item.id}>
+                        <ToolPreview id={item.id} />
+                        <div className="tools-featured-copy">
+                          <h3>{item.name}</h3>
+                          <p>{item.description}</p>
+                          <span>{item.id === "orvane" ? "Open workspace" : "Studio"}<ArrowRight size={14} aria-hidden="true" /></span>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {groupedTools.length > 0 ? <div className="tools-subject-groups">
             {groupedTools.map(group => {
               const rank = { expanded: 0, standard: 1, compact: 2 } as const;
               const sorted = [...group.tools].sort((a, b) => rank[a.tileSize] - rank[b.tileSize]);
@@ -180,6 +217,8 @@ export default function ToolsPage() {
               );
             })}
           </div> : <p className="tools-no-results">No tools match these filters.</p>}
+            </div>
+          </div>
         </section>
       </main>
       <CatalogFooter />
