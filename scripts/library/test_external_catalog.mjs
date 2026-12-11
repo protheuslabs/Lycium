@@ -116,6 +116,8 @@ async function verifyWith(fetchImpl, init = {}) {
   });
   assert.equal(result.status, "failed_recoverable_draft");
   assert.equal(result.completed.length, 2);
+  assert.equal(rows.get(`source_records:library-source:publication:${config.publicationId}`).status, "draft");
+  assert.equal(rows.get(`source_records:library-source:edition:${config.edition.id}`).status, "draft");
   const stagedPublication = rows.get(`library_publications:${config.publicationId}`);
   assert.ok(!stagedPublication || stagedPublication.status === "draft");
   assert.equal([...rows.keys()].some((key) => key.startsWith("library_assets:")), false);
@@ -123,22 +125,27 @@ async function verifyWith(fetchImpl, init = {}) {
 
 {
   const received = [];
+  const events = [];
   const client = {
-    async upsert(table, row) { received.push({ table, row }); },
+    async upsert(table, row) { received.push({ table, row }); events.push(`upsert:${table}`); },
     async verify() {},
-    async publish() {},
+    async publish(publicationId, editionId, sourceRecordIds) { events.push(`publish:${publicationId}:${editionId}:${sourceRecordIds.length}`); },
   };
   const verify = async () => ({ classification: "external_range", finalUrl: config.edition.externalUrl, status: 206, requestedRange: "bytes=0-7", returnedBytes: 8, rangeObserved: true, acceptRangesAdvertised: true, contentRangeExposed: true, corsExposedResponseHeaders: ["content-range"], allowOrigin: "*", totalBytes: 123, browserRenderingVerified: false });
   const first = await importExternalPublication(config, { client, verify });
   const second = await importExternalPublication(config, { client, verify });
   assert.equal(first.status, "imported");
   assert.equal(second.status, "imported");
+  assert.match(events[5], /^publish:/);
+  assert.match(events[11], /^publish:/);
   const rowsOnce = received.slice(0, 5);
   const rowsTwice = received.slice(5, 10);
   assert.deepEqual(rowsTwice.map(({ table, row }) => [table, row.id]), rowsOnce.map(({ table, row }) => [table, row.id]));
   const publication = received.find(({ table }) => table === "library_publications").row;
+  const sourceRows = received.filter(({ table }) => table === "source_records").map(({ row }) => row);
   const edition = received.find(({ table }) => table === "library_editions").row;
   const asset = received.find(({ table }) => table === "library_assets").row;
+  assert.deepEqual(sourceRows.map(({ status }) => status), ["draft", "draft", "draft", "draft"]);
   assert.equal(typeof publication.license, "object");
   assert.equal(edition.page_count, null);
   assert.equal(asset.asset_kind, "original-document");

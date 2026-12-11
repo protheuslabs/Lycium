@@ -65,7 +65,7 @@ function rowsForConfig(config, verification) {
       content_sha256: null,
       license,
       metadata: { recordType: "publication", publicationId: config.publicationId },
-      status: "published",
+      status: "draft",
     },
     editionSource: {
       id: editionSourceRecordId,
@@ -77,7 +77,7 @@ function rowsForConfig(config, verification) {
       content_sha256: null,
       license,
       metadata: { recordType: "edition", publicationId: config.publicationId, delivery: "external_http", verification: provenance },
-      status: "published",
+      status: "draft",
     },
     publication: {
       id: config.publicationId,
@@ -196,7 +196,7 @@ function createSupabaseClient(baseUrl, key, fetchImpl = fetch) {
   return {
     upsert,
     verify,
-    async publish(publicationId, editionId) {
+    async publish(publicationId, editionId, sourceRecordIds) {
       await request(`/rest/v1/library_editions?id=eq.${encodeURIComponent(editionId)}`, {
         method: "PATCH",
         headers: { Prefer: "return=representation" },
@@ -215,6 +215,17 @@ function createSupabaseClient(baseUrl, key, fetchImpl = fetch) {
       });
       await verify("library_editions", editionId, { status: "published", is_current: true });
       await verify("library_assets", `original-document:${editionId}`, { status: "published" });
+      for (const sourceRecordId of sourceRecordIds) {
+        const promoted = await request(`/rest/v1/source_records?id=eq.${encodeURIComponent(sourceRecordId)}`, {
+          method: "PATCH",
+          headers: { Prefer: "return=representation" },
+          body: JSON.stringify({ status: "published" }),
+        });
+        if (!Array.isArray(promoted) || promoted.length !== 1 || promoted[0].id !== sourceRecordId || promoted[0].status !== "published") {
+          throw new Error(`Publishing source record ${sourceRecordId} did not return the expected row.`);
+        }
+        await verify("source_records", sourceRecordId, { status: "published" });
+      }
       await request(`/rest/v1/library_publications?id=eq.${encodeURIComponent(publicationId)}`, {
         method: "PATCH",
         headers: { Prefer: "return=representation" },
@@ -248,7 +259,7 @@ export async function importExternalPublication(config, { client, origin = ORIGI
       await client.verify(table, row.id, { id: row.id });
       completed.push({ table, id: row.id });
     }
-    await client.publish(config.publicationId, config.edition.id);
+    await client.publish(config.publicationId, config.edition.id, [rows.source.id, rows.editionSource.id]);
     return { publicationId: config.publicationId, editionId: config.edition.id, status: "imported", verification, completed };
   } catch (error) {
     return {
