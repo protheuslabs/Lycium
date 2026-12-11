@@ -52,6 +52,22 @@ describe("documentSourceResolver", () => {
     });
   });
 
+  it("uses full-file PDF.js delivery when range headers are not browser-readable", () => {
+    const edition = {
+      ...makeEdition(),
+      externalSource: { url: "https://example.org/book.pdf", deliveryMode: "pdfjs_full" as const },
+    };
+    expect(resolveEditionDocumentSource(edition)).toMatchObject({ kind: "external_http", disableRange: true });
+  });
+
+  it("keeps non-CORS documents federated and never routes them into PDF.js", () => {
+    const edition = {
+      ...makeEdition(),
+      externalSource: { url: "https://example.org/book.pdf", provider: "Open Textbook Library", deliveryMode: "federated" as const },
+    };
+    expect(resolveEditionDocumentSource(edition)).toMatchObject({ kind: "federated", provider: "Open Textbook Library" });
+  });
+
   it("detects metadata-only editions with no normalized content", () => {
     const metadataOnly = makeEdition({ content: [] });
     expect(hasNormalizedContent(metadataOnly)).toBe(false);

@@ -20,6 +20,9 @@ function validateConfig(config) {
     if (config[key] === undefined || config[key] === null || config[key] === "") throw new Error(`Missing required field: ${key}`);
   }
   if (!config.edition.id || !config.edition.externalUrl) throw new Error("Missing edition.id or edition.externalUrl");
+  if (config.edition.deliveryMode && !["pdfjs_range", "pdfjs_full", "federated"].includes(config.edition.deliveryMode)) {
+    throw new Error("edition.deliveryMode must be pdfjs_range, pdfjs_full, or federated.");
+  }
   for (const [label, value] of [["sourceUrl", config.sourceUrl], ["edition.externalUrl", config.edition.externalUrl], ["license.url", config.license.url]]) {
     if (value && !/^https:\/\//i.test(value)) throw new Error(`${label} must use HTTPS.`);
   }
@@ -31,13 +34,16 @@ function rowsForConfig(config, verification) {
   const editionSourceRecordId = `library-source:edition:${config.edition.id}`;
   const accessedAt = new Date().toISOString();
   const license = {
+    ...config.license,
     name: config.license.name,
     identifier: config.license.identifier ?? null,
     url: config.license.url ?? null,
     attribution: config.license.attribution,
   };
+  const deliveryMode = config.edition.deliveryMode ?? (verification.classification === "external_range" ? "pdfjs_range" : "pdfjs_full");
   const provenance = {
     delivery: "external_http",
+    deliveryMode,
     sourceRecordId: editionSourceRecordId,
     verifiedAt: accessedAt,
     endpoint: verification.finalUrl,
@@ -118,6 +124,7 @@ function rowsForConfig(config, verification) {
         passageCount: 0,
         assetCount: 1,
         warnings: ["No PDF binary was uploaded. PDF.js reads the source PDF directly."],
+        deliveryMode,
         sourceVerification: verification,
       },
       is_current: false,
@@ -238,8 +245,25 @@ function createSupabaseClient(baseUrl, key, fetchImpl = fetch) {
 
 export async function importExternalPublication(config, { client, origin = ORIGIN, verify = verifyExternalPdfUrl } = {}) {
   const checkedConfig = validateConfig(config);
-  const verification = await verify(checkedConfig.edition.externalUrl, { origin });
-  if (!["external_range", "external_full"].includes(verification.classification)) {
+  const requestedMode = checkedConfig.edition.deliveryMode;
+  let verification;
+  if (requestedMode === "pdfjs_full") {
+    verification = await verify(checkedConfig.edition.externalUrl, { origin, requestRange: false });
+  } else {
+    verification = await verify(checkedConfig.edition.externalUrl, { origin, requestRange: true });
+    if (!requestedMode && verification.classification === "external_range" && !verification.contentRangeExposed) {
+      const fullFile = await verify(checkedConfig.edition.externalUrl, { origin, requestRange: false });
+      if (fullFile.classification === "external_full") verification = fullFile;
+    }
+  }
+  const deliveryAccepted = requestedMode === "federated"
+    ? verification.classification === "external_link_only"
+    : requestedMode === "pdfjs_full"
+      ? verification.classification === "external_full"
+      : requestedMode === "pdfjs_range"
+        ? verification.classification === "external_range" && verification.contentRangeExposed
+        : ["external_range", "external_full"].includes(verification.classification);
+  if (!deliveryAccepted) {
     return { publicationId: config.publicationId, status: "skipped", verification };
   }
   if (!client) throw new Error("A database client is required to import a verified publication.");
@@ -288,8 +312,25 @@ if (invokedAsScript) {
   for (const configPath of args.configs) {
     try {
       const config = validateConfig(JSON.parse(readFileSync(configPath, "utf8")));
-      const verification = await verifyExternalPdfUrl(config.edition.externalUrl, { origin: ORIGIN });
-      if (!["external_range", "external_full"].includes(verification.classification)) {
+      const requestedMode = config.edition.deliveryMode;
+      let verification;
+      if (requestedMode === "pdfjs_full") {
+        verification = await verifyExternalPdfUrl(config.edition.externalUrl, { origin: ORIGIN, requestRange: false });
+      } else {
+        verification = await verifyExternalPdfUrl(config.edition.externalUrl, { origin: ORIGIN, requestRange: true });
+        if (!requestedMode && verification.classification === "external_range" && !verification.contentRangeExposed) {
+          const fullFile = await verifyExternalPdfUrl(config.edition.externalUrl, { origin: ORIGIN, requestRange: false });
+          if (fullFile.classification === "external_full") verification = fullFile;
+        }
+      }
+      const deliveryAccepted = requestedMode === "federated"
+        ? verification.classification === "external_link_only"
+        : requestedMode === "pdfjs_full"
+          ? verification.classification === "external_full"
+          : requestedMode === "pdfjs_range"
+            ? verification.classification === "external_range" && verification.contentRangeExposed
+            : ["external_range", "external_full"].includes(verification.classification);
+      if (!deliveryAccepted) {
         report.push({ publicationId: config.publicationId, status: "skipped", verification });
       } else if (args.dryRun || !args.approve) {
         report.push({ publicationId: config.publicationId, status: args.dryRun ? "dry_run_ok" : "pending_approval", verification });

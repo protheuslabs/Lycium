@@ -153,4 +153,36 @@ async function verifyWith(fetchImpl, init = {}) {
   assert.equal(asset.status, "draft");
 }
 
+{
+  const federatedConfig = { ...config, edition: { ...config.edition, deliveryMode: "federated" } };
+  const rows = [];
+  const result = await importExternalPublication(federatedConfig, {
+    client: { async upsert(table, row) { rows.push({ table, row }); }, async verify() {}, async publish() {} },
+    verify: async (_url, options) => {
+      assert.equal(options.requestRange, true);
+      return { classification: "external_link_only", finalUrl: config.edition.externalUrl, status: 206, returnedBytes: 8, allowOrigin: "", browserRenderingVerified: false };
+    },
+  });
+  assert.equal(result.status, "imported");
+  assert.equal(rows.find(({ table }) => table === "library_assets").row.provenance.deliveryMode, "federated");
+}
+
+{
+  const fullConfig = { ...config, edition: { ...config.edition } };
+  delete fullConfig.edition.deliveryMode;
+  const rows = [];
+  let calls = 0;
+  const result = await importExternalPublication(fullConfig, {
+    client: { async upsert(table, row) { rows.push({ table, row }); }, async verify() {}, async publish() {} },
+    verify: async (_url, options) => {
+      calls += 1;
+      if (options.requestRange) return { classification: "external_range", contentRangeExposed: false };
+      return { classification: "external_full", finalUrl: config.edition.externalUrl, status: 200, returnedBytes: 1024, totalBytes: 1234, allowOrigin: "*", browserRenderingVerified: false };
+    },
+  });
+  assert.equal(result.status, "imported");
+  assert.equal(calls, 2);
+  assert.equal(rows.find(({ table }) => table === "library_assets").row.provenance.deliveryMode, "pdfjs_full");
+}
+
 console.log("External catalog importer/verifier tests passed.");

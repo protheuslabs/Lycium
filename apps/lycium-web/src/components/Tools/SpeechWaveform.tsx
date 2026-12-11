@@ -123,12 +123,6 @@ export default function SpeechWaveform({ segments, elapsedSeconds, readyDuration
     const middle = height / 2;
     const total = duration || measuredDuration;
     const playhead = total > 0 ? Math.min(elapsedSeconds, total) / total * width : 0;
-    context.strokeStyle = "rgba(127, 140, 158, .24)";
-    context.lineWidth = 1;
-    context.beginPath();
-    context.moveTo(0, middle);
-    context.lineTo(width, middle);
-    context.stroke();
     let offset = 0;
     for (const item of playable) {
       const envelope = envelopesRef.current.get(item.id)?.envelope;
@@ -137,13 +131,17 @@ export default function SpeechWaveform({ segments, elapsedSeconds, readyDuration
       const left = offset / total * width;
       const span = seconds / total * width;
       const pixels = Math.max(1, Math.ceil(span));
-      for (let pixel = 0; pixel < pixels; pixel += 1) {
+      // Leave a visible gap between hairline waveform marks; drawing at every
+      // device-independent pixel makes the peaks merge into solid blocks.
+      const markStep = 3;
+      for (let pixel = 0; pixel < pixels; pixel += markStep) {
         const x = left + pixel;
         const sampleIndex = Math.min(envelope.peaks.length - 1, Math.floor(pixel / pixels * envelope.peaks.length));
         const halfHeight = (envelope.peaks[sampleIndex] ?? 0) * 29;
         if (halfHeight < 0.5) continue;
         context.strokeStyle = x <= playhead ? played : idle;
         context.lineWidth = 1;
+        context.lineCap = "butt";
         context.beginPath();
         context.moveTo(x + 0.5, middle - halfHeight);
         context.lineTo(x + 0.5, middle + halfHeight);

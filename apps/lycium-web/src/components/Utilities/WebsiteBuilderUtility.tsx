@@ -3,7 +3,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Copy, Monitor, Redo2, Smartphone, Tablet, Trash2, Undo2 } from "lucide-react";
 import "./websiteStudio.css";
-import { highlightCode } from "./codePlaygroundHelpers";
 import {
   compilePageHtml,
   createStarterProject,
@@ -60,11 +59,12 @@ export function WebsiteBuilderUtility() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [leftTab, setLeftTab] = useState<"ai" | "layers" | "add">("ai");
   const [rightTab, setRightTab] = useState<"design" | "settings">("design");
-  const [mode, setMode] = useState<"design" | "preview" | "code">("design");
+  const [mode, setMode] = useState<"design" | "ai" | "preview">("design");
   const [viewport, setViewport] = useState<"100%" | "768px" | "375px">("100%");
   const [aiPrompt, setAiPrompt] = useState("");
   const [dragNodeId, setDragNodeId] = useState<string | null>(null);
   const [inlineEditId, setInlineEditId] = useState<string | null>(null);
+  const [insertAfterId, setInsertAfterId] = useState<string | null>(null);
 
   useEffect(() => {
     try {
@@ -139,11 +139,14 @@ export function WebsiteBuilderUtility() {
   const addElement = (kind: NodeKind) => {
     const node = makeNode(kind);
     const targetParent = selectedNode && (selectedNode.kind === "section" || selectedNode.kind === "container" || selectedNode.kind === "grid") ? selectedNode.id : null;
-    const nextNodes = targetParent
+    const nextNodes = insertAfterId
+      ? insertAfterNode(activePage.nodes, insertAfterId, node)
+      : targetParent
       ? updateNodeInTree(activePage.nodes, targetParent, (p) => ({ ...p, children: [...(p.children ?? []), node] }))
       : [...activePage.nodes, node];
     commitProject({ ...project, pages: project.pages.map((p) => (p.id === activePage.id ? { ...p, nodes: nextNodes } : p)) });
     setSelectedId(node.id);
+    setInsertAfterId(null);
   };
 
   const exportSite = () => {
@@ -218,6 +221,9 @@ export function WebsiteBuilderUtility() {
           <button type="button" title="Delete (Backspace)" onClick={() => { commitProject({ ...project, pages: project.pages.map((p) => p.id === activePage.id ? { ...p, nodes: removeNodeInTree(p.nodes, node.id) } : p) }); setSelectedId(null); }}><Trash2 size={13} /></button>
         </div>}
         {content}
+        <button type="button" className="ws-insert-point" aria-label={`Insert an element after ${node.kind}`} title="Insert element here" onClick={(e) => { e.stopPropagation(); setInsertAfterId(node.id); setSelectedId(node.id); setLeftTab("add"); }}>
+          +
+        </button>
       </div>
     );
 
@@ -234,13 +240,7 @@ export function WebsiteBuilderUtility() {
     return wrap(<hr style={{ border: "none", borderTop: "1px solid #e2e2e5", margin: "16px 0" }} />);
   };
 
-  const renderNodeList = (nodes: SiteNode[]) => nodes.map((node, index) => (
-    <React.Fragment key={node.id}>
-      {renderCanvasNode(node)}
-      <button type="button" className="ws-insert-point" aria-label={`Insert element after ${node.kind}`} onClick={(e) => { e.stopPropagation(); const kind = window.prompt("Add element: heading, paragraph, button, image, section, container, grid, divider", "paragraph") as NodeKind | null; if (!kind || !["section", "container", "grid", "heading", "paragraph", "button", "image", "divider"].includes(kind)) return; const inserted = makeNode(kind); commitProject({ ...project, pages: project.pages.map((p) => p.id === activePage.id ? { ...p, nodes: insertAfterNode(p.nodes, node.id, inserted) } : p) }); setSelectedId(inserted.id); }}>+</button>
-      {index === nodes.length - 1 && null}
-    </React.Fragment>
-  ));
+  const renderNodeList = (nodes: SiteNode[]) => nodes.map(renderCanvasNode);
 
   return (
     <div className="ws-studio">
@@ -284,8 +284,8 @@ export function WebsiteBuilderUtility() {
           <button type="button" onClick={() => setViewport("100%")} className={`ws-btn ${viewport === "100%" ? "is-active" : ""}`} title="Desktop"><Monitor size={13} /></button>
           <button type="button" onClick={() => setViewport("768px")} className={`ws-btn ${viewport === "768px" ? "is-active" : ""}`} title="Tablet"><Tablet size={13} /></button>
           <button type="button" onClick={() => setViewport("375px")} className={`ws-btn ${viewport === "375px" ? "is-active" : ""}`} title="Mobile"><Smartphone size={13} /></button>
-          {(["design", "preview", "code"] as const).map((m) => (
-            <button key={m} type="button" onClick={() => setMode(m)} className={`ws-btn ${mode === m ? "is-active" : ""}`} style={{ textTransform: "capitalize" }}>{m}</button>
+          {(["design", "ai", "preview"] as const).map((m) => (
+            <button key={m} type="button" onClick={() => { setMode(m); if (m === "ai") setLeftTab("ai"); else if (m === "design" && leftTab === "ai") setLeftTab("layers"); }} className={`ws-btn ${mode === m ? "is-active" : ""}`}>{m === "design" ? "Visual editing" : m === "ai" ? "AI development" : "Preview"}</button>
           ))}
         </div>
 
@@ -351,7 +351,7 @@ export function WebsiteBuilderUtility() {
         </aside>
 
         <div className="ws-canvas-area">
-          {mode === "design" && (
+          {mode !== "preview" && (
             <div className="ws-canvas-scroll" onClick={() => setSelectedId(null)}>
               <div className="ws-site-frame" style={{ width: viewport, fontFamily: project.tokens.font, background: project.tokens.bg, color: project.tokens.text }}>
                 <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 32px", borderBottom: "1px solid #e2e2e5", background: "#ffffff" }}>
@@ -375,12 +375,6 @@ export function WebsiteBuilderUtility() {
             </div>
           )}
 
-          {mode === "code" && (
-            <pre
-              style={{ flex: 1, margin: 0, padding: "16px", overflow: "auto", fontFamily: "ui-monospace, monospace", fontSize: "12px", color: "#e5e5e5", whiteSpace: "pre-wrap" }}
-              dangerouslySetInnerHTML={{ __html: highlightCode(compiledHtml, "html") }}
-            />
-          )}
         </div>
 
         <aside className="ws-inspector">

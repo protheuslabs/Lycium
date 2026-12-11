@@ -211,26 +211,30 @@
 .ws-node-toolbar button:hover { background: #343434; }
 
 .ws-insert-point {
-  position: relative;
+  position: absolute;
   z-index: 3;
-  display: block;
+  left: 50%;
+  bottom: -11px;
+  display: grid;
   width: 22px;
   height: 22px;
-  margin: -3px auto;
+  padding: 0;
+  place-items: center;
+  transform: translateX(-50%);
   border: 1px solid #3b82f6;
   border-radius: 50%;
   background: #fff;
   color: #2563eb;
   font-size: 17px;
-  line-height: 18px;
+  line-height: 1;
   opacity: 0;
   cursor: pointer;
-  transition: opacity 120ms ease, transform 120ms ease;
+  transition: opacity 120ms ease;
 }
 
-.ws-node-wrap:hover + .ws-insert-point,
+.ws-node-wrap:hover > .ws-insert-point,
 .ws-insert-point:hover,
-.ws-insert-point:focus-visible { opacity: 1; transform: scale(1.08); }
+.ws-insert-point:focus-visible { opacity: 1; }
 
 [contenteditable="true"] { outline: 1px solid #2563eb; outline-offset: 3px; cursor: text; }
 

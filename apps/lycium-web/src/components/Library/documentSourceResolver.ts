@@ -1,13 +1,15 @@
 import type { LibraryEdition } from "@lycium/contracts";
 import { libraryAssetUrl } from "./libraryRepository";
 
-export type DocumentSourceKind = "managed" | "external_http" | "torrent_gateway";
+export type ExternalDeliveryMode = "pdfjs_range" | "pdfjs_full" | "federated" | "torrent_gateway";
+export type DocumentSourceKind = "managed" | "external_http" | "federated" | "torrent_gateway";
 
 export type ResolvedDocumentSource = {
   kind: DocumentSourceKind;
   url: string;
   format: "pdf" | "epub";
   provider: string;
+  disableRange?: boolean;
   licenseName?: string;
   fileSizeBytes?: number;
   integrityHash?: string;
@@ -17,7 +19,7 @@ export type ResolvedDocumentSource = {
 
 export type ExternalDocumentMetadata = {
   url: string;
-  deliveryMode?: "torrent_gateway";
+  deliveryMode?: ExternalDeliveryMode;
   format?: "pdf" | "epub";
   provider?: string;
   licenseName?: string;
@@ -66,12 +68,28 @@ export function resolveEditionDocumentSource(
     };
   }
 
+  if (edition.externalSource?.deliveryMode === "federated") {
+    if (!/^https:\/\//i.test(edition.externalSource.url)) return null;
+    return {
+      kind: "federated",
+      url: edition.externalSource.url,
+      format: edition.externalSource.format ?? "pdf",
+      provider: edition.externalSource.provider ?? "External Host",
+      licenseName: edition.externalSource.licenseName,
+      fileSizeBytes: edition.externalSource.fileSizeBytes,
+      integrityHash: edition.externalSource.integrityHash,
+      lastVerifiedAt: edition.externalSource.lastVerifiedAt,
+      alternativeUrls: edition.externalSource.alternativeUrls,
+    };
+  }
+
   if (edition.externalSource?.url && /^https:\/\//i.test(edition.externalSource.url)) {
     return {
       kind: "external_http",
       url: edition.externalSource.url,
       format: edition.externalSource.format ?? "pdf",
       provider: edition.externalSource.provider ?? "External Host",
+      disableRange: edition.externalSource.deliveryMode === "pdfjs_full",
       licenseName: edition.externalSource.licenseName,
       fileSizeBytes: edition.externalSource.fileSizeBytes,
       integrityHash: edition.externalSource.integrityHash,
