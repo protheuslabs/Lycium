@@ -1,13 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo } from "react";
 import { AudioLines, PanelRightOpen, X } from "lucide-react";
 import { getKleinBenchmarkMetrics } from "../../runtime/speechService";
-import { estimateSpeechMinutes, splitReadingWords } from "./textToSpeechReaderModel";
-import type { ReadingPlayback } from "./textToSpeechReaderSettings";
+import { estimateSpeechMinutes } from "./textToSpeechReaderModel";
 import { sectionStartDurationSeconds } from "./textToSpeechSections";
 import { useSpeechStudioSession } from "./useSpeechStudioSession";
-import SpeechReadingAids from "./SpeechReadingAids";
 import SpeechSectionList from "./SpeechSectionList";
 import SpeechStudioSidebar from "./SpeechStudioSidebar";
 import SpeechStudioTransport from "./SpeechStudioTransport";
@@ -17,71 +15,11 @@ import "./textToSpeechReader.css";
 export function TextToSpeechReaderUtility() {
   const session = useSpeechStudioSession();
   const { settings, sections, segments, selectedIdSet, diagnostics } = session;
-  const [readingVoices, setReadingVoices] = useState<SpeechSynthesisVoice[]>([]);
-  const [position, setPosition] = useState(0);
-  const [speedIndex, setSpeedIndex] = useState(0);
-  const [rulerLine, setRulerLine] = useState(0);
-  const [readingPlayback, setReadingPlayback] = useState<ReadingPlayback>("idle");
-  const speechRef = useRef<SpeechSynthesisUtterance | null>(null);
-
-  const wordsForSpeed = useMemo(() => splitReadingWords(settings.text), [settings.text]);
   const words = useMemo(() => settings.text.trim().split(/\s+/u).filter(Boolean).length, [settings.text]);
   const characters = settings.text.length;
 
-  useEffect(() => {
-    const available = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
-    if (!available) return;
-    const update = () => setReadingVoices(window.speechSynthesis.getVoices());
-    update();
-    window.speechSynthesis.addEventListener("voiceschanged", update);
-    return () => {
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.removeEventListener("voiceschanged", update);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (readingPlayback !== "speed-reading") return;
-    const interval = window.setInterval(() => {
-      setSpeedIndex(index => {
-        if (index + 1 >= wordsForSpeed.length) { setReadingPlayback("idle"); return index; }
-        return index + 1;
-      });
-    }, 60_000 / settings.speedWpm);
-    return () => window.clearInterval(interval);
-  }, [readingPlayback, settings.speedWpm, wordsForSpeed.length]);
-
   const handleTextChange = (text: string) => {
-    window.speechSynthesis?.cancel();
-    setReadingPlayback("idle");
     session.updateScriptText(text);
-  };
-
-  const startReadingAloud = () => {
-    if (!("speechSynthesis" in window) || !settings.text.trim()) {
-      session.setStatus("Device speech playback is unavailable or there is no text to read.");
-      return;
-    }
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(settings.text);
-    utterance.rate = settings.rate;
-    utterance.voice = readingVoices.find(voice => voice.voiceURI === settings.voiceURI) ?? null;
-    utterance.onboundary = event => {
-      if (Number.isFinite(event.charIndex)) {
-        setPosition(Math.min(settings.text.length, event.charIndex + ("charLength" in event && Number.isFinite(event.charLength) ? event.charLength : 1)));
-      }
-    };
-    utterance.onend = () => setReadingPlayback("idle");
-    utterance.onerror = event => {
-      if (event.error !== "canceled" && event.error !== "interrupted") {
-        setReadingPlayback("idle");
-        session.setStatus("Device speech playback failed. Try another voice or browser.");
-      }
-    };
-    speechRef.current = utterance;
-    setPosition(0);
-    setReadingPlayback("speaking");
-    window.speechSynthesis.speak(utterance);
   };
 
   const currentProgress = session.currentDuration > 0 ? session.elapsedDuration : 0;
@@ -191,25 +129,6 @@ export function TextToSpeechReaderUtility() {
             />
           )}
         </div>
-
-        <SpeechReadingAids
-          settings={settings}
-          updateSettings={session.updateSettings}
-          voices={readingVoices}
-          playback={readingPlayback}
-          position={position}
-          words={wordsForSpeed}
-          speedIndex={speedIndex}
-          rulerLine={rulerLine}
-          onStartDeviceRead={startReadingAloud}
-          onPauseDeviceRead={() => { window.speechSynthesis.pause(); setReadingPlayback("paused"); }}
-          onResumeDeviceRead={() => { window.speechSynthesis.resume(); setReadingPlayback("speaking"); }}
-          onStopDeviceRead={() => { window.speechSynthesis.cancel(); setReadingPlayback("idle"); }}
-          onStartSpeedRead={() => { if (wordsForSpeed.length) { setSpeedIndex(0); setReadingPlayback("speed-reading"); } }}
-          onPauseSpeedRead={() => setReadingPlayback("speed-paused")}
-          onResumeSpeedRead={() => setReadingPlayback("speed-reading")}
-          onRulerLineChange={setRulerLine}
-        />
 
         <p className="tts-status" role="status" aria-live="polite">
           {session.status || (session.isGenerating ? `Generating ${session.readyCount} of ${segments.length} segments…` : session.failedCount ? "Generation paused after an error; completed sections stay ready." : session.allReady ? "Audio ready for playback and export." : "Ready when you are.")}
