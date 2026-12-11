@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import "../styles/tokens.css";
 import "../index.css";
 import "../App.css";
@@ -58,10 +59,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" suppressHydrationWarning>
       <head>
         <meta name="lycium-build-sha" content={buildSha} />
-        <script
+        <Script
           id="lycium-theme-bootstrap"
-          dangerouslySetInnerHTML={{ __html: themeBootstrapScript }}
-        />
+          strategy="beforeInteractive"
+        >
+          {themeBootstrapScript}
+        </Script>
       </head>
       <body data-build-sha={buildSha}>
         {children}
