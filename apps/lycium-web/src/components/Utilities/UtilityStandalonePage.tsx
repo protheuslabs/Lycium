@@ -24,7 +24,7 @@ export function UtilityStandalonePage({ utilityId }: { utilityId: string }) {
   if (!utility) return <div className="utility-page"><TopBar currentPage="tools" auth={auth}/><main className="utility-page-main" id="main-content"><h1>Utility not found</h1><Link href="/tools">Browse tools</Link></main></div>;
   const related = UTILITY_REGISTRY.filter(item => item.id !== utility.id && item.subject === utility.subject).slice(0, 4);
 
-  return <div className="utility-page">
+  return <div className={utility.id === "notebook-studio" ? "utility-page utility-page-notebook" : "utility-page"}>
     <TopBar currentPage="tools" auth={auth} />
     <ToolWorkspaceHeader
       title={utility.name}
