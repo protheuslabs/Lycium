@@ -146,6 +146,60 @@
   outline: 2px solid #3b82f6;
 }
 
+.ws-node-toolbar {
+  position: absolute;
+  z-index: 5;
+  top: -30px;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 5px;
+  border: 1px solid #3b82f6;
+  border-radius: 5px;
+  background: #171717;
+  color: #e5e5e5;
+  font: 11px/1 system-ui, sans-serif;
+}
+
+.ws-node-toolbar button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 22px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.ws-node-toolbar button:hover { background: #343434; }
+
+.ws-insert-point {
+  position: relative;
+  z-index: 3;
+  display: block;
+  width: 22px;
+  height: 22px;
+  margin: -3px auto;
+  border: 1px solid #3b82f6;
+  border-radius: 50%;
+  background: #fff;
+  color: #2563eb;
+  font-size: 17px;
+  line-height: 18px;
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+
+.ws-node-wrap:hover + .ws-insert-point,
+.ws-insert-point:hover,
+.ws-insert-point:focus-visible { opacity: 1; transform: scale(1.08); }
+
+[contenteditable="true"] { outline: 1px solid #2563eb; outline-offset: 3px; cursor: text; }
+
 .ws-node-badge {
   position: absolute;
   top: -18px;

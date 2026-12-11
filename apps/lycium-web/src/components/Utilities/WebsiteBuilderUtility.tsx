@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Monitor, Redo2, Smartphone, Tablet, Undo2 } from "lucide-react";
+import { Copy, Monitor, Redo2, Smartphone, Tablet, Trash2, Undo2 } from "lucide-react";
 import "./websiteStudio.css";
 import { highlightCode } from "./codePlaygroundHelpers";
 import {
@@ -38,6 +38,20 @@ function removeNodeInTree(nodes: SiteNode[], id: string): SiteNode[] {
   return nodes.filter((n) => n.id !== id).map((n) => (n.children ? { ...n, children: removeNodeInTree(n.children, id) } : n));
 }
 
+function insertAfterNode(nodes: SiteNode[], id: string, inserted: SiteNode): SiteNode[] {
+  const result: SiteNode[] = [];
+  for (const node of nodes) {
+    result.push(node);
+    if (node.id === id) result.push(inserted);
+    else if (node.children) result[result.length - 1] = { ...node, children: insertAfterNode(node.children, id, inserted) };
+  }
+  return result;
+}
+
+function duplicateNode(node: SiteNode): SiteNode {
+  return { ...structuredClone(node), id: crypto.randomUUID(), children: node.children?.map(duplicateNode) };
+}
+
 export function WebsiteBuilderUtility() {
   const [project, setProject] = useState<WebsiteProject>(() => createStarterProject("acme"));
   const [history, setHistory] = useState<WebsiteProject[]>([]);
@@ -52,6 +66,7 @@ export function WebsiteBuilderUtility() {
   const [aiMode, setAiMode] = useState<"backend" | "byok">("backend");
   const [apiKey, setApiKey] = useState("");
   const [dragNodeId, setDragNodeId] = useState<string | null>(null);
+  const [inlineEditId, setInlineEditId] = useState<string | null>(null);
 
   useEffect(() => {
     try {
@@ -102,6 +117,27 @@ export function WebsiteBuilderUtility() {
   const selectedNode = selectedId ? findNode(activePage.nodes, selectedId) : null;
   const compiledHtml = useMemo(() => compilePageHtml(project, activePage), [project, activePage]);
 
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target?.tagName ?? "")) return;
+      if (event.key === "Escape") { setSelectedId(null); setInlineEditId(null); }
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "d" && selectedNode) {
+        event.preventDefault();
+        const copy = duplicateNode(selectedNode);
+        commitProject({ ...project, pages: project.pages.map((p) => p.id === activePage.id ? { ...p, nodes: insertAfterNode(p.nodes, selectedNode.id, copy) } : p) });
+        setSelectedId(copy.id);
+      }
+      if ((event.key === "Backspace" || event.key === "Delete") && selectedNode) {
+        event.preventDefault();
+        commitProject({ ...project, pages: project.pages.map((p) => p.id === activePage.id ? { ...p, nodes: removeNodeInTree(p.nodes, selectedNode.id) } : p) });
+        setSelectedId(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activePage.id, project, selectedNode]);
+
   const addElement = (kind: NodeKind) => {
     const node = makeNode(kind);
     const targetParent = selectedNode && (selectedNode.kind === "section" || selectedNode.kind === "container" || selectedNode.kind === "grid") ? selectedNode.id : null;
@@ -136,6 +172,19 @@ export function WebsiteBuilderUtility() {
       minHeight: s.minHeight,
     };
 
+    const saveInlineText = (element: HTMLElement) => {
+      const text = element.innerText;
+      commitProject({ ...project, pages: project.pages.map((p) => p.id === activePage.id ? { ...p, nodes: updateNodeInTree(p.nodes, node.id, (n) => ({ ...n, text })) } : p) });
+      setInlineEditId(null);
+    };
+    const editableText = (tag: "h1" | "p" | "span") => React.createElement(tag, {
+      style: { margin: tag === "p" || tag === "h1" ? "0 0 12px" : undefined, lineHeight: tag === "p" ? 1.6 : undefined, display: tag === "span" ? "inline-block" : undefined, ...inlineStyle },
+      contentEditable: inlineEditId === node.id,
+      suppressContentEditableWarning: true,
+      onDoubleClick: (e: React.MouseEvent) => { e.stopPropagation(); setSelectedId(node.id); setInlineEditId(node.id); },
+      onBlur: (e: React.FocusEvent<HTMLElement>) => saveInlineText(e.currentTarget),
+      onKeyDown: (e: React.KeyboardEvent<HTMLElement>) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) e.currentTarget.blur(); },
+    }, node.text);
     const wrap = (content: React.ReactNode) => (
       <div
         key={node.id}
@@ -165,23 +214,35 @@ export function WebsiteBuilderUtility() {
         }}
         className={`ws-node-wrap ${isSel ? "is-selected" : ""}`}
       >
-        {isSel && <span className="ws-node-badge">{node.kind}</span>}
+        {isSel && <div className="ws-node-toolbar" onClick={(e) => e.stopPropagation()}>
+          <span>{node.kind}</span>
+          <button type="button" title="Duplicate (⌘/Ctrl+D)" onClick={() => { const copy = duplicateNode(node); commitProject({ ...project, pages: project.pages.map((p) => p.id === activePage.id ? { ...p, nodes: insertAfterNode(p.nodes, node.id, copy) } : p) }); setSelectedId(copy.id); }}><Copy size={13} /></button>
+          <button type="button" title="Delete (Backspace)" onClick={() => { commitProject({ ...project, pages: project.pages.map((p) => p.id === activePage.id ? { ...p, nodes: removeNodeInTree(p.nodes, node.id) } : p) }); setSelectedId(null); }}><Trash2 size={13} /></button>
+        </div>}
         {content}
       </div>
     );
 
-    if (node.kind === "section") return wrap(<section style={inlineStyle}>{(node.children ?? []).map(renderCanvasNode)}</section>);
-    if (node.kind === "container") return wrap(<div style={inlineStyle}>{(node.children ?? []).map(renderCanvasNode)}</div>);
+    if (node.kind === "section") return wrap(<section style={inlineStyle}>{renderNodeList(node.children ?? [])}</section>);
+    if (node.kind === "container") return wrap(<div style={inlineStyle}>{renderNodeList(node.children ?? [])}</div>);
     if (node.kind === "grid") {
       const cols = viewport === "375px" ? (node.mobileStyle?.columns ?? 1) : (s.columns ?? 2);
-      return wrap(<div style={{ display: "grid", gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gap: "16px", ...inlineStyle }}>{(node.children ?? []).map(renderCanvasNode)}</div>);
+      return wrap(<div style={{ display: "grid", gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gap: "16px", ...inlineStyle }}>{renderNodeList(node.children ?? [])}</div>);
     }
-    if (node.kind === "heading") return wrap(<h1 style={{ margin: "0 0 12px", ...inlineStyle }}>{node.text}</h1>);
-    if (node.kind === "paragraph") return wrap(<p style={{ margin: "0 0 12px", lineHeight: 1.6, ...inlineStyle }}>{node.text}</p>);
-    if (node.kind === "button") return wrap(<span style={{ display: "inline-block", ...inlineStyle }}>{node.text}</span>);
+    if (node.kind === "heading") return wrap(editableText("h1"));
+    if (node.kind === "paragraph") return wrap(editableText("p"));
+    if (node.kind === "button") return wrap(editableText("span"));
     if (node.kind === "image") return wrap(<img src={node.src} alt="" style={{ maxWidth: "100%", height: "auto", ...inlineStyle }} />);
     return wrap(<hr style={{ border: "none", borderTop: "1px solid #e2e2e5", margin: "16px 0" }} />);
   };
+
+  const renderNodeList = (nodes: SiteNode[]) => nodes.map((node, index) => (
+    <React.Fragment key={node.id}>
+      {renderCanvasNode(node)}
+      <button type="button" className="ws-insert-point" aria-label={`Insert element after ${node.kind}`} onClick={(e) => { e.stopPropagation(); const kind = window.prompt("Add element: heading, paragraph, button, image, section, container, grid, divider", "paragraph") as NodeKind | null; if (!kind || !["section", "container", "grid", "heading", "paragraph", "button", "image", "divider"].includes(kind)) return; const inserted = makeNode(kind); commitProject({ ...project, pages: project.pages.map((p) => p.id === activePage.id ? { ...p, nodes: insertAfterNode(p.nodes, node.id, inserted) } : p) }); setSelectedId(inserted.id); }}>+</button>
+      {index === nodes.length - 1 && null}
+    </React.Fragment>
+  ));
 
   return (
     <div className="ws-studio">
@@ -303,7 +364,7 @@ export function WebsiteBuilderUtility() {
                     ))}
                   </nav>
                 </header>
-                {activePage.nodes.map(renderCanvasNode)}
+                {renderNodeList(activePage.nodes)}
               </div>
             </div>
           )}
