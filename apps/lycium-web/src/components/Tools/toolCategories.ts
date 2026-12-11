@@ -165,6 +165,10 @@ const ID_CATEGORY_OVERRIDES: Record<string, ToolCategoryId> = {
   "event-planner": "lifestyle-home",
   "recipe-studio": "lifestyle-home",
   "wardrobe-planner": "lifestyle-home",
+  "family-organizer": "lifestyle-home",
+  "relationship-manager": "lifestyle-home",
+  "digital-declutter": "productivity-planning",
+  "life-dashboard": "productivity-planning",
 
   // Mathematics
   "orvane": "mathematics",

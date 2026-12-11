@@ -94,6 +94,11 @@ import { EventPlannerUtility } from "./EventPlannerUtility";
 import { ScreenTimeJournalUtility } from "./ScreenTimeJournalUtility";
 import { RecipeStudioUtility } from "./RecipeStudioUtility";
 import { WardrobePlannerUtility } from "./WardrobePlannerUtility";
+import { FamilyOrganizerUtility } from "./FamilyOrganizerUtility";
+import { RelationshipManagerUtility } from "./RelationshipManagerUtility";
+import { DigitalDeclutterUtility } from "./DigitalDeclutterUtility";
+import { LifeDashboardUtility } from "./LifeDashboardUtility";
+import { SchedulePollUtility } from "./SchedulePollUtility";
 
 export type UtilityComponentProps = {
   initialInput?: string;
@@ -248,6 +253,11 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "screen-time-journal", name: "Screen Time Journal", description: "Log daily screen time by app and category to track digital habits.", subject: "Study & Teaching", route: "/utilities/screen-time-journal", icon: Timer, component: ScreenTimeJournalUtility, recommendations: ["distraction-log", "pomodoro"] },
   { id: "recipe-studio", name: "Recipe Studio", description: "Save recipes with ingredients, servings, and step-by-step instructions locally.", subject: "General", route: "/utilities/recipe-studio", icon: BookOpenText, component: RecipeStudioUtility, recommendations: ["meal-grocery"] },
   { id: "wardrobe-planner", name: "Wardrobe Planner", description: "Organize clothing items by category and season locally.", subject: "General", route: "/utilities/wardrobe-planner", icon: Sparkles, component: WardrobePlannerUtility, recommendations: ["packing-list"] },
+  { id: "family-organizer", name: "Family Organizer", description: "Coordinate household schedules, chores, and shopping lists locally.", subject: "General", route: "/utilities/family-organizer", icon: CalendarDays, component: FamilyOrganizerUtility, recommendations: ["chore-planner", "meal-grocery"] },
+  { id: "relationship-manager", name: "Relationship Manager", description: "Track contacts, last check-in dates, and follow-up notes locally.", subject: "General", route: "/utilities/relationship-manager", icon: BookText, component: RelationshipManagerUtility, recommendations: ["event-planner"] },
+  { id: "digital-declutter", name: "Digital Decluttering Workspace", description: "Audit inbox, downloads, tabs, and cloud storage with guided checklists.", subject: "General", route: "/utilities/digital-declutter", icon: CheckSquare, component: DigitalDeclutterUtility, recommendations: ["checklist-builder"] },
+  { id: "life-dashboard", name: "Life Dashboard", description: "Daily focus, top 3 priorities, energy check-in, and quick tool links.", subject: "General", route: "/utilities/life-dashboard", icon: Activity, component: LifeDashboardUtility, recommendations: ["planner", "pomodoro-timer"] },
+  { id: "schedule-poll", name: "Schedule Poll", description: "Compare candidate time slots and vote on the best meeting time.", subject: "Study & Teaching", route: "/utilities/schedule-poll", icon: CalendarClock, component: SchedulePollUtility, recommendations: ["meeting-planner", "timezone-overlap"] },
 ];
 
 export function getUtility(id: string): UtilityEntry | undefined {
