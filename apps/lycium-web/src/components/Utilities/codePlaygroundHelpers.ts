@@ -16,6 +16,7 @@ export interface SandboxProject {
   id: string;
   name: string;
   files: IdeFile[];
+  folders?: string[];
   packages: string[];
   tailwind?: boolean;
 }

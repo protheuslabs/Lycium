@@ -31,6 +31,7 @@ type Props = {
   onSetPlayback: (next: Playback) => void;
   onSegmentEnded: () => void;
   onSeekToTime: (seconds: number, resume?: boolean) => void;
+  waveform?: import("react").ReactNode;
   onPlayGenerated: () => void;
   onPausePlayback: () => void;
   onVolumeChange: (next: number) => void;
@@ -61,6 +62,7 @@ export default function SpeechStudioTransport({
   onSetPlayback,
   onSegmentEnded,
   onSeekToTime,
+  waveform,
   onPlayGenerated,
   onPausePlayback,
   onVolumeChange,
@@ -78,7 +80,8 @@ export default function SpeechStudioTransport({
   }, [exportOpen]);
 
   return (
-    <section className="tts-panel tts-transport-dock" aria-label="Audio transport and export">
+    <section className="tts-panel tts-transport-dock tts-audio-player-shell" aria-label="Audio player and export">
+      {waveform}
       <audio
         ref={audioRef}
         preload="metadata"
@@ -185,6 +188,7 @@ export default function SpeechStudioTransport({
             step={0.1}
             value={Math.min(currentProgress, readyDuration)}
             onChange={event => onSeekToTime(Number(event.target.value))}
+            className="tts-transport-position-range"
             disabled={!readyDuration}
           />
           <div className="tts-time-row">

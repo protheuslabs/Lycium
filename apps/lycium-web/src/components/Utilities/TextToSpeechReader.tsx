@@ -11,6 +11,7 @@ import SpeechStudioSidebar from "./SpeechStudioSidebar";
 import SpeechStudioTransport from "./SpeechStudioTransport";
 import SpeechWaveform from "../Tools/SpeechWaveform";
 import "./textToSpeechReader.css";
+import "./speechStudioPlayer.css";
 
 export function TextToSpeechReaderUtility() {
   const session = useSpeechStudioSession();
@@ -134,7 +135,6 @@ export function TextToSpeechReaderUtility() {
           {session.status || (session.isGenerating ? `Generating ${session.readyCount} of ${segments.length} segments…` : session.failedCount ? "Generation paused after an error; completed sections stay ready." : session.allReady ? "Audio ready for playback and export." : "Ready when you are.")}
         </p>
 
-        <SpeechWaveform segments={segments} elapsedSeconds={currentProgress} />
         <SpeechStudioTransport
           audioRef={session.audioRef}
           expectedSeek={session.expectedSeek}
@@ -158,6 +158,15 @@ export function TextToSpeechReaderUtility() {
           onSetPlayback={session.setPlayback}
           onSegmentEnded={session.onSegmentEnded}
           onSeekToTime={session.seekToTime}
+          waveform={
+            <SpeechWaveform
+              segments={segments}
+              elapsedSeconds={currentProgress}
+              readyDuration={session.readyDuration}
+              isPlaying={session.playback === "playing"}
+              onSeekToTime={session.seekToTime}
+            />
+          }
           onPlayGenerated={session.playGenerated}
           onPausePlayback={session.pausePlayback}
           onVolumeChange={session.setVolume}

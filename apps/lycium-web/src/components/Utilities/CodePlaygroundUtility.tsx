@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Monitor, MoreHorizontal, PanelLeft, Play, Plus, RefreshCw, Settings, Share2, Smartphone, Tablet } from "lucide-react";
+import { Maximize2, Minimize2, Monitor, MoreHorizontal, PanelLeft, Play, Plus, RefreshCw, Settings, Share2, Smartphone, Tablet } from "lucide-react";
 import "./codePlayground.css";
 import {
   buildSandboxedSrcDoc,
@@ -25,6 +25,7 @@ export function CodePlaygroundUtility() {
   const [projects, setProjects] = useState<SandboxProject[]>(() => [makeProject("My Sandbox", "counter")]);
   const [activeProjectId, setActiveProjectId] = useState<string>(() => projects[0].id);
   const [activeFileId, setActiveFileId] = useState("html");
+  const [openFileIds, setOpenFileIds] = useState<string[]>(["html"]);
   const [pendingShared, setPendingShared] = useState<SandboxProject | null>(null);
   const [showExplorer, setShowExplorer] = useState(true);
   const [showProjectMenu, setShowProjectMenu] = useState(false);
@@ -41,10 +42,21 @@ export function CodePlaygroundUtility() {
   const [logFilter, setLogFilter] = useState<"all" | "error" | "log">("all");
   const [replInput, setReplInput] = useState("");
   const [consoleCollapsed, setConsoleCollapsed] = useState(false);
+  const [consoleHeight, setConsoleHeight] = useState(140);
+  const [draggingConsole, setDraggingConsole] = useState(false);
+  const [previewFullscreen, setPreviewFullscreen] = useState(false);
   const [runKey, setRunKey] = useState(0);
   const [shared, setShared] = useState(false);
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState("");
+  const [creatingFile, setCreatingFile] = useState(false);
+  const [creatingFolder, setCreatingFolder] = useState(false);
+  const [showAddMenu, setShowAddMenu] = useState(false);
+  const [newFileName, setNewFileName] = useState("");
+  const [newFolderName, setNewFolderName] = useState("");
+  const [collapsedFolders, setCollapsedFolders] = useState<Record<string, boolean>>({});
+  const [addingPkg, setAddingPkg] = useState(false);
+  const [newPkgName, setNewPkgName] = useState("");
   const [editorPct, setEditorPct] = useState(50);
   const [dragging, setDragging] = useState(false);
   const [cursor, setCursor] = useState({ ln: 1, col: 1 });
@@ -136,6 +148,23 @@ export function CodePlaygroundUtility() {
     };
   }, [dragging, showExplorer]);
 
+  useEffect(() => {
+    if (!draggingConsole) return;
+    const onMove = (e: MouseEvent) => {
+      const rect = workspaceRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      const h = rect.bottom - e.clientY;
+      setConsoleHeight(Math.min(360, Math.max(64, h)));
+    };
+    const onUp = () => setDraggingConsole(false);
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+    return () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+    };
+  }, [draggingConsole]);
+
   const { srcDoc, blobUrls } = useMemo(() => buildSandboxedSrcDoc(activeProject, sessionToken), [activeProject, sessionToken]);
 
   useEffect(() => {
@@ -144,19 +173,48 @@ export function CodePlaygroundUtility() {
     };
   }, [blobUrls]);
 
+  const openFile = (id: string) => {
+    setOpenFileIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+    setActiveFileId(id);
+  };
+
+  const closeTab = (id: string) => {
+    const next = openFileIds.filter((x) => x !== id);
+    setOpenFileIds(next);
+    if (activeFileId === id && next.length > 0) {
+      setActiveFileId(next[next.length - 1]);
+    }
+  };
   const triggerRun = () => {
     if (clearOnRun) setLogs([]);
     setRunKey((k) => k + 1);
   };
 
-  const createNewFile = () => {
-    const raw = window.prompt("New file name (e.g. utils.js, card.css):", "utils.js");
-    const trimmed = raw?.trim();
-    if (!trimmed) return;
-    const name = trimmed.includes(".") ? trimmed : `${trimmed}.js`;
-    const id = `${Date.now()}-${name}`;
-    updateProject((proj) => ({ ...proj, files: [...proj.files, { id, name, lang: inferLang(name), content: "" }] }));
-    setActiveFileId(id);
+  const commitNewFile = () => {
+    const trimmed = newFileName.trim();
+    if (trimmed) {
+      const name = trimmed.includes(".") ? trimmed : `${trimmed}.js`;
+      const id = `${Date.now()}-${name}`;
+      const parts = name.split("/");
+      const folder = parts.length > 1 ? parts.slice(0, -1).join("/") : null;
+      updateProject((proj) => ({
+        ...proj,
+        folders: folder && !(proj.folders ?? []).includes(folder) ? [...(proj.folders ?? []), folder] : proj.folders,
+        files: [...proj.files, { id, name, lang: inferLang(name), content: "" }],
+      }));
+      setActiveFileId(id);
+    }
+    setCreatingFile(false);
+    setNewFileName("");
+  };
+
+  const commitNewFolder = () => {
+    const folder = newFolderName.trim().replace(/^\/+|\/+$/g, "");
+    if (folder && !(activeProject.folders ?? []).includes(folder)) {
+      updateProject((proj) => ({ ...proj, folders: [...(proj.folders ?? []), folder] }));
+    }
+    setCreatingFolder(false);
+    setNewFolderName("");
   };
 
   const removeFile = (id: string) => {
@@ -168,10 +226,13 @@ export function CodePlaygroundUtility() {
     if (activeFileId === id) setActiveFileId(next[0].id);
   };
 
-  const addPackagePrompt = () => {
-    const pkg = window.prompt("Add npm package from esm.sh (e.g. canvas-confetti):");
-    if (!pkg?.trim() || activeProject.packages.includes(pkg.trim())) return;
-    updateProject((proj) => ({ ...proj, packages: [...proj.packages, pkg.trim()] }));
+  const commitNewPkg = () => {
+    const pkg = newPkgName.trim();
+    if (pkg && !activeProject.packages.includes(pkg)) {
+      updateProject((proj) => ({ ...proj, packages: [...proj.packages, pkg] }));
+    }
+    setAddingPkg(false);
+    setNewPkgName("");
   };
 
   const lineCount = activeFile.content.split("\n").length;
@@ -260,16 +321,78 @@ export function CodePlaygroundUtility() {
       <div ref={workspaceRef} className="cp-workspace" style={{ gridTemplateColumns: showExplorer ? `190px minmax(0, ${editorPct}fr) 4px minmax(0, ${100 - editorPct}fr)` : `minmax(0, ${editorPct}fr) 4px minmax(0, ${100 - editorPct}fr)`, userSelect: dragging ? "none" : undefined }}>
         {showExplorer && (
           <aside className="cp-explorer">
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "2px 4px 6px" }}>
+            <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "2px 4px 6px" }}>
               <span className="cp-explorer-title" style={{ padding: 0 }}>Explorer</span>
-              <button type="button" onClick={createNewFile} className="cp-icon-btn" title="New File" style={{ padding: "2px" }}><Plus size={13} /></button>
+              <button type="button" onClick={() => setShowAddMenu((m) => !m)} className="cp-icon-btn" title="New File or Folder" style={{ padding: "2px" }}><Plus size={13} /></button>
+              {showAddMenu && (
+                <div style={{ position: "absolute", right: 4, top: "24px", zIndex: 20, background: "#1c1c1c", border: "1px solid #303030", borderRadius: "6px", padding: "4px", display: "flex", flexDirection: "column", minWidth: "110px", boxShadow: "0 8px 20px rgba(0,0,0,0.45)" }}>
+                  <button type="button" onClick={() => { setShowAddMenu(false); setCreatingFile(true); setNewFileName(""); }} className="cp-file-btn" style={{ padding: "5px 8px" }}>New File</button>
+                  <button type="button" onClick={() => { setShowAddMenu(false); setCreatingFolder(true); setNewFolderName(""); }} className="cp-file-btn" style={{ padding: "5px 8px" }}>New Folder</button>
+                </div>
+              )}
             </div>
-            {files.map((f) => (
+            {creatingFolder && (
+              <input
+                type="text"
+                autoFocus
+                placeholder="src"
+                value={newFolderName}
+                onChange={(e) => setNewFolderName(e.target.value)}
+                onBlur={commitNewFolder}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") commitNewFolder();
+                  if (e.key === "Escape") { setCreatingFolder(false); setNewFolderName(""); }
+                }}
+                style={{ width: "100%", marginBottom: "4px", background: "#1c1c1c", color: "#fff", border: "1px solid #3b82f6", borderRadius: "4px", padding: "4px 8px", fontSize: "12px", fontFamily: "ui-monospace, monospace", outline: "none" }}
+              />
+            )}
+            {creatingFile && (
+              <input
+                type="text"
+                autoFocus
+                placeholder="src/utils.js"
+                value={newFileName}
+                onChange={(e) => setNewFileName(e.target.value)}
+                onBlur={commitNewFile}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") commitNewFile();
+                  if (e.key === "Escape") { setCreatingFile(false); setNewFileName(""); }
+                }}
+                style={{ width: "100%", marginBottom: "4px", background: "#1c1c1c", color: "#fff", border: "1px solid #3b82f6", borderRadius: "4px", padding: "4px 8px", fontSize: "12px", fontFamily: "ui-monospace, monospace", outline: "none" }}
+              />
+            )}
+            {(activeProject.folders ?? []).map((folder) => {
+              const isCollapsed = Boolean(collapsedFolders[folder]);
+              const folderFiles = files.filter((f) => f.name.startsWith(`${folder}/`));
+              return (
+                <div key={folder}>
+                  <button
+                    type="button"
+                    onClick={() => setCollapsedFolders((c) => ({ ...c, [folder]: !c[folder] }))}
+                    className="cp-file-btn"
+                    style={{ color: "#d4d4d4", fontWeight: 600 }}
+                  >
+                    <span style={{ fontSize: "10px", width: "12px" }}>{isCollapsed ? "▸" : "▾"}</span>
+                    <span>{folder}</span>
+                  </button>
+                  {!isCollapsed && folderFiles.map((f) => (
+                    <div key={f.id} style={{ display: "flex", alignItems: "center", gap: "2px", paddingLeft: "14px" }}>
+                      <button type="button" onClick={() => openFile(f.id)} className={`cp-file-btn ${activeFile.id === f.id ? "is-active" : ""}`} style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}>
+                        <LangBadge lang={f.lang} />
+                        <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{f.name.slice(folder.length + 1)}</span>
+                      </button>
+                      {files.length > 1 && <button type="button" onClick={() => removeFile(f.id)} style={{ background: "transparent", border: "none", color: "#737373", cursor: "pointer", padding: "0 4px", fontSize: "12px" }}>×</button>}
+                    </div>
+                  ))}
+                </div>
+              );
+            })}
+            {files.filter((f) => !(activeProject.folders ?? []).some((folder) => f.name.startsWith(`${folder}/`))).map((f) => (
               <div key={f.id} style={{ display: "flex", alignItems: "center", gap: "2px" }}>
                 {renamingId === f.id ? (
                   <input type="text" value={renameValue} autoFocus onChange={(e) => setRenameValue(e.target.value)} onBlur={() => { const t = renameValue.trim(); if (t) updateProject((p) => ({ ...p, files: p.files.map((x) => (x.id === f.id ? { ...x, name: t, lang: inferLang(t) } : x)) })); setRenamingId(null); }} onKeyDown={(e) => { if (e.key === "Enter") (e.currentTarget as HTMLInputElement).blur(); if (e.key === "Escape") setRenamingId(null); }} style={{ flex: 1, minWidth: 0, background: "#1c1c1c", color: "#fff", border: "1px solid #3b82f6", borderRadius: "4px", padding: "4px 6px", fontSize: "12px" }} />
                 ) : (
-                  <button type="button" onClick={() => setActiveFileId(f.id)} onDoubleClick={() => { setRenamingId(f.id); setRenameValue(f.name); }} className={`cp-file-btn ${activeFile.id === f.id ? "is-active" : ""}`} style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}>
+                  <button type="button" onClick={() => openFile(f.id)} onDoubleClick={() => { setRenamingId(f.id); setRenameValue(f.name); }} className={`cp-file-btn ${activeFile.id === f.id ? "is-active" : ""}`} style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}>
                     <LangBadge lang={f.lang} />
                     <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{f.name}</span>
                   </button>
@@ -289,7 +412,23 @@ export function CodePlaygroundUtility() {
                     <button type="button" onClick={() => updateProject((p) => ({ ...p, packages: p.packages.filter((x) => x !== pkg) }))} style={{ background: "transparent", border: "none", color: "#737373", cursor: "pointer" }}>×</button>
                   </div>
                 ))}
-                <button type="button" onClick={addPackagePrompt} className="cp-file-btn" style={{ color: "#737373", fontSize: "11px" }}>+ Add package</button>
+                {addingPkg ? (
+                  <input
+                    type="text"
+                    autoFocus
+                    placeholder="canvas-confetti"
+                    value={newPkgName}
+                    onChange={(e) => setNewPkgName(e.target.value)}
+                    onBlur={commitNewPkg}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") commitNewPkg();
+                      if (e.key === "Escape") { setAddingPkg(false); setNewPkgName(""); }
+                    }}
+                    style={{ width: "100%", marginTop: "4px", background: "#1c1c1c", color: "#fff", border: "1px solid #3b82f6", borderRadius: "4px", padding: "4px 8px", fontSize: "11px", fontFamily: "ui-monospace, monospace", outline: "none" }}
+                  />
+                ) : (
+                  <button type="button" onClick={() => { setAddingPkg(true); setNewPkgName(""); }} className="cp-file-btn" style={{ color: "#737373", fontSize: "11px" }}>+ Add package</button>
+                )}
               </>
             )}
           </aside>
@@ -297,44 +436,74 @@ export function CodePlaygroundUtility() {
 
         <div className={`cp-editor-pane ${mobilePane !== "editor" ? "cp-is-hidden-mobile" : ""}`}>
           <div className="cp-tabs-bar">
-            {files.map((f) => (
-              <button key={f.id} type="button" onClick={() => setActiveFileId(f.id)} className={`cp-tab ${activeFile.id === f.id ? "is-active" : ""}`}>
-                <LangBadge lang={f.lang} />
-                <span>{f.name}</span>
-              </button>
+            {files.filter((f) => openFileIds.includes(f.id)).map((f) => (
+              <div key={f.id} className={`cp-tab ${activeFile.id === f.id ? "is-active" : ""}`} style={{ paddingRight: "6px" }}>
+                <button type="button" onClick={() => setActiveFileId(f.id)} style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: "transparent", border: "none", color: "inherit", font: "inherit", cursor: "pointer", padding: 0 }}>
+                  <LangBadge lang={f.lang} />
+                  <span>{f.name}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => closeTab(f.id)}
+                  title={`Close ${f.name}`}
+                  style={{ background: "transparent", border: "none", color: "#737373", cursor: "pointer", padding: "0 2px", fontSize: "13px", lineHeight: 1 }}
+                >
+                  ×
+                </button>
+              </div>
             ))}
           </div>
-          <div className="cp-editor-body">
-            <div ref={gutterRef} className="cp-gutter" style={{ fontSize: `${fontSize}px` }}>{Array.from({ length: lineCount }, (_, i) => <div key={i}>{i + 1}</div>)}</div>
-            <div className="cp-editor-stack">
-              <pre ref={highlightRef} aria-hidden="true" className="cp-highlight" style={{ fontSize: `${fontSize}px`, whiteSpace: wordWrap ? "pre-wrap" : "pre" }} dangerouslySetInnerHTML={{ __html: highlightCode(activeFile.content, activeFile.lang) }} />
-              <textarea
-                value={activeFile.content}
-                onChange={(e) => { const val = e.target.value; updateProject((p) => ({ ...p, files: p.files.map((f) => (f.id === activeFile.id ? { ...f, content: val } : f)) })); const up = e.currentTarget.value.slice(0, e.currentTarget.selectionStart).split("\n"); setCursor({ ln: up.length, col: up[up.length - 1].length + 1 }); }}
-                onScroll={(e) => { if (highlightRef.current) { highlightRef.current.scrollTop = e.currentTarget.scrollTop; highlightRef.current.scrollLeft = e.currentTarget.scrollLeft; } if (gutterRef.current) gutterRef.current.scrollTop = e.currentTarget.scrollTop; }}
-                onKeyDown={(e) => { if (e.key === "Tab") { e.preventDefault(); const el = e.currentTarget; const s = el.selectionStart; const next = activeFile.content.slice(0, s) + "  " + activeFile.content.slice(el.selectionEnd); updateProject((p) => ({ ...p, files: p.files.map((f) => (f.id === activeFile.id ? { ...f, content: next } : f)) })); requestAnimationFrame(() => { el.selectionStart = el.selectionEnd = s + 2; }); } else if ((e.metaKey || e.ctrlKey) && (e.key === "Enter" || e.key.toLowerCase() === "s")) { e.preventDefault(); triggerRun(); } }}
-                spellCheck={false}
-                className="cp-textarea"
-                style={{ fontSize: `${fontSize}px`, whiteSpace: wordWrap ? "pre-wrap" : "pre" }}
-              />
+          {openFileIds.length === 0 ? (
+            <div style={{ flex: 1, display: "grid", placeItems: "center", color: "#525252", fontSize: "13px" }}>
+              Select a file from Explorer to start editing
             </div>
-          </div>
+          ) : (
+            <div className="cp-editor-body">
+              <div ref={gutterRef} className="cp-gutter" style={{ fontSize: `${fontSize}px` }}>{Array.from({ length: lineCount }, (_, i) => <div key={i}>{i + 1}</div>)}</div>
+              <div className="cp-editor-stack">
+                <pre ref={highlightRef} aria-hidden="true" className="cp-highlight" style={{ fontSize: `${fontSize}px`, whiteSpace: wordWrap ? "pre-wrap" : "pre" }} dangerouslySetInnerHTML={{ __html: highlightCode(activeFile.content, activeFile.lang) }} />
+                <textarea
+                  value={activeFile.content}
+                  onChange={(e) => { const val = e.target.value; updateProject((p) => ({ ...p, files: p.files.map((f) => (f.id === activeFile.id ? { ...f, content: val } : f)) })); const up = e.currentTarget.value.slice(0, e.currentTarget.selectionStart).split("\n"); setCursor({ ln: up.length, col: up[up.length - 1].length + 1 }); }}
+                  onScroll={(e) => { if (highlightRef.current) { highlightRef.current.scrollTop = e.currentTarget.scrollTop; highlightRef.current.scrollLeft = e.currentTarget.scrollLeft; } if (gutterRef.current) gutterRef.current.scrollTop = e.currentTarget.scrollTop; }}
+                  onKeyDown={(e) => { if (e.key === "Tab") { e.preventDefault(); const el = e.currentTarget; const s = el.selectionStart; const next = activeFile.content.slice(0, s) + "  " + activeFile.content.slice(el.selectionEnd); updateProject((p) => ({ ...p, files: p.files.map((f) => (f.id === activeFile.id ? { ...f, content: next } : f)) })); requestAnimationFrame(() => { el.selectionStart = el.selectionEnd = s + 2; }); } else if ((e.metaKey || e.ctrlKey) && (e.key === "Enter" || e.key.toLowerCase() === "s")) { e.preventDefault(); triggerRun(); } }}
+                  spellCheck={false}
+                  className="cp-textarea"
+                  style={{ fontSize: `${fontSize}px`, whiteSpace: wordWrap ? "pre-wrap" : "pre" }}
+                />
+              </div>
+            </div>
+          )}
         </div>
 
         <div role="separator" aria-orientation="vertical" onMouseDown={() => setDragging(true)} className={`cp-resizer ${dragging ? "is-dragging" : ""}`} />
 
-        <div className={`cp-right-pane ${mobilePane !== "preview" ? "cp-is-hidden-mobile" : ""}`}>
+        <div
+          className={`cp-right-pane ${mobilePane !== "preview" ? "cp-is-hidden-mobile" : ""}`}
+          style={previewFullscreen ? { position: "fixed", inset: 0, zIndex: 50 } : undefined}
+        >
           <div className="cp-pane-header">
             <span>Preview · <span style={{ color: "#22c55e" }}>● Live</span></span>
             <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
               <button type="button" onClick={triggerRun} className="cp-icon-btn" title="Refresh Preview"><RefreshCw size={13} /></button>
               <button type="button" onClick={() => setPreviewDark((d) => !d)} className="cp-btn" style={{ padding: "2px 6px", fontSize: "11px" }}>{previewDark ? "Dark" : "Light"}</button>
+              <button type="button" onClick={() => setPreviewFullscreen((f) => !f)} className="cp-icon-btn" title={previewFullscreen ? "Exit Fullscreen" : "Fullscreen Preview"}>
+                {previewFullscreen ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
+              </button>
             </div>
           </div>
           <div className="cp-preview-wrap" style={{ background: previewDark ? "#101010" : "#e5e5e5" }}>
             <iframe ref={iframeRef} key={runKey} title="Code Sandbox Preview" sandbox="allow-scripts" srcDoc={srcDoc} style={{ width: viewport }} className="cp-iframe" />
           </div>
-          <div className="cp-console" style={{ height: consoleCollapsed ? "34px" : "140px" }}>
+          {!consoleCollapsed && (
+            <div
+              role="separator"
+              aria-orientation="horizontal"
+              onMouseDown={() => setDraggingConsole(true)}
+              style={{ height: "4px", cursor: "row-resize", background: draggingConsole ? "#3b82f6" : "#262626" }}
+            />
+          )}
+          <div className="cp-console" style={{ height: consoleCollapsed ? "34px" : `${consoleHeight}px` }}>
             <div className="cp-console-head">
               <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                 <span>Console ({visibleLogs.length})</span>

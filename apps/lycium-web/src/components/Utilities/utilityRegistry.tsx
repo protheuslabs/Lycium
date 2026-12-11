@@ -128,6 +128,9 @@ import { FinancialModelingUtility } from "./FinancialModelingUtility";
 import { SpreadsheetStudioUtility } from "./SpreadsheetStudioUtility";
 import { VectorStudioUtility } from "./VectorStudioUtility";
 import { DatabaseStudioUtility } from "./DatabaseStudioUtility";
+import { NotebookStudioUtility } from "./NotebookStudioUtility";
+import { UiDesignerUtility } from "./UiDesignerUtility";
+import { ThreeDStudioUtility } from "./ThreeDStudioUtility";
 
 export type UtilityComponentProps = {
   initialInput?: string;
@@ -316,6 +319,9 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "spreadsheet-studio", name: "Spreadsheet Studio", description: "Edit multi-sheet grids with formulas (=SUM, =AVG, =MIN, =MAX) and CSV export.", subject: "Data & Analysis", route: "/utilities/spreadsheet-studio", tileSize: "expanded", icon: FileSpreadsheet, component: SpreadsheetStudioUtility, recommendations: ["csv-json", "chart-builder"] },
   { id: "vector-studio", name: "Vector Studio", description: "Create and edit SVG shapes, colors, and positions with SVG export.", subject: "General", route: "/utilities/vector-studio", tileSize: "expanded", icon: Palette, component: VectorStudioUtility, recommendations: ["diagram-studio", "svg-optimizer"] },
   { id: "database-studio", name: "Database Studio", description: "Explore table schemas and run SQL queries locally in your browser.", subject: "General", route: "/utilities/database-studio", tileSize: "expanded", icon: Database, component: DatabaseStudioUtility, recommendations: ["sql-scratchpad", "database-designer"] },
+  { id: "notebook-studio", name: "Notebook Studio", description: "Combine Markdown notes and executable JavaScript cells in an interactive notebook.", subject: "Study & Teaching", route: "/utilities/notebook-studio", tileSize: "expanded", icon: BookOpenText, component: NotebookStudioUtility, recommendations: ["code-playground", "markdown-editor"] },
+  { id: "ui-designer", name: "UI Designer", description: "Design interface mockups with draggable headings, inputs, buttons, and cards.", subject: "General", route: "/utilities/ui-designer", tileSize: "expanded", icon: Crop, component: UiDesignerUtility, recommendations: ["vector-studio", "color-contrast"] },
+  { id: "3d-studio", name: "3D Studio", description: "Preview and rotate 3D wireframe primitives with real-time speed and color controls.", subject: "General", route: "/utilities/3d-studio", tileSize: "expanded", icon: Rotate3D, component: ThreeDStudioUtility, recommendations: ["vector-studio", "diagram-studio"] },
 ];
 
 export function getUtility(id: string): UtilityEntry | undefined {
