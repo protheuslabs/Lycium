@@ -1,77 +1,329 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { Monitor, Redo2, Smartphone, Tablet, Undo2 } from "lucide-react";
+import "./websiteStudio.css";
+import {
+  compilePageHtml,
+  createStarterProject,
+  makeNode,
+  type NodeKind,
+  type SiteNode,
+  type WebsiteProject,
+} from "./websiteStudioModel";
 
-interface Section {
-  id: string;
-  kind: "hero" | "features" | "cta" | "footer";
-  heading: string;
-  body: string;
+const STORAGE_KEY = "lycium_website_studio_v1";
+
+function findNode(nodes: SiteNode[], id: string): SiteNode | null {
+  for (const n of nodes) {
+    if (n.id === id) return n;
+    if (n.children) {
+      const found = findNode(n.children, id);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
+function updateNodeInTree(nodes: SiteNode[], id: string, updater: (n: SiteNode) => SiteNode): SiteNode[] {
+  return nodes.map((n) => {
+    if (n.id === id) return updater(n);
+    if (n.children) return { ...n, children: updateNodeInTree(n.children, id, updater) };
+    return n;
+  });
+}
+
+function removeNodeInTree(nodes: SiteNode[], id: string): SiteNode[] {
+  return nodes.filter((n) => n.id !== id).map((n) => (n.children ? { ...n, children: removeNodeInTree(n.children, id) } : n));
 }
 
 export function WebsiteBuilderUtility() {
-  const [sections, setSections] = useState<Section[]>([
-    { id: "1", kind: "hero", heading: "Build faster with Lycium", body: "A modern, browser-local toolkit for students and creators." },
-    { id: "2", kind: "features", heading: "Everything in one place", body: "Calculators, studios, flashcards, and code sandboxes." },
-    { id: "3", kind: "cta", heading: "Get started today", body: "Free and open in your browser." },
-  ]);
+  const [project, setProject] = useState<WebsiteProject>(() => createStarterProject("acme"));
+  const [history, setHistory] = useState<WebsiteProject[]>([]);
+  const [future, setFuture] = useState<WebsiteProject[]>([]);
+  const [activePageId, setActivePageId] = useState("home");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [leftTab, setLeftTab] = useState<"ai" | "layers" | "add">("ai");
+  const [rightTab, setRightTab] = useState<"design" | "settings">("design");
+  const [mode, setMode] = useState<"design" | "preview" | "code">("design");
+  const [viewport, setViewport] = useState<"100%" | "768px" | "375px">("100%");
+  const [aiPrompt, setAiPrompt] = useState("");
+  const [aiMode, setAiMode] = useState<"backend" | "byok">("backend");
+  const [apiKey, setApiKey] = useState("");
 
-  const addSection = (kind: Section["kind"]) => {
-    setSections((prev) => [
-      ...prev,
-      { id: crypto.randomUUID(), kind, heading: `${kind.toUpperCase()} Heading`, body: "Edit this section content." },
-    ]);
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed?.pages?.length) {
+          setProject(parsed);
+          setActivePageId(parsed.pages[0].id);
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(project));
+    } catch {
+      // ignore
+    }
+  }, [project]);
+
+  const commitProject = (next: WebsiteProject) => {
+    setHistory((h) => [...h.slice(-24), project]);
+    setFuture([]);
+    setProject(next);
   };
 
-  const exportHtml = () => {
-    const body = sections
-      .map((s) => `<section style="padding:48px 24px;text-align:center;border-bottom:1px solid #e5e5e5"><h2>${s.heading}</h2><p>${s.body}</p></section>`)
-      .join("\n");
-    const html = `<!doctype html><html><body style="margin:0;font-family:system-ui,sans-serif">${body}</body></html>`;
-    const url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+  const undo = () => {
+    if (history.length === 0) return;
+    const prev = history[history.length - 1];
+    setFuture((f) => [project, ...f]);
+    setHistory((h) => h.slice(0, -1));
+    setProject(prev);
+  };
+
+  const redo = () => {
+    if (future.length === 0) return;
+    const next = future[0];
+    setHistory((h) => [...h, project]);
+    setFuture((f) => f.slice(1));
+    setProject(next);
+  };
+
+  const activePage = project.pages.find((p) => p.id === activePageId) ?? project.pages[0];
+  const selectedNode = selectedId ? findNode(activePage.nodes, selectedId) : null;
+  const compiledHtml = useMemo(() => compilePageHtml(project, activePage), [project, activePage]);
+
+  const addElement = (kind: NodeKind) => {
+    const node = makeNode(kind);
+    const targetParent = selectedNode && (selectedNode.kind === "section" || selectedNode.kind === "container" || selectedNode.kind === "grid") ? selectedNode.id : null;
+    const nextNodes = targetParent
+      ? updateNodeInTree(activePage.nodes, targetParent, (p) => ({ ...p, children: [...(p.children ?? []), node] }))
+      : [...activePage.nodes, node];
+    commitProject({ ...project, pages: project.pages.map((p) => (p.id === activePage.id ? { ...p, nodes: nextNodes } : p)) });
+    setSelectedId(node.id);
+  };
+
+  const exportSite = () => {
+    const url = URL.createObjectURL(new Blob([compiledHtml], { type: "text/html" }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = "landing-page.html";
+    a.download = activePage.slug || "index.html";
     a.click();
     URL.revokeObjectURL(url);
   };
 
+  const renderCanvasNode = (node: SiteNode): React.ReactNode => {
+    const isSel = selectedId === node.id;
+    const s = node.style;
+    const inlineStyle: React.CSSProperties = {
+      fontSize: s.fontSize,
+      fontWeight: s.fontWeight as React.CSSProperties["fontWeight"],
+      color: s.color,
+      background: s.background,
+      padding: s.padding,
+      textAlign: s.textAlign,
+      borderRadius: s.borderRadius,
+    };
+
+    const wrap = (content: React.ReactNode) => (
+      <div
+        key={node.id}
+        onClick={(e) => {
+          e.stopPropagation();
+          setSelectedId(node.id);
+        }}
+        className={`ws-node-wrap ${isSel ? "is-selected" : ""}`}
+      >
+        {isSel && <span className="ws-node-badge">{node.kind}</span>}
+        {content}
+      </div>
+    );
+
+    if (node.kind === "section") return wrap(<section style={inlineStyle}>{(node.children ?? []).map(renderCanvasNode)}</section>);
+    if (node.kind === "container") return wrap(<div style={inlineStyle}>{(node.children ?? []).map(renderCanvasNode)}</div>);
+    if (node.kind === "grid") {
+      const cols = viewport === "375px" ? (node.mobileStyle?.columns ?? 1) : (s.columns ?? 2);
+      return wrap(<div style={{ display: "grid", gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gap: "16px", ...inlineStyle }}>{(node.children ?? []).map(renderCanvasNode)}</div>);
+    }
+    if (node.kind === "heading") return wrap(<h1 style={{ margin: "0 0 12px", ...inlineStyle }}>{node.text}</h1>);
+    if (node.kind === "paragraph") return wrap(<p style={{ margin: "0 0 12px", lineHeight: 1.6, ...inlineStyle }}>{node.text}</p>);
+    if (node.kind === "button") return wrap(<span style={{ display: "inline-block", ...inlineStyle }}>{node.text}</span>);
+    if (node.kind === "image") return wrap(<img src={node.src} alt="" style={{ maxWidth: "100%", height: "auto", ...inlineStyle }} />);
+    return wrap(<hr style={{ border: "none", borderTop: "1px solid #e2e2e5", margin: "16px 0" }} />);
+  };
+
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-neutral-200 bg-white p-3 dark:border-neutral-800 dark:bg-neutral-900">
-        <div className="flex flex-wrap gap-2">
-          {(["hero", "features", "cta", "footer"] as const).map((k) => (
-            <button key={k} type="button" onClick={() => addSection(k)} className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-medium capitalize dark:border-neutral-700">
-              + {k}
-            </button>
+    <div className="ws-studio">
+      <div className="ws-topbar">
+        <div className="ws-group">
+          <select
+            value={project.name}
+            onChange={(e) => {
+              const tpl = e.target.value as "acme" | "blank" | "saas";
+              const next = createStarterProject(tpl);
+              commitProject(next);
+              setActivePageId(next.pages[0].id);
+              setSelectedId(null);
+            }}
+            className="ws-btn"
+          >
+            <option value="Acme Studio">Acme Studio</option>
+            <option value="blank">New Blank Site</option>
+            <option value="saas">New SaaS Template</option>
+          </select>
+          <select value={activePage.id} onChange={(e) => { setActivePageId(e.target.value); setSelectedId(null); }} className="ws-btn">
+            {project.pages.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </select>
+          <button
+            type="button"
+            onClick={() => {
+              const name = window.prompt("New page name:", `Page ${project.pages.length + 1}`);
+              if (!name?.trim()) return;
+              const slug = `${name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-")}.html`;
+              const page = { id: crypto.randomUUID(), name: name.trim(), slug, nodes: [makeNode("section", { children: [makeNode("heading", { text: name.trim() })] })] };
+              commitProject({ ...project, pages: [...project.pages, page] });
+              setActivePageId(page.id);
+            }}
+            className="ws-btn"
+          >
+            + Page
+          </button>
+        </div>
+
+        <div className="ws-group">
+          <button type="button" onClick={() => setViewport("100%")} className={`ws-btn ${viewport === "100%" ? "is-active" : ""}`} title="Desktop"><Monitor size={13} /></button>
+          <button type="button" onClick={() => setViewport("768px")} className={`ws-btn ${viewport === "768px" ? "is-active" : ""}`} title="Tablet"><Tablet size={13} /></button>
+          <button type="button" onClick={() => setViewport("375px")} className={`ws-btn ${viewport === "375px" ? "is-active" : ""}`} title="Mobile"><Smartphone size={13} /></button>
+          {(["design", "preview", "code"] as const).map((m) => (
+            <button key={m} type="button" onClick={() => setMode(m)} className={`ws-btn ${mode === m ? "is-active" : ""}`} style={{ textTransform: "capitalize" }}>{m}</button>
           ))}
         </div>
-        <button type="button" onClick={exportHtml} className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700">
-          Export HTML
-        </button>
+
+        <div className="ws-group">
+          <button type="button" onClick={undo} disabled={history.length === 0} className="ws-btn" title="Undo"><Undo2 size={13} /></button>
+          <button type="button" onClick={redo} disabled={future.length === 0} className="ws-btn" title="Redo"><Redo2 size={13} /></button>
+          <button type="button" onClick={exportSite} className="ws-btn is-primary">Export site</button>
+        </div>
       </div>
 
-      <div className="space-y-3">
-        {sections.map((s) => (
-          <div key={s.id} className="rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
-            <div className="mb-2 flex items-center justify-between text-xs text-neutral-500">
-              <span className="uppercase font-semibold">{s.kind}</span>
-              <button type="button" onClick={() => setSections((p) => p.filter((x) => x.id !== s.id))} className="text-neutral-400 hover:text-rose-500">×</button>
-            </div>
-            <input
-              type="text"
-              value={s.heading}
-              onChange={(e) => setSections((p) => p.map((x) => (x.id === s.id ? { ...x, heading: e.target.value } : x)))}
-              className="mb-2 w-full rounded border border-neutral-300 bg-neutral-50 px-3 py-1.5 text-sm font-semibold dark:border-neutral-700 dark:bg-neutral-800"
-            />
-            <textarea
-              rows={2}
-              value={s.body}
-              onChange={(e) => setSections((p) => p.map((x) => (x.id === s.id ? { ...x, body: e.target.value } : x)))}
-              className="w-full rounded border border-neutral-300 bg-neutral-50 p-2 text-xs dark:border-neutral-700 dark:bg-neutral-800"
-            />
+      <div className="ws-workspace">
+        <aside className="ws-sidebar">
+          <div className="ws-tabs">
+            {(["ai", "layers", "add"] as const).map((t) => (
+              <button key={t} type="button" onClick={() => setLeftTab(t)} className={`ws-tab ${leftTab === t ? "is-active" : ""}`}>
+                {t === "ai" ? "AI Assistant" : t === "layers" ? "Layers" : "Add"}
+              </button>
+            ))}
           </div>
-        ))}
+
+          <div style={{ flex: 1, overflow: "auto", padding: "12px", fontSize: "12px" }}>
+            {leftTab === "ai" && (
+              <div style={{ display: "flex", flexDirection: "column", gap: "10px", height: "100%" }}>
+                <div style={{ background: "#181818", border: "1px solid #262626", borderRadius: "8px", padding: "10px", color: "#a3a3a3" }}>
+                  AI provider is not connected. Configure a backend or BYOK endpoint in Settings, or edit elements visually.
+                </div>
+                <textarea
+                  rows={4}
+                  value={aiPrompt}
+                  onChange={(e) => setAiPrompt(e.target.value)}
+                  placeholder="Describe a change or new section..."
+                  style={{ width: "100%", background: "#181818", color: "#e5e5e5", border: "1px solid #303030", borderRadius: "8px", padding: "8px", fontSize: "12px" }}
+                />
+                <button type="button" disabled={!apiKey && aiMode === "byok"} className="ws-btn is-primary">
+                  {aiMode === "backend" ? "Connect AI in Settings" : "Send"}
+                </button>
+              </div>
+            )}
+
+            {leftTab === "layers" && (
+              <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                {activePage.nodes.map((n) => (
+                  <div key={n.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "4px 6px", borderRadius: "4px", background: selectedId === n.id ? "#222222" : "transparent" }}>
+                    <button type="button" onClick={() => setSelectedId(n.id)} style={{ background: "transparent", border: "none", color: "#e5e5e5", fontSize: "12px", cursor: "pointer", textAlign: "left" }}>
+                      {n.kind} {n.text ? `· ${n.text.slice(0, 14)}` : ""}
+                    </button>
+                    <button type="button" onClick={() => { commitProject({ ...project, pages: project.pages.map((p) => (p.id === activePage.id ? { ...p, nodes: removeNodeInTree(p.nodes, n.id) } : p)) }); if (selectedId === n.id) setSelectedId(null); }} style={{ background: "transparent", border: "none", color: "#737373", cursor: "pointer" }}>×</button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {leftTab === "add" && (
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "6px" }}>
+                {(["section", "container", "grid", "heading", "paragraph", "button", "image", "divider"] as const).map((k) => (
+                  <button key={k} type="button" onClick={() => addElement(k)} className="ws-btn" style={{ textTransform: "capitalize" }}>+ {k}</button>
+                ))}
+              </div>
+            )}
+          </div>
+        </aside>
+
+        <div className="ws-canvas-area">
+          {mode === "design" && (
+            <div className="ws-canvas-scroll" onClick={() => setSelectedId(null)}>
+              <div className="ws-site-frame" style={{ width: viewport, fontFamily: project.tokens.font, background: project.tokens.bg, color: project.tokens.text }}>
+                <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 32px", borderBottom: "1px solid #e2e2e5", background: "#ffffff" }}>
+                  <strong>{project.name}</strong>
+                  <nav style={{ display: "flex", gap: "16px", fontSize: "14px" }}>
+                    {project.pages.map((p) => (
+                      <button key={p.id} type="button" onClick={(e) => { e.stopPropagation(); setActivePageId(p.id); }} style={{ background: "transparent", border: "none", cursor: "pointer", fontWeight: p.id === activePage.id ? 700 : 400 }}>
+                        {p.name}
+                      </button>
+                    ))}
+                  </nav>
+                </header>
+                {activePage.nodes.map(renderCanvasNode)}
+              </div>
+            </div>
+          )}
+
+          {mode === "preview" && (
+            <div className="ws-canvas-scroll">
+              <iframe title="Website Studio Preview" sandbox="allow-scripts" srcDoc={compiledHtml} style={{ width: viewport, height: "100%", border: "none", background: "#fff" }} />
+            </div>
+          )}
+
+          {mode === "code" && (
+            <pre style={{ flex: 1, margin: 0, padding: "16px", overflow: "auto", fontFamily: "ui-monospace, monospace", fontSize: "12px", color: "#e5e5e5" }}>
+              {compiledHtml}
+            </pre>
+          )}
+        </div>
+
+        <aside className="ws-inspector">
+          <div className="ws-tabs" style={{ padding: 0 }}>
+            <button type="button" onClick={() => setRightTab("design")} className={`ws-tab ${rightTab === "design" ? "is-active" : ""}`}>Design</button>
+            <button type="button" onClick={() => setRightTab("settings")} className={`ws-tab ${rightTab === "settings" ? "is-active" : ""}`}>Settings</button>
+          </div>
+
+          {rightTab === "design" && selectedNode ? (
+            <div style={{ display: "flex", flexDirection: "column", gap: "10px", fontSize: "12px" }}>
+              <strong style={{ textTransform: "capitalize" }}>{selectedNode.kind}</strong>
+              {selectedNode.text !== undefined && (
+                <label>Text<textarea rows={2} value={selectedNode.text} onChange={(e) => commitProject({ ...project, pages: project.pages.map((p) => (p.id === activePage.id ? { ...p, nodes: updateNodeInTree(p.nodes, selectedNode.id, (n) => ({ ...n, text: e.target.value })) } : p)) })} style={{ width: "100%", marginTop: "4px", background: "#1c1c1c", color: "#fff", border: "1px solid #303030", borderRadius: "4px", padding: "6px" }} /></label>
+              )}
+              <label>Font Size<input type="text" value={selectedNode.style.fontSize ?? ""} onChange={(e) => commitProject({ ...project, pages: project.pages.map((p) => (p.id === activePage.id ? { ...p, nodes: updateNodeInTree(p.nodes, selectedNode.id, (n) => ({ ...n, style: { ...n.style, fontSize: e.target.value } })) } : p)) })} placeholder="e.g. 32px" style={{ width: "100%", marginTop: "4px", background: "#1c1c1c", color: "#fff", border: "1px solid #303030", borderRadius: "4px", padding: "4px 6px" }} /></label>
+              <label>Padding<input type="text" value={selectedNode.style.padding ?? ""} onChange={(e) => commitProject({ ...project, pages: project.pages.map((p) => (p.id === activePage.id ? { ...p, nodes: updateNodeInTree(p.nodes, selectedNode.id, (n) => ({ ...n, style: { ...n.style, padding: e.target.value } })) } : p)) })} placeholder="e.g. 24px 16px" style={{ width: "100%", marginTop: "4px", background: "#1c1c1c", color: "#fff", border: "1px solid #303030", borderRadius: "4px", padding: "4px 6px" }} /></label>
+              <label>Text Color<input type="color" value={selectedNode.style.color ?? "#171717"} onChange={(e) => commitProject({ ...project, pages: project.pages.map((p) => (p.id === activePage.id ? { ...p, nodes: updateNodeInTree(p.nodes, selectedNode.id, (n) => ({ ...n, style: { ...n.style, color: e.target.value } })) } : p)) })} style={{ display: "block", marginTop: "4px" }} /></label>
+              <label>Background<input type="color" value={selectedNode.style.background && selectedNode.style.background !== "transparent" ? selectedNode.style.background : "#ffffff"} onChange={(e) => commitProject({ ...project, pages: project.pages.map((p) => (p.id === activePage.id ? { ...p, nodes: updateNodeInTree(p.nodes, selectedNode.id, (n) => ({ ...n, style: { ...n.style, background: e.target.value } })) } : p)) })} style={{ display: "block", marginTop: "4px" }} /></label>
+            </div>
+          ) : rightTab === "design" ? (
+            <p style={{ fontSize: "12px", color: "#737373" }}>Select an element on the canvas to inspect its properties.</p>
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", gap: "10px", fontSize: "12px" }}>
+              <label>AI Mode<select value={aiMode} onChange={(e) => setAiMode(e.target.value as "backend" | "byok")} style={{ width: "100%", marginTop: "4px", background: "#1c1c1c", color: "#fff", border: "1px solid #303030", borderRadius: "4px", padding: "4px" }}><option value="backend">Lycium Backend AI</option><option value="byok">Bring Your Own Key</option></select></label>
+              {aiMode === "byok" && <label>API Key<input type="password" value={apiKey} onChange={(e) => setApiKey(e.target.value)} placeholder="sk-..." style={{ width: "100%", marginTop: "4px", background: "#1c1c1c", color: "#fff", border: "1px solid #303030", borderRadius: "4px", padding: "4px" }} /></label>}
+              <label>Project Instructions<textarea rows={3} value={project.aiInstructions} onChange={(e) => commitProject({ ...project, aiInstructions: e.target.value })} style={{ width: "100%", marginTop: "4px", background: "#1c1c1c", color: "#fff", border: "1px solid #303030", borderRadius: "4px", padding: "6px" }} /></label>
+            </div>
+          )}
+        </aside>
       </div>
     </div>
   );

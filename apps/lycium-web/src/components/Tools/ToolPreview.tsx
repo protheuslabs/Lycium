@@ -1,6 +1,21 @@
 import { Atom } from "lucide-react";
 
 export default function ToolPreview({ id }: { id: string }) {
+  if (id === "website-builder") return <div className="tool-entry-preview tools-featured-preview" aria-hidden="true">
+    <svg viewBox="0 0 320 160" width="100%" height="100%">
+      <rect x="16" y="14" width="288" height="132" rx="8" fill="#ffffff" stroke="#e2e2e5" />
+      <rect x="16" y="14" width="288" height="22" rx="8" fill="#f7f7f8" />
+      <circle cx="32" cy="25" r="3" fill="#2563eb" />
+      <rect x="242" y="21" width="44" height="8" rx="4" fill="#2563eb" />
+      <rect x="92" y="48" width="136" height="10" rx="3" fill="#171717" />
+      <rect x="110" y="64" width="100" height="6" rx="2" fill="#737373" />
+      <rect x="132" y="78" width="56" height="14" rx="4" fill="#2563eb" />
+      <rect x="34" y="104" width="76" height="30" rx="5" fill="#f7f7f8" stroke="#e2e2e5" />
+      <rect x="122" y="104" width="76" height="30" rx="5" fill="#f7f7f8" stroke="#e2e2e5" />
+      <rect x="210" y="104" width="76" height="30" rx="5" fill="#f7f7f8" stroke="#e2e2e5" />
+    </svg>
+  </div>;
+
   if (id === "code-playground") return <div className="tool-entry-preview tools-featured-preview" aria-hidden="true">
     <svg viewBox="0 0 320 160" width="100%" height="100%">
       <rect x="16" y="14" width="288" height="132" rx="8" fill="#101010" stroke="#303030" />
