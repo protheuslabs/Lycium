@@ -1,57 +1,67 @@
-.speech-studio-workspace #speech-studio-main > div:has(> #tts-studio-sidebar) {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(17rem, 22rem);
-  grid-template-rows: minmax(0, 1fr) auto auto;
-  align-items: stretch;
-  column-gap: 1rem;
-  row-gap: 0.35rem;
-}
-
-.speech-studio-workspace #speech-studio-main > div:has(> #tts-studio-sidebar) > .tts-workspace {
-  grid-column: 1;
-  grid-row: 1;
-  min-width: 0;
-}
-
-.speech-studio-workspace #speech-studio-main > div:has(> #tts-studio-sidebar) > .tts-status {
-  grid-column: 1;
-  grid-row: 2;
-  margin: 0;
-}
-
-.speech-studio-workspace #speech-studio-main > div:has(> #tts-studio-sidebar) > #tts-studio-sidebar {
-  grid-column: 2;
-  grid-row: 1 / 4;
-  min-width: 0;
-}
-
-.speech-studio-workspace .tts-audio-player-shell {
-  position: static !important;
-  inset: auto !important;
-  z-index: auto !important;
-  grid-column: 1;
-  grid-row: 3;
-  align-self: start;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
+/* Script editor and audio transport share one continuous document surface. */
+.speech-studio-workspace #speech-studio-main .tts-script-player-shell {
   width: 100%;
   min-width: 0;
-  margin: 0;
-  padding: 0;
   overflow: hidden;
-  border: 1px solid var(--lycium-color-border, #d7dce2);
-  border-radius: 0.75rem;
-  color: var(--lycium-color-text, #20242a);
-  background: var(--lycium-color-surface-raised, #fff);
-  box-shadow: none !important;
+  border: 1px solid var(--tts-border);
+  border-radius: 0.85rem;
+  background: var(--tts-raised);
+}
+
+.speech-studio-workspace #speech-studio-main .tts-editor-panel {
+  gap: 0.65rem;
+  padding: 0;
+}
+
+.speech-studio-workspace #speech-studio-main .tts-panel-heading,
+.speech-studio-workspace #speech-studio-main .tts-editor-footer {
+  padding: 0.8rem 1rem 0;
+}
+
+.speech-studio-workspace #speech-studio-main .tts-editor-footer { padding-top: 0; padding-bottom: 0.7rem; }
+.speech-studio-workspace #speech-studio-main #tts-text {
+  width: 100%;
+  min-height: min(52vh, 680px);
+  padding: clamp(1.5rem, 4vw, 3.25rem) clamp(1.35rem, 7vw, 6rem);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.speech-studio-workspace #speech-studio-main .tts-script-player-shell > .tts-status {
+  margin: 0;
+  padding: 0.45rem 1rem;
+  border-top: 1px solid var(--tts-border);
+}
+
+.speech-studio-workspace #speech-studio-main .tts-script-player-shell > .tts-audio-player-shell {
+  position: static;
+  inset: auto;
+  z-index: auto;
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+  padding: 0.35rem 0.8rem 0.7rem;
+  overflow: hidden;
+  border: 0;
+  border-top: 1px solid var(--tts-border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
 }
 
 .speech-studio-workspace .tts-audio-player-shell .tts-waveform-panel {
   width: 100%;
   min-width: 0;
   margin: 0;
-  padding: 0.45rem 0.85rem 0.25rem;
+  padding: 0.2rem 0;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -60,119 +70,22 @@
 
 .speech-studio-workspace .tts-waveform-seek {
   width: 100%;
-  height: 4.5rem;
+  height: 3.4rem;
   overflow: hidden;
   cursor: pointer;
-  touch-action: none;
+  touch-action: pan-y;
   outline: none;
 }
+.speech-studio-workspace .tts-waveform-seek:focus-visible { outline: 2px solid var(--tts-accent); outline-offset: -2px; }
+.speech-studio-workspace .tts-waveform-seek canvas { display: block; width: 100%; height: 100%; }
+.speech-studio-workspace .tts-waveform-times { display: flex; justify-content: space-between; color: var(--tts-muted); font-size: 0.72rem; }
+.speech-studio-workspace .tts-waveform-status { display: flex; gap: 0.65rem; color: var(--tts-muted); font-size: 0.72rem; }
+.speech-studio-workspace .tts-audio-player-shell .tts-segment-map { display: none; }
+.speech-studio-workspace .tts-audio-player-shell .tts-transport-main { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.85rem; margin: 0; padding: 0.25rem 0; border: 0; background: transparent; box-shadow: none; }
+.speech-studio-workspace .tts-transport-position-range { display: none !important; }
 
-.speech-studio-workspace .tts-waveform-seek:focus-visible {
-  border-radius: 0.3rem;
-  outline: 2px solid var(--lycium-color-accent, #356bd8);
-  outline-offset: -2px;
-}
-
-.speech-studio-workspace .tts-waveform-seek canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  --speech-wave-played: var(--lycium-color-accent, #356bd8);
-  --speech-wave-idle: color-mix(in srgb, var(--lycium-color-text, #56616f) 38%, transparent);
-}
-
-.speech-studio-workspace .tts-waveform-times {
-  display: flex;
-  justify-content: space-between;
-  color: var(--lycium-color-text-muted, #697381);
-  font-size: 0.75rem;
-  line-height: 1.2;
-}
-
-.speech-studio-workspace .tts-waveform-status {
-  display: flex;
-  gap: 0.65rem;
-  margin-top: 0.25rem;
-  color: var(--lycium-color-text-muted, #697381);
-  font-size: 0.75rem;
-}
-
-.speech-studio-workspace .tts-audio-player-shell .tts-segment-map {
-  margin: 0;
-  padding: 0.25rem 0.85rem;
-  border: 0;
-  border-top: 1px solid var(--lycium-color-border, #d7dce2);
-  border-radius: 0;
-  background: transparent;
-}
-
-.speech-studio-workspace .tts-audio-player-shell .tts-transport-main {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.55rem 0.85rem;
-  margin: 0;
-  padding: 0.35rem 0.85rem 0.75rem;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.speech-studio-workspace .tts-transport-position-range {
-  display: none !important;
-}
-
-@media (max-width: 800px) {
-  .speech-studio-workspace #speech-studio-main > div:has(> #tts-studio-sidebar) {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto auto auto;
-  }
-
-  .speech-studio-workspace #speech-studio-main > div:has(> #tts-studio-sidebar) > .tts-workspace {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  .speech-studio-workspace #speech-studio-main > div:has(> #tts-studio-sidebar) > .tts-status {
-    grid-column: 1;
-    grid-row: 2;
-  }
-
-  .speech-studio-workspace .tts-audio-player-shell {
-    grid-column: 1;
-    grid-row: 3;
-  }
-
-  .speech-studio-workspace #speech-studio-main > div:has(> #tts-studio-sidebar) > #tts-studio-sidebar {
-    grid-column: 1;
-    grid-row: 4;
-  }
-}
-
-/* Join the editor and player into one full-width script workspace. */
-.speech-studio-workspace #speech-studio-main > div:has(> #tts-studio-sidebar) {
-  column-gap: 0;
-}
-
-.speech-studio-workspace #speech-studio-main > div:has(> #tts-studio-sidebar) > .tts-workspace {
-  width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-  border: 1px solid var(--lycium-color-border, #d7dce2);
-  border-bottom: 0;
-  border-radius: 0.75rem 0.75rem 0 0;
-  overflow: hidden;
-}
-
-.speech-studio-workspace .tts-audio-player-shell {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-  margin: 0;
-  grid-column: 1;
-  grid-row: 3;
-  border-top: 0;
-  border-radius: 0 0 0.75rem 0.75rem;
+@media (max-width: 700px) {
+  .speech-studio-workspace #speech-studio-main .tts-script-player-shell { border-radius: 0.7rem; }
+  .speech-studio-workspace #speech-studio-main #tts-text { min-height: 42vh; padding: 1.1rem 0.9rem; font-size: 1rem; }
+  .speech-studio-workspace #speech-studio-main .tts-script-player-shell > .tts-audio-player-shell { padding-inline: 0.55rem; }
 }

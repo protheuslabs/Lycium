@@ -57,6 +57,7 @@ export function TextToSpeechReaderUtility() {
 
         <div className={`tts-layout${settings.sidebarOpen ? "" : " is-sidebar-collapsed"}`}>
           <section className="tts-main-column" aria-label="Script editor workspace">
+            <div className="tts-script-player-shell">
             <div className="tts-panel tts-editor-panel">
               <div className="tts-panel-heading">
                 <div><h3>Script</h3><p>Write or paste the text you want to hear.</p></div>
@@ -78,6 +79,49 @@ export function TextToSpeechReaderUtility() {
                 <span id="tts-text-count">{words.toLocaleString()} words <span aria-hidden="true">·</span> {characters.toLocaleString()} characters</span>
                 <span>About {estimateSpeechMinutes(settings.text, settings.synthesisSpeed)} min of speech</span>
               </div>
+            </div>
+
+            <p className="tts-status" role="status" aria-live="polite">
+              {session.status || (session.isGenerating ? `Generating ${session.readyCount} of ${segments.length} segments…` : session.failedCount ? "Generation paused after an error; completed sections stay ready." : session.allReady ? "Audio ready for playback and export." : "Ready when you are.")}
+            </p>
+            <SpeechStudioTransport
+              audioRef={session.audioRef}
+              expectedSeek={session.expectedSeek}
+              preservePlaybackOnSourceChange={session.preservePlaybackOnSourceChange}
+              waitForNext={session.waitForNext}
+              segments={segments}
+              currentIndex={session.currentIndex}
+              currentSegment={session.currentSegment}
+              playback={session.playback}
+              isGenerating={session.isGenerating}
+              readyCount={session.readyCount}
+              allReady={session.allReady}
+              currentProgress={currentProgress}
+              readyDuration={session.readyDuration}
+              estimatedSeconds={session.estimatedSeconds}
+              volume={session.volume}
+              exporting={session.exporting}
+              settings={settings}
+              onSetCurrentDuration={session.setCurrentDuration}
+              onSetCurrentTime={session.setCurrentTime}
+              onSetPlayback={session.setPlayback}
+              onSegmentEnded={session.onSegmentEnded}
+              onSeekToTime={session.seekToTime}
+              waveform={
+                <SpeechWaveform
+                  segments={segments}
+                  elapsedSeconds={currentProgress}
+                  readyDuration={session.readyDuration}
+                  isPlaying={session.playback === "playing"}
+                  onSeekToTime={session.seekToTime}
+                />
+              }
+              onPlayGenerated={session.playGenerated}
+              onPausePlayback={session.pausePlayback}
+              onVolumeChange={session.setVolume}
+              onUpdateSettings={session.updateSettings}
+              onExportAudio={() => void session.exportAudio()}
+            />
             </div>
 
             <details className="tts-section-navigation">
@@ -130,49 +174,6 @@ export function TextToSpeechReaderUtility() {
             />
           )}
         </div>
-
-        <p className="tts-status" role="status" aria-live="polite">
-          {session.status || (session.isGenerating ? `Generating ${session.readyCount} of ${segments.length} segments…` : session.failedCount ? "Generation paused after an error; completed sections stay ready." : session.allReady ? "Audio ready for playback and export." : "Ready when you are.")}
-        </p>
-
-        <SpeechStudioTransport
-          audioRef={session.audioRef}
-          expectedSeek={session.expectedSeek}
-          preservePlaybackOnSourceChange={session.preservePlaybackOnSourceChange}
-          waitForNext={session.waitForNext}
-          segments={segments}
-          currentIndex={session.currentIndex}
-          currentSegment={session.currentSegment}
-          playback={session.playback}
-          isGenerating={session.isGenerating}
-          readyCount={session.readyCount}
-          allReady={session.allReady}
-          currentProgress={currentProgress}
-          readyDuration={session.readyDuration}
-          estimatedSeconds={session.estimatedSeconds}
-          volume={session.volume}
-          exporting={session.exporting}
-          settings={settings}
-          onSetCurrentDuration={session.setCurrentDuration}
-          onSetCurrentTime={session.setCurrentTime}
-          onSetPlayback={session.setPlayback}
-          onSegmentEnded={session.onSegmentEnded}
-          onSeekToTime={session.seekToTime}
-          waveform={
-            <SpeechWaveform
-              segments={segments}
-              elapsedSeconds={currentProgress}
-              readyDuration={session.readyDuration}
-              isPlaying={session.playback === "playing"}
-              onSeekToTime={session.seekToTime}
-            />
-          }
-          onPlayGenerated={session.playGenerated}
-          onPausePlayback={session.pausePlayback}
-          onVolumeChange={session.setVolume}
-          onUpdateSettings={session.updateSettings}
-          onExportAudio={() => void session.exportAudio()}
-        />
 
         {process.env.NODE_ENV === "development" && (
           <details className="tts-diagnostics">
