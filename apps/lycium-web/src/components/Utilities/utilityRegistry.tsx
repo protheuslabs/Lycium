@@ -105,6 +105,9 @@ import { ImageToPdfUtility } from "./ImageToPdfUtility";
 import { FileConverterUtility } from "./FileConverterUtility";
 import { FaviconGeneratorUtility } from "./FaviconGeneratorUtility";
 import { DuplicateFileFinderUtility } from "./DuplicateFileFinderUtility";
+import { QrScannerUtility } from "./QrScannerUtility";
+import { PdfToImageUtility } from "./PdfToImageUtility";
+import { OcrScannerUtility } from "./OcrScannerUtility";
 
 export type UtilityComponentProps = {
   initialInput?: string;
@@ -270,6 +273,9 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "file-converter", name: "File Converter", description: "Convert images between PNG, JPEG, and WebP locally in your browser.", subject: "General", route: "/utilities/file-converter", icon: ArrowLeftRight, component: FileConverterUtility, recommendations: ["image-to-pdf", "batch-renamer"] },
   { id: "favicon-generator", name: "Favicon Generator", description: "Generate 16x16, 32x32, and 180x180 PNG favicons from text or emoji.", subject: "General", route: "/utilities/favicon-generator", icon: Sparkles, component: FaviconGeneratorUtility, recommendations: ["svg-optimizer"] },
   { id: "duplicate-file-finder", name: "Duplicate File Finder", description: "Detect exact duplicate files locally using SHA-256 hashing.", subject: "General", route: "/utilities/duplicate-file-finder", icon: FileCheck, component: DuplicateFileFinderUtility, recommendations: ["file-checksum", "batch-renamer"] },
+  { id: "qr-scanner", name: "QR Code Scanner", description: "Decode QR codes from uploaded images locally in your browser.", subject: "General", route: "/utilities/qr-scanner", icon: QrCode, component: QrScannerUtility, recommendations: ["qr-generator"] },
+  { id: "pdf-to-image", name: "PDF to Image", description: "Render PDF pages to downloadable PNG images locally.", subject: "General", route: "/utilities/pdf-to-image", icon: FileStack, component: PdfToImageUtility, recommendations: ["image-to-pdf", "pdf-extractor"] },
+  { id: "ocr-scanner", name: "OCR Scanner", description: "Extract text from uploaded images locally in your browser.", subject: "General", route: "/utilities/ocr-scanner", icon: AlignLeft, component: OcrScannerUtility, recommendations: ["pdf-to-image"] },
 ];
 
 export function getUtility(id: string): UtilityEntry | undefined {
