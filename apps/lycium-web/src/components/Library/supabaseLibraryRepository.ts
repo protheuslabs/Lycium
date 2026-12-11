@@ -15,7 +15,7 @@ export type SupabaseLibraryConfig = {
 const publicationColumns = "id,title,subtitle,description,publication_type,authors,editors,publisher,published_at,subjects,tags,language,academic_level,source_url,cover_asset_id,license,isbn,external_identifiers,status";
 const editionColumns = "id,publication_id,version,published_at,imported_at,source_url,language,academic_level,import_report,status,is_current,extraction_revision";
 const nodeColumns = "id,edition_id,parent_node_id,stable_anchor,title,kind,sort_order,source_page,source_url,content_path,attribution,license,blocks";
-const assetColumns = "id,edition_id,content_node_id,asset_kind,storage_bucket,storage_path,external_url,media_type,content_sha256,file_size_bytes,alt,caption,attribution,license,access_level";
+const assetColumns = "id,edition_id,content_node_id,asset_kind,storage_bucket,storage_path,external_url,media_type,content_sha256,file_size_bytes,alt,caption,attribution,license,access_level,provenance";
 const passageColumns = "id,edition_id,content_node_id,stable_anchor,passage_text,source_page,source_url,attribution,license,status";
 
 const string = (row: Row, key: string, fallback = "") => typeof row[key] === "string" ? row[key] as string : fallback;
@@ -91,6 +91,7 @@ function mapEdition(row: Row, nodes: Row[] = [], assets: Row[] = []): LibraryEdi
             url: original.external_url,
             format: "pdf" as const,
             ...(deliveryMode === "pdfjs_range" || deliveryMode === "pdfjs_full" || deliveryMode === "federated" || deliveryMode === "torrent_gateway" ? { deliveryMode } : {}),
+            ...(typeof originalProvenance?.provider === "string" ? { provider: originalProvenance.provider } : {}),
             ...(typeof originalLicense?.name === "string" ? { licenseName: originalLicense.name } : {}),
             ...(typeof original.file_size_bytes === "number" ? { fileSizeBytes: original.file_size_bytes } : {}),
             ...(typeof original.content_sha256 === "string" && original.content_sha256 ? { integrityHash: original.content_sha256 } : {}),

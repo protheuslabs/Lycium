@@ -41,11 +41,11 @@ describe("Supabase Library repository", () => {
   it("maps an external original PDF to its source URL without inventing a Storage path", async () => {
     const sourceUrl = "https://example.test/book.pdf";
     const { repository } = makeRepository({
-      asset: { ...asset, storage_bucket: null, storage_path: null, external_url: sourceUrl, file_size_bytes: 1234 },
+      asset: { ...asset, storage_bucket: null, storage_path: null, external_url: sourceUrl, file_size_bytes: 1234, provenance: { deliveryMode: "federated", provider: "Open Textbook Library" } },
     });
     const editions = await repository.listEditions("pub-1");
     expect(editions[0]?.originalDocumentPath).toBe(sourceUrl);
-    expect(editions[0]?.externalSource).toMatchObject({ url: sourceUrl, format: "pdf", fileSizeBytes: 1234 });
+    expect(editions[0]?.externalSource).toMatchObject({ url: sourceUrl, format: "pdf", fileSizeBytes: 1234, deliveryMode: "federated", provider: "Open Textbook Library" });
   });
 
   it("batches edition, node, and asset reads across a publication catalog", async () => {
