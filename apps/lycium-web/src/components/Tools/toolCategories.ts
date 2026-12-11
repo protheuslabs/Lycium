@@ -144,6 +144,9 @@ const ID_CATEGORY_OVERRIDES: Record<string, ToolCategoryId> = {
   "scenario-planner": "business-finance",
   "sop-builder": "business-finance",
   "database-designer": "developer-tools",
+  "code-playground": "developer-tools",
+  "proposal-builder": "business-finance",
+  "memory-palace": "study-learning",
 
   // Data & Analytics
   "chart-builder": "data-analytics",

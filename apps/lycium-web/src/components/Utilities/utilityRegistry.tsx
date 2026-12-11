@@ -117,6 +117,9 @@ import { KpiDashboardUtility } from "./KpiDashboardUtility";
 import { ScenarioPlannerUtility } from "./ScenarioPlannerUtility";
 import { SopBuilderUtility } from "./SopBuilderUtility";
 import { DatabaseDesignerUtility } from "./DatabaseDesignerUtility";
+import { ProposalBuilderUtility } from "./ProposalBuilderUtility";
+import { MemoryPalaceUtility } from "./MemoryPalaceUtility";
+import { CodePlaygroundUtility } from "./CodePlaygroundUtility";
 
 export type UtilityComponentProps = {
   initialInput?: string;
@@ -294,6 +297,9 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "scenario-planner", name: "Scenario Planner", description: "Compare Best, Base, and Worst case outcomes with probability weights.", subject: "Business & Finance", route: "/utilities/scenario-planner", icon: TrendingUp, component: ScenarioPlannerUtility, recommendations: ["decision-matrix", "pricing-simulator"] },
   { id: "sop-builder", name: "SOP Builder", description: "Create structured Standard Operating Procedures with Markdown export.", subject: "Business & Finance", route: "/utilities/sop-builder", icon: ListTodo, component: SopBuilderUtility, recommendations: ["checklist-builder"] },
   { id: "database-designer", name: "Database Designer", description: "Design relational tables and columns and export CREATE TABLE SQL.", subject: "General", route: "/utilities/database-designer", icon: Database, component: DatabaseDesignerUtility, recommendations: ["sql-scratchpad", "api-studio"] },
+  { id: "proposal-builder", name: "Proposal Builder", description: "Build client proposals with scope, pricing line items, and Markdown export.", subject: "Business & Finance", route: "/utilities/proposal-builder", icon: FileText, component: ProposalBuilderUtility, recommendations: ["invoice-studio", "pricing-simulator"] },
+  { id: "memory-palace", name: "Memory Palace Builder", description: "Organize spatial memory stations with visual cues and recall quiz mode.", subject: "Study & Teaching", route: "/utilities/memory-palace", icon: BookCopy, component: MemoryPalaceUtility, recommendations: ["flashcards"] },
+  { id: "code-playground", name: "Code Playground", description: "Live HTML, CSS, and JavaScript sandbox with instant preview.", subject: "General", route: "/utilities/code-playground", icon: Code2, component: CodePlaygroundUtility, recommendations: ["json-studio", "responsive-preview"] },
 ];
 
 export function getUtility(id: string): UtilityEntry | undefined {
