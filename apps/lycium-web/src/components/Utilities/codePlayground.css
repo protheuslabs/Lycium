@@ -1,3 +1,7 @@
+.utility-page-content:has(.cp-ide) .utility-page-details {
+  display: none !important;
+}
+
 .utility-page-main:has(.cp-ide),
 .utility-page-content:has(.cp-ide),
 .utility-page-workspace:has(.cp-ide) {
@@ -19,6 +23,7 @@
   margin-top: 0;
   margin-bottom: 0;
   min-height: calc(100vh - 56px);
+  height: calc(100vh - 56px);
   border-top: 1px solid var(--lycium-color-border, #303030);
   border-bottom: 1px solid var(--lycium-color-border, #303030);
   border-left: none;

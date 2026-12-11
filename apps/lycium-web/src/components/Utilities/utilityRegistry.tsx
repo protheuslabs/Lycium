@@ -123,6 +123,9 @@ import { CodePlaygroundUtility } from "./CodePlaygroundUtility";
 import { FormBuilderUtility } from "./FormBuilderUtility";
 import { SubtitleEditorUtility } from "./SubtitleEditorUtility";
 import { TerminalTrainerUtility } from "./TerminalTrainerUtility";
+import { DiagramStudioUtility } from "./DiagramStudioUtility";
+import { AudioEditorUtility } from "./AudioEditorUtility";
+import { FinancialModelingUtility } from "./FinancialModelingUtility";
 
 export type UtilityComponentProps = {
   initialInput?: string;
@@ -306,6 +309,9 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "form-builder", name: "Form Builder", description: "Build custom forms with live preview and JSON schema export.", subject: "General", route: "/utilities/form-builder", icon: ListTodo, component: FormBuilderUtility, recommendations: ["json-schema"] },
   { id: "subtitle-editor", name: "Subtitle Editor", description: "Create and edit timed subtitle cues and export .SRT files.", subject: "General", route: "/utilities/subtitle-editor", icon: AlignLeft, component: SubtitleEditorUtility, recommendations: ["transcription", "teleprompter"] },
   { id: "terminal-trainer", name: "Terminal Trainer", description: "Practice common shell commands in a safe browser-local sandbox.", subject: "Engineering", route: "/utilities/terminal-trainer", icon: Code2, component: TerminalTrainerUtility, recommendations: ["code-playground"] },
+  { id: "diagram-studio", name: "Diagram Studio", description: "Create interactive flowcharts and node diagrams on a draggable canvas.", subject: "General", route: "/utilities/diagram-studio", icon: Network, component: DiagramStudioUtility, recommendations: ["concept-map"] },
+  { id: "audio-editor", name: "Audio Editor", description: "Play, trim, and adjust speed on local audio files in your browser.", subject: "Audio", route: "/utilities/audio-editor", icon: AudioLines, component: AudioEditorUtility, recommendations: ["study-radio", "transcription"] },
+  { id: "financial-modeling", name: "Financial Modeling Studio", description: "Project 12-month revenue, OpEx, and cash runway interactively.", subject: "Business & Finance", route: "/utilities/financial-modeling", icon: TrendingUp, component: FinancialModelingUtility, recommendations: ["pricing-simulator", "kpi-dashboard"] },
 ];
 
 export function getUtility(id: string): UtilityEntry | undefined {

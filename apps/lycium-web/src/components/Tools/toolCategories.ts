@@ -148,6 +148,9 @@ const ID_CATEGORY_OVERRIDES: Record<string, ToolCategoryId> = {
   "terminal-trainer": "developer-tools",
   "form-builder": "developer-tools",
   "subtitle-editor": "audio-video",
+  "audio-editor": "audio-video",
+  "diagram-studio": "design-images",
+  "financial-modeling": "business-finance",
   "proposal-builder": "business-finance",
   "memory-palace": "study-learning",
 
