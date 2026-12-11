@@ -99,6 +99,10 @@ import { RelationshipManagerUtility } from "./RelationshipManagerUtility";
 import { DigitalDeclutterUtility } from "./DigitalDeclutterUtility";
 import { LifeDashboardUtility } from "./LifeDashboardUtility";
 import { SchedulePollUtility } from "./SchedulePollUtility";
+import { PdfCompressorUtility } from "./PdfCompressorUtility";
+import { PdfExtractorUtility } from "./PdfExtractorUtility";
+import { ImageToPdfUtility } from "./ImageToPdfUtility";
+import { FileConverterUtility } from "./FileConverterUtility";
 
 export type UtilityComponentProps = {
   initialInput?: string;
@@ -258,6 +262,10 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "digital-declutter", name: "Digital Decluttering Workspace", description: "Audit inbox, downloads, tabs, and cloud storage with guided checklists.", subject: "General", route: "/utilities/digital-declutter", icon: CheckSquare, component: DigitalDeclutterUtility, recommendations: ["checklist-builder"] },
   { id: "life-dashboard", name: "Life Dashboard", description: "Daily focus, top 3 priorities, energy check-in, and quick tool links.", subject: "General", route: "/utilities/life-dashboard", icon: Activity, component: LifeDashboardUtility, recommendations: ["planner", "pomodoro-timer"] },
   { id: "schedule-poll", name: "Schedule Poll", description: "Compare candidate time slots and vote on the best meeting time.", subject: "Study & Teaching", route: "/utilities/schedule-poll", icon: CalendarClock, component: SchedulePollUtility, recommendations: ["meeting-planner", "timezone-overlap"] },
+  { id: "pdf-compressor", name: "PDF Compressor", description: "Optimize PDF structure locally in the browser to reduce file size.", subject: "General", route: "/utilities/pdf-compressor", icon: FileStack, component: PdfCompressorUtility, recommendations: ["pdf-merger", "pdf-extractor"] },
+  { id: "pdf-extractor", name: "PDF Page Extractor", description: "Extract specific page ranges from a PDF into a new document locally.", subject: "General", route: "/utilities/pdf-extractor", icon: FileText, component: PdfExtractorUtility, recommendations: ["pdf-merger", "pdf-compressor"] },
+  { id: "image-to-pdf", name: "Image to PDF", description: "Combine PNG or JPEG images into a single downloadable PDF locally.", subject: "General", route: "/utilities/image-to-pdf", icon: Crop, component: ImageToPdfUtility, recommendations: ["pdf-merger", "image-cropper"] },
+  { id: "file-converter", name: "File Converter", description: "Convert images between PNG, JPEG, and WebP locally in your browser.", subject: "General", route: "/utilities/file-converter", icon: ArrowLeftRight, component: FileConverterUtility, recommendations: ["image-to-pdf", "batch-renamer"] },
 ];
 
 export function getUtility(id: string): UtilityEntry | undefined {
