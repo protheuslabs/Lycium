@@ -26,6 +26,39 @@
 }
 
 .speech-studio-workspace .tts-audio-player-shell {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 0;
+  grid-column: 1;
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+}
+
+.speech-studio-workspace .tts-audio-player-shell .tts-waveform-panel {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* Keep the editor and player reading as one continuous script workspace. */
+.speech-studio-workspace #speech-studio-main > div:has(> #tts-studio-sidebar) {
+  column-gap: 0;
+}
+
+.speech-studio-workspace #speech-studio-main > div:has(> #tts-studio-sidebar) > :first-child {
+  border: 1px solid var(--lycium-border, #d4d4d8);
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+  overflow: hidden;
+}
+
+.speech-studio-workspace #speech-studio-main > div:has(> #tts-studio-sidebar) > .tts-audio-player-shell {
+  border-left: 1px solid var(--lycium-border, #d4d4d8);
+  border-right: 1px solid var(--lycium-border, #d4d4d8);
+  border-bottom: 1px solid var(--lycium-border, #d4d4d8);
+}
   position: static !important;
   inset: auto !important;
   z-index: auto !important;
