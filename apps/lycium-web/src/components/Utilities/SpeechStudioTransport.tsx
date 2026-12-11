@@ -1,6 +1,6 @@
 "use client";
 
-import type { MutableRefObject, RefObject } from "react";
+import { useEffect, useRef, useState, type MutableRefObject, type RefObject } from "react";
 import { AudioLines, Check, CircleAlert, Download, LoaderCircle, Pause, Play, RotateCcw, SkipBack, SkipForward, Volume2 } from "lucide-react";
 import { MP3_QUALITY_OPTIONS, type Mp3QualityKbps } from "./textToSpeechAudio";
 import { extensionlessSpeechFilename, formatSpeechTime, type SpeechExportFormat, type SpeechStudioSettings } from "./textToSpeechReaderSettings";
@@ -31,6 +31,7 @@ type Props = {
   onSetPlayback: (next: Playback) => void;
   onSegmentEnded: () => void;
   onSeekToTime: (seconds: number, resume?: boolean) => void;
+  waveform?: import("react").ReactNode;
   onPlayGenerated: () => void;
   onPausePlayback: () => void;
   onVolumeChange: (next: number) => void;
@@ -61,14 +62,26 @@ export default function SpeechStudioTransport({
   onSetPlayback,
   onSegmentEnded,
   onSeekToTime,
+  waveform,
   onPlayGenerated,
   onPausePlayback,
   onVolumeChange,
   onUpdateSettings,
   onExportAudio,
 }: Props) {
+  const [exportOpen, setExportOpen] = useState(false);
+  const exportDialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = exportDialogRef.current;
+    if (!dialog) return;
+    if (exportOpen && !dialog.open) dialog.showModal();
+    if (!exportOpen && dialog.open) dialog.close();
+  }, [exportOpen]);
+
   return (
-    <section className="tts-panel tts-transport-dock" aria-label="Audio transport and export">
+    <section className="tts-panel tts-transport-dock tts-audio-player-shell" aria-label="Audio player and export">
+      {waveform}
       <audio
         ref={audioRef}
         preload="metadata"
@@ -175,6 +188,7 @@ export default function SpeechStudioTransport({
             step={0.1}
             value={Math.min(currentProgress, readyDuration)}
             onChange={event => onSeekToTime(Number(event.target.value))}
+            className="tts-transport-position-range"
             disabled={!readyDuration}
           />
           <div className="tts-time-row">
@@ -207,8 +221,27 @@ export default function SpeechStudioTransport({
               ))}
             </select>
           </label>
-          <label className="tts-compact-field tts-filename-field">
-            <span>Filename</span>
+          <button type="button" className="tts-download-button" onClick={() => setExportOpen(true)} disabled={!allReady || exporting}>
+            <Download size={15} />
+            Export audio
+          </button>
+        </div>
+      </div>
+
+      <dialog
+        ref={exportDialogRef}
+        className="tts-export-dialog"
+        aria-labelledby="tts-export-title"
+        onCancel={() => setExportOpen(false)}
+        onClick={event => { if (event.target === event.currentTarget) setExportOpen(false); }}
+      >
+        <form method="dialog" onSubmit={event => event.preventDefault()}>
+          <header className="tts-export-dialog-head">
+            <div><span>FINISH</span><h2 id="tts-export-title">Export audio</h2></div>
+            <button type="button" className="tts-export-close" aria-label="Close export settings" onClick={() => setExportOpen(false)}>×</button>
+          </header>
+          <label className="tts-export-field">
+            <span>File name</span>
             <input
               aria-label="Output filename"
               value={settings.filename}
@@ -216,37 +249,31 @@ export default function SpeechStudioTransport({
               onBlur={() => onUpdateSettings({ filename: extensionlessSpeechFilename(settings.filename) })}
             />
           </label>
-          <label className="tts-compact-field">
-            <span>Format</span>
-            <select
-              aria-label="Export audio format"
-              value={settings.exportFormat}
-              onChange={event => onUpdateSettings({ exportFormat: event.target.value as SpeechExportFormat })}
-            >
-              <option value="wav">WAV</option>
-              <option value="mp3">MP3</option>
-            </select>
-          </label>
-          {settings.exportFormat === "mp3" && (
-            <label className="tts-compact-field">
-              <span>Quality</span>
-              <select
-                aria-label="MP3 bitrate quality"
-                value={settings.mp3Bitrate}
-                onChange={event => onUpdateSettings({ mp3Bitrate: Number(event.target.value) as Mp3QualityKbps })}
-              >
-                {MP3_QUALITY_OPTIONS.map(option => (
-                  <option key={option.kbps} value={option.kbps}>{option.label}</option>
-                ))}
+          <div className="tts-export-options">
+            <label className="tts-export-field">
+              <span>Format</span>
+              <select aria-label="Export audio format" value={settings.exportFormat} onChange={event => onUpdateSettings({ exportFormat: event.target.value as SpeechExportFormat })}>
+                <option value="wav">WAV · uncompressed</option>
+                <option value="mp3">MP3 · compact</option>
               </select>
             </label>
-          )}
-          <button type="button" className="tts-download-button" onClick={onExportAudio} disabled={!allReady || exporting}>
-            {exporting ? <LoaderCircle size={15} className="tts-spin" /> : <Download size={15} />}
-            Download {settings.exportFormat.toUpperCase()}
-          </button>
-        </div>
-      </div>
+            {settings.exportFormat === "mp3" && <label className="tts-export-field">
+              <span>Quality</span>
+              <select aria-label="MP3 bitrate quality" value={settings.mp3Bitrate} onChange={event => onUpdateSettings({ mp3Bitrate: Number(event.target.value) as Mp3QualityKbps })}>
+                {MP3_QUALITY_OPTIONS.map(option => <option key={option.kbps} value={option.kbps}>{option.label}</option>)}
+              </select>
+            </label>}
+          </div>
+          <p className="tts-export-note">Your audio is assembled on this device. Your script is not uploaded.</p>
+          <footer className="tts-export-dialog-actions">
+            <button type="button" className="tts-export-cancel" onClick={() => setExportOpen(false)}>Cancel</button>
+            <button type="button" className="tts-download-button" onClick={() => { onExportAudio(); setExportOpen(false); }} disabled={!allReady || exporting}>
+              {exporting ? <LoaderCircle size={15} className="tts-spin" /> : <Download size={15} />}
+              Download {settings.exportFormat.toUpperCase()}
+            </button>
+          </footer>
+        </form>
+      </dialog>
     </section>
   );
 }

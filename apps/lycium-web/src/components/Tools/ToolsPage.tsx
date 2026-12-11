@@ -1,37 +1,20 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, Search } from "lucide-react";
+import { ArrowRight, LayoutGrid, Search } from "lucide-react";
 import Link from "next/link";
 import CatalogFooter from "../CatalogFooter/CatalogFooter";
 import { TOOL_REGISTRY, type ToolClassification } from "./toolRegistry";
+import { TOOL_CATEGORIES, resolveToolCategory, resolveToolTags, type ToolCategoryId } from "./toolCategories";
 import { APPLICATION_RELEASE_METADATA, applicationStatus, filterApplications, getPublicationRecommendation, isReleaseVisible, type ApplicationCatalogSurface } from "../../releaseVisibility";
 import ToolPreview from "./ToolPreview";
 
-const SUBJECTS = ["All subjects", "Mathematics", "Chemistry", "Engineering", "Business & Finance", "Data & Analysis", "General", "Study & teaching"] as const;
-type SubjectFilter = (typeof SUBJECTS)[number];
+type CategoryFilter = "all" | ToolCategoryId;
 type ListingFilter = "all" | ToolClassification;
 const FEATURED_STUDIO_IDS = ["orvane", "molecule", "periodic-table"];
-const LAUNCHER_TOOLS = [
-  { id: "pomodoro-timer", label: "Focus Timer" },
-  { id: "flashcards", label: "Flashcards" },
-  { id: "orvane", label: "Graphing Calculator" },
-  { id: "molecule", label: "Molecule Studio" },
-  { id: "gpa-calculator", label: "GPA Calculator" },
-  { id: "equation-balancer", label: "Equation Balancer" },
-  { id: "periodic-table", label: "Periodic Table" },
-  { id: "study-radio", label: "Study Radio" },
-  { id: "scientific-calculator", label: "Scientific Calculator" },
-] as const;
-
-function subjectsForTool(subject: string): string[] {
-  if (subject === "Science") return ["General"];
-  if (["Study", "Learning", "Creative", "Study & Teaching"].includes(subject)) return ["Study & teaching"];
-  return [subject];
-}
 
 export default function ToolsPage() {
-  const [subject, setSubject] = useState<SubjectFilter>("All subjects");
+  const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>("all");
   const [classification, setClassification] = useState<ListingFilter>("all");
   const [query, setQuery] = useState("");
   const [catalogView, setCatalogView] = useState<"public" | "experimental" | "development">("public");
@@ -52,59 +35,35 @@ export default function ToolsPage() {
   const searchSurface: ApplicationCatalogSurface = catalogView === "development" ? "development" : catalogView === "experimental" ? "experimentalCatalog" : "search";
   const searchEntries = useMemo(() => catalogView === "development" ? [...TOOL_REGISTRY] : !isReleaseVisible("tools") ? [] : filterApplications(TOOL_REGISTRY, item => item.id, searchSurface), [catalogView, searchSurface]);
   const matches = useMemo(() => (normalizedQuery ? searchEntries : catalogEntries).filter(item => {
-    const matchesSubject = subject === "All subjects" || subjectsForTool(item.subject).includes(subject);
+    const categoryId = resolveToolCategory(item.id, item.subject, item.name, item.description);
+    const tags = resolveToolTags(item.id, item.subject, categoryId);
+    const matchesCategory = selectedCategory === "all" || categoryId === selectedCategory;
     const matchesType = classification === "all" || item.classification === classification;
-    const matchesQuery = !normalizedQuery || `${item.name} ${item.description} ${item.subject}`.toLowerCase().includes(normalizedQuery);
-    return matchesSubject && matchesType && matchesQuery;
-  }), [catalogEntries, classification, normalizedQuery, searchEntries, subject]);
+    const matchesQuery = !normalizedQuery || `${item.name} ${item.description} ${item.subject} ${tags.join(" ")}`.toLowerCase().includes(normalizedQuery);
+    return matchesCategory && matchesType && matchesQuery;
+  }), [catalogEntries, classification, normalizedQuery, searchEntries, selectedCategory]);
 
   const visibleFeatured = FEATURED_STUDIO_IDS
     .map(id => catalogEntries.find(item => item.id === id))
     .filter((item): item is (typeof TOOL_REGISTRY)[number] => Boolean(item && matches.some(match => match.id === item.id)));
 
-  const showQuickAccess = catalogView === "public" && classification === "all" && subject === "All subjects" && !normalizedQuery;
-  const launcherTools = LAUNCHER_TOOLS.map(launcher => ({
-    ...launcher,
-    tool: catalogEntries.find(item => item.id === launcher.id),
-  })).filter((item): item is typeof item & { tool: (typeof TOOL_REGISTRY)[number] } => Boolean(item.tool));
-  const groupedTools = SUBJECTS.slice(1).map(group => ({
-    name: group,
-    tools: matches.filter(item => subjectsForTool(item.subject).includes(group)),
+  const groupedTools = TOOL_CATEGORIES.map(group => ({
+    id: group.id,
+    name: group.label,
+    tools: matches.filter(item => resolveToolCategory(item.id, item.subject, item.name, item.description) === group.id),
   })).filter(group => group.tools.length > 0);
 
   return (
     <div className="learner-page-shell">
       <main id="main-content" tabIndex={-1} className="learner-page-inner learner-directory-page tools-page">
-        <section className="tools-launcher" aria-labelledby="tools-launcher-title">
-          <p className="tools-launcher-kicker">LYCIUM</p>
-          <h1 id="tools-launcher-title" className="learner-display-heading">Everything you need to study.</h1>
-          <p className="tools-launcher-description">Free calculators, scientific simulations, flashcards, focus timers, and academic tools. All in one place.</p>
-          <nav aria-label="Application catalog views">
-            <Link href="/tools" aria-current={catalogView === "public" ? "page" : undefined}>Published</Link>{" · "}
-            <Link href="/tools?catalog=experimental" aria-current={catalogView === "experimental" ? "page" : undefined}>Experimental</Link>
-            {process.env.NODE_ENV !== "production" && <>{" · "}<Link href="/tools?catalog=development" aria-current={catalogView === "development" ? "page" : undefined}>Development catalog</Link></>}
-          </nav>
-          <label className="tools-directory-search tools-page-search">
-            <Search size={17} aria-hidden="true" />
-            <input type="search" aria-label="Search tools" placeholder="Find a study tool…" value={query} onChange={event => setQuery(event.target.value)} />
-          </label>
-          {showQuickAccess && <nav className="tools-launcher-grid" aria-label="Popular study tools">
-            {launcherTools.map(({ id, label, tool }) => <Link href={tool.route} className="tools-launcher-link" key={id}>
-              <tool.icon size={19} aria-hidden="true" /><span>{label}</span>
-            </Link>)}
-          </nav>}
-          {showQuickAccess && <p className="tools-launcher-footnote">Free · No account required for public tools</p>}
-        </section>
+        <header className="tools-page-header" style={{ marginBottom: "12px", textAlign: "center" }}>
+          <h1 id="tools-launcher-title" className="learner-display-heading">Powerful tools for whatever you&apos;re working on.</h1>
+        </header>
 
-        {visibleFeatured.length > 0 && classification !== "utility" && <section className="tools-featured-section" aria-labelledby="tools-featured-title">
-          <div className="tools-section-heading"><h2 id="tools-featured-title">Featured studios</h2></div>
-          <div className="tools-featured-grid">
-            {visibleFeatured.map(item => <Link href={item.route} className={`tools-featured-card${item.id === "orvane" ? " is-spotlight" : ""}`} key={item.id}>
-              <ToolPreview id={item.id} />
-              <div className="tools-featured-copy"><h3>{item.name}</h3><p>{item.description}</p><span>{item.id === "orvane" ? "Open workspace" : "Studio"}<ArrowRight size={14} aria-hidden="true" /></span></div>
-            </Link>)}
-          </div>
-        </section>}
+        <label className="tools-directory-search tools-page-search" style={{ marginBottom: "18px", border: "1px solid var(--lycium-color-border)", borderRadius: "var(--lycium-radius-search, 999px)" }}>
+          <Search size={17} aria-hidden="true" />
+          <input type="search" aria-label="Search tools" placeholder="Find a tool…" value={query} onChange={event => setQuery(event.target.value)} />
+        </label>
 
         {catalogView === "development" && <details className="tools-publication-review">
           <summary>Publication review recommendations ({TOOL_REGISTRY.length})</summary>
@@ -116,20 +75,69 @@ export default function ToolsPage() {
         </details>}
 
         <section className="tools-explore-section" aria-labelledby="tools-explore-title">
-          <div className="tools-section-heading tools-explore-heading">
-            <h2 id="tools-explore-title">Explore tools</h2>
-            <span>{matches.length} {matches.length === 1 ? "tool" : "tools"}</span>
-          </div>
-          <div className="tools-filter-row">
-            <div className="tools-subject-filters" role="group" aria-label="Filter by subject">
-              {SUBJECTS.map(option => <button key={option} type="button" aria-pressed={subject === option} onClick={() => setSubject(option)}>{option}</button>)}
-            </div>
-            <div className="tools-type-filters" role="group" aria-label="Filter by tool type">
-              {(["all", "studio", "utility"] as const).map(option => <button key={option} type="button" aria-pressed={classification === option} onClick={() => setClassification(option)}>{option === "all" ? "All" : option === "studio" ? "Studios" : "Utilities"}</button>)}
-            </div>
-          </div>
+          <div className="tools-marketplace-layout">
+            <aside className="tools-sidebar" aria-label="Tool categories">
+              <nav className="tools-sidebar-nav">
+                <button
+                  type="button"
+                  aria-pressed={selectedCategory === "all"}
+                  onClick={() => setSelectedCategory("all")}
+                  className="tools-sidebar-btn"
+                >
+                  <LayoutGrid size={15} aria-hidden="true" />
+                  <span>All tools</span>
+                </button>
+                <div className="tools-sidebar-divider" />
+                {TOOL_CATEGORIES.map(option => (
+                  <button
+                    key={option.id}
+                    type="button"
+                    aria-pressed={selectedCategory === option.id}
+                    onClick={() => setSelectedCategory(option.id)}
+                    className="tools-sidebar-btn"
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </nav>
+            </aside>
 
-          {groupedTools.length > 0 ? <div className="tools-subject-groups">
+            <div className="tools-marketplace-main">
+              <div className="tools-section-heading tools-explore-heading">
+                <div className="tools-type-filters" role="group" aria-label="Filter by tool type">
+                  {(["all", "studio", "utility"] as const).map(option => (
+                    <button
+                      key={option}
+                      type="button"
+                      aria-pressed={classification === option}
+                      onClick={() => setClassification(option)}
+                    >
+                      {option === "all" ? "All" : option === "studio" ? "Studios" : "Utilities"}
+                    </button>
+                  ))}
+                </div>
+                <span className="text-sm text-slate-500">{matches.length} {matches.length === 1 ? "tool" : "tools"}</span>
+              </div>
+
+              {visibleFeatured.length > 0 && classification !== "utility" && selectedCategory === "all" && !normalizedQuery && (
+                <section className="tools-featured-section" aria-labelledby="tools-featured-title">
+                  <div className="tools-section-heading"><h2 id="tools-featured-title">Featured applications</h2></div>
+                  <div className="tools-featured-grid">
+                    {visibleFeatured.map(item => (
+                      <Link href={item.route} className={`tools-featured-card${item.id === "orvane" ? " is-spotlight" : ""}`} key={item.id}>
+                        <ToolPreview id={item.id} />
+                        <div className="tools-featured-copy">
+                          <h3>{item.name}</h3>
+                          <p>{item.description}</p>
+                          <span>{item.id === "orvane" ? "Open workspace" : "Studio"}<ArrowRight size={14} aria-hidden="true" /></span>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {groupedTools.length > 0 ? <div className="tools-subject-groups">
             {groupedTools.map(group => {
               const rank = { expanded: 0, standard: 1, compact: 2 } as const;
               const sorted = [...group.tools].sort((a, b) => rank[a.tileSize] - rank[b.tileSize]);
@@ -173,6 +181,8 @@ export default function ToolsPage() {
               );
             })}
           </div> : <p className="tools-no-results">No tools match these filters.</p>}
+            </div>
+          </div>
         </section>
       </main>
       <CatalogFooter />

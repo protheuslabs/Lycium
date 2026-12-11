@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { Activity, Atom, Calculator, Ruler, FlaskConical, Scale, Percent, Divide, Sigma, Superscript, SquareFunction, Triangle, Wind, TestTube2, Timer, LibraryBig, Zap, Cable, ArrowLeftRight, Gauge, Rotate3D, Binary, GraduationCap, AlignLeft, BookText, BookOpenText, BookCopy, Dices, TrendingUp, ChartNoAxesCombined, FileJson, Database, BadgeDollarSign, Headphones, AudioLines, ListTodo, CalendarClock, CalendarRange, Flame, Flag, CalendarRange as AcademicCalendar, Network, Regex, Cpu, FileCheck, CalendarPlus, Globe, Receipt, CreditCard, Palette, Crop, FileStack, QrCode } from "lucide-react";
+import { Activity, Atom, Calculator, Ruler, FlaskConical, Scale, Percent, Divide, Sigma, Superscript, SquareFunction, Triangle, Wind, TestTube2, Timer, LibraryBig, Zap, Cable, ArrowLeftRight, Gauge, Rotate3D, Binary, GraduationCap, AlignLeft, BookText, BookOpenText, BookCopy, Dices, TrendingUp, ChartNoAxesCombined, FileJson, Database, BadgeDollarSign, Headphones, AudioLines, ListTodo, CalendarClock, CalendarRange, Flame, Flag, CalendarRange as AcademicCalendar, Network, Regex, Cpu, FileCheck, CalendarPlus, Globe, Receipt, CreditCard, Palette, Crop, FileStack, QrCode, GitBranch, CalendarDays, Wallet, ShieldAlert } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import ScientificCalculator from "./ScientificCalculator";
 import UnitConverter from "./UnitConverter";
@@ -70,6 +70,70 @@ import { DiceSimulatorUtility } from "./DiceSimulatorUtility";
 import { ScreenshotStudioUtility } from "./ScreenshotStudioUtility";
 import { PdfImageConverterUtility } from "./PdfImageConverterUtility";
 import { ChartBuilderUtility } from "./ChartBuilderUtility";
+import { ArgumentMapperUtility } from "./ArgumentMapperUtility";
+import { MeetingPlannerUtility } from "./MeetingPlannerUtility";
+import { WeeklyBudgetUtility } from "./WeeklyBudgetUtility";
+import { MarkdownTableUtility } from "./MarkdownTableUtility";
+import { SvgOptimizerUtility } from "./SvgOptimizerUtility";
+import { JsonSchemaUtility } from "./JsonSchemaUtility";
+import { PdfPageExtractorUtility } from "./PdfPageExtractorUtility";
+import { SleepPlannerUtility } from "./SleepPlannerUtility";
+import { PackingListUtility } from "./PackingListUtility";
+import { ChorePlannerUtility } from "./ChorePlannerUtility";
+import { DistractionLogUtility } from "./DistractionLogUtility";
+import { GiftPlannerUtility } from "./GiftPlannerUtility";
+import { PersonalInventoryUtility } from "./PersonalInventoryUtility";
+import { BarcodeGeneratorUtility } from "./BarcodeGeneratorUtility";
+import { ImageMetadataUtility } from "./ImageMetadataUtility";
+import { BatchRenamerUtility } from "./BatchRenamerUtility";
+import { ResponsivePreviewUtility } from "./ResponsivePreviewUtility";
+import { WorkloadPlannerUtility } from "./WorkloadPlannerUtility";
+import { TravelPlannerUtility } from "./TravelPlannerUtility";
+import { HomeMaintenanceUtility } from "./HomeMaintenanceUtility";
+import { EventPlannerUtility } from "./EventPlannerUtility";
+import { ScreenTimeJournalUtility } from "./ScreenTimeJournalUtility";
+import { RecipeStudioUtility } from "./RecipeStudioUtility";
+import { WardrobePlannerUtility } from "./WardrobePlannerUtility";
+import { FamilyOrganizerUtility } from "./FamilyOrganizerUtility";
+import { RelationshipManagerUtility } from "./RelationshipManagerUtility";
+import { DigitalDeclutterUtility } from "./DigitalDeclutterUtility";
+import { LifeDashboardUtility } from "./LifeDashboardUtility";
+import { SchedulePollUtility } from "./SchedulePollUtility";
+import { PdfCompressorUtility } from "./PdfCompressorUtility";
+import { ImageToPdfUtility } from "./ImageToPdfUtility";
+import { FileConverterUtility } from "./FileConverterUtility";
+import { FaviconGeneratorUtility } from "./FaviconGeneratorUtility";
+import { DuplicateFileFinderUtility } from "./DuplicateFileFinderUtility";
+import { QrScannerUtility } from "./QrScannerUtility";
+import { PdfToImageUtility } from "./PdfToImageUtility";
+import { OcrScannerUtility } from "./OcrScannerUtility";
+import { PersonalWikiUtility } from "./PersonalWikiUtility";
+import { ApiStudioUtility } from "./ApiStudioUtility";
+import { AlgorithmVisualizerUtility } from "./AlgorithmVisualizerUtility";
+import { IdeaIncubatorUtility } from "./IdeaIncubatorUtility";
+import { PricingSimulatorUtility } from "./PricingSimulatorUtility";
+import { KpiDashboardUtility } from "./KpiDashboardUtility";
+import { ScenarioPlannerUtility } from "./ScenarioPlannerUtility";
+import { SopBuilderUtility } from "./SopBuilderUtility";
+import { DatabaseDesignerUtility } from "./DatabaseDesignerUtility";
+import { ProposalBuilderUtility } from "./ProposalBuilderUtility";
+import { MemoryPalaceUtility } from "./MemoryPalaceUtility";
+import { CodePlaygroundUtility } from "./CodePlaygroundUtility";
+import { FormBuilderUtility } from "./FormBuilderUtility";
+import { SubtitleEditorUtility } from "./SubtitleEditorUtility";
+import { TerminalTrainerUtility } from "./TerminalTrainerUtility";
+import { DiagramStudioUtility } from "./DiagramStudioUtility";
+import { AudioEditorUtility } from "./AudioEditorUtility";
+import { FinancialModelingUtility } from "./FinancialModelingUtility";
+import { SpreadsheetStudioUtility } from "./SpreadsheetStudioUtility";
+import { VectorStudioUtility } from "./VectorStudioUtility";
+import { DatabaseStudioUtility } from "./DatabaseStudioUtility";
+import { NotebookStudioUtility } from "./NotebookStudioUtility";
+import { UiDesignerUtility } from "./UiDesignerUtility";
+import { ThreeDStudioUtility } from "./ThreeDStudioUtility";
+import { WebsiteBuilderUtility } from "./WebsiteBuilderUtility";
+import { FloorPlanUtility } from "./FloorPlanUtility";
+import { ArchitectureDesignerUtility } from "./ArchitectureDesignerUtility";
 
 export type UtilityComponentProps = {
   initialInput?: string;
@@ -200,6 +264,70 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "screenshot-studio", name: "Screenshot Studio", description: "Frame screenshots with gradient backgrounds, padding, rounded corners, and shadows.", subject: "Study & Teaching", route: "/utilities/screenshot-studio", tileSize: "standard", icon: Crop, component: ScreenshotStudioUtility, recommendations: ["image-redactor", "image-converter"] },
   { id: "pdf-image-converter", name: "PDF to Image & Image to PDF", description: "Render PDF pages to PNG images or combine PNG/JPEG images into a PDF locally.", subject: "Study & Teaching", route: "/utilities/pdf-image-converter", tileSize: "standard", icon: FileStack, component: PdfImageConverterUtility, recommendations: ["pdf-organizer"] },
   { id: "chart-builder", name: "Interactive Chart Builder", description: "Turn CSV data into customizable bar and line charts with SVG export.", subject: "Data & Analysis", route: "/utilities/chart-builder", tileSize: "standard", icon: Activity, component: ChartBuilderUtility, recommendations: ["orvane", "csv-json"] },
+  { id: "argument-mapper", name: "Argument Mapper", description: "Organize claims, supporting evidence, objections, and rebuttals with Markdown export.", subject: "Study & Teaching", route: "/utilities/argument-mapper", tileSize: "standard", icon: GitBranch, component: ArgumentMapperUtility, recommendations: ["writing-clarity", "decision-matrix"] },
+  { id: "meeting-planner", name: "Meeting Planner", description: "Plan timed meeting agendas, notes, and action items locally with Markdown export.", subject: "Study & Teaching", route: "/utilities/meeting-planner", icon: CalendarDays, component: MeetingPlannerUtility, recommendations: ["planner"] },
+  { id: "weekly-budget", name: "Weekly Budget Planner", description: "Allocate weekly income, track expenses, and monitor savings goals locally.", subject: "Business & Finance", route: "/utilities/weekly-budget", icon: Wallet, component: WeeklyBudgetUtility, recommendations: ["subscription-budget", "expense-splitter"] },
+  { id: "markdown-table", name: "Markdown Table Generator", description: "Build Markdown tables visually with dynamic rows and columns.", subject: "General", route: "/utilities/markdown-table", icon: FileText, component: MarkdownTableUtility, recommendations: ["markdown-editor"] },
+  { id: "svg-optimizer", name: "SVG Optimizer & Favicon", description: "Minify SVG markup and export 64×64 PNG favicons locally in your browser.", subject: "General", route: "/utilities/svg-optimizer", icon: Code2, component: SvgOptimizerUtility, recommendations: ["design-helpers"] },
+  { id: "json-schema", name: "JSON Schema Validator", description: "Validate JSON objects against required fields and property types locally.", subject: "General", route: "/utilities/json-schema", icon: Code2, component: JsonSchemaUtility, recommendations: ["json-studio"] },
+  { id: "pdf-extractor", name: "PDF Page Extractor", description: "Extract specific page ranges from a PDF into a clean derivative file locally.", subject: "Study & Teaching", route: "/utilities/pdf-extractor", icon: FileStack, component: PdfPageExtractorUtility, recommendations: ["pdf-organizer", "pdf-image-converter"] },
+  { id: "sleep-planner", name: "Sleep Cycle Planner", description: "Calculate optimal bedtimes from your wake-up time using 90-minute sleep cycles.", subject: "General", route: "/utilities/sleep-planner", icon: Clock, component: SleepPlannerUtility, recommendations: ["routine-builder", "pomodoro"] },
+  { id: "packing-list", name: "Packing List", description: "Create reusable packing checklists with trip and campus templates locally.", subject: "General", route: "/utilities/packing-list", icon: CheckSquare, component: PackingListUtility, recommendations: ["checklist-builder"] },
+  { id: "chore-planner", name: "Chore Planner", description: "Track daily, weekly, and monthly household or dorm chores locally.", subject: "General", route: "/utilities/chore-planner", icon: CheckSquare, component: ChorePlannerUtility, recommendations: ["routine-builder"] },
+  { id: "distraction-log", name: "Distraction Log", description: "Log focus interruptions by category and spot your top distraction patterns.", subject: "Study & Teaching", route: "/utilities/distraction-log", icon: ShieldAlert, component: DistractionLogUtility, recommendations: ["pomodoro"] },
+  { id: "gift-planner", name: "Gift Planner", description: "Track gift ideas, recipients, budgets, and purchase status locally.", subject: "General", route: "/utilities/gift-planner", icon: Sparkles, component: GiftPlannerUtility, recommendations: ["weekly-budget"] },
+  { id: "personal-inventory", name: "Personal Inventory", description: "Track belongings, estimated values, and warranty dates locally.", subject: "General", route: "/utilities/personal-inventory", icon: FileSpreadsheet, component: PersonalInventoryUtility, recommendations: ["weekly-budget"] },
+  { id: "barcode-generator", name: "Barcode Generator", description: "Generate scannable SVG barcodes from text or numbers and download them.", subject: "General", route: "/utilities/barcode-generator", icon: Code2, component: BarcodeGeneratorUtility, recommendations: ["qr-generator"] },
+  { id: "image-metadata", name: "Image Metadata Viewer & Stripper", description: "Inspect image dimensions, format, and size, and export a metadata-free PNG.", subject: "General", route: "/utilities/image-metadata", icon: Crop, component: ImageMetadataUtility, recommendations: ["image-cropper"] },
+  { id: "batch-renamer", name: "Batch File Renamer", description: "Preview and apply prefix, find/replace, and numbering rules to multiple files.", subject: "General", route: "/utilities/batch-renamer", icon: FileText, component: BatchRenamerUtility, recommendations: ["file-converter"] },
+  { id: "responsive-preview", name: "Responsive Design Previewer", description: "Preview web pages across Mobile, Tablet, and Desktop viewports side-by-side.", subject: "General", route: "/utilities/responsive-preview", icon: Code2, component: ResponsivePreviewUtility, recommendations: ["color-contrast"] },
+  { id: "workload-planner", name: "Workload Planner", description: "Compare daily commitments against available hours to spot overloaded days.", subject: "Study & Teaching", route: "/utilities/workload-planner", icon: CalendarClock, component: WorkloadPlannerUtility, recommendations: ["planner", "time-tracker"] },
+  { id: "travel-planner", name: "Travel Planner", description: "Organize trip itineraries, locations, and booking notes locally.", subject: "General", route: "/utilities/travel-planner", icon: Globe, component: TravelPlannerUtility, recommendations: ["packing-list"] },
+  { id: "home-maintenance", name: "Home Maintenance Tracker", description: "Track recurring home or dorm maintenance tasks, intervals, and next due dates.", subject: "General", route: "/utilities/home-maintenance", icon: CheckSquare, component: HomeMaintenanceUtility, recommendations: ["chore-planner"] },
+  { id: "event-planner", name: "Event Planner", description: "Plan events with checklists, guest lists, and RSVP tracking locally.", subject: "General", route: "/utilities/event-planner", icon: CalendarPlus, component: EventPlannerUtility, recommendations: ["planner", "meeting-planner"] },
+  { id: "screen-time-journal", name: "Screen Time Journal", description: "Log daily screen time by app and category to track digital habits.", subject: "Study & Teaching", route: "/utilities/screen-time-journal", icon: Timer, component: ScreenTimeJournalUtility, recommendations: ["distraction-log", "pomodoro"] },
+  { id: "recipe-studio", name: "Recipe Studio", description: "Save recipes with ingredients, servings, and step-by-step instructions locally.", subject: "General", route: "/utilities/recipe-studio", icon: BookOpenText, component: RecipeStudioUtility, recommendations: ["meal-grocery"] },
+  { id: "wardrobe-planner", name: "Wardrobe Planner", description: "Organize clothing items by category and season locally.", subject: "General", route: "/utilities/wardrobe-planner", icon: Sparkles, component: WardrobePlannerUtility, recommendations: ["packing-list"] },
+  { id: "family-organizer", name: "Family Organizer", description: "Coordinate household schedules, chores, and shopping lists locally.", subject: "General", route: "/utilities/family-organizer", icon: CalendarDays, component: FamilyOrganizerUtility, recommendations: ["chore-planner", "meal-grocery"] },
+  { id: "relationship-manager", name: "Relationship Manager", description: "Track contacts, last check-in dates, and follow-up notes locally.", subject: "General", route: "/utilities/relationship-manager", icon: BookText, component: RelationshipManagerUtility, recommendations: ["event-planner"] },
+  { id: "digital-declutter", name: "Digital Decluttering Workspace", description: "Audit inbox, downloads, tabs, and cloud storage with guided checklists.", subject: "General", route: "/utilities/digital-declutter", icon: CheckSquare, component: DigitalDeclutterUtility, recommendations: ["checklist-builder"] },
+  { id: "life-dashboard", name: "Life Dashboard", description: "Daily focus, top 3 priorities, energy check-in, and quick tool links.", subject: "General", route: "/utilities/life-dashboard", icon: Activity, component: LifeDashboardUtility, recommendations: ["planner", "pomodoro-timer"] },
+  { id: "schedule-poll", name: "Schedule Poll", description: "Compare candidate time slots and vote on the best meeting time.", subject: "Study & Teaching", route: "/utilities/schedule-poll", icon: CalendarClock, component: SchedulePollUtility, recommendations: ["meeting-planner", "timezone-overlap"] },
+  { id: "pdf-compressor", name: "PDF Compressor", description: "Optimize PDF structure locally in the browser to reduce file size.", subject: "General", route: "/utilities/pdf-compressor", icon: FileStack, component: PdfCompressorUtility, recommendations: ["pdf-merger", "pdf-extractor"] },
+  { id: "image-to-pdf", name: "Image to PDF", description: "Combine PNG or JPEG images into a single downloadable PDF locally.", subject: "General", route: "/utilities/image-to-pdf", icon: Crop, component: ImageToPdfUtility, recommendations: ["pdf-merger", "image-cropper"] },
+  { id: "file-converter", name: "File Converter", description: "Convert images between PNG, JPEG, and WebP locally in your browser.", subject: "General", route: "/utilities/file-converter", icon: ArrowLeftRight, component: FileConverterUtility, recommendations: ["image-to-pdf", "batch-renamer"] },
+  { id: "favicon-generator", name: "Favicon Generator", description: "Generate 16x16, 32x32, and 180x180 PNG favicons from text or emoji.", subject: "General", route: "/utilities/favicon-generator", icon: Sparkles, component: FaviconGeneratorUtility, recommendations: ["svg-optimizer"] },
+  { id: "duplicate-file-finder", name: "Duplicate File Finder", description: "Detect exact duplicate files locally using SHA-256 hashing.", subject: "General", route: "/utilities/duplicate-file-finder", icon: FileCheck, component: DuplicateFileFinderUtility, recommendations: ["file-checksum", "batch-renamer"] },
+  { id: "qr-scanner", name: "QR Code Scanner", description: "Decode QR codes from uploaded images locally in your browser.", subject: "General", route: "/utilities/qr-scanner", icon: QrCode, component: QrScannerUtility, recommendations: ["qr-generator"] },
+  { id: "pdf-to-image", name: "PDF to Image", description: "Render PDF pages to downloadable PNG images locally.", subject: "General", route: "/utilities/pdf-to-image", icon: FileStack, component: PdfToImageUtility, recommendations: ["image-to-pdf", "pdf-extractor"] },
+  { id: "ocr-scanner", name: "OCR Scanner", description: "Extract text from uploaded images locally in your browser.", subject: "General", route: "/utilities/ocr-scanner", icon: AlignLeft, component: OcrScannerUtility, recommendations: ["pdf-to-image"] },
+  { id: "personal-wiki", name: "Personal Wiki", description: "Create interlinked local knowledge pages with [[wikilink]] navigation.", subject: "Study & Teaching", route: "/utilities/personal-wiki", icon: BookOpenText, component: PersonalWikiUtility, recommendations: ["notebook", "markdown-editor"] },
+  { id: "api-studio", name: "API Studio", description: "Test REST endpoints with custom methods, headers, and JSON payloads.", subject: "General", route: "/utilities/api-studio", icon: Code2, component: ApiStudioUtility, recommendations: ["json-studio", "json-schema"] },
+  { id: "algorithm-visualizer", name: "Algorithm Visualizer", description: "Watch Bubble, Selection, and Insertion Sort step through arrays live.", subject: "Engineering", route: "/utilities/algorithm-visualizer", icon: Activity, component: AlgorithmVisualizerUtility, recommendations: ["boolean-algebra"] },
+  { id: "idea-incubator", name: "Idea Incubator", description: "Capture ideas, score Impact vs Effort, and track stages locally.", subject: "Study & Teaching", route: "/utilities/idea-incubator", icon: Sparkles, component: IdeaIncubatorUtility, recommendations: ["decision-matrix", "personal-wiki"] },
+  { id: "pricing-simulator", name: "Pricing Simulator", description: "Model SaaS pricing, unit cost, churn, MRR, and LTV interactively.", subject: "Business & Finance", route: "/utilities/pricing-simulator", icon: BadgeDollarSign, component: PricingSimulatorUtility, recommendations: ["business-model-canvas", "kpi-dashboard"] },
+  { id: "kpi-dashboard", name: "KPI Dashboard Builder", description: "Track custom KPIs with targets, units, and progress bars locally.", subject: "Business & Finance", route: "/utilities/kpi-dashboard", icon: ChartNoAxesCombined, component: KpiDashboardUtility, recommendations: ["pricing-simulator"] },
+  { id: "scenario-planner", name: "Scenario Planner", description: "Compare Best, Base, and Worst case outcomes with probability weights.", subject: "Business & Finance", route: "/utilities/scenario-planner", icon: TrendingUp, component: ScenarioPlannerUtility, recommendations: ["decision-matrix", "pricing-simulator"] },
+  { id: "sop-builder", name: "SOP Builder", description: "Create structured Standard Operating Procedures with Markdown export.", subject: "Business & Finance", route: "/utilities/sop-builder", icon: ListTodo, component: SopBuilderUtility, recommendations: ["checklist-builder"] },
+  { id: "database-designer", name: "Database Designer", description: "Design relational tables and columns and export CREATE TABLE SQL.", subject: "General", route: "/utilities/database-designer", icon: Database, component: DatabaseDesignerUtility, recommendations: ["sql-scratchpad", "api-studio"] },
+  { id: "proposal-builder", name: "Proposal Builder", description: "Build client proposals with scope, pricing line items, and Markdown export.", subject: "Business & Finance", route: "/utilities/proposal-builder", icon: FileText, component: ProposalBuilderUtility, recommendations: ["invoice-studio", "pricing-simulator"] },
+  { id: "memory-palace", name: "Memory Palace Builder", description: "Organize spatial memory stations with visual cues and recall quiz mode.", subject: "Study & Teaching", route: "/utilities/memory-palace", icon: BookCopy, component: MemoryPalaceUtility, recommendations: ["flashcards"] },
+  { id: "code-playground", name: "Code Sandbox", description: "Full-featured HTML, CSS, and JavaScript sandbox with live preview and console.", subject: "General", route: "/utilities/code-playground", tileSize: "expanded", icon: Code2, component: CodePlaygroundUtility, recommendations: ["json-studio", "responsive-preview"] },
+  { id: "form-builder", name: "Form Builder", description: "Build custom forms with live preview and JSON schema export.", subject: "General", route: "/utilities/form-builder", icon: ListTodo, component: FormBuilderUtility, recommendations: ["json-schema"] },
+  { id: "subtitle-editor", name: "Subtitle Editor", description: "Create and edit timed subtitle cues and export .SRT files.", subject: "General", route: "/utilities/subtitle-editor", icon: AlignLeft, component: SubtitleEditorUtility, recommendations: ["transcription", "teleprompter"] },
+  { id: "terminal-trainer", name: "Terminal Trainer", description: "Practice common shell commands in a safe browser-local sandbox.", subject: "Engineering", route: "/utilities/terminal-trainer", icon: Code2, component: TerminalTrainerUtility, recommendations: ["code-playground"] },
+  { id: "diagram-studio", name: "Diagram Studio", description: "Create interactive flowcharts and node diagrams on a draggable canvas.", subject: "General", route: "/utilities/diagram-studio", icon: Network, component: DiagramStudioUtility, recommendations: ["concept-map"] },
+  { id: "audio-editor", name: "Audio Editor", description: "Play, trim, and adjust speed on local audio files in your browser.", subject: "Audio", route: "/utilities/audio-editor", icon: AudioLines, component: AudioEditorUtility, recommendations: ["study-radio", "transcription"] },
+  { id: "financial-modeling", name: "Financial Modeling Studio", description: "Project 12-month revenue, OpEx, and cash runway interactively.", subject: "Business & Finance", route: "/utilities/financial-modeling", icon: TrendingUp, component: FinancialModelingUtility, recommendations: ["pricing-simulator", "kpi-dashboard"] },
+  { id: "spreadsheet-studio", name: "Spreadsheet Studio", description: "Edit multi-sheet grids with formulas (=SUM, =AVG, =MIN, =MAX) and CSV export.", subject: "Data & Analysis", route: "/utilities/spreadsheet-studio", tileSize: "expanded", icon: FileSpreadsheet, component: SpreadsheetStudioUtility, recommendations: ["csv-json", "chart-builder"] },
+  { id: "vector-studio", name: "Vector Studio", description: "Create and edit SVG shapes, colors, and positions with SVG export.", subject: "General", route: "/utilities/vector-studio", tileSize: "expanded", icon: Palette, component: VectorStudioUtility, recommendations: ["diagram-studio", "svg-optimizer"] },
+  { id: "database-studio", name: "Database Studio", description: "Explore table schemas and run SQL queries locally in your browser.", subject: "General", route: "/utilities/database-studio", tileSize: "expanded", icon: Database, component: DatabaseStudioUtility, recommendations: ["sql-scratchpad", "database-designer"] },
+  { id: "notebook-studio", name: "Notebook Studio", description: "Combine Markdown notes and executable JavaScript cells in an interactive notebook.", subject: "Study & Teaching", route: "/utilities/notebook-studio", tileSize: "expanded", icon: BookOpenText, component: NotebookStudioUtility, recommendations: ["code-playground", "markdown-editor"] },
+  { id: "ui-designer", name: "UI Designer", description: "Design interface mockups with draggable headings, inputs, buttons, and cards.", subject: "General", route: "/utilities/ui-designer", tileSize: "expanded", icon: Crop, component: UiDesignerUtility, recommendations: ["vector-studio", "color-contrast"] },
+  { id: "3d-studio", name: "3D Studio", description: "Preview and rotate 3D wireframe primitives with real-time speed and color controls.", subject: "General", route: "/utilities/3d-studio", tileSize: "expanded", icon: Rotate3D, component: ThreeDStudioUtility, recommendations: ["vector-studio", "diagram-studio"] },
+  { id: "website-builder", name: "Website Studio", description: "Visual multi-page website builder with nested elements, responsive canvas, and HTML export.", subject: "General", route: "/utilities/website-builder", tileSize: "expanded", icon: Globe, component: WebsiteBuilderUtility, recommendations: ["code-playground", "ui-designer"] },
+  { id: "floor-plan-designer", name: "Floor Plan Designer", description: "Arrange desks, beds, sofas, tables, and walls on a 2D room grid.", subject: "General", route: "/utilities/floor-plan-designer", tileSize: "expanded", icon: Crop, component: FloorPlanUtility, recommendations: ["diagram-studio", "3d-studio"] },
+  { id: "architecture-designer", name: "Architecture Designer", description: "Map Client, API, Service, Database, and Cache nodes with connections.", subject: "Engineering", route: "/utilities/architecture-designer", tileSize: "expanded", icon: Network, component: ArchitectureDesignerUtility, recommendations: ["database-designer", "diagram-studio"] },
 ];
 
 export function getUtility(id: string): UtilityEntry | undefined {

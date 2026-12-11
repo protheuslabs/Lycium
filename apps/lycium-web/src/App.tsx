@@ -306,6 +306,12 @@ function App({ initialPath }: AppProps = {}) {
     currentPath, currentPathRef, pageBehindSettingsPath, setPageBehindSettingsPath, settingsReturnPathRef, router,
   });
 
+  useEffect(() => {
+    const openAiConnections = () => routeToSettings();
+    window.addEventListener("lycium:open-ai-connections", openAiConnections);
+    return () => window.removeEventListener("lycium:open-ai-connections", openAiConnections);
+  }, [routeToSettings]);
+
   const { openCourseByEntry, pushSectionPath, rememberCourseSection } = useCourseRouteNavigation({
     router,
     currentPathRef,

@@ -33,7 +33,7 @@ export function LibraryBookInfoModal({
   const resolvedDoc = activeEdition ? resolveEditionDocumentSource(activeEdition) : null;
   const formats = [
     ...(activeEdition && hasNormalizedContent(activeEdition) ? ["Normalized Text"] : []),
-    ...(resolvedDoc ? [resolvedDoc.kind === "external_http" ? "External PDF" : "Original PDF"] : []),
+    ...(resolvedDoc ? [resolvedDoc.kind === "federated" ? "Read at source" : resolvedDoc.kind === "external_http" ? "External PDF" : "Original PDF"] : []),
   ];
 
   return (

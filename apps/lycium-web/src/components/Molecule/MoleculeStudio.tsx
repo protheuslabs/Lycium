@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, ChevronRight, Eraser, Focus, Hand, Minus, MousePointer2, Plus, Redo2, Sparkles, Trash2, Undo2 } from "lucide-react";
 import MoleculeCanvas, { type MoleculeEditorTool } from "./MoleculeCanvas";
 import { atomBondAvailability, canSetBondOrder, defaultLonePairs, molecularFormula, molarMass, moleculeWarnings } from "./moleculeChemistry";
-import { cleanMoleculeLayout, EMPTY_MOLECULE, insertCarbonRing, MOLECULE_EXAMPLES, parseMoleculeDocument, resolveMoleculeAssistance, STARTER_MOLECULE, type MoleculeDocument, type MoleculeWorkspaceConfig } from "./moleculeModel";
+import { cleanMoleculeLayout, EMPTY_MOLECULE, insertCarbonRing, MOLECULE_EXAMPLES, parseMoleculeDocument, resolveMoleculeAssistance, type MoleculeDocument, type MoleculeWorkspaceConfig } from "./moleculeModel";
 import { elements } from "../../chemistry-core";
 import { resolveCompound, type CuratedCompound } from "./compoundLibrary";
 import ElementPickerDialog from "../PeriodicTable/ElementPickerDialog";
@@ -26,7 +26,7 @@ export function MoleculeWorkspace({ mode = "standalone", initialDocument, transi
   allowedBondOrders = [1, 2, 3], allowCharges = true, allowLonePairs = true, allowImportExport = mode === "standalone",
   allowTemplates = mode !== "assessment" && mode !== "readonly", showProperties = mode !== "assessment", assistance: assistanceOption, onChange }: Props) {
   const assistance = resolveMoleculeAssistance(mode, assistanceOption);
-  const history = useDocumentHistory(clone(initialDocument ?? (mode === "standalone" ? (consumeStagedInstrumentDocument("molecule") as MoleculeDocument|null)??STARTER_MOLECULE : EMPTY_MOLECULE)), { onChange });
+  const history = useDocumentHistory(clone(initialDocument ?? (mode === "standalone" ? (consumeStagedInstrumentDocument("molecule") as MoleculeDocument|null)??MOLECULE_EXAMPLES.water : EMPTY_MOLECULE)), { onChange });
   const historyRef = useRef(history); historyRef.current = history;
   const lastTransition = useRef(transitionSequence);
   const [tool, setTool] = useState<MoleculeEditorTool>(mode === "readonly" ? "pan" : "select");

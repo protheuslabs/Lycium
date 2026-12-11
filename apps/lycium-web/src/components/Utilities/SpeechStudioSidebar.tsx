@@ -152,9 +152,18 @@ export default function SpeechStudioSidebar({
         </div>
 
         {!isVerifiedStudioSpeechModel(model.id) && <p className="tts-error-note" role="status">{speechModelReadinessMessage(model.id)}</p>}
-        <button type="button" className="tts-primary-button tts-read-aloud" onClick={onReadAloud} disabled={!words || !compatible || !isVerifiedStudioSpeechModel(model.id)}>
-          <Play size={14} aria-hidden="true" />Read aloud
+        <button
+          type="button"
+          className="tts-primary-button tts-read-aloud"
+          onClick={isGenerating ? onCancelGeneration : onReadAloud}
+          disabled={!isGenerating && (!words || !compatible || !isVerifiedStudioSpeechModel(model.id))}
+        >
+          {isGenerating ? <><LoaderCircle size={15} className="tts-spin" aria-hidden="true" />Cancel generation</> : <><Play size={14} aria-hidden="true" />{allReady ? "Read aloud" : "Generate & read aloud"}</>}
         </button>
+        {isGenerating && <p className="tts-generation-inline" role="status">
+          {progress?.phase === "loading-model" ? `Loading model${typeof progress.progress === "number" ? ` · ${Math.round(progress.progress)}%` : "…"}` : progress?.phase === "initializing-model" ? "Initializing speech model…" : progress?.phase === "queued" ? "Waiting for the speech model…" : "Generating your audio…"}
+        </p>}
+        {firstError && <p className="tts-error-note" role="alert">{firstError}</p>}
 
         {previewUrl && (
           <div className="tts-preview-player">

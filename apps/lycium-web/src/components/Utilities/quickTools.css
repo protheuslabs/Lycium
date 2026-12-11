@@ -68,6 +68,7 @@
 .productivity-radio-controls button{flex:0 0 30px;width:30px;min-width:30px;height:30px;min-height:30px;justify-content:center;padding:0}.productivity-radio-controls label{min-width:0}.productivity-radio-controls label span{flex:0 0 auto}
 .ambient-stop-all{justify-self:start;min-height:34px;padding:6px 10px;border:1px solid var(--lycium-color-border);border-radius:7px;background:var(--lycium-color-surface-raised);color:var(--lycium-color-text);font:inherit;font-size:.75rem;cursor:pointer}
 .quick-tools-popover.has-utility{max-height:calc(100dvh - 64px)}
+.utility-page-notebook,.utility-page-notebook .utility-page-main,.utility-page-notebook .utility-page-content,.utility-page-notebook .utility-page-workspace{width:100%;max-width:none;margin:0;padding:0;border:0;border-radius:0;box-shadow:none}.utility-page-notebook .utility-page-main{height:calc(100dvh - var(--lycium-topbar-height,56px) - 44px);overflow:auto}.utility-page-notebook .utility-page-details{display:none}.utility-page-notebook .tool-workspace-header{margin:0;border-radius:0}
 .quick-tools-popover:not(.has-utility){max-height:min(36rem,calc(100dvh - 5rem));display:flex;flex-direction:column;overflow-y:auto}
 .quick-tools-categories{display:flex;gap:5px;overflow-x:auto;flex:0 0 auto;padding:3px 0 7px}
 .quick-tools-categories button{flex:0 0 auto;min-height:30px;padding:3px 9px;border:1px solid var(--lycium-color-border);border-radius:99px;background:var(--lycium-color-surface);color:var(--lycium-color-text-muted);font:inherit;font-size:.75rem;cursor:pointer}

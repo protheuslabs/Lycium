@@ -77,6 +77,9 @@ function mapAsset(row: Row): LibraryEdition["assets"][number] {
 function mapEdition(row: Row, nodes: Row[] = [], assets: Row[] = []): LibraryEdition {
   const mappedAssets = assets.map(mapAsset);
   const original = assets.find(asset => asset.asset_kind === "original-document" && asset.access_level === "public");
+  const originalLicense = original?.license && typeof original.license === "object" ? original.license as Record<string, unknown> : null;
+  const originalProvenance = original?.provenance && typeof original.provenance === "object" ? original.provenance as Record<string, unknown> : null;
+  const deliveryMode = typeof originalProvenance?.deliveryMode === "string" ? originalProvenance.deliveryMode : null;
   const report = row.import_report && typeof row.import_report === "object" ? row.import_report as LibraryEdition["importReport"] : { status: "needs-review" as const, nodeCount: nodes.length, passageCount: 0, assetCount: assets.length, warnings: ["Import report is unavailable."] };
   return {
     id: string(row, "id"), publicationId: string(row, "publication_id"), version: string(row, "version"),
@@ -87,6 +90,8 @@ function mapEdition(row: Row, nodes: Row[] = [], assets: Row[] = []): LibraryEdi
           externalSource: {
             url: original.external_url,
             format: "pdf" as const,
+            ...(deliveryMode === "pdfjs_range" || deliveryMode === "pdfjs_full" || deliveryMode === "federated" || deliveryMode === "torrent_gateway" ? { deliveryMode } : {}),
+            ...(typeof originalLicense?.name === "string" ? { licenseName: originalLicense.name } : {}),
             ...(typeof original.file_size_bytes === "number" ? { fileSizeBytes: original.file_size_bytes } : {}),
             ...(typeof original.content_sha256 === "string" && original.content_sha256 ? { integrityHash: original.content_sha256 } : {}),
             ...(typeof original.license === "string" && original.license ? { licenseName: original.license } : {}),

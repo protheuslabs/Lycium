@@ -1,0 +1,172 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+
+interface WikiPage {
+  id: string;
+  title: string;
+  content: string;
+  updatedAt: string;
+}
+
+const STORAGE_KEY = "lycium_personal_wiki_v1";
+
+const DEFAULT_PAGES: WikiPage[] = [
+  {
+    id: "home",
+    title: "Home",
+    content: "Welcome to your Personal Wiki.\n\nLink to other pages using [[Study Notes]] or [[Project Ideas]].",
+    updatedAt: new Date().toISOString().slice(0, 10),
+  },
+  {
+    id: "study-notes",
+    title: "Study Notes",
+    content: "Key concepts, summaries, and formulas.\n\nBack to [[Home]].",
+    updatedAt: new Date().toISOString().slice(0, 10),
+  },
+];
+
+export function PersonalWikiUtility() {
+  const [pages, setPages] = useState<WikiPage[]>(DEFAULT_PAGES);
+  const [activeId, setActiveId] = useState("home");
+  const [newTitle, setNewTitle] = useState("");
+  const [search, setSearch] = useState("");
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setPages(parsed);
+          setActiveId(parsed[0].id);
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(pages));
+    } catch {
+      // ignore
+    }
+  }, [pages]);
+
+  const activePage = pages.find((p) => p.id === activeId) ?? pages[0];
+
+  const createPage = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newTitle.trim()) return;
+    const id = newTitle.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-") || crypto.randomUUID();
+    const existing = pages.find((p) => p.id === id);
+    if (existing) {
+      setActiveId(existing.id);
+      setNewTitle("");
+      return;
+    }
+    const page: WikiPage = {
+      id,
+      title: newTitle.trim(),
+      content: `# ${newTitle.trim()}\n\n`,
+      updatedAt: new Date().toISOString().slice(0, 10),
+    };
+    setPages((prev) => [...prev, page]);
+    setActiveId(id);
+    setNewTitle("");
+  };
+
+  const updateContent = (content: string) => {
+    setPages((prev) =>
+      prev.map((p) => (p.id === activePage.id ? { ...p, content, updatedAt: new Date().toISOString().slice(0, 10) } : p))
+    );
+  };
+
+  const openWikiLink = (title: string) => {
+    const match = pages.find((p) => p.title.toLowerCase() === title.toLowerCase());
+    if (match) {
+      setActiveId(match.id);
+    } else {
+      const id = title.toLowerCase().replace(/[^a-z0-9]+/g, "-") || crypto.randomUUID();
+      setPages((prev) => [...prev, { id, title, content: `# ${title}\n\n`, updatedAt: new Date().toISOString().slice(0, 10) }]);
+      setActiveId(id);
+    }
+  };
+
+  const linksInPage = Array.from(activePage.content.matchAll(/\[\[([^\]]+)\]\]/g)).map((m) => m[1]);
+  const filteredPages = pages.filter((p) => p.title.toLowerCase().includes(search.toLowerCase()));
+
+  return (
+    <div className="grid gap-4 md:grid-cols-4">
+      <aside className="space-y-3 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
+        <input
+          type="search"
+          placeholder="Filter pages..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+        />
+        <form onSubmit={createPage} className="flex gap-1">
+          <input
+            type="text"
+            placeholder="New page..."
+            value={newTitle}
+            onChange={(e) => setNewTitle(e.target.value)}
+            className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+          />
+          <button type="submit" className="rounded-lg bg-indigo-600 px-2.5 py-1.5 text-xs font-medium text-white">
+            +
+          </button>
+        </form>
+        <nav className="space-y-1">
+          {filteredPages.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => setActiveId(p.id)}
+              className={`block w-full truncate rounded-lg px-2.5 py-1.5 text-left text-xs ${
+                p.id === activePage.id
+                  ? "bg-indigo-600 font-medium text-white"
+                  : "text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+              }`}
+            >
+              {p.title}
+            </button>
+          ))}
+        </nav>
+      </aside>
+
+      <div className="space-y-3 md:col-span-3">
+        <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900">
+          <h2 className="text-base font-semibold">{activePage.title}</h2>
+          <span className="text-xs text-slate-500">Updated {activePage.updatedAt}</span>
+        </div>
+
+        <textarea
+          rows={14}
+          value={activePage.content}
+          onChange={(e) => updateContent(e.target.value)}
+          className="w-full rounded-xl border border-slate-300 bg-white p-4 font-mono text-sm dark:border-slate-700 dark:bg-slate-900"
+        />
+
+        {linksInPage.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="text-slate-500">Linked pages:</span>
+            {linksInPage.map((link, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => openWikiLink(link)}
+                className="rounded-full bg-indigo-50 px-2.5 py-1 font-medium text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/50 dark:text-indigo-300"
+              >
+                [[{link}]]
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

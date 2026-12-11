@@ -27,17 +27,17 @@
   --lycium-tool-padding-block: clamp(.75rem, 1.5vw, 1.25rem);
   --lycium-tool-margin-block: 0;
 
-  --lycium-dark-canvas: #111827;
-  --lycium-dark-surface: #1e293b;
-  --lycium-dark-surface-raised: #273449;
-  --lycium-dark-text: #f8fafc;
-  --lycium-dark-muted: #cbd5e1;
+  --lycium-dark-canvas: #101010;
+  --lycium-dark-surface: #181818;
+  --lycium-dark-surface-raised: #222222;
+  --lycium-dark-text: #f5f5f5;
+  --lycium-dark-muted: #a3a3a3;
 
-  --lycium-light-canvas: #f7f8fa;
-  --lycium-light-surface: #e8effa;
+  --lycium-light-canvas: #f7f7f8;
+  --lycium-light-surface: #f0f0f1;
   --lycium-light-surface-raised: #ffffff;
-  --lycium-light-text: #17212e;
-  --lycium-light-muted: #4b5563;
+  --lycium-light-text: #171717;
+  --lycium-light-muted: #737373;
 
   --lycium-color-canvas: var(--lycium-light-canvas);
   --lycium-color-surface: var(--lycium-light-surface);
@@ -46,11 +46,11 @@
   --lycium-color-text-muted: var(--lycium-light-muted);
   --lycium-color-muted: var(--lycium-color-text-muted);
   --lycium-color-page: var(--lycium-color-canvas);
-  --lycium-color-border: #d6dce5;
-  --lycium-color-modal-border: #cbd5e1;
+  --lycium-color-border: #e2e2e5;
+  --lycium-color-modal-border: #e2e2e5;
   --lycium-color-control-surface: rgba(255, 255, 255, 0.94);
-  --lycium-color-control-hover: rgba(29, 78, 216, 0.08);
-  --lycium-color-control-active: rgba(29, 78, 216, 0.12);
+  --lycium-color-control-hover: rgba(0, 0, 0, 0.05);
+  --lycium-color-control-active: rgba(0, 0, 0, 0.08);
 
   --lycium-radius-pill: 999px;
   --lycium-radius-control: 4px;
@@ -59,11 +59,11 @@
   --lycium-radius-card: 8px;
   --lycium-radius-modal: 8px;
 
-  --lycium-color-accent: #1d4ed8;
-  --lycium-color-accent-soft: #dbeafe;
-  --lycium-color-focus: #3b82f6;
-  --lycium-color-reading: #1e293b;
-  --lycium-color-outline: #f8fafc;
+  --lycium-color-accent: #2563eb;
+  --lycium-color-accent-soft: rgba(37, 99, 235, 0.1);
+  --lycium-color-focus: #2563eb;
+  --lycium-color-reading: #171717;
+  --lycium-color-outline: #f7f7f8;
   --lycium-color-warning: #855b10;
   --lycium-color-warning-soft: #faf3df;
   --lycium-reader-width: 49rem;
@@ -80,18 +80,18 @@
   --lycium-color-surface-raised: var(--lycium-dark-surface-raised);
   --lycium-color-text: var(--lycium-dark-text);
   --lycium-color-text-muted: var(--lycium-dark-muted);
-  --lycium-color-border: #475569;
-  --lycium-color-modal-border: #475569;
-  --lycium-color-control-surface: #111827;
-  --lycium-color-control-hover: rgba(255, 255, 255, 0.08);
-  --lycium-color-control-active: rgba(255, 255, 255, 0.12);
+  --lycium-color-border: #303030;
+  --lycium-color-modal-border: #303030;
+  --lycium-color-control-surface: #181818;
+  --lycium-color-control-hover: rgba(255, 255, 255, 0.06);
+  --lycium-color-control-active: rgba(255, 255, 255, 0.1);
   --lycium-shadow-control: 0 14px 32px rgba(0, 0, 0, 0.24);
   --lycium-shadow-raised: var(--lycium-shadow-dark-raised);
-  --lycium-color-accent: #93c5fd;
-  --lycium-color-accent-soft: #1e3a5f;
-  --lycium-color-focus: #93c5fd;
-  --lycium-color-reading: #e2e8f0;
-  --lycium-color-outline: #111827;
+  --lycium-color-accent: #3b82f6;
+  --lycium-color-accent-soft: rgba(59, 130, 246, 0.16);
+  --lycium-color-focus: #3b82f6;
+  --lycium-color-reading: #e5e5e5;
+  --lycium-color-outline: #101010;
   --lycium-color-warning: #e6c379;
   --lycium-color-warning-soft: #322e22;
 }

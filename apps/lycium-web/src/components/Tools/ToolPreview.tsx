@@ -1,6 +1,40 @@
 import { Atom } from "lucide-react";
 
 export default function ToolPreview({ id }: { id: string }) {
+  if (id === "website-builder") return <div className="tool-entry-preview tools-featured-preview" aria-hidden="true">
+    <svg viewBox="0 0 320 160" width="100%" height="100%">
+      <rect x="16" y="14" width="288" height="132" rx="8" fill="#ffffff" stroke="#e2e2e5" />
+      <rect x="16" y="14" width="288" height="22" rx="8" fill="#f7f7f8" />
+      <circle cx="32" cy="25" r="3" fill="#2563eb" />
+      <rect x="242" y="21" width="44" height="8" rx="4" fill="#2563eb" />
+      <rect x="92" y="48" width="136" height="10" rx="3" fill="#171717" />
+      <rect x="110" y="64" width="100" height="6" rx="2" fill="#737373" />
+      <rect x="132" y="78" width="56" height="14" rx="4" fill="#2563eb" />
+      <rect x="34" y="104" width="76" height="30" rx="5" fill="#f7f7f8" stroke="#e2e2e5" />
+      <rect x="122" y="104" width="76" height="30" rx="5" fill="#f7f7f8" stroke="#e2e2e5" />
+      <rect x="210" y="104" width="76" height="30" rx="5" fill="#f7f7f8" stroke="#e2e2e5" />
+    </svg>
+  </div>;
+
+  if (id === "code-playground") return <div className="tool-entry-preview tools-featured-preview" aria-hidden="true">
+    <svg viewBox="0 0 320 160" width="100%" height="100%">
+      <rect x="16" y="14" width="288" height="132" rx="8" fill="#101010" stroke="#303030" />
+      <rect x="16" y="14" width="288" height="22" rx="8" fill="#181818" />
+      <circle cx="30" cy="25" r="3" fill="#ef4444" /><circle cx="40" cy="25" r="3" fill="#f59e0b" /><circle cx="50" cy="25" r="3" fill="#22c55e" />
+      <rect x="16" y="36" width="52" height="110" fill="#141414" />
+      <rect x="24" y="46" width="36" height="6" rx="2" fill="#3b82f6" opacity="0.8" />
+      <rect x="24" y="58" width="30" height="5" rx="2" fill="#525252" />
+      <rect x="24" y="68" width="34" height="5" rx="2" fill="#525252" />
+      <rect x="78" y="48" width="76" height="5" rx="2" fill="#569cd6" />
+      <rect x="86" y="60" width="60" height="5" rx="2" fill="#ce9178" />
+      <rect x="86" y="72" width="84" height="5" rx="2" fill="#9cdcfe" />
+      <rect x="78" y="84" width="48" height="5" rx="2" fill="#569cd6" />
+      <rect x="192" y="36" width="112" height="110" fill="#ffffff" />
+      <rect x="212" y="58" width="72" height="44" rx="6" fill="#f7f7f8" stroke="#e2e2e5" />
+      <rect x="228" y="74" width="40" height="12" rx="3" fill="#2563eb" />
+    </svg>
+  </div>;
+
   if (id === "orvane") return <div className="tool-entry-preview tools-featured-preview">
     <svg className="tool-graph-preview" viewBox="0 0 320 160" aria-hidden="true">
       <path className="tool-graph-grid" d="M16 24.5H304M16 56.5H304M16 88.5H304M16 120.5H304M48.5 16V144M96.5 16V144M144.5 16V144M192.5 16V144M240.5 16V144M288.5 16V144" />
@@ -23,6 +57,14 @@ export default function ToolPreview({ id }: { id: string }) {
       <g className="tool-water-electrons"><circle cx="125" cy="18" r="3"/><circle cx="135" cy="14" r="3"/><circle cx="165" cy="14" r="3"/><circle cx="175" cy="18" r="3"/></g>
     </svg>
   </div>;
+  if (id === "spreadsheet-studio") return <div className="tool-entry-preview tools-featured-preview" aria-hidden="true"><svg viewBox="0 0 320 160"><rect x="22" y="18" width="276" height="124" rx="9" fill="var(--lycium-color-surface-raised)" stroke="var(--lycium-color-border)"/><rect x="22" y="18" width="276" height="22" rx="9" fill="var(--lycium-color-surface)"/><rect x="34" y="24" width="56" height="9" rx="3" fill="var(--lycium-color-accent)"/>{Array.from({length: 5},(_,i)=><g key={i}><rect x={35+i*50} y="49" width="46" height="17" rx="2" fill={i===1?"color-mix(in srgb, var(--lycium-color-accent) 25%, white)":"var(--lycium-color-surface)"}/><rect x={35+i*50} y="72" width="46" height="17" rx="2" fill="var(--lycium-color-surface)"/><rect x={35+i*50} y="95" width="46" height="17" rx="2" fill={i===3?"#dceee8":"var(--lycium-color-surface)"}/></g>)}<path d="M38 126h178" stroke="var(--lycium-color-border)" strokeWidth="2"/></svg></div>;
+  if (id === "database-studio" || id === "database-designer") return <div className="tool-entry-preview tools-featured-preview" aria-hidden="true"><svg viewBox="0 0 320 160"><rect x="22" y="18" width="276" height="124" rx="9" fill="var(--lycium-color-surface-raised)" stroke="var(--lycium-color-border)"/><rect x="22" y="18" width="276" height="24" rx="9" fill="var(--lycium-color-surface)"/><rect x="38" y="55" width="115" height="68" rx="5" fill="var(--lycium-color-surface)" stroke="var(--lycium-color-accent)"/><rect x="52" y="67" width="75" height="6" rx="3" fill="var(--lycium-color-accent)"/>{[84,98,112].map(y=><path key={y} d={`M52 ${y}h84`} stroke="var(--lycium-color-border)" strokeWidth="4"/>)}<rect x="182" y="56" width="94" height="67" rx="5" fill="#171b22"/><path d="M194 70h35m-35 12h58m-58 12h43m-43 12h62" stroke="#75b9a2" strokeWidth="3" strokeLinecap="round"/><path d="M153 87h25" stroke="var(--lycium-color-accent)" strokeWidth="2"/><path d="m171 82 7 5-7 5" fill="none" stroke="var(--lycium-color-accent)" strokeWidth="2"/></svg></div>;
+  if (id === "notebook-studio" || id === "notebook") return <div className="tool-entry-preview tools-featured-preview" aria-hidden="true"><svg viewBox="0 0 320 160"><rect x="35" y="15" width="250" height="130" rx="8" fill="var(--lycium-color-surface-raised)" stroke="var(--lycium-color-border)"/><path d="M54 15v130" stroke="var(--lycium-color-border)" strokeWidth="2"/><rect x="70" y="32" width="105" height="9" rx="4" fill="var(--lycium-color-text)" opacity=".8"/><rect x="70" y="51" width="188" height="5" rx="2" fill="var(--lycium-color-border)"/><rect x="68" y="68" width="198" height="44" rx="5" fill="#171b22"/><path d="M80 82h32m-32 10h68m-68 10h48" stroke="#8ec5b1" strokeWidth="3" strokeLinecap="round"/><rect x="72" y="121" width="130" height="5" rx="2" fill="var(--lycium-color-border)"/></svg></div>;
+  if (id === "architecture-designer") return <div className="tool-entry-preview tools-featured-preview" aria-hidden="true"><svg viewBox="0 0 320 160"><path d="M79 55 158 39l81 31-67 48-91-23z" fill="none" stroke="var(--lycium-color-accent)" strokeWidth="2"/><rect x="45" y="43" width="67" height="27" rx="6" fill="var(--lycium-color-surface-raised)" stroke="var(--lycium-color-border)"/><rect x="129" y="25" width="67" height="27" rx="6" fill="var(--lycium-color-surface-raised)" stroke="var(--lycium-color-border)"/><rect x="211" y="61" width="67" height="27" rx="6" fill="var(--lycium-color-surface-raised)" stroke="var(--lycium-color-border)"/><rect x="127" y="104" width="67" height="27" rx="6" fill="var(--lycium-color-surface-raised)" stroke="var(--lycium-color-border)"/><circle cx="78" cy="56" r="5" fill="var(--lycium-color-accent)"/><circle cx="162" cy="39" r="5" fill="#7da996"/><circle cx="245" cy="75" r="5" fill="#d4a96a"/><circle cx="161" cy="117" r="5" fill="#9b87bd"/></svg></div>;
+  if (id === "vector-studio") return <div className="tool-entry-preview tools-featured-preview" aria-hidden="true"><svg viewBox="0 0 320 160"><rect x="22" y="15" width="276" height="130" rx="8" fill="var(--lycium-color-surface-raised)" stroke="var(--lycium-color-border)"/><path d="M42 122h236M68 132V31" stroke="var(--lycium-color-border)"/><path d="M80 107 132 52l45 39 67-52" fill="none" stroke="var(--lycium-color-accent)" strokeWidth="5" strokeLinejoin="round"/><circle cx="132" cy="52" r="7" fill="#df7968"/><circle cx="177" cy="91" r="7" fill="#7da996"/><circle cx="244" cy="39" r="7" fill="#b18fc7"/></svg></div>;
+  if (id === "ui-designer") return <div className="tool-entry-preview tools-featured-preview" aria-hidden="true"><svg viewBox="0 0 320 160"><rect x="25" y="17" width="270" height="126" rx="8" fill="var(--lycium-color-surface-raised)" stroke="var(--lycium-color-border)"/><rect x="25" y="17" width="270" height="22" rx="8" fill="var(--lycium-color-surface)"/><rect x="42" y="53" width="94" height="72" rx="6" fill="var(--lycium-color-surface)" stroke="var(--lycium-color-border)"/><rect x="55" y="64" width="68" height="9" rx="3" fill="var(--lycium-color-text)" opacity=".7"/><rect x="55" y="81" width="58" height="5" rx="2" fill="var(--lycium-color-border)"/><rect x="55" y="98" width="52" height="16" rx="5" fill="var(--lycium-color-accent)"/><rect x="153" y="53" width="121" height="27" rx="5" fill="var(--lycium-color-surface)" stroke="var(--lycium-color-border)"/><rect x="153" y="91" width="121" height="34" rx="5" fill="var(--lycium-color-surface)" stroke="var(--lycium-color-accent)"/><path d="M160 61h70m-70 39h79m-79 9h53" stroke="var(--lycium-color-border)" strokeWidth="4" strokeLinecap="round"/></svg></div>;
+  if (id === "3d-studio") return <div className="tool-entry-preview tools-featured-preview" aria-hidden="true"><svg viewBox="0 0 320 160"><path d="m160 25 79 44v47l-79 29-79-29V69z" fill="var(--lycium-color-surface-raised)" stroke="var(--lycium-color-border)" strokeWidth="2"/><path d="m160 25 0 46m79-2-79 47-79-47m79 47v29" fill="none" stroke="var(--lycium-color-accent)" strokeWidth="3"/><path d="m160 40 52 29v33l-52 31-52-31V69z" fill="none" stroke="#75b9a2" strokeWidth="2"/><circle cx="160" cy="86" r="4" fill="var(--lycium-color-accent)"/></svg></div>;
+  if (id === "floor-plan-designer") return <div className="tool-entry-preview tools-featured-preview" aria-hidden="true"><svg viewBox="0 0 320 160"><rect x="42" y="22" width="236" height="116" rx="3" fill="var(--lycium-color-surface-raised)" stroke="var(--lycium-color-text-muted)" strokeWidth="4"/><path d="M152 22v44h126M42 87h73v51m82-73v73" fill="none" stroke="var(--lycium-color-text-muted)" strokeWidth="4"/><rect x="65" y="39" width="57" height="30" rx="6" fill="#d8e7df" stroke="#76a992" strokeWidth="2"/><rect x="174" y="39" width="80" height="18" rx="5" fill="#dce5f4" stroke="#7f9cc7" strokeWidth="2"/><rect x="131" y="91" width="48" height="31" rx="5" fill="#eedfc9" stroke="#c49c64" strokeWidth="2"/><circle cx="230" cy="101" r="12" fill="#ded5ee" stroke="#9b87bd" strokeWidth="2"/></svg></div>;
   if (id === "planner") return <div className="tool-entry-preview tools-featured-preview" aria-hidden="true">
     <svg viewBox="0 0 320 160" width="100%" height="100%">
       <rect x="20" y="18" width="280" height="124" rx="8" fill="var(--lycium-color-surface-raised)" stroke="var(--lycium-color-border)" />
