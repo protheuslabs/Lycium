@@ -24,6 +24,7 @@ import { CourseCardSkeleton } from "../Loading/Skeletons";
 import { isReleaseVisible } from "../../releaseVisibility";
 import homeShowcaseAssets from "./homeShowcaseAssets.json";
 import "./homeLanding.css";
+import "./homeShowcase.css";
 
 type LearnerHomeProps = { library: LearningLibrary; onOpenCourse: (course: CourseEntry) => void; isLoadingCourses?: boolean };
 
@@ -63,7 +64,7 @@ function ApplicationPreview({ capture, className }: { capture: ShowcaseCapture; 
         <picture>
           <source type="image/webp" srcSet={sourceSet} sizes="(max-width: 560px) 100vw, (max-width: 900px) 48vw, 32vw" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`${showcaseBasePath}/${capture.large.file}`} alt={capture.alt} width={capture.large.width} height={capture.large.height} loading="lazy" decoding="async" />
+          <img src={`${showcaseBasePath}/${capture.large.file}`} alt={capture.alt} width={capture.large.width} height={capture.large.height} loading={className.includes("orvane") ? "eager" : "lazy"} fetchPriority={className.includes("orvane") ? "high" : "auto"} decoding="async" />
         </picture>
       </Link>
       <figcaption><span><strong>{capture.name}</strong><small>{capture.category}</small></span><ArrowUpRight size={16} aria-hidden="true" /></figcaption>
@@ -84,7 +85,7 @@ export default function LearnerHome({ library, onOpenCourse, isLoadingCourses = 
       <section className="home-hero" aria-labelledby="home-title">
         <div className="home-hero-inner">
           <div className="home-hero-copy">
-            <h1 id="home-title">Knowledge without barriers.</h1>
+            <h1 id="home-title">Knowledge<br />without barriers.</h1>
             <p className="home-hero-tagline">Everything you need to learn, work, and create.</p>
             <p className="home-hero-intro">Lycium brings thoughtful applications, structured courses, and open academic resources together in one accessible ecosystem.</p>
             <div className="home-hero-actions">
@@ -97,11 +98,11 @@ export default function LearnerHome({ library, onOpenCourse, isLoadingCourses = 
               <li><Check size={15} aria-hidden="true" /> No installation</li>
             </ul>
           </div>
-          <div className="home-showcase-grid" aria-label="Explore Lycium applications">
+          <section className="home-showcase-grid" aria-label="Explore Lycium applications">
             <ApplicationPreview capture={homeShowcaseAssets.captures.orvane} className="home-showcase-tile--orvane" />
             <ApplicationPreview capture={homeShowcaseAssets.captures.pomodoro} className="home-showcase-tile--pomodoro" />
             <ApplicationPreview capture={homeShowcaseAssets.captures.molecule} className="home-showcase-tile--molecule" />
-          </div>
+          </section>
         </div>
       </section>
 
@@ -168,7 +169,7 @@ export default function LearnerHome({ library, onOpenCourse, isLoadingCourses = 
           </div>
         </section>
 
-          <section className="home-mission" aria-labelledby="home-mission-title">
+        <section className="home-mission" aria-labelledby="home-mission-title">
           <div><p className="home-section-kicker">Why Lycium exists</p><h2 id="home-mission-title">Make the internet’s knowledge usable.</h2><p>Lycium organizes scattered information into tools and learning paths that help people build real skills and deeper understanding.</p></div>
           <div className="home-mission-mark" aria-hidden="true"><Library size={32} /><span>LYCIUM</span></div>
         </section>

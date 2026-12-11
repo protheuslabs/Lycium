@@ -1,0 +1,59 @@
+{
+  "generatedAt": "2026-12-11T04:51:17.938Z",
+  "captures": {
+    "orvane": {
+      "name": "Orvane",
+      "category": "Mathematics",
+      "alt": "Orvane plotting a quadratic and a trigonometric function on a coordinate grid.",
+      "route": "/tools/graph?standalone=1",
+      "small": {
+        "file": "home-showcase/orvane-small.webp",
+        "width": 640,
+        "height": 375,
+        "bytes": 8686
+      },
+      "large": {
+        "file": "home-showcase/orvane-large.webp",
+        "width": 1200,
+        "height": 703,
+        "bytes": 19886
+      }
+    },
+    "pomodoro": {
+      "name": "Pomodoro",
+      "category": "Focus",
+      "alt": "Pomodoro focus timer showing a 25-minute session.",
+      "route": "/utilities/pomodoro-timer?standalone=1",
+      "small": {
+        "file": "home-showcase/pomodoro-small.webp",
+        "width": 640,
+        "height": 380,
+        "bytes": 8620
+      },
+      "large": {
+        "file": "home-showcase/pomodoro-large.webp",
+        "width": 1200,
+        "height": 713,
+        "bytes": 19406
+      }
+    },
+    "molecule": {
+      "name": "Molecule Studio",
+      "category": "Chemistry",
+      "alt": "Molecule Studio showing a water molecule and its molecular details.",
+      "route": "/tools/molecule?standalone=1",
+      "small": {
+        "file": "home-showcase/molecule-small.webp",
+        "width": 640,
+        "height": 375,
+        "bytes": 10928
+      },
+      "large": {
+        "file": "home-showcase/molecule-large.webp",
+        "width": 1200,
+        "height": 703,
+        "bytes": 25776
+      }
+    }
+  }
+}

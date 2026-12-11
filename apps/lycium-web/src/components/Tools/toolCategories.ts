@@ -135,6 +135,9 @@ const ID_CATEGORY_OVERRIDES: Record<string, ToolCategoryId> = {
   "uuid-base64": "developer-tools",
   "boolean-algebra": "developer-tools",
   "number-base": "developer-tools",
+  "api-studio": "developer-tools",
+  "algorithm-visualizer": "developer-tools",
+  "personal-wiki": "writing-documents",
 
   // Data & Analytics
   "chart-builder": "data-analytics",

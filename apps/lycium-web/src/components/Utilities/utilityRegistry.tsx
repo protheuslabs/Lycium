@@ -108,6 +108,9 @@ import { DuplicateFileFinderUtility } from "./DuplicateFileFinderUtility";
 import { QrScannerUtility } from "./QrScannerUtility";
 import { PdfToImageUtility } from "./PdfToImageUtility";
 import { OcrScannerUtility } from "./OcrScannerUtility";
+import { PersonalWikiUtility } from "./PersonalWikiUtility";
+import { ApiStudioUtility } from "./ApiStudioUtility";
+import { AlgorithmVisualizerUtility } from "./AlgorithmVisualizerUtility";
 
 export type UtilityComponentProps = {
   initialInput?: string;
@@ -276,6 +279,9 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "qr-scanner", name: "QR Code Scanner", description: "Decode QR codes from uploaded images locally in your browser.", subject: "General", route: "/utilities/qr-scanner", icon: QrCode, component: QrScannerUtility, recommendations: ["qr-generator"] },
   { id: "pdf-to-image", name: "PDF to Image", description: "Render PDF pages to downloadable PNG images locally.", subject: "General", route: "/utilities/pdf-to-image", icon: FileStack, component: PdfToImageUtility, recommendations: ["image-to-pdf", "pdf-extractor"] },
   { id: "ocr-scanner", name: "OCR Scanner", description: "Extract text from uploaded images locally in your browser.", subject: "General", route: "/utilities/ocr-scanner", icon: AlignLeft, component: OcrScannerUtility, recommendations: ["pdf-to-image"] },
+  { id: "personal-wiki", name: "Personal Wiki", description: "Create interlinked local knowledge pages with [[wikilink]] navigation.", subject: "Study & Teaching", route: "/utilities/personal-wiki", icon: BookOpenText, component: PersonalWikiUtility, recommendations: ["notebook", "markdown-editor"] },
+  { id: "api-studio", name: "API Studio", description: "Test REST endpoints with custom methods, headers, and JSON payloads.", subject: "General", route: "/utilities/api-studio", icon: Code2, component: ApiStudioUtility, recommendations: ["json-studio", "json-schema"] },
+  { id: "algorithm-visualizer", name: "Algorithm Visualizer", description: "Watch Bubble, Selection, and Insertion Sort step through arrays live.", subject: "Engineering", route: "/utilities/algorithm-visualizer", icon: Activity, component: AlgorithmVisualizerUtility, recommendations: ["boolean-algebra"] },
 ];
 
 export function getUtility(id: string): UtilityEntry | undefined {
