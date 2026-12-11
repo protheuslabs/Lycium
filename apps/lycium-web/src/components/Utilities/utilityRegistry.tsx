@@ -87,6 +87,9 @@ import { BarcodeGeneratorUtility } from "./BarcodeGeneratorUtility";
 import { ImageMetadataUtility } from "./ImageMetadataUtility";
 import { BatchRenamerUtility } from "./BatchRenamerUtility";
 import { ResponsivePreviewUtility } from "./ResponsivePreviewUtility";
+import { WorkloadPlannerUtility } from "./WorkloadPlannerUtility";
+import { TravelPlannerUtility } from "./TravelPlannerUtility";
+import { HomeMaintenanceUtility } from "./HomeMaintenanceUtility";
 
 export type UtilityComponentProps = {
   initialInput?: string;
@@ -234,6 +237,9 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "image-metadata", name: "Image Metadata Viewer & Stripper", description: "Inspect image dimensions, format, and size, and export a metadata-free PNG.", subject: "General", route: "/utilities/image-metadata", icon: Crop, component: ImageMetadataUtility, recommendations: ["image-cropper"] },
   { id: "batch-renamer", name: "Batch File Renamer", description: "Preview and apply prefix, find/replace, and numbering rules to multiple files.", subject: "General", route: "/utilities/batch-renamer", icon: FileText, component: BatchRenamerUtility, recommendations: ["file-converter"] },
   { id: "responsive-preview", name: "Responsive Design Previewer", description: "Preview web pages across Mobile, Tablet, and Desktop viewports side-by-side.", subject: "General", route: "/utilities/responsive-preview", icon: Code2, component: ResponsivePreviewUtility, recommendations: ["color-contrast"] },
+  { id: "workload-planner", name: "Workload Planner", description: "Compare daily commitments against available hours to spot overloaded days.", subject: "Study & Teaching", route: "/utilities/workload-planner", icon: CalendarClock, component: WorkloadPlannerUtility, recommendations: ["planner", "time-tracker"] },
+  { id: "travel-planner", name: "Travel Planner", description: "Organize trip itineraries, locations, and booking notes locally.", subject: "General", route: "/utilities/travel-planner", icon: Globe, component: TravelPlannerUtility, recommendations: ["packing-list"] },
+  { id: "home-maintenance", name: "Home Maintenance Tracker", description: "Track recurring home or dorm maintenance tasks, intervals, and next due dates.", subject: "General", route: "/utilities/home-maintenance", icon: CheckSquare, component: HomeMaintenanceUtility, recommendations: ["chore-planner"] },
 ];
 
 export function getUtility(id: string): UtilityEntry | undefined {
