@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { ArrowDown, ArrowUp, Download, FilePlus2, Play, Plus, RotateCcw, Trash2, Upload } from "lucide-react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { ArrowDown, ArrowUp, Download, FilePlus2, Play, Plus, Trash2, Upload } from "lucide-react";
 import "./notebookStudio.css";
 
 type NotebookCell = { id: string; type: "code" | "markdown"; source: string; output?: string; status?: "idle" | "running" | "error" };
