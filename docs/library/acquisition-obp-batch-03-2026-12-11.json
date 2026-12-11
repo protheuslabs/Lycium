@@ -1,0 +1,48 @@
+{
+  "batchId": "obp-batch-03-2026-12-11",
+  "provider": "Open Book Publishers / Library of Congress",
+  "verifiedAt": "2026-12-11",
+  "publications": [
+    {
+      "publicationId": "obp-0125-ethics-for-a-level",
+      "editionId": "obp-0125-ethics-for-a-level-pdf-2017",
+      "title": "Ethics for A-Level",
+      "authors": ["Mark Dimmock", "Andrew Fisher"],
+      "publisher": "Open Book Publishers",
+      "publicationDate": "2017-07-31",
+      "doi": "10.11647/OBP.0125",
+      "isbnPdf": "978-1-78374-390-2",
+      "lccn": "2019452598",
+      "oclc": "1166300757",
+      "license": {
+        "spdx": "CC-BY-4.0",
+        "evidenceUrl": "https://www.openbookpublishers.com/books/10.11647/obp.0125",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialRedistributionAllowed": true,
+        "attributionRequired": true
+      },
+      "publisherUrl": "https://www.openbookpublishers.com/books/10.11647/obp.0125",
+      "institutionalRecordUrl": "https://www.loc.gov/item/2019452598/",
+      "documentUrl": "https://tile.loc.gov/storage-services/master/gdc/gdcebookspublic/20/19/45/25/98/2019452598/2019452598.pdf",
+      "acquisition": {
+        "status": "acquired-and-verified",
+        "bytes": 3348390,
+        "pdfPages": 264,
+        "sha256": "be913546c61c6627bfb861e3039b0147af7fb3717f9b1bee8fd6c3b33d980d52",
+        "managedBinaryUploaded": false
+      },
+      "delivery": {
+        "classification": "pdfjs_full",
+        "fullFileStatus": 200,
+        "contentType": "application/pdf",
+        "rangeStatus": 206,
+        "contentRangeExposed": false,
+        "browserRenderingVerified": true,
+        "browserReader": "hosted Lycium PDF.js reader",
+        "browserVerifiedPage": 1,
+        "browserVerifiedAt": "2026-12-11"
+      },
+      "productionStatus": "published"
+    }
+  ]
+}

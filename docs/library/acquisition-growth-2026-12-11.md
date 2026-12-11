@@ -1,6 +1,16 @@
 ## Latest continuation checkpoint — 2026-12-11
 
-The hosted Library now has **58 published publications**, **63 editions**, **76 assets**, and **124 source records**. This continuation published **29 additional publications** from previously acquired artifacts: **25 Open Textbook Library titles and 4 Internet Archive titles**. All 29 are federated to their authorized providers because browser CORS was not permitted; all have verified local acquisition fingerprints, exact page counts and structured rights provenance. No PDF binaries were uploaded. The batch represents 647,358,559 bytes and 15,218 pages of verified local acquisition evidence.
+The hosted Library now has **59 published publications**, **64 editions**, **77 assets**, and **126 source records**. This continuation published **29 additional publications** from previously acquired artifacts: **25 Open Textbook Library titles and 4 Internet Archive titles**. All 29 are federated to their authorized providers because browser CORS was not permitted; all have verified local acquisition fingerprints, exact page counts and structured rights provenance. No PDF binaries were uploaded. The batch represents 647,358,559 bytes and 15,218 pages of verified local acquisition evidence. One further Open Book Publishers textbook was acquired through an authorized Library of Congress copy and added with `pdfjs_full` delivery; its PDF.js page-1 rendering was confirmed on the hosted site. The expanded current-edition original-document inventory is 15 full-file PDF.js, 39 federated, and 3 legacy unclassified assets; 11 current-edition files have verified browser rendering.
+
+## Continued acquisition run: Open Book Publishers / Library of Congress
+
+Added **Conservation Biology in Sub-Saharan Africa, 2nd Edition** by John W. Wilson and Richard B. Primack (DOI `10.11647/OBP.0177`, PDF ISBN `978-1-78374-752-8`). The publisher's edition page identifies it as a textbook and states CC BY 4.0; the exact publisher record reports a 2019 publication and 694 printed pages. The publisher's nominal PDF endpoint returned HTTP 405 with an AWS WAF human-verification challenge, so it was not counted as an acquisition source. The Library of Congress hosts the exact edition's PDF under its digital collection; that alternate URL passed a bounded range probe and a deployed-origin full-file probe, then the complete PDF was acquired temporarily and validated.
+
+| Acquired item | Acquired source | License evidence | Acquired file | Hosted delivery |
+|---|---|---|---|---|
+| Conservation Biology in Sub-Saharan Africa, 2nd Edition | Library of Congress digital copy of Open Book Publishers DOI 10.11647/OBP.0177 | Publisher edition record, CC BY 4.0 | 53,971,061 bytes; SHA-256 `32155e8af54f76714fde40670fe2a59ecac5bc8c3359e902fb4c4e1fed580ec4`; 697 PDF pages | `pdfjs_full`; page 1 visibly rendered in hosted PDF.js reader; 697 pages reported |
+
+The 694-page publisher extent and 697 physical PDF pages are intentionally recorded separately. The PDF remains in temporary local acquisition storage only; no binary was uploaded to Supabase or the repository. The published record has structured license evidence, two source records (publisher edition and Library of Congress file), a stable current edition, exact file fingerprint, and verified reader provenance. See [the machine-readable acquisition record](acquisition-obp-2026-12-11.json).
 
 Hosted reader verification also rendered *Statistical Inference for Everyone* (page 1 of 242) and *Learning Statistics with R* (page 15 of 796). Production asset provenance now records both as browser-rendered; the latter's previously false verification flag was corrected. The current-edition browser-rendered asset count is 10.
 
@@ -115,3 +125,31 @@ Four additional official OpenStax PDFs were verified against their existing acqu
 Each acquired local artifact matched its recorded size, SHA-256, and PDF signature. The four books add 214,426,778 bytes of verified acquisition evidence and zero managed binary bytes. The hosted count is now 29 publications, 34 editions, 47 assets, and 66 source records; current-edition document classifications are 14 PDF.js full-file, 10 federated, and 3 legacy unclassified. Nine documents have independently verified browser rendering so far.
 
 The next OAPEN acquisition candidate with a remaining local artifact was not imported: its recorded session-bound bitstream URL timed out under bounded verification, so it needs a stable authorized URL before it can be safely published. Other OAPEN artifacts in the existing acquisition ledger were absent at their recorded local paths; those remain unimported rather than being recreated or guessed.
+
+## Batch update: Open Book Publishers titles via Library of Congress
+
+Two additional Open Book Publishers textbooks are live in the hosted Library. Both are exact-edition CC BY 4.0 PDFs acquired from the Library of Congress; neither binary was uploaded to managed storage. Each was checked through the hosted Lycium PDF.js reader and the first page rendered successfully.
+
+| Publication | Edition pages (PDF / publisher extent) | Acquired bytes | SHA-256 | Delivery |
+| --- | ---: | ---: | --- | --- |
+| Prose Fiction — Ignasi Ribó (2019) | 161 / 158 | 19,329,370 | `62f1a257e5235e7c0f649a6d6ae0c446b51c052007f11c9412b8e6c0f1a036ed` | Library of Congress, `pdfjs_full`, browser-rendered |
+| History of International Relations: A Non-European Perspective — Erik Ringmar (2019) | 218 / 216 | 28,279,108 | `7f8108b52874dfb07a5e3fd4f41a066e8e5324f9a8d71a5a073ca5364b7a7238` | Library of Congress, `pdfjs_full`, browser-rendered |
+
+Publisher records: [Prose Fiction](https://www.openbookpublishers.com/books/10.11647/obp.0187) and [History of International Relations](https://www.openbookpublishers.com/books/10.11647/obp.0074). Current production inventory after this batch: 61 published publications, 66 editions, 79 assets, and 130 source records. Among published original-document assets: 17 `pdfjs_full`, 39 federated, and 3 with explicit browser-render verification.
+
+### Ethics for A-Level
+
+- Added and published as an Open Book Publishers edition after verifying the exact edition's CC BY 4.0 notice and the Library of Congress record.
+- Authors: Mark Dimmock and Andrew Fisher. Publisher edition: 2017; digital PDF ISBN 978-1-78374-390-2; DOI 10.11647/OBP.0125.
+- Acquired the complete 264-page PDF through the LOC's hosted copy: 3,348,390 bytes; SHA-256 be913546c61c6627bfb861e3039b0147af7fb3717f9b1bee8fd6c3b33d980d52.
+- License permits redistribution, adaptation, and commercial use with attribution; record preserves the exact CC BY 4.0 evidence and attribution.
+- Delivery is external HTTP through the LOC URL. Browser-Origin full-file retrieval returned HTTP 200 with PDF content; range requests returned 206 but Content-Range is not CORS-exposed, so the asset is classified pdfjs_full rather than range-aware.
+- Verified page 1 visually in the hosted Lycium PDF.js reader: page count 264 and extracted cover text identify the authors, title, AQA Philosophy, and OCR Religious Studies. Browser rendering verification is recorded in the edition report and asset provenance. No PDF binary was uploaded to managed storage.
+- Sources: [Open Book Publishers edition](https://www.openbookpublishers.com/books/10.11647/obp.0125), [Library of Congress record](https://www.loc.gov/item/2019452598/), [LOC PDF](https://tile.loc.gov/storage-services/master/gdc/gdcebookspublic/20/19/45/25/98/2019452598/2019452598.pdf), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+### Rejected candidate: Hydrology for Sustainability
+
+- Screened as a high-value undergraduate textbook (Stephanie Kampf, Open Book Publishers, 2026; DOI 10.11647/OBP.0551; PDF ISBN 978-1-80511-999-9).
+- Rejected before acquisition/import: the book-specific publisher record identifies the license as CC BY-NC 4.0, which does not meet this collection's commercial-redistribution requirement. The publisher's general site footer says CC BY 4.0 except where otherwise noted; the book-specific NC license takes precedence.
+- No binary was acquired or uploaded, and no public Library record was created.
+- Evidence: [publisher book record](https://www.openbookpublishers.com/books/10.11647/obp.0551), [CC BY-NC 4.0 terms](https://creativecommons.org/licenses/by-nc/4.0/).

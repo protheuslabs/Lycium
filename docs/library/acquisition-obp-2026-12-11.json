@@ -1,0 +1,97 @@
+{
+  "manifestVersion": "lycium-library-acquisition-v1",
+  "createdDate": "2026-12-11",
+  "purpose": "Record a rights-cleared academic publication acquired from an authorized alternate full-text source and verified in Lycium's hosted reader.",
+  "publications": [
+    {
+      "publicationId": "obp-0177-conservation-biology-sub-saharan-africa",
+      "bibliographicMetadata": {
+        "title": "Conservation Biology in Sub-Saharan Africa",
+        "edition": "2nd Edition",
+        "contributors": ["John W. Wilson", "Richard B. Primack"],
+        "copyrightYear": 2019,
+        "publisher": "Open Book Publishers",
+        "pdfIsbn13": "978-1-78374-752-8",
+        "oclc": "1193076125",
+        "subjects": ["Environmental Studies", "Biology", "Conservation Biology", "Ecology"],
+        "publicationType": "textbook",
+        "doi": "10.11647/OBP.0177"
+      },
+      "license": {
+        "label": "CC BY 4.0",
+        "version": "4.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": false,
+        "evidenceType": "Publisher edition record; PDF front matter evidence indexed from the Library of Congress copy",
+        "evidence": "The publisher's exact second-edition record states CC BY 4.0. The PDF ISBN and DOI match the acquired 2019 edition.",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "evidenceUrl": "https://openbookpublishers.com/books/10.11647/obp.0177"
+      },
+      "provenance": {
+        "publisherRecordUrl": "https://openbookpublishers.com/books/10.11647/obp.0177",
+        "doiUrl": "https://doi.org/10.11647/OBP.0177",
+        "publisherPdfUrl": "https://books.openbookpublishers.com/10.11647/obp.0177.pdf",
+        "acquiredFileUrl": "https://tile.loc.gov/storage-services/master/gdc/gdcebookspublic/20/19/45/28/60/2019452860/2019452860.pdf",
+        "acquiredProvider": "Library of Congress digital collection",
+        "alternateSourceReason": "The publisher PDF endpoint returned HTTP 405 with an AWS WAF human-verification challenge; the Library of Congress hosts the exact DOI edition as an accessible PDF."
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 53971061,
+        "pdfPageCount": 697,
+        "publisherPrintPageExtent": "694 pages (xxxiv + 660)",
+        "sha256": "32155e8af54f76714fde40670fe2a59ecac5bc8c3359e902fb4c4e1fed580ec4",
+        "pdfSignatureVerified": true,
+        "temporaryArtifactPath": "/tmp/lycium-conservation-biology-0177.pdf",
+        "managedBinaryUploaded": false,
+        "repositoryBinaryCommitted": false
+      },
+      "attempts": [
+        {
+          "url": "https://books.openbookpublishers.com/10.11647/obp.0177.pdf",
+          "status": "blocked",
+          "httpStatus": 405,
+          "reason": "CloudFront AWS WAF returned an HTML human-verification challenge instead of a PDF."
+        },
+        {
+          "url": "https://tile.loc.gov/storage-services/master/gdc/gdcebookspublic/20/19/45/28/60/2019452860/2019452860.pdf",
+          "status": "acquired",
+          "httpStatus": 200,
+          "reason": "Complete PDF fetched from the Library of Congress digital collection; range probe returned valid PDF bytes with HTTP 206."
+        }
+      ],
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io/Lycium",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "allowOrigin": "*",
+          "classification": "external_full"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/53971061",
+          "contentRangeExposed": false,
+          "classification": "range support observed but not exposed for PDF.js range mode"
+        },
+        "deliveryMode": "pdfjs_full",
+        "browserRenderingVerified": true,
+        "renderedPage": 1,
+        "renderedPageCount": 697,
+        "verificationDate": "2026-12-11"
+      },
+      "libraryImport": {
+        "status": "published",
+        "hostedPublicationId": "obp-0177-conservation-biology-sub-saharan-africa",
+        "hostedEditionId": "obp-0177-conservation-biology-sub-saharan-africa-pdf-2019",
+        "hostedAssetId": "original-document:obp-0177-conservation-biology-sub-saharan-africa-pdf-2019",
+        "sourceRecordIds": [
+          "library-source:publication:obp-0177-conservation-biology-sub-saharan-africa",
+          "library-source:edition:obp-0177-conservation-biology-sub-saharan-africa-pdf-2019"
+        ]
+      }
+    }
+  ]
+}

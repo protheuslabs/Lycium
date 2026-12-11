@@ -1,0 +1,17 @@
+{
+  "checkedAt": "2026-12-11",
+  "rejections": [
+    {
+      "provider": "Open Book Publishers",
+      "title": "Hydrology for Sustainability",
+      "author": "Stephanie Kampf",
+      "doi": "10.11647/OBP.0551",
+      "pdfIsbn": "978-1-80511-999-9",
+      "publisherUrl": "https://www.openbookpublishers.com/books/10.11647/obp.0551",
+      "reason": "Book-specific license is CC BY-NC 4.0; commercial redistribution is not allowed.",
+      "publisherLicenseUrl": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "binaryAcquired": false,
+      "publicRecordCreated": false
+    }
+  ]
+}
