@@ -141,6 +141,9 @@ const ID_CATEGORY_OVERRIDES: Record<string, ToolCategoryId> = {
   "idea-incubator": "productivity-planning",
   "pricing-simulator": "business-finance",
   "kpi-dashboard": "business-finance",
+  "scenario-planner": "business-finance",
+  "sop-builder": "business-finance",
+  "database-designer": "developer-tools",
 
   // Data & Analytics
   "chart-builder": "data-analytics",
