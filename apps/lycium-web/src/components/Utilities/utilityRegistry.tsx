@@ -67,6 +67,9 @@ import { ImageConverterUtility } from "./ImageConverterUtility";
 import { CronBuilderUtility } from "./CronBuilderUtility";
 import { TextToolsUtility } from "./TextToolsUtility";
 import { DiceSimulatorUtility } from "./DiceSimulatorUtility";
+import { ScreenshotStudioUtility } from "./ScreenshotStudioUtility";
+import { PdfImageConverterUtility } from "./PdfImageConverterUtility";
+import { ChartBuilderUtility } from "./ChartBuilderUtility";
 
 export type UtilityComponentProps = {
   initialInput?: string;
@@ -194,6 +197,9 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "cron-builder", name: "Cron Expression Builder", description: "Build and copy 5-field cron schedules with common presets.", subject: "General", route: "/utilities/cron-builder", icon: Clock, component: CronBuilderUtility, recommendations: ["dev-encoding"] },
   { id: "text-tools", name: "Text Case, Sort & Deduplicator", description: "Convert text case, sort lines alphabetically, and remove duplicates.", subject: "General", route: "/utilities/text-tools", icon: Type, component: TextToolsUtility, recommendations: ["text-diff"] },
   { id: "dice-simulator", name: "Dice & Probability Simulator", description: "Roll multi-sided dice (d4–d100) and inspect totals locally.", subject: "General", route: "/utilities/dice-simulator", icon: Sparkles, component: DiceSimulatorUtility, recommendations: ["random-picker"] },
+  { id: "screenshot-studio", name: "Screenshot Studio", description: "Frame screenshots with gradient backgrounds, padding, rounded corners, and shadows.", subject: "Study & Teaching", route: "/utilities/screenshot-studio", tileSize: "standard", icon: Crop, component: ScreenshotStudioUtility, recommendations: ["image-redactor", "image-converter"] },
+  { id: "pdf-image-converter", name: "PDF to Image & Image to PDF", description: "Render PDF pages to PNG images or combine PNG/JPEG images into a PDF locally.", subject: "Study & Teaching", route: "/utilities/pdf-image-converter", tileSize: "standard", icon: FileStack, component: PdfImageConverterUtility, recommendations: ["pdf-organizer"] },
+  { id: "chart-builder", name: "Interactive Chart Builder", description: "Turn CSV data into customizable bar and line charts with SVG export.", subject: "Data & Analysis", route: "/utilities/chart-builder", tileSize: "standard", icon: Activity, component: ChartBuilderUtility, recommendations: ["orvane", "csv-json"] },
 ];
 
 export function getUtility(id: string): UtilityEntry | undefined {
