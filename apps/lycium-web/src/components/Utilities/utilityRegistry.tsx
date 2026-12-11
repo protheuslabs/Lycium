@@ -70,6 +70,9 @@ import { DiceSimulatorUtility } from "./DiceSimulatorUtility";
 import { ScreenshotStudioUtility } from "./ScreenshotStudioUtility";
 import { PdfImageConverterUtility } from "./PdfImageConverterUtility";
 import { ChartBuilderUtility } from "./ChartBuilderUtility";
+import { ArgumentMapperUtility } from "./ArgumentMapperUtility";
+import { MeetingPlannerUtility } from "./MeetingPlannerUtility";
+import { WeeklyBudgetUtility } from "./WeeklyBudgetUtility";
 
 export type UtilityComponentProps = {
   initialInput?: string;
@@ -200,6 +203,9 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "screenshot-studio", name: "Screenshot Studio", description: "Frame screenshots with gradient backgrounds, padding, rounded corners, and shadows.", subject: "Study & Teaching", route: "/utilities/screenshot-studio", tileSize: "standard", icon: Crop, component: ScreenshotStudioUtility, recommendations: ["image-redactor", "image-converter"] },
   { id: "pdf-image-converter", name: "PDF to Image & Image to PDF", description: "Render PDF pages to PNG images or combine PNG/JPEG images into a PDF locally.", subject: "Study & Teaching", route: "/utilities/pdf-image-converter", tileSize: "standard", icon: FileStack, component: PdfImageConverterUtility, recommendations: ["pdf-organizer"] },
   { id: "chart-builder", name: "Interactive Chart Builder", description: "Turn CSV data into customizable bar and line charts with SVG export.", subject: "Data & Analysis", route: "/utilities/chart-builder", tileSize: "standard", icon: Activity, component: ChartBuilderUtility, recommendations: ["orvane", "csv-json"] },
+  { id: "argument-mapper", name: "Argument Mapper", description: "Organize claims, supporting evidence, objections, and rebuttals with Markdown export.", subject: "Study & Teaching", route: "/utilities/argument-mapper", tileSize: "standard", icon: GitBranch, component: ArgumentMapperUtility, recommendations: ["writing-clarity", "decision-matrix"] },
+  { id: "meeting-planner", name: "Meeting Planner", description: "Plan timed meeting agendas, notes, and action items locally with Markdown export.", subject: "Study & Teaching", route: "/utilities/meeting-planner", icon: CalendarDays, component: MeetingPlannerUtility, recommendations: ["planner"] },
+  { id: "weekly-budget", name: "Weekly Budget Planner", description: "Allocate weekly income, track expenses, and monitor savings goals locally.", subject: "Business & Finance", route: "/utilities/weekly-budget", icon: Wallet, component: WeeklyBudgetUtility, recommendations: ["subscription-budget", "expense-splitter"] },
 ];
 
 export function getUtility(id: string): UtilityEntry | undefined {
