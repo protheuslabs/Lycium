@@ -73,6 +73,10 @@ import { ChartBuilderUtility } from "./ChartBuilderUtility";
 import { ArgumentMapperUtility } from "./ArgumentMapperUtility";
 import { MeetingPlannerUtility } from "./MeetingPlannerUtility";
 import { WeeklyBudgetUtility } from "./WeeklyBudgetUtility";
+import { MarkdownTableUtility } from "./MarkdownTableUtility";
+import { SvgOptimizerUtility } from "./SvgOptimizerUtility";
+import { JsonSchemaUtility } from "./JsonSchemaUtility";
+import { PdfPageExtractorUtility } from "./PdfPageExtractorUtility";
 
 export type UtilityComponentProps = {
   initialInput?: string;
@@ -206,6 +210,10 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "argument-mapper", name: "Argument Mapper", description: "Organize claims, supporting evidence, objections, and rebuttals with Markdown export.", subject: "Study & Teaching", route: "/utilities/argument-mapper", tileSize: "standard", icon: GitBranch, component: ArgumentMapperUtility, recommendations: ["writing-clarity", "decision-matrix"] },
   { id: "meeting-planner", name: "Meeting Planner", description: "Plan timed meeting agendas, notes, and action items locally with Markdown export.", subject: "Study & Teaching", route: "/utilities/meeting-planner", icon: CalendarDays, component: MeetingPlannerUtility, recommendations: ["planner"] },
   { id: "weekly-budget", name: "Weekly Budget Planner", description: "Allocate weekly income, track expenses, and monitor savings goals locally.", subject: "Business & Finance", route: "/utilities/weekly-budget", icon: Wallet, component: WeeklyBudgetUtility, recommendations: ["subscription-budget", "expense-splitter"] },
+  { id: "markdown-table", name: "Markdown Table Generator", description: "Build Markdown tables visually with dynamic rows and columns.", subject: "General", route: "/utilities/markdown-table", icon: FileText, component: MarkdownTableUtility, recommendations: ["markdown-editor"] },
+  { id: "svg-optimizer", name: "SVG Optimizer & Favicon", description: "Minify SVG markup and export 64×64 PNG favicons locally in your browser.", subject: "General", route: "/utilities/svg-optimizer", icon: Code2, component: SvgOptimizerUtility, recommendations: ["design-helpers"] },
+  { id: "json-schema", name: "JSON Schema Validator", description: "Validate JSON objects against required fields and property types locally.", subject: "General", route: "/utilities/json-schema", icon: Code2, component: JsonSchemaUtility, recommendations: ["json-studio"] },
+  { id: "pdf-extractor", name: "PDF Page Extractor", description: "Extract specific page ranges from a PDF into a clean derivative file locally.", subject: "Study & Teaching", route: "/utilities/pdf-extractor", icon: FileStack, component: PdfPageExtractorUtility, recommendations: ["pdf-organizer", "pdf-image-converter"] },
 ];
 
 export function getUtility(id: string): UtilityEntry | undefined {
