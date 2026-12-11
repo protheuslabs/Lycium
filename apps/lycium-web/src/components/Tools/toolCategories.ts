@@ -100,6 +100,9 @@ const ID_CATEGORY_OVERRIDES: Record<string, ToolCategoryId> = {
   "file-converter": "pdf-file-tools",
   "batch-renamer": "pdf-file-tools",
   "file-checksum": "pdf-file-tools",
+  "duplicate-file-finder": "pdf-file-tools",
+  "svg-optimizer": "developer-tools",
+  "favicon-generator": "design-images",
   "ocr-scanner": "pdf-file-tools",
 
   // Design & Images

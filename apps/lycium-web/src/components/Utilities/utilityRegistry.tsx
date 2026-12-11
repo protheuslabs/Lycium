@@ -103,6 +103,8 @@ import { PdfCompressorUtility } from "./PdfCompressorUtility";
 import { PdfExtractorUtility } from "./PdfExtractorUtility";
 import { ImageToPdfUtility } from "./ImageToPdfUtility";
 import { FileConverterUtility } from "./FileConverterUtility";
+import { FaviconGeneratorUtility } from "./FaviconGeneratorUtility";
+import { DuplicateFileFinderUtility } from "./DuplicateFileFinderUtility";
 
 export type UtilityComponentProps = {
   initialInput?: string;
@@ -266,6 +268,8 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "pdf-extractor", name: "PDF Page Extractor", description: "Extract specific page ranges from a PDF into a new document locally.", subject: "General", route: "/utilities/pdf-extractor", icon: FileText, component: PdfExtractorUtility, recommendations: ["pdf-merger", "pdf-compressor"] },
   { id: "image-to-pdf", name: "Image to PDF", description: "Combine PNG or JPEG images into a single downloadable PDF locally.", subject: "General", route: "/utilities/image-to-pdf", icon: Crop, component: ImageToPdfUtility, recommendations: ["pdf-merger", "image-cropper"] },
   { id: "file-converter", name: "File Converter", description: "Convert images between PNG, JPEG, and WebP locally in your browser.", subject: "General", route: "/utilities/file-converter", icon: ArrowLeftRight, component: FileConverterUtility, recommendations: ["image-to-pdf", "batch-renamer"] },
+  { id: "favicon-generator", name: "Favicon Generator", description: "Generate 16x16, 32x32, and 180x180 PNG favicons from text or emoji.", subject: "General", route: "/utilities/favicon-generator", icon: Sparkles, component: FaviconGeneratorUtility, recommendations: ["svg-optimizer"] },
+  { id: "duplicate-file-finder", name: "Duplicate File Finder", description: "Detect exact duplicate files locally using SHA-256 hashing.", subject: "General", route: "/utilities/duplicate-file-finder", icon: FileCheck, component: DuplicateFileFinderUtility, recommendations: ["file-checksum", "batch-renamer"] },
 ];
 
 export function getUtility(id: string): UtilityEntry | undefined {

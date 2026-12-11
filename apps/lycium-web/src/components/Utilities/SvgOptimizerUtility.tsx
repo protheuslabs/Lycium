@@ -1,67 +1,75 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Check, Copy, Download } from "lucide-react";
-import "./studentUtilities.css";
+import React, { useMemo, useState } from "react";
 
-const SAMPLE_SVG = `<!-- Sample Icon -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#2563eb" />
-  <circle cx="32" cy="32" r="16" fill="#ffffff" />
-</svg>`;
+function optimizeSvg(raw: string): string {
+  return raw
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/<\?xml[\s\S]*?\?>/gi, "")
+    .replace(/<!DOCTYPE[\s\S]*?>/gi, "")
+    .replace(/<metadata[\s\S]*?<\/metadata>/gi, "")
+    .replace(/\s+/g, " ")
+    .replace(/>\s+</g, "><")
+    .trim();
+}
 
 export function SvgOptimizerUtility() {
-  const [svg, setSvg] = useState(SAMPLE_SVG);
+  const [input, setInput] = useState(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">\n  <!-- Sample icon -->\n  <circle cx="12" cy="12" r="10" fill="#2563eb" />\n</svg>`
+  );
   const [copied, setCopied] = useState(false);
 
-  const optimized = useMemo(() => {
-    return svg
-      .replace(/<!--[\s\S]*?-->/g, "")
-      .replace(/\s+/g, " ")
-      .replace(/>\s+</g, "><")
-      .trim();
-  }, [svg]);
+  const output = useMemo(() => optimizeSvg(input), [input]);
+  const origBytes = new Blob([input]).size;
+  const optBytes = new Blob([output]).size;
+  const savedPct = origBytes > 0 ? Math.max(0, Math.round(((origBytes - optBytes) / origBytes) * 100)) : 0;
 
-  const savedBytes = Math.max(0, svg.length - optimized.length);
+  const copyOutput = async () => {
+    await navigator.clipboard.writeText(output);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
 
-  const downloadFavicon = () => {
-    const img = new Image();
-    const blob = new Blob([optimized], { type: "image/svg+xml;charset=utf-8" });
+  const downloadSvg = () => {
+    const blob = new Blob([output], { type: "image/svg+xml" });
     const url = URL.createObjectURL(blob);
-    img.onload = () => {
-      const canvas = document.createElement("canvas");
-      canvas.width = 64;
-      canvas.height = 64;
-      const ctx = canvas.getContext("2d");
-      if (ctx) {
-        ctx.drawImage(img, 0, 0, 64, 64);
-        const a = document.createElement("a");
-        a.href = canvas.toDataURL("image/png");
-        a.download = "favicon-64x64.png";
-        a.click();
-      }
-      URL.revokeObjectURL(url);
-    };
-    img.src = url;
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "optimized.svg";
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
-    <div className="utility-chemistry">
-      <textarea aria-label="SVG input" rows={6} value={svg} onChange={(e) => setSvg(e.target.value)} style={{ fontFamily: "var(--lycium-font-mono, monospace)", fontSize: "0.8rem" }} />
-      <div className="utility-verdict is-pass">Optimized: <strong>{optimized.length} B</strong> (saved {savedBytes} B)</div>
-      <div className="utility-row-actions" style={{ flexWrap: "wrap" }}>
-        <button
-          type="button"
-          className="utility-primary-button"
-          onClick={async () => {
-            try { await navigator.clipboard.writeText(optimized); setCopied(true); window.setTimeout(() => setCopied(false), 1400); } catch { /* Optional */ }
-          }}
-        >
-          {copied ? <Check size={13} /> : <Copy size={13} />} {copied ? "Copied SVG" : "Copy Optimized SVG"}
-        </button>
-        <button type="button" className="utility-chip" onClick={downloadFavicon}>
-          <Download size={13} /> Export 64×64 PNG Favicon
-        </button>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 text-sm dark:border-slate-800 dark:bg-slate-900">
+        <span>
+          Original: <strong>{origBytes} B</strong> → Optimized: <strong>{optBytes} B</strong> ({savedPct}% saved)
+        </span>
+        <div className="flex gap-2">
+          <button type="button" onClick={copyOutput} className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium dark:border-slate-700">
+            {copied ? "Copied!" : "Copy SVG"}
+          </button>
+          <button type="button" onClick={downloadSvg} className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700">
+            Download
+          </button>
+        </div>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <textarea
+          rows={10}
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder="Paste SVG markup..."
+          className="w-full rounded-xl border border-slate-300 bg-white p-3 font-mono text-xs dark:border-slate-700 dark:bg-slate-900"
+        />
+        <textarea
+          rows={10}
+          readOnly
+          value={output}
+          className="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 font-mono text-xs dark:border-slate-700 dark:bg-slate-950"
+        />
       </div>
     </div>
   );

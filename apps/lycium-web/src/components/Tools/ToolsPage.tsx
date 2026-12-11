@@ -56,7 +56,7 @@ export default function ToolsPage() {
   return (
     <div className="learner-page-shell">
       <main id="main-content" tabIndex={-1} className="learner-page-inner learner-directory-page tools-page">
-        <header className="tools-page-header" style={{ marginBottom: "12px" }}>
+        <header className="tools-page-header" style={{ marginBottom: "12px", textAlign: "center" }}>
           <h1 id="tools-launcher-title" className="learner-display-heading">Powerful tools for whatever you&apos;re working on.</h1>
         </header>
 
