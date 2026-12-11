@@ -10,11 +10,11 @@ The connected Supabase project was active and healthy during the latest Library 
 
 | Record type | Hosted count | Notes |
 | --- | ---: | --- |
-| Publications | 29 | All currently published |
-| Editions | 34 | Includes published historical editions; each publication has a current published edition |
-| Assets | 47 | Includes non-document assets; an asset row is not necessarily a distinct book |
-| Source records | 66 | Published source provenance records |
-| Original-document assets on current editions | 27 | 14 `pdfjs_full`, 10 federated, and 3 older assets with no delivery-mode classification; 9 browser-rendered |
+| Publications | 58 | All currently published |
+| Editions | 63 | Includes published historical editions; each publication has a current published edition |
+| Assets | 76 | Includes non-document assets; an asset row is not necessarily a distinct book |
+| Source records | 124 | Published source provenance records |
+| Original-document assets on current editions | 56 | 14 `pdfjs_full`, 39 federated, and 3 older assets with no delivery-mode classification; 10 browser-rendered |
 
 As of 2026-12-11 after the continued acquisition batch, the public catalog contains 58 publications, 63 editions, 76 assets, and 124 source records. Among current-edition original-document assets, 14 are configured for direct PDF.js full-file reading, 39 are federated because their hosts deny browser CORS, and 3 older assets have no normalized delivery mode. Two publications still have no current-edition original-document asset and should be checked separately before treating them as unavailable. The 29 newest records retain edition-specific license evidence, SHA-256, page counts, file sizes, and external URLs; no binaries were uploaded.
 

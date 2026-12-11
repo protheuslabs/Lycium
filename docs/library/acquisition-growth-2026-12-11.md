@@ -2,6 +2,8 @@
 
 The hosted Library now has **58 published publications**, **63 editions**, **76 assets**, and **124 source records**. This continuation published **29 additional publications** from previously acquired artifacts: **25 Open Textbook Library titles and 4 Internet Archive titles**. All 29 are federated to their authorized providers because browser CORS was not permitted; all have verified local acquisition fingerprints, exact page counts and structured rights provenance. No PDF binaries were uploaded. The batch represents 647,358,559 bytes and 15,218 pages of verified local acquisition evidence.
 
+Hosted reader verification also rendered *Statistical Inference for Everyone* (page 1 of 242) and *Learning Statistics with R* (page 15 of 796). Production asset provenance now records both as browser-rendered; the latter's previously false verification flag was corrected. The current-edition browser-rendered asset count is 10.
+
 One title remains held: *An Introduction to Formal Logic* (OTL 54), because the acquired PDF states CC BY 4.0 while the OTL record states CC BY-SA. The versioned acquisition manifest records this conflict.
 
 Newly published titles:
@@ -39,9 +41,9 @@ Newly published titles:
 
 # Library Acquisition Growth - 2026-12-11
 
-## Current status
+## Historical status after the first 29-publication snapshot
 
-The hosted Library currently contains 29 published publications, 34 editions, 47 assets, and 66 source records. Among current editions, 14 document assets use `pdfjs_full`, 10 use federated links, and 3 legacy documents have no delivery-mode classification. Nine assets have verified browser rendering; the remaining configured PDF.js assets still need hosted-reader verification. The original five-book and subsequent nine-book batches are retained below as chronological records.
+At that historical checkpoint, the hosted Library contained 29 published publications, 34 editions, 47 assets, and 66 source records. Among current editions, 14 document assets used `pdfjs_full`, 10 used federated links, and 3 legacy documents had no delivery-mode classification. Nine assets had verified browser rendering. The original five-book and subsequent nine-book batches are retained below as chronological records.
 
 ## Initial five-book batch (historical checkpoint)
 
