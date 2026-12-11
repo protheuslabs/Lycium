@@ -125,6 +125,9 @@ import { TerminalTrainerUtility } from "./TerminalTrainerUtility";
 import { DiagramStudioUtility } from "./DiagramStudioUtility";
 import { AudioEditorUtility } from "./AudioEditorUtility";
 import { FinancialModelingUtility } from "./FinancialModelingUtility";
+import { SpreadsheetStudioUtility } from "./SpreadsheetStudioUtility";
+import { VectorStudioUtility } from "./VectorStudioUtility";
+import { DatabaseStudioUtility } from "./DatabaseStudioUtility";
 
 export type UtilityComponentProps = {
   initialInput?: string;
@@ -310,6 +313,9 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "diagram-studio", name: "Diagram Studio", description: "Create interactive flowcharts and node diagrams on a draggable canvas.", subject: "General", route: "/utilities/diagram-studio", icon: Network, component: DiagramStudioUtility, recommendations: ["concept-map"] },
   { id: "audio-editor", name: "Audio Editor", description: "Play, trim, and adjust speed on local audio files in your browser.", subject: "Audio", route: "/utilities/audio-editor", icon: AudioLines, component: AudioEditorUtility, recommendations: ["study-radio", "transcription"] },
   { id: "financial-modeling", name: "Financial Modeling Studio", description: "Project 12-month revenue, OpEx, and cash runway interactively.", subject: "Business & Finance", route: "/utilities/financial-modeling", icon: TrendingUp, component: FinancialModelingUtility, recommendations: ["pricing-simulator", "kpi-dashboard"] },
+  { id: "spreadsheet-studio", name: "Spreadsheet Studio", description: "Edit multi-sheet grids with formulas (=SUM, =AVG, =MIN, =MAX) and CSV export.", subject: "Data & Analysis", route: "/utilities/spreadsheet-studio", tileSize: "expanded", icon: FileSpreadsheet, component: SpreadsheetStudioUtility, recommendations: ["csv-json", "chart-builder"] },
+  { id: "vector-studio", name: "Vector Studio", description: "Create and edit SVG shapes, colors, and positions with SVG export.", subject: "General", route: "/utilities/vector-studio", tileSize: "expanded", icon: Palette, component: VectorStudioUtility, recommendations: ["diagram-studio", "svg-optimizer"] },
+  { id: "database-studio", name: "Database Studio", description: "Explore table schemas and run SQL queries locally in your browser.", subject: "General", route: "/utilities/database-studio", tileSize: "expanded", icon: Database, component: DatabaseStudioUtility, recommendations: ["sql-scratchpad", "database-designer"] },
 ];
 
 export function getUtility(id: string): UtilityEntry | undefined {

@@ -151,6 +151,9 @@ const ID_CATEGORY_OVERRIDES: Record<string, ToolCategoryId> = {
   "audio-editor": "audio-video",
   "diagram-studio": "design-images",
   "financial-modeling": "business-finance",
+  "spreadsheet-studio": "data-analytics",
+  "vector-studio": "design-images",
+  "database-studio": "developer-tools",
   "proposal-builder": "business-finance",
   "memory-palace": "study-learning",
 
