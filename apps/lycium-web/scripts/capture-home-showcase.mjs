@@ -33,32 +33,23 @@ const applications = [
 ];
 
 async function selectWaterMolecule(page) {
-  const selects = page.locator("select");
-  for (let index = 0; index < await selects.count(); index += 1) {
-    const select = selects.nth(index);
-    const option = await select.locator("option").evaluateAll((options) =>
-      options.map((item) => ({ label: item.textContent?.trim() ?? "", value: item.value }))
-        .find((item) => /\bwater\b/i.test(item.label)),
-    );
-    if (option) {
-      await select.selectOption(option.value);
-      return;
+  const example = page.getByRole("combobox", { name: /example/i });
+  if (await example.count()) {
+    const tagName = await example.evaluate((element) => element.tagName.toLowerCase());
+    if (tagName === "select") {
+      await example.selectOption({ label: "Water" });
+    } else {
+      await example.click();
+      await page.getByText("Water", { exact: true }).last().click();
     }
+  } else {
+    throw new Error("Molecule Studio's Example picker was not found for the homepage capture.");
   }
-
-  const chooser = page.getByRole("button", { name: /choose|select molecule/i }).first();
-  if (await chooser.count()) await chooser.click();
-  const water = page.getByRole("option", { name: /water/i }).first();
-  if (await water.count()) {
-    await water.click();
-    return;
-  }
-  const waterButton = page.getByRole("button", { name: /^water$/i }).first();
-  if (await waterButton.count()) {
-    await waterButton.click();
-    return;
-  }
-  throw new Error("Could not select the Water example in Molecule Studio. Update this capture step to match its current UI.");
+  await page.waitForFunction(
+    () => /18[.,]015/u.test(document.querySelector("#main-content")?.innerText ?? ""),
+    null,
+    { timeout: 15000 },
+  );
 }
 
 async function toWebp(page, png, maxWidth) {
@@ -108,9 +99,8 @@ try {
     if (!response?.ok()) throw new Error(`${app.name} capture route returned ${response?.status() ?? "no response"}: ${app.route}`);
     await page.locator("#main-content").waitFor({ state: "visible", timeout: 30000 });
     if (app.selectWater) {
+      await page.waitForTimeout(1400);
       await selectWaterMolecule(page);
-      await page.getByRole("button", { name: /^generate$/i }).click();
-      await page.waitForFunction(() => /18[.,]015/u.test(document.querySelector("#main-content")?.innerText ?? ""), null, { timeout: 15000 });
     }
     await page.evaluate(() => document.fonts?.ready);
     await page.waitForTimeout(450);

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T04:51:17.938Z",
+  "generatedAt": "2026-12-11T05:00:31.240Z",
   "captures": {
     "orvane": {
       "name": "Orvane",
@@ -10,13 +10,13 @@
         "file": "home-showcase/orvane-small.webp",
         "width": 640,
         "height": 375,
-        "bytes": 8686
+        "bytes": 8840
       },
       "large": {
         "file": "home-showcase/orvane-large.webp",
         "width": 1200,
         "height": 703,
-        "bytes": 19886
+        "bytes": 20168
       }
     },
     "pomodoro": {
@@ -46,13 +46,13 @@
         "file": "home-showcase/molecule-small.webp",
         "width": 640,
         "height": 375,
-        "bytes": 10928
+        "bytes": 11412
       },
       "large": {
         "file": "home-showcase/molecule-large.webp",
         "width": 1200,
         "height": 703,
-        "bytes": 25776
+        "bytes": 26378
       }
     }
   }

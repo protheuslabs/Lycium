@@ -111,6 +111,9 @@ import { OcrScannerUtility } from "./OcrScannerUtility";
 import { PersonalWikiUtility } from "./PersonalWikiUtility";
 import { ApiStudioUtility } from "./ApiStudioUtility";
 import { AlgorithmVisualizerUtility } from "./AlgorithmVisualizerUtility";
+import { IdeaIncubatorUtility } from "./IdeaIncubatorUtility";
+import { PricingSimulatorUtility } from "./PricingSimulatorUtility";
+import { KpiDashboardUtility } from "./KpiDashboardUtility";
 
 export type UtilityComponentProps = {
   initialInput?: string;
@@ -282,6 +285,9 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "personal-wiki", name: "Personal Wiki", description: "Create interlinked local knowledge pages with [[wikilink]] navigation.", subject: "Study & Teaching", route: "/utilities/personal-wiki", icon: BookOpenText, component: PersonalWikiUtility, recommendations: ["notebook", "markdown-editor"] },
   { id: "api-studio", name: "API Studio", description: "Test REST endpoints with custom methods, headers, and JSON payloads.", subject: "General", route: "/utilities/api-studio", icon: Code2, component: ApiStudioUtility, recommendations: ["json-studio", "json-schema"] },
   { id: "algorithm-visualizer", name: "Algorithm Visualizer", description: "Watch Bubble, Selection, and Insertion Sort step through arrays live.", subject: "Engineering", route: "/utilities/algorithm-visualizer", icon: Activity, component: AlgorithmVisualizerUtility, recommendations: ["boolean-algebra"] },
+  { id: "idea-incubator", name: "Idea Incubator", description: "Capture ideas, score Impact vs Effort, and track stages locally.", subject: "Study & Teaching", route: "/utilities/idea-incubator", icon: Sparkles, component: IdeaIncubatorUtility, recommendations: ["decision-matrix", "personal-wiki"] },
+  { id: "pricing-simulator", name: "Pricing Simulator", description: "Model SaaS pricing, unit cost, churn, MRR, and LTV interactively.", subject: "Business & Finance", route: "/utilities/pricing-simulator", icon: BadgeDollarSign, component: PricingSimulatorUtility, recommendations: ["business-model-canvas", "kpi-dashboard"] },
+  { id: "kpi-dashboard", name: "KPI Dashboard Builder", description: "Track custom KPIs with targets, units, and progress bars locally.", subject: "Business & Finance", route: "/utilities/kpi-dashboard", icon: ChartNoAxesCombined, component: KpiDashboardUtility, recommendations: ["pricing-simulator"] },
 ];
 
 export function getUtility(id: string): UtilityEntry | undefined {

@@ -11,7 +11,9 @@
   align-items: center;
   gap: clamp(2.5rem, 6vw, 5.5rem);
   width: min(100%, var(--lycium-content-max));
+  min-height: 0;
   margin-inline: auto;
+  padding: 0;
 }
 
 .home-hero.home-hero .home-hero-copy { max-width: 34rem; }

@@ -138,6 +138,9 @@ const ID_CATEGORY_OVERRIDES: Record<string, ToolCategoryId> = {
   "api-studio": "developer-tools",
   "algorithm-visualizer": "developer-tools",
   "personal-wiki": "writing-documents",
+  "idea-incubator": "productivity-planning",
+  "pricing-simulator": "business-finance",
+  "kpi-dashboard": "business-finance",
 
   // Data & Analytics
   "chart-builder": "data-analytics",
