@@ -5,11 +5,11 @@ import { ArrowRight, Search } from "lucide-react";
 import Link from "next/link";
 import CatalogFooter from "../CatalogFooter/CatalogFooter";
 import { TOOL_REGISTRY, type ToolClassification } from "./toolRegistry";
+import { TOOL_CATEGORIES, resolveToolCategory, resolveToolTags, type ToolCategoryId } from "./toolCategories";
 import { APPLICATION_RELEASE_METADATA, applicationStatus, filterApplications, getPublicationRecommendation, isReleaseVisible, type ApplicationCatalogSurface } from "../../releaseVisibility";
 import ToolPreview from "./ToolPreview";
 
-const SUBJECTS = ["All subjects", "Mathematics", "Chemistry", "Engineering", "Business & Finance", "Data & Analysis", "General", "Study & teaching"] as const;
-type SubjectFilter = (typeof SUBJECTS)[number];
+type CategoryFilter = "all" | ToolCategoryId;
 type ListingFilter = "all" | ToolClassification;
 const FEATURED_STUDIO_IDS = ["orvane", "molecule", "periodic-table"];
 const LAUNCHER_TOOLS = [
@@ -24,14 +24,8 @@ const LAUNCHER_TOOLS = [
   { id: "scientific-calculator", label: "Scientific Calculator" },
 ] as const;
 
-function subjectsForTool(subject: string): string[] {
-  if (subject === "Science") return ["General"];
-  if (["Study", "Learning", "Creative", "Study & Teaching"].includes(subject)) return ["Study & teaching"];
-  return [subject];
-}
-
 export default function ToolsPage() {
-  const [subject, setSubject] = useState<SubjectFilter>("All subjects");
+  const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>("all");
   const [classification, setClassification] = useState<ListingFilter>("all");
   const [query, setQuery] = useState("");
   const [catalogView, setCatalogView] = useState<"public" | "experimental" | "development">("public");
@@ -52,24 +46,27 @@ export default function ToolsPage() {
   const searchSurface: ApplicationCatalogSurface = catalogView === "development" ? "development" : catalogView === "experimental" ? "experimentalCatalog" : "search";
   const searchEntries = useMemo(() => catalogView === "development" ? [...TOOL_REGISTRY] : !isReleaseVisible("tools") ? [] : filterApplications(TOOL_REGISTRY, item => item.id, searchSurface), [catalogView, searchSurface]);
   const matches = useMemo(() => (normalizedQuery ? searchEntries : catalogEntries).filter(item => {
-    const matchesSubject = subject === "All subjects" || subjectsForTool(item.subject).includes(subject);
+    const categoryId = resolveToolCategory(item.id, item.subject, item.name, item.description);
+    const tags = resolveToolTags(item.id, item.subject, categoryId);
+    const matchesCategory = selectedCategory === "all" || categoryId === selectedCategory;
     const matchesType = classification === "all" || item.classification === classification;
-    const matchesQuery = !normalizedQuery || `${item.name} ${item.description} ${item.subject}`.toLowerCase().includes(normalizedQuery);
-    return matchesSubject && matchesType && matchesQuery;
-  }), [catalogEntries, classification, normalizedQuery, searchEntries, subject]);
+    const matchesQuery = !normalizedQuery || `${item.name} ${item.description} ${item.subject} ${tags.join(" ")}`.toLowerCase().includes(normalizedQuery);
+    return matchesCategory && matchesType && matchesQuery;
+  }), [catalogEntries, classification, normalizedQuery, searchEntries, selectedCategory]);
 
   const visibleFeatured = FEATURED_STUDIO_IDS
     .map(id => catalogEntries.find(item => item.id === id))
     .filter((item): item is (typeof TOOL_REGISTRY)[number] => Boolean(item && matches.some(match => match.id === item.id)));
 
-  const showQuickAccess = catalogView === "public" && classification === "all" && subject === "All subjects" && !normalizedQuery;
+  const showQuickAccess = catalogView === "public" && classification === "all" && selectedCategory === "all" && !normalizedQuery;
   const launcherTools = LAUNCHER_TOOLS.map(launcher => ({
     ...launcher,
     tool: catalogEntries.find(item => item.id === launcher.id),
   })).filter((item): item is typeof item & { tool: (typeof TOOL_REGISTRY)[number] } => Boolean(item.tool));
-  const groupedTools = SUBJECTS.slice(1).map(group => ({
-    name: group,
-    tools: matches.filter(item => subjectsForTool(item.subject).includes(group)),
+  const groupedTools = TOOL_CATEGORIES.map(group => ({
+    id: group.id,
+    name: group.label,
+    tools: matches.filter(item => resolveToolCategory(item.id, item.subject, item.name, item.description) === group.id),
   })).filter(group => group.tools.length > 0);
 
   return (
@@ -121,8 +118,18 @@ export default function ToolsPage() {
             <span>{matches.length} {matches.length === 1 ? "tool" : "tools"}</span>
           </div>
           <div className="tools-filter-row">
-            <div className="tools-subject-filters" role="group" aria-label="Filter by subject">
-              {SUBJECTS.map(option => <button key={option} type="button" aria-pressed={subject === option} onClick={() => setSubject(option)}>{option}</button>)}
+            <div className="tools-subject-filters" role="group" aria-label="Filter by category">
+              <button type="button" aria-pressed={selectedCategory === "all"} onClick={() => setSelectedCategory("all")}>All categories</button>
+              {TOOL_CATEGORIES.map(option => (
+                <button
+                  key={option.id}
+                  type="button"
+                  aria-pressed={selectedCategory === option.id}
+                  onClick={() => setSelectedCategory(option.id)}
+                >
+                  {option.label}
+                </button>
+              ))}
             </div>
             <div className="tools-type-filters" role="group" aria-label="Filter by tool type">
               {(["all", "studio", "utility"] as const).map(option => <button key={option} type="button" aria-pressed={classification === option} onClick={() => setClassification(option)}>{option === "all" ? "All" : option === "studio" ? "Studios" : "Utilities"}</button>)}
