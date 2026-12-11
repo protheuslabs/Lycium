@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { Activity, Atom, Calculator, Ruler, FlaskConical, Scale, Percent, Divide, Sigma, Superscript, SquareFunction, Triangle, Wind, TestTube2, Timer, LibraryBig, Zap, Cable, ArrowLeftRight, Gauge, Rotate3D, Binary, GraduationCap, AlignLeft, BookText, BookOpenText, BookCopy, Dices, TrendingUp, ChartNoAxesCombined, FileJson, Database, BadgeDollarSign, Headphones, AudioLines, ListTodo, CalendarClock, CalendarRange, Flame, Flag, CalendarRange as AcademicCalendar, Network, Regex, Cpu, FileCheck, CalendarPlus, Globe, Receipt, CreditCard, Palette, Crop, FileStack, QrCode } from "lucide-react";
+import { Activity, Atom, Calculator, Ruler, FlaskConical, Scale, Percent, Divide, Sigma, Superscript, SquareFunction, Triangle, Wind, TestTube2, Timer, LibraryBig, Zap, Cable, ArrowLeftRight, Gauge, Rotate3D, Binary, GraduationCap, AlignLeft, BookText, BookOpenText, BookCopy, Dices, TrendingUp, ChartNoAxesCombined, FileJson, Database, BadgeDollarSign, Headphones, AudioLines, ListTodo, CalendarClock, CalendarRange, Flame, Flag, CalendarRange as AcademicCalendar, Network, Regex, Cpu, FileCheck, CalendarPlus, Globe, Receipt, CreditCard, Palette, Crop, FileStack, QrCode, GitBranch, CalendarDays, Wallet, ShieldAlert } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import ScientificCalculator from "./ScientificCalculator";
 import UnitConverter from "./UnitConverter";
@@ -80,6 +80,13 @@ import { PdfPageExtractorUtility } from "./PdfPageExtractorUtility";
 import { SleepPlannerUtility } from "./SleepPlannerUtility";
 import { PackingListUtility } from "./PackingListUtility";
 import { ChorePlannerUtility } from "./ChorePlannerUtility";
+import { DistractionLogUtility } from "./DistractionLogUtility";
+import { GiftPlannerUtility } from "./GiftPlannerUtility";
+import { PersonalInventoryUtility } from "./PersonalInventoryUtility";
+import { BarcodeGeneratorUtility } from "./BarcodeGeneratorUtility";
+import { ImageMetadataUtility } from "./ImageMetadataUtility";
+import { BatchRenamerUtility } from "./BatchRenamerUtility";
+import { ResponsivePreviewUtility } from "./ResponsivePreviewUtility";
 
 export type UtilityComponentProps = {
   initialInput?: string;
@@ -220,6 +227,13 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "sleep-planner", name: "Sleep Cycle Planner", description: "Calculate optimal bedtimes from your wake-up time using 90-minute sleep cycles.", subject: "General", route: "/utilities/sleep-planner", icon: Clock, component: SleepPlannerUtility, recommendations: ["routine-builder", "pomodoro"] },
   { id: "packing-list", name: "Packing List", description: "Create reusable packing checklists with trip and campus templates locally.", subject: "General", route: "/utilities/packing-list", icon: CheckSquare, component: PackingListUtility, recommendations: ["checklist-builder"] },
   { id: "chore-planner", name: "Chore Planner", description: "Track daily, weekly, and monthly household or dorm chores locally.", subject: "General", route: "/utilities/chore-planner", icon: CheckSquare, component: ChorePlannerUtility, recommendations: ["routine-builder"] },
+  { id: "distraction-log", name: "Distraction Log", description: "Log focus interruptions by category and spot your top distraction patterns.", subject: "Study & Teaching", route: "/utilities/distraction-log", icon: ShieldAlert, component: DistractionLogUtility, recommendations: ["pomodoro"] },
+  { id: "gift-planner", name: "Gift Planner", description: "Track gift ideas, recipients, budgets, and purchase status locally.", subject: "General", route: "/utilities/gift-planner", icon: Sparkles, component: GiftPlannerUtility, recommendations: ["weekly-budget"] },
+  { id: "personal-inventory", name: "Personal Inventory", description: "Track belongings, estimated values, and warranty dates locally.", subject: "General", route: "/utilities/personal-inventory", icon: FileSpreadsheet, component: PersonalInventoryUtility, recommendations: ["weekly-budget"] },
+  { id: "barcode-generator", name: "Barcode Generator", description: "Generate scannable SVG barcodes from text or numbers and download them.", subject: "General", route: "/utilities/barcode-generator", icon: Code2, component: BarcodeGeneratorUtility, recommendations: ["qr-generator"] },
+  { id: "image-metadata", name: "Image Metadata Viewer & Stripper", description: "Inspect image dimensions, format, and size, and export a metadata-free PNG.", subject: "General", route: "/utilities/image-metadata", icon: Crop, component: ImageMetadataUtility, recommendations: ["image-cropper"] },
+  { id: "batch-renamer", name: "Batch File Renamer", description: "Preview and apply prefix, find/replace, and numbering rules to multiple files.", subject: "General", route: "/utilities/batch-renamer", icon: FileText, component: BatchRenamerUtility, recommendations: ["file-converter"] },
+  { id: "responsive-preview", name: "Responsive Design Previewer", description: "Preview web pages across Mobile, Tablet, and Desktop viewports side-by-side.", subject: "General", route: "/utilities/responsive-preview", icon: Code2, component: ResponsivePreviewUtility, recommendations: ["color-contrast"] },
 ];
 
 export function getUtility(id: string): UtilityEntry | undefined {
