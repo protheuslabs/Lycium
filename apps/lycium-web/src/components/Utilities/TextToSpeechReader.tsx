@@ -184,10 +184,7 @@ export function TextToSpeechReaderUtility() {
               onSettingInvalidateChange={session.applySettingInvalidation}
               onUpdateSettings={session.updateSettings}
               onPreviewVoice={() => void session.previewSelectedVoice()}
-              onReadAloud={() => {
-                session.playGenerated();
-                if (!session.allReady) void session.runGeneration();
-              }}
+              onReadAloud={session.readAloud}
               onGeneratePending={() => void session.runGeneration()}
               onCancelGeneration={session.cancelGeneration}
               onModelUnloaded={() => { session.stopAudio(); session.setStatus("Speech model unloaded to free device memory. Generated audio is kept."); }}
@@ -243,7 +240,7 @@ export function TextToSpeechReaderUtility() {
           onSegmentEnded={session.onSegmentEnded}
           onSeekToTime={session.seekToTime}
           onPlayGenerated={session.playGenerated}
-          onPausePlayback={() => { session.audioRef.current?.pause(); session.setPlayback("paused"); }}
+          onPausePlayback={session.pausePlayback}
           onVolumeChange={session.setVolume}
           onUpdateSettings={session.updateSettings}
           onExportAudio={() => void session.exportAudio()}

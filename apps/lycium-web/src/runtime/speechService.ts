@@ -38,6 +38,7 @@ export type SpeechModel = {
   id: string;
   revision: string;
   name: string;
+  available: boolean;
   provider: "kokoro-js" | "klein-onnx";
   runtime: "browser-local";
   languages: readonly string[];
@@ -53,6 +54,7 @@ export type SpeechModel = {
 };
 
 const kokoroInfo = narrationModelInfo();
+export const DEFAULT_SPEECH_MODEL_ID = kokoroInfo.id;
 const kokoroVoices: readonly SpeechVoice[] = KOKORO_VOICE_IDS.map(id => ({
   id,
   name: id.slice(3, 4).toUpperCase() + id.slice(4),
@@ -65,6 +67,7 @@ export const SPEECH_MODELS: readonly SpeechModel[] = [{
   id: kokoroInfo.id,
   revision: kokoroInfo.revision,
   name: "Kokoro 82M",
+  available: true,
   provider: "kokoro-js",
   runtime: "browser-local",
   languages: ["en-US", "en-GB"],
@@ -85,7 +88,8 @@ export const SPEECH_MODELS: readonly SpeechModel[] = [{
 {
   id: KLEIN_FLASH_MODEL_ID,
   revision: KLEIN_FLASH_REVISION,
-  name: "Klein TTS X1.5 Flash (1.7M · Experimental)",
+  name: "Klein TTS X1.5 Flash (temporarily unavailable)",
+  available: false,
   provider: "klein-onnx",
   runtime: "browser-local",
   languages: ["en-US"],
@@ -129,13 +133,14 @@ export function listSpeechVoices(modelId: string): readonly SpeechVoice[] {
 export function checkSpeechCompatibility(modelId: string, backend: SpeechBackend, precision: SpeechPrecision) {
   const model = SPEECH_MODELS.find(item => item.id === modelId);
   if (!model) return { compatible: false, reason: `Unknown speech model: ${modelId}` };
+  if (!model.available) return { compatible: false, reason: `${model.name}: the official tokenizer and complete inference path are not verified in Lycium.` };
   if (!model.backends.includes(backend)) return { compatible: false, reason: `${backend} is not supported by ${model.name}.` };
   if (!model.configurations.some(configuration => configuration.backend === backend && configuration.precisions.includes(precision))) return { compatible: false, reason: `${backend} with ${precision} precision has not been verified for ${model.name}.` };
   return { compatible: true as const, reason: null };
 }
 
 export async function generateSpeech(text: string, options: SpeechGenerateOptions = {}): Promise<GeneratedSpeech> {
-  const modelId = options.modelId ?? KLEIN_FLASH_MODEL_ID;
+  const modelId = options.modelId ?? DEFAULT_SPEECH_MODEL_ID;
   const voiceId = options.voiceId ?? KOKORO_LECTURE_DEFAULT_VOICE;
   const model = SPEECH_MODELS.find(item => item.id === modelId);
   if (!model) throw new Error(`Unknown speech model: ${modelId}`);
@@ -154,14 +159,14 @@ export async function generateSpeech(text: string, options: SpeechGenerateOption
   return { ...segment, modelId, voiceId, timing: null };
 }
 
-export async function loadSpeechModel(modelId = KLEIN_FLASH_MODEL_ID, options: { backend?: SpeechBackend; precision?: SpeechPrecision; signal?: AbortSignal; onProgress?: (progress: SpeechProgress) => void } = {}) {
+export async function loadSpeechModel(modelId = DEFAULT_SPEECH_MODEL_ID, options: { backend?: SpeechBackend; precision?: SpeechPrecision; signal?: AbortSignal; onProgress?: (progress: SpeechProgress) => void } = {}) {
   const compatibility = checkSpeechCompatibility(modelId, options.backend ?? "auto", options.precision ?? "fp32");
   if (!compatibility.compatible) throw new Error(compatibility.reason);
   if (modelId === KLEIN_FLASH_MODEL_ID) return loadKleinFlashModel(options);
   return loadBrowserKokoroModel(options);
 }
 
-export function unloadSpeechModel(modelId = KLEIN_FLASH_MODEL_ID) {
+export function unloadSpeechModel(modelId = DEFAULT_SPEECH_MODEL_ID) {
   if (!SPEECH_MODELS.some(model => model.id === modelId)) throw new Error(`Unknown speech model: ${modelId}`);
   if (modelId === KLEIN_FLASH_MODEL_ID) { unloadKleinFlashModel(); return; }
   unloadBrowserKokoroModel();

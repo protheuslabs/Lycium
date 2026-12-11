@@ -57,6 +57,8 @@ export function useSpeechStudioSession() {
 
   const audioRef = useRef<HTMLAudioElement>(null);
   const previewAudioRef = useRef<HTMLAudioElement>(null);
+  const playbackIntent = useRef(false);
+  const playbackStarted = useRef(false);
   const generationController = useRef<AbortController | null>(null);
   const previewController = useRef<AbortController | null>(null);
   const generationJob = useRef(0);
@@ -159,7 +161,7 @@ export function useSpeechStudioSession() {
   }, [currentSegment?.audio, playback]);
 
   useEffect(() => {
-    if (!waitForNext.current || isGenerating) return;
+    if (!waitForNext.current) return;
     const next = segments[currentIndex + 1];
     if (next?.status === "ready") {
       waitForNext.current = false;
@@ -168,10 +170,14 @@ export function useSpeechStudioSession() {
       setStatus("Continuing playback with the next generated segment.");
     } else if (next?.status === "error") {
       waitForNext.current = false;
+      playbackIntent.current = false;
+      playbackStarted.current = false;
       setPlayback("paused");
       setStatus("Playback paused at the failed segment. Retry that section to continue.");
-    } else if (!next) {
+    } else if (!next && !isGenerating) {
       waitForNext.current = false;
+      playbackIntent.current = false;
+      playbackStarted.current = false;
       setPlayback("idle");
       setStatus("Speech generation and playback are complete.");
     }
@@ -180,6 +186,8 @@ export function useSpeechStudioSession() {
   const updateSettings = useCallback((updates: Partial<SpeechStudioSettings>) => setSettings(current => ({ ...current, ...updates })), []);
 
   const stopAudio = useCallback(() => {
+    playbackIntent.current = false;
+    playbackStarted.current = false;
     setPlayback("idle");
     waitForNext.current = false;
     if (audioRef.current) { audioRef.current.pause(); audioRef.current.currentTime = 0; }
@@ -187,6 +195,7 @@ export function useSpeechStudioSession() {
   }, []);
 
   const cancelGeneration = useCallback(() => {
+    if (!playbackStarted.current) playbackIntent.current = false;
     generationJob.current += 1;
     generationController.current?.abort();
     generationController.current = null;
@@ -307,6 +316,15 @@ export function useSpeechStudioSession() {
           }
           section.status = deriveSectionStatus(section.chunks, section.hadGeneratedAudio);
           setSections([...working]);
+          if (playbackIntent.current && !playbackStarted.current) {
+            const firstReady = flattenSectionSegments(working).findIndex(segment => segment.status === "ready");
+            if (firstReady >= 0) {
+              playbackStarted.current = true;
+              setCurrentIndex(firstReady);
+              setPlayback("playing");
+              setStatus("Playing the first ready section while the rest of your script generates…");
+            }
+          }
         }
       }
       if (generationJob.current === job) {
@@ -314,6 +332,7 @@ export function useSpeechStudioSession() {
       }
     } catch (error) {
       if (controller.signal.aborted || generationJob.current !== job) return;
+      if (!playbackStarted.current) playbackIntent.current = false;
       const reason = error instanceof Error ? error.message : "Unknown speech generation error.";
       const target = activeTarget.current;
       if (target && working[target.sectionIndex]) {
@@ -380,6 +399,25 @@ export function useSpeechStudioSession() {
     setStatus(isGenerating ? "Playing completed sections while generation continues." : "Playing generated speech.");
   };
 
+  const readAloud = () => {
+    playbackIntent.current = true;
+    playbackStarted.current = false;
+    const readyAt = segments.findIndex(segment => segment.status === "ready");
+    if (readyAt >= 0) {
+      playbackStarted.current = true;
+      playGenerated();
+    }
+    if (!allReady) void runGeneration();
+  };
+
+  const pausePlayback = () => {
+    playbackIntent.current = false;
+    playbackStarted.current = false;
+    waitForNext.current = false;
+    audioRef.current?.pause();
+    setPlayback("paused");
+  };
+
   const seekToTime = (requested: number, resume = playback === "playing") => {
     if (readyDuration <= 0) return;
     let target = Math.max(0, Math.min(readyDuration, requested));
@@ -417,6 +455,8 @@ export function useSpeechStudioSession() {
       setPlayback("paused");
       setStatus("Playback paused at a failed section. Regenerate to continue.");
     } else {
+      playbackIntent.current = false;
+      playbackStarted.current = false;
       setPlayback("idle");
       setStatus("Speech playback complete.");
     }
@@ -468,6 +508,6 @@ export function useSpeechStudioSession() {
     previewBusy, previewUrl, exporting, diagnostics, supportedPrecisions, compatibility,
     audioRef, previewAudioRef, expectedSeek, waitForNext, preservePlaybackOnSourceChange,
     updateSettings, stopAudio, cancelGeneration, updateScriptText, applySettingInvalidation,
-    runGeneration, previewSelectedVoice, playGenerated, seekToTime, onSegmentEnded, exportAudio,
+    runGeneration, previewSelectedVoice, playGenerated, readAloud, pausePlayback, seekToTime, onSegmentEnded, exportAudio,
   };
 }

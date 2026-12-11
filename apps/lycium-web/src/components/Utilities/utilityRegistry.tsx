@@ -77,6 +77,9 @@ import { MarkdownTableUtility } from "./MarkdownTableUtility";
 import { SvgOptimizerUtility } from "./SvgOptimizerUtility";
 import { JsonSchemaUtility } from "./JsonSchemaUtility";
 import { PdfPageExtractorUtility } from "./PdfPageExtractorUtility";
+import { SleepPlannerUtility } from "./SleepPlannerUtility";
+import { PackingListUtility } from "./PackingListUtility";
+import { ChorePlannerUtility } from "./ChorePlannerUtility";
 
 export type UtilityComponentProps = {
   initialInput?: string;
@@ -214,6 +217,9 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "svg-optimizer", name: "SVG Optimizer & Favicon", description: "Minify SVG markup and export 64×64 PNG favicons locally in your browser.", subject: "General", route: "/utilities/svg-optimizer", icon: Code2, component: SvgOptimizerUtility, recommendations: ["design-helpers"] },
   { id: "json-schema", name: "JSON Schema Validator", description: "Validate JSON objects against required fields and property types locally.", subject: "General", route: "/utilities/json-schema", icon: Code2, component: JsonSchemaUtility, recommendations: ["json-studio"] },
   { id: "pdf-extractor", name: "PDF Page Extractor", description: "Extract specific page ranges from a PDF into a clean derivative file locally.", subject: "Study & Teaching", route: "/utilities/pdf-extractor", icon: FileStack, component: PdfPageExtractorUtility, recommendations: ["pdf-organizer", "pdf-image-converter"] },
+  { id: "sleep-planner", name: "Sleep Cycle Planner", description: "Calculate optimal bedtimes from your wake-up time using 90-minute sleep cycles.", subject: "General", route: "/utilities/sleep-planner", icon: Clock, component: SleepPlannerUtility, recommendations: ["routine-builder", "pomodoro"] },
+  { id: "packing-list", name: "Packing List", description: "Create reusable packing checklists with trip and campus templates locally.", subject: "General", route: "/utilities/packing-list", icon: CheckSquare, component: PackingListUtility, recommendations: ["checklist-builder"] },
+  { id: "chore-planner", name: "Chore Planner", description: "Track daily, weekly, and monthly household or dorm chores locally.", subject: "General", route: "/utilities/chore-planner", icon: CheckSquare, component: ChorePlannerUtility, recommendations: ["routine-builder"] },
 ];
 
 export function getUtility(id: string): UtilityEntry | undefined {
