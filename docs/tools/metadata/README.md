@@ -114,6 +114,7 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Checklist Builder](checklist-builder.md) | utility | Study & Teaching | Standard | partial workflow review |
 | [Time Tracker](time-tracker.md) | utility | Study & Teaching | Standard | partial workflow review |
 | [Decision Matrix](decision-matrix.md) | utility | Study & Teaching | Standard | partial workflow review |
+| [Dice & Probability Simulator](dice-simulator.md) | utility | General | Standard | partial workflow review |
 
 ## Reference research notes
 
