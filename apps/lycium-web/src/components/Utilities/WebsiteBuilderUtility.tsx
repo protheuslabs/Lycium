@@ -63,8 +63,6 @@ export function WebsiteBuilderUtility() {
   const [mode, setMode] = useState<"design" | "preview" | "code">("design");
   const [viewport, setViewport] = useState<"100%" | "768px" | "375px">("100%");
   const [aiPrompt, setAiPrompt] = useState("");
-  const [aiMode, setAiMode] = useState<"backend" | "byok">("backend");
-  const [apiKey, setApiKey] = useState("");
   const [dragNodeId, setDragNodeId] = useState<string | null>(null);
   const [inlineEditId, setInlineEditId] = useState<string | null>(null);
 
@@ -310,20 +308,22 @@ export function WebsiteBuilderUtility() {
 
           <div style={{ flex: 1, overflow: "auto", padding: "12px", fontSize: "12px" }}>
             {leftTab === "ai" && (
-              <div style={{ display: "flex", flexDirection: "column", gap: "10px", height: "100%" }}>
-                <div style={{ background: "#181818", border: "1px solid #262626", borderRadius: "8px", padding: "10px", color: "#a3a3a3" }}>
-                  AI provider is not connected. Configure a backend or BYOK endpoint in Settings, or edit elements visually.
+              <div className="ws-assistant">
+                <header className="ws-assistant-header"><strong>Assistant</strong><button type="button" title="New conversation" onClick={() => setAiPrompt("")}>＋</button></header>
+                <div className="ws-assistant-history">
+                  <div className="ws-assistant-empty">
+                    <span aria-hidden="true">✳</span>
+                    <strong>What are we building?</strong>
+                    <p>Create pages, refine layouts, and shape your site through conversation.</p>
+                    <button type="button" className="ws-btn" onClick={() => window.dispatchEvent(new Event("lycium:open-ai-connections"))}>Connect an AI provider</button>
+                  </div>
                 </div>
-                <textarea
-                  rows={4}
-                  value={aiPrompt}
-                  onChange={(e) => setAiPrompt(e.target.value)}
-                  placeholder="Describe a change or new section..."
-                  style={{ width: "100%", background: "#181818", color: "#e5e5e5", border: "1px solid #303030", borderRadius: "8px", padding: "8px", fontSize: "12px" }}
-                />
-                <button type="button" disabled={!apiKey && aiMode === "byok"} className="ws-btn is-primary">
-                  {aiMode === "backend" ? "Connect AI in Settings" : "Send"}
-                </button>
+                <div className="ws-assistant-composer">
+                  <div className="ws-context-chip">Current page · {activePage.name}</div>
+                  <textarea rows={3} value={aiPrompt} onChange={(e) => setAiPrompt(e.target.value)} placeholder="Describe what you would like to change..." aria-label="Message Website Studio assistant" />
+                  <div className="ws-composer-actions"><span>Build · Select model</span><button type="button" disabled title="Connect a supported AI provider in Lycium Settings first">↑</button></div>
+                </div>
+                <button type="button" className="ws-connection-status" onClick={() => window.dispatchEvent(new Event("lycium:open-ai-connections"))}><span />Assistant generation is not connected yet <span className="ws-connection-action">Manage connections</span></button>
               </div>
             )}
 
@@ -421,8 +421,8 @@ export function WebsiteBuilderUtility() {
             <p style={{ fontSize: "12px", color: "#737373" }}>Select an element on the canvas to inspect its properties.</p>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: "10px", fontSize: "12px" }}>
-              <label>AI Mode<select value={aiMode} onChange={(e) => setAiMode(e.target.value as "backend" | "byok")} style={{ width: "100%", marginTop: "4px", background: "#1c1c1c", color: "#fff", border: "1px solid #303030", borderRadius: "4px", padding: "4px" }}><option value="backend">Lycium Backend AI</option><option value="byok">Bring Your Own Key</option></select></label>
-              {aiMode === "byok" && <label>API Key<input type="password" value={apiKey} onChange={(e) => setApiKey(e.target.value)} placeholder="sk-..." style={{ width: "100%", marginTop: "4px", background: "#1c1c1c", color: "#fff", border: "1px solid #303030", borderRadius: "4px", padding: "4px" }} /></label>}
+              <div className="ws-settings-note">AI connections are managed centrally so credentials can be reused across Lycium applications.</div>
+              <button type="button" className="ws-btn" onClick={() => window.dispatchEvent(new Event("lycium:open-ai-connections"))}>Manage AI connections</button>
               <label>Project Instructions<textarea rows={3} value={project.aiInstructions} onChange={(e) => commitProject({ ...project, aiInstructions: e.target.value })} style={{ width: "100%", marginTop: "4px", background: "#1c1c1c", color: "#fff", border: "1px solid #303030", borderRadius: "4px", padding: "6px" }} /></label>
             </div>
           )}

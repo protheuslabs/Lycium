@@ -31,7 +31,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 8px 14px;
+  padding: 8px 4px;
   background: #141414;
   border-bottom: 1px solid #262626;
 }
@@ -85,6 +85,40 @@
   padding: 12px;
   gap: 12px;
 }
+
+.ws-assistant {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: 10px;
+  color: #e5e5e5;
+}
+
+.ws-assistant-header,
+.ws-composer-actions,
+.ws-connection-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ws-assistant-header { padding-bottom: 10px; border-bottom: 1px solid #292929; font-size: 14px; }
+.ws-assistant-header button { border: 0; background: transparent; color: #a3a3a3; cursor: pointer; font-size: 20px; }
+.ws-assistant-history { display: flex; flex: 1; min-height: 180px; align-items: center; justify-content: center; }
+.ws-assistant-empty { max-width: 280px; padding: 16px; text-align: center; }
+.ws-assistant-empty > span { display: block; margin-bottom: 12px; color: #a3a3a3; font-size: 30px; }
+.ws-assistant-empty strong { font-size: 16px; font-weight: 550; }
+.ws-assistant-empty p { color: #a3a3a3; font-size: 13px; line-height: 1.5; }
+.ws-assistant-composer { padding: 10px; border: 1px solid #383838; border-radius: 12px; background: #1c1c1c; }
+.ws-context-chip { display: inline-flex; margin-bottom: 8px; padding: 4px 7px; border-radius: 5px; background: #2b2b2b; color: #ccc; font-size: 11px; }
+.ws-assistant-composer textarea { display: block; width: 100%; min-height: 76px; resize: vertical; border: 0; outline: 0; background: transparent; color: #eee; font: inherit; font-size: 13px; }
+.ws-composer-actions { margin-top: 8px; color: #a3a3a3; font-size: 11px; }
+.ws-composer-actions button { width: 28px; height: 28px; border: 0; border-radius: 8px; background: #303030; color: #aaa; font-size: 18px; }
+.ws-connection-status { gap: 7px; border: 0; background: transparent; color: #a3a3a3; text-align: left; font-size: 11px; cursor: pointer; }
+.ws-connection-status > span:first-child { width: 7px; height: 7px; border-radius: 50%; background: #737373; }
+.ws-connection-status .ws-connection-action { margin-left: auto; color: #d4d4d4; }
+.ws-settings-note { color: #a3a3a3; font-size: 12px; line-height: 1.5; }
 
 .ws-tabs {
   display: flex;
