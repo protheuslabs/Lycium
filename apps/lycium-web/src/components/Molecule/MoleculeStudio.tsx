@@ -26,7 +26,7 @@ export function MoleculeWorkspace({ mode = "standalone", initialDocument, transi
   allowedBondOrders = [1, 2, 3], allowCharges = true, allowLonePairs = true, allowImportExport = mode === "standalone",
   allowTemplates = mode !== "assessment" && mode !== "readonly", showProperties = mode !== "assessment", assistance: assistanceOption, onChange }: Props) {
   const assistance = resolveMoleculeAssistance(mode, assistanceOption);
-  const history = useDocumentHistory(clone(initialDocument ?? (mode === "standalone" ? (consumeStagedInstrumentDocument("molecule") as MoleculeDocument|null)??STARTER_MOLECULE : EMPTY_MOLECULE)), { onChange });
+  const history = useDocumentHistory(clone(initialDocument ?? (mode === "standalone" ? (consumeStagedInstrumentDocument("molecule") as MoleculeDocument|null)??MOLECULE_EXAMPLES.water : EMPTY_MOLECULE)), { onChange });
   const historyRef = useRef(history); historyRef.current = history;
   const lastTransition = useRef(transitionSequence);
   const [tool, setTool] = useState<MoleculeEditorTool>(mode === "readonly" ? "pan" : "select");
