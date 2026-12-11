@@ -145,6 +145,9 @@ const ID_CATEGORY_OVERRIDES: Record<string, ToolCategoryId> = {
   "sop-builder": "business-finance",
   "database-designer": "developer-tools",
   "code-playground": "developer-tools",
+  "terminal-trainer": "developer-tools",
+  "form-builder": "developer-tools",
+  "subtitle-editor": "audio-video",
   "proposal-builder": "business-finance",
   "memory-palace": "study-learning",
 

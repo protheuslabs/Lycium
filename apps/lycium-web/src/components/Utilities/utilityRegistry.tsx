@@ -120,6 +120,9 @@ import { DatabaseDesignerUtility } from "./DatabaseDesignerUtility";
 import { ProposalBuilderUtility } from "./ProposalBuilderUtility";
 import { MemoryPalaceUtility } from "./MemoryPalaceUtility";
 import { CodePlaygroundUtility } from "./CodePlaygroundUtility";
+import { FormBuilderUtility } from "./FormBuilderUtility";
+import { SubtitleEditorUtility } from "./SubtitleEditorUtility";
+import { TerminalTrainerUtility } from "./TerminalTrainerUtility";
 
 export type UtilityComponentProps = {
   initialInput?: string;
@@ -299,7 +302,10 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "database-designer", name: "Database Designer", description: "Design relational tables and columns and export CREATE TABLE SQL.", subject: "General", route: "/utilities/database-designer", icon: Database, component: DatabaseDesignerUtility, recommendations: ["sql-scratchpad", "api-studio"] },
   { id: "proposal-builder", name: "Proposal Builder", description: "Build client proposals with scope, pricing line items, and Markdown export.", subject: "Business & Finance", route: "/utilities/proposal-builder", icon: FileText, component: ProposalBuilderUtility, recommendations: ["invoice-studio", "pricing-simulator"] },
   { id: "memory-palace", name: "Memory Palace Builder", description: "Organize spatial memory stations with visual cues and recall quiz mode.", subject: "Study & Teaching", route: "/utilities/memory-palace", icon: BookCopy, component: MemoryPalaceUtility, recommendations: ["flashcards"] },
-  { id: "code-playground", name: "Code Playground", description: "Live HTML, CSS, and JavaScript sandbox with instant preview.", subject: "General", route: "/utilities/code-playground", icon: Code2, component: CodePlaygroundUtility, recommendations: ["json-studio", "responsive-preview"] },
+  { id: "code-playground", name: "Code Sandbox", description: "Full-featured HTML, CSS, and JavaScript sandbox with live preview and console.", subject: "General", route: "/utilities/code-playground", tileSize: "expanded", icon: Code2, component: CodePlaygroundUtility, recommendations: ["json-studio", "responsive-preview"] },
+  { id: "form-builder", name: "Form Builder", description: "Build custom forms with live preview and JSON schema export.", subject: "General", route: "/utilities/form-builder", icon: ListTodo, component: FormBuilderUtility, recommendations: ["json-schema"] },
+  { id: "subtitle-editor", name: "Subtitle Editor", description: "Create and edit timed subtitle cues and export .SRT files.", subject: "General", route: "/utilities/subtitle-editor", icon: AlignLeft, component: SubtitleEditorUtility, recommendations: ["transcription", "teleprompter"] },
+  { id: "terminal-trainer", name: "Terminal Trainer", description: "Practice common shell commands in a safe browser-local sandbox.", subject: "Engineering", route: "/utilities/terminal-trainer", icon: Code2, component: TerminalTrainerUtility, recommendations: ["code-playground"] },
 ];
 
 export function getUtility(id: string): UtilityEntry | undefined {
