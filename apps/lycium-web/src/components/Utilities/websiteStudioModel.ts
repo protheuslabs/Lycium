@@ -17,6 +17,8 @@ export interface NodeStyle {
   textAlign?: "left" | "center" | "right";
   borderRadius?: string;
   columns?: number;
+  width?: string;
+  minHeight?: string;
 }
 
 export interface SiteNode {
@@ -153,6 +155,17 @@ export function createStarterProject(template: "acme" | "blank" | "saas"): Websi
   };
 }
 
+function escapeHtml(s: string): string {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function sanitizeUrl(url?: string): string {
+  const trimmed = (url ?? "").trim();
+  if (!trimmed) return "#";
+  if (/^(https?:\/\/|#|\/|[a-z0-9-]+\.html)/i.test(trimmed)) return escapeHtml(trimmed);
+  return "#";
+}
+
 function renderNodeHtml(node: SiteNode): string {
   const s = node.style;
   const css = [
@@ -163,6 +176,8 @@ function renderNodeHtml(node: SiteNode): string {
     s.padding ? `padding:${s.padding}` : "",
     s.textAlign ? `text-align:${s.textAlign}` : "",
     s.borderRadius ? `border-radius:${s.borderRadius}` : "",
+    s.width ? `width:${s.width}` : "",
+    s.minHeight ? `min-height:${s.minHeight}` : "",
   ]
     .filter(Boolean)
     .join(";");
@@ -173,16 +188,16 @@ function renderNodeHtml(node: SiteNode): string {
   if (node.kind === "grid") {
     return `<div class="ws-grid" style="display:grid;grid-template-columns:repeat(${s.columns ?? 2},minmax(0,1fr));gap:16px;${css}">${kids}</div>`;
   }
-  if (node.kind === "heading") return `<h1 style="margin:0 0 12px;${css}">${node.text ?? ""}</h1>`;
-  if (node.kind === "paragraph") return `<p style="margin:0 0 12px;line-height:1.6;${css}">${node.text ?? ""}</p>`;
-  if (node.kind === "button") return `<a href="${node.href ?? "#"}" style="display:inline-block;text-decoration:none;${css}">${node.text ?? "Button"}</a>`;
-  if (node.kind === "image") return `<img src="${node.src ?? ""}" alt="" style="max-width:100%;height:auto;${css}" />`;
+  if (node.kind === "heading") return `<h1 style="margin:0 0 12px;${css}">${escapeHtml(node.text ?? "")}</h1>`;
+  if (node.kind === "paragraph") return `<p style="margin:0 0 12px;line-height:1.6;${css}">${escapeHtml(node.text ?? "")}</p>`;
+  if (node.kind === "button") return `<a href="${sanitizeUrl(node.href)}" style="display:inline-block;text-decoration:none;${css}">${escapeHtml(node.text ?? "Button")}</a>`;
+  if (node.kind === "image") return `<img src="${sanitizeUrl(node.src)}" alt="" style="max-width:100%;height:auto;${css}" />`;
   return `<hr style="border:none;border-top:1px solid #e2e2e5;margin:16px 0" />`;
 }
 
 export function compilePageHtml(project: WebsiteProject, page: SitePage): string {
   const navLinks = project.pages
-    .map((p) => `<a href="${p.slug}" style="color:inherit;text-decoration:none;margin-left:16px;font-size:14px">${p.name}</a>`)
+    .map((p) => `<a href="${sanitizeUrl(p.slug)}" style="color:inherit;text-decoration:none;margin-left:16px;font-size:14px">${escapeHtml(p.name)}</a>`)
     .join("");
   const body = page.nodes.map(renderNodeHtml).join("\n");
   return `<!doctype html>
@@ -190,7 +205,7 @@ export function compilePageHtml(project: WebsiteProject, page: SitePage): string
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>${page.name} — ${project.name}</title>
+<title>${escapeHtml(page.name)} — ${escapeHtml(project.name)}</title>
 <style>
   body { margin: 0; font-family: ${project.tokens.font}; background: ${project.tokens.bg}; color: ${project.tokens.text}; }
   @media (max-width: 768px) { .ws-grid { grid-template-columns: 1fr !important; } }
@@ -198,7 +213,7 @@ export function compilePageHtml(project: WebsiteProject, page: SitePage): string
 </head>
 <body>
   <header style="display:flex;align-items:center;justify-content:space-between;padding:16px 32px;border-bottom:1px solid #e2e2e5;background:#ffffff">
-    <strong>${project.name}</strong>
+    <strong>${escapeHtml(project.name)}</strong>
     <nav>${navLinks}</nav>
   </header>
   ${body}

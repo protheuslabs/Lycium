@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Monitor, Redo2, Smartphone, Tablet, Undo2 } from "lucide-react";
 import "./websiteStudio.css";
+import { highlightCode } from "./codePlaygroundHelpers";
 import {
   compilePageHtml,
   createStarterProject,
@@ -50,6 +51,7 @@ export function WebsiteBuilderUtility() {
   const [aiPrompt, setAiPrompt] = useState("");
   const [aiMode, setAiMode] = useState<"backend" | "byok">("backend");
   const [apiKey, setApiKey] = useState("");
+  const [dragNodeId, setDragNodeId] = useState<string | null>(null);
 
   useEffect(() => {
     try {
@@ -130,11 +132,33 @@ export function WebsiteBuilderUtility() {
       padding: s.padding,
       textAlign: s.textAlign,
       borderRadius: s.borderRadius,
+      width: s.width,
+      minHeight: s.minHeight,
     };
 
     const wrap = (content: React.ReactNode) => (
       <div
         key={node.id}
+        draggable
+        onDragStart={(e) => {
+          e.stopPropagation();
+          setDragNodeId(node.id);
+        }}
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => {
+          e.stopPropagation();
+          if (!dragNodeId || dragNodeId === node.id) return;
+          const dragged = findNode(activePage.nodes, dragNodeId);
+          if (!dragged) return;
+          const without = removeNodeInTree(activePage.nodes, dragNodeId);
+          const idx = without.findIndex((n) => n.id === node.id);
+          if (idx >= 0) {
+            const next = [...without];
+            next.splice(idx, 0, dragged);
+            commitProject({ ...project, pages: project.pages.map((p) => (p.id === activePage.id ? { ...p, nodes: next } : p)) });
+          }
+          setDragNodeId(null);
+        }}
         onClick={(e) => {
           e.stopPropagation();
           setSelectedId(node.id);
@@ -291,9 +315,10 @@ export function WebsiteBuilderUtility() {
           )}
 
           {mode === "code" && (
-            <pre style={{ flex: 1, margin: 0, padding: "16px", overflow: "auto", fontFamily: "ui-monospace, monospace", fontSize: "12px", color: "#e5e5e5" }}>
-              {compiledHtml}
-            </pre>
+            <pre
+              style={{ flex: 1, margin: 0, padding: "16px", overflow: "auto", fontFamily: "ui-monospace, monospace", fontSize: "12px", color: "#e5e5e5", whiteSpace: "pre-wrap" }}
+              dangerouslySetInnerHTML={{ __html: highlightCode(compiledHtml, "html") }}
+            />
           )}
         </div>
 
@@ -309,10 +334,27 @@ export function WebsiteBuilderUtility() {
               {selectedNode.text !== undefined && (
                 <label>Text<textarea rows={2} value={selectedNode.text} onChange={(e) => commitProject({ ...project, pages: project.pages.map((p) => (p.id === activePage.id ? { ...p, nodes: updateNodeInTree(p.nodes, selectedNode.id, (n) => ({ ...n, text: e.target.value })) } : p)) })} style={{ width: "100%", marginTop: "4px", background: "#1c1c1c", color: "#fff", border: "1px solid #303030", borderRadius: "4px", padding: "6px" }} /></label>
               )}
-              <label>Font Size<input type="text" value={selectedNode.style.fontSize ?? ""} onChange={(e) => commitProject({ ...project, pages: project.pages.map((p) => (p.id === activePage.id ? { ...p, nodes: updateNodeInTree(p.nodes, selectedNode.id, (n) => ({ ...n, style: { ...n.style, fontSize: e.target.value } })) } : p)) })} placeholder="e.g. 32px" style={{ width: "100%", marginTop: "4px", background: "#1c1c1c", color: "#fff", border: "1px solid #303030", borderRadius: "4px", padding: "4px 6px" }} /></label>
-              <label>Padding<input type="text" value={selectedNode.style.padding ?? ""} onChange={(e) => commitProject({ ...project, pages: project.pages.map((p) => (p.id === activePage.id ? { ...p, nodes: updateNodeInTree(p.nodes, selectedNode.id, (n) => ({ ...n, style: { ...n.style, padding: e.target.value } })) } : p)) })} placeholder="e.g. 24px 16px" style={{ width: "100%", marginTop: "4px", background: "#1c1c1c", color: "#fff", border: "1px solid #303030", borderRadius: "4px", padding: "4px 6px" }} /></label>
+              {selectedNode.kind === "image" && (
+                <label>Image URL<input type="url" value={selectedNode.src ?? ""} onChange={(e) => commitProject({ ...project, pages: project.pages.map((p) => (p.id === activePage.id ? { ...p, nodes: updateNodeInTree(p.nodes, selectedNode.id, (n) => ({ ...n, src: e.target.value })) } : p)) })} style={{ width: "100%", marginTop: "4px", background: "#1c1c1c", color: "#fff", border: "1px solid #303030", borderRadius: "4px", padding: "4px 6px" }} /></label>
+              )}
+              {selectedNode.kind === "button" && (
+                <label>Link Href<input type="text" value={selectedNode.href ?? ""} onChange={(e) => commitProject({ ...project, pages: project.pages.map((p) => (p.id === activePage.id ? { ...p, nodes: updateNodeInTree(p.nodes, selectedNode.id, (n) => ({ ...n, href: e.target.value })) } : p)) })} style={{ width: "100%", marginTop: "4px", background: "#1c1c1c", color: "#fff", border: "1px solid #303030", borderRadius: "4px", padding: "4px 6px" }} /></label>
+              )}
+              {selectedNode.kind === "grid" && (
+                <label>Columns<input type="number" min={1} max={6} value={selectedNode.style.columns ?? 2} onChange={(e) => commitProject({ ...project, pages: project.pages.map((p) => (p.id === activePage.id ? { ...p, nodes: updateNodeInTree(p.nodes, selectedNode.id, (n) => ({ ...n, style: { ...n.style, columns: Number(e.target.value) || 2 } })) } : p)) })} style={{ width: "100%", marginTop: "4px", background: "#1c1c1c", color: "#fff", border: "1px solid #303030", borderRadius: "4px", padding: "4px 6px" }} /></label>
+              )}
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "6px" }}>
+                <label>Font Size<input type="text" value={selectedNode.style.fontSize ?? ""} onChange={(e) => commitProject({ ...project, pages: project.pages.map((p) => (p.id === activePage.id ? { ...p, nodes: updateNodeInTree(p.nodes, selectedNode.id, (n) => ({ ...n, style: { ...n.style, fontSize: e.target.value } })) } : p)) })} placeholder="32px" style={{ width: "100%", marginTop: "4px", background: "#1c1c1c", color: "#fff", border: "1px solid #303030", borderRadius: "4px", padding: "4px 6px" }} /></label>
+                <label>Weight<select value={selectedNode.style.fontWeight ?? "400"} onChange={(e) => commitProject({ ...project, pages: project.pages.map((p) => (p.id === activePage.id ? { ...p, nodes: updateNodeInTree(p.nodes, selectedNode.id, (n) => ({ ...n, style: { ...n.style, fontWeight: e.target.value } })) } : p)) })} style={{ width: "100%", marginTop: "4px", background: "#1c1c1c", color: "#fff", border: "1px solid #303030", borderRadius: "4px", padding: "4px" }}><option value="400">400</option><option value="500">500</option><option value="600">600</option><option value="700">700</option><option value="800">800</option></select></label>
+              </div>
+              <label>Align<select value={selectedNode.style.textAlign ?? "left"} onChange={(e) => commitProject({ ...project, pages: project.pages.map((p) => (p.id === activePage.id ? { ...p, nodes: updateNodeInTree(p.nodes, selectedNode.id, (n) => ({ ...n, style: { ...n.style, textAlign: e.target.value as "left" | "center" | "right" } })) } : p)) })} style={{ width: "100%", marginTop: "4px", background: "#1c1c1c", color: "#fff", border: "1px solid #303030", borderRadius: "4px", padding: "4px" }}><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></label>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "6px" }}>
+                <label>Width<input type="text" value={selectedNode.style.width ?? ""} onChange={(e) => commitProject({ ...project, pages: project.pages.map((p) => (p.id === activePage.id ? { ...p, nodes: updateNodeInTree(p.nodes, selectedNode.id, (n) => ({ ...n, style: { ...n.style, width: e.target.value } })) } : p)) })} placeholder="auto" style={{ width: "100%", marginTop: "4px", background: "#1c1c1c", color: "#fff", border: "1px solid #303030", borderRadius: "4px", padding: "4px 6px" }} /></label>
+                <label>Min Height<input type="text" value={selectedNode.style.minHeight ?? ""} onChange={(e) => commitProject({ ...project, pages: project.pages.map((p) => (p.id === activePage.id ? { ...p, nodes: updateNodeInTree(p.nodes, selectedNode.id, (n) => ({ ...n, style: { ...n.style, minHeight: e.target.value } })) } : p)) })} placeholder="auto" style={{ width: "100%", marginTop: "4px", background: "#1c1c1c", color: "#fff", border: "1px solid #303030", borderRadius: "4px", padding: "4px 6px" }} /></label>
+              </div>
+              <label>Padding<input type="text" value={selectedNode.style.padding ?? ""} onChange={(e) => commitProject({ ...project, pages: project.pages.map((p) => (p.id === activePage.id ? { ...p, nodes: updateNodeInTree(p.nodes, selectedNode.id, (n) => ({ ...n, style: { ...n.style, padding: e.target.value } })) } : p)) })} placeholder="24px 16px" style={{ width: "100%", marginTop: "4px", background: "#1c1c1c", color: "#fff", border: "1px solid #303030", borderRadius: "4px", padding: "4px 6px" }} /></label>
+              <label>Background (Color or CSS Gradient)<input type="text" value={selectedNode.style.background ?? ""} onChange={(e) => commitProject({ ...project, pages: project.pages.map((p) => (p.id === activePage.id ? { ...p, nodes: updateNodeInTree(p.nodes, selectedNode.id, (n) => ({ ...n, style: { ...n.style, background: e.target.value } })) } : p)) })} placeholder="#ffffff or linear-gradient(...)" style={{ width: "100%", marginTop: "4px", background: "#1c1c1c", color: "#fff", border: "1px solid #303030", borderRadius: "4px", padding: "4px 6px" }} /></label>
               <label>Text Color<input type="color" value={selectedNode.style.color ?? "#171717"} onChange={(e) => commitProject({ ...project, pages: project.pages.map((p) => (p.id === activePage.id ? { ...p, nodes: updateNodeInTree(p.nodes, selectedNode.id, (n) => ({ ...n, style: { ...n.style, color: e.target.value } })) } : p)) })} style={{ display: "block", marginTop: "4px" }} /></label>
-              <label>Background<input type="color" value={selectedNode.style.background && selectedNode.style.background !== "transparent" ? selectedNode.style.background : "#ffffff"} onChange={(e) => commitProject({ ...project, pages: project.pages.map((p) => (p.id === activePage.id ? { ...p, nodes: updateNodeInTree(p.nodes, selectedNode.id, (n) => ({ ...n, style: { ...n.style, background: e.target.value } })) } : p)) })} style={{ display: "block", marginTop: "4px" }} /></label>
             </div>
           ) : rightTab === "design" ? (
             <p style={{ fontSize: "12px", color: "#737373" }}>Select an element on the canvas to inspect its properties.</p>

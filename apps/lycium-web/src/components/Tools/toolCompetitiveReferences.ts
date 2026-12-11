@@ -107,8 +107,14 @@ export const TOOL_COMPETITIVE_REFERENCES: Record<string, CompetitiveReference[]>
     { name: "Spline", url: "https://spline.design/", category: "visual", relevance: "Lightweight web 3D design" },
   ],
   "website-builder": [
-    { name: "Webflow", url: "https://webflow.com/", category: "benchmark", relevance: "Section-based landing page builder and HTML export" },
-    { name: "Framer", url: "https://www.framer.com/", category: "visual", relevance: "Hero, Features, and CTA section composition" },
+    { name: "Base44", url: "https://base44.com/", category: "benchmark", relevance: "Conversational AI website creation, visual edits, and version history" },
+    { name: "Lovable", url: "https://lovable.dev/", category: "workflow", relevance: "Prompt-first full-stack web app generation and iteration" },
+    { name: "Bolt", url: "https://bolt.new/", category: "workflow", relevance: "Browser-native AI + code sandbox development" },
+    { name: "v0", url: "https://v0.app/", category: "visual", relevance: "AI-generated UI components and clean visual composition" },
+    { name: "Webflow", url: "https://webflow.com/", category: "benchmark", relevance: "Element-level visual editing, box model, and responsive breakpoints" },
+    { name: "Framer", url: "https://www.framer.com/", category: "visual", relevance: "Interactive canvas, typography, and modern design system tokens" },
+    { name: "Wix Studio", url: "https://www.wix.com/studio", category: "workflow", relevance: "Responsive grid layouts and breakpoint overrides" },
+    { name: "GrapesJS", url: "https://grapesjs.com/", category: "technical", relevance: "Open-source visual web builder engine reference" },
   ],
   "floor-plan-designer": [
     { name: "Floorplanner", url: "https://floorplanner.com/", category: "benchmark", relevance: "2D room and furniture grid placement" },
