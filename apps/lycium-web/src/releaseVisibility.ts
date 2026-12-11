@@ -1,37 +1,73 @@
-/** Release maturity is deliberately separate from quality scoring. */
+/** Release maturity is deliberately separate from quality assessment. */
 export const RELEASE_STATUSES = ["Internal", "Experimental", "Preview", "Production", "Flagship"] as const;
 export type ReleaseStatus = (typeof RELEASE_STATUSES)[number];
 
+/** Application publication status controls discovery, never authorization. */
+export const APPLICATION_PUBLICATION_STATUSES = ["Incubating", "Experimental", "Beta", "Published", "Featured"] as const;
+export type ApplicationPublicationStatus = (typeof APPLICATION_PUBLICATION_STATUSES)[number];
+export type ApplicationMaturity = "unassessed" | "M0" | "M1" | "M2" | "M3" | "M4" | "M5";
+export type ApplicationQualityDimension =
+  | "functionality" | "reliability" | "visualPolish" | "accessibility"
+  | "mobileUsability" | "performance" | "privacy" | "security";
+export const APPLICATION_QUALITY_DIMENSIONS: readonly ApplicationQualityDimension[] = [
+  "functionality", "reliability", "visualPolish", "accessibility",
+  "mobileUsability", "performance", "privacy", "security",
+];
+
+export type ApplicationQualityProfile = {
+  state: "unassessed" | "assessed";
+  /** Reuses the documented M0-M5 evidence-based maturity framework. */
+  maturity?: ApplicationMaturity;
+  reviewedBy?: "human" | "automated";
+  assessedAt?: string;
+  dimensions?: Partial<Record<ApplicationQualityDimension, {
+    state: "unreviewed" | "meets" | "gap";
+    evidence: string[];
+  }>>;
+  /** Any unresolved critical defect blocks public discovery. */
+  criticalDefects?: string[];
+  /** Deprecated compatibility field; numeric self-ratings never affect visibility. */
+  score?: number;
+  profileId?: string;
+};
+
 export type ReleaseMetadata = {
-  /** Omitted until the subsystem has been reviewed and explicitly classified. */
+  /** Omitted subsystem metadata keeps established discovery behavior unchanged. */
   status?: ReleaseStatus;
-  /** Future quality gate input; it does not currently change release visibility. */
-  qualityProfile?: {
-    state: "unassessed" | "assessed";
-    score?: number;
-    profileId?: string;
-  };
+  /** Existing quality-profile slot, extended with evidence from the M0-M5 framework. */
+  qualityProfile?: ApplicationQualityProfile;
 };
 
-/**
- * Central subsystem classification registry. Keep unreviewed entries absent;
- * this preserves today's discovery defaults until a human reviews maturity.
- */
+export type ApplicationReleaseMetadata = {
+  /** Entries without metadata are grandfathered for compatibility. New entries should explicitly start Incubating. */
+  status?: ApplicationPublicationStatus;
+  qualityProfile?: ApplicationQualityProfile;
+};
+
+export type ApplicationCatalogSurface = "toolsPage" | "search" | "recommendations" | "navigation" | "experimentalCatalog" | "development";
+
+/** Central thresholds; adjust these values as evidence-backed release standards evolve. */
+export const APPLICATION_VISIBILITY_THRESHOLDS: Readonly<Record<Exclude<ApplicationCatalogSurface, "development">, {
+  minimumStatus: ApplicationPublicationStatus;
+  minimumMaturity: Exclude<ApplicationMaturity, "unassessed">;
+  requireAllDimensionEvidence: boolean;
+}>> = {
+  toolsPage: { minimumStatus: "Published", minimumMaturity: "M3", requireAllDimensionEvidence: true },
+  search: { minimumStatus: "Published", minimumMaturity: "M3", requireAllDimensionEvidence: true },
+  recommendations: { minimumStatus: "Published", minimumMaturity: "M3", requireAllDimensionEvidence: true },
+  navigation: { minimumStatus: "Published", minimumMaturity: "M3", requireAllDimensionEvidence: true },
+  experimentalCatalog: { minimumStatus: "Experimental", minimumMaturity: "M0", requireAllDimensionEvidence: false },
+};
+
+/** Explicit overrides for applications undergoing a reviewed release transition. */
+export const APPLICATION_RELEASE_METADATA: Readonly<Record<string, ApplicationReleaseMetadata>> = {};
+
+/** Major product surfaces retain their pre-existing defaults until explicitly reviewed. */
 export const SUBSYSTEM_RELEASE_METADATA: Readonly<Record<string, ReleaseMetadata>> = {
-  // Major product surfaces; intentionally unclassified pending human review.
-  courses: {},
-  library: {},
-  practice: {},
-  assessments: {},
-  tools: {},
-  dashboard: {},
+  courses: {}, library: {}, practice: {}, assessments: {}, tools: {}, dashboard: {},
 };
 
-/**
- * Set NEXT_PUBLIC_LYCIUM_RELEASE_VISIBILITY=all only for local development or
- * an access-controlled preview deployment. This is discovery UI configuration,
- * never an authorization boundary.
- */
+/** Local development only; discovery configuration is not an authorization boundary. */
 export const SHOW_ALL_SUBSYSTEMS = process.env.NEXT_PUBLIC_LYCIUM_RELEASE_VISIBILITY === "all";
 
 export function isReleaseVisible(
@@ -41,7 +77,6 @@ export function isReleaseVisible(
 ): boolean {
   if (showAll) return true;
   const status = metadata[id]?.status;
-  // Temporary legacy behavior until each subsystem is reviewed and classified.
   if (!status) return true;
   return status === "Production" || status === "Flagship";
 }
@@ -53,4 +88,96 @@ export function filterReleaseVisible<T>(
   showAll = SHOW_ALL_SUBSYSTEMS,
 ): T[] {
   return items.filter(item => isReleaseVisible(getId(item), metadata, showAll));
+}
+
+const STATUS_RANK: Readonly<Record<ApplicationPublicationStatus, number>> = {
+  Incubating: 0, Experimental: 1, Beta: 2, Published: 3, Featured: 4,
+};
+const MATURITY_RANK: Readonly<Record<Exclude<ApplicationMaturity, "unassessed">, number>> = {
+  M0: 0, M1: 1, M2: 2, M3: 3, M4: 4, M5: 5,
+};
+
+export function applicationStatus(id: string, metadata: Readonly<Record<string, ApplicationReleaseMetadata>> = APPLICATION_RELEASE_METADATA): ApplicationPublicationStatus {
+  const entry = metadata[id];
+  // Preserve established entries with no assessment; new entries must be explicitly classified.
+  return entry?.status ?? (entry ? "Incubating" : "Published");
+}
+
+function hasCriticalDefects(profile?: ApplicationQualityProfile): boolean {
+  return Boolean(profile?.criticalDefects?.some(defect => defect.trim().length > 0));
+}
+
+function hasEvidenceBackedQuality(profile: ApplicationQualityProfile | undefined, minMaturity: Exclude<ApplicationMaturity, "unassessed">, requireAll: boolean): boolean {
+  if (!profile || profile.state !== "assessed" || profile.reviewedBy !== "human" || !profile.assessedAt || !profile.maturity || profile.maturity === "unassessed") return false;
+  if (MATURITY_RANK[profile.maturity] < MATURITY_RANK[minMaturity]) return false;
+  if (!requireAll) return true;
+  return APPLICATION_QUALITY_DIMENSIONS.every(dimension => {
+    const item = profile.dimensions?.[dimension];
+    return item?.state === "meets" && item.evidence.some(reference => reference.trim().length > 0);
+  });
+}
+
+export function isApplicationVisible(
+  id: string,
+  surface: ApplicationCatalogSurface,
+  metadata: Readonly<Record<string, ApplicationReleaseMetadata>> = APPLICATION_RELEASE_METADATA,
+): boolean {
+  if (surface === "development") return true;
+  const entry = metadata[id];
+  const status = applicationStatus(id, metadata);
+  if (STATUS_RANK[status] < STATUS_RANK[APPLICATION_VISIBILITY_THRESHOLDS[surface].minimumStatus]) return false;
+  // Explicitly identified critical defects block every public-facing surface, including experimental discovery.
+  if (hasCriticalDefects(entry?.qualityProfile)) return false;
+  // Do not withdraw established public applications merely because their assessment is incomplete.
+  if (!entry) return true;
+  const threshold = APPLICATION_VISIBILITY_THRESHOLDS[surface];
+  return hasEvidenceBackedQuality(entry.qualityProfile, threshold.minimumMaturity, threshold.requireAllDimensionEvidence);
+}
+
+export function filterApplications<T>(
+  items: readonly T[],
+  getId: (item: T) => string,
+  surface: ApplicationCatalogSurface,
+  metadata: Readonly<Record<string, ApplicationReleaseMetadata>> = APPLICATION_RELEASE_METADATA,
+): T[] {
+  return items.filter(item => isApplicationVisible(getId(item), surface, metadata));
+}
+
+export type PublicationRecommendation = {
+  currentStatus: ApplicationPublicationStatus;
+  recommendedStatus: ApplicationPublicationStatus;
+  requiresHumanApproval: true;
+  reasons: string[];
+};
+
+/** Recommends (never applies) the highest maturity-aligned status supported by reviewed evidence. */
+export function getPublicationRecommendation(
+  id: string,
+  metadata: Readonly<Record<string, ApplicationReleaseMetadata>> = APPLICATION_RELEASE_METADATA,
+): PublicationRecommendation {
+  const currentStatus = applicationStatus(id, metadata);
+  const profile = metadata[id]?.qualityProfile;
+  const reasons: string[] = [];
+  if (!profile || profile.state !== "assessed" || profile.reviewedBy !== "human") reasons.push("Requires a human-reviewed quality assessment.");
+  if (hasCriticalDefects(profile)) reasons.push("Resolve critical defects before public publication.");
+  for (const dimension of APPLICATION_QUALITY_DIMENSIONS) {
+    const evidence = profile?.dimensions?.[dimension];
+    if (evidence?.state !== "meets" || !evidence.evidence.some(reference => reference.trim())) {
+      reasons.push(`Add passing evidence for ${dimension}.`);
+    }
+  }
+  if (!profile?.assessedAt) reasons.push("Record the assessment date and supporting evidence.");
+  if (reasons.length) return { currentStatus, recommendedStatus: currentStatus, requiresHumanApproval: true, reasons };
+  const maturity = profile?.maturity;
+  const target: ApplicationPublicationStatus = maturity === "M5" || maturity === "M4" ? "Featured"
+    : maturity === "M3" ? "Published" : maturity === "M2" ? "Beta"
+      : maturity === "M1" ? "Experimental" : "Incubating";
+  return {
+    currentStatus,
+    recommendedStatus: STATUS_RANK[target] > STATUS_RANK[currentStatus] ? target : currentStatus,
+    requiresHumanApproval: true,
+    reasons: STATUS_RANK[target] > STATUS_RANK[currentStatus]
+      ? [`Evidence supports ${target}; a reviewer must approve the publication change.`]
+      : [`Current ${currentStatus} status is consistent with the reviewed maturity.`],
+  };
 }

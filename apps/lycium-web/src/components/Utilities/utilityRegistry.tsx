@@ -39,7 +39,7 @@ import { ColorContrastUtility } from "./ColorContrastUtility";
 import { ImageRedactorUtility } from "./ImageRedactorUtility";
 import { PdfOrganizerUtility } from "./PdfOrganizerUtility";
 import { QrGeneratorUtility } from "./QrGeneratorUtility";
-import { BookOpen, CheckSquare, Code2, FileSpreadsheet, FileText, KeyRound, PenTool, Video } from "lucide-react";
+import { BookOpen, CheckSquare, Clock, Code2, FileSpreadsheet, FileText, KeyRound, PenTool, Sparkles, Type, Video } from "lucide-react";
 import { SqlScratchpadUtility } from "./SqlScratchpadUtility";
 import { PasswordGeneratorUtility } from "./PasswordGeneratorUtility";
 import { DecisionMatrixUtility } from "./DecisionMatrixUtility";
@@ -57,6 +57,19 @@ import { ReadingTrackerUtility } from "./ReadingTrackerUtility";
 import { TextExpanderUtility } from "./TextExpanderUtility";
 import { DailyJournalUtility } from "./DailyJournalUtility";
 import { DevEncodingUtility } from "./DevEncodingUtility";
+import { RoutineBuilderUtility } from "./RoutineBuilderUtility";
+import { MealPlannerUtility } from "./MealPlannerUtility";
+import { InvoiceStudioUtility } from "./InvoiceStudioUtility";
+import { TextDiffUtility } from "./TextDiffUtility";
+import { DesignHelpersUtility } from "./DesignHelpersUtility";
+import { FileChecksumUtility } from "./FileChecksumUtility";
+import { ImageConverterUtility } from "./ImageConverterUtility";
+import { CronBuilderUtility } from "./CronBuilderUtility";
+import { TextToolsUtility } from "./TextToolsUtility";
+import { DiceSimulatorUtility } from "./DiceSimulatorUtility";
+import { ScreenshotStudioUtility } from "./ScreenshotStudioUtility";
+import { PdfImageConverterUtility } from "./PdfImageConverterUtility";
+import { ChartBuilderUtility } from "./ChartBuilderUtility";
 
 export type UtilityComponentProps = {
   initialInput?: string;
@@ -174,6 +187,19 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "text-expander", name: "Text Expander", description: "Create, search, and copy reusable text snippets and email templates locally.", subject: "Study & Teaching", route: "/utilities/text-expander", icon: FileText, component: TextExpanderUtility, recommendations: ["writing-clarity"] },
   { id: "daily-journal", name: "Daily Journal", description: "Write daily reflection entries with optional prompts, stored locally by date.", subject: "Study & Teaching", route: "/utilities/daily-journal", icon: BookOpen, component: DailyJournalUtility, recommendations: ["planner"] },
   { id: "dev-encoding", name: "UUID, Base64 & Timestamp Suite", description: "Generate UUID v4s, encode/decode Base64 and URLs, and convert Unix timestamps.", subject: "General", route: "/utilities/dev-encoding", icon: Code2, component: DevEncodingUtility, recommendations: ["json-studio"] },
+  { id: "routine-builder", name: "Routine Builder", description: "Build reusable morning, study, and evening routines with step durations.", subject: "Study & Teaching", route: "/utilities/routine-builder", icon: CheckSquare, component: RoutineBuilderUtility, recommendations: ["pomodoro", "planner"] },
+  { id: "meal-planner", name: "Meal & Grocery Planner", description: "Plan weekly meals and manage your grocery checklist locally.", subject: "General", route: "/utilities/meal-planner", icon: CheckSquare, component: MealPlannerUtility, recommendations: ["checklist-builder"] },
+  { id: "invoice-studio", name: "Invoice Studio", description: "Create clean invoices with line items, tax calculation, and print-to-PDF export.", subject: "Business & Finance", route: "/utilities/invoice-studio", tileSize: "standard", icon: FileSpreadsheet, component: InvoiceStudioUtility, recommendations: ["expense-splitter"] },
+  { id: "text-diff", name: "Text Diff Checker", description: "Compare two text blocks line-by-line to spot additions and edits locally.", subject: "General", route: "/utilities/text-diff", icon: FileText, component: TextDiffUtility, recommendations: ["writing-clarity"] },
+  { id: "design-helpers", name: "Aspect Ratio & CSS Shadow Studio", description: "Calculate aspect ratios and generate copyable CSS box-shadow rules.", subject: "General", route: "/utilities/design-helpers", icon: Code2, component: DesignHelpersUtility, recommendations: ["color-contrast-studio"] },
+  { id: "file-checksum", name: "File Checksum Calculator", description: "Compute SHA-256, SHA-512, and SHA-1 hashes locally using Web Crypto.", subject: "General", route: "/utilities/file-checksum", icon: KeyRound, component: FileChecksumUtility, recommendations: ["password-generator"] },
+  { id: "image-converter", name: "Image Compressor & Converter", description: "Resize, compress, and convert PNG, JPEG, and WebP images locally in your browser.", subject: "General", route: "/utilities/image-converter", icon: Crop, component: ImageConverterUtility, recommendations: ["image-redactor"] },
+  { id: "cron-builder", name: "Cron Expression Builder", description: "Build and copy 5-field cron schedules with common presets.", subject: "General", route: "/utilities/cron-builder", icon: Clock, component: CronBuilderUtility, recommendations: ["dev-encoding"] },
+  { id: "text-tools", name: "Text Case, Sort & Deduplicator", description: "Convert text case, sort lines alphabetically, and remove duplicates.", subject: "General", route: "/utilities/text-tools", icon: Type, component: TextToolsUtility, recommendations: ["text-diff"] },
+  { id: "dice-simulator", name: "Dice & Probability Simulator", description: "Roll multi-sided dice (d4–d100) and inspect totals locally.", subject: "General", route: "/utilities/dice-simulator", icon: Sparkles, component: DiceSimulatorUtility, recommendations: ["random-picker"] },
+  { id: "screenshot-studio", name: "Screenshot Studio", description: "Frame screenshots with gradient backgrounds, padding, rounded corners, and shadows.", subject: "Study & Teaching", route: "/utilities/screenshot-studio", tileSize: "standard", icon: Crop, component: ScreenshotStudioUtility, recommendations: ["image-redactor", "image-converter"] },
+  { id: "pdf-image-converter", name: "PDF to Image & Image to PDF", description: "Render PDF pages to PNG images or combine PNG/JPEG images into a PDF locally.", subject: "Study & Teaching", route: "/utilities/pdf-image-converter", tileSize: "standard", icon: FileStack, component: PdfImageConverterUtility, recommendations: ["pdf-organizer"] },
+  { id: "chart-builder", name: "Interactive Chart Builder", description: "Turn CSV data into customizable bar and line charts with SVG export.", subject: "Data & Analysis", route: "/utilities/chart-builder", tileSize: "standard", icon: Activity, component: ChartBuilderUtility, recommendations: ["orvane", "csv-json"] },
 ];
 
 export function getUtility(id: string): UtilityEntry | undefined {

@@ -11,6 +11,7 @@ import SpeechReadingAids from "./SpeechReadingAids";
 import SpeechSectionList from "./SpeechSectionList";
 import SpeechStudioSidebar from "./SpeechStudioSidebar";
 import SpeechStudioTransport from "./SpeechStudioTransport";
+import SpeechWaveform from "../Tools/SpeechWaveform";
 import "./textToSpeechReader.css";
 
 export function TextToSpeechReaderUtility() {
@@ -113,13 +114,13 @@ export function TextToSpeechReaderUtility() {
             )}
           </div>
         </header>
-        <p className="tts-intro">Turn your writing into natural speech. Your text and audio stay in this browser.</p>
+        <div className="tts-document-heading"><h2>Untitled script</h2><span className="tts-local-badge"><span /> Private, on-device speech synthesis</span></div>
 
         <div className={`tts-layout${settings.sidebarOpen ? "" : " is-sidebar-collapsed"}`}>
           <section className="tts-main-column" aria-label="Script editor workspace">
             <div className="tts-panel tts-editor-panel">
               <div className="tts-panel-heading">
-                <div><h3>Script editor</h3><p>Edit paragraphs independently and regenerate only what changed.</p></div>
+                <div><h3>Script</h3><p>Write or paste the text you want to hear.</p></div>
                 <button type="button" className="tts-quiet-button" onClick={() => handleTextChange("")} disabled={!settings.text && !sections.length}>
                   <X size={15} aria-hidden="true" />Clear
                 </button>
@@ -140,7 +141,9 @@ export function TextToSpeechReaderUtility() {
               </div>
             </div>
 
-            <SpeechSectionList
+            <details className="tts-section-navigation">
+              <summary>Sections and regeneration <span>{sections.length} sections · {session.readyCount} ready</span></summary>
+              <SpeechSectionList
               sections={sections}
               selectedIds={selectedIdSet}
               activeSectionIndex={session.currentSegment?.sectionIndex ?? -1}
@@ -152,7 +155,8 @@ export function TextToSpeechReaderUtility() {
               onRegenerateSelected={() => void session.runGeneration(sections.flatMap((s, idx) => (selectedIdSet.has(s.id) ? [idx] : [])))}
               onRegenerateSection={idx => void session.runGeneration([idx])}
               onPlaySection={idx => session.seekToTime(sectionStartDurationSeconds(sections, idx), true)}
-            />
+              />
+            </details>
           </section>
 
           {settings.sidebarOpen && (
@@ -180,6 +184,10 @@ export function TextToSpeechReaderUtility() {
               onSettingInvalidateChange={session.applySettingInvalidation}
               onUpdateSettings={session.updateSettings}
               onPreviewVoice={() => void session.previewSelectedVoice()}
+              onReadAloud={() => {
+                session.playGenerated();
+                if (!session.allReady) void session.runGeneration();
+              }}
               onGeneratePending={() => void session.runGeneration()}
               onCancelGeneration={session.cancelGeneration}
               onModelUnloaded={() => { session.stopAudio(); session.setStatus("Speech model unloaded to free device memory. Generated audio is kept."); }}
@@ -210,6 +218,7 @@ export function TextToSpeechReaderUtility() {
           {session.status || (session.isGenerating ? `Generating ${session.readyCount} of ${segments.length} segments…` : session.failedCount ? "Generation paused after an error; completed sections stay ready." : session.allReady ? "Audio ready for playback and export." : "Ready when you are.")}
         </p>
 
+        <SpeechWaveform segments={segments} elapsedSeconds={currentProgress} />
         <SpeechStudioTransport
           audioRef={session.audioRef}
           expectedSeek={session.expectedSeek}

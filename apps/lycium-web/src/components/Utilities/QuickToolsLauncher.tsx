@@ -7,13 +7,13 @@ import { createPortal } from "react-dom";
 import { ArrowLeft, Grip, Search, Settings2, X } from "lucide-react";
 import ToolOpenInNewTab from "../Tools/ToolOpenInNewTab";
 import { UTILITY_REGISTRY, getContextualUtilityIds, getUtility } from "./utilityRegistry";
-import { filterReleaseVisible, isReleaseVisible } from "../../releaseVisibility";
+import { filterApplications, isApplicationVisible, isReleaseVisible } from "../../releaseVisibility";
 import { DEFAULT_QUICK_TOOLS_PREFERENCES, orderQuickTools, readQuickToolsPreferences, recordQuickToolUse, writeQuickToolsPreferences, type QuickToolsPreferences } from "./quickToolsPreferences";
 import PinnedUtilitiesControl from "./PinnedUtilitiesControl";
 import type { UnitCategory } from "./utilityModel";
 
 type Props = { recommendations?: string[]; initialUtilityId?: string; initialInput?: string; initialCategory?: UnitCategory; onResult?: (value: string) => void; className?: string };
-const DISCOVERABLE_UTILITY_REGISTRY = isReleaseVisible("tools") ? filterReleaseVisible(UTILITY_REGISTRY, item => item.id) : [];
+const DISCOVERABLE_UTILITY_REGISTRY = isReleaseVisible("tools") ? filterApplications(UTILITY_REGISTRY, item => item.id, "navigation") : [];
 const utilityIds = DISCOVERABLE_UTILITY_REGISTRY.map(item => item.id);
 const labelForMode: Record<QuickToolsPreferences["displayMode"], string> = { hybrid: "Hybrid", pinned: "Pinned", recent: "Recently used", frequent: "Frequently used" };
 
@@ -86,10 +86,10 @@ export default function QuickToolsLauncher({ recommendations = [], initialUtilit
   const close = () => { setOpen(false); setActiveUtilityId(null); setCustomizing(false); setQuery(""); triggerRef.current?.focus({ preventScroll: true }); };
   const activeUtility = activeUtilityId ? DISCOVERABLE_UTILITY_REGISTRY.find(item => item.id === activeUtilityId) : undefined;
   const subjects = useMemo(() => ["All", ...new Set(DISCOVERABLE_UTILITY_REGISTRY.map(item => item.subject))], []);
-  const matching = useMemo(() => DISCOVERABLE_UTILITY_REGISTRY.filter(item => (subject === "All" || item.subject === subject) && (!query.trim() || `${item.name} ${item.description} ${item.subject}`.toLowerCase().includes(query.trim().toLowerCase()))), [query, subject]);
+  const matching = useMemo(() => DISCOVERABLE_UTILITY_REGISTRY.filter(item => isApplicationVisible(item.id, query.trim() ? "search" : "navigation") && (subject === "All" || item.subject === subject) && (!query.trim() || `${item.name} ${item.description} ${item.subject}`.toLowerCase().includes(query.trim().toLowerCase()))), [query, subject]);
   const matchingIds = new Set(matching.map(item => item.id));
   const matchesUtility = (item: (typeof UTILITY_REGISTRY)[number] | undefined): item is (typeof UTILITY_REGISTRY)[number] => Boolean(item && matchingIds.has(item.id));
-  const contextualRecommendations = recommendations.length ? recommendations : getContextualRecommendations(pathname ?? "");
+  const contextualRecommendations = (recommendations.length ? recommendations : getContextualRecommendations(pathname ?? "")).filter(id => isApplicationVisible(id, "recommendations"));
   const contextualOrder = orderQuickTools(DISCOVERABLE_UTILITY_REGISTRY.map(item => item.id), preferences, contextualRecommendations);
   const entries = contextualOrder.filter(id => matchingIds.has(id)).map(getUtility).filter(matchesUtility);
   const remaining = matching.filter(item => !contextualOrder.includes(item.id));
