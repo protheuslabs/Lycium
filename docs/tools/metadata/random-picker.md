@@ -6,7 +6,7 @@ subject: "Study & Teaching"
 route: /utilities/random-picker
 priority: high
 review_status: cataloged-implementation-review-pending
-last_substantive_review: not-recorded
+last_substantive_review: 2026-12-12
 ---
 
 # Random Picker
@@ -65,3 +65,5 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 ## 2026-12-12 improvement pass
 
 Large lists use a truthful list-only draw instead of attributing an off-wheel result to a truncated wheel. Without-replacement draws now expose an ordered history until reset. Inputs and results remain transient and local. Next: keyboard and assistive-technology evaluation of the full draw sequence; parity unassessed.
+
+Verification: standalone and Quick Tools on desktop Chromium/light and Pixel 7 Chromium/dark; TypeScript and static export passed. This is scoped workflow evidence, not an independent maturity evaluation.

@@ -6,7 +6,7 @@ subject: "Business & Finance"
 route: /utilities/subscription-budget
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-09
+last_substantive_review: 2026-12-12
 ---
 
 # Subscription and Work-Hours Audit
@@ -38,3 +38,5 @@ Verify responsive mobile cards and local storage reload persistence in Chromium.
 ## 2026-12-12 improvement pass
 
 Existing subscriptions can be edited without losing Keep/Cut state. A deliberately cleared ledger stays empty after reload instead of restoring tutorial items. Storage remains local, without a bank connection. Next: export and billing-date research; parity unassessed.
+
+Verification: standalone and Quick Tools on desktop Chromium/light and Pixel 7 Chromium/dark; TypeScript and static export passed. This is scoped workflow evidence, not an independent maturity evaluation.

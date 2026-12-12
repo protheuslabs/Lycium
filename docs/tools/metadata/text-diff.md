@@ -19,3 +19,5 @@ last_substantive_review: 2026-12-12
 ## 2026-12-12 improvement pass
 
 Line alignment distinguishes real additions/deletions from unchanged text that shifted position. Named changes, separate original/modified line numbers, counts and a changes-only view convey results without relying on color. The bounded exact matcher reports oversized comparisons rather than freezing or guessing. All text stays in memory on this device; no network, storage, or export added. Next: independent accessibility and mobile review, word-level highlights, and large-document performance. Competitive maturity unassessed.
+
+Verification: standalone and Quick Tools on desktop Chromium/light and Pixel 7 Chromium/dark; TypeScript and static export passed. This is scoped workflow evidence, not an independent maturity evaluation.
