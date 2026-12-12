@@ -10,20 +10,14 @@ Open Textbook Library is currently exposed by a JavaScript adapter; inspect its 
 node scripts/library/providers/open_textbook_library.mjs --help
 ```
 
-Fetch one OAPEN page (the adapter applies 15 MB response caps, provider-identifying UA, a 45-second timeout, bounded retry/backoff, and one second between requests):
+Fetch a bounded OAPEN tranche (the adapter applies 15 MB response caps, provider-identifying UA, a 45-second timeout, bounded retry/backoff, and one second between pages):
 
 ```sh
 python3 scripts/library/providers/oapen.py \
-  --out scripts/library/candidate-batches/oapen-page-1.json --limit 100 --max-pages 1
+  --out scripts/library/candidate-batches/oapen-500.json --limit 500 --max-pages 5
 ```
 
-Resume using the `nextResumptionToken` from that manifest:
-
-```sh
-python3 scripts/library/providers/oapen.py \
-  --out scripts/library/candidate-batches/oapen-page-2.json --limit 100 --max-pages 1 \
-  --resumption-token '<token>'
-```
+OAPEN continuation tokens worked when followed inside a single adapter run, but a token saved from a prior run later returned `noRecordsMatch`. Treat cross-run token continuation as best-effort, not durable. Prefer bounded multi-page runs. If a saved token is rejected, start a fresh bounded run and rely on queue reconciliation to avoid repeat work; retain the failed token and error in the run log.
 
 The OAPEN adapter consumes the documented `xoai` OAI-PMH book set, not the very large full JSON export. It only records HTTPS original PDF/EPUB links; it does not download binaries.
 
