@@ -48,8 +48,15 @@ const checks: Record<string, (tool: Locator) => Promise<void>> = {
     const hour=tool.getByRole("spinbutton",{name:/Availability start hour for Alex/});
     await hour.fill("");
     await expect(tool.getByRole("alert")).toContainText("whole availability hours");
+    await expect(tool.getByText(/eligible hourly start time/)).toHaveCount(0);
     await hour.fill("9");
     await expect(tool.getByRole("alert")).toHaveCount(0);
+    const endHour=tool.getByRole("spinbutton",{name:/Availability end hour for Alex/});
+    await endHour.fill("24");
+    await expect(tool.getByRole("alert")).toContainText("whole availability hours");
+    await endHour.fill("20");
+    await expect(tool.getByRole("alert")).toHaveCount(0);
+    await expect(tool.getByText(/eligible hourly start time/).first()).toBeVisible();
   },
   "text-diff": async tool => {
     await tool.getByRole("textbox",{name:"Original"}).fill("Alpha\nBeta\nGamma");

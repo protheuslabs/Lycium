@@ -28,6 +28,10 @@ export function TimezoneOverlapUtility() {
     setMembers(curr => [...curr, { id: `p${Date.now()}`, label: `Member ${curr.length + 1}`, timeZone: "Asia/Tokyo", startHour: 9, endHour: 21 }]);
   };
 
+  const updateHour = (id: string, field: "startHour" | "endHour", value: number) => {
+    setMembers(curr => curr.map(member => member.id === id ? { ...member, [field]: value } : member));
+  };
+
   const copyWindow = async (lines: string[]) => {
     try {
       await navigator.clipboard.writeText(`Mutual meeting times (${dateIso} UTC; hourly start times):\n${lines.join("\n")}`);
@@ -66,9 +70,9 @@ export function TimezoneOverlapUtility() {
             </select>
             <label style={{ fontSize: ".75rem" }}>
               Awake:
-              <input type="number" min={0} max={23} aria-label={`Availability start hour for ${person.label}`} value={Number.isNaN(person.startHour) ? "" : person.startHour} onChange={e => setMembers(curr => curr.map(m => (m.id === person.id ? { ...m, startHour: e.currentTarget.valueAsNumber } : m)))} style={{ width: 46, marginLeft: 4 }} />
+              <input type="number" min={0} max={23} aria-label={`Availability start hour for ${person.label}`} value={Number.isNaN(person.startHour) ? "" : person.startHour} onChange={e => updateHour(person.id, "startHour", e.currentTarget.valueAsNumber)} style={{ width: 46, marginLeft: 4 }} />
               –
-              <input type="number" min={0} max={23} aria-label={`Availability end hour for ${person.label}`} value={Number.isNaN(person.endHour) ? "" : person.endHour} onChange={e => setMembers(curr => curr.map(m => (m.id === person.id ? { ...m, endHour: e.currentTarget.valueAsNumber } : m)))} style={{ width: 46, marginLeft: 4 }} />
+              <input type="number" min={0} max={23} aria-label={`Availability end hour for ${person.label}`} value={Number.isNaN(person.endHour) ? "" : person.endHour} onChange={e => updateHour(person.id, "endHour", e.currentTarget.valueAsNumber)} style={{ width: 46, marginLeft: 4 }} />
             </label>
             {members.length > 2 && (
               <button type="button" className="utility-chip" onClick={() => setMembers(curr => curr.filter(m => m.id !== person.id))}>Remove</button>
