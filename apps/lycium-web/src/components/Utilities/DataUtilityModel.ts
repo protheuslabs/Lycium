@@ -53,13 +53,14 @@ export function parseCsv(text: string): string[][] {
       else cell += char;
     } else if (char === '"' && !cell && !closed) quoted = true;
     else if (char === "," || char === "\n" || char === "\r") {
-      row.push(cell); cell = ""; closed = false;
+      row.push(cell); cell = "";
       if (char !== ",") {
         if (char === "\r" && source[i + 1] === "\n") i++;
-        if (row.some(value => value.length)) rows.push(row);
+        if (row.length > 1 || closed || row[0].length > 0) rows.push(row);
         row = [];
         if (rows.length > MAX_ROWS + 1) throw new Error(`CSV is limited to ${MAX_ROWS} data rows.`);
       }
+      closed = false;
     } else {
       if (closed && !/\s/.test(char)) throw new Error("Unexpected text after a quoted CSV cell.");
       cell += char;
@@ -67,7 +68,7 @@ export function parseCsv(text: string): string[][] {
   }
   if (quoted) throw new Error("CSV contains an unclosed quoted cell.");
   row.push(cell);
-  if (row.some(value => value.length)) rows.push(row);
+  if (row.length > 1 || closed || row[0].length > 0) rows.push(row);
   if (!rows.length || rows.length > MAX_ROWS + 1) throw new Error(`Enter a CSV table with 1 to ${MAX_ROWS} data rows.`);
   const width = rows[0].length;
   if (!width || width > MAX_COLUMNS || rows.some(record => record.length !== width)) throw new Error(`CSV rows must have the same 1 to ${MAX_COLUMNS} columns.`);
@@ -92,8 +93,15 @@ export function jsonToCsv(text: string): string {
   const value: unknown = JSON.parse(text);
   if (!Array.isArray(value) || !value.length || value.length > MAX_ROWS || value.some(row => !row || typeof row !== "object" || Array.isArray(row))) throw new Error(`JSON must be an array of 1 to ${MAX_ROWS} objects.`);
   const keys = Object.keys(value[0] as Record<string, unknown>);
-  if (!keys.length || keys.length > MAX_COLUMNS || value.some(row => JSON.stringify(Object.keys(row as object)) !== JSON.stringify(keys))) throw new Error("Every object must have the same 1 to 100 properties in the same order.");
-  return [keys.map(csvCell).join(","), ...value.map(row => keys.map(key => csvCell((row as Record<string, unknown>)[key])).join(","))].join("\r\n");
+  if (!keys.length || keys.length > MAX_COLUMNS || value.some(row =>
+    Object.keys(row).length !== keys.length || keys.some(key => !Object.hasOwn(row, key))
+  )) throw new Error("Every object must have the same 1 to 100 properties.");
+  const csvRows = value.map(row => {
+    const record = keys.map(key => csvCell((row as Record<string, unknown>)[key])).join(",");
+    // A sole empty field needs quotes to distinguish it from a blank line.
+    return record || '""';
+  });
+  return [keys.map(csvCell).join(","), ...csvRows].join("\r\n");
 }
 
 function seedNumber(seed: string): number {
