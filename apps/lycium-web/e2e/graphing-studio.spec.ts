@@ -108,8 +108,8 @@ async function openDisclosure(page: Page, selector: string) {
 }
 
 async function importDataset(page: Page, csv: string) {
-  await page.getByLabel("Add graph element").click();
-  await page.getByRole("button", { name: "Data table", exact: true }).click();
+  await openDisclosure(page, ".graph-add-menu");
+  await page.locator(".graph-add-menu[open] .graph-add-menu-options").getByRole("button", { name: "Data table", exact: true }).click();
   await page.getByLabel("Choose dataset CSV").setInputFiles({ name: "measurements.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
   const imported = page.getByRole("region", { name: "Dataset 2" });
   await expect(imported).toBeAttached();
