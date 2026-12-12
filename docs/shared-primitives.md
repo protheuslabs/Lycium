@@ -64,6 +64,16 @@ Substantial shared primitives must remain:
 - **Tests:** Utility domain/chart model tests + `blackboardShapeRecognition.test.ts`, `slideshowModel.test.ts`
 - **Known limits:** Image Canvas redaction re-encodes raster output (stripping EXIF metadata intentionally) rather than layered non-destructive vector PDF overlays.
 
+### `SVC-10` — Validated 3D Scene Document and WebGL Viewport
+- **Location:** `apps/lycium-web/src/components/Utilities/threeDStudioModel.ts`, `threeDStudioRuntime.ts`, `threeDStudioStorage.ts`, `threeDStudioInterchange.ts`, and `ThreeDStudioViewport.tsx`
+- **API:** Versioned `lycium-3d-scene` document; validated deterministic scene commands; headless `threeDStudioAgentApi.inspect/select/execute/transaction`; lazy Three.js viewport runtime; local IndexedDB scene repository; GLTF/GLB, OBJ, STL, and native scene import/export.
+- **Consumers:** 3D Studio first; future scene-based educational visualizations may consume its interchange and viewport pieces when their document semantics match.
+- **Dependencies:** `three@0.187.0` and `@types/three@0.187.0`; Three.js core plus official OrbitControls, TransformControls, GLTF/OBJ/STL loaders and exporters (MIT).
+- **Runtime:** Client-only WebGL, dynamically loaded from the static-export-compatible utility route. Serializable scene documents remain authoritative; Three.js objects are disposable runtime projections. Browser project persistence uses IndexedDB.
+- **Coordinate contract:** Right-handed, Y-up coordinates; scene dimensions use meters. Interchange adapters convert or explicitly warn when a source format has no unit metadata.
+- **Tests:** `apps/lycium-web/src/components/Utilities/threeDStudioModel.test.ts`; `apps/lycium-web/e2e/three-d-studio.spec.ts`.
+- **Known limits:** This is a creative polygon-mesh foundation, not a CAD kernel. Current topology commands provide simple face extrusion/subdivision/deletion and vertex movement; robust bevel/inset, boolean operations, UVs, textures, rigging, and animation are deferred. CAD must maintain exact B-rep and parametric feature state separately; a tessellated mesh is only its display/export representation.
+
 ---
 
 ## Approved & Queued Shared Primitives (Implementation Roadmap Order)
