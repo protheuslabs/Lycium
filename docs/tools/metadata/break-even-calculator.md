@@ -5,8 +5,8 @@ classification: utility
 subject: "Business & Finance"
 route: /utilities/break-even-calculator
 priority: standard
-review_status: cataloged-implementation-review-pending
-last_substantive_review: not-recorded
+review_status: reviewed
+last_substantive_review: 2026-12-09
 ---
 
 # Break-even Calculator
@@ -21,12 +21,12 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 
 ## External references
 
-- [Calculator.net](https://www.calculator.net/) — Study a broad, free calculator directory; compare focused task entry, explanatory assumptions, results, and related-tool navigation. Do not copy its code or descriptive text.
+- [Shopify Break-even Calculator](https://www.shopify.com/tools/break-even-calculator) — Competitive benchmark, reviewed 2026-12-09. Accepts fixed cost, order value and variable cost; groups whole orders, revenue needed, and profit per order as key metrics, separate from the cost/revenue chart. Lycium can keep the chart's continuous intersection while aligning the actionable revenue with whole-unit sales.
+- [Clyro Break-even Calculator](https://www.clyro.com/free-tools/break-even-calculator) — Workflow reference, reviewed 2026-12-09. Calculates whole units, revenue and contribution; a worked example connects per-unit contribution to units rounded up and revenue at that count. Lycium can show the same arithmetic relationship without adopting seller-specific fee assumptions.
 
 ## Verified baseline
 
-- Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.
-- Current implementation strengths, user-facing limitations, persistence details, and candidate code changes have not yet been individually audited; do not infer a defect from this pending status.
+- With fixed costs of $1,000, unit cost of $4, and price of $10, the previous result showed 167 units but $1,666.67 revenue (the fractional intersection). Clearing fixed costs also silently calculated a zero-cost scenario. The calculator now reports $1,670 revenue at 167 sales and $6 contribution per unit. It also calculates whole-unit thresholds in integer cents when amounts are cent-exact, avoiding a spurious extra sale. It waits for all inputs before showing results or the chart.
 
 ## Candidate first-pass improvement
 
@@ -40,6 +40,8 @@ Check whether rate period, timing convention, and calculation assumptions are ex
 
 ## Existing test coverage
 
+- `apps/lycium-web/e2e/finance-utility-results.spec.ts`
+- `apps/lycium-web/src/components/Utilities/FinanceUtilityModel.test.ts`
 - `apps/lycium-web/e2e/chemistry-utilities.spec.ts`
 - `apps/lycium-web/e2e/quick-tools.spec.ts`
 
@@ -47,11 +49,11 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 ## Improvement history
 
-No per-tool history was reconstructed before this metadata baseline. Record only meaningful, verified improvements here; include date, problem, evidence/reference, verification, remaining limit, and next candidate.
+- 2026-12-09 — Matched the sales target and revenue basis using the Shopify and Clyro workflows, and stopped treating missing values as zero. The continuous intersection stays marked on the chart. Verified with finance model and standalone/Quick Tools browser checks. No maturity level assigned.
 
 ## Next review
 
-Inspect the actual desktop and mobile tool, light and dark themes, primary interaction, direct route, embedded/Quick Tools presentation when applicable, persistence, accessibility, and existing tests. Choose one bounded improvement only when evidence supports it.
+Check chart marker placement when break-even is at the origin or near an edge; review familiar examples involving fractional-cent unit costs.
 
 ## Competitive refinement candidates — first cycle
 

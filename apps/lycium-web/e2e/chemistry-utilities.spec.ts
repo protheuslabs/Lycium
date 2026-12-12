@@ -350,7 +350,8 @@ test("finance utilities project balances, loan payments, margins, break-even, an
   await page.getByLabel("Calculation").selectOption("target");
   await expect(page.locator(".utility-chem-result output")).toHaveText("Required price $125.00 · Profit $25.00");
   await page.getByLabel("Target margin (%)").fill("100");
-  await expect(page.getByRole("alert")).toContainText("up to (but not including) 100%");
+  const marginUtility = page.getByRole("region", { name: "Profit Margin and Markup Calculator", exact: true });
+  await expect(marginUtility.getByRole("alert")).toContainText("up to (but not including) 100%");
   await page.goto("/Lycium/utilities/net-present-value");
   await expect(page.locator(".utility-chem-result output")).toHaveText("$17.63 NPV");
 });

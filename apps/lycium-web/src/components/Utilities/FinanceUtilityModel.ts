@@ -25,9 +25,20 @@ export function calculateLoan(principal: number, annualRatePercent: number, term
 
 export function calculateBreakEven(fixedCosts: number, variableCostPerUnit: number, pricePerUnit: number) {
   if (![fixedCosts, variableCostPerUnit, pricePerUnit].every(Number.isFinite) || fixedCosts < 0 || variableCostPerUnit < 0 || pricePerUnit <= variableCostPerUnit) throw new Error("Fixed and variable costs must be nonnegative, and selling price must exceed variable cost.");
-  const units = fixedCosts / (pricePerUnit - variableCostPerUnit);
-  if (!Number.isFinite(units)) throw new Error("The break-even quantity is outside the supported range.");
-  return { units, wholeUnits: Math.ceil(units), revenue: units * pricePerUnit };
+  // For ordinary currency inputs, subtract integer cents before rounding sales up.
+  // This avoids reporting four sales for a $0.30 cost at $0.10 contribution.
+  const toSafeCents = (amount: number) => {
+    const cents = Math.round(amount * 100);
+    return Number.isSafeInteger(cents) && cents / 100 === amount ? cents : null;
+  };
+  const fixedCents = toSafeCents(fixedCosts), variableCents = toSafeCents(variableCostPerUnit), priceCents = toSafeCents(pricePerUnit);
+  const contributionCents = priceCents !== null && variableCents !== null ? priceCents - variableCents : null;
+  const contributionPerUnit = contributionCents === null ? pricePerUnit - variableCostPerUnit : contributionCents / 100;
+  const units = fixedCents !== null && contributionCents !== null ? fixedCents / contributionCents : fixedCosts / contributionPerUnit;
+  const wholeUnits = Math.ceil(units);
+  const wholeUnitRevenue = wholeUnits * pricePerUnit;
+  if (!Number.isSafeInteger(wholeUnits) || !Number.isFinite(wholeUnitRevenue)) throw new Error("The break-even result is outside the supported range.");
+  return { units, wholeUnits, wholeUnitRevenue, contributionPerUnit };
 }
 
 export function calculateMarginAndMarkup(revenue: number, cost: number) {
