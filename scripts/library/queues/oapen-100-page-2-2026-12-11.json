@@ -1,0 +1,4993 @@
+{
+  "schemaVersion": 1,
+  "candidates": {
+    "oapen:20.500.12657/48632": {
+      "candidateKey": "oapen:20.500.12657/48632",
+      "provider": "oapen",
+      "providerId": "20.500.12657/48632",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Life is Short, Art Long",
+      "isbn": [
+        "9786054642762"
+      ],
+      "doi": null,
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/48632",
+      "license": {
+        "identifier": "UNRESOLVED",
+        "name": "No machine-readable license URI",
+        "url": null,
+        "review": "manual_review_required",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": null,
+          "adapt": null,
+          "commercial": null,
+          "index": "review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.232972+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/104971": {
+      "candidateKey": "oapen:20.500.12657/104971",
+      "provider": "oapen",
+      "providerId": "20.500.12657/104971",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Neerlandistiek in Europa",
+      "isbn": [
+        "9783830973829"
+      ],
+      "doi": "10.31244/9783830973829",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/104971",
+      "license": {
+        "identifier": "CC-BY-NC-ND-4.0",
+        "name": "Creative Commons BY-NC-ND 4.0",
+        "url": "http://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": false,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/104971/1/9783830973829.pdf",
+          "delivery": "probe_required",
+          "filename": "9783830973829.pdf",
+          "sizeBytes": 2470636,
+          "checksum": "9a74e31260cc360548a3106f8c19d791",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "http://creativecommons.org/licenses/by-nc-nd/4.0/",
+          "licenseLabel": "CC-BY-NC-ND"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.234856+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/23171": {
+      "candidateKey": "oapen:20.500.12657/23171",
+      "provider": "oapen",
+      "providerId": "20.500.12657/23171",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Fish, Fishing and Community in North Korea and Neighbours",
+      "isbn": [],
+      "doi": "10.1007/978-981-15-0042-8",
+      "catalogUrl": "http://library.oapen.org/handle/20.500.12657/23171",
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "name": "Creative Commons BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": true,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/23171/1/1006982.pdf",
+          "delivery": "probe_required",
+          "filename": "1006982.pdf",
+          "sizeBytes": 3816451,
+          "checksum": "b230e274c68472528984f3279a7c8524",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0",
+          "licenseLabel": "CC-BY"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.235074+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/36814": {
+      "candidateKey": "oapen:20.500.12657/36814",
+      "provider": "oapen",
+      "providerId": "20.500.12657/36814",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Die orientalischen Knüpfteppiche im MAK",
+      "isbn": [],
+      "doi": "10.26530/oapen_473031",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/36814",
+      "license": {
+        "identifier": "UNRESOLVED",
+        "name": "No machine-readable license URI",
+        "url": null,
+        "review": "manual_review_required",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": null,
+          "adapt": null,
+          "commercial": null,
+          "index": "review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/33433/3/473031.pdf",
+          "delivery": "probe_required",
+          "filename": "473031.pdf",
+          "sizeBytes": 153094355,
+          "checksum": "b85eba238fa00a086201885731310f5f-30",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": null,
+          "licenseLabel": null
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.235279+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/87955": {
+      "candidateKey": "oapen:20.500.12657/87955",
+      "provider": "oapen",
+      "providerId": "20.500.12657/87955",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "The Legacy of Birgitta of Sweden",
+      "isbn": [
+        "9789004540040",
+        "9789004431782"
+      ],
+      "doi": "10.1163/9789004540040",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/87955",
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "name": "Creative Commons BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": true,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/87955/1/9789004540040.pdf",
+          "delivery": "probe_required",
+          "filename": "9789004540040.pdf",
+          "sizeBytes": 9936196,
+          "checksum": "faddbfd612ff333b420115a19d4025f9",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0",
+          "licenseLabel": "CC-BY"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.235483+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/61707": {
+      "candidateKey": "oapen:20.500.12657/61707",
+      "provider": "oapen",
+      "providerId": "20.500.12657/61707",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Mediated discourse at the European Parliament",
+      "isbn": [
+        "9783985540518"
+      ],
+      "doi": "10.5281/zenodo.6976930",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/61707",
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "name": "Creative Commons BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": true,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/61707/1/external_content.pdf",
+          "delivery": "probe_required",
+          "filename": "external_content.pdf",
+          "sizeBytes": 2809519,
+          "checksum": "92aba2536a8a8483f4eb931ab7db5946",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "licenseLabel": "CC-BY"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.235685+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/37055": {
+      "candidateKey": "oapen:20.500.12657/37055",
+      "provider": "oapen",
+      "providerId": "20.500.12657/37055",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Privatdozenten im Schatten der Georgia Augusta. Zur älteren Privatdozentur (1734 bis 1831) Teil I",
+      "isbn": [],
+      "doi": "10.17875/gup2005-493",
+      "catalogUrl": "http://library.oapen.org/handle/20.500.12657/37055",
+      "license": {
+        "identifier": "CC-BY-NC-ND-2.0",
+        "name": "Creative Commons BY-NC-ND 2.0",
+        "url": "http://creativecommons.org/licenses/by-nc-nd/2.0/de/deed.en",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": false,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/37055/1/tuetken_book1_online.pdf",
+          "delivery": "probe_required",
+          "filename": "tuetken_book1_online.pdf",
+          "sizeBytes": 2873349,
+          "checksum": "cc5996d913a640afc26a59b5e9073b15",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "http://creativecommons.org/licenses/by-nc-nd/2.0/de/deed.en",
+          "licenseLabel": "CC-BY-NC-ND"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.235888+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/49603": {
+      "candidateKey": "oapen:20.500.12657/49603",
+      "provider": "oapen",
+      "providerId": "20.500.12657/49603",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Die Anweisung als Grundfigur dreipersonaler Leistungserbringung nach österreichischem, deutschem und schweizerischem Recht",
+      "isbn": [
+        "9783709702628"
+      ],
+      "doi": "10.52018/INKB-00262-K000",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/49603",
+      "license": {
+        "identifier": "CC-BY-ND-4.0",
+        "name": "Creative Commons BY-ND 4.0",
+        "url": "https://creativecommons.org/licenses/by-nd/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": false,
+          "commercial": true,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/49603/1/B_Steininger_Anweisung_DOI_10.52018_INKB-00262-K000_PDFA2B_ARCHIV.pdf",
+          "delivery": "probe_required",
+          "filename": "B_Steininger_Anweisung_DOI_10.52018_INKB-00262-K000_PDFA2B_ARCHIV.pdf",
+          "sizeBytes": 8800601,
+          "checksum": "6e412764a5fa714cf20b3ad457d47403",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nd/4.0/",
+          "licenseLabel": "CC-BY-ND"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.236093+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/55449": {
+      "candidateKey": "oapen:20.500.12657/55449",
+      "provider": "oapen",
+      "providerId": "20.500.12657/55449",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "I territori della contemporaneità",
+      "isbn": [
+        "9788864538051",
+        "9788892730571"
+      ],
+      "doi": "10.36253/978-88-6453-805-1",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/55449",
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "name": "Creative Commons BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": true,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/55449/1/9788864538051.pdf",
+          "delivery": "probe_required",
+          "filename": "9788864538051.pdf",
+          "sizeBytes": 12411656,
+          "checksum": "24b6503d4f6e564710a9420dc59a1bf3",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "licenseLabel": "CC-BY"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.236416+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/30868": {
+      "candidateKey": "oapen:20.500.12657/30868",
+      "provider": "oapen",
+      "providerId": "20.500.12657/30868",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "The Archaeology of Rock Art in Western Arnhem Land, Australia (Terra Australis 47)",
+      "isbn": [
+        "9781760461614"
+      ],
+      "doi": "10.22459/ta47.11.2017",
+      "catalogUrl": "http://library.oapen.org/handle/20.500.12657/30868",
+      "license": {
+        "identifier": "UNRESOLVED",
+        "name": "All rights reserved",
+        "url": "All rights reserved",
+        "review": "manual_review_required",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": null,
+          "adapt": null,
+          "commercial": null,
+          "index": "review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/30868/1/641504.pdf",
+          "delivery": "probe_required",
+          "filename": "641504.pdf",
+          "sizeBytes": 53231356,
+          "checksum": "5a8d577c026d74f45230d6f07cd89f01-11",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "All rights reserved",
+          "licenseLabel": "All rights reserved"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.236969+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/60235": {
+      "candidateKey": "oapen:20.500.12657/60235",
+      "provider": "oapen",
+      "providerId": "20.500.12657/60235",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Asbestos – The Last Modernist Object",
+      "isbn": [
+        "9781474482424"
+      ],
+      "doi": null,
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/60235",
+      "license": {
+        "identifier": "CC-BY-NC-4.0",
+        "name": "Creative Commons BY-NC 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/epub+zip",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/60235/1/external_content.epub",
+          "delivery": "probe_required",
+          "filename": "external_content.epub",
+          "sizeBytes": 1674926,
+          "checksum": "007c99ef81be0d276973a3e8af4e28ae",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc/4.0/",
+          "licenseLabel": "CC-BY-NC"
+        },
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/60235/7/external_content.pdf",
+          "delivery": "probe_required",
+          "filename": "external_content.pdf",
+          "sizeBytes": 1553548,
+          "checksum": "e31a4212e83919af32ca5a671f1933e9",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc/4.0/",
+          "licenseLabel": "CC-BY-NC"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.237396+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/53138": {
+      "candidateKey": "oapen:20.500.12657/53138",
+      "provider": "oapen",
+      "providerId": "20.500.12657/53138",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Lexique et référence",
+      "isbn": [
+        "9782374961101"
+      ],
+      "doi": "10.34929/e3z0-6g14",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/53138",
+      "license": {
+        "identifier": "CC-BY-NC-4.0",
+        "name": "Creative Commons BY-NC 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/53138/1/9782374961101.pdf",
+          "delivery": "probe_required",
+          "filename": "9782374961101.pdf",
+          "sizeBytes": 4555610,
+          "checksum": "15c971778af4bab1252e91e0fd88a725",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc/4.0/",
+          "licenseLabel": "CC-BY-NC"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.237850+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/87016": {
+      "candidateKey": "oapen:20.500.12657/87016",
+      "provider": "oapen",
+      "providerId": "20.500.12657/87016",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Außervertragliche Haftung für fremde Autonomie",
+      "isbn": [
+        "9783161627125"
+      ],
+      "doi": "10.1628/978 -3 -16 -162713 -2",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/87016",
+      "license": {
+        "identifier": "CC-BY-NC-ND-4.0",
+        "name": "Creative Commons BY-NC-ND 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": false,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/87016/1/external_content.pdf",
+          "delivery": "probe_required",
+          "filename": "external_content.pdf",
+          "sizeBytes": 5897650,
+          "checksum": "45b2b5fdd580ebebdc6a20a14b9c849f",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+          "licenseLabel": "CC-BY-NC-ND"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.238228+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/33424": {
+      "candidateKey": "oapen:20.500.12657/33424",
+      "provider": "oapen",
+      "providerId": "20.500.12657/33424",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Die Lebenszeugnisse Oswalds von Wolkenstein, Band 3",
+      "isbn": [
+        "3205772741"
+      ],
+      "doi": "10.26530/oapen_475171",
+      "catalogUrl": "http://library.oapen.org/handle/20.500.12657/33424",
+      "license": {
+        "identifier": "UNRESOLVED",
+        "name": "No machine-readable license URI",
+        "url": null,
+        "review": "manual_review_required",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": null,
+          "adapt": null,
+          "commercial": null,
+          "index": "review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/33424/1/475171.pdf",
+          "delivery": "probe_required",
+          "filename": "475171.pdf",
+          "sizeBytes": 3293281,
+          "checksum": "d193ac370993767fa3e5f22bac65d942",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": null,
+          "licenseLabel": null
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.238444+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/102302": {
+      "candidateKey": "oapen:20.500.12657/102302",
+      "provider": "oapen",
+      "providerId": "20.500.12657/102302",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "NGOs in India",
+      "isbn": [
+        "9781136907760",
+        "9780415544306",
+        "9781136907753",
+        "9780203842720",
+        "9780415533676",
+        "9781136907715"
+      ],
+      "doi": "10.4324/9780203842720",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/102302",
+      "license": {
+        "identifier": "CC-BY-NC-ND-4.0",
+        "name": "Creative Commons BY-NC-ND 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": false,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/102302/1/9781136907760.pdf",
+          "delivery": "probe_required",
+          "filename": "9781136907760.pdf",
+          "sizeBytes": 1512949,
+          "checksum": "160d4854b26af361d196081893224143",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+          "licenseLabel": "CC-BY-NC-ND"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.238651+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/114942": {
+      "candidateKey": "oapen:20.500.12657/114942",
+      "provider": "oapen",
+      "providerId": "20.500.12657/114942",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Advanced Engineering Testing",
+      "isbn": [
+        "9781789842449",
+        "9781838817800",
+        "9781789842432"
+      ],
+      "doi": "10.5772/intechopen.74186",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/114942",
+      "license": {
+        "identifier": "CC-BY-3.0",
+        "name": "Creative Commons BY 3.0",
+        "url": "https://creativecommons.org/licenses/by/3.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": true,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/114942/1/9781789842449.pdf",
+          "delivery": "probe_required",
+          "filename": "9781789842449.pdf",
+          "sizeBytes": 4268671,
+          "checksum": "d40851ba96954054f0524d4c3449e665",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by/3.0/",
+          "licenseLabel": "CC-BY"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.238911+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/23290": {
+      "candidateKey": "oapen:20.500.12657/23290",
+      "provider": "oapen",
+      "providerId": "20.500.12657/23290",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Subsidiaritätsgrundsatz und Tatsachenfeststellung unter der Europäischen Menschenrechtskonvention",
+      "isbn": [],
+      "doi": "10.1007/978-3-662-58887-1",
+      "catalogUrl": "http://library.oapen.org/handle/20.500.12657/23290",
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "name": "Creative Commons BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": true,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/23290/1/1006865.pdf",
+          "delivery": "probe_required",
+          "filename": "1006865.pdf",
+          "sizeBytes": 2941631,
+          "checksum": "908517ac921e1d8e9f46784fc39983e9",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0",
+          "licenseLabel": "CC-BY"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.239154+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/23667": {
+      "candidateKey": "oapen:20.500.12657/23667",
+      "provider": "oapen",
+      "providerId": "20.500.12657/23667",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Crafting the 613 Commandments",
+      "isbn": [
+        "9781618118486"
+      ],
+      "doi": "10.2307/j.ctt21h4wf8",
+      "catalogUrl": "http://library.oapen.org/handle/20.500.12657/23667",
+      "license": {
+        "identifier": "CC-BY-NC-4.0",
+        "name": "Creative Commons BY-NC 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc/4.0/legalcode",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/23667/1/1006476.pdf",
+          "delivery": "probe_required",
+          "filename": "1006476.pdf",
+          "sizeBytes": 2621465,
+          "checksum": "9b5cedc6d7b04ad0c8f3bbef7a741cce",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc/4.0/legalcode",
+          "licenseLabel": "CC-BY-NC"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.239422+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/108077": {
+      "candidateKey": "oapen:20.500.12657/108077",
+      "provider": "oapen",
+      "providerId": "20.500.12657/108077",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Liberaler Sozialismus",
+      "isbn": [
+        "9783954100132"
+      ],
+      "doi": "10.62936/UVWR1282",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/108077",
+      "license": {
+        "identifier": "CC-BY-NC-ND-4.0",
+        "name": "Creative Commons BY-NC-ND 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": false,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/108077/1/9783954100132.pdf",
+          "delivery": "probe_required",
+          "filename": "9783954100132.pdf",
+          "sizeBytes": 7720649,
+          "checksum": "2ad60a8d79a9ec0494e2022df095563f",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+          "licenseLabel": "CC-BY-NC-ND"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.239623+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/41640": {
+      "candidateKey": "oapen:20.500.12657/41640",
+      "provider": "oapen",
+      "providerId": "20.500.12657/41640",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Migration at Work",
+      "isbn": [
+        "9789462702400",
+        "9789461663450"
+      ],
+      "doi": "10.11116/9789461663443",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/41640",
+      "license": {
+        "identifier": "CC-BY-NC-ND-4.0",
+        "name": "Creative Commons BY-NC-ND 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": false,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/41640/1/9789461663443.pdf",
+          "delivery": "probe_required",
+          "filename": "9789461663443.pdf",
+          "sizeBytes": 1900243,
+          "checksum": "378001674b8fd1ca1166445139d49de4",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+          "licenseLabel": "CC-BY-NC-ND"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.239824+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/103550": {
+      "candidateKey": "oapen:20.500.12657/103550",
+      "provider": "oapen",
+      "providerId": "20.500.12657/103550",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Critical Issues in Head and Neck Oncology",
+      "isbn": [
+        "9783031845390",
+        "9783031845383"
+      ],
+      "doi": "10.1007/978-3-031-84539-0",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/103550",
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "name": "Creative Commons BY 4.0",
+        "url": "http://creativecommons.org/licenses/by/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": true,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/103550/1/9783031845390.pdf",
+          "delivery": "probe_required",
+          "filename": "9783031845390.pdf",
+          "sizeBytes": 21199939,
+          "checksum": "710139c800f80e3e45a16de8bab3d340",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "http://creativecommons.org/licenses/by/4.0/",
+          "licenseLabel": "CC-BY"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.240332+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/63568": {
+      "candidateKey": "oapen:20.500.12657/63568",
+      "provider": "oapen",
+      "providerId": "20.500.12657/63568",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "European Language Equality",
+      "isbn": [
+        "9783031288197",
+        "9783031288180"
+      ],
+      "doi": "10.1007/978-3-031-28819-7",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/63568",
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "name": "Creative Commons BY 4.0",
+        "url": "http://creativecommons.org/licenses/by/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": true,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/63568/1/978-3-031-28819-7.pdf",
+          "delivery": "probe_required",
+          "filename": "978-3-031-28819-7.pdf",
+          "sizeBytes": 11722887,
+          "checksum": "b69e5fae52c3374924a1487ede077460",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "http://creativecommons.org/licenses/by/4.0/",
+          "licenseLabel": "CC-BY"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.240973+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/92739": {
+      "candidateKey": "oapen:20.500.12657/92739",
+      "provider": "oapen",
+      "providerId": "20.500.12657/92739",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Proceedings of the 10th International Conference on Civil Engineering",
+      "isbn": [
+        "9789819743551",
+        "9789819743544"
+      ],
+      "doi": "10.1007/978-981-97-4355-1",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/92739",
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "name": "Creative Commons BY 4.0",
+        "url": "http://creativecommons.org/licenses/by/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": true,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/92739/1/978-981-97-4355-1.pdf",
+          "delivery": "probe_required",
+          "filename": "978-981-97-4355-1.pdf",
+          "sizeBytes": 23066651,
+          "checksum": "e723c45c37cb1624fbd55a378a4454af-5",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "http://creativecommons.org/licenses/by/4.0/",
+          "licenseLabel": "CC-BY"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.241486+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/26452": {
+      "candidateKey": "oapen:20.500.12657/26452",
+      "provider": "oapen",
+      "providerId": "20.500.12657/26452",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Wortbildung und Akzent im Russischen",
+      "isbn": [
+        "9783954792375"
+      ],
+      "doi": "10.3726/b12540",
+      "catalogUrl": "http://library.oapen.org/handle/20.500.12657/26452",
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "name": "Creative Commons BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/legalcode",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": true,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/26452/1/1003628.pdf",
+          "delivery": "probe_required",
+          "filename": "1003628.pdf",
+          "sizeBytes": 6713905,
+          "checksum": "af7fd651ff14a7eeac6746bebc63d2da",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/legalcode",
+          "licenseLabel": "CC-BY"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.242088+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/41749": {
+      "candidateKey": "oapen:20.500.12657/41749",
+      "provider": "oapen",
+      "providerId": "20.500.12657/41749",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Service Design Capabilities",
+      "isbn": [],
+      "doi": "10.1007/978-3-030-56282-3",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/41749",
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "name": "Creative Commons BY 4.0",
+        "url": "http://creativecommons.org/licenses/by/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": true,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/41749/1/2021_Book_ServiceDesignCapabilities.pdf",
+          "delivery": "probe_required",
+          "filename": "2021_Book_ServiceDesignCapabilities.pdf",
+          "sizeBytes": 2335510,
+          "checksum": "c87a701f1f9bf3163a39f1c0b77c2f9b",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "http://creativecommons.org/licenses/by/4.0/",
+          "licenseLabel": "CC-BY"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.242599+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/61462": {
+      "candidateKey": "oapen:20.500.12657/61462",
+      "provider": "oapen",
+      "providerId": "20.500.12657/61462",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Wege der Germanistik in transkultureller Perspektive",
+      "isbn": [
+        "9783034346139",
+        "9783034346146",
+        "9783034346153",
+        "9783034336659"
+      ],
+      "doi": "10.3726/b20297",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/61462",
+      "license": {
+        "identifier": "CC-BY-NC-ND-4.0",
+        "name": "Creative Commons BY-NC-ND 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": false,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/61462/1/9783034346139.pdf",
+          "delivery": "probe_required",
+          "filename": "9783034346139.pdf",
+          "sizeBytes": 7869688,
+          "checksum": "f2961ee5118beeb5e92f858fca805c09",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc-nd/4.0",
+          "licenseLabel": "CC-BY-NC-ND"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.243179+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/53802": {
+      "candidateKey": "oapen:20.500.12657/53802",
+      "provider": "oapen",
+      "providerId": "20.500.12657/53802",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Career and Career Guidance in the Nordic Countries",
+      "isbn": [
+        "9789004428089",
+        "9789004428096"
+      ],
+      "doi": "10.1163/9789004428096",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/53802",
+      "license": {
+        "identifier": "CC-BY-NC-ND-4.0",
+        "name": "Creative Commons BY-NC-ND 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": false,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/53802/1/9789004428096.pdf",
+          "delivery": "probe_required",
+          "filename": "9789004428096.pdf",
+          "sizeBytes": 5953330,
+          "checksum": "3d18e5bb6ed8c001cd4290ff34bd88d8",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+          "licenseLabel": "CC-BY-NC-ND"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.243725+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/31188": {
+      "candidateKey": "oapen:20.500.12657/31188",
+      "provider": "oapen",
+      "providerId": "20.500.12657/31188",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Bearing Witness",
+      "isbn": [],
+      "doi": null,
+      "catalogUrl": "http://library.oapen.org/handle/20.500.12657/31188",
+      "license": {
+        "identifier": "UNRESOLVED",
+        "name": "http://press.anu.edu.au/about/conditions-use",
+        "url": "http://press.anu.edu.au/about/conditions-use",
+        "review": "manual_review_required",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": null,
+          "adapt": null,
+          "commercial": null,
+          "index": "review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/31188/1/635270.pdf",
+          "delivery": "probe_required",
+          "filename": "635270.pdf",
+          "sizeBytes": 2994372,
+          "checksum": "270d079b316928fa49bfe2c34522d614",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "http://press.anu.edu.au/about/conditions-use",
+          "licenseLabel": "Other open license"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.243959+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/22955": {
+      "candidateKey": "oapen:20.500.12657/22955",
+      "provider": "oapen",
+      "providerId": "20.500.12657/22955",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Motivational Profiles in TIMSS Mathematics",
+      "isbn": [],
+      "doi": "10.1007/978-3-030-26183-2",
+      "catalogUrl": "http://library.oapen.org/handle/20.500.12657/22955",
+      "license": {
+        "identifier": "UNRESOLVED",
+        "name": "No machine-readable license URI",
+        "url": null,
+        "review": "manual_review_required",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": null,
+          "adapt": null,
+          "commercial": null,
+          "index": "review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/22955/1/1007205.pdf",
+          "delivery": "probe_required",
+          "filename": "1007205.pdf",
+          "sizeBytes": 3502836,
+          "checksum": "20291ba1206721cbb502b5164797e256",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": null,
+          "licenseLabel": null
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.244171+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/101420": {
+      "candidateKey": "oapen:20.500.12657/101420",
+      "provider": "oapen",
+      "providerId": "20.500.12657/101420",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Dysfluent in Fiction",
+      "isbn": [],
+      "doi": "https://doi.org/10.26818/9780814215869",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/101420",
+      "license": {
+        "identifier": "CC-BY-NC-ND-4.0",
+        "name": "Creative Commons BY-NC-ND 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": false,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/101420/1/external_content.pdf",
+          "delivery": "probe_required",
+          "filename": "external_content.pdf",
+          "sizeBytes": 2498733,
+          "checksum": "8e6a4bf7373ac3c9424ad6d8239a7df1",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode",
+          "licenseLabel": "CC-BY-NC-ND"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.244371+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/63654": {
+      "candidateKey": "oapen:20.500.12657/63654",
+      "provider": "oapen",
+      "providerId": "20.500.12657/63654",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Reflective Reading and the Power of Narrative",
+      "isbn": [
+        "9781138607019",
+        "9780429467370",
+        "9780367903626"
+      ],
+      "doi": "10.4324/9780429467370",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/63654",
+      "license": {
+        "identifier": "CC-BY-NC-ND-4.0",
+        "name": "Creative Commons BY-NC-ND 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": false,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/63654/1/9780429884443.pdf",
+          "delivery": "probe_required",
+          "filename": "9780429884443.pdf",
+          "sizeBytes": 3195199,
+          "checksum": "8086fe9d797482e5f045dfb2b8c1d62b",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+          "licenseLabel": "CC-BY-NC-ND"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.244636+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/101347": {
+      "candidateKey": "oapen:20.500.12657/101347",
+      "provider": "oapen",
+      "providerId": "20.500.12657/101347",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Digitalisierung in der Hochschulbildung für Soziale Arbeit",
+      "isbn": [
+        "9783781527065"
+      ],
+      "doi": "10.35468/6166",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/101347",
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "name": "Creative Commons BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": true,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/101347/8/9783781561663.pdf",
+          "delivery": "probe_required",
+          "filename": "9783781561663.pdf",
+          "sizeBytes": 6072258,
+          "checksum": "3d738c4d63ef7faab0e468bf6c31a059",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "licenseLabel": "CC-BY"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.245147+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/48209": {
+      "candidateKey": "oapen:20.500.12657/48209",
+      "provider": "oapen",
+      "providerId": "20.500.12657/48209",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Social Exclusion in Later Life",
+      "isbn": [
+        "9783030514068"
+      ],
+      "doi": "10.1007/978-3-030-51406-8",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/48209",
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "name": "Creative Commons BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": true,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/48209/1/9783030514068.pdf",
+          "delivery": "probe_required",
+          "filename": "9783030514068.pdf",
+          "sizeBytes": 9290570,
+          "checksum": "e5d4d984e58cd69ed9de608f9ef8147f",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "licenseLabel": "CC-BY"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.245649+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/93050": {
+      "candidateKey": "oapen:20.500.12657/93050",
+      "provider": "oapen",
+      "providerId": "20.500.12657/93050",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Derivative Media",
+      "isbn": [
+        "9780520392472"
+      ],
+      "doi": "10.1525/luminos.197",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/93050",
+      "license": {
+        "identifier": "CC-BY-NC-4.0",
+        "name": "Creative Commons BY-NC 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/93050/1/derivative-media.pdf",
+          "delivery": "probe_required",
+          "filename": "derivative-media.pdf",
+          "sizeBytes": 8745048,
+          "checksum": "79f08563ea3c71cd9d216f34b6a536b1",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc/4.0/",
+          "licenseLabel": "CC-BY-NC"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.245959+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/116858": {
+      "candidateKey": "oapen:20.500.12657/116858",
+      "provider": "oapen",
+      "providerId": "20.500.12657/116858",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Pan-African Aesthetics",
+      "isbn": [
+        "9783111632056",
+        "9783111631400",
+        "9783111632063"
+      ],
+      "doi": null,
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/116858",
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "name": "Creative Commons BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": true,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/116858/1/9783111632056.pdf",
+          "delivery": "probe_required",
+          "filename": "9783111632056.pdf",
+          "sizeBytes": 3113228,
+          "checksum": "9f7bbc9f23207e368aa9bf976b5f1408",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "licenseLabel": "CC-BY"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.246094+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/53153": {
+      "candidateKey": "oapen:20.500.12657/53153",
+      "provider": "oapen",
+      "providerId": "20.500.12657/53153",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "The Grid and the Park",
+      "isbn": [
+        "9781951634209",
+        "9781951634247",
+        "9781951634223",
+        "9781951634230"
+      ],
+      "doi": "10.25154/book8",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/53153",
+      "license": {
+        "identifier": "CC-BY-NC-4.0",
+        "name": "Creative Commons BY-NC 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/53153/14/LARC-040-final.pdf",
+          "delivery": "probe_required",
+          "filename": "LARC-040-final.pdf",
+          "sizeBytes": 61449578,
+          "checksum": "185b6ce10341090bcee932f026c6eb09-12",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc/4.0/",
+          "licenseLabel": "CC-BY-NC"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.246301+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/42110": {
+      "candidateKey": "oapen:20.500.12657/42110",
+      "provider": "oapen",
+      "providerId": "20.500.12657/42110",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Kommunale Investitionen",
+      "isbn": [],
+      "doi": "10.3726/b13826",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/42110",
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "name": "Creative Commons BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": true,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/42110/1/9783631752708.pdf",
+          "delivery": "probe_required",
+          "filename": "9783631752708.pdf",
+          "sizeBytes": 15200188,
+          "checksum": "0ec4411151279ccfba1d29c8cff5a0ef",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0",
+          "licenseLabel": "CC-BY"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.246501+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/52283": {
+      "candidateKey": "oapen:20.500.12657/52283",
+      "provider": "oapen",
+      "providerId": "20.500.12657/52283",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Theatre and Metatheatre",
+      "isbn": [
+        "9783110716559",
+        "9783110637410",
+        "9783110716641"
+      ],
+      "doi": "10.1515/9783110716559",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/52283",
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "name": "Creative Commons BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": true,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/52283/1/9783110716559.pdf",
+          "delivery": "probe_required",
+          "filename": "9783110716559.pdf",
+          "sizeBytes": 1606112,
+          "checksum": "44017ee15c5eb6c38d6e30be3a9ac626",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "licenseLabel": "CC-BY"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.246703+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/42930": {
+      "candidateKey": "oapen:20.500.12657/42930",
+      "provider": "oapen",
+      "providerId": "20.500.12657/42930",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "International Symposium on Mathematics, Quantum Theory, and Cryptography",
+      "isbn": [],
+      "doi": "10.1007/978-981-15-5191-8",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/42930",
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "name": "Creative Commons BY 4.0",
+        "url": "http://creativecommons.org/licenses/by/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": true,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/42930/1/2021_Book_InternationalSymposiumOnMathem.pdf",
+          "delivery": "probe_required",
+          "filename": "2021_Book_InternationalSymposiumOnMathem.pdf",
+          "sizeBytes": 8806048,
+          "checksum": "f388c2ebc0b687067be4afff36838a25",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "http://creativecommons.org/licenses/by/4.0/",
+          "licenseLabel": "CC-BY"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.246905+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/87349": {
+      "candidateKey": "oapen:20.500.12657/87349",
+      "provider": "oapen",
+      "providerId": "20.500.12657/87349",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Analyse und Modellbildung von PEM-Brennstoffzellen mittels elektrochemischer Impedanzspektroskopie",
+      "isbn": [
+        "9783731513193"
+      ],
+      "doi": "10.5445/KSP/1000161576",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/87349",
+      "license": {
+        "identifier": "CC-BY-SA-4.0",
+        "name": "Creative Commons BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": true,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/87349/1/analyse-und-modellbildung-von-pem-brennstoffzellen-mittels-elektrochemischer-impedanzspektroskopie.pdf",
+          "delivery": "probe_required",
+          "filename": "analyse-und-modellbildung-von-pem-brennstoffzellen-mittels-elektrochemischer-impedanzspektroskopie.pdf",
+          "sizeBytes": 270597105,
+          "checksum": "0d099933e1899226c4be62c59624ef13-52",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "licenseLabel": "CC-BY-SA"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.247111+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/60483": {
+      "candidateKey": "oapen:20.500.12657/60483",
+      "provider": "oapen",
+      "providerId": "20.500.12657/60483",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Latinx Shakespeares",
+      "isbn": [
+        "9780472075775",
+        "9780472055777",
+        "9780472220953"
+      ],
+      "doi": "10.3998/mpub.12253912",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/60483",
+      "license": {
+        "identifier": "CC-BY-NC-ND-4.0",
+        "name": "Creative Commons BY-NC-ND 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": false,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/60483/1/9780472903740.pdf",
+          "delivery": "probe_required",
+          "filename": "9780472903740.pdf",
+          "sizeBytes": 4053491,
+          "checksum": "562c18c1e2be029eed61dff7e30ace3d",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+          "licenseLabel": "CC-BY-NC-ND"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.247323+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/99320": {
+      "candidateKey": "oapen:20.500.12657/99320",
+      "provider": "oapen",
+      "providerId": "20.500.12657/99320",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Children and Violence",
+      "isbn": [
+        "9781040343166",
+        "9781003463740",
+        "9781040343227",
+        "9781032710716"
+      ],
+      "doi": "10.4324/9781003463740",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/99320",
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "name": "Creative Commons BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": true,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/99320/1/9781040343166.pdf",
+          "delivery": "probe_required",
+          "filename": "9781040343166.pdf",
+          "sizeBytes": 25496896,
+          "checksum": "3b4f49e1dc2bf56acf78ce1f38674156",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "licenseLabel": "CC-BY"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.247583+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/113147": {
+      "candidateKey": "oapen:20.500.12657/113147",
+      "provider": "oapen",
+      "providerId": "20.500.12657/113147",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Intermittence des cours d'eau",
+      "isbn": [
+        "9782759242788",
+        "9782759242795",
+        "9782759242801"
+      ],
+      "doi": "10.35690/978-2-7592-4279-5",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/113147",
+      "license": {
+        "identifier": "CC-BY-NC-ND-4.0",
+        "name": "Creative Commons BY-NC-ND 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": false,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/113147/1/9782759242788.pdf",
+          "delivery": "probe_required",
+          "filename": "9782759242788.pdf",
+          "sizeBytes": 15177500,
+          "checksum": "50fe076eb7f538157f18b7a3240b3b2d",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+          "licenseLabel": "CC-BY-NC-ND"
+        },
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/113147/2/Intermittence_des_cours_d_eau_ed1_v1.pdf",
+          "delivery": "probe_required",
+          "filename": "Intermittence_des_cours_d_eau_ed1_v1.pdf",
+          "sizeBytes": 15177500,
+          "checksum": "50fe076eb7f538157f18b7a3240b3b2d",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+          "licenseLabel": "CC-BY-NC-ND"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.247788+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/54502": {
+      "candidateKey": "oapen:20.500.12657/54502",
+      "provider": "oapen",
+      "providerId": "20.500.12657/54502",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "„Neider überall zwingen uns zu gerechter Verteidigung“",
+      "isbn": [
+        "9783503205134"
+      ],
+      "doi": null,
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/54502",
+      "license": {
+        "identifier": "CC-BY-NC-ND-4.0",
+        "name": "Creative Commons BY-NC-ND 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": false,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/54502/1/external_content.pdf",
+          "delivery": "probe_required",
+          "filename": "external_content.pdf",
+          "sizeBytes": 2534312,
+          "checksum": "0447d7b314d26c9f9973b75e996c16ee",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode",
+          "licenseLabel": "CC-BY-NC-ND"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.247979+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/105041": {
+      "candidateKey": "oapen:20.500.12657/105041",
+      "provider": "oapen",
+      "providerId": "20.500.12657/105041",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Religion and Ecology",
+      "isbn": [
+        "9783666500763"
+      ],
+      "doi": "10.13109/9783666500763",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/105041",
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "name": "Creative Commons BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": true,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/105041/1/9783666500763.pdf",
+          "delivery": "probe_required",
+          "filename": "9783666500763.pdf",
+          "sizeBytes": 1769793,
+          "checksum": "777d5a4bb6229bad6d9cc178e8cc3816",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0",
+          "licenseLabel": "CC-BY"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.248202+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/116197": {
+      "candidateKey": "oapen:20.500.12657/116197",
+      "provider": "oapen",
+      "providerId": "20.500.12657/116197",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Charleston Conference Proceedings 2023",
+      "isbn": [
+        "9781941269497"
+      ],
+      "doi": "10.3998/mpub.14509768",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/116197",
+      "license": {
+        "identifier": "CC-BY-NC-ND-4.0",
+        "name": "Creative Commons BY-NC-ND 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": false,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/epub+zip",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/116197/1/9781941269497.epub",
+          "delivery": "probe_required",
+          "filename": "9781941269497.epub",
+          "sizeBytes": 9331576,
+          "checksum": "b69f77046848d4e4a1b43decefbf657f",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+          "licenseLabel": "CC-BY-NC-ND"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.248407+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/62402": {
+      "candidateKey": "oapen:20.500.12657/62402",
+      "provider": "oapen",
+      "providerId": "20.500.12657/62402",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Professions and Proficiency",
+      "isbn": [
+        "9783031249105",
+        "9783031249099"
+      ],
+      "doi": "10.1007/978-3-031-24910-5",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/62402",
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "name": "Creative Commons BY 4.0",
+        "url": "http://creativecommons.org/licenses/by/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": true,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/62402/1/978-3-031-24910-5.pdf",
+          "delivery": "probe_required",
+          "filename": "978-3-031-24910-5.pdf",
+          "sizeBytes": 4829562,
+          "checksum": "ae270ecc2afd51fbe6da11a60219fda0",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "http://creativecommons.org/licenses/by/4.0/",
+          "licenseLabel": "CC-BY"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.248609+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/23097": {
+      "candidateKey": "oapen:20.500.12657/23097",
+      "provider": "oapen",
+      "providerId": "20.500.12657/23097",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Do Exclusionary Rules Ensure a Fair Trial?",
+      "isbn": [],
+      "doi": "10.1007/978-3-030-12520-2",
+      "catalogUrl": "http://library.oapen.org/handle/20.500.12657/23097",
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "name": "Creative Commons BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": true,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/23097/1/1007061.pdf",
+          "delivery": "probe_required",
+          "filename": "1007061.pdf",
+          "sizeBytes": 5575231,
+          "checksum": "8cd7ada1ddb48d055c7adea5472d7a9a",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0",
+          "licenseLabel": "CC-BY"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.248829+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/51089": {
+      "candidateKey": "oapen:20.500.12657/51089",
+      "provider": "oapen",
+      "providerId": "20.500.12657/51089",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Bildungsregionen in der wissenschaftlichen Weiterbildung",
+      "isbn": [
+        "9783763967025"
+      ],
+      "doi": "https://doi.org/10.3278/6004836w",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/51089",
+      "license": {
+        "identifier": "CC-BY-SA-4.0",
+        "name": "Creative Commons BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": true,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/51089/1/external_content.pdf",
+          "delivery": "probe_required",
+          "filename": "external_content.pdf",
+          "sizeBytes": 53139572,
+          "checksum": "71812d85f1be0f0c9efa7fc6529e37c5-11",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-sa/4.0/legalcode",
+          "licenseLabel": "CC-BY-SA"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.249035+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/92652": {
+      "candidateKey": "oapen:20.500.12657/92652",
+      "provider": "oapen",
+      "providerId": "20.500.12657/92652",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Theater als „Spiel- und Spiegelform“ jüdischer Erfahrung",
+      "isbn": [
+        "9783835356214"
+      ],
+      "doi": "10.46500/83535621",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/92652",
+      "license": {
+        "identifier": "CC-BY-NC-4.0",
+        "name": "Creative Commons BY-NC 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/92652/1/PUB%201024_Eisele_Theater%20als%20Spiel-%20und%20Spiegelform%20j%c3%bcdischer%20Erfahrung.pdf",
+          "delivery": "probe_required",
+          "filename": "PUB 1024_Eisele_Theater als Spiel- und Spiegelform jüdischer Erfahrung.pdf",
+          "sizeBytes": 6975287,
+          "checksum": "f6d34be5b8fd77365f1429de53a492e2",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc/4.0/",
+          "licenseLabel": "CC-BY-NC"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.249242+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/62310": {
+      "candidateKey": "oapen:20.500.12657/62310",
+      "provider": "oapen",
+      "providerId": "20.500.12657/62310",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "The Anthropocene and the Global Environmental Crisis",
+      "isbn": [
+        "9781138821231",
+        "9781315743424",
+        "9781138821248"
+      ],
+      "doi": "10.4324/9781315743424",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/62310",
+      "license": {
+        "identifier": "CC-BY-NC-ND-4.0",
+        "name": "Creative Commons BY-NC-ND 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": false,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/62310/1/9781317589099.pdf",
+          "delivery": "probe_required",
+          "filename": "9781317589099.pdf",
+          "sizeBytes": 5605274,
+          "checksum": "cac8f4dfd24bfba1bafa22b3be18d027",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+          "licenseLabel": "CC-BY-NC-ND"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.249444+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/58812": {
+      "candidateKey": "oapen:20.500.12657/58812",
+      "provider": "oapen",
+      "providerId": "20.500.12657/58812",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "The Charity Market and Humanitarianism in Britain, 1870-1912",
+      "isbn": [
+        "9781350058002",
+        "9781350057999"
+      ],
+      "doi": "10.5040/9781350058019",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/58812",
+      "license": {
+        "identifier": "CC-BY-NC-ND-3.0",
+        "name": "Creative Commons BY-NC-ND 3.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/3.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": false,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/58812/1/9781350057999.pdf",
+          "delivery": "probe_required",
+          "filename": "9781350057999.pdf",
+          "sizeBytes": 16445761,
+          "checksum": "7e3b2d92ae5b8d28844f2ddab89afc77",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc-nd/3.0/",
+          "licenseLabel": "CC-BY-NC-ND"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.249645+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/117362": {
+      "candidateKey": "oapen:20.500.12657/117362",
+      "provider": "oapen",
+      "providerId": "20.500.12657/117362",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "AI Evidence and Criminal Proceedings",
+      "isbn": [
+        "9781509976584"
+      ],
+      "doi": null,
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/117362",
+      "license": {
+        "identifier": "CC-BY-NC-ND-4.0",
+        "name": "Creative Commons BY-NC-ND 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": false,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/117362/1/9781509976584.pdf",
+          "delivery": "probe_required",
+          "filename": "9781509976584.pdf",
+          "sizeBytes": 3963818,
+          "checksum": "2863e0e594d41315c486567f1fdcba55",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+          "licenseLabel": "CC-BY-NC-ND"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.249771+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/59594": {
+      "candidateKey": "oapen:20.500.12657/59594",
+      "provider": "oapen",
+      "providerId": "20.500.12657/59594",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Nominale Determination im Bulgarischen und Mazedonischen",
+      "isbn": [
+        "9783110708158",
+        "9783110708011",
+        "9783110708219"
+      ],
+      "doi": "10.1515/9783110708158",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/59594",
+      "license": {
+        "identifier": "CC-BY-NC-ND-4.0",
+        "name": "Creative Commons BY-NC-ND 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": false,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/59594/1/9783110708158.pdf",
+          "delivery": "probe_required",
+          "filename": "9783110708158.pdf",
+          "sizeBytes": 1528112,
+          "checksum": "8280a04fe6050b9e6fba85628765bb2b",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+          "licenseLabel": "CC-BY-NC-ND"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.249973+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/41495": {
+      "candidateKey": "oapen:20.500.12657/41495",
+      "provider": "oapen",
+      "providerId": "20.500.12657/41495",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Choricios de Gaza, L’Apologie des mimes",
+      "isbn": [],
+      "doi": "10.3726/b15337",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/41495",
+      "license": {
+        "identifier": "CC-BY-NC-ND-4.0",
+        "name": "Creative Commons BY-NC-ND 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": false,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/41495/1/9783034336970.pdf",
+          "delivery": "probe_required",
+          "filename": "9783034336970.pdf",
+          "sizeBytes": 3779891,
+          "checksum": "9444b2959dba80592eb75927c844a0ad",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+          "licenseLabel": "CC-BY-NC-ND"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.250177+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/118180": {
+      "candidateKey": "oapen:20.500.12657/118180",
+      "provider": "oapen",
+      "providerId": "20.500.12657/118180",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Time Pressures in Contemporary Society",
+      "isbn": [
+        "9781529252668",
+        "9781529252651",
+        "9781529252675"
+      ],
+      "doi": "10.51952/9781529252675",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/118180",
+      "license": {
+        "identifier": "CC-BY-NC-ND-4.0",
+        "name": "Creative Commons BY-NC-ND 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": false,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/118180/1/9781529252675.pdf",
+          "delivery": "probe_required",
+          "filename": "9781529252675.pdf",
+          "sizeBytes": 3727443,
+          "checksum": "ed27d75f45757d34e9fa88fc445c2826",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+          "licenseLabel": "CC-BY-NC-ND"
+        },
+        {
+          "type": "application/epub+zip",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/118180/2/9781529252668.epub",
+          "delivery": "probe_required",
+          "filename": "9781529252668.epub",
+          "sizeBytes": 1045363,
+          "checksum": "73d82c2ffa45de760da495c6ab35301c",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+          "licenseLabel": "CC-BY-NC-ND"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.250468+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/27574": {
+      "candidateKey": "oapen:20.500.12657/27574",
+      "provider": "oapen",
+      "providerId": "20.500.12657/27574",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Digitales Verwalten - Digitales Archivieren. 8. Tagung des Arbeitskreises ,,Archivierung von Unterlagen aus digitalen Systemen am 27. und 28. April 2004 im Staatsarchiv Hamburg\"",
+      "isbn": [
+        "9783937816098"
+      ],
+      "doi": "10.15460/HUP.STAHH.19.82",
+      "catalogUrl": "http://library.oapen.org/handle/20.500.12657/27574",
+      "license": {
+        "identifier": "UNRESOLVED",
+        "name": "No machine-readable license URI",
+        "url": null,
+        "review": "manual_review_required",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": null,
+          "adapt": null,
+          "commercial": null,
+          "index": "review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/27574/1/1002431.pdf",
+          "delivery": "probe_required",
+          "filename": "1002431.pdf",
+          "sizeBytes": 2069148,
+          "checksum": "58d4e228d054d4395d5611b8d65e5fa8",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": null,
+          "licenseLabel": null
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.250694+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/90743": {
+      "candidateKey": "oapen:20.500.12657/90743",
+      "provider": "oapen",
+      "providerId": "20.500.12657/90743",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Excavations At Sidi Khrebish Benghazi (Berenice) Volume IV, Part 1",
+      "isbn": [
+        "9781900971744"
+      ],
+      "doi": null,
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/90743",
+      "license": {
+        "identifier": "CC-BY-NC-ND-4.0",
+        "name": "Creative Commons BY-NC-ND 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": false,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/90743/1/external_content.pdf",
+          "delivery": "probe_required",
+          "filename": "external_content.pdf",
+          "sizeBytes": 45169475,
+          "checksum": "9b9a5ebddad165f1f58aa012d6da6ef3-9",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode",
+          "licenseLabel": "CC-BY-NC-ND"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.250963+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/53290": {
+      "candidateKey": "oapen:20.500.12657/53290",
+      "provider": "oapen",
+      "providerId": "20.500.12657/53290",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Beyond the Panama Papers. The Performance of EU Good Governance Promotion",
+      "isbn": [
+        "9783847404057",
+        "9783847405825"
+      ],
+      "doi": "10.3224/384740582",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/53290",
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "name": "Creative Commons BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": true,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/53290/1/9783847404057.pdf",
+          "delivery": "probe_required",
+          "filename": "9783847404057.pdf",
+          "sizeBytes": 5157883,
+          "checksum": "f54bab89855f9770380977c758a1a1d7",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "licenseLabel": "CC-BY"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.251208+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/53619": {
+      "candidateKey": "oapen:20.500.12657/53619",
+      "provider": "oapen",
+      "providerId": "20.500.12657/53619",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "A Featural Typology of Bantu Agreement",
+      "isbn": [],
+      "doi": "10.1093/oso/9780198844280.001.0001",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/53619",
+      "license": {
+        "identifier": "CC-BY-NC-ND-4.0",
+        "name": "Creative Commons BY-NC-ND 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": false,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/53619/1/9780192582553.pdf",
+          "delivery": "probe_required",
+          "filename": "9780192582553.pdf",
+          "sizeBytes": 3065469,
+          "checksum": "ee91314fea7731d87d1af8d3b0bf3669",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+          "licenseLabel": "CC-BY-NC-ND"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.251422+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/42919": {
+      "candidateKey": "oapen:20.500.12657/42919",
+      "provider": "oapen",
+      "providerId": "20.500.12657/42919",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Transnational Solidarity in Times of Crises",
+      "isbn": [],
+      "doi": "10.1007/978-3-030-49659-3",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/42919",
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "name": "Creative Commons BY 4.0",
+        "url": "http://creativecommons.org/licenses/by/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": true,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/42919/1/2021_Book_TransnationalSolidarityInTimes.pdf",
+          "delivery": "probe_required",
+          "filename": "2021_Book_TransnationalSolidarityInTimes.pdf",
+          "sizeBytes": 2997156,
+          "checksum": "2836bbc4dff20c49eaf6aca1dcfe6abd",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "http://creativecommons.org/licenses/by/4.0/",
+          "licenseLabel": "CC-BY"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.251623+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/32267": {
+      "candidateKey": "oapen:20.500.12657/32267",
+      "provider": "oapen",
+      "providerId": "20.500.12657/32267",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Outline of Dani Morphology",
+      "isbn": [
+        "9789004286764"
+      ],
+      "doi": "10.26530/OAPEN_613343",
+      "catalogUrl": "http://library.oapen.org/handle/20.500.12657/32267",
+      "license": {
+        "identifier": "CC-BY-NC-3.0",
+        "name": "Creative Commons BY-NC 3.0",
+        "url": "https://creativecommons.org/licenses/by-nc/3.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/32267/1/613343.pdf",
+          "delivery": "probe_required",
+          "filename": "613343.pdf",
+          "sizeBytes": 8718193,
+          "checksum": "521c2d9b878c3716c6d881c789d92c58",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc/3.0/",
+          "licenseLabel": "CC-BY-NC"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.251821+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/56682": {
+      "candidateKey": "oapen:20.500.12657/56682",
+      "provider": "oapen",
+      "providerId": "20.500.12657/56682",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Victims' State",
+      "isbn": [
+        "9780197582374",
+        "9780197582381",
+        "9780197582404"
+      ],
+      "doi": "10.1093/oso/9780197582374.001.0001",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/56682",
+      "license": {
+        "identifier": "CC-BY-NC-ND-4.0",
+        "name": "Creative Commons BY-NC-ND 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": false,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/56682/1/978019758239.pdf",
+          "delivery": "probe_required",
+          "filename": "978019758239.pdf",
+          "sizeBytes": 6090387,
+          "checksum": "39b95b316c1e1632e672872fc54c722d",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+          "licenseLabel": "CC-BY-NC-ND"
+        },
+        {
+          "type": "application/epub+zip",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/56682/2/9780197582398.epub",
+          "delivery": "probe_required",
+          "filename": "9780197582398.epub",
+          "sizeBytes": 5866487,
+          "checksum": "fc00822b7275e7a2d41a4f398dd53912",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+          "licenseLabel": "CC-BY-NC-ND"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.252021+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/117054": {
+      "candidateKey": "oapen:20.500.12657/117054",
+      "provider": "oapen",
+      "providerId": "20.500.12657/117054",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Gender and Power in a Nazi Concentration Camp",
+      "isbn": [
+        "9781350458772",
+        "9781350458765"
+      ],
+      "doi": null,
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/117054",
+      "license": {
+        "identifier": "CC-BY-NC-ND-4.0",
+        "name": "Creative Commons BY-NC-ND 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": false,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/117054/1/9781350458765.pdf",
+          "delivery": "probe_required",
+          "filename": "9781350458765.pdf",
+          "sizeBytes": 17414221,
+          "checksum": "6670858f807f8ccc12802ef9044faf2a",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+          "licenseLabel": "CC-BY-NC-ND"
+        },
+        {
+          "type": "application/epub+zip",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/117054/2/9781350458772.epub",
+          "delivery": "probe_required",
+          "filename": "9781350458772.epub",
+          "sizeBytes": 2707171,
+          "checksum": "743d0730acc2799c85f760cc879d154e",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+          "licenseLabel": "CC-BY-NC-ND"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.252146+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/101072": {
+      "candidateKey": "oapen:20.500.12657/101072",
+      "provider": "oapen",
+      "providerId": "20.500.12657/101072",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Proceedings of 12th World Congress on Genetics Applied to Livestock Production (WCGALP)",
+      "isbn": [
+        "9789086869404"
+      ],
+      "doi": "10.3920/978-90-8686-940-4",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/101072",
+      "license": {
+        "identifier": "CC-BY-NC-ND-4.0",
+        "name": "Creative Commons BY-NC-ND 4.0",
+        "url": "https://creativecommons.org/licenses/BY-NC-ND/4.0",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": false,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/101072/1/9789086869404.pdf",
+          "delivery": "probe_required",
+          "filename": "9789086869404.pdf",
+          "sizeBytes": 54055012,
+          "checksum": "da4cb1379b88b0e80bea0b767fed0543",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/BY-NC-ND/4.0",
+          "licenseLabel": "Other open license"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.252346+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/86013": {
+      "candidateKey": "oapen:20.500.12657/86013",
+      "provider": "oapen",
+      "providerId": "20.500.12657/86013",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Power Dynamics in African Forests",
+      "isbn": [
+        "9781032425122",
+        "9781003363101",
+        "9781032425108"
+      ],
+      "doi": "10.4324/9781003363101",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/86013",
+      "license": {
+        "identifier": "CC-BY-NC-ND-4.0",
+        "name": "Creative Commons BY-NC-ND 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": false,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/86013/1/9781003834960.pdf",
+          "delivery": "probe_required",
+          "filename": "9781003834960.pdf",
+          "sizeBytes": 5802559,
+          "checksum": "d226a63906af27febf4bda020de7eb13",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+          "licenseLabel": "CC-BY-NC-ND"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.252556+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/32423": {
+      "candidateKey": "oapen:20.500.12657/32423",
+      "provider": "oapen",
+      "providerId": "20.500.12657/32423",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Bougainville before the conflict",
+      "isbn": [
+        "9781921934230"
+      ],
+      "doi": "10.26530/OAPEN_611012",
+      "catalogUrl": "http://library.oapen.org/handle/20.500.12657/32423",
+      "license": {
+        "identifier": "UNRESOLVED",
+        "name": "http://press.anu.edu.au/about/conditions-use",
+        "url": "http://press.anu.edu.au/about/conditions-use",
+        "review": "manual_review_required",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": null,
+          "adapt": null,
+          "commercial": null,
+          "index": "review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/32423/1/611012.pdf",
+          "delivery": "probe_required",
+          "filename": "611012.pdf",
+          "sizeBytes": 5009416,
+          "checksum": "8b15c081e439dca74a92432613381a7a",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "http://press.anu.edu.au/about/conditions-use",
+          "licenseLabel": "Other open license"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.252754+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/106005": {
+      "candidateKey": "oapen:20.500.12657/106005",
+      "provider": "oapen",
+      "providerId": "20.500.12657/106005",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Alle argumentieren – Das Projekt «Fair Debattieren und Eroertern» in der Sekundarstufe I",
+      "isbn": [
+        "9783631927489",
+        "9783631927496",
+        "9783631927472"
+      ],
+      "doi": "10.3726/b22921",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/106005",
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "name": "Creative Commons BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": true,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/106005/1/9783631927489.pdf",
+          "delivery": "probe_required",
+          "filename": "9783631927489.pdf",
+          "sizeBytes": 7096299,
+          "checksum": "ab4aa6524c9f84b7fc967f64a2f68e53",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0",
+          "licenseLabel": "CC-BY"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.252958+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/57515": {
+      "candidateKey": "oapen:20.500.12657/57515",
+      "provider": "oapen",
+      "providerId": "20.500.12657/57515",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "No Straight Lines",
+      "isbn": [
+        "9781552389454"
+      ],
+      "doi": null,
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/57515",
+      "license": {
+        "identifier": "CC-BY-NC-ND-4.0",
+        "name": "Creative Commons BY-NC-ND 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": false,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/57515/1/9781552389454.pdf",
+          "delivery": "probe_required",
+          "filename": "9781552389454.pdf",
+          "sizeBytes": 14469468,
+          "checksum": "9d0061583750eb00979c3a935186daf0",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+          "licenseLabel": "CC-BY-NC-ND"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.253082+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/55030": {
+      "candidateKey": "oapen:20.500.12657/55030",
+      "provider": "oapen",
+      "providerId": "20.500.12657/55030",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Sfingolipidi bioattivi e loro ruolo nell'azione biologica di fattori di crescita e citochine",
+      "isbn": [
+        "9788866552192",
+        "9788866552185",
+        "9788892735644"
+      ],
+      "doi": "10.36253/978-88-6655-219-2",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/55030",
+      "license": {
+        "identifier": "CC-BY-ND-3.0",
+        "name": "Creative Commons BY-ND 3.0",
+        "url": "https://creativecommons.org/licenses/by-nd/3.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": false,
+          "commercial": true,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/55030/1/9788866552192.pdf",
+          "delivery": "probe_required",
+          "filename": "9788866552192.pdf",
+          "sizeBytes": 6597872,
+          "checksum": "eb3d44233109af27c3912abefab28245",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nd/3.0/",
+          "licenseLabel": "CC-BY-ND"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.253594+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/107881": {
+      "candidateKey": "oapen:20.500.12657/107881",
+      "provider": "oapen",
+      "providerId": "20.500.12657/107881",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Social Concertation in Times of Austerity",
+      "isbn": [
+        "9781040780749",
+        "9781040795392",
+        "9781003703877",
+        "9789089643957"
+      ],
+      "doi": "10.4324/9781003703877",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/107881",
+      "license": {
+        "identifier": "CC-BY-NC-4.0",
+        "name": "Creative Commons BY-NC 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc/4.0",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/107881/1/9781040780749.pdf",
+          "delivery": "probe_required",
+          "filename": "9781040780749.pdf",
+          "sizeBytes": 11669072,
+          "checksum": "b4e148dec123ba0069eca7bdb0b22db1",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc/4.0",
+          "licenseLabel": "CC-BY-NC"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.254123+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/89793": {
+      "candidateKey": "oapen:20.500.12657/89793",
+      "provider": "oapen",
+      "providerId": "20.500.12657/89793",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Vom Heim nach Hause: Herstellungsleistungen von Familie bei Rückkehrprozessen aus stationären Erziehungshilfen",
+      "isbn": [
+        "9783847430513"
+      ],
+      "doi": "10.3224/84743051",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/89793",
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "name": "Creative Commons BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": true,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/89793/1/9783847419839.pdf",
+          "delivery": "probe_required",
+          "filename": "9783847419839.pdf",
+          "sizeBytes": 5397460,
+          "checksum": "d329f8fefff3c63efba7122b158d592b",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "licenseLabel": "CC-BY"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.254603+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/119690": {
+      "candidateKey": "oapen:20.500.12657/119690",
+      "provider": "oapen",
+      "providerId": "20.500.12657/119690",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Papers of the British School at Rome",
+      "isbn": [
+        "9781807890322",
+        "9781807890339",
+        "9781807890346",
+        "9781807890360",
+        "9781807890353"
+      ],
+      "doi": "10.11647/OBP.0561",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/119690",
+      "license": {
+        "identifier": "CC-BY-NC-4.0",
+        "name": "Creative Commons BY-NC 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/119690/4/9781807890346.pdf",
+          "delivery": "probe_required",
+          "filename": "9781807890346.pdf",
+          "sizeBytes": 31523440,
+          "checksum": "67acffdba55cfc441f4a5c4aa7550256",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": null,
+          "licenseLabel": null
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.255068+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/86913": {
+      "candidateKey": "oapen:20.500.12657/86913",
+      "provider": "oapen",
+      "providerId": "20.500.12657/86913",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Language Contacts and Discourses in the Far North",
+      "isbn": [
+        "9783031429798",
+        "9783031429781"
+      ],
+      "doi": "10.1007/978-3-031-42979-8",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/86913",
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "name": "Creative Commons BY 4.0",
+        "url": "http://creativecommons.org/licenses/by/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": true,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/86913/1/978-3-031-42979-8.pdf",
+          "delivery": "probe_required",
+          "filename": "978-3-031-42979-8.pdf",
+          "sizeBytes": 6722273,
+          "checksum": "02753a8c0619d262e92053ecca51326a",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "http://creativecommons.org/licenses/by/4.0/",
+          "licenseLabel": "CC-BY"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.255529+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/28168": {
+      "candidateKey": "oapen:20.500.12657/28168",
+      "provider": "oapen",
+      "providerId": "20.500.12657/28168",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Energy Efficient Servers",
+      "isbn": [
+        "9781430266389"
+      ],
+      "doi": "10.1007/978-1-4302-6638-9",
+      "catalogUrl": "http://library.oapen.org/handle/20.500.12657/28168",
+      "license": {
+        "identifier": "CC-BY-NC-ND-4.0",
+        "name": "Creative Commons BY-NC-ND 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": false,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/28168/1/1001826.pdf",
+          "delivery": "probe_required",
+          "filename": "1001826.pdf",
+          "sizeBytes": 7086400,
+          "checksum": "b12ae558f67ce290fabb7b7958de63d7",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+          "licenseLabel": "CC-BY-NC-ND"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.256005+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/119115": {
+      "candidateKey": "oapen:20.500.12657/119115",
+      "provider": "oapen",
+      "providerId": "20.500.12657/119115",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Breaking Japanese Diplomatic Codes",
+      "isbn": [
+        "9781925021080"
+      ],
+      "doi": "10.22459/BJDC.09.2013",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/119115",
+      "license": {
+        "identifier": "UNRESOLVED",
+        "name": "No machine-readable license URI",
+        "url": null,
+        "review": "manual_review_required",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": null,
+          "adapt": null,
+          "commercial": null,
+          "index": "review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/119115/1/9781925021080.pdf",
+          "delivery": "probe_required",
+          "filename": "9781925021080.pdf",
+          "sizeBytes": 10499285,
+          "checksum": "0d0ab4dd1344be5c7e7e47fbc089456d",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": null,
+          "licenseLabel": null
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.256480+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/30835": {
+      "candidateKey": "oapen:20.500.12657/30835",
+      "provider": "oapen",
+      "providerId": "20.500.12657/30835",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Reading Today",
+      "isbn": [
+        "9781787351950"
+      ],
+      "doi": "10.14324/111.9781787351950",
+      "catalogUrl": "http://library.oapen.org/handle/20.500.12657/30835",
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "name": "Creative Commons BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": true,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/30835/1/641830.pdf",
+          "delivery": "probe_required",
+          "filename": "641830.pdf",
+          "sizeBytes": 12220551,
+          "checksum": "37e269713e4a5acc4ee7b90c8a4bec64",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "licenseLabel": "CC-BY"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.256968+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/102723": {
+      "candidateKey": "oapen:20.500.12657/102723",
+      "provider": "oapen",
+      "providerId": "20.500.12657/102723",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Sport Stadiums and Environmental Justice",
+      "isbn": [
+        "9781000822540",
+        "9781000822557",
+        "9781032201825",
+        "9781003262633",
+        "9781032201818"
+      ],
+      "doi": "10.4324/9781003262633",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/102723",
+      "license": {
+        "identifier": "CC-BY-NC-ND-4.0",
+        "name": "Creative Commons BY-NC-ND 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": false,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/102723/1/9781000822540.pdf",
+          "delivery": "probe_required",
+          "filename": "9781000822540.pdf",
+          "sizeBytes": 12914896,
+          "checksum": "f78c82ef8cb0dc50eadb4345612ae62c",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+          "licenseLabel": "CC-BY-NC-ND"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.257463+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/43779": {
+      "candidateKey": "oapen:20.500.12657/43779",
+      "provider": "oapen",
+      "providerId": "20.500.12657/43779",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Wetland Technology",
+      "isbn": [
+        "9781789060171"
+      ],
+      "doi": null,
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/43779",
+      "license": {
+        "identifier": "CC-BY-NC-ND-4.0",
+        "name": "Creative Commons BY-NC-ND 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": false,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/43779/1/external_content.pdf",
+          "delivery": "probe_required",
+          "filename": "external_content.pdf",
+          "sizeBytes": 3086292,
+          "checksum": "4d6218c386d4faefab0f6222c8d4afef",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode",
+          "licenseLabel": "CC-BY-NC-ND"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.257849+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/38078": {
+      "candidateKey": "oapen:20.500.12657/38078",
+      "provider": "oapen",
+      "providerId": "20.500.12657/38078",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Asian Yearbook of International Law, Volume 20 (2014)",
+      "isbn": [],
+      "doi": "10.1163/9789004379770",
+      "catalogUrl": "http://library.oapen.org/handle/20.500.12657/38078",
+      "license": {
+        "identifier": "CC-BY-NC-4.0",
+        "name": "Creative Commons BY-NC 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/38078/1/9789004379770_webready_content_text.pdf",
+          "delivery": "probe_required",
+          "filename": "9789004379770_webready_content_text.pdf",
+          "sizeBytes": 2446691,
+          "checksum": "c34527f7cef0f3dbfc8d5ffd38908316",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc/4.0/",
+          "licenseLabel": "CC-BY-NC"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.258398+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/62536": {
+      "candidateKey": "oapen:20.500.12657/62536",
+      "provider": "oapen",
+      "providerId": "20.500.12657/62536",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Entwicklung einer Methode zum Einsatz von Reinforcement Learning für die dynamische Fertigungsdurchlaufsteuerung",
+      "isbn": [
+        "9783731512820"
+      ],
+      "doi": "10.5445/KSP/1000156002",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/62536",
+      "license": {
+        "identifier": "CC-BY-SA-4.0",
+        "name": "Creative Commons BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": true,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/62536/1/entwicklung-einer-methode-zum-einsatz-von-reinforcement-learning-fur-die-dynamische-fertigungsdurchlaufsteuerung.pdf",
+          "delivery": "probe_required",
+          "filename": "entwicklung-einer-methode-zum-einsatz-von-reinforcement-learning-fur-die-dynamische-fertigungsdurchlaufsteuerung.pdf",
+          "sizeBytes": 3090308,
+          "checksum": "69c150de92000977688e67271973e2ed",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "licenseLabel": "CC-BY-SA"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.258922+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/112812": {
+      "candidateKey": "oapen:20.500.12657/112812",
+      "provider": "oapen",
+      "providerId": "20.500.12657/112812",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "The Idea of Evangelisation",
+      "isbn": [
+        "9781805965787",
+        "9781805965794",
+        "9781805965800"
+      ],
+      "doi": null,
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/112812",
+      "license": {
+        "identifier": "CC-BY-NC-ND-4.0",
+        "name": "Creative Commons BY-NC-ND 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": false,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/112812/1/9781805965787.pdf",
+          "delivery": "probe_required",
+          "filename": "9781805965787.pdf",
+          "sizeBytes": 7291570,
+          "checksum": "2affa82fd7cbbe6c353722ccf3fccc1c",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+          "licenseLabel": "CC-BY-NC-ND"
+        },
+        {
+          "type": "application/epub+zip",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/112812/2/9781805965787.epub",
+          "delivery": "probe_required",
+          "filename": "9781805965787.epub",
+          "sizeBytes": 1158493,
+          "checksum": "aea82d7b236498581db2d0873ed5eb3d",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+          "licenseLabel": "CC-BY-NC-ND"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.259234+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/94478": {
+      "candidateKey": "oapen:20.500.12657/94478",
+      "provider": "oapen",
+      "providerId": "20.500.12657/94478",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Behind the Story: Ethical Readings of Qurʾānic Narratives",
+      "isbn": [
+        "9789004683167",
+        "9789004683150"
+      ],
+      "doi": "10.1163/9789004683167",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/94478",
+      "license": {
+        "identifier": "CC-BY-NC-4.0",
+        "name": "Creative Commons BY-NC 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc/4.0",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/94478/1/9789004683167.pdf",
+          "delivery": "probe_required",
+          "filename": "9789004683167.pdf",
+          "sizeBytes": 22869149,
+          "checksum": "67c31eba7cd45c420a6685709e6823c0-5",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc/4.0",
+          "licenseLabel": "CC-BY-NC"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.259735+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/42577": {
+      "candidateKey": "oapen:20.500.12657/42577",
+      "provider": "oapen",
+      "providerId": "20.500.12657/42577",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "The Demography of Disasters",
+      "isbn": [],
+      "doi": "10.1007/978-3-030-49920-4",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/42577",
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "name": "Creative Commons BY 4.0",
+        "url": "http://creativecommons.org/licenses/by/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": true,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/42577/1/2021_Book_TheDemographyOfDisasters.pdf",
+          "delivery": "probe_required",
+          "filename": "2021_Book_TheDemographyOfDisasters.pdf",
+          "sizeBytes": 8358316,
+          "checksum": "998f0f4d68c449ba68f98b96efa4750e",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "http://creativecommons.org/licenses/by/4.0/",
+          "licenseLabel": "CC-BY"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.260216+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/52310": {
+      "candidateKey": "oapen:20.500.12657/52310",
+      "provider": "oapen",
+      "providerId": "20.500.12657/52310",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Ambraser Heldenbuch",
+      "isbn": [
+        "9783110719079",
+        "9783110718973"
+      ],
+      "doi": "10.1515/9783110719079",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/52310",
+      "license": {
+        "identifier": "CC-BY-NC-ND-4.0",
+        "name": "Creative Commons BY-NC-ND 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": false,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/52310/1/9783110719079.pdf",
+          "delivery": "probe_required",
+          "filename": "9783110719079.pdf",
+          "sizeBytes": 56653431,
+          "checksum": "3d5a2c999c1aa745061005bcbb10a7dd-11",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+          "licenseLabel": "CC-BY-NC-ND"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.260722+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/35036": {
+      "candidateKey": "oapen:20.500.12657/35036",
+      "provider": "oapen",
+      "providerId": "20.500.12657/35036",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Mapping European security after Kosovo",
+      "isbn": [
+        "9780719062407"
+      ],
+      "doi": "10.9760/mupoa/9780719062407",
+      "catalogUrl": "http://library.oapen.org/handle/20.500.12657/35036",
+      "license": {
+        "identifier": "CC-BY-NC-ND-3.0",
+        "name": "Creative Commons BY-NC-ND 3.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/3.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": false,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/35036/1/341355.pdf",
+          "delivery": "probe_required",
+          "filename": "341355.pdf",
+          "sizeBytes": 892885,
+          "checksum": "19e9d0eef9eb6073e2c32b4c72fdcd57",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc-nd/3.0/",
+          "licenseLabel": "CC-BY-NC-ND"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.261015+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/92877": {
+      "candidateKey": "oapen:20.500.12657/92877",
+      "provider": "oapen",
+      "providerId": "20.500.12657/92877",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Hochschullernwerkstätten im analogen und digitalen Raum",
+      "isbn": [
+        "9783781526518"
+      ],
+      "doi": "10.35468/6106",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/92877",
+      "license": {
+        "identifier": "CC-BY-SA-4.0",
+        "name": "Creative Commons BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": true,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/92877/1/9783781561069.pdf",
+          "delivery": "probe_required",
+          "filename": "9783781561069.pdf",
+          "sizeBytes": 6924623,
+          "checksum": "8b3e6d3428ff817e5d018f1233ed32ad",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "licenseLabel": "CC-BY-SA"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.261240+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/115087": {
+      "candidateKey": "oapen:20.500.12657/115087",
+      "provider": "oapen",
+      "providerId": "20.500.12657/115087",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "Data Integrity and Data Governance",
+      "isbn": [
+        "9781839688638",
+        "9781839688850",
+        "9781839688621"
+      ],
+      "doi": "10.5772/intechopen.100778",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/115087",
+      "license": {
+        "identifier": "CC-BY-3.0",
+        "name": "Creative Commons BY 3.0",
+        "url": "https://creativecommons.org/licenses/by/3.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": true,
+          "commercial": true,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/115087/1/9781839688638.pdf",
+          "delivery": "probe_required",
+          "filename": "9781839688638.pdf",
+          "sizeBytes": 3864167,
+          "checksum": "b6f93840463a90ac03bdee47dc3fd72c",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by/3.0/",
+          "licenseLabel": "CC-BY"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.261446+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    },
+    "oapen:20.500.12657/117815": {
+      "candidateKey": "oapen:20.500.12657/117815",
+      "provider": "oapen",
+      "providerId": "20.500.12657/117815",
+      "batchPath": "scripts/library/candidate-batches/oapen-100-page-2-2026-12-11.json",
+      "title": "A New World is Rising",
+      "isbn": [
+        "9783032255815"
+      ],
+      "doi": "10.1007/978-3-032-25581-5",
+      "catalogUrl": "https://library.oapen.org/handle/20.500.12657/117815",
+      "license": {
+        "identifier": "CC-BY-NC-ND-4.0",
+        "name": "Creative Commons BY-NC-ND 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "review": "exact_license_uri_present",
+        "permissions": {
+          "link": true,
+          "displayExternal": "provider_terms_review",
+          "redistribute": true,
+          "adapt": false,
+          "commercial": false,
+          "index": "license_and_provider_terms_review",
+          "aiProcessing": "not_assessed"
+        }
+      },
+      "formats": [
+        {
+          "type": "application/pdf",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/117815/1/9783032255815.pdf",
+          "delivery": "probe_required",
+          "filename": "9783032255815.pdf",
+          "sizeBytes": 9913041,
+          "checksum": "1ca2ad621d845929f12e4b57e1c8adf6",
+          "checksumAlgorithm": "MD5",
+          "licenseUri": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+          "licenseLabel": "CC-BY-NC-ND"
+        }
+      ],
+      "status": "rights_verification_pending",
+      "nextAction": "verify_exact_edition_rights",
+      "retryCount": 0,
+      "errorCategory": null,
+      "lastAttemptAt": null,
+      "nextAttemptAt": null,
+      "evidence": [],
+      "duplicateOf": null,
+      "history": [
+        {
+          "status": "rights_verification_pending",
+          "at": "2026-12-12T03:37:02.261713+00:00",
+          "reason": "seeded from normalized provider batch"
+        }
+      ]
+    }
+  },
+  "updatedAt": "2026-12-12T03:37:02.261718+00:00",
+  "providerBatch": "oapen-100-page-2-2026-12-11.json"
+}

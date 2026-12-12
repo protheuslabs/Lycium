@@ -1,0 +1,1857 @@
+{
+  "schemaVersion": "1.0.0",
+  "batchId": "otl-acquisition-batch-2026-12-11-part3",
+  "importedAt": "2026-12-11T00:00:00.000Z",
+  "binaryUpload": false,
+  "candidateManifest": "docs/library/acquisition-verified-50-2026-12-10.json",
+  "publicationCount": 9,
+  "licenseClearedCount": 9,
+  "publications": [
+    {
+      "id": "otl-368-history-in-the-making-a-history-of-the-people-of-the-united-states-of-america-to-1877",
+      "title": "History in the Making: A History of the People of the United States of America to 1877 - 1",
+      "subtitle": null,
+      "description": "History in the Making: A History of the People of the United States of America to 1877 - 1, an open academic textbook in Humanities - History.",
+      "publication_type": "textbook",
+      "authors": [
+        "Catherine Locks",
+        "Sarah K. Mergel",
+        "Pamela Thomas Roseman",
+        "Tamara Spike"
+      ],
+      "editors": [],
+      "publisher": "The University Press of North Georgia",
+      "published_at": "2013",
+      "subjects": [
+        "Humanities - History"
+      ],
+      "tags": [
+        "humanities-history",
+        "open textbook"
+      ],
+      "language": "en",
+      "academic_level": "Undergraduate",
+      "source_url": "https://open.umn.edu/opentextbooks/textbooks/history-in-the-making-a-history-of-the-people-of-the-united-states-of-america-to-1877",
+      "source_record_id": "library-source:publication:otl-368-history-in-the-making-a-history-of-the-people-of-the-united-states-of-america-to-1877",
+      "cover_asset_id": null,
+      "license": {
+        "name": "CC BY-SA 3.0",
+        "identifier": "CC-BY-SA-3-0",
+        "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "attribution": "Catherine Locks, Sarah K. Mergel, Pamela Thomas Roseman, Tamara Spike. History in the Making: A History of the People of the United States of America to 1877 - 1. Copyright 2013. Licensed under CC BY-SA 3.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+        "licenseVersion": "3.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/history-in-the-making-a-history-of-the-people-of-the-united-states-of-america-to-1877",
+        "evidenceType": "PDF front matter"
+      },
+      "isbn": "9780988223738",
+      "external_identifiers": [
+        {
+          "scheme": "open-textbook-library",
+          "value": "368"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "otl-408-writing-the-nation-a-concise-introduction-to-american-literature-1865-to-present",
+      "title": "Writing the Nation: A Concise Introduction to American Literature 1865 to Present",
+      "subtitle": null,
+      "description": "Writing the Nation: A Concise Introduction to American Literature 1865 to Present, an open academic textbook in Humanities - Literature, Rhetoric, and Poetry.",
+      "publication_type": "textbook",
+      "authors": [
+        "Amy Berke",
+        "Robert Bleil",
+        "Jordan Cofer"
+      ],
+      "editors": [],
+      "publisher": "University of North Georgia Press",
+      "published_at": "2015",
+      "subjects": [
+        "Humanities - Literature, Rhetoric, and Poetry"
+      ],
+      "tags": [
+        "humanities-literature-rhetoric-and-poetry",
+        "open textbook"
+      ],
+      "language": "en",
+      "academic_level": "Undergraduate",
+      "source_url": "https://open.umn.edu/opentextbooks/textbooks/writing-the-nation-a-concise-introduction-to-american-literature-1865-to-present",
+      "source_record_id": "library-source:publication:otl-408-writing-the-nation-a-concise-introduction-to-american-literature-1865-to-present",
+      "cover_asset_id": null,
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Amy Berke, Robert Bleil, Jordan Cofer. Writing the Nation: A Concise Introduction to American Literature 1865 to Present. Copyright 2015. Licensed under CC BY-SA 4.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/writing-the-nation-a-concise-introduction-to-american-literature-1865-to-present",
+        "evidenceType": "PDF front matter"
+      },
+      "isbn": "9781940771342",
+      "external_identifiers": [
+        {
+          "scheme": "open-textbook-library",
+          "value": "408"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "otl-640-principles-of-financial-accounting",
+      "title": "Principles of Financial Accounting",
+      "subtitle": null,
+      "description": "Principles of Financial Accounting, an open academic textbook in Business and Business - Accounting.",
+      "publication_type": "textbook",
+      "authors": [
+        "Christine Jonick"
+      ],
+      "editors": [],
+      "publisher": "University of North Georgia Press",
+      "published_at": "2017",
+      "subjects": [
+        "Business",
+        "Business - Accounting"
+      ],
+      "tags": [
+        "business",
+        "business-accounting",
+        "open textbook"
+      ],
+      "language": "en",
+      "academic_level": "Undergraduate",
+      "source_url": "https://open.umn.edu/opentextbooks/textbooks/principles-of-financial-accounting",
+      "source_record_id": "library-source:publication:otl-640-principles-of-financial-accounting",
+      "cover_asset_id": null,
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Christine Jonick. Principles of Financial Accounting. Copyright 2017. Licensed under CC BY-SA 4.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/principles-of-financial-accounting",
+        "evidenceType": "PDF front matter"
+      },
+      "isbn": null,
+      "external_identifiers": [
+        {
+          "scheme": "open-textbook-library",
+          "value": "640"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "otl-794-bad-ideas-about-writing",
+      "title": "Bad Ideas About Writing",
+      "subtitle": null,
+      "description": "Bad Ideas About Writing, an open academic textbook in Education - Higher Education.",
+      "publication_type": "textbook",
+      "authors": [
+        "Cheryl E Ball",
+        "Drew M Loewe"
+      ],
+      "editors": [],
+      "publisher": "West Virginia University",
+      "published_at": "2017",
+      "subjects": [
+        "Education - Higher Education"
+      ],
+      "tags": [
+        "education-higher-education",
+        "open textbook"
+      ],
+      "language": "en",
+      "academic_level": "Undergraduate",
+      "source_url": "https://open.umn.edu/opentextbooks/textbooks/bad-ideas-about-writing",
+      "source_record_id": "library-source:publication:otl-794-bad-ideas-about-writing",
+      "cover_asset_id": null,
+      "license": {
+        "name": "CC BY 4.0",
+        "identifier": "CC-BY-4-0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Cheryl E Ball, Drew M Loewe. Bad Ideas About Writing. Copyright 2017. Licensed under CC BY 4.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/bad-ideas-about-writing",
+        "evidenceType": "PDF front matter"
+      },
+      "isbn": null,
+      "external_identifiers": [
+        {
+          "scheme": "open-textbook-library",
+          "value": "794"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "otl-820-biotechnology-foundations-2nd-edition",
+      "title": "Biotechnology Foundations - 2nd Edition",
+      "subtitle": null,
+      "description": "Biotechnology Foundations - 2nd Edition, an open academic textbook in Natural Sciences - Biology.",
+      "publication_type": "textbook",
+      "authors": [
+        "Jack O'Grady"
+      ],
+      "editors": [],
+      "publisher": "OpenStax CNX",
+      "published_at": "2013",
+      "subjects": [
+        "Natural Sciences - Biology"
+      ],
+      "tags": [
+        "natural-sciences-biology",
+        "open textbook"
+      ],
+      "language": "en",
+      "academic_level": "Undergraduate",
+      "source_url": "https://open.umn.edu/opentextbooks/textbooks/biotechnology-foundations",
+      "source_record_id": "library-source:publication:otl-820-biotechnology-foundations-2nd-edition",
+      "cover_asset_id": null,
+      "license": {
+        "name": "CC BY 4.0",
+        "identifier": "CC-BY-4-0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Jack O'Grady. Biotechnology Foundations - 2nd Edition. Copyright 2013. Licensed under CC BY 4.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/biotechnology-foundations",
+        "evidenceType": "PDF front matter"
+      },
+      "isbn": null,
+      "external_identifiers": [
+        {
+          "scheme": "open-textbook-library",
+          "value": "820"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "otl-1237-the-fundamentals-of-healthcare-administration-navigating-challenges-and-coordinating-care",
+      "title": "The Fundamentals of Healthcare Administration: Navigating Challenges and Coordinating Care",
+      "subtitle": null,
+      "description": "The Fundamentals of Healthcare Administration: Navigating Challenges and Coordinating Care, an open academic textbook in Business - Management and Medicine - Public Health.",
+      "publication_type": "textbook",
+      "authors": [
+        "Whitney N. Hamilton",
+        "Dorothy J. Howell",
+        "Melissa Jordan"
+      ],
+      "editors": [],
+      "publisher": "University of North Georgia Press",
+      "published_at": "2021",
+      "subjects": [
+        "Business - Management",
+        "Medicine - Public Health"
+      ],
+      "tags": [
+        "business-management",
+        "medicine-public-health",
+        "open textbook"
+      ],
+      "language": "en",
+      "academic_level": "Undergraduate",
+      "source_url": "https://open.umn.edu/opentextbooks/textbooks/the-fundamentals-of-healthcare-administration-navigating-challenges-and-coordinating-care",
+      "source_record_id": "library-source:publication:otl-1237-the-fundamentals-of-healthcare-administration-navigating-challenges-and-coordinating-care",
+      "cover_asset_id": null,
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Whitney N. Hamilton, Dorothy J. Howell, Melissa Jordan. The Fundamentals of Healthcare Administration: Navigating Challenges and Coordinating Care. Copyright 2021. Licensed under CC BY-SA 4.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/the-fundamentals-of-healthcare-administration-navigating-challenges-and-coordinating-care",
+        "evidenceType": "PDF front matter"
+      },
+      "isbn": "9781940771885",
+      "external_identifiers": [
+        {
+          "scheme": "open-textbook-library",
+          "value": "1237"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "otl-1239-overview-of-healthcare-compliance",
+      "title": "Overview of: Healthcare Compliance",
+      "subtitle": null,
+      "description": "Overview of: Healthcare Compliance, an open academic textbook in Medicine - Public Health.",
+      "publication_type": "textbook",
+      "authors": [
+        "Sarah Godwin Brinson",
+        "Lesley Clack",
+        "Larecia Money Gill",
+        "Laura Kim Gosa"
+      ],
+      "editors": [],
+      "publisher": "University of North Georgia Press",
+      "published_at": "2021",
+      "subjects": [
+        "Medicine - Public Health"
+      ],
+      "tags": [
+        "medicine-public-health",
+        "open textbook"
+      ],
+      "language": "en",
+      "academic_level": "Undergraduate",
+      "source_url": "https://open.umn.edu/opentextbooks/textbooks/overview-of-healthcare-compliance",
+      "source_record_id": "library-source:publication:otl-1239-overview-of-healthcare-compliance",
+      "cover_asset_id": null,
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Sarah Godwin Brinson, Lesley Clack, Larecia Money Gill, Laura Kim Gosa. Overview of: Healthcare Compliance. Copyright 2021. Licensed under CC BY-SA 4.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/overview-of-healthcare-compliance",
+        "evidenceType": "PDF front matter"
+      },
+      "isbn": "9781940771854",
+      "external_identifiers": [
+        {
+          "scheme": "open-textbook-library",
+          "value": "1239"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "otl-1240-principles-of-managerial-accounting",
+      "title": "Principles of Managerial Accounting",
+      "subtitle": null,
+      "description": "Principles of Managerial Accounting, an open academic textbook in Business - Accounting.",
+      "publication_type": "textbook",
+      "authors": [
+        "Christine Jonick"
+      ],
+      "editors": [],
+      "publisher": "University of North Georgia Press",
+      "published_at": "2017",
+      "subjects": [
+        "Business - Accounting"
+      ],
+      "tags": [
+        "business-accounting",
+        "open textbook"
+      ],
+      "language": "en",
+      "academic_level": "Undergraduate",
+      "source_url": "https://open.umn.edu/opentextbooks/textbooks/principles-fo-managerial-accounting",
+      "source_record_id": "library-source:publication:otl-1240-principles-of-managerial-accounting",
+      "cover_asset_id": null,
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Christine Jonick. Principles of Managerial Accounting. Copyright 2017. Licensed under CC BY-SA 4.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/principles-fo-managerial-accounting",
+        "evidenceType": "PDF front matter"
+      },
+      "isbn": "9781940771458",
+      "external_identifiers": [
+        {
+          "scheme": "open-textbook-library",
+          "value": "1240"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "otl-1241-public-policy-origins-practice-and-analysis",
+      "title": "Public Policy: Origins, Practice, and Analysis",
+      "subtitle": null,
+      "description": "Public Policy: Origins, Practice, and Analysis, an open academic textbook in Social Sciences - Political Science.",
+      "publication_type": "textbook",
+      "authors": [
+        "Kimberly Martin",
+        "Keith E. Lee Jr.",
+        "John Powell Hall"
+      ],
+      "editors": [],
+      "publisher": "University of North Georgia Press",
+      "published_at": "null",
+      "subjects": [
+        "Social Sciences - Political Science"
+      ],
+      "tags": [
+        "social-sciences-political-science",
+        "open textbook"
+      ],
+      "language": "en",
+      "academic_level": "Undergraduate",
+      "source_url": "https://open.umn.edu/opentextbooks/textbooks/public-policy-origins-practice-and-analysis",
+      "source_record_id": "library-source:publication:otl-1241-public-policy-origins-practice-and-analysis",
+      "cover_asset_id": null,
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Kimberly Martin, Keith E. Lee Jr., John Powell Hall. Public Policy: Origins, Practice, and Analysis. Copyright null. Licensed under CC BY-SA 4.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/public-policy-origins-practice-and-analysis",
+        "evidenceType": "PDF front matter"
+      },
+      "isbn": "9781940771830",
+      "external_identifiers": [
+        {
+          "scheme": "open-textbook-library",
+          "value": "1241"
+        }
+      ],
+      "status": "draft"
+    }
+  ],
+  "editions": [
+    {
+      "id": "otl-368-history-in-the-making-a-history-of-the-people-of-the-united-states-of-america-to-1877-pdf",
+      "publication_id": "otl-368-history-in-the-making-a-history-of-the-people-of-the-united-states-of-america-to-1877",
+      "version": "2013 PDF edition",
+      "published_at": "2013",
+      "imported_at": "2026-12-11T00:00:00.000Z",
+      "source_url": "https://ung.edu/university-press/_uploads/files/us-history/US-History-I-Full-Text%20.pdf?t=1657213684154",
+      "source_record_id": "library-source:edition:otl-368-history-in-the-making-a-history-of-the-people-of-the-united-states-of-america-to-1877-pdf",
+      "extraction_revision": 1,
+      "language": "en",
+      "academic_level": "Undergraduate",
+      "page_count": 863,
+      "import_report": {
+        "status": "source-only",
+        "source_provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "source_catalog_id": "368",
+        "asset_count": 1,
+        "warnings": [
+          "PDF binary not uploaded; externally hosted original retained."
+        ],
+        "deliveryMode": "pdfjs_full",
+        "acquisition": {
+          "local_artifact_path": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/history-in-the-making-a-history-of-the-people-of-the-united-state-368.pdf",
+          "sha256": "7dc590c550c616d7f4f83e73ebd9390ea0e9e91c8d4c64046f52d2c09ffb0b9c",
+          "file_size_bytes": 19732231,
+          "page_count": 863,
+          "pdf_signature_verified": true
+        },
+        "browser_delivery_probe": {
+          "origin": "https://protheuslabs.github.io",
+          "fullGet": {
+            "status": 200,
+            "contentType": "application/pdf",
+            "acao": "*",
+            "readBytesBeforeClose": 1024,
+            "classification": "CORS-permitted response; full body and PDF.js rendering unverified"
+          },
+          "rangeGet": {
+            "status": 206,
+            "contentRange": "bytes 0-1023/19732231",
+            "returnedBytes": 1024,
+            "acao": null,
+            "exposedHeaders": null,
+            "contentRangeExposed": false,
+            "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+          }
+        }
+      },
+      "is_current": false,
+      "status": "draft"
+    },
+    {
+      "id": "otl-408-writing-the-nation-a-concise-introduction-to-american-literature-1865-to-present-pdf",
+      "publication_id": "otl-408-writing-the-nation-a-concise-introduction-to-american-literature-1865-to-present",
+      "version": "2015 PDF edition",
+      "published_at": "2015",
+      "imported_at": "2026-12-11T00:00:00.000Z",
+      "source_url": "https://ung.edu/university-press/_uploads/files/Writing-the-Nation.pdf?t=1510261164762",
+      "source_record_id": "library-source:edition:otl-408-writing-the-nation-a-concise-introduction-to-american-literature-1865-to-present-pdf",
+      "extraction_revision": 1,
+      "language": "en",
+      "academic_level": "Undergraduate",
+      "page_count": 775,
+      "import_report": {
+        "status": "source-only",
+        "source_provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "source_catalog_id": "408",
+        "asset_count": 1,
+        "warnings": [
+          "PDF binary not uploaded; externally hosted original retained."
+        ],
+        "deliveryMode": "pdfjs_full",
+        "acquisition": {
+          "local_artifact_path": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/writing-the-nation-a-concise-introduction-to-american-literature--408.pdf",
+          "sha256": "c401e6976388f3cf8fc7ed52a277d7158299bc4450e527aa1c5687ede2443ab4",
+          "file_size_bytes": 15191322,
+          "page_count": 775,
+          "pdf_signature_verified": true
+        },
+        "browser_delivery_probe": {
+          "origin": "https://protheuslabs.github.io",
+          "fullGet": {
+            "status": 200,
+            "contentType": "application/pdf",
+            "acao": "*",
+            "readBytesBeforeClose": 1024,
+            "classification": "CORS-permitted response; full body and PDF.js rendering unverified"
+          },
+          "rangeGet": {
+            "status": 206,
+            "contentRange": "bytes 0-1023/15191322",
+            "returnedBytes": 1024,
+            "acao": null,
+            "exposedHeaders": null,
+            "contentRangeExposed": false,
+            "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+          }
+        }
+      },
+      "is_current": false,
+      "status": "draft"
+    },
+    {
+      "id": "otl-640-principles-of-financial-accounting-pdf",
+      "publication_id": "otl-640-principles-of-financial-accounting",
+      "version": "2017 PDF edition",
+      "published_at": "2017",
+      "imported_at": "2026-12-11T00:00:00.000Z",
+      "source_url": "https://web.ung.edu/media/university-press/Principles-of-Financial-Accounting.pdf?t=1542408454385",
+      "source_record_id": "library-source:edition:otl-640-principles-of-financial-accounting-pdf",
+      "extraction_revision": 1,
+      "language": "en",
+      "academic_level": "Undergraduate",
+      "page_count": 318,
+      "import_report": {
+        "status": "source-only",
+        "source_provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "source_catalog_id": "640",
+        "asset_count": 1,
+        "warnings": [
+          "PDF binary not uploaded; externally hosted original retained."
+        ],
+        "deliveryMode": "federated",
+        "acquisition": {
+          "local_artifact_path": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/principles-of-financial-accounting-640.pdf",
+          "sha256": "ddc74629d85972a05bc362c0e3f3a23e678b4869c8b97a512aba00bf1a220174",
+          "file_size_bytes": 5296257,
+          "page_count": 318,
+          "pdf_signature_verified": true
+        },
+        "browser_delivery_probe": {
+          "origin": "https://protheuslabs.github.io",
+          "fullGet": {
+            "status": 200,
+            "contentType": "application/pdf",
+            "acao": null,
+            "readBytesBeforeClose": 1024,
+            "classification": "CORS not permitted for Lycium origin on probe"
+          },
+          "rangeGet": {
+            "status": 206,
+            "contentRange": "bytes 0-1023/5296257",
+            "returnedBytes": 1024,
+            "acao": null,
+            "exposedHeaders": null,
+            "contentRangeExposed": false,
+            "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+          }
+        }
+      },
+      "is_current": false,
+      "status": "draft"
+    },
+    {
+      "id": "otl-794-bad-ideas-about-writing-pdf",
+      "publication_id": "otl-794-bad-ideas-about-writing",
+      "version": "2017 PDF edition",
+      "published_at": "2017",
+      "imported_at": "2026-12-11T00:00:00.000Z",
+      "source_url": "https://textbooks.lib.wvu.edu/badideas/badideasaboutwriting-book.pdf",
+      "source_record_id": "library-source:edition:otl-794-bad-ideas-about-writing-pdf",
+      "extraction_revision": 1,
+      "language": "en",
+      "academic_level": "Undergraduate",
+      "page_count": 382,
+      "import_report": {
+        "status": "source-only",
+        "source_provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "source_catalog_id": "794",
+        "asset_count": 1,
+        "warnings": [
+          "PDF binary not uploaded; externally hosted original retained."
+        ],
+        "deliveryMode": "federated",
+        "acquisition": {
+          "local_artifact_path": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/bad-ideas-about-writing-794.pdf",
+          "sha256": "dd825e5e8975ff148908a5d4b6c04e8ef9425bc60e5e3a49a25b9d4a6bfd7a89",
+          "file_size_bytes": 2425678,
+          "page_count": 382,
+          "pdf_signature_verified": true
+        },
+        "browser_delivery_probe": {
+          "origin": "https://protheuslabs.github.io",
+          "fullGet": {
+            "status": 200,
+            "contentType": "application/pdf",
+            "acao": null,
+            "readBytesBeforeClose": 1024,
+            "classification": "CORS not permitted for Lycium origin on probe"
+          },
+          "rangeGet": {
+            "status": 206,
+            "contentRange": "bytes 0-1023/2425678",
+            "returnedBytes": 1024,
+            "acao": null,
+            "exposedHeaders": null,
+            "contentRangeExposed": false,
+            "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+          }
+        }
+      },
+      "is_current": false,
+      "status": "draft"
+    },
+    {
+      "id": "otl-820-biotechnology-foundations-2nd-edition-pdf",
+      "publication_id": "otl-820-biotechnology-foundations-2nd-edition",
+      "version": "2013 PDF edition",
+      "published_at": "2013",
+      "imported_at": "2026-12-11T00:00:00.000Z",
+      "source_url": "https://peachf.org/images/Science/BiotechnologyFoundationsOGrady.pdf",
+      "source_record_id": "library-source:edition:otl-820-biotechnology-foundations-2nd-edition-pdf",
+      "extraction_revision": 1,
+      "language": "en",
+      "academic_level": "Undergraduate",
+      "page_count": 625,
+      "import_report": {
+        "status": "source-only",
+        "source_provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "source_catalog_id": "820",
+        "asset_count": 1,
+        "warnings": [
+          "PDF binary not uploaded; externally hosted original retained."
+        ],
+        "deliveryMode": "federated",
+        "acquisition": {
+          "local_artifact_path": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/biotechnology-foundations-2nd-edition-820.pdf",
+          "sha256": "319ed45eb4df074c6b9ec945f371c8063a055c62f005bc2402b2cebcd9e7c070",
+          "file_size_bytes": 19949772,
+          "page_count": 625,
+          "pdf_signature_verified": true
+        },
+        "browser_delivery_probe": {
+          "origin": "https://protheuslabs.github.io",
+          "fullGet": {
+            "status": 200,
+            "contentType": "application/pdf",
+            "acao": null,
+            "readBytesBeforeClose": 1024,
+            "classification": "CORS not permitted for Lycium origin on probe"
+          },
+          "rangeGet": {
+            "status": 206,
+            "contentRange": "bytes 0-1023/19949772",
+            "returnedBytes": 1024,
+            "acao": null,
+            "exposedHeaders": null,
+            "contentRangeExposed": false,
+            "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+          }
+        }
+      },
+      "is_current": false,
+      "status": "draft"
+    },
+    {
+      "id": "otl-1237-the-fundamentals-of-healthcare-administration-navigating-challenges-and-coordinating-care-pdf",
+      "publication_id": "otl-1237-the-fundamentals-of-healthcare-administration-navigating-challenges-and-coordinating-care",
+      "version": "2021 PDF edition",
+      "published_at": "2021",
+      "imported_at": "2026-12-11T00:00:00.000Z",
+      "source_url": "https://web.ung.edu/media/university-press/fundamentals-of-healthcare-administration.pdf?t=1661432340837",
+      "source_record_id": "library-source:edition:otl-1237-the-fundamentals-of-healthcare-administration-navigating-challenges-and-coordinating-care-pdf",
+      "extraction_revision": 1,
+      "language": "en",
+      "academic_level": "Undergraduate",
+      "page_count": 344,
+      "import_report": {
+        "status": "source-only",
+        "source_provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "source_catalog_id": "1237",
+        "asset_count": 1,
+        "warnings": [
+          "PDF binary not uploaded; externally hosted original retained."
+        ],
+        "deliveryMode": "federated",
+        "acquisition": {
+          "local_artifact_path": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/the-fundamentals-of-healthcare-administration-navigating-challeng-1237.pdf",
+          "sha256": "e2c4d25daeec4de0169e20a671999d65828fc3c905af54c3a0f5beb8c79c7b90",
+          "file_size_bytes": 16217707,
+          "page_count": 344,
+          "pdf_signature_verified": true
+        },
+        "browser_delivery_probe": {
+          "origin": "https://protheuslabs.github.io",
+          "fullGet": {
+            "status": 200,
+            "contentType": "application/pdf",
+            "acao": null,
+            "readBytesBeforeClose": 1024,
+            "classification": "CORS not permitted for Lycium origin on probe"
+          },
+          "rangeGet": {
+            "status": 206,
+            "contentRange": "bytes 0-1023/16217707",
+            "returnedBytes": 1024,
+            "acao": null,
+            "exposedHeaders": null,
+            "contentRangeExposed": false,
+            "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+          }
+        }
+      },
+      "is_current": false,
+      "status": "draft"
+    },
+    {
+      "id": "otl-1239-overview-of-healthcare-compliance-pdf",
+      "publication_id": "otl-1239-overview-of-healthcare-compliance",
+      "version": "2021 PDF edition",
+      "published_at": "2021",
+      "imported_at": "2026-12-11T00:00:00.000Z",
+      "source_url": "https://web.ung.edu/media/university-press/overview-of-healthcare-compliance.pdf?t=1661448716344",
+      "source_record_id": "library-source:edition:otl-1239-overview-of-healthcare-compliance-pdf",
+      "extraction_revision": 1,
+      "language": "en",
+      "academic_level": "Undergraduate",
+      "page_count": 132,
+      "import_report": {
+        "status": "source-only",
+        "source_provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "source_catalog_id": "1239",
+        "asset_count": 1,
+        "warnings": [
+          "PDF binary not uploaded; externally hosted original retained."
+        ],
+        "deliveryMode": "federated",
+        "acquisition": {
+          "local_artifact_path": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/overview-of-healthcare-compliance-1239.pdf",
+          "sha256": "8a65e9bbdbde0099e5be7adfba5acf8c9fb2a12a3080c13a9befd7811ed5a021",
+          "file_size_bytes": 5865737,
+          "page_count": 132,
+          "pdf_signature_verified": true
+        },
+        "browser_delivery_probe": {
+          "origin": "https://protheuslabs.github.io",
+          "fullGet": {
+            "status": 200,
+            "contentType": "application/pdf",
+            "acao": null,
+            "readBytesBeforeClose": 1024,
+            "classification": "CORS not permitted for Lycium origin on probe"
+          },
+          "rangeGet": {
+            "status": 206,
+            "contentRange": "bytes 0-1023/5865737",
+            "returnedBytes": 1024,
+            "acao": null,
+            "exposedHeaders": null,
+            "contentRangeExposed": false,
+            "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+          }
+        }
+      },
+      "is_current": false,
+      "status": "draft"
+    },
+    {
+      "id": "otl-1240-principles-of-managerial-accounting-pdf",
+      "publication_id": "otl-1240-principles-of-managerial-accounting",
+      "version": "2017 PDF edition",
+      "published_at": "2017",
+      "imported_at": "2026-12-11T00:00:00.000Z",
+      "source_url": "https://web.ung.edu/media/university-press/Principles%20of%20Managerial%20Accounting.pdf?t=1661449521181",
+      "source_record_id": "library-source:edition:otl-1240-principles-of-managerial-accounting-pdf",
+      "extraction_revision": 1,
+      "language": "en",
+      "academic_level": "Undergraduate",
+      "page_count": 126,
+      "import_report": {
+        "status": "source-only",
+        "source_provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "source_catalog_id": "1240",
+        "asset_count": 1,
+        "warnings": [
+          "PDF binary not uploaded; externally hosted original retained."
+        ],
+        "deliveryMode": "federated",
+        "acquisition": {
+          "local_artifact_path": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/principles-of-managerial-accounting-1240.pdf",
+          "sha256": "2da84c761a604accb2e89a8b895f6ba66370dcd7ca27cb96d3dd3f400d68c1ca",
+          "file_size_bytes": 3817028,
+          "page_count": 126,
+          "pdf_signature_verified": true
+        },
+        "browser_delivery_probe": {
+          "origin": "https://protheuslabs.github.io",
+          "fullGet": {
+            "status": 200,
+            "contentType": "application/pdf",
+            "acao": null,
+            "readBytesBeforeClose": 1024,
+            "classification": "CORS not permitted for Lycium origin on probe"
+          },
+          "rangeGet": {
+            "status": 206,
+            "contentRange": "bytes 0-1023/3817028",
+            "returnedBytes": 1024,
+            "acao": null,
+            "exposedHeaders": null,
+            "contentRangeExposed": false,
+            "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+          }
+        }
+      },
+      "is_current": false,
+      "status": "draft"
+    },
+    {
+      "id": "otl-1241-public-policy-origins-practice-and-analysis-pdf",
+      "publication_id": "otl-1241-public-policy-origins-practice-and-analysis",
+      "version": "null PDF edition",
+      "published_at": "null",
+      "imported_at": "2026-12-11T00:00:00.000Z",
+      "source_url": "https://web.ung.edu/media/university-press/public-policy.pdf?t=1661449833017",
+      "source_record_id": "library-source:edition:otl-1241-public-policy-origins-practice-and-analysis-pdf",
+      "extraction_revision": 1,
+      "language": "en",
+      "academic_level": "Undergraduate",
+      "page_count": 146,
+      "import_report": {
+        "status": "source-only",
+        "source_provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "source_catalog_id": "1241",
+        "asset_count": 1,
+        "warnings": [
+          "PDF binary not uploaded; externally hosted original retained."
+        ],
+        "deliveryMode": "federated",
+        "acquisition": {
+          "local_artifact_path": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/public-policy-origins-practice-and-analysis-1241.pdf",
+          "sha256": "cd8e80b33535299c909246c0e5d652ad76a272d216568893ea9fa34485b110b5",
+          "file_size_bytes": 7926624,
+          "page_count": 146,
+          "pdf_signature_verified": true
+        },
+        "browser_delivery_probe": {
+          "origin": "https://protheuslabs.github.io",
+          "fullGet": {
+            "status": 200,
+            "contentType": "application/pdf",
+            "acao": null,
+            "readBytesBeforeClose": 1024,
+            "classification": "CORS not permitted for Lycium origin on probe"
+          },
+          "rangeGet": {
+            "status": 206,
+            "contentRange": "bytes 0-1023/7926624",
+            "returnedBytes": 1024,
+            "acao": null,
+            "exposedHeaders": null,
+            "contentRangeExposed": false,
+            "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+          }
+        }
+      },
+      "is_current": false,
+      "status": "draft"
+    }
+  ],
+  "assets": [
+    {
+      "id": "original-document:otl-368-history-in-the-making-a-history-of-the-people-of-the-united-states-of-america-to-1877-pdf",
+      "edition_id": "otl-368-history-in-the-making-a-history-of-the-people-of-the-united-states-of-america-to-1877-pdf",
+      "content_node_id": null,
+      "asset_kind": "original-document",
+      "storage_bucket": null,
+      "storage_path": null,
+      "external_url": "https://ung.edu/university-press/_uploads/files/us-history/US-History-I-Full-Text%20.pdf?t=1657213684154",
+      "media_type": "application/pdf",
+      "content_sha256": null,
+      "file_size_bytes": 19732231,
+      "alt": "History in the Making: A History of the People of the United States of America to 1877 - 1 original PDF by Catherine Locks, Sarah K. Mergel, Pamela Thomas Roseman, Tamara Spike",
+      "caption": "Original PDF is read from the external publisher source; no PDF binary is stored by Lycium.",
+      "attribution": "Catherine Locks, Sarah K. Mergel, Pamela Thomas Roseman, Tamara Spike. History in the Making: A History of the People of the United States of America to 1877 - 1. Copyright 2013. Licensed under CC BY-SA 3.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+      "license": {
+        "name": "CC BY-SA 3.0",
+        "identifier": "CC-BY-SA-3-0",
+        "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "attribution": "Catherine Locks, Sarah K. Mergel, Pamela Thomas Roseman, Tamara Spike. History in the Making: A History of the People of the United States of America to 1877 - 1. Copyright 2013. Licensed under CC BY-SA 3.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+        "licenseVersion": "3.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/history-in-the-making-a-history-of-the-people-of-the-united-states-of-america-to-1877",
+        "evidenceType": "PDF front matter"
+      },
+      "access_level": "public",
+      "source_record_id": "library-source:edition:otl-368-history-in-the-making-a-history-of-the-people-of-the-united-states-of-america-to-1877-pdf",
+      "provenance": {
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "delivery": "external_http",
+        "deliveryMode": "pdfjs_full",
+        "verified_at": "2026-12-11",
+        "http_status": 200,
+        "content_type": "application/pdf",
+        "total_bytes": 19732231,
+        "range_probe": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/19732231",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        },
+        "cors": "*",
+        "browser_rendering_verified": false,
+        "local_acquisition": {
+          "path": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/history-in-the-making-a-history-of-the-people-of-the-united-state-368.pdf",
+          "sha256": "7dc590c550c616d7f4f83e73ebd9390ea0e9e91c8d4c64046f52d2c09ffb0b9c",
+          "page_count": 863,
+          "size_bytes": 19732231
+        },
+        "source_catalog_url": "https://open.umn.edu/opentextbooks/textbooks/history-in-the-making-a-history-of-the-people-of-the-united-states-of-america-to-1877"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "original-document:otl-408-writing-the-nation-a-concise-introduction-to-american-literature-1865-to-present-pdf",
+      "edition_id": "otl-408-writing-the-nation-a-concise-introduction-to-american-literature-1865-to-present-pdf",
+      "content_node_id": null,
+      "asset_kind": "original-document",
+      "storage_bucket": null,
+      "storage_path": null,
+      "external_url": "https://ung.edu/university-press/_uploads/files/Writing-the-Nation.pdf?t=1510261164762",
+      "media_type": "application/pdf",
+      "content_sha256": null,
+      "file_size_bytes": 15191322,
+      "alt": "Writing the Nation: A Concise Introduction to American Literature 1865 to Present original PDF by Amy Berke, Robert Bleil, Jordan Cofer",
+      "caption": "Original PDF is read from the external publisher source; no PDF binary is stored by Lycium.",
+      "attribution": "Amy Berke, Robert Bleil, Jordan Cofer. Writing the Nation: A Concise Introduction to American Literature 1865 to Present. Copyright 2015. Licensed under CC BY-SA 4.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Amy Berke, Robert Bleil, Jordan Cofer. Writing the Nation: A Concise Introduction to American Literature 1865 to Present. Copyright 2015. Licensed under CC BY-SA 4.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/writing-the-nation-a-concise-introduction-to-american-literature-1865-to-present",
+        "evidenceType": "PDF front matter"
+      },
+      "access_level": "public",
+      "source_record_id": "library-source:edition:otl-408-writing-the-nation-a-concise-introduction-to-american-literature-1865-to-present-pdf",
+      "provenance": {
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "delivery": "external_http",
+        "deliveryMode": "pdfjs_full",
+        "verified_at": "2026-12-11",
+        "http_status": 200,
+        "content_type": "application/pdf",
+        "total_bytes": 15191322,
+        "range_probe": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/15191322",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        },
+        "cors": "*",
+        "browser_rendering_verified": false,
+        "local_acquisition": {
+          "path": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/writing-the-nation-a-concise-introduction-to-american-literature--408.pdf",
+          "sha256": "c401e6976388f3cf8fc7ed52a277d7158299bc4450e527aa1c5687ede2443ab4",
+          "page_count": 775,
+          "size_bytes": 15191322
+        },
+        "source_catalog_url": "https://open.umn.edu/opentextbooks/textbooks/writing-the-nation-a-concise-introduction-to-american-literature-1865-to-present"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "original-document:otl-640-principles-of-financial-accounting-pdf",
+      "edition_id": "otl-640-principles-of-financial-accounting-pdf",
+      "content_node_id": null,
+      "asset_kind": "original-document",
+      "storage_bucket": null,
+      "storage_path": null,
+      "external_url": "https://web.ung.edu/media/university-press/Principles-of-Financial-Accounting.pdf?t=1542408454385",
+      "media_type": "application/pdf",
+      "content_sha256": null,
+      "file_size_bytes": 5296257,
+      "alt": "Principles of Financial Accounting original PDF by Christine Jonick",
+      "caption": "External document is provided as a source link because cross-origin embedded reading is not permitted. No PDF binary is stored by Lycium.",
+      "attribution": "Christine Jonick. Principles of Financial Accounting. Copyright 2017. Licensed under CC BY-SA 4.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Christine Jonick. Principles of Financial Accounting. Copyright 2017. Licensed under CC BY-SA 4.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/principles-of-financial-accounting",
+        "evidenceType": "PDF front matter"
+      },
+      "access_level": "public",
+      "source_record_id": "library-source:edition:otl-640-principles-of-financial-accounting-pdf",
+      "provenance": {
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "delivery": "external_http",
+        "deliveryMode": "federated",
+        "verified_at": "2026-12-11",
+        "http_status": 200,
+        "content_type": "application/pdf",
+        "total_bytes": 5296257,
+        "range_probe": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/5296257",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        },
+        "cors": null,
+        "browser_rendering_verified": false,
+        "local_acquisition": {
+          "path": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/principles-of-financial-accounting-640.pdf",
+          "sha256": "ddc74629d85972a05bc362c0e3f3a23e678b4869c8b97a512aba00bf1a220174",
+          "page_count": 318,
+          "size_bytes": 5296257
+        },
+        "source_catalog_url": "https://open.umn.edu/opentextbooks/textbooks/principles-of-financial-accounting"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "original-document:otl-794-bad-ideas-about-writing-pdf",
+      "edition_id": "otl-794-bad-ideas-about-writing-pdf",
+      "content_node_id": null,
+      "asset_kind": "original-document",
+      "storage_bucket": null,
+      "storage_path": null,
+      "external_url": "https://textbooks.lib.wvu.edu/badideas/badideasaboutwriting-book.pdf",
+      "media_type": "application/pdf",
+      "content_sha256": null,
+      "file_size_bytes": 2425678,
+      "alt": "Bad Ideas About Writing original PDF by Cheryl E Ball, Drew M Loewe",
+      "caption": "External document is provided as a source link because cross-origin embedded reading is not permitted. No PDF binary is stored by Lycium.",
+      "attribution": "Cheryl E Ball, Drew M Loewe. Bad Ideas About Writing. Copyright 2017. Licensed under CC BY 4.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+      "license": {
+        "name": "CC BY 4.0",
+        "identifier": "CC-BY-4-0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Cheryl E Ball, Drew M Loewe. Bad Ideas About Writing. Copyright 2017. Licensed under CC BY 4.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/bad-ideas-about-writing",
+        "evidenceType": "PDF front matter"
+      },
+      "access_level": "public",
+      "source_record_id": "library-source:edition:otl-794-bad-ideas-about-writing-pdf",
+      "provenance": {
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "delivery": "external_http",
+        "deliveryMode": "federated",
+        "verified_at": "2026-12-11",
+        "http_status": 200,
+        "content_type": "application/pdf",
+        "total_bytes": 2425678,
+        "range_probe": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/2425678",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        },
+        "cors": null,
+        "browser_rendering_verified": false,
+        "local_acquisition": {
+          "path": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/bad-ideas-about-writing-794.pdf",
+          "sha256": "dd825e5e8975ff148908a5d4b6c04e8ef9425bc60e5e3a49a25b9d4a6bfd7a89",
+          "page_count": 382,
+          "size_bytes": 2425678
+        },
+        "source_catalog_url": "https://open.umn.edu/opentextbooks/textbooks/bad-ideas-about-writing"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "original-document:otl-820-biotechnology-foundations-2nd-edition-pdf",
+      "edition_id": "otl-820-biotechnology-foundations-2nd-edition-pdf",
+      "content_node_id": null,
+      "asset_kind": "original-document",
+      "storage_bucket": null,
+      "storage_path": null,
+      "external_url": "https://peachf.org/images/Science/BiotechnologyFoundationsOGrady.pdf",
+      "media_type": "application/pdf",
+      "content_sha256": null,
+      "file_size_bytes": 19949772,
+      "alt": "Biotechnology Foundations - 2nd Edition original PDF by Jack O'Grady",
+      "caption": "External document is provided as a source link because cross-origin embedded reading is not permitted. No PDF binary is stored by Lycium.",
+      "attribution": "Jack O'Grady. Biotechnology Foundations - 2nd Edition. Copyright 2013. Licensed under CC BY 4.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+      "license": {
+        "name": "CC BY 4.0",
+        "identifier": "CC-BY-4-0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Jack O'Grady. Biotechnology Foundations - 2nd Edition. Copyright 2013. Licensed under CC BY 4.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/biotechnology-foundations",
+        "evidenceType": "PDF front matter"
+      },
+      "access_level": "public",
+      "source_record_id": "library-source:edition:otl-820-biotechnology-foundations-2nd-edition-pdf",
+      "provenance": {
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "delivery": "external_http",
+        "deliveryMode": "federated",
+        "verified_at": "2026-12-11",
+        "http_status": 200,
+        "content_type": "application/pdf",
+        "total_bytes": 19949772,
+        "range_probe": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/19949772",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        },
+        "cors": null,
+        "browser_rendering_verified": false,
+        "local_acquisition": {
+          "path": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/biotechnology-foundations-2nd-edition-820.pdf",
+          "sha256": "319ed45eb4df074c6b9ec945f371c8063a055c62f005bc2402b2cebcd9e7c070",
+          "page_count": 625,
+          "size_bytes": 19949772
+        },
+        "source_catalog_url": "https://open.umn.edu/opentextbooks/textbooks/biotechnology-foundations"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "original-document:otl-1237-the-fundamentals-of-healthcare-administration-navigating-challenges-and-coordinating-care-pdf",
+      "edition_id": "otl-1237-the-fundamentals-of-healthcare-administration-navigating-challenges-and-coordinating-care-pdf",
+      "content_node_id": null,
+      "asset_kind": "original-document",
+      "storage_bucket": null,
+      "storage_path": null,
+      "external_url": "https://web.ung.edu/media/university-press/fundamentals-of-healthcare-administration.pdf?t=1661432340837",
+      "media_type": "application/pdf",
+      "content_sha256": null,
+      "file_size_bytes": 16217707,
+      "alt": "The Fundamentals of Healthcare Administration: Navigating Challenges and Coordinating Care original PDF by Whitney N. Hamilton, Dorothy J. Howell, Melissa Jordan",
+      "caption": "External document is provided as a source link because cross-origin embedded reading is not permitted. No PDF binary is stored by Lycium.",
+      "attribution": "Whitney N. Hamilton, Dorothy J. Howell, Melissa Jordan. The Fundamentals of Healthcare Administration: Navigating Challenges and Coordinating Care. Copyright 2021. Licensed under CC BY-SA 4.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Whitney N. Hamilton, Dorothy J. Howell, Melissa Jordan. The Fundamentals of Healthcare Administration: Navigating Challenges and Coordinating Care. Copyright 2021. Licensed under CC BY-SA 4.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/the-fundamentals-of-healthcare-administration-navigating-challenges-and-coordinating-care",
+        "evidenceType": "PDF front matter"
+      },
+      "access_level": "public",
+      "source_record_id": "library-source:edition:otl-1237-the-fundamentals-of-healthcare-administration-navigating-challenges-and-coordinating-care-pdf",
+      "provenance": {
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "delivery": "external_http",
+        "deliveryMode": "federated",
+        "verified_at": "2026-12-11",
+        "http_status": 200,
+        "content_type": "application/pdf",
+        "total_bytes": 16217707,
+        "range_probe": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/16217707",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        },
+        "cors": null,
+        "browser_rendering_verified": false,
+        "local_acquisition": {
+          "path": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/the-fundamentals-of-healthcare-administration-navigating-challeng-1237.pdf",
+          "sha256": "e2c4d25daeec4de0169e20a671999d65828fc3c905af54c3a0f5beb8c79c7b90",
+          "page_count": 344,
+          "size_bytes": 16217707
+        },
+        "source_catalog_url": "https://open.umn.edu/opentextbooks/textbooks/the-fundamentals-of-healthcare-administration-navigating-challenges-and-coordinating-care"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "original-document:otl-1239-overview-of-healthcare-compliance-pdf",
+      "edition_id": "otl-1239-overview-of-healthcare-compliance-pdf",
+      "content_node_id": null,
+      "asset_kind": "original-document",
+      "storage_bucket": null,
+      "storage_path": null,
+      "external_url": "https://web.ung.edu/media/university-press/overview-of-healthcare-compliance.pdf?t=1661448716344",
+      "media_type": "application/pdf",
+      "content_sha256": null,
+      "file_size_bytes": 5865737,
+      "alt": "Overview of: Healthcare Compliance original PDF by Sarah Godwin Brinson, Lesley Clack, Larecia Money Gill, Laura Kim Gosa",
+      "caption": "External document is provided as a source link because cross-origin embedded reading is not permitted. No PDF binary is stored by Lycium.",
+      "attribution": "Sarah Godwin Brinson, Lesley Clack, Larecia Money Gill, Laura Kim Gosa. Overview of: Healthcare Compliance. Copyright 2021. Licensed under CC BY-SA 4.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Sarah Godwin Brinson, Lesley Clack, Larecia Money Gill, Laura Kim Gosa. Overview of: Healthcare Compliance. Copyright 2021. Licensed under CC BY-SA 4.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/overview-of-healthcare-compliance",
+        "evidenceType": "PDF front matter"
+      },
+      "access_level": "public",
+      "source_record_id": "library-source:edition:otl-1239-overview-of-healthcare-compliance-pdf",
+      "provenance": {
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "delivery": "external_http",
+        "deliveryMode": "federated",
+        "verified_at": "2026-12-11",
+        "http_status": 200,
+        "content_type": "application/pdf",
+        "total_bytes": 5865737,
+        "range_probe": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/5865737",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        },
+        "cors": null,
+        "browser_rendering_verified": false,
+        "local_acquisition": {
+          "path": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/overview-of-healthcare-compliance-1239.pdf",
+          "sha256": "8a65e9bbdbde0099e5be7adfba5acf8c9fb2a12a3080c13a9befd7811ed5a021",
+          "page_count": 132,
+          "size_bytes": 5865737
+        },
+        "source_catalog_url": "https://open.umn.edu/opentextbooks/textbooks/overview-of-healthcare-compliance"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "original-document:otl-1240-principles-of-managerial-accounting-pdf",
+      "edition_id": "otl-1240-principles-of-managerial-accounting-pdf",
+      "content_node_id": null,
+      "asset_kind": "original-document",
+      "storage_bucket": null,
+      "storage_path": null,
+      "external_url": "https://web.ung.edu/media/university-press/Principles%20of%20Managerial%20Accounting.pdf?t=1661449521181",
+      "media_type": "application/pdf",
+      "content_sha256": null,
+      "file_size_bytes": 3817028,
+      "alt": "Principles of Managerial Accounting original PDF by Christine Jonick",
+      "caption": "External document is provided as a source link because cross-origin embedded reading is not permitted. No PDF binary is stored by Lycium.",
+      "attribution": "Christine Jonick. Principles of Managerial Accounting. Copyright 2017. Licensed under CC BY-SA 4.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Christine Jonick. Principles of Managerial Accounting. Copyright 2017. Licensed under CC BY-SA 4.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/principles-fo-managerial-accounting",
+        "evidenceType": "PDF front matter"
+      },
+      "access_level": "public",
+      "source_record_id": "library-source:edition:otl-1240-principles-of-managerial-accounting-pdf",
+      "provenance": {
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "delivery": "external_http",
+        "deliveryMode": "federated",
+        "verified_at": "2026-12-11",
+        "http_status": 200,
+        "content_type": "application/pdf",
+        "total_bytes": 3817028,
+        "range_probe": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/3817028",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        },
+        "cors": null,
+        "browser_rendering_verified": false,
+        "local_acquisition": {
+          "path": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/principles-of-managerial-accounting-1240.pdf",
+          "sha256": "2da84c761a604accb2e89a8b895f6ba66370dcd7ca27cb96d3dd3f400d68c1ca",
+          "page_count": 126,
+          "size_bytes": 3817028
+        },
+        "source_catalog_url": "https://open.umn.edu/opentextbooks/textbooks/principles-fo-managerial-accounting"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "original-document:otl-1241-public-policy-origins-practice-and-analysis-pdf",
+      "edition_id": "otl-1241-public-policy-origins-practice-and-analysis-pdf",
+      "content_node_id": null,
+      "asset_kind": "original-document",
+      "storage_bucket": null,
+      "storage_path": null,
+      "external_url": "https://web.ung.edu/media/university-press/public-policy.pdf?t=1661449833017",
+      "media_type": "application/pdf",
+      "content_sha256": null,
+      "file_size_bytes": 7926624,
+      "alt": "Public Policy: Origins, Practice, and Analysis original PDF by Kimberly Martin, Keith E. Lee Jr., John Powell Hall",
+      "caption": "External document is provided as a source link because cross-origin embedded reading is not permitted. No PDF binary is stored by Lycium.",
+      "attribution": "Kimberly Martin, Keith E. Lee Jr., John Powell Hall. Public Policy: Origins, Practice, and Analysis. Copyright null. Licensed under CC BY-SA 4.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Kimberly Martin, Keith E. Lee Jr., John Powell Hall. Public Policy: Origins, Practice, and Analysis. Copyright null. Licensed under CC BY-SA 4.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/public-policy-origins-practice-and-analysis",
+        "evidenceType": "PDF front matter"
+      },
+      "access_level": "public",
+      "source_record_id": "library-source:edition:otl-1241-public-policy-origins-practice-and-analysis-pdf",
+      "provenance": {
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "delivery": "external_http",
+        "deliveryMode": "federated",
+        "verified_at": "2026-12-11",
+        "http_status": 200,
+        "content_type": "application/pdf",
+        "total_bytes": 7926624,
+        "range_probe": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/7926624",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        },
+        "cors": null,
+        "browser_rendering_verified": false,
+        "local_acquisition": {
+          "path": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/public-policy-origins-practice-and-analysis-1241.pdf",
+          "sha256": "cd8e80b33535299c909246c0e5d652ad76a272d216568893ea9fa34485b110b5",
+          "page_count": 146,
+          "size_bytes": 7926624
+        },
+        "source_catalog_url": "https://open.umn.edu/opentextbooks/textbooks/public-policy-origins-practice-and-analysis"
+      },
+      "status": "draft"
+    }
+  ],
+  "sources": [
+    {
+      "id": "library-source:publication:otl-368-history-in-the-making-a-history-of-the-people-of-the-united-states-of-america-to-1877",
+      "source_kind": "repository",
+      "source_url": "https://open.umn.edu/opentextbooks/textbooks/history-in-the-making-a-history-of-the-people-of-the-united-states-of-america-to-1877",
+      "external_identifier": "368",
+      "accessed_at": "2026-12-11T00:00:00.000Z",
+      "source_version": "2013",
+      "content_sha256": "7dc590c550c616d7f4f83e73ebd9390ea0e9e91c8d4c64046f52d2c09ffb0b9c",
+      "license": {
+        "name": "CC BY-SA 3.0",
+        "identifier": "CC-BY-SA-3-0",
+        "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "attribution": "Catherine Locks, Sarah K. Mergel, Pamela Thomas Roseman, Tamara Spike. History in the Making: A History of the People of the United States of America to 1877 - 1. Copyright 2013. Licensed under CC BY-SA 3.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+        "licenseVersion": "3.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/history-in-the-making-a-history-of-the-people-of-the-united-states-of-america-to-1877",
+        "evidenceType": "PDF front matter"
+      },
+      "metadata": {
+        "record_type": "publication",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "acquisition_manifest": "docs/library/acquisition-verified-50-2026-12-10.json",
+        "candidate_id": "otl-368"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "library-source:edition:otl-368-history-in-the-making-a-history-of-the-people-of-the-united-states-of-america-to-1877-pdf",
+      "source_kind": "repository",
+      "source_url": "https://ung.edu/university-press/_uploads/files/us-history/US-History-I-Full-Text%20.pdf?t=1657213684154",
+      "external_identifier": "368",
+      "accessed_at": "2026-12-11T00:00:00.000Z",
+      "source_version": "2013 PDF",
+      "content_sha256": "7dc590c550c616d7f4f83e73ebd9390ea0e9e91c8d4c64046f52d2c09ffb0b9c",
+      "license": {
+        "name": "CC BY-SA 3.0",
+        "identifier": "CC-BY-SA-3-0",
+        "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "attribution": "Catherine Locks, Sarah K. Mergel, Pamela Thomas Roseman, Tamara Spike. History in the Making: A History of the People of the United States of America to 1877 - 1. Copyright 2013. Licensed under CC BY-SA 3.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+        "licenseVersion": "3.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/history-in-the-making-a-history-of-the-people-of-the-united-states-of-america-to-1877",
+        "evidenceType": "PDF front matter"
+      },
+      "metadata": {
+        "record_type": "edition",
+        "publication_id": "otl-368-history-in-the-making-a-history-of-the-people-of-the-united-states-of-america-to-1877",
+        "deliveryMode": "pdfjs_full",
+        "browserRenderingVerified": false,
+        "source_catalog_url": "https://open.umn.edu/opentextbooks/textbooks/history-in-the-making-a-history-of-the-people-of-the-united-states-of-america-to-1877"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "library-source:publication:otl-408-writing-the-nation-a-concise-introduction-to-american-literature-1865-to-present",
+      "source_kind": "repository",
+      "source_url": "https://open.umn.edu/opentextbooks/textbooks/writing-the-nation-a-concise-introduction-to-american-literature-1865-to-present",
+      "external_identifier": "408",
+      "accessed_at": "2026-12-11T00:00:00.000Z",
+      "source_version": "2015",
+      "content_sha256": "c401e6976388f3cf8fc7ed52a277d7158299bc4450e527aa1c5687ede2443ab4",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Amy Berke, Robert Bleil, Jordan Cofer. Writing the Nation: A Concise Introduction to American Literature 1865 to Present. Copyright 2015. Licensed under CC BY-SA 4.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/writing-the-nation-a-concise-introduction-to-american-literature-1865-to-present",
+        "evidenceType": "PDF front matter"
+      },
+      "metadata": {
+        "record_type": "publication",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "acquisition_manifest": "docs/library/acquisition-verified-50-2026-12-10.json",
+        "candidate_id": "otl-408"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "library-source:edition:otl-408-writing-the-nation-a-concise-introduction-to-american-literature-1865-to-present-pdf",
+      "source_kind": "repository",
+      "source_url": "https://ung.edu/university-press/_uploads/files/Writing-the-Nation.pdf?t=1510261164762",
+      "external_identifier": "408",
+      "accessed_at": "2026-12-11T00:00:00.000Z",
+      "source_version": "2015 PDF",
+      "content_sha256": "c401e6976388f3cf8fc7ed52a277d7158299bc4450e527aa1c5687ede2443ab4",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Amy Berke, Robert Bleil, Jordan Cofer. Writing the Nation: A Concise Introduction to American Literature 1865 to Present. Copyright 2015. Licensed under CC BY-SA 4.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/writing-the-nation-a-concise-introduction-to-american-literature-1865-to-present",
+        "evidenceType": "PDF front matter"
+      },
+      "metadata": {
+        "record_type": "edition",
+        "publication_id": "otl-408-writing-the-nation-a-concise-introduction-to-american-literature-1865-to-present",
+        "deliveryMode": "pdfjs_full",
+        "browserRenderingVerified": false,
+        "source_catalog_url": "https://open.umn.edu/opentextbooks/textbooks/writing-the-nation-a-concise-introduction-to-american-literature-1865-to-present"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "library-source:publication:otl-640-principles-of-financial-accounting",
+      "source_kind": "repository",
+      "source_url": "https://open.umn.edu/opentextbooks/textbooks/principles-of-financial-accounting",
+      "external_identifier": "640",
+      "accessed_at": "2026-12-11T00:00:00.000Z",
+      "source_version": "2017",
+      "content_sha256": "ddc74629d85972a05bc362c0e3f3a23e678b4869c8b97a512aba00bf1a220174",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Christine Jonick. Principles of Financial Accounting. Copyright 2017. Licensed under CC BY-SA 4.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/principles-of-financial-accounting",
+        "evidenceType": "PDF front matter"
+      },
+      "metadata": {
+        "record_type": "publication",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "acquisition_manifest": "docs/library/acquisition-verified-50-2026-12-10.json",
+        "candidate_id": "otl-640"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "library-source:edition:otl-640-principles-of-financial-accounting-pdf",
+      "source_kind": "repository",
+      "source_url": "https://web.ung.edu/media/university-press/Principles-of-Financial-Accounting.pdf?t=1542408454385",
+      "external_identifier": "640",
+      "accessed_at": "2026-12-11T00:00:00.000Z",
+      "source_version": "2017 PDF",
+      "content_sha256": "ddc74629d85972a05bc362c0e3f3a23e678b4869c8b97a512aba00bf1a220174",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Christine Jonick. Principles of Financial Accounting. Copyright 2017. Licensed under CC BY-SA 4.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/principles-of-financial-accounting",
+        "evidenceType": "PDF front matter"
+      },
+      "metadata": {
+        "record_type": "edition",
+        "publication_id": "otl-640-principles-of-financial-accounting",
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "source_catalog_url": "https://open.umn.edu/opentextbooks/textbooks/principles-of-financial-accounting"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "library-source:publication:otl-794-bad-ideas-about-writing",
+      "source_kind": "repository",
+      "source_url": "https://open.umn.edu/opentextbooks/textbooks/bad-ideas-about-writing",
+      "external_identifier": "794",
+      "accessed_at": "2026-12-11T00:00:00.000Z",
+      "source_version": "2017",
+      "content_sha256": "dd825e5e8975ff148908a5d4b6c04e8ef9425bc60e5e3a49a25b9d4a6bfd7a89",
+      "license": {
+        "name": "CC BY 4.0",
+        "identifier": "CC-BY-4-0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Cheryl E Ball, Drew M Loewe. Bad Ideas About Writing. Copyright 2017. Licensed under CC BY 4.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/bad-ideas-about-writing",
+        "evidenceType": "PDF front matter"
+      },
+      "metadata": {
+        "record_type": "publication",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "acquisition_manifest": "docs/library/acquisition-verified-50-2026-12-10.json",
+        "candidate_id": "otl-794"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "library-source:edition:otl-794-bad-ideas-about-writing-pdf",
+      "source_kind": "repository",
+      "source_url": "https://textbooks.lib.wvu.edu/badideas/badideasaboutwriting-book.pdf",
+      "external_identifier": "794",
+      "accessed_at": "2026-12-11T00:00:00.000Z",
+      "source_version": "2017 PDF",
+      "content_sha256": "dd825e5e8975ff148908a5d4b6c04e8ef9425bc60e5e3a49a25b9d4a6bfd7a89",
+      "license": {
+        "name": "CC BY 4.0",
+        "identifier": "CC-BY-4-0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Cheryl E Ball, Drew M Loewe. Bad Ideas About Writing. Copyright 2017. Licensed under CC BY 4.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/bad-ideas-about-writing",
+        "evidenceType": "PDF front matter"
+      },
+      "metadata": {
+        "record_type": "edition",
+        "publication_id": "otl-794-bad-ideas-about-writing",
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "source_catalog_url": "https://open.umn.edu/opentextbooks/textbooks/bad-ideas-about-writing"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "library-source:publication:otl-820-biotechnology-foundations-2nd-edition",
+      "source_kind": "repository",
+      "source_url": "https://open.umn.edu/opentextbooks/textbooks/biotechnology-foundations",
+      "external_identifier": "820",
+      "accessed_at": "2026-12-11T00:00:00.000Z",
+      "source_version": "2013",
+      "content_sha256": "319ed45eb4df074c6b9ec945f371c8063a055c62f005bc2402b2cebcd9e7c070",
+      "license": {
+        "name": "CC BY 4.0",
+        "identifier": "CC-BY-4-0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Jack O'Grady. Biotechnology Foundations - 2nd Edition. Copyright 2013. Licensed under CC BY 4.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/biotechnology-foundations",
+        "evidenceType": "PDF front matter"
+      },
+      "metadata": {
+        "record_type": "publication",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "acquisition_manifest": "docs/library/acquisition-verified-50-2026-12-10.json",
+        "candidate_id": "otl-820"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "library-source:edition:otl-820-biotechnology-foundations-2nd-edition-pdf",
+      "source_kind": "repository",
+      "source_url": "https://peachf.org/images/Science/BiotechnologyFoundationsOGrady.pdf",
+      "external_identifier": "820",
+      "accessed_at": "2026-12-11T00:00:00.000Z",
+      "source_version": "2013 PDF",
+      "content_sha256": "319ed45eb4df074c6b9ec945f371c8063a055c62f005bc2402b2cebcd9e7c070",
+      "license": {
+        "name": "CC BY 4.0",
+        "identifier": "CC-BY-4-0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Jack O'Grady. Biotechnology Foundations - 2nd Edition. Copyright 2013. Licensed under CC BY 4.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/biotechnology-foundations",
+        "evidenceType": "PDF front matter"
+      },
+      "metadata": {
+        "record_type": "edition",
+        "publication_id": "otl-820-biotechnology-foundations-2nd-edition",
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "source_catalog_url": "https://open.umn.edu/opentextbooks/textbooks/biotechnology-foundations"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "library-source:publication:otl-1237-the-fundamentals-of-healthcare-administration-navigating-challenges-and-coordinating-care",
+      "source_kind": "repository",
+      "source_url": "https://open.umn.edu/opentextbooks/textbooks/the-fundamentals-of-healthcare-administration-navigating-challenges-and-coordinating-care",
+      "external_identifier": "1237",
+      "accessed_at": "2026-12-11T00:00:00.000Z",
+      "source_version": "2021",
+      "content_sha256": "e2c4d25daeec4de0169e20a671999d65828fc3c905af54c3a0f5beb8c79c7b90",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Whitney N. Hamilton, Dorothy J. Howell, Melissa Jordan. The Fundamentals of Healthcare Administration: Navigating Challenges and Coordinating Care. Copyright 2021. Licensed under CC BY-SA 4.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/the-fundamentals-of-healthcare-administration-navigating-challenges-and-coordinating-care",
+        "evidenceType": "PDF front matter"
+      },
+      "metadata": {
+        "record_type": "publication",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "acquisition_manifest": "docs/library/acquisition-verified-50-2026-12-10.json",
+        "candidate_id": "otl-1237"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "library-source:edition:otl-1237-the-fundamentals-of-healthcare-administration-navigating-challenges-and-coordinating-care-pdf",
+      "source_kind": "repository",
+      "source_url": "https://web.ung.edu/media/university-press/fundamentals-of-healthcare-administration.pdf?t=1661432340837",
+      "external_identifier": "1237",
+      "accessed_at": "2026-12-11T00:00:00.000Z",
+      "source_version": "2021 PDF",
+      "content_sha256": "e2c4d25daeec4de0169e20a671999d65828fc3c905af54c3a0f5beb8c79c7b90",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Whitney N. Hamilton, Dorothy J. Howell, Melissa Jordan. The Fundamentals of Healthcare Administration: Navigating Challenges and Coordinating Care. Copyright 2021. Licensed under CC BY-SA 4.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/the-fundamentals-of-healthcare-administration-navigating-challenges-and-coordinating-care",
+        "evidenceType": "PDF front matter"
+      },
+      "metadata": {
+        "record_type": "edition",
+        "publication_id": "otl-1237-the-fundamentals-of-healthcare-administration-navigating-challenges-and-coordinating-care",
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "source_catalog_url": "https://open.umn.edu/opentextbooks/textbooks/the-fundamentals-of-healthcare-administration-navigating-challenges-and-coordinating-care"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "library-source:publication:otl-1239-overview-of-healthcare-compliance",
+      "source_kind": "repository",
+      "source_url": "https://open.umn.edu/opentextbooks/textbooks/overview-of-healthcare-compliance",
+      "external_identifier": "1239",
+      "accessed_at": "2026-12-11T00:00:00.000Z",
+      "source_version": "2021",
+      "content_sha256": "8a65e9bbdbde0099e5be7adfba5acf8c9fb2a12a3080c13a9befd7811ed5a021",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Sarah Godwin Brinson, Lesley Clack, Larecia Money Gill, Laura Kim Gosa. Overview of: Healthcare Compliance. Copyright 2021. Licensed under CC BY-SA 4.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/overview-of-healthcare-compliance",
+        "evidenceType": "PDF front matter"
+      },
+      "metadata": {
+        "record_type": "publication",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "acquisition_manifest": "docs/library/acquisition-verified-50-2026-12-10.json",
+        "candidate_id": "otl-1239"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "library-source:edition:otl-1239-overview-of-healthcare-compliance-pdf",
+      "source_kind": "repository",
+      "source_url": "https://web.ung.edu/media/university-press/overview-of-healthcare-compliance.pdf?t=1661448716344",
+      "external_identifier": "1239",
+      "accessed_at": "2026-12-11T00:00:00.000Z",
+      "source_version": "2021 PDF",
+      "content_sha256": "8a65e9bbdbde0099e5be7adfba5acf8c9fb2a12a3080c13a9befd7811ed5a021",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Sarah Godwin Brinson, Lesley Clack, Larecia Money Gill, Laura Kim Gosa. Overview of: Healthcare Compliance. Copyright 2021. Licensed under CC BY-SA 4.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/overview-of-healthcare-compliance",
+        "evidenceType": "PDF front matter"
+      },
+      "metadata": {
+        "record_type": "edition",
+        "publication_id": "otl-1239-overview-of-healthcare-compliance",
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "source_catalog_url": "https://open.umn.edu/opentextbooks/textbooks/overview-of-healthcare-compliance"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "library-source:publication:otl-1240-principles-of-managerial-accounting",
+      "source_kind": "repository",
+      "source_url": "https://open.umn.edu/opentextbooks/textbooks/principles-fo-managerial-accounting",
+      "external_identifier": "1240",
+      "accessed_at": "2026-12-11T00:00:00.000Z",
+      "source_version": "2017",
+      "content_sha256": "2da84c761a604accb2e89a8b895f6ba66370dcd7ca27cb96d3dd3f400d68c1ca",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Christine Jonick. Principles of Managerial Accounting. Copyright 2017. Licensed under CC BY-SA 4.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/principles-fo-managerial-accounting",
+        "evidenceType": "PDF front matter"
+      },
+      "metadata": {
+        "record_type": "publication",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "acquisition_manifest": "docs/library/acquisition-verified-50-2026-12-10.json",
+        "candidate_id": "otl-1240"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "library-source:edition:otl-1240-principles-of-managerial-accounting-pdf",
+      "source_kind": "repository",
+      "source_url": "https://web.ung.edu/media/university-press/Principles%20of%20Managerial%20Accounting.pdf?t=1661449521181",
+      "external_identifier": "1240",
+      "accessed_at": "2026-12-11T00:00:00.000Z",
+      "source_version": "2017 PDF",
+      "content_sha256": "2da84c761a604accb2e89a8b895f6ba66370dcd7ca27cb96d3dd3f400d68c1ca",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Christine Jonick. Principles of Managerial Accounting. Copyright 2017. Licensed under CC BY-SA 4.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/principles-fo-managerial-accounting",
+        "evidenceType": "PDF front matter"
+      },
+      "metadata": {
+        "record_type": "edition",
+        "publication_id": "otl-1240-principles-of-managerial-accounting",
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "source_catalog_url": "https://open.umn.edu/opentextbooks/textbooks/principles-fo-managerial-accounting"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "library-source:publication:otl-1241-public-policy-origins-practice-and-analysis",
+      "source_kind": "repository",
+      "source_url": "https://open.umn.edu/opentextbooks/textbooks/public-policy-origins-practice-and-analysis",
+      "external_identifier": "1241",
+      "accessed_at": "2026-12-11T00:00:00.000Z",
+      "source_version": "null",
+      "content_sha256": "cd8e80b33535299c909246c0e5d652ad76a272d216568893ea9fa34485b110b5",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Kimberly Martin, Keith E. Lee Jr., John Powell Hall. Public Policy: Origins, Practice, and Analysis. Copyright null. Licensed under CC BY-SA 4.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/public-policy-origins-practice-and-analysis",
+        "evidenceType": "PDF front matter"
+      },
+      "metadata": {
+        "record_type": "publication",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "acquisition_manifest": "docs/library/acquisition-verified-50-2026-12-10.json",
+        "candidate_id": "otl-1241"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "library-source:edition:otl-1241-public-policy-origins-practice-and-analysis-pdf",
+      "source_kind": "repository",
+      "source_url": "https://web.ung.edu/media/university-press/public-policy.pdf?t=1661449833017",
+      "external_identifier": "1241",
+      "accessed_at": "2026-12-11T00:00:00.000Z",
+      "source_version": "null PDF",
+      "content_sha256": "cd8e80b33535299c909246c0e5d652ad76a272d216568893ea9fa34485b110b5",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Kimberly Martin, Keith E. Lee Jr., John Powell Hall. Public Policy: Origins, Practice, and Analysis. Copyright null. Licensed under CC BY-SA 4.0, based on exact-edition PDF front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/public-policy-origins-practice-and-analysis",
+        "evidenceType": "PDF front matter"
+      },
+      "metadata": {
+        "record_type": "edition",
+        "publication_id": "otl-1241-public-policy-origins-practice-and-analysis",
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "source_catalog_url": "https://open.umn.edu/opentextbooks/textbooks/public-policy-origins-practice-and-analysis"
+      },
+      "status": "draft"
+    }
+  ],
+  "verification": {
+    "method": "Existing exact-edition acquisition manifest; SHA-256 and byte count rechecked from temporary local artifacts; original PDFs retained at source URLs; no binary upload.",
+    "browserRenderingVerified": false,
+    "note": "CORS-permitted candidates use PDF.js full-file mode. Others are federated as direct-source-only links, not embedded PDFs."
+  }
+}

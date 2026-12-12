@@ -1,0 +1,52 @@
+{
+  "publication": {
+    "id": "rebus-introduction-to-philosophy-logic",
+    "status": "published",
+    "title": "Introduction to Philosophy: Logic",
+    "description": "An undergraduate introduction to identifying and evaluating arguments, including formal and informal logic.",
+    "publicationType": "textbook",
+    "authors": [
+      "Bahram Assadian",
+      "Matthew Knachel",
+      "Cassiano Terra Rodrigues",
+      "Michael Shaffer",
+      "Nathan Smith",
+      "Benjamin Martin",
+      "Christina Hendricks"
+    ],
+    "publisher": "Rebus Community",
+    "publishedAt": "2020",
+    "subjects": ["Philosophy", "Logic"],
+    "tags": ["open textbook", "undergraduate", "logic", "philosophy"],
+    "language": "en",
+    "academicLevel": "Undergraduate",
+    "sourceUrl": "https://press.rebus.community/intro-to-phil-logic/",
+    "license": {
+      "identifier": "CC-BY-4.0",
+      "name": "Creative Commons Attribution 4.0 International",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Introduction to Philosophy: Logic is created by Bahram Assadian, Matthew Knachel, Ben Martin, Cassiano Terra Rodrigues, Michael Shaffer, Nathan Smith; edited by Ben Martin and Christina Hendricks; produced with support from the Rebus Community. The original is freely available at https://press.rebus.community/intro-to-phil-logic/ under CC BY 4.0. This copy is unchanged.",
+      "exceptions": [
+        {
+          "scope": "Elements noted otherwise in the original book",
+          "note": "The publisher states CC BY 4.0 applies except where otherwise noted; preserve those notices and do not imply that separately identified third-party material is covered."
+        }
+      ]
+    },
+    "editionIds": ["rebus-introduction-to-philosophy-logic-e28dd5b0e2c46a05972a62135d25c3019b4222e6819268a31673fb69f7077dea-r1"]
+  },
+  "edition": {
+    "id": "rebus-introduction-to-philosophy-logic-e28dd5b0e2c46a05972a62135d25c3019b4222e6819268a31673fb69f7077dea-r1",
+    "version": "Rebus Community 2020 PDF edition",
+    "publishedAt": "2020",
+    "sourceUrl": "https://press.rebus.community/intro-to-phil-logic/open/download?type=pdf",
+    "sha256": "e28dd5b0e2c46a05972a62135d25c3019b4222e6819268a31673fb69f7077dea",
+    "pageCount": 103,
+    "originalDocumentPath": "rebus-introduction-to-philosophy-logic.pdf"
+  },
+  "download": {
+    "url": "https://press.rebus.community/intro-to-phil-logic/open/download?type=pdf",
+    "allowedHosts": ["press.rebus.community"],
+    "maxBytes": 25000000
+  }
+}
