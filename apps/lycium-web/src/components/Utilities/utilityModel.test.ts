@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { convertUnits, evaluateScientificExpression, UNIT_CATEGORIES } from "./utilityModel";
+import { convertUnits, evaluateScientificExpression, normalizeRecentUnitPairs, UNIT_CATEGORIES } from "./utilityModel";
 import { DEFAULT_QUICK_TOOLS_PREFERENCES, movePinnedQuickTool, normalizeQuickToolsPreferences, orderQuickTools, recordQuickToolUse } from "./quickToolsPreferences";
 import { getContextualUtilityIds, getUtility, UTILITY_REGISTRY } from "./utilityRegistry";
 import { getToolClassification, TOOL_REGISTRY } from "../Tools/toolRegistry";
@@ -21,6 +21,18 @@ describe("scientific calculator", () => {
 });
 
 describe("unit conversion", () => {
+  it("restores supported pairs without keeping obsolete or mismatched units", () => {
+    const valid = { category: "temperature", from: "°F", to: "°C" };
+    expect(normalizeRecentUnitPairs([
+      null, { category: "length", from: "retired-unit", to: "m" },
+      { category: "mass", from: "kg", to: "km" },
+      { category: "retired", from: "m", to: "km" },
+      { category: "length", from: "m", to: "m" }, valid,
+    ])).toEqual([valid]);
+    expect(normalizeRecentUnitPairs({ bad: true })).toEqual([]);
+    expect(normalizeRecentUnitPairs(Array.from({ length: 10 }, () => valid))).toHaveLength(6);
+  });
+
   it("converts representative scientific and everyday units", () => {
     expect(convertUnits(1, "length", "km", "m")).toBe(1000);
     expect(convertUnits(250, "mass", "g", "kg")).toBeCloseTo(0.25);

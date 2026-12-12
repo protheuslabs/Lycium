@@ -163,6 +163,6 @@ export function NumberBaseUtility() {
     <Result>{result}</Result>
     <ErrorMessage>{error}</ErrorMessage>
     <div className="utility-data-results" aria-label="All base equivalents"><div><span>Binary (base 2)</span><strong>{allResults[0]!.value}</strong></div><div><span>Octal (base 8)</span><strong>{allResults[1]!.value}</strong></div><div><span>Decimal (base 10)</span><strong>{allResults[2]!.value}</strong></div><div><span>Hexadecimal (base 16)</span><strong>{allResults[3]!.value}</strong></div></div>
-    <small>Converts signed integers using exact arbitrary-precision arithmetic. Hexadecimal output uses uppercase digits; decimal fractions are not supported.</small>
+    <small>Converts signed integers using exact arbitrary-precision arithmetic. Optional input prefixes: 0b for binary, 0o for octal, 0x for hexadecimal. Decimal fractions are not supported.</small>
   </div>;
 }
