@@ -281,7 +281,7 @@ def process_record(record: dict, source: dict, known: list[dict], args) -> dict:
     if resolution:
         record.setdefault("evidence", []).append(resolution["evidence"])
         source = resolution["candidate"]
-        if resolution["evidence"].get("verified"):
+        if resolution["evidence"].get("verified") or resolution["evidence"].get("documentVerified"):
             record["resolvedCandidate"] = source
     fmt = pdf_format(source)
     if not fmt:

@@ -87,6 +87,71 @@ class AcquisitionProcessorTests(TestCase):
         self.assertFalse(result["evidence"].get("verified", False))
         self.assertEqual(result["evidence"]["pdfFileCount"], 2)
 
+    def test_zenodo_unsupported_license_still_resolves_document_separately(self):
+        payload = json.dumps({"metadata": {"license": {"id": "gpl-3.0-or-later"}}, "files": [
+            {"key": "fluid.pdf", "size": 700, "checksum": "md5:" + "c" * 32, "links": {"self": "https://zenodo.org/content/fluid.pdf"}},
+        ]}).encode()
+
+        class Response:
+            status = 200
+            def __enter__(self): return self
+            def __exit__(self, *args): pass
+            def geturl(self): return "https://zenodo.org/api/records/321"
+            def read(self, _): return payload
+
+        result = acquisition_resolvers.resolve_provider_document(
+            {"provider": "open_textbook_library", "formats": [{"type": "PDF", "url": "https://zenodo.org/records/321"}]},
+            opener=lambda: SimpleNamespace(open=lambda *args, **kwargs: Response()),
+            is_public_https=lambda _: True, rate_limit=lambda _: None, timeout=2,
+        )
+        self.assertTrue(result["evidence"]["documentVerified"])
+        self.assertFalse(result["evidence"]["rightsVerified"])
+        self.assertNotIn("resolvedDocumentLicenseUri", result["candidate"])
+        self.assertEqual(result["candidate"]["formats"][-1]["checksum"], "c" * 32)
+
+    def test_otl_catalog_versioned_license_is_bound_to_its_direct_pdf(self):
+        from email.message import Message
+        body = b'<html><a href="http://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 License</a></html>'
+
+        class Response:
+            status = 200
+            headers = Message()
+            headers["Content-Type"] = "text/html; charset=utf-8"
+            def __enter__(self): return self
+            def __exit__(self, *args): pass
+            def geturl(self): return "https://open.umn.edu/opentextbooks/textbooks/54"
+            def read(self, _): return body
+
+        candidate = {"provider": "open_textbook_library", "providerId": "54", "catalogUrl": "https://open.umn.edu/opentextbooks/textbooks/54", "license": {"name": "Attribution"}, "formats": [{"type": "PDF", "url": "https://publisher.example/book.pdf"}]}
+        result = acquisition_resolvers.resolve_provider_document(
+            candidate, opener=lambda: SimpleNamespace(open=lambda *args, **kwargs: Response()),
+            is_public_https=lambda _: True, rate_limit=lambda _: None, timeout=2,
+        )
+        selected = processor.pdf_format(result["candidate"])
+        self.assertEqual(selected["licenseUri"], "https://creativecommons.org/licenses/by/4.0/")
+        self.assertTrue(processor.exact_license(result["candidate"], selected)[0])
+
+    def test_otl_catalog_license_conflicts_stay_in_review(self):
+        from email.message import Message
+        body = b'<html><a href="https://creativecommons.org/licenses/by/4.0/">CC BY</a></html>'
+
+        class Response:
+            status = 200
+            headers = Message()
+            headers["Content-Type"] = "text/html"
+            def __enter__(self): return self
+            def __exit__(self, *args): pass
+            def geturl(self): return "https://open.umn.edu/opentextbooks/textbooks/54"
+            def read(self, _): return body
+
+        candidate = {"provider": "open_textbook_library", "providerId": "54", "catalogUrl": "https://open.umn.edu/opentextbooks/textbooks/54", "license": {"name": "Attribution-NonCommercial"}, "formats": [{"type": "PDF", "url": "https://publisher.example/book.pdf"}]}
+        result = acquisition_resolvers.resolve_provider_document(
+            candidate, opener=lambda: SimpleNamespace(open=lambda *args, **kwargs: Response()),
+            is_public_https=lambda _: True, rate_limit=lambda _: None, timeout=2,
+        )
+        self.assertEqual(result["evidence"]["kind"], "provider_resolution_review")
+        self.assertIn("conflicts", result["evidence"]["reason"])
+
     def test_title_only_duplicate_is_review_not_duplicate(self):
         record = {"provider": "oapen", "providerId": "1"}
         source = {"title": "Book A", "formats": []}

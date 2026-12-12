@@ -10,6 +10,7 @@ on:
         options:
           - rebus-logic
           - otl-gas-dynamics
+          - otl-python
       confirm_import:
         description: Type the exact authorization phrase shown for the selected publication
         required: true
@@ -49,6 +50,10 @@ jobs:
             otl-gas-dynamics)
               config=scripts/library/managed-acquisitions/otl-zenodo-fundamentals-compressible-fluid-mechanics.json
               expected=IMPORT-OTL-GAS-DYNAMICS
+              ;;
+            otl-python)
+              config=scripts/library/managed-acquisitions/otl-how-to-think-python.json
+              expected=IMPORT-OTL-PYTHON
               ;;
             *) echo "Publication is not allowlisted." >&2; exit 1 ;;
           esac
