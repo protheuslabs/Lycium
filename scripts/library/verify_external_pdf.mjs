@@ -34,7 +34,13 @@ async function boundedRequest(url, { origin, timeoutMs, range, fetchImpl }) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
-        const headers = { Origin: origin };
+        // Match an ordinary browser PDF request: some public publishers reject
+        // Node's default `undici` user-agent even though browser delivery works.
+        const headers = {
+          Origin: origin,
+          Accept: "application/pdf,application/octet-stream;q=0.9,*/*;q=0.8",
+          "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        };
         if (range) headers.Range = range;
         response = await fetchImpl(nextUrl, {
           redirect: "manual",

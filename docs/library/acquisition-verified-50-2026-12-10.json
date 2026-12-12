@@ -14,7 +14,7 @@
     "bytes": 811229184,
     "pages": 23058,
     "otlSuccessRatePercent": 71.2,
-    "internetArchiveSuccessRatePercent": 100.0,
+    "internetArchiveSuccessRatePercent": 100,
     "combinedSuccessRatePercent": 72.7,
     "fullFileCorsPermittedCount": 10,
     "contentRangeExposedCount": 0,
@@ -122,8 +122,10 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "held",
+        "decisionDate": "2026-12-11",
+        "reason": "Acquired PDF front matter identifies CC BY 4.0 while the Open Textbook Library catalog record identifies CC BY-SA; held pending authoritative edition-specific reconciliation.",
+        "managedBinaryUploaded": false
       }
     },
     {
@@ -185,8 +187,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-98-math-in-society",
+        "hostedEditionId": "otl-98-math-in-society-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "82078aaaff0b55726cceab4274199da321807e6b2e41873784402d62cf9a9bc5",
+        "fileSizeBytes": 8696290,
+        "pageCount": 476
       }
     },
     {
@@ -248,8 +258,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-80-how-to-think-like-a-computer-scientist-learning-with-python",
+        "hostedEditionId": "otl-80-how-to-think-like-a-computer-scientist-learning-with-python-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "19ec37dde818a4330b7391a8506208826233a08ac70ba6dbbde440a9e844bbd7",
+        "fileSizeBytes": 1024265,
+        "pageCount": 280
       }
     },
     {
@@ -311,8 +329,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-99-introduction-to-basic-legal-citation",
+        "hostedEditionId": "otl-99-introduction-to-basic-legal-citation-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "01097e4d022fb91536bedd596778690c4fb94f51f6ec892f9969e3160790db81",
+        "fileSizeBytes": 1623990,
+        "pageCount": 277
       }
     },
     {
@@ -374,8 +400,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-172-contract-doctrine-theory-practice-volume-3",
+        "hostedEditionId": "otl-172-contract-doctrine-theory-practice-volume-3-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "5a3aa151d15c1443ae2c8cb9aa62d3028cd4041cea1b3b356e8983da0f09cb71",
+        "fileSizeBytes": 1565915,
+        "pageCount": 240
       }
     },
     {
@@ -437,8 +471,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-218-java-java-java-object-oriented-problem-solving",
+        "hostedEditionId": "otl-218-java-java-java-object-oriented-problem-solving-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "f8f4dc6320070e3d54afb4061ad1bb8e0644dd42180a5a721d4c1235a476b678",
+        "fileSizeBytes": 5885059,
+        "pageCount": 856
       }
     },
     {
@@ -500,8 +542,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-248-francais-interactif",
+        "hostedEditionId": "otl-248-francais-interactif-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "7b990fe2688c8d1cd61d3e32cabd53f4db8f1d08c0ea7ec3f84e24c1a8c357ee",
+        "fileSizeBytes": 25032616,
+        "pageCount": 345
       }
     },
     {
@@ -563,8 +613,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-262-le-litteraire-dans-le-quotidien",
+        "hostedEditionId": "otl-262-le-litteraire-dans-le-quotidien-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "78de4e1ed881f55803c9829d5d31f50ac6e10397b4b27b669e27503a9e8b94df",
+        "fileSizeBytes": 28155590,
+        "pageCount": 220
       }
     },
     {
@@ -626,8 +684,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-315-deep-into-pharo",
+        "hostedEditionId": "otl-315-deep-into-pharo-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "deb3bbe733e91f7770c6a26b79419269201a547c61a22671b1897b48a0782754",
+        "fileSizeBytes": 7638001,
+        "pageCount": 420
       }
     },
     {
@@ -689,8 +755,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-153-educational-psychology",
+        "hostedEditionId": "otl-153-educational-psychology-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "4905ee1ace211495bfd4abed3f9ab045beafddcfaf4b6e229c56f460cbca28b5",
+        "fileSizeBytes": 2915354,
+        "pageCount": 376
       }
     },
     {
@@ -752,8 +826,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-331-torts-cases-and-contexts-volume-1",
+        "hostedEditionId": "otl-331-torts-cases-and-contexts-volume-1-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "a844974cf97ebf1526fe4c1b9315e47e4a051eef5568759a116e35df65e0b350",
+        "fileSizeBytes": 2759704,
+        "pageCount": 454
       }
     },
     {
@@ -815,8 +897,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-337-fundamentals-of-electrical-engineering-1",
+        "hostedEditionId": "otl-337-fundamentals-of-electrical-engineering-1-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "3774aab6d6d78108cef4f8e78e8d4cf90fade501b73b340e46bddd9fd592eff2",
+        "fileSizeBytes": 3540677,
+        "pageCount": 278
       }
     },
     {
@@ -878,8 +968,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-368-history-in-the-making-a-history-of-the-people-of-the-united-states-of-america-to-1877",
+        "hostedEditionId": "otl-368-history-in-the-making-a-history-of-the-people-of-the-united-states-of-america-to-1877-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "7dc590c550c616d7f4f83e73ebd9390ea0e9e91c8d4c64046f52d2c09ffb0b9c",
+        "fileSizeBytes": 19732231,
+        "pageCount": 863
       }
     },
     {
@@ -941,8 +1039,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-375-world-history-cultures-states-and-societies-to-1500",
+        "hostedEditionId": "otl-375-world-history-cultures-states-and-societies-to-1500-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "d034e3b6900a8f533b10760d9796b3b32f5299acda6b7d0b326965a37b469340",
+        "fileSizeBytes": 52210563,
+        "pageCount": 487
       }
     },
     {
@@ -1004,8 +1110,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-407-understanding-music-past-and-present",
+        "hostedEditionId": "otl-407-understanding-music-past-and-present-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "00d022cfe16abc73cba6d8466fb90e6c9bd2782af18117878eae32e0152321e5",
+        "fileSizeBytes": 29726658,
+        "pageCount": 315
       }
     },
     {
@@ -1067,8 +1181,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-408-writing-the-nation-a-concise-introduction-to-american-literature-1865-to-present",
+        "hostedEditionId": "otl-408-writing-the-nation-a-concise-introduction-to-american-literature-1865-to-present-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "c401e6976388f3cf8fc7ed52a277d7158299bc4450e527aa1c5687ede2443ab4",
+        "fileSizeBytes": 15191322,
+        "pageCount": 775
       }
     },
     {
@@ -1130,8 +1252,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-447-statistical-inference-for-everyone",
+        "hostedEditionId": "otl-447-statistical-inference-for-everyone-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "d82dc4bf4b0101f6725d7472e336de54e28a1fb99cc4cf10cb32f23956f28d8a",
+        "fileSizeBytes": 6517420,
+        "pageCount": 242
       }
     },
     {
@@ -1193,8 +1323,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-451-open-research",
+        "hostedEditionId": "otl-451-open-research-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "ee3cf0acef0dfa2e800b0b4e71c15c372b9791dd6afd66af510353d28a19da64",
+        "fileSizeBytes": 5488666,
+        "pageCount": 79
       }
     },
     {
@@ -1256,8 +1394,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-506-laboratory-manual-for-introductory-geology",
+        "hostedEditionId": "otl-506-laboratory-manual-for-introductory-geology-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "70f794ae0c783630405df7ac762e52dc1b01bee90de80b74011a91d905749b36",
+        "fileSizeBytes": 104468346,
+        "pageCount": 361
       }
     },
     {
@@ -1319,8 +1465,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-557-introduction-to-gnu-octave-a-brief-tutorial-for-linear-algebra-and-calculus-students",
+        "hostedEditionId": "otl-557-introduction-to-gnu-octave-a-brief-tutorial-for-linear-algebra-and-calculus-students-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "ec521e617fe65c466702e53bd5a52fd0390cd4a4186a20bd6094769c8ef686fd",
+        "fileSizeBytes": 17798377,
+        "pageCount": 182
       }
     },
     {
@@ -1382,8 +1536,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-559-learning-statistics-with-r-a-tutorial-for-psychology-students-and-other-beginners",
+        "hostedEditionId": "otl-559-learning-statistics-with-r-a-tutorial-for-psychology-students-and-other-beginners-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "a5314ddd00a2f1db5c02321c9002ae290115cc64575cbccf5d41f7f12faa638b",
+        "fileSizeBytes": 3826416,
+        "pageCount": 796
       }
     },
     {
@@ -1445,8 +1607,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-583-music-fundamentals-2-rhythm-and-meter",
+        "hostedEditionId": "otl-583-music-fundamentals-2-rhythm-and-meter-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "30e2a1e16fc8eb89755f0bbb95440cff186788ab58dfb5d95af08291ee3cc38f",
+        "fileSizeBytes": 880718,
+        "pageCount": 50
       }
     },
     {
@@ -1508,8 +1678,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-614-chemical-process-dynamics-and-controls",
+        "hostedEditionId": "otl-614-chemical-process-dynamics-and-controls-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "b4f589095afe242ce6a7aebae8f58cfb398c49f0110e8db1742e4e216e999285",
+        "fileSizeBytes": 39431460,
+        "pageCount": 1400
       }
     },
     {
@@ -1571,8 +1749,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-618-object-oriented-reengineering-patterns",
+        "hostedEditionId": "otl-618-object-oriented-reengineering-patterns-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "0eddb6b41e9bd47d32027259dee9f6eba8f060370183ed2dac4c30cb340535fa",
+        "fileSizeBytes": 2808177,
+        "pageCount": 360
       }
     },
     {
@@ -1634,8 +1820,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-639-british-literature-i-anthology-from-the-middle-ages-to-neoclassicism-and-the-eighteenth-century",
+        "hostedEditionId": "otl-639-british-literature-i-anthology-from-the-middle-ages-to-neoclassicism-and-the-eighteenth-century-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "6fd28e695547273b42b55986bfbbd82899853e45284c1394f350dae90a528695",
+        "fileSizeBytes": 42133571,
+        "pageCount": 2982
       }
     },
     {
@@ -1697,8 +1891,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-640-principles-of-financial-accounting",
+        "hostedEditionId": "otl-640-principles-of-financial-accounting-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "ddc74629d85972a05bc362c0e3f3a23e678b4869c8b97a512aba00bf1a220174",
+        "fileSizeBytes": 5296257,
+        "pageCount": 318
       }
     },
     {
@@ -1760,8 +1962,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-673-yet-another-introductory-number-theory-textbook-cryptology-emphasis-version",
+        "hostedEditionId": "otl-673-yet-another-introductory-number-theory-textbook-cryptology-emphasis-version-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "44ae6b2b3dd3c44ee4a6c59c57b623861cabae2a33d1d057df99a1e5c6dcb09f",
+        "fileSizeBytes": 881013,
+        "pageCount": 128
       }
     },
     {
@@ -1823,8 +2033,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-691-phylogenetic-comparative-methods",
+        "hostedEditionId": "otl-691-phylogenetic-comparative-methods-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "39270d259d4e40a73ef3e883346bc4d94d950905badbc4da100eb5fd66e9943b",
+        "fileSizeBytes": 12834825,
+        "pageCount": 234
       }
     },
     {
@@ -1886,8 +2104,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-794-bad-ideas-about-writing",
+        "hostedEditionId": "otl-794-bad-ideas-about-writing-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "dd825e5e8975ff148908a5d4b6c04e8ef9425bc60e5e3a49a25b9d4a6bfd7a89",
+        "fileSizeBytes": 2425678,
+        "pageCount": 382
       }
     },
     {
@@ -1949,8 +2175,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-802-introduction-to-game-theory-a-discovery-approach",
+        "hostedEditionId": "otl-802-introduction-to-game-theory-a-discovery-approach-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "400b8bee36797ac484b05ec10582e1d4f6ba962553e16776075658eb63e742d4",
+        "fileSizeBytes": 586344,
+        "pageCount": 121
       }
     },
     {
@@ -2012,8 +2246,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-820-biotechnology-foundations",
+        "hostedEditionId": "otl-820-biotechnology-foundations-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "319ed45eb4df074c6b9ec945f371c8063a055c62f005bc2402b2cebcd9e7c070",
+        "fileSizeBytes": 19949772,
+        "pageCount": 625
       }
     },
     {
@@ -2075,8 +2317,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-842-blueprints-creating-describing-and-implementing-designs-for-larger-scale-software-projects-davis",
+        "hostedEditionId": "otl-842-blueprints-creating-describing-and-implementing-designs-for-larger-scale-software-projects-davis-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "36047d137d02938986584b49b54b07b1cffa9918f03c52b5d9bc3508f6745504",
+        "fileSizeBytes": 11371450,
+        "pageCount": 322
       }
     },
     {
@@ -2138,8 +2388,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-843-a-cool-brisk-walkthrough-discrete-mathematics-davis",
+        "hostedEditionId": "otl-843-a-cool-brisk-walkthrough-discrete-mathematics-davis-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "861eacfb7090f3b936893f03250c9a4aa2bf80b4c4e822d1f2992f0fe86321b6",
+        "fileSizeBytes": 1753103,
+        "pageCount": 254
       }
     },
     {
@@ -2201,8 +2459,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-915-the-crystal-ball-instruction-manual-volume-one-introduction-to-data-science",
+        "hostedEditionId": "otl-915-the-crystal-ball-instruction-manual-volume-one-introduction-to-data-science-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "7493eecbb43edbebe101c78c8ef59af0c9621bd315dad086721c414f4989f15c",
+        "fileSizeBytes": 26375971,
+        "pageCount": 314
       }
     },
     {
@@ -2264,8 +2530,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-927-philosophical-ethics",
+        "hostedEditionId": "otl-927-philosophical-ethics-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "2ec1dffaff2c41eeb577225bc3bad7d24894411c4e942f2d3470507017d99386",
+        "fileSizeBytes": 3059531,
+        "pageCount": 185
       }
     },
     {
@@ -2327,8 +2601,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-972-foundations-of-learning-and-instructional-design-technology",
+        "hostedEditionId": "otl-972-foundations-of-learning-and-instructional-design-technology-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "8c23b1cc63745a5112220173b9332345a06ec81679825f052877e3dbbe1ae321",
+        "fileSizeBytes": 17123774,
+        "pageCount": 622
       }
     },
     {
@@ -2390,8 +2672,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-1011-marine-ecology-notes",
+        "hostedEditionId": "otl-1011-marine-ecology-notes-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "b7218477ac3804c603f2b8a832436608ca3e1aae39410ed7fab6ee609e5ac113",
+        "fileSizeBytes": 8044791,
+        "pageCount": 192
       }
     },
     {
@@ -2453,8 +2743,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-1044-introduction-to-statistical-thinking",
+        "hostedEditionId": "otl-1044-introduction-to-statistical-thinking-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "612aefbdeb4f0f668efa5f554137ef6d2c42091a8f01356b63e5dca339215563",
+        "fileSizeBytes": 2376991,
+        "pageCount": 380
       }
     },
     {
@@ -2516,8 +2814,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-1224-tea-time-linear-algebra-explorations-in-mathematics",
+        "hostedEditionId": "otl-1224-tea-time-linear-algebra-explorations-in-mathematics-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "5f3b3605090d78b64b0d3a1f7bfd38082dcb56b90fb492afcf0005a286c8c601",
+        "fileSizeBytes": 9945390,
+        "pageCount": 386
       }
     },
     {
@@ -2579,8 +2885,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-1237-the-fundamentals-of-healthcare-administration-navigating-challenges-and-coordinating-care",
+        "hostedEditionId": "otl-1237-the-fundamentals-of-healthcare-administration-navigating-challenges-and-coordinating-care-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "e2c4d25daeec4de0169e20a671999d65828fc3c905af54c3a0f5beb8c79c7b90",
+        "fileSizeBytes": 16217707,
+        "pageCount": 344
       }
     },
     {
@@ -2642,8 +2956,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-1239-overview-of-healthcare-compliance",
+        "hostedEditionId": "otl-1239-overview-of-healthcare-compliance-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "8a65e9bbdbde0099e5be7adfba5acf8c9fb2a12a3080c13a9befd7811ed5a021",
+        "fileSizeBytes": 5865737,
+        "pageCount": 132
       }
     },
     {
@@ -2705,8 +3027,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-1240-principles-fo-managerial-accounting",
+        "hostedEditionId": "otl-1240-principles-fo-managerial-accounting-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "2da84c761a604accb2e89a8b895f6ba66370dcd7ca27cb96d3dd3f400d68c1ca",
+        "fileSizeBytes": 3817028,
+        "pageCount": 126
       }
     },
     {
@@ -2768,8 +3098,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-1241-public-policy-origins-practice-and-analysis",
+        "hostedEditionId": "otl-1241-public-policy-origins-practice-and-analysis-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "cd8e80b33535299c909246c0e5d652ad76a272d216568893ea9fa34485b110b5",
+        "fileSizeBytes": 7926624,
+        "pageCount": 146
       }
     },
     {
@@ -2831,8 +3169,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-1381-producing-open-source-software-how-to-run-a-successful-free-software-project",
+        "hostedEditionId": "otl-1381-producing-open-source-software-how-to-run-a-successful-free-software-project-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "55c912bfb9412ec87f9af05e827865ebaa6adb6f20d928685eda559269568403",
+        "fileSizeBytes": 1171593,
+        "pageCount": 233
       }
     },
     {
@@ -2894,8 +3240,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-1414-introduction-to-college-research",
+        "hostedEditionId": "otl-1414-introduction-to-college-research-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "91fbe7aaac74289ae910a75ffe095720fb41f1dece69baca6561afbbfe1a102b",
+        "fileSizeBytes": 7096556,
+        "pageCount": 231
       }
     },
     {
@@ -2957,8 +3311,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "otl-1706-the-crystal-ball-instruction-manual-volume-two-foundations-for-data-science",
+        "hostedEditionId": "otl-1706-the-crystal-ball-instruction-manual-volume-two-foundations-for-data-science-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "1a473f6b57c32d6f47e55f8932b1cba32807cde764783dd8cb010cb5ca587f17",
+        "fileSizeBytes": 15206058,
+        "pageCount": 330
       }
     },
     {
@@ -3021,8 +3383,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "ia-lm_20220102",
+        "hostedEditionId": "ia-lm_20220102-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "43bc4835b63fe4dca599fe14982596b54a261e4d01af9c23a48070ca88bde105",
+        "fileSizeBytes": 85937593,
+        "pageCount": 1062
       }
     },
     {
@@ -3085,8 +3455,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "ia-cnx-org-col11325",
+        "hostedEditionId": "ia-cnx-org-col11325-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "61cf4cccb11ead62dc04698cd84035a0bd806d6b10074d388b277957f1caab29",
+        "fileSizeBytes": 99036671,
+        "pageCount": 922
       }
     },
     {
@@ -3149,8 +3527,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "ia-cnx-org-col10621",
+        "hostedEditionId": "ia-cnx-org-col10621-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "c3da05b92a473e2a889e4dbe13d0788118bb5fd29181b6530e080f66f71fb300",
+        "fileSizeBytes": 3749034,
+        "pageCount": 444
       }
     },
     {
@@ -3213,8 +3599,16 @@
         }
       },
       "libraryImport": {
-        "status": "not imported",
-        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+        "status": "published",
+        "importedAt": "2026-12-11",
+        "hostedPublicationId": "ia-cnx-org-col10615",
+        "hostedEditionId": "ia-cnx-org-col10615-pdf",
+        "managedBinaryUploaded": false,
+        "deliveryMode": "federated",
+        "browserRenderingVerified": false,
+        "sha256": "44860c639c2569b032045121ffb9a28463d28f6b5e9591f70b50e71d632ab6b5",
+        "fileSizeBytes": 13490161,
+        "pageCount": 1357
       }
     }
   ],
@@ -3472,5 +3866,21 @@
   "hostedImport": {
     "status": "not imported",
     "reason": "No Supabase service credential available for the existing importer. No bypass, direct database write, or credential request was made."
+  },
+  "latestContinuationImport": {
+    "date": "2026-12-11",
+    "newlyPublished": 29,
+    "openTextbookLibrary": 25,
+    "internetArchive": 4,
+    "bytes": 647358559,
+    "pages": 15218,
+    "deliveryMode": "federated",
+    "managedBinariesUploaded": 0,
+    "held": [
+      {
+        "publicationId": "otl-54",
+        "reason": "Conflicting PDF-front-matter and catalog license terms."
+      }
+    ]
   }
 }

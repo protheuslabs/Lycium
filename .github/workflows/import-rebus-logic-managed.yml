@@ -1,0 +1,77 @@
+name: Import approved Rebus Logic PDF
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_import:
+        description: Type IMPORT-REBUS-LOGIC to authorize this verified managed copy
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: library-managed-acquisition
+  cancel-in-progress: false
+
+jobs:
+  import:
+    if: github.ref == 'refs/heads/main' && inputs.confirm_import == 'IMPORT-REBUS-LOGIC'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.6.5
+      - run: pnpm install --frozen-lockfile
+      - name: Fetch and verify the approved publication artifact
+        run: >-
+          python3 scripts/library/prepare_managed_publication.py
+          --config scripts/library/managed-acquisitions/rebus-introduction-to-philosophy-logic.json
+          --output-dir "$RUNNER_TEMP/rebus-logic"
+          --source-artifact-dir "$RUNNER_TEMP/rebus-logic/source-artifacts"
+      - name: Measure storage before import and enforce the acquisition budget
+        id: storage_before
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          result=$(node scripts/library/storage_usage.mjs --bucket=library-public --baseline-bytes=42589601 --max-additional-bytes=25000000)
+          echo "$result"
+          echo "bytes=$(node -e 'console.log(JSON.parse(process.argv[1]).totalBytes)' "$result")" >> "$GITHUB_OUTPUT"
+      - name: Validate import manifest without writing
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          LYCIUM_LIBRARY_SOURCE_ARTIFACT_DIR: ${{ runner.temp }}/rebus-logic/source-artifacts
+        run: >-
+          node scripts/library/import_to_supabase.mjs --dry-run
+          --manifest "$RUNNER_TEMP/rebus-logic/manifest.json"
+          --data-root "$RUNNER_TEMP/rebus-logic/source-artifacts"
+      - name: Import idempotently into the existing Library
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          LYCIUM_LIBRARY_SOURCE_ARTIFACT_DIR: ${{ runner.temp }}/rebus-logic/source-artifacts
+        run: >-
+          node scripts/library/import_to_supabase.mjs --apply
+          --manifest "$RUNNER_TEMP/rebus-logic/manifest.json"
+          --data-root "$RUNNER_TEMP/rebus-logic/source-artifacts"
+      - name: Measure storage after import and enforce the aggregate budget
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          STORAGE_BEFORE: ${{ steps.storage_before.outputs.bytes }}
+        run: |
+          result=$(node scripts/library/storage_usage.mjs --bucket=library-public --baseline-bytes=42589601 --max-additional-bytes=25000000)
+          echo "$result"
+          after=$(node -e 'console.log(JSON.parse(process.argv[1]).totalBytes)' "$result")
+          delta=$((after - STORAGE_BEFORE))
+          if [ "$delta" -lt 0 ] || [ "$delta" -gt 25000000 ]; then
+            echo "Unexpected managed storage delta: ${delta} bytes" >&2
+            exit 1
+          fi
+          echo "Managed storage increased by ${delta} bytes."

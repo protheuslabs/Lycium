@@ -1,0 +1,46 @@
+{
+  "batchId": "obp-loc-2026-12-11-02",
+  "acquiredAt": "2026-12-11",
+  "provider": "Library of Congress digital collection",
+  "managedBinaryUploaded": false,
+  "publications": [
+    {
+      "id": "obp-0187-prose-fiction",
+      "title": "Prose Fiction: An Introduction to the Semiotics of Narrative",
+      "author": "Ignasi Ribó",
+      "publisher": "Open Book Publishers",
+      "publicationDate": "2019-12-12",
+      "editionId": "obp-0187-prose-fiction-pdf-2019",
+      "license": "CC BY 4.0",
+      "licenseEvidence": "https://www.openbookpublishers.com/books/10.11647/obp.0187",
+      "identifiers": {"pdfIsbn": "978-1-78374-811-2", "oclc": "1133285419", "lccn": "2019452962"},
+      "publisherPrintExtentPages": 158,
+      "pdfPageCount": 161,
+      "pdfBytes": 19329370,
+      "sha256": "62f1a257e5235e7c0f649a6d6ae0c446b51c052007f11c9412b8e6c0f1a036ed",
+      "sourcePdfUrl": "https://tile.loc.gov/storage-services/master/gdc/gdcebookspublic/20/19/45/29/62/2019452962/2019452962.pdf",
+      "publisherUrl": "https://www.openbookpublishers.com/books/10.11647/obp.0187",
+      "delivery": {"mode": "pdfjs_full", "rangeStatus": 206, "rangeHeaderExposed": false, "fullGetStatus": 200, "browserRenderingVerified": true, "renderedPage": 1},
+      "acquisitionStatus": "verified_published"
+    },
+    {
+      "id": "obp-0074-history-international-relations",
+      "title": "History of International Relations: A Non-European Perspective",
+      "author": "Erik Ringmar",
+      "publisher": "Open Book Publishers",
+      "publicationDate": "2019-07-31",
+      "editionId": "obp-0074-history-international-relations-pdf-2019",
+      "license": "CC BY 4.0",
+      "licenseEvidence": "https://www.openbookpublishers.com/books/10.11647/obp.0074",
+      "identifiers": {"pdfIsbn": "978-1-78374-024-6", "oclc": "1135530383", "lccn": "2019452864"},
+      "publisherPrintExtentPages": 216,
+      "pdfPageCount": 218,
+      "pdfBytes": 28279108,
+      "sha256": "7f8108b52874dfb07a5e3fd4f41a066e8e5324f9a8d71a5a073ca5364b7a7238",
+      "sourcePdfUrl": "https://tile.loc.gov/storage-services/master/gdc/gdcebookspublic/20/19/45/28/64/2019452864/2019452864.pdf",
+      "publisherUrl": "https://www.openbookpublishers.com/books/10.11647/obp.0074",
+      "delivery": {"mode": "pdfjs_full", "rangeStatus": 206, "rangeHeaderExposed": false, "fullGetStatus": 200, "browserRenderingVerified": true, "renderedPage": 1},
+      "acquisitionStatus": "verified_published"
+    }
+  ]
+}

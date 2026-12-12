@@ -1,3 +1,42 @@
+## Latest continuation checkpoint — 2026-12-11
+
+The hosted Library now has **58 published publications**, **63 editions**, **76 assets**, and **124 source records**. This continuation published **29 additional publications** from previously acquired artifacts: **25 Open Textbook Library titles and 4 Internet Archive titles**. All 29 are federated to their authorized providers because browser CORS was not permitted; all have verified local acquisition fingerprints, exact page counts and structured rights provenance. No PDF binaries were uploaded. The batch represents 647,358,559 bytes and 15,218 pages of verified local acquisition evidence.
+
+One title remains held: *An Introduction to Formal Logic* (OTL 54), because the acquired PDF states CC BY 4.0 while the OTL record states CC BY-SA. The versioned acquisition manifest records this conflict.
+
+Newly published titles:
+- Math in Society - Edition 2.5
+- How to Think Like a Computer Scientist: Learning with Python
+- Introduction to Basic Legal Citation
+- Contract Doctrine, Theory & Practice Volume 3
+- Français interactif
+- Le Littéraire dans le quotidien
+- Deep into Pharo
+- Educational Psychology - Second Edition
+- Torts: Cases and Contexts Volume 1
+- Fundamentals of Electrical Engineering I
+- World History: Cultures, States, and Societies to 1500
+- Understanding Music: Past and Present
+- Open Research
+- Laboratory Manual for Introductory Geology
+- Music Fundamentals 2: Rhythm and Meter
+- Chemical Process Dynamics and Controls
+- British Literature I Anthology: From the Middle Ages to Neoclassicism and the Eighteenth Century
+- Yet Another Introductory Number Theory Textbook (Cryptology Emphasis Version)
+- Blueprints: Creating, Describing, and Implementing Designs for Larger-scale Software Projects - version 2.5
+- A Cool Brisk Walk Through Discrete Mathematics - version 2.2
+- The Crystal Ball Instruction Manual - version 1.1 Volume One: Introduction to Data Science
+- Foundations of Learning and Instructional Design Technology
+- Marine Ecology Notes - 2nd Edition
+- Introduction to College Research
+- The Crystal Ball Instruction Manual Volume Two: Foundations For Data Science
+- Light and Matter
+- Sustainability: A Comprehensive Foundation
+- Programming Fundamentals: A Modular Structured Approach using C++
+- Fundamentals of Mathematics
+
+---
+
 # Library acquisition: 50 verified textbooks
 
 Date: 2026-12-10
