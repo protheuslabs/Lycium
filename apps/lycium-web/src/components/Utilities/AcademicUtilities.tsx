@@ -39,7 +39,36 @@ export function WordCounterUtility() {
 
 export function ReadingTimeUtility() {
   const [words, setWords] = useState("1000"), [readingRate, setReadingRate] = useState("220"), [speakingRate, setSpeakingRate] = useState("130");
-  const { reading, speaking, errors } = estimateReadingAndSpeaking(words, readingRate, speakingRate);
-  const presets=[{name:"Careful study",rate:150},{name:"Normal reading",rate:220},{name:"Public speaking",rate:130}];
-  return <div className="utility-chemistry"><div className="utility-chem-grid"><Input label="Word count" value={words} onChange={setWords} type="number"/><Input label="Reading rate (words/min)" value={readingRate} onChange={setReadingRate} type="number"/><Input label="Speaking rate (words/min)" value={speakingRate} onChange={setSpeakingRate} type="number"/></div><div className="utility-reading-presets" aria-label="Reading speed presets">{presets.map(preset=><button type="button" key={preset.name} aria-pressed={readingRate===String(preset.rate)} onClick={()=>setReadingRate(String(preset.rate))}>{preset.name} · {preset.rate} wpm</button>)}</div><div className="utility-word-counts"><div><span>Reading time</span><strong>{reading ?? "—"}</strong></div><div><span>Speaking time</span><strong>{speaking ?? "—"}</strong></div></div><Alert>{errors.join(" ")}</Alert><small>Rates are configurable estimates. Actual time varies with reading pace, pauses, and delivery style.</small></div>;
+  const [useScript, setUseScript] = useState(false), [script, setScript] = useState("");
+  const scriptWordCount = useScript ? countText(script).words : null;
+  const { reading, speaking, errors } = estimateReadingAndSpeaking(
+    scriptWordCount === null ? words : script.trim() ? String(scriptWordCount) : "",
+    readingRate,
+    speakingRate,
+  );
+  const presets = [
+    { name: "Careful study", rate: "150", kind: "reading" },
+    { name: "Normal reading", rate: "220", kind: "reading" },
+    { name: "Public speaking", rate: "130", kind: "speaking" },
+  ] as const;
+  return (
+    <div className="utility-chemistry">
+      <label className="utility-row-actions"><input type="checkbox" checked={useScript} onChange={event => setUseScript(event.target.checked)} /> Estimate from pasted text</label>
+      {useScript && <label className="utility-chem-field"><span>Text to estimate</span><textarea rows={5} value={script} onChange={event => setScript(event.target.value)} /><small>{scriptWordCount} words · Pasted text is not saved.</small></label>}
+      <div className="utility-chem-grid">
+        {!useScript && <Input label="Word count" value={words} onChange={setWords} type="number" />}
+        <Input label="Reading rate (words/min)" value={readingRate} onChange={setReadingRate} type="number" />
+        <Input label="Speaking rate (words/min)" value={speakingRate} onChange={setSpeakingRate} type="number" />
+      </div>
+      <div className="utility-reading-presets" role="group" aria-label="Reading and speaking speed presets">
+        {presets.map(preset => <button type="button" key={preset.name}
+          aria-pressed={(preset.kind === "reading" ? readingRate : speakingRate) === preset.rate}
+          onClick={() => (preset.kind === "reading" ? setReadingRate : setSpeakingRate)(preset.rate)}
+        >{preset.name} · {preset.rate} wpm</button>)}
+      </div>
+      <div className="utility-word-counts"><div><span>Reading time</span><strong>{reading ?? "—"}</strong></div><div><span>Speaking time</span><strong>{speaking ?? "—"}</strong></div></div>
+      <Alert>{errors.join(" ")}</Alert>
+      <small>Rates are configurable estimates. Actual time varies with reading pace, pauses, and delivery style.</small>
+    </div>
+  );
 }

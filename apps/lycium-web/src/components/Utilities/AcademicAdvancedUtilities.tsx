@@ -136,7 +136,7 @@ export function RandomPickerUtility() {
     () => entries.map((_, idx) => idx).filter(idx => !withoutReplacement || !usedSet.has(idx)),
     [entries, usedSet, withoutReplacement],
   );
-  const wheelEntries = entries.slice(0, 24);
+  const wheelEntries = entries.length <= 24 ? entries : [];
   const sliceAngle = wheelEntries.length > 0 ? 360 / wheelEntries.length : 360;
 
   const spinAndPick = () => {
@@ -162,7 +162,7 @@ export function RandomPickerUtility() {
   };
 
   return <div className="utility-chemistry">
-    <Field label="Entries (one per line, or separated by commas/semicolons)" value={input} onChange={value => { setInput(value); setDrawnIndices([]); setPicked(""); setError(""); }} multiline/>
+    <Field label="Entries (one per line, or separated by commas/semicolons)" value={input} onChange={value => { setInput(value); setDrawnIndices([]); setPicked(""); setWheelDeg(0); setError(""); }} multiline/>
     <div className="utility-picker-options">
       <label className="utility-inline-check">
         <input type="checkbox" checked={withoutReplacement} onChange={event => { setWithoutReplacement(event.target.checked); setDrawnIndices([]); setError(""); }}/>
@@ -170,6 +170,7 @@ export function RandomPickerUtility() {
       </label>
       {withoutReplacement && entries.length > 0 && <span className="utility-picker-remaining">Remaining: {remainingIndices.length} / {entries.length}</span>}
     </div>
+    {entries.length > 24 && <p>List mode: all {entries.length} entries remain eligible. The wheel is shown for up to 24 entries.</p>}
     {wheelEntries.length >= 2 && <div className="utility-picker-wheel-wrap">
       <div className="utility-picker-pointer" aria-hidden="true"/>
       <svg className="utility-picker-wheel" style={{ transform: `rotate(${wheelDeg}deg)` }} viewBox="0 0 240 240" role="img" aria-label={`Selection wheel with ${wheelEntries.length} slices${picked ? `, landed on ${picked}` : ""}`}>
@@ -188,9 +189,10 @@ export function RandomPickerUtility() {
     </div>}
     <div className="utility-picker-actions">
       <button type="button" className="utility-chem-action" onClick={spinAndPick}>Pick randomly</button>
-      {withoutReplacement && drawnIndices.length > 0 && <button type="button" className="utility-chem-action" onClick={() => { setDrawnIndices([]); setError(""); }}>Reset pool</button>}
+      {withoutReplacement && drawnIndices.length > 0 && <button type="button" className="utility-chem-action" onClick={() => { setDrawnIndices([]); setPicked(""); setWheelDeg(0); setError(""); }}>Reset pool</button>}
     </div>
     {picked && <Output>{picked}</Output>}
+    {withoutReplacement && drawnIndices.length > 0 && <details><summary>Draw history ({drawnIndices.length})</summary><ol>{drawnIndices.map(index => <li key={index}>{entries[index]}</li>)}</ol></details>}
     <Alert>{error}</Alert>
     <small>{withoutReplacement ? "Without-replacement mode draws each entry once until reset." : "Each nonempty entry is an equally likely choice. Repeated entries count as separate choices."}</small>
   </div>;

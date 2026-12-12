@@ -85,11 +85,12 @@ export function computeTimezoneOverlap(
   dateIso: string,
 ): { rows: OverlapHourRow[]; windows: OverlapWindow[] } {
   if (!participants.length) return { rows: [], windows: [] };
-  const [y, m, d] = dateIso.split("-").map(Number);
-  if (!y || !m || !d) throw new Error("Choose a valid meeting date.");
+  const date = new Date(dateIso + "T00:00:00Z");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateIso) || !Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== dateIso) throw new Error("Choose a valid meeting date.");
+  if (participants.some(person => [person.startHour, person.endHour].some(hour => !Number.isInteger(hour) || hour < 0 || hour > 23))) throw new Error("Enter whole availability hours from 0 to 23 for each member.");
 
   const rows: OverlapHourRow[] = Array.from({ length: 24 }, (_, utcHour) => {
-    const instant = new Date(Date.UTC(y, m - 1, d, utcHour, 0, 0));
+    const instant = new Date(date.getTime() + utcHour * 3_600_000);
     const cells: TimezoneSlotCell[] = participants.map(person => {
       const info = formatInZone(instant, isValidTimeZone(person.timeZone) ? person.timeZone : "UTC");
       const available = isHourInWindow(info.hour, person.startHour, person.endHour);
@@ -122,7 +123,8 @@ export function computeTimezoneOverlap(
       const summaryLines = participants.map((person, idx) => {
         const sCell = startRow.cells[idx]!;
         const eCell = endRow.cells[idx]!;
-        return `${person.label}: ${sCell.weekday} ${sCell.localLabel} – ${eCell.localLabel} (${person.timeZone.split("/").pop()?.replace(/_/g, " ")})`;
+        const range = runStart === endH ? `${sCell.weekday} ${sCell.localLabel}` : `${sCell.weekday} ${sCell.localLabel} – ${eCell.weekday} ${eCell.localLabel}`;
+        return `${person.label}: ${range} (${person.timeZone})`;
       });
       windows.push({
         startUtcHour: runStart,

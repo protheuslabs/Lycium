@@ -6,6 +6,12 @@ import "./studentUtilities.css";
 
 type TimeEntry = { id: string; activity: string; project: string; seconds: number; endedAt: string };
 const STORAGE_KEY = "lycium-time-tracker-v1";
+const ACTIVE_KEY = "lycium-time-tracker-active-v1";
+type ActiveTimer = { id: string; startedAt: number; activity: string; project: string };
+
+function elapsedAt(startedAt: number, now: number) {
+  return Math.max(0, Math.floor((now - startedAt) / 1000));
+}
 
 function fmtDuration(sec: number): string {
   const h = Math.floor(sec / 3600);
@@ -17,41 +23,80 @@ function fmtDuration(sec: number): string {
 export function TimeTrackerUtility() {
   const [activity, setActivity] = useState("");
   const [project, setProject] = useState("Study");
-  const [running, setRunning] = useState(false);
+  const [timer, setTimer] = useState<ActiveTimer | null>(null);
   const [elapsed, setElapsed] = useState(0);
   const [entries, setEntries] = useState<TimeEntry[]>([]);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    let loaded: TimeEntry[] = [];
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) setEntries(JSON.parse(raw) as TimeEntry[]);
-    } catch { /* Optional */ }
+      const saved: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]");
+      if (Array.isArray(saved)) loaded = saved.filter((entry): entry is TimeEntry =>
+        Boolean(entry && typeof entry.id === "string" && typeof entry.activity === "string"
+          && typeof entry.project === "string" && Number.isSafeInteger(entry.seconds) && entry.seconds >= 0
+          && typeof entry.endedAt === "string"),
+      );
+      setEntries(loaded);
+    } catch { /* Optional. */ }
+    try {
+      const saved = JSON.parse(localStorage.getItem(ACTIVE_KEY) ?? "null") as Partial<ActiveTimer> | null;
+      if (saved && typeof saved.id === "string" && typeof saved.startedAt === "number"
+        && Number.isFinite(saved.startedAt) && typeof saved.activity === "string" && typeof saved.project === "string"
+        && !loaded.some(entry => entry.id === saved.id)) {
+        const restored = { id: saved.id, startedAt: saved.startedAt, activity: saved.activity, project: saved.project };
+        setTimer(restored);
+        setActivity(restored.activity);
+        setProject(restored.project);
+        setElapsed(elapsedAt(restored.startedAt, Date.now()));
+      }
+    } catch { /* Optional. */ }
+    setReady(true);
   }, []);
 
   useEffect(() => {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(entries)); } catch { /* Optional */ }
-  }, [entries]);
+    if (!timer) return;
+    const update = () => setElapsed(elapsedAt(timer.startedAt, Date.now()));
+    const id = window.setInterval(update, 250);
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, [timer]);
 
-  useEffect(() => {
-    if (!running) return;
-    const id = window.setInterval(() => setElapsed((s) => s + 1), 1000);
-    return () => window.clearInterval(id);
-  }, [running]);
+  const saveEntries = (next: TimeEntry[]) => {
+    setEntries(next);
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* Optional. */ }
+  };
+
+  const updateLabel = (key: "activity" | "project", value: string) => {
+    (key === "activity" ? setActivity : setProject)(value);
+    if (!timer) return;
+    const next = { ...timer, [key]: value };
+    try { localStorage.setItem(ACTIVE_KEY, JSON.stringify(next)); } catch { /* Optional. */ }
+    setTimer(next);
+  };
 
   const toggle = () => {
-    if (!running) {
+    if (!timer) {
+      const next = { id: crypto.randomUUID(), startedAt: Date.now(), activity, project };
+      try { localStorage.setItem(ACTIVE_KEY, JSON.stringify(next)); } catch { /* Optional. */ }
       setElapsed(0);
-      setRunning(true);
+      setTimer(next);
       return;
     }
-    setRunning(false);
-    if (elapsed > 0) {
-      setEntries((curr) => [
-        { id: `tt-${Date.now()}`, activity: activity.trim() || "Untitled activity", project: project.trim() || "General", seconds: elapsed, endedAt: new Date().toISOString() },
-        ...curr,
+    const now = Date.now();
+    const seconds = elapsedAt(timer.startedAt, now);
+    if (seconds && !entries.some(entry => entry.id === timer.id)) {
+      saveEntries([
+        { id: timer.id, activity: timer.activity.trim() || "Untitled activity", project: timer.project.trim() || "General", seconds, endedAt: new Date(now).toISOString() },
+        ...entries,
       ]);
-      setElapsed(0);
     }
+    try { localStorage.removeItem(ACTIVE_KEY); } catch { /* Optional. */ }
+    setTimer(null);
+    setElapsed(0);
   };
 
   const totalSec = entries.reduce((sum, e) => sum + e.seconds, 0);
@@ -59,14 +104,14 @@ export function TimeTrackerUtility() {
   return (
     <div className="utility-chemistry">
       <div className="utility-subgrid">
-        <label className="utility-chem-field"><span>Activity</span><input value={activity} onChange={(e) => setActivity(e.target.value)} placeholder="What are you working on?" /></label>
-        <label className="utility-chem-field"><span>Project</span><input value={project} onChange={(e) => setProject(e.target.value)} placeholder="Course or project" /></label>
+        <label className="utility-chem-field"><span>Activity</span><input disabled={!ready} value={activity} onChange={(e) => updateLabel("activity", e.target.value)} placeholder="What are you working on?" /></label>
+        <label className="utility-chem-field"><span>Project</span><input disabled={!ready} value={project} onChange={(e) => updateLabel("project", e.target.value)} placeholder="Course or project" /></label>
       </div>
 
       <div className="utility-row-actions" style={{ justifyContent: "space-between" }}>
         <strong style={{ fontFamily: "var(--lycium-font-mono, monospace)", fontSize: "1.35rem" }}>{fmtDuration(elapsed)}</strong>
-        <button type="button" className="utility-primary-button" onClick={toggle}>
-          {running ? <><Square size={14} /> Stop &amp; Log</> : <><Play size={14} fill="currentColor" /> Start</>}
+        <button type="button" className="utility-primary-button" disabled={!ready} onClick={toggle}>
+          {timer ? <><Square size={14} /> Stop &amp; Log</> : <><Play size={14} fill="currentColor" /> Start</>}
         </button>
       </div>
 
@@ -81,7 +126,7 @@ export function TimeTrackerUtility() {
               <span><strong>{e.activity}</strong> · {e.project}</span>
               <div className="utility-row-actions">
                 <small>{fmtDuration(e.seconds)}</small>
-                <button type="button" className="utility-chip" aria-label={`Delete ${e.activity}`} onClick={() => setEntries((curr) => curr.filter((i) => i.id !== e.id))}>
+                <button type="button" className="utility-chip" aria-label={`Delete ${e.activity}`} onClick={() => saveEntries(entries.filter(item => item.id !== e.id))}>
                   <Trash2 size={12} />
                 </button>
               </div>

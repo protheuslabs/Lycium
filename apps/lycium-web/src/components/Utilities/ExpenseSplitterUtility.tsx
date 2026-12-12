@@ -26,6 +26,8 @@ export function ExpenseSplitterUtility() {
   const [splitAmongIds, setSplitAmongIds] = useState<string[]>(DEFAULT_PARTICIPANTS.map(p => p.id));
   const [editingId, setEditingId] = useState<string | null>(null);
   const [copied, setCopied] = useState("");
+  const [hydrated, setHydrated] = useState(false);
+  const [expenseError, setExpenseError] = useState("");
 
   useEffect(() => {
     try {
@@ -33,36 +35,47 @@ export function ExpenseSplitterUtility() {
       if (saved?.participants?.length && Array.isArray(saved.expenses)) {
         setParticipants(saved.participants);
         setExpenses(saved.expenses);
+        setSplitAmongIds(saved.participants.map(person => person.id));
+        setPayerId(saved.participants[0]!.id);
       }
     } catch { /* Optional saved group ledger */ }
+    setHydrated(true);
   }, []);
 
   useEffect(() => {
+    if (!hydrated) return;
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ participants, expenses })); } catch { /* Ignore */ }
-  }, [participants, expenses]);
+  }, [participants, expenses, hydrated]);
 
   const summary = useMemo(() => calculateExpenseSettlement(participants, expenses), [participants, expenses]);
 
   const addPerson = () => {
     const name = newPerson.trim();
     if (!name) return;
-    setParticipants(curr => [...curr, { id: `u${Date.now()}`, name }]);
+    const id = crypto.randomUUID();
+    if (!editingId && participants.every(person => splitAmongIds.includes(person.id))) {
+      setSplitAmongIds(current => [...current, id]);
+    }
+    setParticipants(curr => [...curr, { id, name }]);
     setNewPerson("");
   };
 
   const addExpense = (e: React.FormEvent) => {
     e.preventDefault();
     const val = Number(amount);
-    if (!title.trim() || !(val > 0)) return;
+    if (!title.trim() || !Number.isFinite(val) || val <= 0) {
+      setExpenseError("Enter a description and a positive, finite amount."); return;
+    }
     const validSplit = splitAmongIds.filter(id => participants.some(p => p.id === id));
-    const finalSplit = validSplit.length ? validSplit : participants.map(p => p.id);
+    if (!validSplit.length) { setExpenseError("Select at least one person to split this expense."); return; }
+    setExpenseError("");
     const nextExpense: SplitExpense = {
       id: editingId ?? `e${Date.now()}`,
       title: title.trim(),
       payerId: participants.some(p => p.id === payerId) ? payerId : participants[0]!.id,
       amount: val,
       taxTipPercent: Number(taxTip) || 0,
-      splitAmongIds: finalSplit,
+      splitAmongIds: validSplit,
     };
     setExpenses(curr =>
       editingId ? curr.map(item => (item.id === editingId ? nextExpense : item)) : [...curr, nextExpense],
@@ -75,6 +88,7 @@ export function ExpenseSplitterUtility() {
   };
 
   const startEdit = (exp: SplitExpense) => {
+    setExpenseError("");
     setEditingId(exp.id);
     setTitle(exp.title);
     setPayerId(exp.payerId);
@@ -121,9 +135,10 @@ export function ExpenseSplitterUtility() {
             </label>
           ))}
         </div>
+        {expenseError && <p role="alert">{expenseError}</p>}
         <div className="utility-row-actions">
           <button type="submit" className="utility-primary-button">{editingId ? "Save expense" : "Add expense"}</button>
-          {editingId && <button type="button" className="utility-chip" onClick={() => { setEditingId(null); setTitle(""); setAmount(""); }}>Cancel</button>}
+          {editingId && <button type="button" className="utility-chip" onClick={() => { setEditingId(null); setTitle(""); setAmount(""); setTaxTip("0"); setExpenseError(""); setSplitAmongIds(participants.map(p => p.id)); }}>Cancel</button>}
         </div>
       </form>
 
