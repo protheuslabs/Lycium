@@ -1,0 +1,55 @@
+{
+  "manifestVersion": "lycium-library-acquisition-v1",
+  "candidateId": "oapen-10-1007-978-3-030-56282-3",
+  "provider": "oapen",
+  "providerRecord": "https://library.oapen.org/handle/20.500.12657/41749",
+  "doi": "10.1007/978-3-030-56282-3",
+  "title": "Service Design Capabilities",
+  "editionYear": 2021,
+  "license": {
+    "identifier": "CC-BY-4.0",
+    "uri": "https://creativecommons.org/licenses/by/4.0/",
+    "evidence": "OAPEN original-bitstream rightsuri in the official xoai OAI-PMH record",
+    "redistribute": true,
+    "adapt": true,
+    "commercial": true,
+    "attributionRequired": true,
+    "thirdPartyExclusionsReviewed": false
+  },
+  "document": {
+    "format": "application/pdf",
+    "sourceUrl": "https://library.oapen.org/bitstream/20.500.12657/41749/1/2021_Book_ServiceDesignCapabilities.pdf",
+    "downloadStatus": "downloaded_and_pdf_validated",
+    "httpStatus": 200,
+    "bytes": 2335510,
+    "pages": 99,
+    "pdfVersion": "1.4",
+    "encrypted": false,
+    "md5": "c87a701f1f9bf3163a39f1c0b77c2f9b",
+    "sha256": "66009d832167ed11ca6a758a95b7fdc738e22a8d6a375a62cee4712999a90e51",
+    "temporaryLocalPath": "/tmp/lycium-library-next-batch/2021_Book_ServiceDesignCapabilities.pdf"
+  },
+  "duplicateCheck": {
+    "productionCatalogChecked": true,
+    "matches": 0,
+    "checkedBy": ["exact normalized title", "DOI"]
+  },
+  "delivery": {
+    "rangeRequestStatus": 200,
+    "contentRangeObserved": false,
+    "accessControlAllowOriginObserved": false,
+    "browserRenderingVerified": false,
+    "classification": "managed_hosting_candidate"
+  },
+  "managedStorage": {
+    "bytesIfImported": 2335510,
+    "approvedIncrementalBudgetBytes": 25000000,
+    "uploaded": false
+  },
+  "acquisitionStatus": "acquired_locally_not_imported",
+  "blockers": [
+    "Review the full book for third-party content exclusions before managed redistribution",
+    "Production importer workflow is only available after its gated PR is merged",
+    "Run the authorized importer dry-run and verify publication/edition/asset records before publishing"
+  ]
+}
