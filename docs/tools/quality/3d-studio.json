@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "3d-studio",
+  "tier": "flagship-studio",
+  "referenceDoc": "docs/tools/metadata/3d-studio.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [
+    {
+      "id": "3d-topology-kernel",
+      "title": "Add robust bevel, inset, and boolean mesh operations",
+      "severity": "high",
+      "effort": "xl",
+      "affectedDimensions": ["functionality", "competitive_parity", "reliability"],
+      "status": "deferred",
+      "evidence": ["docs/tools/metadata/3d-studio.md#capability-review", "docs/tools/expansion-backlog.md#3d-studio--creative-modeling-follow-up"],
+      "createdAt": "2026-12-11",
+      "updatedAt": "2026-12-11",
+      "resolvedInCommit": null
+    },
+    {
+      "id": "3d-outliner-drag-reparent",
+      "title": "Support safe drag-and-drop reparenting in the outliner",
+      "severity": "medium",
+      "effort": "m",
+      "affectedDimensions": ["functionality", "usability"],
+      "status": "open",
+      "evidence": ["docs/tools/metadata/3d-studio.md#capability-review"],
+      "createdAt": "2026-12-11",
+      "updatedAt": "2026-12-11",
+      "resolvedInCommit": null
+    },
+    {
+      "id": "3d-cross-browser",
+      "title": "Verify WebGL rendering and touch editing beyond desktop Chromium",
+      "severity": "medium",
+      "effort": "m",
+      "affectedDimensions": ["performance", "accessibility", "responsiveness", "reliability"],
+      "status": "open",
+      "evidence": ["docs/tools/metadata/3d-studio.md#competitive-maturity-assessment"],
+      "createdAt": "2026-12-11",
+      "updatedAt": "2026-12-11",
+      "resolvedInCommit": null
+    }
+  ],
+  "history": []
+}
