@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 from scripts.library import acquisition_processor as processor
 from scripts.library import harvest_oapen_safe
+from scripts.library import acquisition_resolvers
 
 
 class AcquisitionProcessorTests(TestCase):
@@ -20,7 +21,7 @@ class AcquisitionProcessorTests(TestCase):
 
     def test_exact_document_license_required(self):
         source = {"license": {"url": "https://creativecommons.org/licenses/by/4.0/"}, "formats": [{"licenseUri": "https://creativecommons.org/licenses/by-sa/4.0/", "url": "https://public.example/book.pdf"}]}
-        allowed, _ = processor.exact_license({}, source)
+        allowed, _ = processor.exact_license(source)
         self.assertFalse(allowed)
 
     def test_license_on_another_format_does_not_clear_selected_pdf(self):
@@ -28,8 +29,63 @@ class AcquisitionProcessorTests(TestCase):
             {"type": "text/html", "licenseUri": "https://creativecommons.org/licenses/by/4.0/", "url": "https://public.example/book.html"},
             {"type": "application/pdf", "licenseUri": "https://creativecommons.org/licenses/by-nc/4.0/", "url": "https://public.example/book.pdf"},
         ]}
-        allowed, _ = processor.exact_license({}, source, source["formats"][1])
+        allowed, _ = processor.exact_license(source, source["formats"][1])
         self.assertFalse(allowed)
+
+    def test_cc0_and_older_share_alike_versions_are_recognized(self):
+        from scripts.library.acquisition_rights import recognized_license
+
+        self.assertEqual(recognized_license("https://creativecommons.org/licenses/by-sa/3.0/"), "CC-BY-SA-3.0")
+        self.assertEqual(recognized_license("https://creativecommons.org/publicdomain/zero/1.0/"), "CC0-1.0")
+
+    def test_zenodo_resolver_binds_exact_license_to_original_pdf(self):
+        payload = json.dumps({
+            "metadata": {"license": {"id": "cc-by-4.0"}},
+            "files": [{"key": "textbook.pdf", "size": 1234, "checksum": "md5:" + "a" * 32, "links": {"self": "https://zenodo.org/api/records/123/files/textbook.pdf/content"}}],
+        }).encode()
+
+        class Response:
+            status = 200
+            def __enter__(self): return self
+            def __exit__(self, *args): pass
+            def geturl(self): return "https://zenodo.org/api/records/123"
+            def read(self, _): return payload
+
+        candidate = {"provider": "open_textbook_library", "formats": [{"type": "PDF", "url": "https://zenodo.org/records/123"}]}
+        result = acquisition_resolvers.resolve_provider_document(
+            candidate, opener=lambda: SimpleNamespace(open=lambda *args, **kwargs: Response()),
+            is_public_https=lambda _: True, rate_limit=lambda _: None, timeout=2,
+        )
+        self.assertTrue(result["evidence"]["verified"])
+        resolved = result["candidate"]["formats"][-1]
+        self.assertEqual(resolved["licenseUri"], "https://creativecommons.org/licenses/by/4.0/")
+        self.assertEqual(processor.pdf_format(result["candidate"]), resolved)
+        self.assertTrue(processor.exact_license(result["candidate"], resolved)[0])
+        self.assertEqual(resolved["checksum"], "a" * 32)
+        self.assertEqual(resolved["checksumAlgorithm"], "MD5")
+        self.assertEqual(resolved["sizeBytes"], 1234)
+        self.assertEqual(resolved["url"], "https://zenodo.org/records/123/files/textbook.pdf?download=1")
+
+    def test_zenodo_resolver_keeps_ambiguous_pdf_records_in_review(self):
+        payload = json.dumps({"metadata": {"license": {"id": "cc-by-4.0"}}, "files": [
+            {"key": "one.pdf", "links": {"self": "https://zenodo.org/one.pdf"}},
+            {"key": "two.pdf", "links": {"self": "https://zenodo.org/two.pdf"}},
+        ]}).encode()
+
+        class Response:
+            status = 200
+            def __enter__(self): return self
+            def __exit__(self, *args): pass
+            def geturl(self): return "https://zenodo.org/api/records/123"
+            def read(self, _): return payload
+
+        result = acquisition_resolvers.resolve_provider_document(
+            {"provider": "open_textbook_library", "formats": [{"type": "PDF", "url": "https://zenodo.org/records/123"}]},
+            opener=lambda: SimpleNamespace(open=lambda *args, **kwargs: Response()),
+            is_public_https=lambda _: True, rate_limit=lambda _: None, timeout=2,
+        )
+        self.assertFalse(result["evidence"].get("verified", False))
+        self.assertEqual(result["evidence"]["pdfFileCount"], 2)
 
     def test_title_only_duplicate_is_review_not_duplicate(self):
         record = {"provider": "oapen", "providerId": "1"}
@@ -118,7 +174,7 @@ class AcquisitionProcessorTests(TestCase):
             opener.return_value.open.return_value = Response()
             result = processor.probe_pdf("https://example.org/book.pdf", "https://lycium.protheuslabs.com", 5, 1)
         self.assertTrue(result["ok"])
-        self.assertEqual(result["delivery"], "managed_candidate")
+        self.assertEqual(result["delivery"], "federated")
 
     def test_unexposed_range_requires_successful_unranged_fallback(self):
         class Response:
@@ -143,6 +199,18 @@ class AcquisitionProcessorTests(TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertIn("Rejected manual transition", result.stderr)
 
+    def test_retry_review_selects_manual_review_candidates(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            batch_path, queue_path = root / "batch.json", root / "queue.json"
+            batch_path.write_text(json.dumps({"candidates": [{"providerId": "retry-me", "formats": []}]}))
+            record = {"candidateKey": "open_textbook_library:retry-me", "provider": "open_textbook_library", "providerId": "retry-me", "batchPath": str(batch_path), "status": "manual_review_required", "evidence": [], "history": []}
+            queue_path.write_text(json.dumps({"candidates": {record["candidateKey"]: record}}))
+            args = SimpleNamespace(retry_review=True)
+            with patch.object(processor, "process_record", return_value={"candidateKey": record["candidateKey"], "result": "retried"}) as process:
+                processor.process_queues([queue_path], args, {}, [], 1)
+            process.assert_called_once()
+
     def test_batch_of_100_is_processed_and_rerun_is_idempotent(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -162,9 +230,10 @@ class AcquisitionProcessorTests(TestCase):
                 records[key] = {"candidateKey": key, "provider": "oapen", "providerId": provider_id, "batchPath": str(batch_path), "title": f"Textbook {index}", "status": "rights_verification_pending", "retryCount": 0, "evidence": [], "history": []}
             batch_path.write_text(json.dumps({"candidates": candidates}))
             queue_path.write_text(json.dumps({"candidates": records}))
-            args = SimpleNamespace(origin="https://lycium.protheuslabs.com", probe_bytes=10, timeout=1, max_retries=2, retry_base_seconds=1, allow_managed=False, remaining_fingerprint_bytes=1000, remaining_managed_budget_bytes=1000, fingerprint_external=False)
+            args = SimpleNamespace(origin="https://protheuslabs.github.io", probe_bytes=10, timeout=1, max_retries=2, retry_base_seconds=1, remaining_fingerprint_bytes=1000, fingerprint_external=False)
             success_probe = {"ok": True, "delivery": "external_range", "probedBytes": 10, "contentRange": "bytes 0-9/100", "verifiedAt": "2026-01-01T00:00:00+00:00"}
-            with patch.object(processor, "probe_pdf", return_value=success_probe):
+            valid_pdf = {"downloaded": True, "bytes": 100, "sha256": "a" * 64, "md5": "b" * 32, "pageCount": 1, "integrityValidated": True}
+            with patch.object(processor, "probe_pdf", return_value=success_probe), patch.object(processor, "validate_pdf_document", return_value=valid_pdf):
                 first = processor.process_queues([queue_path], args, {}, [], 100)
                 second = processor.process_queues([queue_path], args, {}, [], 100)
             self.assertEqual(len(first), 100)
@@ -187,8 +256,9 @@ class AcquisitionProcessorTests(TestCase):
                 record = {"candidateKey": key, "provider": "oapen", "providerId": label, "batchPath": str(batch_path), "title": label, "status": "rights_verification_pending", "retryCount": 0, "evidence": [], "history": []}
                 queue_path.write_text(json.dumps({"candidates": {key: record}}))
                 queues.append(queue_path)
-            args = SimpleNamespace(origin="https://lycium.protheuslabs.com", probe_bytes=10, timeout=1, max_retries=2, retry_base_seconds=1, allow_managed=False, remaining_fingerprint_bytes=1000, remaining_managed_budget_bytes=1000, fingerprint_external=False)
-            with patch.object(processor, "probe_pdf", return_value={"ok": True, "delivery": "external_range", "probedBytes": 10, "verifiedAt": "2026-01-01T00:00:00+00:00"}):
+            args = SimpleNamespace(origin="https://protheuslabs.github.io", probe_bytes=10, timeout=1, max_retries=2, retry_base_seconds=1, remaining_fingerprint_bytes=1000, fingerprint_external=False)
+            valid_pdf = {"downloaded": True, "bytes": 100, "sha256": "a" * 64, "md5": "b" * 32, "pageCount": 1, "integrityValidated": True}
+            with patch.object(processor, "probe_pdf", return_value={"ok": True, "delivery": "external_range", "probedBytes": 10, "verifiedAt": "2026-01-01T00:00:00+00:00"}), patch.object(processor, "validate_pdf_document", return_value=valid_pdf):
                 result = processor.process_queues(queues, args, {}, [], 1)
             self.assertEqual(result[0]["candidateKey"], "oapen:second")
 

@@ -19,10 +19,14 @@ from urllib.parse import urljoin, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 ROOT = Path(__file__).resolve().parents[2]
-ACCEPTED_LICENSES = {
-    "https://creativecommons.org/licenses/by/4.0/": "CC-BY-4.0",
-    "https://creativecommons.org/licenses/by-sa/4.0/": "CC-BY-SA-4.0",
-}
+try:
+    from .acquisition_rights import exact_license, pdf_format, recognized_license
+    from .acquisition_pdf import fingerprint_pdf as validate_pdf_document
+    from .acquisition_resolvers import resolve_provider_document
+except ImportError:
+    from acquisition_rights import exact_license, pdf_format, recognized_license
+    from acquisition_pdf import fingerprint_pdf as validate_pdf_document
+    from acquisition_resolvers import resolve_provider_document
 PROTECTED_STATES = {
     "document_resolved", "rights_verified", "delivery_verified", "duplicate",
     "eligible_for_import", "imported", "reader_verified",
@@ -101,37 +105,12 @@ def load_batch(path: Path) -> dict[str, dict]:
 
 
 def source_candidate(record: dict, batch_cache: dict[Path, dict]) -> dict:
+    if isinstance(record.get("resolvedCandidate"), dict):
+        return record["resolvedCandidate"]
     batch_path = (ROOT / record["batchPath"]).resolve()
     if batch_path not in batch_cache:
         batch_cache[batch_path] = load_batch(batch_path)
     return batch_cache[batch_path].get(str(record.get("providerId")), {})
-
-
-def exact_license(record: dict, source: dict, selected_format: dict | None = None) -> tuple[bool, dict]:
-    form = selected_format or pdf_format(source)
-    uri = (form or {}).get("licenseUri") or source.get("resolvedDocumentLicenseUri")
-    expected = ACCEPTED_LICENSES.get(uri)
-    declared = source.get("license", {}).get("url") or source.get("resolvedDocumentLicenseUri")
-    if expected and uri == declared:
-        return True, {
-            "kind": "exact_document_license_uri", "license": expected,
-            "licenseUri": uri, "evidenceUrl": source.get("licenseEvidenceUrl") or source.get("catalogUrl"),
-            "documentUrl": (form or {}).get("url"), "sourceField": "selected original document rights URI",
-            "verifiedAt": iso(),
-        }
-    return False, {
-        "kind": "rights_blocker", "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
-        "evidenceUrl": source.get("catalogUrl"), "verifiedAt": iso(),
-    }
-
-
-def pdf_format(source: dict) -> dict | None:
-    forms = source.get("formats", [])
-    direct = [f for f in forms if f.get("url") and ("pdf" in str(f.get("type", "")).lower() or str(f.get("url", "")).lower().split("?")[0].endswith(".pdf"))]
-    for form in direct:
-        if str(form.get("type", "")).lower() in {"application/pdf", "pdf"}:
-            return form
-    return direct[0] if direct else None
 
 
 def probe_pdf(url: str, origin: str, byte_limit: int, timeout: float) -> dict:
@@ -184,12 +163,12 @@ def probe_pdf(url: str, origin: str, byte_limit: int, timeout: float) -> dict:
                     if cors:
                         fallback = probe_full_file(url, origin, timeout)
                         return {**base, **fallback, "rangeSupported": True, "contentRangeExposed": False}
-                    return {**base, "ok": True, "delivery": "managed_candidate", "reason": "Range verified; browser CORS unavailable"}
+                    return {**base, "ok": True, "delivery": "federated", "reason": "Verified PDF is readable by the acquisition service but blocked from in-app browser access by CORS"}
                 return {**base, "ok": True, "delivery": "external_range", "documentBytes": total}
             if status == 200:
                 if cors:
                     return {**base, "ok": True, "delivery": "external_full_file", "reason": "Full-file fetch is browser-readable; range was not honored"}
-                return {**base, "ok": True, "delivery": "managed_candidate", "reason": "PDF exists; browser CORS unavailable"}
+                return {**base, "ok": True, "delivery": "federated", "reason": "PDF is directly available, but in-app browser CORS is unavailable"}
             return {**base, "ok": False, "category": "http_error", "reason": f"Unexpected HTTP status {status}"}
     except HTTPError as exc:
         category = "http_429" if exc.code == 429 else "http_5xx" if exc.code >= 500 else "http_error"
@@ -226,47 +205,9 @@ def probe_full_file(url: str, origin: str, timeout: float) -> dict:
             body = response.read(1024)
             if response.status == 200 and public_https(final_url) and cors and body.startswith(b"%PDF-"):
                 return {"ok": True, "delivery": "external_full_file", "reason": "Unranged full-file response is browser-readable", "fullFileStatus": 200, "fullFileCorsAllowed": True, "fullFileBytesProbed": len(body), "fullFileVerifiedAt": iso()}
-            return {"ok": True, "delivery": "managed_candidate", "reason": "Range response headers are not browser-readable and un-ranged full-file delivery was not confirmed", "fullFileStatus": response.status, "fullFileCorsAllowed": cors, "fullFileBytesProbed": len(body), "fullFileVerifiedAt": iso()}
+            return {"ok": True, "delivery": "federated", "reason": "Un-ranged browser delivery was not confirmed; retain the authorized provider source link", "fullFileStatus": response.status, "fullFileCorsAllowed": cors, "fullFileBytesProbed": len(body), "fullFileVerifiedAt": iso()}
     except (HTTPError, URLError, OSError, TimeoutError, socket.timeout) as exc:
-        return {"ok": True, "delivery": "managed_candidate", "reason": f"Un-ranged full-file fallback failed: {exc}", "fullFileVerifiedAt": iso()}
-
-
-def fingerprint_pdf(url: str, expected_size: int | None, expected_checksum: str | None, algorithm: str, budget: int, timeout: float) -> dict:
-    """Download only within the explicit pass budget; stream hashes without retaining a file."""
-    if not expected_size or expected_size < 1 or expected_size > budget:
-        return {"downloaded": False, "reason": "file exceeds remaining fingerprint download budget"}
-    if not public_https(url):
-        return {"downloaded": False, "reason": "URL is not public HTTPS"}
-    req = Request(url, headers={"Accept": "application/pdf", "User-Agent": "Lycium-Library-Acquisition/1.0"})
-    provider_rate_limit(url)
-    sha256 = hashlib.sha256()
-    md5 = hashlib.md5()
-    total = 0
-    try:
-        with request_opener().open(req, timeout=timeout) as response:
-            if response.status != 200 or not public_https(response.geturl()):
-                return {"downloaded": False, "reason": "full-file request did not return a safe HTTP 200"}
-            prefix = b""
-            while True:
-                chunk = response.read(min(131072, expected_size + 1 - total))
-                if not chunk:
-                    break
-                if not prefix:
-                    prefix = chunk[:8]
-                total += len(chunk)
-                if total > expected_size or total > budget:
-                    return {"downloaded": False, "reason": "response exceeded declared size or remaining byte budget"}
-                sha256.update(chunk)
-                md5.update(chunk)
-        if not prefix.startswith(b"%PDF-") or total != expected_size:
-            return {"downloaded": False, "reason": "full document failed PDF signature or exact size validation", "bytes": total}
-        expected = (expected_checksum or "").lower()
-        actual_provider = md5.hexdigest() if algorithm.upper() == "MD5" else sha256.hexdigest()
-        if expected and actual_provider.lower() != expected:
-            return {"downloaded": False, "reason": "computed checksum does not match provider checksum", "bytes": total, "computedChecksum": actual_provider}
-        return {"downloaded": True, "bytes": total, "sha256": sha256.hexdigest(), "md5": md5.hexdigest(), "verifiedAt": iso()}
-    except (HTTPError, URLError, OSError, TimeoutError, socket.timeout) as exc:
-        return {"downloaded": False, "reason": f"full-file fingerprint request failed: {exc}"}
+        return {"ok": True, "delivery": "federated", "reason": f"Un-ranged browser fetch failed; retain the authorized provider source link: {exc}", "fullFileVerifiedAt": iso()}
 
 
 def duplicate_match(record: dict, source: dict, known: list[dict]) -> tuple[str | None, str | None]:
@@ -316,7 +257,7 @@ def candidate_priority(record: dict, source: dict) -> tuple:
     fmt = pdf_format(source) or {}
     size = int(fmt.get("sizeBytes") or 0)
     selected = pdf_format(source)
-    rights_rank = 0 if exact_license(record, source, selected)[0] else 1
+    rights_rank = 0 if exact_license(source, selected)[0] else 1
     direct_pdf_rank = 0 if selected else 1
     return (rights_rank, direct_pdf_rank, -english, -academic, -year, size or 10**12, record.get("candidateKey", ""))
 
@@ -333,11 +274,20 @@ def process_record(record: dict, source: dict, known: list[dict], args) -> dict:
             return {"candidateKey": record["candidateKey"], "result": "duplicate"}
         transition(record, "manual_review_required", "Title-only similarity is not sufficient to declare a duplicate", {"kind": "possible_duplicate", "basis": duplicate_basis, "matchedId": duplicate})
         return {"candidateKey": record["candidateKey"], "result": "possible_duplicate_review"}
+    resolution = resolve_provider_document(
+        source, opener=request_opener, is_public_https=public_https,
+        rate_limit=provider_rate_limit, timeout=args.timeout,
+    )
+    if resolution:
+        record.setdefault("evidence", []).append(resolution["evidence"])
+        source = resolution["candidate"]
+        if resolution["evidence"].get("verified"):
+            record["resolvedCandidate"] = source
     fmt = pdf_format(source)
     if not fmt:
         transition(record, "manual_review_required", "No direct PDF document is listed; landing-page resolution requires review", {"kind": "document_resolution_blocker", "catalogUrl": source.get("catalogUrl"), "verifiedAt": iso()})
         return {"candidateKey": record["candidateKey"], "result": "no_direct_pdf"}
-    is_rights_clear, rights_evidence = exact_license(record, source, fmt)
+    is_rights_clear, rights_evidence = exact_license(source, fmt)
     if not is_rights_clear:
         transition(record, "manual_review_required", "Exact-edition rights for the selected PDF could not be automatically established", rights_evidence)
         return {"candidateKey": record["candidateKey"], "result": "rights_review"}
@@ -366,28 +316,32 @@ def process_record(record: dict, source: dict, known: list[dict], args) -> dict:
     transition(record, "delivery_verified", "Bounded PDF bytes and delivery behavior verified", result)
     checksum = fmt.get("checksum")
     algorithm = str(fmt.get("checksumAlgorithm", "")).upper()
-    file_evidence = bool(result.get("probedBytes", 0) >= 5 and checksum and algorithm in {"MD5", "SHA256", "SHA-256"})
+    file_evidence = result.get("probedBytes", 0) >= 5
     downloaded_ok = False
     if file_evidence:
-        record.setdefault("evidence", []).append({"kind": "document_fingerprint", "algorithm": algorithm, "value": checksum, "source": "authoritative provider metadata", "verifiedAt": iso()})
-        should_download = result["delivery"] == "managed_candidate" or args.fingerprint_external
-        downloaded = fingerprint_pdf(url, int(fmt.get("sizeBytes") or 0), checksum, algorithm, args.remaining_fingerprint_bytes, args.timeout) if should_download else {"downloaded": False, "reason": "external delivery needs only provider checksum plus bounded PDF probe"}
+        if checksum:
+            record.setdefault("evidence", []).append({"kind": "provider_document_checksum", "algorithm": algorithm, "value": checksum, "source": "provider metadata", "verifiedAt": iso()})
+        downloaded = validate_pdf_document(
+            url, int(fmt["sizeBytes"]) if fmt.get("sizeBytes") else None,
+            checksum, algorithm, args.remaining_fingerprint_bytes, args.timeout,
+            opener=request_opener, is_public_https=public_https, rate_limit=provider_rate_limit,
+            expected_pages=source.get("pageCount"),
+        )
         if downloaded.get("downloaded"):
             args.remaining_fingerprint_bytes -= downloaded["bytes"]
             downloaded_ok = True
             record.setdefault("evidence", []).append({"kind": "computed_document_fingerprint", **downloaded})
-        elif should_download and downloaded.get("reason") != "file exceeds remaining fingerprint download budget":
+        elif downloaded.get("reason") != "file exceeds remaining integrity-validation budget":
             transition(record, "manual_review_required", "Full-file validation failed despite successful bounded probe", {"kind": "full_file_validation_failure", **downloaded})
             return {"candidateKey": record["candidateKey"], "result": "full_file_validation_review", "reason": downloaded.get("reason")}
-    if not file_evidence:
-        transition(record, "manual_review_required", "No authoritative document checksum is available for import eligibility", {"kind": "fingerprint_blocker", "verifiedAt": iso()})
+    if not file_evidence or not downloaded_ok:
+        transition(record, "manual_review_required", "Independent full-file PDF integrity validation is required for import eligibility", {"kind": "fingerprint_blocker", "verifiedAt": iso()})
         return {"candidateKey": record["candidateKey"], "result": "fingerprint_review"}
-    if result["delivery"] == "managed_candidate":
-        size = int(fmt.get("sizeBytes") or 0)
-        if not args.allow_managed or not downloaded_ok or size <= 0 or size > args.remaining_managed_budget_bytes:
-            transition(record, "manual_review_required", "Managed delivery requires a validated local document within the remaining authorized storage budget", {"kind": "managed_budget_blocker", "sizeBytes": size, "remainingBytes": args.remaining_managed_budget_bytes, "validatedLocalFile": downloaded_ok})
-            return {"candidateKey": record["candidateKey"], "result": "managed_budget_review"}
-        args.remaining_managed_budget_bytes -= size
+    # This processor verifies evidence but does not retain/import the downloaded
+    # document. Managed delivery is therefore only assigned by the managed
+    # acquisition workflow, which checks persistent storage usage and the
+    # authorized aggregate cap against the actual destination.
+    record["deliveryClassification"] = result["delivery"]
     transition(record, "eligible_for_import", "Exact rights, resolved PDF, bounded delivery, and provider checksum evidence are present", {"kind": "import_eligibility", "delivery": result["delivery"], "verifiedAt": iso()})
     return {"candidateKey": record["candidateKey"], "result": "eligible_for_import", "delivery": result["delivery"]}
 
@@ -419,7 +373,7 @@ def process_queues(paths: list[Path], args, batch_cache: dict[Path, dict], known
     pending = []
     for path, queue in queues.items():
         for record in queue.get("candidates", {}).values():
-            if record.get("status") not in {"discovered", "metadata_normalized", "rights_verification_pending", "document_resolution_pending", "temporarily_blocked"}:
+            if record.get("status") not in {"discovered", "metadata_normalized", "rights_verification_pending", "document_resolution_pending", "temporarily_blocked"} and not (getattr(args, "retry_review", False) and record.get("status") == "manual_review_required"):
                 continue
             due = record.get("nextAttemptAt")
             if due:
@@ -452,16 +406,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--limit", type=int, default=100)
     parser.add_argument("--timeout", type=float, default=15)
     parser.add_argument("--probe-bytes", type=int, default=65536)
-    parser.add_argument("--origin", default="https://lycium.protheuslabs.com")
+    parser.add_argument("--origin", default="https://protheuslabs.github.io")
+    parser.add_argument("--retry-review", action="store_true", help="Reprocess manual-review candidates after evidence or metadata is updated")
     parser.add_argument("--max-retries", type=int, default=3)
     parser.add_argument("--retry-base-seconds", type=int, default=60)
-    parser.add_argument("--allow-managed", action="store_true")
-    parser.add_argument("--managed-budget-bytes", type=int, default=25 * 1024 * 1024)
     parser.add_argument("--fingerprint-budget-bytes", type=int, default=25 * 1024 * 1024, help="Maximum total full-file bytes to stream and hash during this pass")
     parser.add_argument("--fingerprint-external", action="store_true", help="Also download and hash externally delivered PDFs within the bounded pass budget")
     args = parser.parse_args(argv)
     args.remaining_fingerprint_bytes = max(0, args.fingerprint_budget_bytes)
-    args.remaining_managed_budget_bytes = max(0, args.managed_budget_bytes)
     batch_cache: dict[Path, dict] = {}
     known = load_known(Path(args.published) if args.published else None)
     paths = [Path(value) if Path(value).is_absolute() else ROOT / value for value in args.queue]
