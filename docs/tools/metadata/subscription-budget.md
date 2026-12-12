@@ -17,6 +17,9 @@ Helps students and young earners track recurring subscriptions across billing ca
 
 ## External references
 
+- [Rocket Money recurring-bills guide](https://help.rocketmoney.com/en/articles/2185531-managing-your-bills-and-subscriptions) (competitive benchmark): support correcting manually entered bills instead of deleting and recreating them.
+- [YNAB scheduled transaction editing](https://support.ynab.com/en_us/editing-and-deleting-scheduled-transactions-a-guide-Skru9yNJo) (workflow reference): separate editing an existing recurring item from adding one.
+
 - [Investor.gov Compound Interest Calculator](https://www.investor.gov/financial-tools-calculators/calculators/compound-interest-calculator) — Standard monthly compounding reference for future-value projections of recurring savings.
 
 ## Verified baseline
@@ -31,3 +34,7 @@ Helps students and young earners track recurring subscriptions across billing ca
 ## Next review
 
 Verify responsive mobile cards and local storage reload persistence in Chromium.
+
+## 2026-12-12 improvement pass
+
+Existing subscriptions can be edited without losing Keep/Cut state. A deliberately cleared ledger stays empty after reload instead of restoring tutorial items. Storage remains local, without a bank connection. Next: export and billing-date research; parity unassessed.
