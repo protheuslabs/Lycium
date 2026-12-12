@@ -64,6 +64,19 @@ export const UNIT_CATEGORIES: UnitCategoryDefinition[] = [
   { id: "energy", label: "Energy", units: [{id:"J",label:"Joules",factor:1},{id:"kJ",label:"Kilojoules",factor:1000},{id:"cal",label:"Calories",factor:4.184},{id:"kcal",label:"Kilocalories",factor:4184},{id:"Wh",label:"Watt-hours",factor:3600},{id:"kWh",label:"Kilowatt-hours",factor:3_600_000},{id:"eV",label:"Electronvolts",factor:1.602176634e-19}] },
 ];
 
+export type RecentUnitPair = { category: UnitCategory; from: string; to: string };
+
+export function normalizeRecentUnitPairs(value: unknown): RecentUnitPair[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((entry: unknown): entry is RecentUnitPair => {
+    if (!entry || typeof entry !== "object") return false;
+    const { category, from, to } = entry as Record<string, unknown>;
+    if (typeof from !== "string" || typeof to !== "string" || from === to) return false;
+    const units = UNIT_CATEGORIES.find(group => group.id === category)?.units;
+    return Boolean(units?.some(unit => unit.id === from) && units.some(unit => unit.id === to));
+  }).slice(0, 6);
+}
+
 export function convertUnits(value: number, category: UnitCategory, fromId: string, toId: string): number {
   if (!Number.isFinite(value)) throw new Error("Enter a valid number.");
   const definition = UNIT_CATEGORIES.find(item => item.id === category);

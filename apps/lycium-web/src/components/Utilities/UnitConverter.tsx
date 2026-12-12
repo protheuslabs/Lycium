@@ -1,15 +1,16 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ArrowDownUp, Copy } from "lucide-react";
-import { convertUnits, formatUtilityNumber, UNIT_CATEGORIES, type UnitCategory } from "./utilityModel";
+import { convertUnits, formatUtilityNumber, normalizeRecentUnitPairs, UNIT_CATEGORIES, type RecentUnitPair, type UnitCategory } from "./utilityModel";
 import type { UtilityComponentProps } from "./utilityRegistry";
 
 export default function UnitConverter({ initialInput = "1", initialCategory = "length", onResult }: UtilityComponentProps) {
   const instanceId = useId();
   const [category, setCategory] = useState<UnitCategory>(initialCategory);
   const [value, setValue] = useState(initialInput);
-  const [recentPairs, setRecentPairs] = useState<{category:UnitCategory;from:string;to:string}[]>([]);
+  const [recentPairs, setRecentPairs] = useState<RecentUnitPair[]>([]);
+  const sessionPairs = useRef<RecentUnitPair[]>([]);
   const selected = UNIT_CATEGORIES.find(item => item.id === category) ?? UNIT_CATEGORIES[0]!;
   const [from, setFrom] = useState(selected.units[0]!.id);
   const [to, setTo] = useState(selected.units[1]?.id ?? selected.units[0]!.id);
@@ -26,15 +27,21 @@ export default function UnitConverter({ initialInput = "1", initialCategory = "l
   }, [category, from, to]);
 
   useEffect(() => {
-    try { const parsed=JSON.parse(localStorage.getItem("lycium.unit-converter.recent-pairs")??"[]");if(Array.isArray(parsed))setRecentPairs(parsed.filter((item):item is {category:UnitCategory;from:string;to:string}=>item&&UNIT_CATEGORIES.some(group=>group.id===item.category)&&typeof item.from==="string"&&typeof item.to==="string").slice(0,6)); } catch { setRecentPairs([]); }
-  }, []);
-  useEffect(() => { try { localStorage.setItem("lycium.unit-converter.recent-pairs",JSON.stringify(recentPairs)); } catch { /* Recent choices are a convenience; conversion itself remains available. */ } },[recentPairs]);
-  useEffect(() => { if(from===to)return;setRecentPairs(previous=>[{category,from,to},...previous.filter(item=>item.category!==category||item.from!==from||item.to!==to)].slice(0,6)); },[category,from,to]);
+    const key = "lycium.unit-converter.recent-pairs";
+    let previous = sessionPairs.current;
+    try { previous = normalizeRecentUnitPairs(JSON.parse(localStorage.getItem(key) ?? "[]")); }
+    catch { /* The current tab remains usable when storage is unavailable. */ }
+    const next = from === to ? previous : [{ category, from, to }, ...previous.filter(pair => pair.category !== category || pair.from !== from || pair.to !== to)].slice(0, 6);
+    sessionPairs.current = next;
+    setRecentPairs(next);
+    try { localStorage.setItem(key, JSON.stringify(next)); }
+    catch { /* Keep the in-memory history when storage is unavailable. */ }
+  }, [category, from, to]);
   useEffect(() => { setValue(initialInput); }, [initialInput]);
   useEffect(() => { if (initialCategory) { const group=UNIT_CATEGORIES.find(item=>item.id===initialCategory);if(group){setCategory(group.id);setFrom(group.units[0]!.id);setTo(group.units[1]?.id??group.units[0]!.id);} } }, [initialCategory]);
 
   const changeCategory=(next:UnitCategory)=>{const group=UNIT_CATEGORIES.find(item=>item.id===next)!;setCategory(next);setFrom(group.units[0]!.id);setTo(group.units[1]?.id??group.units[0]!.id)};
-  const restorePair=(pair:{category:UnitCategory;from:string;to:string})=>{setCategory(pair.category);setFrom(pair.from);setTo(pair.to)};
+  const restorePair=(pair:RecentUnitPair)=>{setCategory(pair.category);setFrom(pair.from);setTo(pair.to)};
 
   const selectStyles = { backgroundColor: "var(--lycium-color-surface-raised)", color: "var(--lycium-color-text)" };
   return <section className="utility-converter" aria-label="Unit converter">

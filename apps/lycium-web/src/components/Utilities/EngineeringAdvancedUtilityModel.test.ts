@@ -64,6 +64,18 @@ describe("integer base conversion", () => {
     expect(convertIntegerBase("0xFFFFFFFFFFFFFFFF", 16, 2)).toHaveLength(64);
     expect(convertIntegerBase("-FF", 16, 8)).toBe("-377");
   });
+
+  it("accepts matching optional prefixes without reinterpreting hexadecimal digits", () => {
+    expect(convertIntegerBase("-0B1010", 2, 10)).toBe("-10");
+    expect(convertIntegerBase("+0o377", 8, 16)).toBe("FF");
+    expect(convertIntegerBase("0b10", 16, 10)).toBe("2832");
+    expect(convertIntegerBase("0b0", 2, 16)).toBe("0");
+    expect(() => convertIntegerBase("0b", 2, 10)).toThrow(/whole number/);
+    expect(() => convertIntegerBase("0o8", 8, 10)).toThrow(/not valid in base 8/);
+    expect(() => convertIntegerBase("0b101", 10, 16)).toThrow();
+    expect(() => convertIntegerBase("0o77", 2, 10)).toThrow();
+    expect(() => convertIntegerBase("0b" + "1".repeat(4095), 2, 16)).toThrow(/4096/);
+  });
   it("rejects digits outside the selected radix", () => {
     expect(() => convertIntegerBase("102", 2, 10)).toThrow("not valid in base 2");
     expect(() => convertIntegerBase("0xFF", 10, 2)).toThrow("only valid for hexadecimal");
