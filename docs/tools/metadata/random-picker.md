@@ -21,6 +21,9 @@ High. This is a provisional initiative priority, not an adoption ranking. Review
 
 ## External references
 
+- [Wheel of Names FAQ](https://wheelofnames.com/faq/saving) (competitive benchmark): rounds can remove previous winners; keep a visible, ordered record of exclusions.
+- [RANDOM.ORG List Randomizer](https://www.random.org/lists/) (workflow reference): every submitted entry is part of the list workflow, independent of visualization.
+
 - [Calculator.net](https://www.calculator.net/) — Study a broad, free calculator directory; compare focused task entry, explanatory assumptions, results, and related-tool navigation. Do not copy its code or descriptive text.
 
 ## Verified baseline
@@ -58,3 +61,7 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Add an animated selection wheel and optional sampling without replacement for classroom activities.
+
+## 2026-12-12 improvement pass
+
+Large lists use a truthful list-only draw instead of attributing an off-wheel result to a truncated wheel. Without-replacement draws now expose an ordered history until reset. Inputs and results remain transient and local. Next: keyboard and assistive-technology evaluation of the full draw sequence; parity unassessed.
