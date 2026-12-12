@@ -1,0 +1,438 @@
+{
+  "schemaVersion": 1,
+  "startedAt": null,
+  "finishedAt": "2026-12-12T19:29:57.263375+00:00",
+  "processedCount": 100,
+  "eligibleCount": 0,
+  "results": [
+    {
+      "candidateKey": "oapen:20.500.12657/116867",
+      "result": "temporarily_blocked",
+      "reason": "The read operation timed out"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/101398",
+      "result": "temporarily_blocked",
+      "reason": "The read operation timed out"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/93921",
+      "result": "temporarily_blocked",
+      "reason": "The read operation timed out"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/60538",
+      "result": "temporarily_blocked",
+      "reason": "The read operation timed out"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/101963",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/62467",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/42789",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/25131",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/31222",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/31129",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/115934",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/101360",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/96178",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/93655",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/40134",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/60336",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/55567",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/32846",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/109313",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/112472",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/103682",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/85103",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/115027",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/103121",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/88614",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/92426",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/87826",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/77211",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/62900",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/57842",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/58053",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/57916",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/43833",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/43140",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/24821",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/57518",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/25146",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/22900",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/37173",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/31965",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/51755",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/32880",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/41270",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/25603",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/118714",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/103183",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/102920",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/35041",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/35090",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/64130",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/100915",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/88176",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/94136",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/61686",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/57014",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/76306",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/47425",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/57491",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/38073",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/117931",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/117542",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/110936",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/100180",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/61372",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/57112",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/46684",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/23513",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/114587",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/108212",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/32459",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/33946",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/32682",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/33960",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/27590",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/35280",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/34445",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/100583",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/57058",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/85276",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/51338",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/55713",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/29608",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/55021",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/54867",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/26531",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/26598",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/114175",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/88724",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/103815",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/116858",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/99320",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/52283",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/48209",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/30835",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/53290",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/61707",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/101347",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/89793",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/92877",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/87349",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    }
+  ]
+}
