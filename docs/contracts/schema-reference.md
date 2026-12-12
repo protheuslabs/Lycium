@@ -18,12 +18,14 @@ corepack pnpm --filter @lycium/contracts docs:schemas:check
 
 ## Public schema exports
 
+- `@lycium/contracts/schemas/lycium-assessment-administration-v1.schema.json`
 - `@lycium/contracts/schemas/lycium-assessment-v1.schema.json`
 - `@lycium/contracts/schemas/lycium-course-lifecycle.schema.json`
 - `@lycium/contracts/schemas/lycium-course-quality-report.schema.json`
 - `@lycium/contracts/schemas/lycium-course.schema.json`
 - `@lycium/contracts/schemas/lycium-curriculum-benchmark.schema.json`
 - `@lycium/contracts/schemas/lycium-generation-job.schema.json`
+- `@lycium/contracts/schemas/lycium-integrity-event-v1.schema.json`
 - `@lycium/contracts/schemas/lycium-program.schema.json`
 - `@lycium/contracts/schemas/lycium-progress.schema.json`
 - `@lycium/contracts/schemas/lycium-provider-settings.schema.json`
@@ -31,6 +33,34 @@ corepack pnpm --filter @lycium/contracts docs:schemas:check
 - `@lycium/contracts/schemas/lycium-source-import-batch.schema.json`
 - `@lycium/contracts/schemas/lycium-source-packet.schema.json`
 - `@lycium/contracts/schemas/lycium-source-record.schema.json`
+- `@lycium/contracts/schemas/lycium-testing-policy-v1.schema.json`
+
+## Lycium Assessment Administration V1
+
+- Schema file: `packages/contracts/schemas/lycium-assessment-administration-v1.schema.json`
+- Public export: Yes
+- JSON Schema ID: `https://protheuslabs.github.io/Lycium/schemas/lycium-assessment-administration-v1.schema.json`
+- Root type: `object`
+- Required root fields: `format`, `version`, `id`, `assessmentId`, `assessmentRevision`, `policyId`, `policyRevision`, `conditionLabel`, `createdAt`
+- Example fixture: _None yet_
+
+### Top-level properties
+
+| Property | Type | Required |
+| --- | --- | --- |
+| `accommodationOverrides` | array | optional |
+| `assessmentId` | string | required |
+| `assessmentRevision` | integer | required |
+| `closesAt` | string | optional |
+| `conditionLabel` | string | required |
+| `createdAt` | string | required |
+| `environmentVerification` | object | optional |
+| `format` | unspecified | required |
+| `id` | string | required |
+| `opensAt` | string | optional |
+| `policyId` | string | required |
+| `policyRevision` | integer | required |
+| `version` | unspecified | required |
 
 ## Lycium Assessment Document V1
 
@@ -186,6 +216,37 @@ corepack pnpm --filter @lycium/contracts docs:schemas:check
 | `status` | enum(queued, running, validating, ready, failed) | required |
 | `updatedAt` | string | required |
 
+## Lycium Integrity Event V1
+
+- Schema file: `packages/contracts/schemas/lycium-integrity-event-v1.schema.json`
+- Public export: Yes
+- JSON Schema ID: `https://protheuslabs.github.io/Lycium/schemas/lycium-integrity-event-v1.schema.json`
+- Root type: `object`
+- Required root fields: `format`, `version`, `id`, `attemptId`, `administrationId`, `policyId`, `policyRevision`, `eventType`, `observedAt`, `source`, `assessmentImpact`, `reviewStatus`
+- Example fixture: _None yet_
+
+### Top-level properties
+
+| Property | Type | Required |
+| --- | --- | --- |
+| `administrationId` | string | required |
+| `assessmentImpact` | enum(none, warning-shown, attempt-paused, attempt-terminated) | required |
+| `attemptId` | string | required |
+| `clientEventId` | string | optional |
+| `details` | object | optional |
+| `eventType` | enum(visibility-hidden, visibility-restored, fullscreen-exited, secure-browser-unavailable, connection-lost, manual-observation) | required |
+| `format` | unspecified | required |
+| `id` | string | required |
+| `observedAt` | string | required |
+| `policyId` | string | required |
+| `policyRevision` | integer | required |
+| `reviewedAt` | string | optional |
+| `reviewerId` | string | optional |
+| `reviewStatus` | enum(unreviewed, dismissed, confirmed, needs-follow-up) | required |
+| `sequence` | integer | optional |
+| `source` | enum(client-browser, secure-browser, proctor, server) | required |
+| `version` | unspecified | required |
+
 ## Lycium Program
 
 - Schema file: `packages/contracts/schemas/lycium-program.schema.json`
@@ -338,3 +399,29 @@ corepack pnpm --filter @lycium/contracts docs:schemas:check
 | `url` | string | optional |
 | `usedByCourseIds` | array | optional |
 | `usedByCourseTitles` | array | optional |
+
+## Lycium Testing Policy V1
+
+- Schema file: `packages/contracts/schemas/lycium-testing-policy-v1.schema.json`
+- Public export: Yes
+- JSON Schema ID: `https://protheuslabs.github.io/Lycium/schemas/lycium-testing-policy-v1.schema.json`
+- Root type: `object`
+- Required root fields: `format`, `version`, `id`, `revision`, `name`, `mode`, `conditions`, `resources`, `environment`, `accommodations`, `breaks`, `integrityResponse`
+- Example fixture: _None yet_
+
+### Top-level properties
+
+| Property | Type | Required |
+| --- | --- | --- |
+| `accommodations` | array | required |
+| `breaks` | object | required |
+| `conditions` | object | required |
+| `environment` | object | required |
+| `format` | unspecified | required |
+| `id` | string | required |
+| `integrityResponse` | enum(record-only, warn-and-record, pause-and-review, terminate-and-review) | required |
+| `mode` | enum(self-study, practice-simulation, proctored) | required |
+| `name` | string | required |
+| `resources` | object | required |
+| `revision` | integer | required |
+| `version` | unspecified | required |

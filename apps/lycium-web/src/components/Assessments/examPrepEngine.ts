@@ -1,4 +1,4 @@
-import { examQuestionBank, examSectionCatalog, examStimuli, type ExamFramework, type ExamQuestion, type ExamSectionId } from "./examPrepBank";
+import { examQuestionBank, examQuestionRevisions, examSectionCatalog, examStimuli, type ExamFramework, type ExamQuestion, type ExamSectionId } from "./examPrepBank";
 
 export function validateExamQuestionBank(questions = examQuestionBank) {
   const errors: string[] = [];
@@ -19,6 +19,9 @@ export function validateExamQuestionBank(questions = examQuestionBank) {
         if (question.options.some(option => !option.trim())) fail("answer options cannot be empty");
         if (new Set(question.options.map(option => option.trim().toLowerCase())).size !== question.options.length) fail("answer options must be distinct");
         if (!Number.isInteger(question.answer) || question.answer < 0 || question.answer >= question.options.length) fail("answer key must point to one available option");
+        const optionIds = getExamOptionIds(question);
+        if (optionIds.length !== question.options.length || optionIds.some(id => !id.trim()) || new Set(optionIds).size !== optionIds.length) fail("single-choice option IDs must be stable, non-empty, and unique");
+        if (question.optionOrderPolicy !== undefined && question.optionOrderPolicy !== "randomize" && question.optionOrderPolicy !== "fixed") fail("option ordering policy is unsupported");
       }
     } else if (question.type === "numeric-entry") {
       if (question.options !== undefined) fail("numeric-entry items cannot have choice options");
@@ -40,7 +43,9 @@ export function sectionQuestions(framework: ExamFramework, section: ExamSectionI
 
 export function examPrepInventoryReport() {
   return {
-    uniqueFixedQuestions: new Set(examQuestionBank.map(question => `${question.id}@${question.revision}`)).size,
+    publishedFixedQuestions: new Set(examQuestionBank.map(question => `${question.id}@${question.revision}`)).size,
+    retainedQuestionRevisions: new Set(examQuestionRevisions.map(question => `${question.id}@${question.revision}`)).size,
+    retiredQuestionRevisions: examQuestionRevisions.filter(question => question.publicationStatus === "retired").length,
     uniqueQuestionFamilies: new Set(examQuestionBank.map(question => question.familyId)).size,
     validatedGeneratedInstances: 0,
     uniqueStimuli: new Set(examQuestionBank.map(question => question.stimulusId).filter(Boolean)).size,
@@ -54,8 +59,13 @@ export function createSectionForm(framework: ExamFramework, section: ExamSection
   const available = sectionQuestions(framework, section);
   const state = seed >>> 0;
   const sorted = [...available].sort((left, right) => stableHash(`${state}:${left.id}`) - stableHash(`${state}:${right.id}`));
-  const unseen = sorted.filter(question => !seenQuestionIds.includes(question.id));
-  const questions = unseen.length >= 4 ? unseen.slice(0, 4) : sorted.slice(0, 4);
+  const seen = new Set(seenQuestionIds);
+  const unseen = sorted.filter(question => !seen.has(question.id));
+  const previouslySeen = sorted.filter(question => seen.has(question.id));
+  const questions = [...unseen, ...previouslySeen].slice(0, 4);
+  const displayedOptionIdsByQuestionId = Object.fromEntries(questions
+    .filter(question => question.type === "single-choice")
+    .map(question => [question.id, getDisplayedOptionIds(question, state)]));
   const repeatedQuestions = questions.filter(question => seenQuestionIds.includes(question.id));
   const sectionInfo = examSectionCatalog.find(item => item.framework === framework && item.section === section);
   if (questions.length !== 4) throw new Error(`Not enough published ${sectionInfo?.title ?? section} questions to generate the supported four-question sampler.`);
@@ -63,6 +73,7 @@ export function createSectionForm(framework: ExamFramework, section: ExamSection
     id: `${framework}-${section}-sampler-v1`, revision: 1, framework, section,
     blueprintId: framework === "sat" ? "sat-digital-current" : "act-enhanced-current",
     title: `${framework.toUpperCase()} ${sectionInfo?.title ?? section} practice`, questions,
+    displayedOptionIdsByQuestionId,
     repeatedQuestionCount: repeatedQuestions.length,
     notice: repeatedQuestions.length ? `This bank has ${available.length} questions for this sampler. ${repeatedQuestions.length} question${repeatedQuestions.length === 1 ? " was" : "s were"} previously seen; the available bank is too small to make a wholly fresh form.` : "All four questions in this form are new to this device.",
   };
@@ -74,9 +85,46 @@ function stableHash(value: string) {
   return hash >>> 0;
 }
 
-export function gradeExamResponse(question: ExamQuestion, response: string) {
+export function getExamOptionIds(question: ExamQuestion) {
+  if (question.type !== "single-choice" || !question.options) return [];
+  return question.optionIds ?? question.options.map((_, index) => `${question.id}@${question.revision}:option-${index + 1}`);
+}
+
+export function getCorrectExamOptionId(question: ExamQuestion) {
+  return question.type === "single-choice" ? getExamOptionIds(question)[question.answer] : undefined;
+}
+
+export function getDisplayedOptionIds(question: ExamQuestion, seed: number) {
+  const optionIds = getExamOptionIds(question);
+  if (question.type !== "single-choice" || question.optionOrderPolicy === "fixed") return optionIds;
+  const shuffled = [...optionIds];
+  const random = seededRandom(stableHash(`${seed >>> 0}:${question.id}`));
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(random() * (index + 1));
+    [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex]!, shuffled[index]!];
+  }
+  return shuffled;
+}
+
+function seededRandom(seed: number) {
+  let state = seed;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let value = state;
+    value = Math.imul(value ^ value >>> 15, value | 1);
+    value ^= value + Math.imul(value ^ value >>> 7, value | 61);
+    return ((value ^ value >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+export function gradeExamResponse(question: ExamQuestion, response: string, displayedOptionIds?: string[]) {
   if (!response.trim()) return false;
-  if (question.type === "single-choice") return Number(response) === question.answer;
+  if (question.type === "single-choice") {
+    const correctOptionId = getCorrectExamOptionId(question);
+    if (displayedOptionIds) return displayedOptionIds.includes(response) && response === correctOptionId;
+    // Legacy attempts stored the canonical option index before stable option IDs were added.
+    return response === correctOptionId || Number(response) === question.answer;
+  }
   const value = Number(response.trim());
   const tolerance = question.tolerance ?? 0;
   const roundingAllowance = Number.EPSILON * Math.max(1, Math.abs(value), Math.abs(question.answer)) * 4;

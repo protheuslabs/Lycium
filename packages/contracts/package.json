@@ -23,7 +23,10 @@
     "./schemas/lycium-curriculum-benchmark.schema.json": "./schemas/lycium-curriculum-benchmark.schema.json",
     "./schemas/lycium-program.schema.json": "./schemas/lycium-program.schema.json",
     "./schemas/lycium-provider-settings.schema.json": "./schemas/lycium-provider-settings.schema.json",
-    "./schemas/lycium-assessment-v1.schema.json": "./schemas/lycium-assessment-v1.schema.json"
+    "./schemas/lycium-assessment-v1.schema.json": "./schemas/lycium-assessment-v1.schema.json",
+    "./schemas/lycium-testing-policy-v1.schema.json": "./schemas/lycium-testing-policy-v1.schema.json",
+    "./schemas/lycium-assessment-administration-v1.schema.json": "./schemas/lycium-assessment-administration-v1.schema.json",
+    "./schemas/lycium-integrity-event-v1.schema.json": "./schemas/lycium-integrity-event-v1.schema.json"
   },
   "devDependencies": {
     "@types/node": "^24.10.0",

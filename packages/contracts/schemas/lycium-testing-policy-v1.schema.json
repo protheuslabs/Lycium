@@ -1,0 +1,305 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://protheuslabs.github.io/Lycium/schemas/lycium-testing-policy-v1.schema.json",
+  "title": "Lycium Testing Policy V1",
+  "description": "Versioned policy metadata for a testing administration. It describes conditions; it does not enforce them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "version",
+    "id",
+    "revision",
+    "name",
+    "mode",
+    "conditions",
+    "resources",
+    "environment",
+    "accommodations",
+    "breaks",
+    "integrityResponse"
+  ],
+  "properties": {
+    "format": {
+      "const": "lycium-testing-policy"
+    },
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "mode": {
+      "enum": [
+        "self-study",
+        "practice-simulation",
+        "proctored"
+      ]
+    },
+    "conditions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "timing",
+        "navigation",
+        "identityVerification"
+      ],
+      "properties": {
+        "timing": {
+          "enum": [
+            "untimed",
+            "section-timed",
+            "whole-test-timed"
+          ]
+        },
+        "navigation": {
+          "enum": [
+            "free",
+            "forward-only",
+            "section-locked"
+          ]
+        },
+        "identityVerification": {
+          "enum": [
+            "none",
+            "local-attestation",
+            "institutional"
+          ]
+        }
+      }
+    },
+    "resources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "calculator",
+        "notes",
+        "externalWeb",
+        "assistiveTechnology"
+      ],
+      "properties": {
+        "calculator": {
+          "enum": [
+            "allowed",
+            "approved-only",
+            "embedded-only",
+            "prohibited"
+          ]
+        },
+        "notes": {
+          "enum": [
+            "allowed",
+            "scratch-paper-only",
+            "prohibited"
+          ]
+        },
+        "externalWeb": {
+          "enum": [
+            "allowed",
+            "prohibited"
+          ]
+        },
+        "assistiveTechnology": {
+          "enum": [
+            "allowed",
+            "approved-accommodations-only"
+          ]
+        }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "secureBrowser",
+        "fullscreen",
+        "network"
+      ],
+      "properties": {
+        "secureBrowser": {
+          "enum": [
+            "none",
+            "recommended",
+            "required"
+          ]
+        },
+        "fullscreen": {
+          "enum": [
+            "none",
+            "recommended",
+            "required"
+          ]
+        },
+        "network": {
+          "enum": [
+            "online",
+            "offline-capable"
+          ]
+        }
+      }
+    },
+    "accommodations": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "breaks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "permitted",
+        "timerBehavior"
+      ],
+      "properties": {
+        "permitted": {
+          "type": "boolean"
+        },
+        "timerBehavior": {
+          "enum": [
+            "pause",
+            "continue",
+            "not-applicable"
+          ]
+        }
+      }
+    },
+    "integrityResponse": {
+      "enum": [
+        "record-only",
+        "warn-and-record",
+        "pause-and-review",
+        "terminate-and-review"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "self-study"
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      },
+      "then": {
+        "properties": {
+          "conditions": {
+            "properties": {
+              "timing": {
+                "const": "untimed"
+              },
+              "navigation": {
+                "const": "free"
+              },
+              "identityVerification": {
+                "const": "none"
+              }
+            },
+            "required": [
+              "timing",
+              "navigation",
+              "identityVerification"
+            ]
+          },
+          "integrityResponse": {
+            "const": "record-only"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "breaks": {
+            "properties": {
+              "permitted": {
+                "const": false
+              }
+            },
+            "required": [
+              "permitted"
+            ]
+          }
+        },
+        "required": [
+          "breaks"
+        ]
+      },
+      "then": {
+        "properties": {
+          "breaks": {
+            "properties": {
+              "timerBehavior": {
+                "const": "not-applicable"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "self-study"
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      },
+      "then": {
+        "properties": {
+          "resources": {
+            "properties": {
+              "notes": {
+                "const": "allowed"
+              },
+              "externalWeb": {
+                "const": "allowed"
+              },
+              "assistiveTechnology": {
+                "const": "allowed"
+              }
+            },
+            "required": [
+              "notes",
+              "externalWeb",
+              "assistiveTechnology"
+            ]
+          },
+          "environment": {
+            "properties": {
+              "secureBrowser": {
+                "const": "none"
+              },
+              "fullscreen": {
+                "const": "none"
+              }
+            },
+            "required": [
+              "secureBrowser",
+              "fullscreen"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

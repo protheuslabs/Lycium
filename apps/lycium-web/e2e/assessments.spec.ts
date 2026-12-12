@@ -32,11 +32,11 @@ test("the public SAT library grades an original section sampler and shows explan
   await expect(page.getByRole("heading", { name: "SAT and ACT preparation" })).toBeVisible();
   await page.locator(".exam-prep-product").first().getByRole("button", { name: /Math.*Original skill sampler/ }).click();
   await expect(page.getByRole("heading", { name: "SAT Math practice" })).toBeVisible();
-  const questions = page.locator(".exam-prep-question");
-  await questions.nth(0).getByRole("spinbutton").fill("6");
-  await questions.nth(1).getByRole("radio").first().check();
-  await questions.nth(2).getByRole("spinbutton").fill("30");
-  await questions.nth(3).getByRole("radio").first().check();
+  const question = (id: string) => page.locator(`[data-question-id="${id}"]`);
+  await question("sat-math-001").getByRole("spinbutton").fill("6");
+  await question("sat-math-002").locator("label").filter({ hasText: "x² - 2x - 15" }).locator("input").check();
+  await question("sat-math-003").getByRole("spinbutton").fill("30");
+  await question("sat-math-004").locator("label").filter({ hasText: /^\s*[A-D]\. 40\s*$/ }).locator("input").check();
   await page.getByRole("button", { name: "Submit sampler" }).click();
   await expect(page.getByRole("heading", { name: "Practice result: 4 of 4" })).toBeVisible();
   await expect(page.getByText("Raw accuracy: 100%.")).toBeVisible();
