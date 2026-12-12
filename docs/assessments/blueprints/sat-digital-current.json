@@ -1,0 +1,49 @@
+{
+  "id": "sat-digital-current",
+  "version": 1,
+  "framework": "SAT",
+  "examVersion": "Digital SAT structure verified 2026-12-12",
+  "effectiveFrom": "2024-03-09",
+  "verifiedAt": "2026-12-12",
+  "source": "https://satsuite.collegeboard.org/sat/whats-on-the-test/structure",
+  "sections": [
+    {
+      "id": "reading-writing",
+      "title": "Reading and Writing",
+      "questionCount": 54,
+      "minutes": 64,
+      "modules": [
+        { "id": "module-1", "questionCount": 27, "minutes": 32, "difficultyMix": "broad mix of easy, medium, and hard", "navigation": "review and change answers within this module until time expires" },
+        { "id": "module-2", "questionCount": 27, "minutes": 32, "difficultyMix": "mixed difficulty; official route depends on module 1 performance", "navigation": "module-local review until time expires" }
+      ],
+      "domains": [
+        { "id": "information-and-ideas", "questionShare": "26%", "skills": ["Central Ideas and Details", "Command of Evidence", "Inferences"] },
+        { "id": "craft-and-structure", "questionShare": "28%", "skills": ["Words in Context", "Text Structure and Purpose", "Cross-Text Connections"] },
+        { "id": "expression-of-ideas", "questionShare": "20%", "skills": ["Rhetorical Synthesis", "Transitions"] },
+        { "id": "standard-english-conventions", "questionShare": "26%", "skills": ["Boundaries", "Form, Structure, and Sense"] }
+      ],
+      "questionFormats": ["discrete short-passage multiple choice", "text and quantitative evidence", "grammar and revision multiple choice"]
+    },
+    {
+      "id": "math",
+      "title": "Math",
+      "questionCount": 44,
+      "minutes": 70,
+      "modules": [
+        { "id": "module-1", "questionCount": 22, "minutes": 35, "difficultyMix": "broad mix of easy, medium, and hard", "navigation": "review and change answers within this module until time expires" },
+        { "id": "module-2", "questionCount": 22, "minutes": 35, "difficultyMix": "mixed difficulty; official route depends on module 1 performance", "navigation": "module-local review until time expires" }
+      ],
+      "domains": [
+        { "id": "algebra", "questionShare": "35%", "skills": ["Linear equations", "Systems of equations", "Linear functions"] },
+        { "id": "advanced-math", "questionShare": "35%", "skills": ["Equivalent expressions", "Nonlinear equations", "Nonlinear functions"] },
+        { "id": "problem-solving-and-data-analysis", "questionShare": "15%", "skills": ["Ratios and rates", "Percentages", "Data distributions", "Probability"] },
+        { "id": "geometry-and-trigonometry", "questionShare": "15%", "skills": ["Area and volume", "Lines and angles", "Right triangles", "Circles"] }
+      ],
+      "questionFormats": ["multiple choice", "student-produced response"],
+      "calculator": "Calculator permitted throughout; Bluebook supplies Desmos graphing and scientific calculator modes and a reference sheet. Lycium practice must identify its own calculator implementation."
+    }
+  ],
+  "breaks": [{ "afterSection": "reading-writing", "minutes": 10 }],
+  "adaptiveRouting": "Two-stage multistage adaptive per section. Lycium must label any routing policy as its own transparent approximation and must not claim to reproduce College Board routing or scoring.",
+  "scoring": "College Board uses a proprietary scoring process with item characteristics and response patterns. Lycium reports raw counts and practice accuracy only unless separately calibrated and validated."
+}
