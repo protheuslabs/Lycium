@@ -1,0 +1,458 @@
+{
+  "schemaVersion": 1,
+  "startedAt": null,
+  "finishedAt": "2026-12-12T19:26:21.038834+00:00",
+  "processedCount": 100,
+  "eligibleCount": 0,
+  "results": [
+    {
+      "candidateKey": "oapen:20.500.12657/114839",
+      "result": "temporarily_blocked",
+      "reason": "The read operation timed out"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/116858",
+      "result": "temporarily_blocked",
+      "reason": "The read operation timed out"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/118144",
+      "result": "temporarily_blocked",
+      "reason": "The read operation timed out"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/118637",
+      "result": "temporarily_blocked",
+      "reason": "The read operation timed out"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/116867",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/101398",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/99320",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/93921",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/60538",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/101963",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/52283",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/47096",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/48209",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/62467",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/42789",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/25131",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/30835",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/31222",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/31129",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/53290",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/115934",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/61707",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/63221",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/54670",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/109809",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/117394",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/108159",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/109455",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/109640",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/106214",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/102363",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/101347",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/101360",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/96178",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/93655",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/109369",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/89793",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/92877",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/87349",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/63727",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/62536",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/40134",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/108935",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/22324",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/60336",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/90814",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/55567",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/55449",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/32846",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/109313",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/118180",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/114419",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/112812",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/117815",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/117054",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/112472",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/119690",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/117277",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/101420",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/103682",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/96131",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/106217",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/101622",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/107881",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/109052",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/117293",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/96089",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/103550",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/98409",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/93083",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/101072",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/119603",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/105041",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/87809",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/114998",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/85103",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/115027",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/93468",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/93050",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/103121",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/88614",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/92426",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/92739",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/90743",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/87826",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/115087",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/60483",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/77211",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/62402",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/86913",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/87955",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/63568",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/62900",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/62552",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/57842",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/60235",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/51941",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/100285",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/58053",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/57916",
+      "result": "rights_review"
+    }
+  ]
+}

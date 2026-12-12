@@ -28,19 +28,30 @@
         }
       },
       "formats": [],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:04.044588+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "document_resolution_blocker",
+          "catalogUrl": "https://library.oapen.org/handle/20.500.12657/48632",
+          "verifiedAt": "2026-12-12T19:39:04.044580+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.232972+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:04.044590+00:00",
+          "reason": "No direct PDF document is listed; landing-page resolution requires review"
         }
       ]
     },
@@ -83,19 +94,31 @@
           "licenseLabel": "CC-BY-NC-ND"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:04.028037+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/104971",
+          "verifiedAt": "2026-12-12T19:39:04.028018+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.234856+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:04.028039+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -136,19 +159,31 @@
           "licenseLabel": "CC-BY"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.572416+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "http://library.oapen.org/handle/20.500.12657/23171",
+          "verifiedAt": "2026-12-12T19:39:01.572408+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.235074+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.572419+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -189,19 +224,31 @@
           "licenseLabel": null
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:04.030298+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/36814",
+          "verifiedAt": "2026-12-12T19:39:04.030288+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.235279+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:04.030301+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -245,19 +292,31 @@
           "licenseLabel": "CC-BY"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.509193+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/87955",
+          "verifiedAt": "2026-12-12T19:39:01.509184+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.235483+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.509195+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -300,19 +359,130 @@
           "licenseLabel": "CC-BY"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
-      "retryCount": 0,
+      "status": "temporarily_blocked",
+      "nextAction": "temporarily_blocked",
+      "retryCount": 2,
       "errorCategory": null,
-      "lastAttemptAt": null,
-      "nextAttemptAt": null,
-      "evidence": [],
+      "lastAttemptAt": "2026-12-12T19:39:01.337660+00:00",
+      "nextAttemptAt": "2026-12-12T19:41:01.337654+00:00",
+      "evidence": [
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/61707",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/61707/1/external_content.pdf",
+          "sourceField": "original bitstream rightsuri",
+          "verifiedAt": "2026-12-12T19:29:57.249739+00:00"
+        },
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/61707",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/61707/1/external_content.pdf",
+          "sourceField": "original bitstream rightsuri",
+          "verifiedAt": "2026-12-12T19:29:57.249739+00:00"
+        },
+        {
+          "kind": "direct_document_url",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/61707/1/external_content.pdf",
+          "mimeType": "application/pdf",
+          "providerSizeBytes": 2809519,
+          "providerChecksum": "92aba2536a8a8483f4eb931ab7db5946",
+          "checksumAlgorithm": "MD5",
+          "verifiedAt": "2026-12-12T19:29:57.249746+00:00"
+        },
+        {
+          "kind": "delivery_probe",
+          "ok": false,
+          "category": "http_429",
+          "reason": "provider cooldown after Retry-After",
+          "retryAfterSeconds": 29,
+          "verifiedAt": "2026-12-12T19:29:57.249755+00:00"
+        },
+        {
+          "kind": "retry_schedule",
+          "retryCount": 1,
+          "nextAttemptAt": "2026-12-12T19:30:57.249757+00:00"
+        },
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "evidenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/61707/1/external_content.pdf",
+          "sourceField": "selected original document rights URI",
+          "verifiedAt": "2026-12-12T19:39:01.337598+00:00"
+        },
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "evidenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/61707/1/external_content.pdf",
+          "sourceField": "selected original document rights URI",
+          "verifiedAt": "2026-12-12T19:39:01.337598+00:00"
+        },
+        {
+          "kind": "direct_document_url",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/61707/1/external_content.pdf",
+          "mimeType": "application/pdf",
+          "providerSizeBytes": 2809519,
+          "providerChecksum": "92aba2536a8a8483f4eb931ab7db5946",
+          "checksumAlgorithm": "MD5",
+          "verifiedAt": "2026-12-12T19:39:01.337623+00:00"
+        },
+        {
+          "kind": "delivery_probe",
+          "ok": false,
+          "category": "http_429",
+          "reason": "provider cooldown after Retry-After",
+          "retryAfterSeconds": 29,
+          "verifiedAt": "2026-12-12T19:39:01.337648+00:00"
+        },
+        {
+          "kind": "retry_schedule",
+          "retryCount": 2,
+          "nextAttemptAt": "2026-12-12T19:41:01.337654+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.235685+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "rights_verified",
+          "at": "2026-12-12T19:29:57.249744+00:00",
+          "reason": "Exact supported license URI matches selected original-document rights URI"
+        },
+        {
+          "status": "document_resolved",
+          "at": "2026-12-12T19:29:57.249749+00:00",
+          "reason": "Direct PDF URL resolved from the normalized provider record"
+        },
+        {
+          "status": "temporarily_blocked",
+          "at": "2026-12-12T19:29:57.249761+00:00",
+          "reason": "provider cooldown after Retry-After"
+        },
+        {
+          "status": "rights_verified",
+          "at": "2026-12-12T19:39:01.337614+00:00",
+          "reason": "Exact supported license URI matches selected original-document rights URI"
+        },
+        {
+          "status": "document_resolved",
+          "at": "2026-12-12T19:39:01.337627+00:00",
+          "reason": "Direct PDF URL resolved from the normalized provider record"
+        },
+        {
+          "status": "temporarily_blocked",
+          "at": "2026-12-12T19:39:01.337661+00:00",
+          "reason": "provider cooldown after Retry-After"
         }
       ]
     },
@@ -353,19 +523,31 @@
           "licenseLabel": "CC-BY-NC-ND"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:03.967354+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "http://library.oapen.org/handle/20.500.12657/37055",
+          "verifiedAt": "2026-12-12T19:39:03.967347+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.235888+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:03.967356+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -408,19 +590,31 @@
           "licenseLabel": "CC-BY-ND"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:03.977953+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/49603",
+          "verifiedAt": "2026-12-12T19:39:03.977944+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.236093+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:03.977955+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -464,19 +658,75 @@
           "licenseLabel": "CC-BY"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
-      "retryCount": 0,
+      "status": "temporarily_blocked",
+      "nextAction": "temporarily_blocked",
+      "retryCount": 1,
       "errorCategory": null,
-      "lastAttemptAt": null,
-      "nextAttemptAt": null,
-      "evidence": [],
+      "lastAttemptAt": "2026-12-12T19:39:01.466760+00:00",
+      "nextAttemptAt": "2026-12-12T19:40:01.466754+00:00",
+      "evidence": [
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "evidenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/55449/1/9788864538051.pdf",
+          "sourceField": "selected original document rights URI",
+          "verifiedAt": "2026-12-12T19:39:01.466693+00:00"
+        },
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "evidenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/55449/1/9788864538051.pdf",
+          "sourceField": "selected original document rights URI",
+          "verifiedAt": "2026-12-12T19:39:01.466693+00:00"
+        },
+        {
+          "kind": "direct_document_url",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/55449/1/9788864538051.pdf",
+          "mimeType": "application/pdf",
+          "providerSizeBytes": 12411656,
+          "providerChecksum": "24b6503d4f6e564710a9420dc59a1bf3",
+          "checksumAlgorithm": "MD5",
+          "verifiedAt": "2026-12-12T19:39:01.466722+00:00"
+        },
+        {
+          "kind": "delivery_probe",
+          "ok": false,
+          "category": "http_429",
+          "reason": "provider cooldown after Retry-After",
+          "retryAfterSeconds": 29,
+          "verifiedAt": "2026-12-12T19:39:01.466749+00:00"
+        },
+        {
+          "kind": "retry_schedule",
+          "retryCount": 1,
+          "nextAttemptAt": "2026-12-12T19:40:01.466754+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.236416+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "rights_verified",
+          "at": "2026-12-12T19:39:01.466719+00:00",
+          "reason": "Exact supported license URI matches selected original-document rights URI"
+        },
+        {
+          "status": "document_resolved",
+          "at": "2026-12-12T19:39:01.466726+00:00",
+          "reason": "Direct PDF URL resolved from the normalized provider record"
+        },
+        {
+          "status": "temporarily_blocked",
+          "at": "2026-12-12T19:39:01.466762+00:00",
+          "reason": "provider cooldown after Retry-After"
         }
       ]
     },
@@ -519,19 +769,31 @@
           "licenseLabel": "All rights reserved"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.629207+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "http://library.oapen.org/handle/20.500.12657/30868",
+          "verifiedAt": "2026-12-12T19:39:01.629195+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.236969+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.629209+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -585,19 +847,31 @@
           "licenseLabel": "CC-BY-NC"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.514384+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/60235",
+          "verifiedAt": "2026-12-12T19:39:01.514345+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.237396+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.514393+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -640,19 +914,31 @@
           "licenseLabel": "CC-BY-NC"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:02.824626+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/53138",
+          "verifiedAt": "2026-12-12T19:39:02.824618+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.237850+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:02.824628+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -695,19 +981,31 @@
           "licenseLabel": "CC-BY-NC-ND"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:03.975863+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/87016",
+          "verifiedAt": "2026-12-12T19:39:03.975843+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.238228+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:03.975867+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -750,19 +1048,31 @@
           "licenseLabel": null
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:03.970809+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "http://library.oapen.org/handle/20.500.12657/33424",
+          "verifiedAt": "2026-12-12T19:39:03.970803+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.238444+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:03.970811+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -810,19 +1120,31 @@
           "licenseLabel": "CC-BY-NC-ND"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:02.535532+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/102302",
+          "verifiedAt": "2026-12-12T19:39:02.535511+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.238651+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:02.535535+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -867,19 +1189,31 @@
           "licenseLabel": "CC-BY"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.617051+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/114942",
+          "verifiedAt": "2026-12-12T19:39:01.617035+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.238911+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.617054+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -920,19 +1254,31 @@
           "licenseLabel": "CC-BY"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:03.881691+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "http://library.oapen.org/handle/20.500.12657/23290",
+          "verifiedAt": "2026-12-12T19:39:03.881683+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.239154+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:03.881693+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -975,19 +1321,31 @@
           "licenseLabel": "CC-BY-NC"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:02.081592+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "http://library.oapen.org/handle/20.500.12657/23667",
+          "verifiedAt": "2026-12-12T19:39:02.081576+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.239422+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:02.081596+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -1030,19 +1388,31 @@
           "licenseLabel": "CC-BY-NC-ND"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:03.955916+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/108077",
+          "verifiedAt": "2026-12-12T19:39:03.955905+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.239623+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:03.955919+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -1086,19 +1456,31 @@
           "licenseLabel": "CC-BY-NC-ND"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.565458+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/41640",
+          "verifiedAt": "2026-12-12T19:39:01.565446+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.239824+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.565461+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -1142,19 +1524,31 @@
           "licenseLabel": "CC-BY"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.485487+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/103550",
+          "verifiedAt": "2026-12-12T19:39:01.485476+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.240332+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.485489+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -1198,19 +1592,31 @@
           "licenseLabel": "CC-BY"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.511836+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/63568",
+          "verifiedAt": "2026-12-12T19:39:01.511823+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.240973+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.511839+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -1254,19 +1660,31 @@
           "licenseLabel": "CC-BY"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.495146+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/92739",
+          "verifiedAt": "2026-12-12T19:39:01.495135+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.241486+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.495149+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -1309,19 +1727,31 @@
           "licenseLabel": "CC-BY"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:04.036958+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "http://library.oapen.org/handle/20.500.12657/26452",
+          "verifiedAt": "2026-12-12T19:39:04.036947+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.242088+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:04.036960+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -1362,19 +1792,31 @@
           "licenseLabel": "CC-BY"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.538255+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/41749",
+          "verifiedAt": "2026-12-12T19:39:01.538240+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.242599+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.538257+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -1420,19 +1862,31 @@
           "licenseLabel": "CC-BY-NC-ND"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:03.846807+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/61462",
+          "verifiedAt": "2026-12-12T19:39:03.846801+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.243179+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:03.846809+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -1476,19 +1930,31 @@
           "licenseLabel": "CC-BY-NC-ND"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.574771+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/53802",
+          "verifiedAt": "2026-12-12T19:39:01.574746+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.243725+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.574775+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -1529,19 +1995,31 @@
           "licenseLabel": "Other open license"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.631078+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "http://library.oapen.org/handle/20.500.12657/31188",
+          "verifiedAt": "2026-12-12T19:39:01.631069+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.243959+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.631081+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -1582,19 +2060,31 @@
           "licenseLabel": null
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.601037+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "http://library.oapen.org/handle/20.500.12657/22955",
+          "verifiedAt": "2026-12-12T19:39:01.601031+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.244171+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.601039+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -1635,19 +2125,31 @@
           "licenseLabel": "CC-BY-NC-ND"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.482193+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/101420",
+          "verifiedAt": "2026-12-12T19:39:01.482178+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.244371+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.482196+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -1692,19 +2194,31 @@
           "licenseLabel": "CC-BY-NC-ND"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.599602+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/63654",
+          "verifiedAt": "2026-12-12T19:39:01.599592+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.244636+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.599604+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -1747,19 +2261,130 @@
           "licenseLabel": "CC-BY"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
-      "retryCount": 0,
+      "status": "temporarily_blocked",
+      "nextAction": "temporarily_blocked",
+      "retryCount": 2,
       "errorCategory": null,
-      "lastAttemptAt": null,
-      "nextAttemptAt": null,
-      "evidence": [],
+      "lastAttemptAt": "2026-12-12T19:39:01.396377+00:00",
+      "nextAttemptAt": "2026-12-12T19:41:01.396370+00:00",
+      "evidence": [
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/101347",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/101347/8/9783781561663.pdf",
+          "sourceField": "original bitstream rightsuri",
+          "verifiedAt": "2026-12-12T19:29:57.250808+00:00"
+        },
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/101347",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/101347/8/9783781561663.pdf",
+          "sourceField": "original bitstream rightsuri",
+          "verifiedAt": "2026-12-12T19:29:57.250808+00:00"
+        },
+        {
+          "kind": "direct_document_url",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/101347/8/9783781561663.pdf",
+          "mimeType": "application/pdf",
+          "providerSizeBytes": 6072258,
+          "providerChecksum": "3d738c4d63ef7faab0e468bf6c31a059",
+          "checksumAlgorithm": "MD5",
+          "verifiedAt": "2026-12-12T19:29:57.250814+00:00"
+        },
+        {
+          "kind": "delivery_probe",
+          "ok": false,
+          "category": "http_429",
+          "reason": "provider cooldown after Retry-After",
+          "retryAfterSeconds": 29,
+          "verifiedAt": "2026-12-12T19:29:57.250824+00:00"
+        },
+        {
+          "kind": "retry_schedule",
+          "retryCount": 1,
+          "nextAttemptAt": "2026-12-12T19:30:57.250826+00:00"
+        },
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "evidenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/101347/8/9783781561663.pdf",
+          "sourceField": "selected original document rights URI",
+          "verifiedAt": "2026-12-12T19:39:01.396311+00:00"
+        },
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "evidenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/101347/8/9783781561663.pdf",
+          "sourceField": "selected original document rights URI",
+          "verifiedAt": "2026-12-12T19:39:01.396311+00:00"
+        },
+        {
+          "kind": "direct_document_url",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/101347/8/9783781561663.pdf",
+          "mimeType": "application/pdf",
+          "providerSizeBytes": 6072258,
+          "providerChecksum": "3d738c4d63ef7faab0e468bf6c31a059",
+          "checksumAlgorithm": "MD5",
+          "verifiedAt": "2026-12-12T19:39:01.396333+00:00"
+        },
+        {
+          "kind": "delivery_probe",
+          "ok": false,
+          "category": "http_429",
+          "reason": "provider cooldown after Retry-After",
+          "retryAfterSeconds": 29,
+          "verifiedAt": "2026-12-12T19:39:01.396363+00:00"
+        },
+        {
+          "kind": "retry_schedule",
+          "retryCount": 2,
+          "nextAttemptAt": "2026-12-12T19:41:01.396370+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.245147+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "rights_verified",
+          "at": "2026-12-12T19:29:57.250813+00:00",
+          "reason": "Exact supported license URI matches selected original-document rights URI"
+        },
+        {
+          "status": "document_resolved",
+          "at": "2026-12-12T19:29:57.250817+00:00",
+          "reason": "Direct PDF URL resolved from the normalized provider record"
+        },
+        {
+          "status": "temporarily_blocked",
+          "at": "2026-12-12T19:29:57.250830+00:00",
+          "reason": "provider cooldown after Retry-After"
+        },
+        {
+          "status": "rights_verified",
+          "at": "2026-12-12T19:39:01.396330+00:00",
+          "reason": "Exact supported license URI matches selected original-document rights URI"
+        },
+        {
+          "status": "document_resolved",
+          "at": "2026-12-12T19:39:01.396337+00:00",
+          "reason": "Direct PDF URL resolved from the normalized provider record"
+        },
+        {
+          "status": "temporarily_blocked",
+          "at": "2026-12-12T19:39:01.396378+00:00",
+          "reason": "provider cooldown after Retry-After"
         }
       ]
     },
@@ -1802,19 +2427,130 @@
           "licenseLabel": "CC-BY"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
-      "retryCount": 0,
+      "status": "temporarily_blocked",
+      "nextAction": "temporarily_blocked",
+      "retryCount": 2,
       "errorCategory": null,
-      "lastAttemptAt": null,
-      "nextAttemptAt": null,
-      "evidence": [],
+      "lastAttemptAt": "2026-12-12T19:39:01.318842+00:00",
+      "nextAttemptAt": "2026-12-12T19:41:01.318836+00:00",
+      "evidence": [
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/48209",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/48209/1/9783030514068.pdf",
+          "sourceField": "original bitstream rightsuri",
+          "verifiedAt": "2026-12-12T19:29:57.246598+00:00"
+        },
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/48209",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/48209/1/9783030514068.pdf",
+          "sourceField": "original bitstream rightsuri",
+          "verifiedAt": "2026-12-12T19:29:57.246598+00:00"
+        },
+        {
+          "kind": "direct_document_url",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/48209/1/9783030514068.pdf",
+          "mimeType": "application/pdf",
+          "providerSizeBytes": 9290570,
+          "providerChecksum": "e5d4d984e58cd69ed9de608f9ef8147f",
+          "checksumAlgorithm": "MD5",
+          "verifiedAt": "2026-12-12T19:29:57.246605+00:00"
+        },
+        {
+          "kind": "delivery_probe",
+          "ok": false,
+          "category": "http_429",
+          "reason": "provider cooldown after Retry-After",
+          "retryAfterSeconds": 29,
+          "verifiedAt": "2026-12-12T19:29:57.246617+00:00"
+        },
+        {
+          "kind": "retry_schedule",
+          "retryCount": 1,
+          "nextAttemptAt": "2026-12-12T19:30:57.246623+00:00"
+        },
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "evidenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/48209/1/9783030514068.pdf",
+          "sourceField": "selected original document rights URI",
+          "verifiedAt": "2026-12-12T19:39:01.318756+00:00"
+        },
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "evidenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/48209/1/9783030514068.pdf",
+          "sourceField": "selected original document rights URI",
+          "verifiedAt": "2026-12-12T19:39:01.318756+00:00"
+        },
+        {
+          "kind": "direct_document_url",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/48209/1/9783030514068.pdf",
+          "mimeType": "application/pdf",
+          "providerSizeBytes": 9290570,
+          "providerChecksum": "e5d4d984e58cd69ed9de608f9ef8147f",
+          "checksumAlgorithm": "MD5",
+          "verifiedAt": "2026-12-12T19:39:01.318798+00:00"
+        },
+        {
+          "kind": "delivery_probe",
+          "ok": false,
+          "category": "http_429",
+          "reason": "provider cooldown after Retry-After",
+          "retryAfterSeconds": 29,
+          "verifiedAt": "2026-12-12T19:39:01.318829+00:00"
+        },
+        {
+          "kind": "retry_schedule",
+          "retryCount": 2,
+          "nextAttemptAt": "2026-12-12T19:41:01.318836+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.245649+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "rights_verified",
+          "at": "2026-12-12T19:29:57.246603+00:00",
+          "reason": "Exact supported license URI matches selected original-document rights URI"
+        },
+        {
+          "status": "document_resolved",
+          "at": "2026-12-12T19:29:57.246608+00:00",
+          "reason": "Direct PDF URL resolved from the normalized provider record"
+        },
+        {
+          "status": "temporarily_blocked",
+          "at": "2026-12-12T19:29:57.246628+00:00",
+          "reason": "provider cooldown after Retry-After"
+        },
+        {
+          "status": "rights_verified",
+          "at": "2026-12-12T19:39:01.318795+00:00",
+          "reason": "Exact supported license URI matches selected original-document rights URI"
+        },
+        {
+          "status": "document_resolved",
+          "at": "2026-12-12T19:39:01.318801+00:00",
+          "reason": "Direct PDF URL resolved from the normalized provider record"
+        },
+        {
+          "status": "temporarily_blocked",
+          "at": "2026-12-12T19:39:01.318844+00:00",
+          "reason": "provider cooldown after Retry-After"
         }
       ]
     },
@@ -1857,19 +2593,31 @@
           "licenseLabel": "CC-BY-NC"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.492285+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/93050",
+          "verifiedAt": "2026-12-12T19:39:01.492278+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.245959+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.492287+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -1914,19 +2662,129 @@
           "licenseLabel": "CC-BY"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
-      "retryCount": 0,
+      "status": "temporarily_blocked",
+      "nextAction": "temporarily_blocked",
+      "retryCount": 2,
       "errorCategory": null,
-      "lastAttemptAt": null,
-      "nextAttemptAt": null,
-      "evidence": [],
+      "lastAttemptAt": "2026-12-12T19:38:52.995413+00:00",
+      "nextAttemptAt": "2026-12-12T19:40:52.995379+00:00",
+      "evidence": [
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/116858",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/116858/1/9783111632056.pdf",
+          "sourceField": "original bitstream rightsuri",
+          "verifiedAt": "2026-12-12T19:29:57.242794+00:00"
+        },
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/116858",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/116858/1/9783111632056.pdf",
+          "sourceField": "original bitstream rightsuri",
+          "verifiedAt": "2026-12-12T19:29:57.242794+00:00"
+        },
+        {
+          "kind": "direct_document_url",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/116858/1/9783111632056.pdf",
+          "mimeType": "application/pdf",
+          "providerSizeBytes": 3113228,
+          "providerChecksum": "9f7bbc9f23207e368aa9bf976b5f1408",
+          "checksumAlgorithm": "MD5",
+          "verifiedAt": "2026-12-12T19:29:57.242802+00:00"
+        },
+        {
+          "kind": "delivery_probe",
+          "ok": false,
+          "category": "http_429",
+          "reason": "provider cooldown after Retry-After",
+          "retryAfterSeconds": 29,
+          "verifiedAt": "2026-12-12T19:29:57.242828+00:00"
+        },
+        {
+          "kind": "retry_schedule",
+          "retryCount": 1,
+          "nextAttemptAt": "2026-12-12T19:30:57.242835+00:00"
+        },
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "evidenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/116858/1/9783111632056.pdf",
+          "sourceField": "selected original document rights URI",
+          "verifiedAt": "2026-12-12T19:38:46.075052+00:00"
+        },
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "evidenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/116858/1/9783111632056.pdf",
+          "sourceField": "selected original document rights URI",
+          "verifiedAt": "2026-12-12T19:38:46.075052+00:00"
+        },
+        {
+          "kind": "direct_document_url",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/116858/1/9783111632056.pdf",
+          "mimeType": "application/pdf",
+          "providerSizeBytes": 3113228,
+          "providerChecksum": "9f7bbc9f23207e368aa9bf976b5f1408",
+          "checksumAlgorithm": "MD5",
+          "verifiedAt": "2026-12-12T19:38:46.075090+00:00"
+        },
+        {
+          "kind": "delivery_probe",
+          "ok": false,
+          "category": "timeout",
+          "reason": "The read operation timed out",
+          "verifiedAt": "2026-12-12T19:38:52.995025+00:00"
+        },
+        {
+          "kind": "retry_schedule",
+          "retryCount": 2,
+          "nextAttemptAt": "2026-12-12T19:40:52.995379+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.246094+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "rights_verified",
+          "at": "2026-12-12T19:29:57.242800+00:00",
+          "reason": "Exact supported license URI matches selected original-document rights URI"
+        },
+        {
+          "status": "document_resolved",
+          "at": "2026-12-12T19:29:57.242805+00:00",
+          "reason": "Direct PDF URL resolved from the normalized provider record"
+        },
+        {
+          "status": "temporarily_blocked",
+          "at": "2026-12-12T19:29:57.242843+00:00",
+          "reason": "provider cooldown after Retry-After"
+        },
+        {
+          "status": "rights_verified",
+          "at": "2026-12-12T19:38:46.075077+00:00",
+          "reason": "Exact supported license URI matches selected original-document rights URI"
+        },
+        {
+          "status": "document_resolved",
+          "at": "2026-12-12T19:38:46.075094+00:00",
+          "reason": "Direct PDF URL resolved from the normalized provider record"
+        },
+        {
+          "status": "temporarily_blocked",
+          "at": "2026-12-12T19:38:52.995421+00:00",
+          "reason": "The read operation timed out"
         }
       ]
     },
@@ -1972,19 +2830,31 @@
           "licenseLabel": "CC-BY-NC"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.536214+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/53153",
+          "verifiedAt": "2026-12-12T19:39:01.536201+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.246301+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.536217+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -2025,19 +2895,31 @@
           "licenseLabel": "CC-BY"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:03.973223+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/42110",
+          "verifiedAt": "2026-12-12T19:39:03.973208+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.246501+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:03.973226+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -2082,19 +2964,130 @@
           "licenseLabel": "CC-BY"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
-      "retryCount": 0,
+      "status": "temporarily_blocked",
+      "nextAction": "temporarily_blocked",
+      "retryCount": 2,
       "errorCategory": null,
-      "lastAttemptAt": null,
-      "nextAttemptAt": null,
-      "evidence": [],
+      "lastAttemptAt": "2026-12-12T19:39:01.308811+00:00",
+      "nextAttemptAt": "2026-12-12T19:41:01.308803+00:00",
+      "evidence": [
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/52283",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/52283/1/9783110716559.pdf",
+          "sourceField": "original bitstream rightsuri",
+          "verifiedAt": "2026-12-12T19:29:57.245492+00:00"
+        },
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/52283",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/52283/1/9783110716559.pdf",
+          "sourceField": "original bitstream rightsuri",
+          "verifiedAt": "2026-12-12T19:29:57.245492+00:00"
+        },
+        {
+          "kind": "direct_document_url",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/52283/1/9783110716559.pdf",
+          "mimeType": "application/pdf",
+          "providerSizeBytes": 1606112,
+          "providerChecksum": "44017ee15c5eb6c38d6e30be3a9ac626",
+          "checksumAlgorithm": "MD5",
+          "verifiedAt": "2026-12-12T19:29:57.245502+00:00"
+        },
+        {
+          "kind": "delivery_probe",
+          "ok": false,
+          "category": "http_429",
+          "reason": "provider cooldown after Retry-After",
+          "retryAfterSeconds": 29,
+          "verifiedAt": "2026-12-12T19:29:57.245519+00:00"
+        },
+        {
+          "kind": "retry_schedule",
+          "retryCount": 1,
+          "nextAttemptAt": "2026-12-12T19:30:57.245524+00:00"
+        },
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "evidenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/52283/1/9783110716559.pdf",
+          "sourceField": "selected original document rights URI",
+          "verifiedAt": "2026-12-12T19:39:01.308739+00:00"
+        },
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "evidenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/52283/1/9783110716559.pdf",
+          "sourceField": "selected original document rights URI",
+          "verifiedAt": "2026-12-12T19:39:01.308739+00:00"
+        },
+        {
+          "kind": "direct_document_url",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/52283/1/9783110716559.pdf",
+          "mimeType": "application/pdf",
+          "providerSizeBytes": 1606112,
+          "providerChecksum": "44017ee15c5eb6c38d6e30be3a9ac626",
+          "checksumAlgorithm": "MD5",
+          "verifiedAt": "2026-12-12T19:39:01.308766+00:00"
+        },
+        {
+          "kind": "delivery_probe",
+          "ok": false,
+          "category": "http_429",
+          "reason": "provider cooldown after Retry-After",
+          "retryAfterSeconds": 29,
+          "verifiedAt": "2026-12-12T19:39:01.308796+00:00"
+        },
+        {
+          "kind": "retry_schedule",
+          "retryCount": 2,
+          "nextAttemptAt": "2026-12-12T19:41:01.308803+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.246703+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "rights_verified",
+          "at": "2026-12-12T19:29:57.245500+00:00",
+          "reason": "Exact supported license URI matches selected original-document rights URI"
+        },
+        {
+          "status": "document_resolved",
+          "at": "2026-12-12T19:29:57.245505+00:00",
+          "reason": "Direct PDF URL resolved from the normalized provider record"
+        },
+        {
+          "status": "temporarily_blocked",
+          "at": "2026-12-12T19:29:57.245530+00:00",
+          "reason": "provider cooldown after Retry-After"
+        },
+        {
+          "status": "rights_verified",
+          "at": "2026-12-12T19:39:01.308759+00:00",
+          "reason": "Exact supported license URI matches selected original-document rights URI"
+        },
+        {
+          "status": "document_resolved",
+          "at": "2026-12-12T19:39:01.308772+00:00",
+          "reason": "Direct PDF URL resolved from the normalized provider record"
+        },
+        {
+          "status": "temporarily_blocked",
+          "at": "2026-12-12T19:39:01.308814+00:00",
+          "reason": "provider cooldown after Retry-After"
         }
       ]
     },
@@ -2135,19 +3128,31 @@
           "licenseLabel": "CC-BY"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.547029+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/42930",
+          "verifiedAt": "2026-12-12T19:39:01.547020+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.246905+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.547031+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -2190,19 +3195,130 @@
           "licenseLabel": "CC-BY-SA"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
-      "retryCount": 0,
+      "status": "temporarily_blocked",
+      "nextAction": "temporarily_blocked",
+      "retryCount": 2,
       "errorCategory": null,
-      "lastAttemptAt": null,
-      "nextAttemptAt": null,
-      "evidence": [],
+      "lastAttemptAt": "2026-12-12T19:39:01.421260+00:00",
+      "nextAttemptAt": "2026-12-12T19:41:01.421253+00:00",
+      "evidence": [
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-SA-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/87349",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/87349/1/analyse-und-modellbildung-von-pem-brennstoffzellen-mittels-elektrochemischer-impedanzspektroskopie.pdf",
+          "sourceField": "original bitstream rightsuri",
+          "verifiedAt": "2026-12-12T19:29:57.254678+00:00"
+        },
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-SA-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/87349",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/87349/1/analyse-und-modellbildung-von-pem-brennstoffzellen-mittels-elektrochemischer-impedanzspektroskopie.pdf",
+          "sourceField": "original bitstream rightsuri",
+          "verifiedAt": "2026-12-12T19:29:57.254678+00:00"
+        },
+        {
+          "kind": "direct_document_url",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/87349/1/analyse-und-modellbildung-von-pem-brennstoffzellen-mittels-elektrochemischer-impedanzspektroskopie.pdf",
+          "mimeType": "application/pdf",
+          "providerSizeBytes": 270597105,
+          "providerChecksum": "0d099933e1899226c4be62c59624ef13-52",
+          "checksumAlgorithm": "MD5",
+          "verifiedAt": "2026-12-12T19:29:57.254685+00:00"
+        },
+        {
+          "kind": "delivery_probe",
+          "ok": false,
+          "category": "http_429",
+          "reason": "provider cooldown after Retry-After",
+          "retryAfterSeconds": 29,
+          "verifiedAt": "2026-12-12T19:29:57.254696+00:00"
+        },
+        {
+          "kind": "retry_schedule",
+          "retryCount": 1,
+          "nextAttemptAt": "2026-12-12T19:30:57.254698+00:00"
+        },
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-SA-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "evidenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/87349/1/analyse-und-modellbildung-von-pem-brennstoffzellen-mittels-elektrochemischer-impedanzspektroskopie.pdf",
+          "sourceField": "selected original document rights URI",
+          "verifiedAt": "2026-12-12T19:39:01.421145+00:00"
+        },
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-SA-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "evidenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/87349/1/analyse-und-modellbildung-von-pem-brennstoffzellen-mittels-elektrochemischer-impedanzspektroskopie.pdf",
+          "sourceField": "selected original document rights URI",
+          "verifiedAt": "2026-12-12T19:39:01.421145+00:00"
+        },
+        {
+          "kind": "direct_document_url",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/87349/1/analyse-und-modellbildung-von-pem-brennstoffzellen-mittels-elektrochemischer-impedanzspektroskopie.pdf",
+          "mimeType": "application/pdf",
+          "providerSizeBytes": 270597105,
+          "providerChecksum": "0d099933e1899226c4be62c59624ef13-52",
+          "checksumAlgorithm": "MD5",
+          "verifiedAt": "2026-12-12T19:39:01.421201+00:00"
+        },
+        {
+          "kind": "delivery_probe",
+          "ok": false,
+          "category": "http_429",
+          "reason": "provider cooldown after Retry-After",
+          "retryAfterSeconds": 29,
+          "verifiedAt": "2026-12-12T19:39:01.421245+00:00"
+        },
+        {
+          "kind": "retry_schedule",
+          "retryCount": 2,
+          "nextAttemptAt": "2026-12-12T19:41:01.421253+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.247111+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "rights_verified",
+          "at": "2026-12-12T19:29:57.254683+00:00",
+          "reason": "Exact supported license URI matches selected original-document rights URI"
+        },
+        {
+          "status": "document_resolved",
+          "at": "2026-12-12T19:29:57.254688+00:00",
+          "reason": "Direct PDF URL resolved from the normalized provider record"
+        },
+        {
+          "status": "temporarily_blocked",
+          "at": "2026-12-12T19:29:57.254702+00:00",
+          "reason": "provider cooldown after Retry-After"
+        },
+        {
+          "status": "rights_verified",
+          "at": "2026-12-12T19:39:01.421197+00:00",
+          "reason": "Exact supported license URI matches selected original-document rights URI"
+        },
+        {
+          "status": "document_resolved",
+          "at": "2026-12-12T19:39:01.421205+00:00",
+          "reason": "Direct PDF URL resolved from the normalized provider record"
+        },
+        {
+          "status": "temporarily_blocked",
+          "at": "2026-12-12T19:39:01.421261+00:00",
+          "reason": "provider cooldown after Retry-After"
         }
       ]
     },
@@ -2247,19 +3363,31 @@
           "licenseLabel": "CC-BY-NC-ND"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.502139+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/60483",
+          "verifiedAt": "2026-12-12T19:39:01.502133+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.247323+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.502141+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -2305,19 +3433,130 @@
           "licenseLabel": "CC-BY"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
-      "retryCount": 0,
+      "status": "temporarily_blocked",
+      "nextAction": "temporarily_blocked",
+      "retryCount": 2,
       "errorCategory": null,
-      "lastAttemptAt": null,
-      "nextAttemptAt": null,
-      "evidence": [],
+      "lastAttemptAt": "2026-12-12T19:39:01.297844+00:00",
+      "nextAttemptAt": "2026-12-12T19:41:01.297833+00:00",
+      "evidence": [
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/99320",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/99320/1/9781040343166.pdf",
+          "sourceField": "original bitstream rightsuri",
+          "verifiedAt": "2026-12-12T19:29:57.244021+00:00"
+        },
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/99320",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/99320/1/9781040343166.pdf",
+          "sourceField": "original bitstream rightsuri",
+          "verifiedAt": "2026-12-12T19:29:57.244021+00:00"
+        },
+        {
+          "kind": "direct_document_url",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/99320/1/9781040343166.pdf",
+          "mimeType": "application/pdf",
+          "providerSizeBytes": 25496896,
+          "providerChecksum": "3b4f49e1dc2bf56acf78ce1f38674156",
+          "checksumAlgorithm": "MD5",
+          "verifiedAt": "2026-12-12T19:29:57.244029+00:00"
+        },
+        {
+          "kind": "delivery_probe",
+          "ok": false,
+          "category": "http_429",
+          "reason": "provider cooldown after Retry-After",
+          "retryAfterSeconds": 29,
+          "verifiedAt": "2026-12-12T19:29:57.244048+00:00"
+        },
+        {
+          "kind": "retry_schedule",
+          "retryCount": 1,
+          "nextAttemptAt": "2026-12-12T19:30:57.244052+00:00"
+        },
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "evidenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/99320/1/9781040343166.pdf",
+          "sourceField": "selected original document rights URI",
+          "verifiedAt": "2026-12-12T19:39:01.297725+00:00"
+        },
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "evidenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/99320/1/9781040343166.pdf",
+          "sourceField": "selected original document rights URI",
+          "verifiedAt": "2026-12-12T19:39:01.297725+00:00"
+        },
+        {
+          "kind": "direct_document_url",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/99320/1/9781040343166.pdf",
+          "mimeType": "application/pdf",
+          "providerSizeBytes": 25496896,
+          "providerChecksum": "3b4f49e1dc2bf56acf78ce1f38674156",
+          "checksumAlgorithm": "MD5",
+          "verifiedAt": "2026-12-12T19:39:01.297776+00:00"
+        },
+        {
+          "kind": "delivery_probe",
+          "ok": false,
+          "category": "http_429",
+          "reason": "provider cooldown after Retry-After",
+          "retryAfterSeconds": 29,
+          "verifiedAt": "2026-12-12T19:39:01.297823+00:00"
+        },
+        {
+          "kind": "retry_schedule",
+          "retryCount": 2,
+          "nextAttemptAt": "2026-12-12T19:41:01.297833+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.247583+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "rights_verified",
+          "at": "2026-12-12T19:29:57.244027+00:00",
+          "reason": "Exact supported license URI matches selected original-document rights URI"
+        },
+        {
+          "status": "document_resolved",
+          "at": "2026-12-12T19:29:57.244037+00:00",
+          "reason": "Direct PDF URL resolved from the normalized provider record"
+        },
+        {
+          "status": "temporarily_blocked",
+          "at": "2026-12-12T19:29:57.244057+00:00",
+          "reason": "provider cooldown after Retry-After"
+        },
+        {
+          "status": "rights_verified",
+          "at": "2026-12-12T19:39:01.297762+00:00",
+          "reason": "Exact supported license URI matches selected original-document rights URI"
+        },
+        {
+          "status": "document_resolved",
+          "at": "2026-12-12T19:39:01.297782+00:00",
+          "reason": "Direct PDF URL resolved from the normalized provider record"
+        },
+        {
+          "status": "temporarily_blocked",
+          "at": "2026-12-12T19:39:01.297846+00:00",
+          "reason": "provider cooldown after Retry-After"
         }
       ]
     },
@@ -2373,19 +3612,31 @@
           "licenseLabel": "CC-BY-NC-ND"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:03.817309+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/113147",
+          "verifiedAt": "2026-12-12T19:39:03.817297+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.247788+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:03.817312+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -2428,19 +3679,31 @@
           "licenseLabel": "CC-BY-NC-ND"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.540039+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/54502",
+          "verifiedAt": "2026-12-12T19:39:01.540033+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.247979+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.540041+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -2483,19 +3746,31 @@
           "licenseLabel": "CC-BY"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.490254+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/105041",
+          "verifiedAt": "2026-12-12T19:39:01.490244+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.248202+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.490257+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -2538,19 +3813,30 @@
           "licenseLabel": "CC-BY-NC-ND"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:04.038768+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "document_resolution_blocker",
+          "catalogUrl": "https://library.oapen.org/handle/20.500.12657/116197",
+          "verifiedAt": "2026-12-12T19:39:04.038761+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.248407+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:04.038770+00:00",
+          "reason": "No direct PDF document is listed; landing-page resolution requires review"
         }
       ]
     },
@@ -2594,19 +3880,31 @@
           "licenseLabel": "CC-BY"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.504096+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/62402",
+          "verifiedAt": "2026-12-12T19:39:01.504077+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.248609+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.504099+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -2647,19 +3945,31 @@
           "licenseLabel": "CC-BY"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.602498+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "http://library.oapen.org/handle/20.500.12657/23097",
+          "verifiedAt": "2026-12-12T19:39:01.602493+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.248829+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.602500+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -2702,19 +4012,31 @@
           "licenseLabel": "CC-BY-SA"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:03.865614+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/51089",
+          "verifiedAt": "2026-12-12T19:39:03.865603+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.249035+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:03.865616+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -2757,19 +4079,31 @@
           "licenseLabel": "CC-BY-NC"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:03.824663+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/92652",
+          "verifiedAt": "2026-12-12T19:39:03.824645+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.249242+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:03.824667+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -2814,19 +4148,31 @@
           "licenseLabel": "CC-BY-NC-ND"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.826726+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/62310",
+          "verifiedAt": "2026-12-12T19:39:01.826718+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.249444+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.826728+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -2870,19 +4216,31 @@
           "licenseLabel": "CC-BY-NC-ND"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.626305+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/58812",
+          "verifiedAt": "2026-12-12T19:39:01.626279+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.249645+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.626309+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -2925,19 +4283,31 @@
           "licenseLabel": "CC-BY-NC-ND"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:02.743134+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/117362",
+          "verifiedAt": "2026-12-12T19:39:02.743121+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.249771+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:02.743136+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -2982,19 +4352,31 @@
           "licenseLabel": "CC-BY-NC-ND"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:03.868520+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/59594",
+          "verifiedAt": "2026-12-12T19:39:03.868516+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.249973+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:03.868522+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -3035,19 +4417,31 @@
           "licenseLabel": "CC-BY-NC-ND"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:03.983947+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/41495",
+          "verifiedAt": "2026-12-12T19:39:03.983938+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.250177+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:03.983949+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -3103,19 +4497,31 @@
           "licenseLabel": "CC-BY-NC-ND"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.470358+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/118180",
+          "verifiedAt": "2026-12-12T19:39:01.470348+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.250468+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.470361+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -3158,19 +4564,31 @@
           "licenseLabel": null
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:03.968834+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "http://library.oapen.org/handle/20.500.12657/27574",
+          "verifiedAt": "2026-12-12T19:39:03.968830+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.250694+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:03.968835+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -3213,19 +4631,31 @@
           "licenseLabel": "CC-BY-NC-ND"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.498386+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/90743",
+          "verifiedAt": "2026-12-12T19:39:01.498363+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.250963+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.498389+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -3269,19 +4699,130 @@
           "licenseLabel": "CC-BY"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
-      "retryCount": 0,
+      "status": "temporarily_blocked",
+      "nextAction": "temporarily_blocked",
+      "retryCount": 2,
       "errorCategory": null,
-      "lastAttemptAt": null,
-      "nextAttemptAt": null,
-      "evidence": [],
+      "lastAttemptAt": "2026-12-12T19:39:01.333297+00:00",
+      "nextAttemptAt": "2026-12-12T19:41:01.333292+00:00",
+      "evidence": [
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/53290",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/53290/1/9783847404057.pdf",
+          "sourceField": "original bitstream rightsuri",
+          "verifiedAt": "2026-12-12T19:29:57.248688+00:00"
+        },
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/53290",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/53290/1/9783847404057.pdf",
+          "sourceField": "original bitstream rightsuri",
+          "verifiedAt": "2026-12-12T19:29:57.248688+00:00"
+        },
+        {
+          "kind": "direct_document_url",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/53290/1/9783847404057.pdf",
+          "mimeType": "application/pdf",
+          "providerSizeBytes": 5157883,
+          "providerChecksum": "f54bab89855f9770380977c758a1a1d7",
+          "checksumAlgorithm": "MD5",
+          "verifiedAt": "2026-12-12T19:29:57.248695+00:00"
+        },
+        {
+          "kind": "delivery_probe",
+          "ok": false,
+          "category": "http_429",
+          "reason": "provider cooldown after Retry-After",
+          "retryAfterSeconds": 29,
+          "verifiedAt": "2026-12-12T19:29:57.248704+00:00"
+        },
+        {
+          "kind": "retry_schedule",
+          "retryCount": 1,
+          "nextAttemptAt": "2026-12-12T19:30:57.248707+00:00"
+        },
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "evidenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/53290/1/9783847404057.pdf",
+          "sourceField": "selected original document rights URI",
+          "verifiedAt": "2026-12-12T19:39:01.333248+00:00"
+        },
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "evidenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/53290/1/9783847404057.pdf",
+          "sourceField": "selected original document rights URI",
+          "verifiedAt": "2026-12-12T19:39:01.333248+00:00"
+        },
+        {
+          "kind": "direct_document_url",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/53290/1/9783847404057.pdf",
+          "mimeType": "application/pdf",
+          "providerSizeBytes": 5157883,
+          "providerChecksum": "f54bab89855f9770380977c758a1a1d7",
+          "checksumAlgorithm": "MD5",
+          "verifiedAt": "2026-12-12T19:39:01.333265+00:00"
+        },
+        {
+          "kind": "delivery_probe",
+          "ok": false,
+          "category": "http_429",
+          "reason": "provider cooldown after Retry-After",
+          "retryAfterSeconds": 29,
+          "verifiedAt": "2026-12-12T19:39:01.333286+00:00"
+        },
+        {
+          "kind": "retry_schedule",
+          "retryCount": 2,
+          "nextAttemptAt": "2026-12-12T19:41:01.333292+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.251208+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "rights_verified",
+          "at": "2026-12-12T19:29:57.248693+00:00",
+          "reason": "Exact supported license URI matches selected original-document rights URI"
+        },
+        {
+          "status": "document_resolved",
+          "at": "2026-12-12T19:29:57.248697+00:00",
+          "reason": "Direct PDF URL resolved from the normalized provider record"
+        },
+        {
+          "status": "temporarily_blocked",
+          "at": "2026-12-12T19:29:57.248713+00:00",
+          "reason": "provider cooldown after Retry-After"
+        },
+        {
+          "status": "rights_verified",
+          "at": "2026-12-12T19:39:01.333262+00:00",
+          "reason": "Exact supported license URI matches selected original-document rights URI"
+        },
+        {
+          "status": "document_resolved",
+          "at": "2026-12-12T19:39:01.333268+00:00",
+          "reason": "Direct PDF URL resolved from the normalized provider record"
+        },
+        {
+          "status": "temporarily_blocked",
+          "at": "2026-12-12T19:39:01.333299+00:00",
+          "reason": "provider cooldown after Retry-After"
         }
       ]
     },
@@ -3322,19 +4863,31 @@
           "licenseLabel": "CC-BY-NC-ND"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:02.806462+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/53619",
+          "verifiedAt": "2026-12-12T19:39:02.806452+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.251422+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:02.806464+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -3375,19 +4928,31 @@
           "licenseLabel": "CC-BY"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.542487+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/42919",
+          "verifiedAt": "2026-12-12T19:39:01.542477+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.251623+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.542489+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -3430,19 +4995,31 @@
           "licenseLabel": "CC-BY-NC"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:02.734576+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "http://library.oapen.org/handle/20.500.12657/32267",
+          "verifiedAt": "2026-12-12T19:39:02.734560+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.251821+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:02.734579+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -3498,19 +5075,31 @@
           "licenseLabel": "CC-BY-NC-ND"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:02.808003+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/56682",
+          "verifiedAt": "2026-12-12T19:39:02.807998+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.252021+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:02.808005+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -3565,19 +5154,31 @@
           "licenseLabel": "CC-BY-NC-ND"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.476778+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/117054",
+          "verifiedAt": "2026-12-12T19:39:01.476765+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.252146+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.476781+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -3620,19 +5221,31 @@
           "licenseLabel": "Other open license"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.487947+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/101072",
+          "verifiedAt": "2026-12-12T19:39:01.487939+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.252346+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.487952+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -3677,19 +5290,31 @@
           "licenseLabel": "CC-BY-NC-ND"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:02.750851+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/86013",
+          "verifiedAt": "2026-12-12T19:39:02.750833+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.252556+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:02.750854+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -3732,19 +5357,31 @@
           "licenseLabel": "Other open license"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.825097+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "http://library.oapen.org/handle/20.500.12657/32423",
+          "verifiedAt": "2026-12-12T19:39:01.825084+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.252754+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.825099+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -3789,19 +5426,31 @@
           "licenseLabel": "CC-BY"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:03.818924+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/106005",
+          "verifiedAt": "2026-12-12T19:39:03.818919+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.252958+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:03.818926+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -3844,19 +5493,31 @@
           "licenseLabel": "CC-BY-NC-ND"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:02.839873+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/57515",
+          "verifiedAt": "2026-12-12T19:39:02.839867+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.253082+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:02.839874+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -3901,19 +5562,31 @@
           "licenseLabel": "CC-BY-ND"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:04.026320+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/55030",
+          "verifiedAt": "2026-12-12T19:39:04.026308+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.253594+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:04.026322+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -3959,19 +5632,31 @@
           "licenseLabel": "CC-BY-NC"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.483570+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/107881",
+          "verifiedAt": "2026-12-12T19:39:01.483564+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.254123+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.483572+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -4014,19 +5699,130 @@
           "licenseLabel": "CC-BY"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
-      "retryCount": 0,
+      "status": "temporarily_blocked",
+      "nextAction": "temporarily_blocked",
+      "retryCount": 2,
       "errorCategory": null,
-      "lastAttemptAt": null,
-      "nextAttemptAt": null,
-      "evidence": [],
+      "lastAttemptAt": "2026-12-12T19:39:01.415948+00:00",
+      "nextAttemptAt": "2026-12-12T19:41:01.415934+00:00",
+      "evidence": [
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/89793",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/89793/1/9783847419839.pdf",
+          "sourceField": "original bitstream rightsuri",
+          "verifiedAt": "2026-12-12T19:29:57.251864+00:00"
+        },
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/89793",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/89793/1/9783847419839.pdf",
+          "sourceField": "original bitstream rightsuri",
+          "verifiedAt": "2026-12-12T19:29:57.251864+00:00"
+        },
+        {
+          "kind": "direct_document_url",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/89793/1/9783847419839.pdf",
+          "mimeType": "application/pdf",
+          "providerSizeBytes": 5397460,
+          "providerChecksum": "d329f8fefff3c63efba7122b158d592b",
+          "checksumAlgorithm": "MD5",
+          "verifiedAt": "2026-12-12T19:29:57.251871+00:00"
+        },
+        {
+          "kind": "delivery_probe",
+          "ok": false,
+          "category": "http_429",
+          "reason": "provider cooldown after Retry-After",
+          "retryAfterSeconds": 29,
+          "verifiedAt": "2026-12-12T19:29:57.251879+00:00"
+        },
+        {
+          "kind": "retry_schedule",
+          "retryCount": 1,
+          "nextAttemptAt": "2026-12-12T19:30:57.251882+00:00"
+        },
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "evidenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/89793/1/9783847419839.pdf",
+          "sourceField": "selected original document rights URI",
+          "verifiedAt": "2026-12-12T19:39:01.415830+00:00"
+        },
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "evidenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/89793/1/9783847419839.pdf",
+          "sourceField": "selected original document rights URI",
+          "verifiedAt": "2026-12-12T19:39:01.415830+00:00"
+        },
+        {
+          "kind": "direct_document_url",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/89793/1/9783847419839.pdf",
+          "mimeType": "application/pdf",
+          "providerSizeBytes": 5397460,
+          "providerChecksum": "d329f8fefff3c63efba7122b158d592b",
+          "checksumAlgorithm": "MD5",
+          "verifiedAt": "2026-12-12T19:39:01.415872+00:00"
+        },
+        {
+          "kind": "delivery_probe",
+          "ok": false,
+          "category": "http_429",
+          "reason": "provider cooldown after Retry-After",
+          "retryAfterSeconds": 29,
+          "verifiedAt": "2026-12-12T19:39:01.415924+00:00"
+        },
+        {
+          "kind": "retry_schedule",
+          "retryCount": 2,
+          "nextAttemptAt": "2026-12-12T19:41:01.415934+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.254603+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "rights_verified",
+          "at": "2026-12-12T19:29:57.251869+00:00",
+          "reason": "Exact supported license URI matches selected original-document rights URI"
+        },
+        {
+          "status": "document_resolved",
+          "at": "2026-12-12T19:29:57.251873+00:00",
+          "reason": "Direct PDF URL resolved from the normalized provider record"
+        },
+        {
+          "status": "temporarily_blocked",
+          "at": "2026-12-12T19:29:57.251885+00:00",
+          "reason": "provider cooldown after Retry-After"
+        },
+        {
+          "status": "rights_verified",
+          "at": "2026-12-12T19:39:01.415867+00:00",
+          "reason": "Exact supported license URI matches selected original-document rights URI"
+        },
+        {
+          "status": "document_resolved",
+          "at": "2026-12-12T19:39:01.415878+00:00",
+          "reason": "Direct PDF URL resolved from the normalized provider record"
+        },
+        {
+          "status": "temporarily_blocked",
+          "at": "2026-12-12T19:39:01.415950+00:00",
+          "reason": "provider cooldown after Retry-After"
         }
       ]
     },
@@ -4073,19 +5869,31 @@
           "licenseLabel": null
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.480174+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/119690",
+          "verifiedAt": "2026-12-12T19:39:01.480142+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.255068+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.480179+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -4129,19 +5937,31 @@
           "licenseLabel": "CC-BY"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.506678+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/86913",
+          "verifiedAt": "2026-12-12T19:39:01.506651+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.255529+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.506683+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -4184,19 +6004,31 @@
           "licenseLabel": "CC-BY-NC-ND"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.828135+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "http://library.oapen.org/handle/20.500.12657/28168",
+          "verifiedAt": "2026-12-12T19:39:01.828131+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.256005+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.828137+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -4239,19 +6071,31 @@
           "licenseLabel": null
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:02.247235+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/119115",
+          "verifiedAt": "2026-12-12T19:39:02.246712+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.256480+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:02.247247+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -4294,19 +6138,130 @@
           "licenseLabel": "CC-BY"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
-      "retryCount": 0,
+      "status": "temporarily_blocked",
+      "nextAction": "temporarily_blocked",
+      "retryCount": 2,
       "errorCategory": null,
-      "lastAttemptAt": null,
-      "nextAttemptAt": null,
-      "evidence": [],
+      "lastAttemptAt": "2026-12-12T19:39:01.326620+00:00",
+      "nextAttemptAt": "2026-12-12T19:41:01.326617+00:00",
+      "evidence": [
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "evidenceUrl": "http://library.oapen.org/handle/20.500.12657/30835",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/30835/1/641830.pdf",
+          "sourceField": "original bitstream rightsuri",
+          "verifiedAt": "2026-12-12T19:29:57.247647+00:00"
+        },
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "evidenceUrl": "http://library.oapen.org/handle/20.500.12657/30835",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/30835/1/641830.pdf",
+          "sourceField": "original bitstream rightsuri",
+          "verifiedAt": "2026-12-12T19:29:57.247647+00:00"
+        },
+        {
+          "kind": "direct_document_url",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/30835/1/641830.pdf",
+          "mimeType": "application/pdf",
+          "providerSizeBytes": 12220551,
+          "providerChecksum": "37e269713e4a5acc4ee7b90c8a4bec64",
+          "checksumAlgorithm": "MD5",
+          "verifiedAt": "2026-12-12T19:29:57.247658+00:00"
+        },
+        {
+          "kind": "delivery_probe",
+          "ok": false,
+          "category": "http_429",
+          "reason": "provider cooldown after Retry-After",
+          "retryAfterSeconds": 29,
+          "verifiedAt": "2026-12-12T19:29:57.247669+00:00"
+        },
+        {
+          "kind": "retry_schedule",
+          "retryCount": 1,
+          "nextAttemptAt": "2026-12-12T19:30:57.247672+00:00"
+        },
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "evidenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/30835/1/641830.pdf",
+          "sourceField": "selected original document rights URI",
+          "verifiedAt": "2026-12-12T19:39:01.326582+00:00"
+        },
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "evidenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/30835/1/641830.pdf",
+          "sourceField": "selected original document rights URI",
+          "verifiedAt": "2026-12-12T19:39:01.326582+00:00"
+        },
+        {
+          "kind": "direct_document_url",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/30835/1/641830.pdf",
+          "mimeType": "application/pdf",
+          "providerSizeBytes": 12220551,
+          "providerChecksum": "37e269713e4a5acc4ee7b90c8a4bec64",
+          "checksumAlgorithm": "MD5",
+          "verifiedAt": "2026-12-12T19:39:01.326598+00:00"
+        },
+        {
+          "kind": "delivery_probe",
+          "ok": false,
+          "category": "http_429",
+          "reason": "provider cooldown after Retry-After",
+          "retryAfterSeconds": 29,
+          "verifiedAt": "2026-12-12T19:39:01.326613+00:00"
+        },
+        {
+          "kind": "retry_schedule",
+          "retryCount": 2,
+          "nextAttemptAt": "2026-12-12T19:41:01.326617+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.256968+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "rights_verified",
+          "at": "2026-12-12T19:29:57.247652+00:00",
+          "reason": "Exact supported license URI matches selected original-document rights URI"
+        },
+        {
+          "status": "document_resolved",
+          "at": "2026-12-12T19:29:57.247661+00:00",
+          "reason": "Direct PDF URL resolved from the normalized provider record"
+        },
+        {
+          "status": "temporarily_blocked",
+          "at": "2026-12-12T19:29:57.247676+00:00",
+          "reason": "provider cooldown after Retry-After"
+        },
+        {
+          "status": "rights_verified",
+          "at": "2026-12-12T19:39:01.326594+00:00",
+          "reason": "Exact supported license URI matches selected original-document rights URI"
+        },
+        {
+          "status": "document_resolved",
+          "at": "2026-12-12T19:39:01.326601+00:00",
+          "reason": "Direct PDF URL resolved from the normalized provider record"
+        },
+        {
+          "status": "temporarily_blocked",
+          "at": "2026-12-12T19:39:01.326622+00:00",
+          "reason": "provider cooldown after Retry-After"
         }
       ]
     },
@@ -4353,19 +6308,31 @@
           "licenseLabel": "CC-BY-NC-ND"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.527052+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/102723",
+          "verifiedAt": "2026-12-12T19:39:01.527032+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.257463+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.527055+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -4408,19 +6375,31 @@
           "licenseLabel": "CC-BY-NC-ND"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.597738+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/43779",
+          "verifiedAt": "2026-12-12T19:39:01.597723+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.257849+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.597741+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -4461,19 +6440,31 @@
           "licenseLabel": "CC-BY-NC"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:02.838357+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "http://library.oapen.org/handle/20.500.12657/38078",
+          "verifiedAt": "2026-12-12T19:39:02.838349+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.258398+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:02.838359+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -4516,19 +6507,75 @@
           "licenseLabel": "CC-BY-SA"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
-      "retryCount": 0,
+      "status": "temporarily_blocked",
+      "nextAction": "temporarily_blocked",
+      "retryCount": 1,
       "errorCategory": null,
-      "lastAttemptAt": null,
-      "nextAttemptAt": null,
-      "evidence": [],
+      "lastAttemptAt": "2026-12-12T19:39:01.431539+00:00",
+      "nextAttemptAt": "2026-12-12T19:40:01.431534+00:00",
+      "evidence": [
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-SA-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "evidenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/62536/1/entwicklung-einer-methode-zum-einsatz-von-reinforcement-learning-fur-die-dynamische-fertigungsdurchlaufsteuerung.pdf",
+          "sourceField": "selected original document rights URI",
+          "verifiedAt": "2026-12-12T19:39:01.431483+00:00"
+        },
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-SA-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "evidenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/62536/1/entwicklung-einer-methode-zum-einsatz-von-reinforcement-learning-fur-die-dynamische-fertigungsdurchlaufsteuerung.pdf",
+          "sourceField": "selected original document rights URI",
+          "verifiedAt": "2026-12-12T19:39:01.431483+00:00"
+        },
+        {
+          "kind": "direct_document_url",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/62536/1/entwicklung-einer-methode-zum-einsatz-von-reinforcement-learning-fur-die-dynamische-fertigungsdurchlaufsteuerung.pdf",
+          "mimeType": "application/pdf",
+          "providerSizeBytes": 3090308,
+          "providerChecksum": "69c150de92000977688e67271973e2ed",
+          "checksumAlgorithm": "MD5",
+          "verifiedAt": "2026-12-12T19:39:01.431501+00:00"
+        },
+        {
+          "kind": "delivery_probe",
+          "ok": false,
+          "category": "http_429",
+          "reason": "provider cooldown after Retry-After",
+          "retryAfterSeconds": 29,
+          "verifiedAt": "2026-12-12T19:39:01.431528+00:00"
+        },
+        {
+          "kind": "retry_schedule",
+          "retryCount": 1,
+          "nextAttemptAt": "2026-12-12T19:40:01.431534+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.258922+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "rights_verified",
+          "at": "2026-12-12T19:39:01.431499+00:00",
+          "reason": "Exact supported license URI matches selected original-document rights URI"
+        },
+        {
+          "status": "document_resolved",
+          "at": "2026-12-12T19:39:01.431505+00:00",
+          "reason": "Direct PDF URL resolved from the normalized provider record"
+        },
+        {
+          "status": "temporarily_blocked",
+          "at": "2026-12-12T19:39:01.431541+00:00",
+          "reason": "provider cooldown after Retry-After"
         }
       ]
     },
@@ -4584,19 +6631,31 @@
           "licenseLabel": "CC-BY-NC-ND"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.472257+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/112812",
+          "verifiedAt": "2026-12-12T19:39:01.472246+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.259234+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.472260+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -4640,19 +6699,31 @@
           "licenseLabel": "CC-BY-NC"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:02.752492+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/94478",
+          "verifiedAt": "2026-12-12T19:39:02.752484+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.259735+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:02.752494+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -4693,19 +6764,31 @@
           "licenseLabel": "CC-BY"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.545312+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/42577",
+          "verifiedAt": "2026-12-12T19:39:01.545273+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.260216+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.545317+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -4749,19 +6832,31 @@
           "licenseLabel": "CC-BY-NC-ND"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:03.867142+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/52310",
+          "verifiedAt": "2026-12-12T19:39:03.867136+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.260722+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:03.867144+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -4804,19 +6899,31 @@
           "licenseLabel": "CC-BY-NC-ND"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:02.675520+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "http://library.oapen.org/handle/20.500.12657/35036",
+          "verifiedAt": "2026-12-12T19:39:02.675509+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.261015+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:02.675523+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -4859,19 +6966,130 @@
           "licenseLabel": "CC-BY-SA"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
-      "retryCount": 0,
+      "status": "temporarily_blocked",
+      "nextAction": "temporarily_blocked",
+      "retryCount": 2,
       "errorCategory": null,
-      "lastAttemptAt": null,
-      "nextAttemptAt": null,
-      "evidence": [],
+      "lastAttemptAt": "2026-12-12T19:39:01.418432+00:00",
+      "nextAttemptAt": "2026-12-12T19:41:01.418424+00:00",
+      "evidence": [
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-SA-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/92877",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/92877/1/9783781561069.pdf",
+          "sourceField": "original bitstream rightsuri",
+          "verifiedAt": "2026-12-12T19:29:57.253069+00:00"
+        },
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-SA-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/92877",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/92877/1/9783781561069.pdf",
+          "sourceField": "original bitstream rightsuri",
+          "verifiedAt": "2026-12-12T19:29:57.253069+00:00"
+        },
+        {
+          "kind": "direct_document_url",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/92877/1/9783781561069.pdf",
+          "mimeType": "application/pdf",
+          "providerSizeBytes": 6924623,
+          "providerChecksum": "8b3e6d3428ff817e5d018f1233ed32ad",
+          "checksumAlgorithm": "MD5",
+          "verifiedAt": "2026-12-12T19:29:57.253081+00:00"
+        },
+        {
+          "kind": "delivery_probe",
+          "ok": false,
+          "category": "http_429",
+          "reason": "provider cooldown after Retry-After",
+          "retryAfterSeconds": 29,
+          "verifiedAt": "2026-12-12T19:29:57.253097+00:00"
+        },
+        {
+          "kind": "retry_schedule",
+          "retryCount": 1,
+          "nextAttemptAt": "2026-12-12T19:30:57.253102+00:00"
+        },
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-SA-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "evidenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/92877/1/9783781561069.pdf",
+          "sourceField": "selected original document rights URI",
+          "verifiedAt": "2026-12-12T19:39:01.418359+00:00"
+        },
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-SA-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "evidenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "documentUrl": "https://library.oapen.org/bitstream/20.500.12657/92877/1/9783781561069.pdf",
+          "sourceField": "selected original document rights URI",
+          "verifiedAt": "2026-12-12T19:39:01.418359+00:00"
+        },
+        {
+          "kind": "direct_document_url",
+          "url": "https://library.oapen.org/bitstream/20.500.12657/92877/1/9783781561069.pdf",
+          "mimeType": "application/pdf",
+          "providerSizeBytes": 6924623,
+          "providerChecksum": "8b3e6d3428ff817e5d018f1233ed32ad",
+          "checksumAlgorithm": "MD5",
+          "verifiedAt": "2026-12-12T19:39:01.418382+00:00"
+        },
+        {
+          "kind": "delivery_probe",
+          "ok": false,
+          "category": "http_429",
+          "reason": "provider cooldown after Retry-After",
+          "retryAfterSeconds": 29,
+          "verifiedAt": "2026-12-12T19:39:01.418417+00:00"
+        },
+        {
+          "kind": "retry_schedule",
+          "retryCount": 2,
+          "nextAttemptAt": "2026-12-12T19:41:01.418424+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.261240+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "rights_verified",
+          "at": "2026-12-12T19:29:57.253078+00:00",
+          "reason": "Exact supported license URI matches selected original-document rights URI"
+        },
+        {
+          "status": "document_resolved",
+          "at": "2026-12-12T19:29:57.253084+00:00",
+          "reason": "Direct PDF URL resolved from the normalized provider record"
+        },
+        {
+          "status": "temporarily_blocked",
+          "at": "2026-12-12T19:29:57.253108+00:00",
+          "reason": "provider cooldown after Retry-After"
+        },
+        {
+          "status": "rights_verified",
+          "at": "2026-12-12T19:39:01.418379+00:00",
+          "reason": "Exact supported license URI matches selected original-document rights URI"
+        },
+        {
+          "status": "document_resolved",
+          "at": "2026-12-12T19:39:01.418386+00:00",
+          "reason": "Direct PDF URL resolved from the normalized provider record"
+        },
+        {
+          "status": "temporarily_blocked",
+          "at": "2026-12-12T19:39:01.418434+00:00",
+          "reason": "provider cooldown after Retry-After"
         }
       ]
     },
@@ -4916,19 +7134,31 @@
           "licenseLabel": "CC-BY"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.500654+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/115087",
+          "verifiedAt": "2026-12-12T19:39:01.500644+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.261446+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.500656+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -4971,23 +7201,35 @@
           "licenseLabel": "CC-BY-NC-ND"
         }
       ],
-      "status": "rights_verification_pending",
-      "nextAction": "verify_exact_edition_rights",
+      "status": "manual_review_required",
+      "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": null,
+      "lastAttemptAt": "2026-12-12T19:39:01.474099+00:00",
       "nextAttemptAt": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
+          "evidenceUrl": "https://library.oapen.org/handle/20.500.12657/117815",
+          "verifiedAt": "2026-12-12T19:39:01.474083+00:00"
+        }
+      ],
       "duplicateOf": null,
       "history": [
         {
           "status": "rights_verification_pending",
           "at": "2026-12-12T03:37:02.261713+00:00",
           "reason": "seeded from normalized provider batch"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-12T19:39:01.474103+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     }
   },
-  "updatedAt": "2026-12-12T03:37:02.261718+00:00",
+  "updatedAt": "2026-12-12T19:39:13.426665+00:00",
   "providerBatch": "oapen-100-page-2-2026-12-11.json"
 }
