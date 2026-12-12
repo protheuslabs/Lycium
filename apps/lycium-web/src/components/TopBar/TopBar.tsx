@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type MouseEvent } from "react";
-import { BookOpen, ClipboardCheck, Library, Menu, NotebookPen, Search, Wrench } from "lucide-react";
+import { BookOpen, ClipboardCheck, Library, Menu, NotebookPen, Wrench } from "lucide-react";
 import Link from "next/link";
 import Modal from "../Modal/Modal";
 import SiteSearch from "./SiteSearch";
@@ -20,7 +20,6 @@ type TopBarProps = {
 
 export default function TopBar({ onOpenCatalog, onOpenSettings, currentPage, auth }: TopBarProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isStandalone, setIsStandalone] = useState(false);
 
   useEffect(() => {
@@ -64,7 +63,7 @@ export default function TopBar({ onOpenCatalog, onOpenSettings, currentPage, aut
             ))}
           </nav>
           <div className="top-bar-actions">
-            <button className="top-bar-tool top-bar-search-toggle" type="button" aria-label="Search courses" aria-haspopup="dialog" onClick={() => setIsSearchOpen(true)} title="Search courses"><Search size={21} aria-hidden="true" /></button>
+            <SiteSearch />
             {isReleaseVisible("dashboard") && <Link href={DASHBOARD_PATH} className="top-bar-dashboard top-bar-nav-link" aria-current={currentPage === "learning" ? "page" : undefined}>Dashboard</Link>}
             {auth?.session?.email && <QuickToolsLauncher className="top-bar-tool" />}
             {auth && !auth.restoring && <SiteOptions onOpenSettings={onOpenSettings} auth={auth} />}
@@ -81,7 +80,6 @@ export default function TopBar({ onOpenCatalog, onOpenSettings, currentPage, aut
           ))}
         </nav>
       </Modal>
-      <Modal isOpen={isSearchOpen} title="Find a course" labelledById="site-search-title" className="site-search-dialog" size="md" initialFocus='input[type="search"]' onClose={() => setIsSearchOpen(false)}><SiteSearch /></Modal>
     </>
   );
 }
