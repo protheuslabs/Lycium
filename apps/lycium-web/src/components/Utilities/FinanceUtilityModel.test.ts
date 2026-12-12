@@ -44,8 +44,17 @@ describe("fixed-rate loan", () => {
 
 describe("break-even and margin metrics", () => {
   it("calculates break-even units and rounds up sales needed", () => {
-    expect(calculateBreakEven(10000, 12, 20)).toEqual({ units: 1250, wholeUnits: 1250, revenue: 25000 });
-    expect(calculateBreakEven(1000, 4, 10).wholeUnits).toBe(167);
+    expect(calculateBreakEven(10000, 12, 20)).toEqual({ units: 1250, wholeUnits: 1250, wholeUnitRevenue: 25000, contributionPerUnit: 8 });
+    const fractional = calculateBreakEven(1000, 4, 10);
+    expect(fractional.units).toBeCloseTo(166.6667);
+    expect(fractional).toMatchObject({ wholeUnits: 167, wholeUnitRevenue: 1670, contributionPerUnit: 6 });
+    expect(calculateBreakEven(0, 0, 10)).toEqual({ units: 0, wholeUnits: 0, wholeUnitRevenue: 0, contributionPerUnit: 10 });
+    expect(() => calculateBreakEven(Number.MAX_VALUE, 0, 1)).toThrow("outside the supported range");
+  });
+  it("does not add an extra sale at an exact whole-unit threshold in cents", () => {
+    expect(calculateBreakEven(0.30, 0.20, 0.30)).toMatchObject({ units: 3, wholeUnits: 3, contributionPerUnit: 0.10 });
+    expect(calculateBreakEven(0.31, 0.20, 0.30).wholeUnits).toBe(4);
+    expect(calculateBreakEven(0.010, 0.001, 0.004).wholeUnits).toBe(4);
   });
   it("requires positive contribution margin", () => {
     expect(() => calculateBreakEven(100, 10, 10)).toThrow("selling price must exceed");

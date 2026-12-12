@@ -26,15 +26,52 @@ export function LoanCalculatorUtility() {
 }
 
 export function BreakEvenUtility() {
-  const [fixed, setFixed] = useState("10000"), [variable, setVariable] = useState("12"), [price, setPrice] = useState("20"); let result = "—", detail = "", error = "";
-  try { const value=calculateBreakEven(Number(fixed),Number(variable),Number(price));result=`${value.wholeUnits.toLocaleString()} units`;detail=`Exact break-even ${value.units.toFixed(2)} units · Revenue ${money(value.revenue)}`; } catch(cause) {error=cause instanceof Error?cause.message:"Check costs and price.";}
-  const chart = (() => { try { const value=calculateBreakEven(Number(fixed),Number(variable),Number(price)), end=Math.max(10,Math.ceil(value.units*1.5)); const units=Array.from({length:11},(_,i)=>end*i/10); return {series:[{label:"Revenue",values:units.map(x=>x*Number(price)),color:"#5b8def"},{label:"Total costs",values:units.map(x=>Number(fixed)+x*Number(variable)),color:"#e58d65"}], marker:{fraction:value.units/end,label:`Break-even ${value.units.toFixed(1)} units`}}; } catch { return null; } })();
-  return <div className="utility-chemistry"><div className="utility-chem-grid"><Field label="Fixed costs ($)" value={fixed} onChange={setFixed}/><Field label="Variable cost per unit ($)" value={variable} onChange={setVariable}/><Field label="Selling price per unit ($)" value={price} onChange={setPrice}/></div><Result>{result}</Result><p className="utility-finance-detail">{detail}</p><ErrorMessage>{error}</ErrorMessage>{chart&&<UtilityLineChart title="Revenue and total costs" xLabel="Units sold" yLabel="Dollars" series={chart.series} marker={chart.marker}/>}<small>Break-even units are rounded up to the next whole sale; assumes constant unit price and variable cost.</small></div>;
+  const [fixed, setFixed] = useState("10000"), [variable, setVariable] = useState("12"), [price, setPrice] = useState("20");
+  const fixedAmount = Number(fixed), variableAmount = Number(variable), salePrice = Number(price);
+  const incomplete = [fixed, variable, price].some(value => !value.trim());
+  let calculation: ReturnType<typeof calculateBreakEven> | null = null, error = "";
+  if (!incomplete) {
+    try { calculation = calculateBreakEven(fixedAmount, variableAmount, salePrice); }
+    catch (cause) { error = cause instanceof Error ? cause.message : "Check costs and price."; }
+  }
+  const end = calculation ? Math.max(10, Math.ceil(calculation.units * 1.5)) : 0;
+  const chartUnits = Array.from({ length: 11 }, (_, index) => end * (index / 10));
+  const series = [
+    { label: "Revenue", values: chartUnits.map(units => units * salePrice), color: "#5b8def" },
+    { label: "Total costs", values: chartUnits.map(units => fixedAmount + units * variableAmount), color: "#e58d65" },
+  ];
+  const canPlot = end > 0 && series.every(item => item.values.every(Number.isFinite));
+  return <div className="utility-chemistry">
+    <div className="utility-chem-grid">
+      <Field label="Fixed costs ($)" value={fixed} onChange={setFixed}/>
+      <Field label="Variable cost per unit ($)" value={variable} onChange={setVariable}/>
+      <Field label="Selling price per unit ($)" value={price} onChange={setPrice}/>
+    </div>
+    <Result>{calculation ? `${calculation.wholeUnits.toLocaleString()} units` : incomplete ? "Enter all three amounts to calculate break-even." : "—"}</Result>
+    <ErrorMessage>{error}</ErrorMessage>
+    {calculation && <>
+      <p className="utility-finance-detail">Revenue at whole-unit target: {money(calculation.wholeUnitRevenue)} · Contribution per unit: {money(calculation.contributionPerUnit)}</p>
+      {canPlot && <UtilityLineChart title="Revenue and total costs" xLabel="Units sold" yLabel="Dollars" series={series} marker={{ fraction: calculation.units / end, label: `Break-even ${calculation.units.toFixed(1)} units` }}/>}
+    </>}
+    <small>The chart marks where revenue equals costs. The sales target rounds up to a whole unit and assumes constant unit price and variable cost.</small>
+  </div>;
 }
 
 export function MarginMarkupUtility() {
   const [mode,setMode]=useState<"analyze"|"target">("analyze"),[revenue, setRevenue] = useState("125"), [cost, setCost] = useState("100"),[target,setTarget]=useState("20"); let result="—",error="";
-  try {if(mode==="analyze"){const value=calculateMarginAndMarkup(Number(revenue),Number(cost));result=`Profit ${money(value.profit)} · Margin ${value.marginPercent===null?"undefined":`${value.marginPercent.toFixed(2)}%`} · Markup ${value.markupPercent===null?"undefined":`${value.markupPercent.toFixed(2)}%`}`;}else{const value=requiredSellingPrice(Number(cost),Number(target));result=`Required price ${money(value.price)} · Profit ${money(value.profit)}`;}}catch(cause){error=cause instanceof Error?cause.message:"Check revenue, cost and target margin.";}
+  const incomplete = [cost, mode === "analyze" ? revenue : target].some(value => !value.trim());
+  if (incomplete) result = mode === "analyze" ? "Enter revenue and cost to calculate margin." : "Enter cost and target margin to calculate price.";
+  else {
+    try {
+      if (mode === "analyze") {
+        const value = calculateMarginAndMarkup(Number(revenue), Number(cost));
+        result = `Profit ${money(value.profit)} · Margin ${value.marginPercent === null ? "undefined" : `${value.marginPercent.toFixed(2)}%`} · Markup ${value.markupPercent === null ? "undefined" : `${value.markupPercent.toFixed(2)}%`}`;
+      } else {
+        const value = requiredSellingPrice(Number(cost), Number(target));
+        result = `Required price ${money(value.price)} · Profit ${money(value.profit)}`;
+      }
+    } catch (cause) { error = cause instanceof Error ? cause.message : "Check revenue, cost and target margin."; }
+  }
   return <div className="utility-chemistry"><label className="utility-chem-field"><span>Calculation</span><select value={mode} onChange={event=>setMode(event.target.value as typeof mode)}><option value="analyze">Analyze price and cost</option><option value="target">Find price for target margin</option></select></label><div className="utility-chem-grid">{mode==="analyze"?<><Field label="Revenue or selling price ($)" value={revenue} onChange={setRevenue}/><Field label="Cost ($)" value={cost} onChange={setCost}/></>:<><Field label="Cost ($)" value={cost} onChange={setCost}/><Field label="Target margin (%)" value={target} onChange={setTarget}/></>}</div><Result>{result}</Result><ErrorMessage>{error}</ErrorMessage><small>Margin = profit ÷ selling price; required price = cost ÷ (1 − target margin). Markup is profit ÷ cost. Negative profits indicate a loss.</small></div>;
 }
 
