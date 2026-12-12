@@ -17,6 +17,8 @@ The Open Textbook Library provider adapter was run with a bounded request of 500
 
 These are **discovery counts**, not cleared books or successful acquisitions. The provider feed frequently supplies a catalog/reader landing page in its PDF-format field rather than a stable PDF. Exact license-version evidence and deployed-browser delivery checks remain independent gates. The existing provider screen reports no candidates automatically eligible for import at this stage; no candidate is promoted based solely on the catalog's short license label.
 
+The 500 records break down into 349 PDF-format entries that are landing pages, 130 marked `probe_required`, and 21 with no PDF-format entry. Of the 193 records whose short license label is potentially compatible with redistribution, 144 still point to landing pages, 39 have a PDF URL to probe, and 10 have no PDF-format entry. The production catalog already contains 43 published IDs in the `otl-*` namespace; an import pass must reconcile provider IDs, ISBNs, normalized titles, and edition fingerprints rather than importing the discovery batch as-is.
+
 ## Managed-copy authorization and verification
 
 *Introduction to Philosophy: Logic* (Rebus Community, 2020) is an approved small managed-copy candidate. The publisher's edition-specific licensing page states CC BY 4.0 except where otherwise noted and provides verbatim attribution. The BCcampus record independently identifies the 2020 undergraduate publication, CC BY 4.0, redistribution, adaptation, and commercial use. See the [publisher license and attribution](https://press.rebus.community/intro-to-phil-logic/back-matter/licensing-and-attribution-information/) and the [BCcampus edition record](https://collection.bccampus.ca/textbook/kTryAACx/).
