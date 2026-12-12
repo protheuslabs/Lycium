@@ -19,16 +19,29 @@ function shortName(value:string,fallback:string){return value.trim().slice(0,120
 function makeId(prefix:string){return `${prefix}-${crypto.randomUUID()}`;}
 function materialColor(value:THREE.Color|undefined,fallback="#8aa0b3"){return value?`#${value.getHexString()}`:fallback;}
 
-function geometryToSpec(geometry:THREE.BufferGeometry):GeometrySpec{
+function geometryToSpec(geometry:THREE.BufferGeometry,warnings:string[],name:string):GeometrySpec{
   const position=geometry.getAttribute("position");
   if(!position||position.count<3)throw new Error("The imported mesh has no usable vertices.");
   const vertices: [number,number,number][]=[];
-  for(let index=0;index<position.count;index++){vertices.push([position.getX(index),position.getY(index),position.getZ(index)]);}
+  const remap:number[]=[];const vertexByPosition=new Map<string,number>();
+  for(let index=0;index<position.count;index++){
+    const point:[number,number,number]=[position.getX(index),position.getY(index),position.getZ(index)];
+    const key=point.map(value=>Math.round(value*1_000_000)).join(":");let vertexId=vertexByPosition.get(key);
+    if(vertexId===undefined){vertexId=vertices.push(point)-1;vertexByPosition.set(key,vertexId);}remap.push(vertexId);
+  }
   if(vertices.length>80_000)throw new Error("An imported mesh exceeds the 80,000 vertex limit.");
   const index=geometry.getIndex(); const faces:number[][]=[]; const indexCount=index?.count??position.count;
   if(indexCount%3!==0)throw new Error("The imported mesh does not contain complete triangles.");
-  for(let offset=0;offset<indexCount;offset+=3){const face=index?[index.getX(offset),index.getX(offset+1),index.getX(offset+2)]:[offset,offset+1,offset+2];faces.push(face);}
+  let droppedDegenerate=0;
+  for(let offset=0;offset<indexCount;offset+=3){
+    const face=index?[index.getX(offset),index.getX(offset+1),index.getX(offset+2)]:[offset,offset+1,offset+2];
+    const mapped=face.map(vertex=>remap[vertex]!);if(new Set(mapped).size<3){droppedDegenerate++;continue;}
+    const [a,b,c]=mapped.map(vertex=>vertices[vertex]!);const ab=new THREE.Vector3(b![0]-a![0],b![1]-a![1],b![2]-a![2]);const ac=new THREE.Vector3(c![0]-a![0],c![1]-a![1],c![2]-a![2]);
+    if(ab.cross(ac).lengthSq()<1e-20){droppedDegenerate++;continue;}faces.push(mapped);
+  }
+  if(droppedDegenerate)warnings.push(`${name}: removed ${droppedDegenerate} degenerate triangle${droppedDegenerate===1?"":"s"} while joining coincident vertices.`);
   if(faces.length>100_000)throw new Error("An imported mesh exceeds the 100,000 face limit.");
+  if(!faces.length)throw new Error("The imported mesh contains no non-degenerate faces.");
   return {kind:"mesh",vertices,faces};
 }
 
@@ -37,7 +50,7 @@ function addImportedTree(root:THREE.Object3D,document:ThreeDStudioDocument,warni
   const visit=(source:THREE.Object3D,parentId:string|null)=>{
     if(source===root&&source.type==="Scene"){for(const child of source.children)visit(child,parentId);return;}
     let kind:ThreeDObject["kind"]|null=null;let geometry:GeometrySpec|undefined;let materialId:string|undefined;let light:ThreeDObject["light"];
-    if(source instanceof THREE.Mesh){kind="mesh";geometry=geometryToSpec(source.geometry);const sourceMaterial=Array.isArray(source.material)?source.material[0]:source.material;if(Array.isArray(source.material)&&source.material.length>1)warnings.push(`${source.name||"A mesh"}: only its first material was retained.`);let nextMaterial=materialIds.get(sourceMaterial);if(!nextMaterial){nextMaterial=makeId("mat");materialIds.set(sourceMaterial,nextMaterial);const meshMaterial=sourceMaterial as THREE.MeshStandardMaterial & {roughness?:number;metalness?:number;emissive?:THREE.Color};materials.push({id:nextMaterial,name:shortName(sourceMaterial.name,"Imported material"),color:materialColor(meshMaterial.color),roughness:meshMaterial.roughness??0.75,metalness:meshMaterial.metalness??0,opacity:meshMaterial.opacity??1,emissive:materialColor(meshMaterial.emissive,"#000000"),wireframe:meshMaterial.wireframe??false});}materialId=nextMaterial;}
+    if(source instanceof THREE.Mesh){kind="mesh";geometry=geometryToSpec(source.geometry,warnings,source.name||"Imported mesh");const sourceMaterial=Array.isArray(source.material)?source.material[0]:source.material;if(Array.isArray(source.material)&&source.material.length>1)warnings.push(`${source.name||"A mesh"}: only its first material was retained.`);let nextMaterial=materialIds.get(sourceMaterial);if(!nextMaterial){nextMaterial=makeId("mat");materialIds.set(sourceMaterial,nextMaterial);const meshMaterial=sourceMaterial as THREE.MeshStandardMaterial & {roughness?:number;metalness?:number;emissive?:THREE.Color};materials.push({id:nextMaterial,name:shortName(sourceMaterial.name,"Imported material"),color:materialColor(meshMaterial.color),roughness:meshMaterial.roughness??0.75,metalness:meshMaterial.metalness??0,opacity:meshMaterial.opacity??1,emissive:materialColor(meshMaterial.emissive,"#000000"),wireframe:meshMaterial.wireframe??false});}materialId=nextMaterial;}
     else if(source instanceof THREE.PointLight){kind="pointLight";light={color:materialColor(source.color),intensity:source.intensity,distance:source.distance};}
     else if(source instanceof THREE.DirectionalLight){kind="directionalLight";light={color:materialColor(source.color),intensity:source.intensity};}
     else if(source instanceof THREE.AmbientLight||source instanceof THREE.HemisphereLight){kind="ambientLight";light={color:materialColor(source.color),intensity:source.intensity};}
@@ -50,7 +63,7 @@ function addImportedTree(root:THREE.Object3D,document:ThreeDStudioDocument,warni
     if(source instanceof THREE.SkinnedMesh)warnings.push(`${source.name||"A mesh"}: rigging and skin weights are not preserved in the native scene.`);
     for(const child of source.children)visit(child,id);
   };
-  for(const child of root.children)visit(child,null);
+  if(root instanceof THREE.Scene){for(const child of root.children)visit(child,null);}else visit(root,null);
   if(!objects.length)throw new Error("No supported scene objects were found in this file.");
   const allMaterials=[...materials];if(!allMaterials.length)allMaterials.push({id:"mat-default",name:"Default",color:"#8aa0b3",roughness:0.75,metalness:0,opacity:1,emissive:"#000000",wireframe:false});
   const fixedObjects=objects.map(object=>object.kind==="mesh"&&!object.materialId?{...object,materialId:allMaterials[0]!.id}:object);
