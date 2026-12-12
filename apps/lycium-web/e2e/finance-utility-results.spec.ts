@@ -1,7 +1,20 @@
 import { expect, test, type Page } from "@playwright/test";
 
 async function openQuickTool(page: Page, name: string) {
-  await page.getByRole("button", { name: "Quick Tools", exact: true }).click();
+  // Quick Tools is account-only. Use a synthetic, browser-local session
+  // as in the catalog workflow tests; this does not contact an auth service.
+  const trigger = page.getByRole("button", { name: "Quick Tools", exact: true });
+  await expect.poll(async () => {
+    await page.evaluate(() => {
+      localStorage.setItem("lycium-course-author-session-v1", JSON.stringify({
+        userId: "finance-test", email: "finance@example.test",
+        accessToken: "test", refreshToken: "test", expiresAt: Date.now() + 3_600_000,
+      }));
+      window.dispatchEvent(new Event("lycium:supabase-course-session-changed"));
+    });
+    return trigger.isVisible();
+  }).toBe(true);
+  await trigger.click();
   await page.getByRole("textbox", { name: "Search utilities" }).fill(name);
   await page.getByRole("button", { name: `Open ${name}`, exact: true }).click();
   return page.getByRole("dialog", { name });
