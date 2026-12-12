@@ -15,11 +15,11 @@ export function TimezoneOverlapUtility() {
   const [members, setMembers] = useState<TimezoneParticipant[]>(INITIAL_PEOPLE);
   const [copied, setCopied] = useState("");
 
-  const { rows, windows } = useMemo(() => {
+  const { rows, windows, error } = useMemo(() => {
     try {
-      return computeTimezoneOverlap(members, dateIso);
-    } catch {
-      return { rows: [], windows: [] };
+      return { ...computeTimezoneOverlap(members, dateIso), error: "" };
+    } catch (cause) {
+      return { rows: [], windows: [], error: cause instanceof Error ? cause.message : "Check the meeting details." };
     }
   }, [members, dateIso]);
 
@@ -30,7 +30,7 @@ export function TimezoneOverlapUtility() {
 
   const copyWindow = async (lines: string[]) => {
     try {
-      await navigator.clipboard.writeText(`Mutual meeting times (${dateIso}):\n${lines.join("\n")}`);
+      await navigator.clipboard.writeText(`Mutual meeting times (${dateIso} UTC; hourly start times):\n${lines.join("\n")}`);
       setCopied("Copied meeting times!");
     } catch {
       setCopied("Clipboard unavailable in this context.");
@@ -41,8 +41,8 @@ export function TimezoneOverlapUtility() {
     <div className="utility-chemistry">
       <div className="utility-row-actions">
         <label className="utility-chem-field" style={{ flex: "1 1 160px" }}>
-          <span>Meeting date</span>
-          <input type="date" aria-label="Meeting date" value={dateIso} onChange={e => setDateIso(e.target.value)} />
+          <span>Meeting date (UTC)</span>
+          <input type="date" aria-label="Meeting date (UTC)" value={dateIso} onChange={e => setDateIso(e.target.value)} />
         </label>
         <button type="button" className="utility-chem-action" onClick={addMember} disabled={members.length >= 6}>+ Add member</button>
       </div>
@@ -66,9 +66,9 @@ export function TimezoneOverlapUtility() {
             </select>
             <label style={{ fontSize: ".75rem" }}>
               Awake:
-              <input type="number" min={0} max={23} value={person.startHour} onChange={e => setMembers(curr => curr.map(m => (m.id === person.id ? { ...m, startHour: Number(e.target.value) } : m)))} style={{ width: 46, marginLeft: 4 }} />
+              <input type="number" min={0} max={23} aria-label={`Availability start hour for ${person.label}`} value={Number.isNaN(person.startHour) ? "" : person.startHour} onChange={e => setMembers(curr => curr.map(m => (m.id === person.id ? { ...m, startHour: e.currentTarget.valueAsNumber } : m)))} style={{ width: 46, marginLeft: 4 }} />
               –
-              <input type="number" min={0} max={23} value={person.endHour} onChange={e => setMembers(curr => curr.map(m => (m.id === person.id ? { ...m, endHour: Number(e.target.value) } : m)))} style={{ width: 46, marginLeft: 4 }} />
+              <input type="number" min={0} max={23} aria-label={`Availability end hour for ${person.label}`} value={Number.isNaN(person.endHour) ? "" : person.endHour} onChange={e => setMembers(curr => curr.map(m => (m.id === person.id ? { ...m, endHour: e.currentTarget.valueAsNumber } : m)))} style={{ width: 46, marginLeft: 4 }} />
             </label>
             {members.length > 2 && (
               <button type="button" className="utility-chip" onClick={() => setMembers(curr => curr.filter(m => m.id !== person.id))}>Remove</button>
@@ -77,12 +77,12 @@ export function TimezoneOverlapUtility() {
         ))}
       </div>
 
-      {windows.length > 0 ? (
+      {error ? <p role="alert">{error}</p> : windows.length > 0 ? (
         <div className="utility-verdict is-reject">
           <strong>{windows.length} mutual overlap window(s) found</strong>
           {windows.map((w, idx) => (
             <div key={idx} style={{ marginTop: 6 }}>
-              <div><strong>{w.durationHours} hour(s):</strong> {w.summaryLines.join(" · ")}</div>
+              <div><strong>{w.durationHours} eligible hourly start time(s):</strong> {w.summaryLines.join(" · ")}</div>
               <button type="button" className="utility-chip" style={{ marginTop: 4 }} onClick={() => void copyWindow(w.summaryLines)}>Copy window</button>
             </div>
           ))}

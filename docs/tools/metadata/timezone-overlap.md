@@ -17,6 +17,9 @@ Helps remote student groups, clubs, and distributed teammates compare 2–6 IANA
 
 ## External references
 
+- [timeanddate Meeting Planner](https://www.timeanddate.com/worldclock/meeting-help.html) (competitive benchmark): meeting conversions and copied local times depend on the selected date.
+- [World Time Buddy](https://www.worldtimebuddy.com/) (workflow reference): compare local hours and share a chosen range with participants.
+
 - [MDN Web Docs: Intl.DateTimeFormat](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat) — Native IANA timezone resolution and DST-aware local hour formatting.
 
 ## Verified baseline
@@ -31,3 +34,7 @@ Helps remote student groups, clubs, and distributed teammates compare 2–6 IANA
 ## Next review
 
 Inspect responsive table scroll and mobile layout at 375px viewport.
+
+## 2026-12-12 improvement pass
+
+Invalid dates and hours now get corrective feedback instead of a fabricated midnight or no-overlap result. Shared results distinguish UTC date and local weekday at both endpoints, and label hourly start times as such. No persistence, network calls, or calendar integration added. Next: independently verify DST and half-hour scheduling workflows; parity unassessed.
