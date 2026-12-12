@@ -20,7 +20,10 @@ export default function ToolsPage() {
   const [catalogView, setCatalogView] = useState<"public" | "experimental" | "development">("public");
 
   useEffect(() => {
-    const requested = new URLSearchParams(window.location.search).get("catalog");
+    const params = new URLSearchParams(window.location.search);
+    const requested = params.get("catalog");
+    const requestedQuery = params.get("q");
+    if (requestedQuery) setQuery(requestedQuery);
     if (requested === "experimental") setCatalogView("experimental");
     else if (requested === "development" && process.env.NODE_ENV !== "production") setCatalogView("development");
   }, []);
