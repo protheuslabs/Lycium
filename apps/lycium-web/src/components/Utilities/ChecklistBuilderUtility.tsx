@@ -17,17 +17,25 @@ const STORAGE_KEY = "lycium-checklist-builder-v1";
 export function ChecklistBuilderUtility() {
   const [items, setItems] = useState<CheckItem[]>([]);
   const [draft, setDraft] = useState("");
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) setItems(JSON.parse(raw) as CheckItem[]);
+      if (raw) {
+        const stored: unknown = JSON.parse(raw);
+        if (Array.isArray(stored)) setItems(stored.filter((item): item is CheckItem =>
+          Boolean(item && typeof item.id === "string" && typeof item.text === "string" && typeof item.done === "boolean"),
+        ));
+      }
     } catch { /* Optional */ }
+    setLoaded(true);
   }, []);
 
   useEffect(() => {
+    if (!loaded) return;
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch { /* Optional */ }
-  }, [items]);
+  }, [items, loaded]);
 
   const doneCount = items.filter((i) => i.done).length;
 
@@ -39,9 +47,12 @@ export function ChecklistBuilderUtility() {
             key={name}
             type="button"
             className="utility-chip"
-            onClick={() => setItems(list.map((text, idx) => ({ id: `cl-${Date.now()}-${idx}`, text, done: false })))}
+            onClick={() => {
+              const added = list.map(text => ({ id: crypto.randomUUID(), text, done: false }));
+              setItems(current => [...current, ...added]);
+            }}
           >
-            Template: {name}
+            Add template: {name}
           </button>
         ))}
       </div>
@@ -50,7 +61,8 @@ export function ChecklistBuilderUtility() {
         onSubmit={(e) => {
           e.preventDefault();
           if (!draft.trim()) return;
-          setItems((curr) => [...curr, { id: `cl-${Date.now()}`, text: draft.trim(), done: false }]);
+          const added = { id: crypto.randomUUID(), text: draft.trim(), done: false };
+          setItems(curr => [...curr, added]);
           setDraft("");
         }}
         className="utility-row-actions"
@@ -62,7 +74,7 @@ export function ChecklistBuilderUtility() {
       {items.length > 0 && (
         <>
           <div className="utility-row-actions" style={{ justifyContent: "space-between" }}>
-            <small>{doneCount} / {items.length} completed</small>
+            <small aria-live="polite">{doneCount} / {items.length} completed</small>
             <button type="button" className="utility-chip" onClick={() => setItems((curr) => curr.map((i) => ({ ...i, done: false })))}>
               <RotateCcw size={12} /> Uncheck all
             </button>
@@ -74,6 +86,7 @@ export function ChecklistBuilderUtility() {
                   type="button"
                   className="utility-chip"
                   aria-label={`Toggle ${item.text}`}
+                  aria-pressed={item.done}
                   onClick={() => setItems((curr) => curr.map((i) => (i.id === item.id ? { ...i, done: !i.done } : i)))}
                 >
                   <Check size={12} />

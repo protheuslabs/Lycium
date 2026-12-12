@@ -5,8 +5,8 @@ classification: utility
 subject: "Study & Teaching"
 route: /utilities/reading-time-estimator
 priority: high
-review_status: cataloged-implementation-review-pending
-last_substantive_review: not-recorded
+review_status: implementation-audited-partial-browser-review-pending
+last_substantive_review: 2026-12-11
 ---
 
 # Reading and Speaking Time Estimator
@@ -23,10 +23,13 @@ High. This is a provisional initiative priority, not an adoption ranking. Review
 
 - [Calculator.net](https://www.calculator.net/) — Study a broad, free calculator directory; compare focused task entry, explanatory assumptions, results, and related-tool navigation. Do not copy its code or descriptive text.
 
+- [WordCounter](https://wordcounter.net/) (competitive benchmark, 2026-12-11): accepts pasted text and provides timing with independent rate settings. Reuse Lycium’s existing text count model rather than requiring users to switch tools.
+- [Words to Time](https://wordstotime.com/) (workflow benchmark, 2026-12-11): a focused words-to-duration calculator uses configurable speaking pace. Preserve direct word-count entry when no script is available.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.
-- Current implementation strengths, user-facing limitations, persistence details, and candidate code changes have not yet been individually audited; do not infer a defect from this pending status.
+- Manual and pasted-text input modes share the same estimates. Pasted content is transient and not saved. Full parity, performance for large scripts and export have not been evaluated.
 
 ## Candidate first-pass improvement
 
@@ -60,3 +63,11 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Add adjustable reading-speed presets for careful study, normal reading and public speaking. Each preset updates the existing reading-rate control; the normal, careful and public-speaking values remain explicit estimates and can still be edited. Verified on desktop/mobile.
+
+## Dec 11 workflow polish
+
+- The Public speaking preset previously read and changed the reading rate. Reading and speaking presets now set and expose their own state. Users can paste a script without replacing their manual word count or storing the text. No quality score changed.
+
+### Quality dimensions and limits
+
+Functionality, accessibility, and interoperability. The text-to-count handoff uses memory only, without tool-level network calls or persistence. Long scripts, clipboard privacy on other platforms and independent accessibility evaluation remain unverified. No competitive parity assigned.
