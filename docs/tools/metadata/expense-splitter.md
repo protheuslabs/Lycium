@@ -17,6 +17,9 @@ Lets roommates, dorm groups, and trip teammates log shared expenses with optiona
 
 ## External references
 
+- [Splitwise help](https://kb.splitwise.com/getting-started/how-do-i-use-splitwise) (competitive benchmark): add expenses with an explicit payer and split.
+- [Tricount split workflow](https://www.tricount.com/en-us/features/custom-split-expenses) (workflow reference): choose who takes part, rather than silently distributing a bill to everyone.
+
 - [Federal Reserve: Payments & Settlement Concepts](https://www.federalreserve.gov/paymentsystems.htm) — General context for bilateral netting and exact cent-level rounding conventions.
 
 ## Verified baseline
@@ -31,3 +34,7 @@ Lets roommates, dorm groups, and trip teammates log shared expenses with optiona
 ## Next review
 
 Verify Quick Tools popover layout and copy action in a live browser session.
+
+## 2026-12-12 improvement pass
+
+A saved or expanded roster now informs new all-person drafts without changing prior expenses or explicit subsets. Empty split selection requires a deliberate choice instead of silently charging everyone. Ledger storage remains browser-local; no payments or network calls added. Next: assess unequal splits and ledger portability; parity unassessed.
