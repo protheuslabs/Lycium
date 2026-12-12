@@ -11,6 +11,7 @@ on:
           - rebus-logic
           - otl-gas-dynamics
           - otl-python
+          - verified-batch-2026-12-12
       confirm_import:
         description: Type the exact authorization phrase shown for the selected publication
         required: true
@@ -44,16 +45,20 @@ jobs:
         run: |
           case "$PUBLICATION" in
             rebus-logic)
-              config=scripts/library/managed-acquisitions/rebus-introduction-to-philosophy-logic.json
+              configs='["scripts/library/managed-acquisitions/rebus-introduction-to-philosophy-logic.json"]'
               expected=IMPORT-REBUS-LOGIC
               ;;
             otl-gas-dynamics)
-              config=scripts/library/managed-acquisitions/otl-zenodo-fundamentals-compressible-fluid-mechanics.json
+              configs='["scripts/library/managed-acquisitions/otl-zenodo-fundamentals-compressible-fluid-mechanics.json"]'
               expected=IMPORT-OTL-GAS-DYNAMICS
               ;;
             otl-python)
-              config=scripts/library/managed-acquisitions/otl-how-to-think-python.json
+              configs='["scripts/library/managed-acquisitions/otl-how-to-think-python.json"]'
               expected=IMPORT-OTL-PYTHON
+              ;;
+            verified-batch-2026-12-12)
+              configs='["scripts/library/managed-acquisitions/rebus-introduction-to-philosophy-logic.json","scripts/library/managed-acquisitions/otl-zenodo-fundamentals-compressible-fluid-mechanics.json","scripts/library/managed-acquisitions/otl-how-to-think-python.json"]'
+              expected=IMPORT-VERIFIED-MANAGED-BATCH-2026-12-12
               ;;
             *) echo "Publication is not allowlisted." >&2; exit 1 ;;
           esac
@@ -61,13 +66,25 @@ jobs:
             echo "Authorization phrase does not match the selected publication." >&2
             exit 1
           fi
-          echo "config=$config" >> "$GITHUB_OUTPUT"
+          echo "configs=$configs" >> "$GITHUB_OUTPUT"
       - name: Fetch and verify the approved publication artifact
-        run: >-
-          python3 scripts/library/prepare_managed_publication.py
-          --config "${{ steps.selection.outputs.config }}"
-          --output-dir "$RUNNER_TEMP/library-acquisition"
-          --source-artifact-dir "$RUNNER_TEMP/library-acquisition/source-artifacts"
+        env:
+          CONFIGS_JSON: ${{ steps.selection.outputs.configs }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/library-acquisition/source-artifacts"
+          mapfile -t configs < <(jq -r '.[]' <<< "$CONFIGS_JSON")
+          manifests=()
+          for config in "${configs[@]}"; do
+            slug=$(basename "$config" .json)
+            output_dir="$RUNNER_TEMP/library-acquisition/$slug"
+            python3 scripts/library/prepare_managed_publication.py \
+              --config "$config" \
+              --output-dir "$output_dir" \
+              --source-artifact-dir "$RUNNER_TEMP/library-acquisition/source-artifacts"
+            manifests+=("$output_dir/manifest.json")
+          done
+          jq -s '{contractVersion: .[0].contractVersion, publications: map(.publications[]), editions: map(.editions[])}' \
+            "${manifests[@]}" > "$RUNNER_TEMP/library-acquisition/manifest.json"
       - name: Measure storage before import and enforce the acquisition budget
         id: storage_before
         env:
