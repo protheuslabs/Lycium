@@ -24,7 +24,10 @@ export function UtilityStandalonePage({ utilityId }: { utilityId: string }) {
   if (!utility) return <div className="utility-page"><TopBar currentPage="tools" auth={auth}/><main className="utility-page-main" id="main-content"><h1>Utility not found</h1><Link href="/tools">Browse tools</Link></main></div>;
   const related = UTILITY_REGISTRY.filter(item => item.id !== utility.id && item.subject === utility.subject).slice(0, 4);
 
-  return <div className={utility.id === "notebook-studio" ? "utility-page utility-page-notebook" : "utility-page"}>
+  const isFullWorkspace = utility.id === "notebook-studio" || utility.id === "3d-studio";
+  const pageClass = utility.id === "notebook-studio" ? "utility-page utility-page-notebook" : utility.id === "3d-studio" ? "utility-page utility-page-3d-studio" : "utility-page";
+
+  return <div className={pageClass}>
     <TopBar currentPage="tools" auth={auth} />
     <ToolWorkspaceHeader
       title={utility.name}
@@ -41,7 +44,7 @@ export function UtilityStandalonePage({ utilityId }: { utilityId: string }) {
         <section className="utility-page-workspace" aria-label={utility.name}>
           <utility.component initialInput={initialInput} initialCategory={initialCategory}/>
         </section>
-        {related.length > 0 && (
+        {!isFullWorkspace && related.length > 0 && (
           <div className="utility-page-details">
             <section className="utility-related">
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "1rem" }}>

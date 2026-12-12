@@ -25,6 +25,7 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Molecule Studio](molecule.md) | studio | Chemistry | Flagship candidate | cataloged; implementation audit pending |
 | [Periodic Table](periodic-table.md) | studio | Chemistry | Flagship candidate | cataloged; implementation audit pending |
 | [Atom Studio](atom.md) | studio | Chemistry | Flagship candidate | cataloged; implementation audit pending |
+| [3D Studio](3d-studio.md) | utility | General | Flagship candidate | implementation audited; desktop and mobile Chromium verified |
 | [Reaction Studio](reaction.md) | studio | Chemistry | Flagship candidate | cataloged; implementation audit pending |
 | [Particle Studio](particle.md) | studio | Chemistry | Flagship candidate | cataloged; implementation audit pending |
 | [Blackboard](blackboard.md) | studio | Creative | Flagship candidate | cataloged; implementation audit pending |
@@ -83,6 +84,7 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Mind Map and Concept Map](mind-concept-map.md) | utility | Study & Teaching | High | reviewed |
 | [Academic Planner](academic-planner.md) | utility | Study & Teaching | Medium | implemented |
 | [Notebook](notebook.md) | utility | Study & Teaching | Flagship candidate | reviewed |
+| [Notebook Studio](notebook-studio.md) | utility | Study & Teaching | Flagship candidate | implemented; Chromium runtime and mobile layout verified; Safari/Firefox pending |
 | [Reference Manager](reference-manager.md) | utility | Study & Teaching | Flagship candidate | reviewed |
 | [Speech Studio](text-to-speech-reader.md) | studio | Audio | Flagship candidate | implementation in progress; maturity M2 |
 | [Speech Reader](speech-reader.md) | utility | Study & Teaching | Standard | implementation in progress; compact access to shared Speech Studio service |
