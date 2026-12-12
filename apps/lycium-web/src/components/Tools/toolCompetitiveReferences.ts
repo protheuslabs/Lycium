@@ -95,8 +95,16 @@ export const TOOL_COMPETITIVE_REFERENCES: Record<string, CompetitiveReference[]>
     { name: "Inkscape", url: "https://inkscape.org/", category: "workflow", relevance: "SVG editing and export" },
   ],
   "notebook-studio": [
-    { name: "Observable", url: "https://observablehq.com/", category: "benchmark", relevance: "Browser-native Markdown + executable JS cells" },
-    { name: "Jupyter", url: "https://jupyter.org/", category: "workflow", relevance: "Cell-by-cell execution and output" },
+    { name: "Jupyter Notebook", url: "https://jupyter-notebook.readthedocs.io/en/stable/", category: "benchmark", relevance: "Canonical .ipynb cells, execution counts, outputs, shortcuts, and kernel workflow" },
+    { name: "JupyterLab", url: "https://jupyterlab.readthedocs.io/en/stable/", category: "workflow", relevance: "Full-window tabs, file browser, command toolbar, kernel controls, and extensible workspace" },
+    { name: "JupyterLite", url: "https://jupyterlite.readthedocs.io/en/stable/", category: "technical", relevance: "Static-hosted Jupyter applications with browser kernels and local browser storage; evaluated as a full sub-app" },
+    { name: "Google Colab", url: "https://colab.research.google.com/notebooks/basic_features_overview.ipynb", category: "workflow", relevance: "Low-friction notebook creation, cell shortcuts, rich output, and guided starter notebooks" },
+    { name: "Deepnote", url: "https://deepnote.com/docs/notebooks", category: "workflow", relevance: "Notebook blocks, project files, data workflows, and collaborative execution affordances" },
+    { name: "Observable", url: "https://observablehq.com/documentation/", category: "visual", relevance: "Readable prose-and-code flow and interactive computational explanations" },
+    { name: "Kaggle Notebooks", url: "https://www.kaggle.com/docs/notebooks", category: "workflow", relevance: "Notebook and dataset workflows; hosted GPU/container execution is outside Lycium's local runtime scope" },
+    { name: "marimo", url: "https://docs.marimo.io/", category: "visual", relevance: "Reactive computational documents and reproducible Python files; distinct execution semantics from Jupyter" },
+    { name: "Pyodide", url: "https://pyodide.org/en/stable/", category: "technical", relevance: "WebAssembly CPython runtime and curated scientific packages in a browser" },
+    { name: "CodeMirror 6", url: "https://codemirror.net/", category: "technical", relevance: "Composable browser editor with language support, search, history, indentation, and keyboard maps" },
   ],
   "ui-designer": [
     { name: "Figma", url: "https://www.figma.com/", category: "benchmark", relevance: "Component frames and properties inspector" },

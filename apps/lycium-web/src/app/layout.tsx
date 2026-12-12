@@ -23,6 +23,7 @@ import "../components/CourseCard/courseCard.css";
 import "../styles/mainPageControls.css";
 import "../components/Tools/tools.css";
 import "../components/Utilities/quickTools.css";
+import "katex/dist/katex.min.css";
 import { ProductivityAudioHost } from "../components/Utilities/FocusProductivityUtilities";
 
 export const metadata: Metadata = {
