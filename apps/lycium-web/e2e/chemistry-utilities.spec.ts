@@ -71,7 +71,6 @@ test("math utilities calculate reference results and validate edge cases", async
 
   await page.goto("/Lycium/utilities/percentage-calculator");
   await expect(page.locator(".utility-chem-result output")).toHaveText("15");
-  await page.getByLabel("Calculation").selectOption("change");
   await page.getByLabel("Starting value").fill("0");
   await page.getByLabel("Ending value").fill("5");
   await expect(page.locator(".utility-chemistry [role='alert']")).toContainText("undefined");
@@ -86,6 +85,9 @@ test("math utilities calculate reference results and validate edge cases", async
   await page.getByLabel("Operation").selectOption("count");
   await page.getByLabel("First value").fill("0.00340");
   await expect(page.locator(".utility-chem-result output")).toHaveText("3 significant figures");
+  await expect(page.locator(".utility-sigfig-box")).toContainText("3 sig figs");
+  await page.getByLabel("First value").fill("1200");
+  await expect(page.locator(".utility-sigfig-box")).toContainText("ambiguous");
 
   await page.goto("/Lycium/utilities/quadratic-solver");
   await expect(page.locator(".utility-chem-result output")).toHaveText("x = 2; x = 3");
@@ -105,7 +107,9 @@ test("math utility layouts fit desktop and narrow viewports", async ({ page }) =
 test("analysis utilities produce reference results and report invalid cases", async ({ page }) => {
   await page.goto("/Lycium/utilities/simultaneous-equations");
   await expect(page.locator(".utility-chem-result output")).toHaveText("x1 = 1; x2 = 2");
-  await page.getByLabel("Augmented matrix (one equation per row)").fill("1,1,3;2,2,7");
+  await page.getByLabel("Row 2 x1 coefficient").fill("2");
+  await page.getByLabel("Row 2 x2 coefficient").fill("2");
+  await page.getByLabel("Row 2 constant").fill("7");
   await expect(page.locator(".utility-chem-result output")).toHaveText("No solution.");
 
   await page.goto("/Lycium/utilities/matrix-calculator");
@@ -115,6 +119,7 @@ test("analysis utilities produce reference results and report invalid cases", as
 
   await page.goto("/Lycium/utilities/vector-calculator");
   await expect(page.locator(".utility-chem-result output")).toHaveText("90°");
+  await expect(page.getByRole("img", { name: /Coordinate diagram showing vector A/ })).toBeVisible();
   await page.getByLabel("Operation").selectOption("cross");
   await expect(page.locator(".utility-chem-result output")).toHaveText("0, 0, 1");
 
@@ -132,8 +137,10 @@ test("analysis utilities produce reference results and report invalid cases", as
 
   await page.goto("/Lycium/utilities/probability-distributions");
   await expect(page.locator(".utility-math-value output").nth(0)).toHaveText("0.24197072");
+  await expect(page.getByRole("img", { name: /Normal probability distribution graph/ })).toBeVisible();
   await page.locator(".utility-chemistry select").selectOption("binomial");
   await expect(page.locator(".utility-math-value output").nth(0)).toHaveText("0.24609375");
+  await expect(page.getByRole("img", { name: /Binomial probability distribution graph/ })).toBeVisible();
   await page.locator(".utility-chemistry select").selectOption("normal");
   await page.getByLabel("Standard deviation (σ)", { exact: true }).fill("0");
   await expect(page.locator(".utility-chemistry [role='alert']")).toContainText("greater than zero");
@@ -150,6 +157,7 @@ test("analysis utility layouts fit desktop and narrow viewports", async ({ page 
 test("chemistry reference utilities calculate, explain assumptions, and surface invalid inputs", async ({ page }) => {
   await page.goto("/Lycium/utilities/empirical-formula");
   await expect(page.locator(".utility-chem-result output")).toHaveText("CH2O");
+  await expect(page.locator(".utility-chem-table-wrap table")).toContainText("Mole ratio");
   await page.getByLabel("Composition type").selectOption("mass");
   await expect(page.getByRole("textbox", { name: "Element masses (g)" })).toBeVisible();
   await page.getByLabel("Element symbols (same order)").fill("H, O");
@@ -158,11 +166,15 @@ test("chemistry reference utilities calculate, explain assumptions, and surface 
 
   await page.goto("/Lycium/utilities/ideal-gas-law");
   await expect(page.locator(".utility-chem-result output")).toHaveText("100.7706 kPa");
+  await page.getByLabel("Pressure unit").selectOption("atm");
+  await expect(page.locator(".utility-chem-result output")).toContainText("atm");
+  await page.getByLabel("Pressure unit").selectOption("kPa");
   await page.getByLabel("Volume (L)").fill("0");
   await expect(page.locator(".utility-chemistry [role='alert']")).toContainText("greater than zero");
 
   await page.goto("/Lycium/utilities/ph-calculator");
   await expect(page.locator(".utility-chem-result output")).toHaveText("pH = 10");
+  await expect(page.locator(".utility-ph-scale")).toContainText("Basic");
   await page.getByLabel("Solve for").selectOption("hydrogen");
   await page.getByLabel("[H⁺] (mol/L)").fill("0");
   await expect(page.locator(".utility-chemistry [role='alert']")).toContainText("greater than zero");
@@ -210,14 +222,18 @@ test("engineering utilities solve circuit values and decode resistor bands", asy
 
   await page.goto("/Lycium/utilities/resistance-calculator");
   await expect(page.locator(".utility-chem-result output")).toHaveText("30 Ω");
+  await expect(page.getByRole("img", { name: /Series circuit with 2 resistors/ })).toBeVisible();
   await page.getByLabel("Configuration").selectOption("parallel");
   await expect(page.locator(".utility-chem-result output")).toHaveText("6.666667 Ω");
+  await expect(page.getByRole("img", { name: /Parallel circuit with 2 branches/ })).toBeVisible();
 
   await page.goto("/Lycium/utilities/voltage-divider");
   await expect(page.locator(".utility-chem-result output")).toHaveText("8 V");
   await expect(page.getByRole("img", { name: /Voltage divider: input 12 V/ })).toBeVisible();
   await page.goto("/Lycium/utilities/electrical-power");
   await expect(page.locator(".utility-chem-result output")).toHaveText("24 W");
+  await page.getByLabel("Current unit").selectOption("m");
+  await expect(page.locator(".utility-chem-result output")).toHaveText("0.024 W");
 });
 
 test("engineering utilities fit narrow screens and retain direct routes", async ({ page }) => {
@@ -234,18 +250,23 @@ test("engineering utilities fit narrow screens and retain direct routes", async 
 test("engineering mechanics and number utilities produce reference results", async ({ page }) => {
   await page.goto("/Lycium/utilities/kinematics-calculator");
   await expect(page.locator(".utility-chem-result output")).toHaveText("19.62 m/s");
+  await expect(page.getByRole("img", { name: /Position vs\. time/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /Velocity vs\. time/ })).toBeVisible();
   await page.getByLabel("Equation").selectOption("displacement");
   await expect(page.locator(".utility-chem-result output")).toHaveText("19.62 m");
 
   await page.goto("/Lycium/utilities/torque-calculator");
   await expect(page.locator(".utility-chem-result output")).toHaveText("5 N·m");
+  await expect(page.getByRole("img", { name: /Torque diagram/ })).toBeVisible();
   await page.getByLabel("Angle between force and arm (°)").fill("0");
   await expect(page.locator(".utility-chem-result output")).toHaveText("0 N·m");
 
   await page.goto("/Lycium/utilities/stress-strain-calculator");
   await expect(page.locator(".utility-chem-result output")).toHaveText("Stress 10 MPa · Strain 0.0005 · E 20 GPa");
+  await expect(page.getByRole("img", { name: /Tensile specimen/ })).toBeVisible();
   await page.goto("/Lycium/utilities/reynolds-number");
   await expect(page.locator(".utility-chem-result output")).toHaveText("10000 · Turbulent");
+  await expect(page.locator(".utility-reynolds-scale")).toContainText("Turbulent flow");
   await page.goto("/Lycium/utilities/number-base-converter");
   await expect(page.locator(".utility-chem-result output")).toHaveText("FF");
   await page.getByLabel("From base").selectOption("2");

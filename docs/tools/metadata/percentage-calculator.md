@@ -47,7 +47,7 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 ## Improvement history
 
-No per-tool history was reconstructed before this metadata baseline. Record only meaningful, verified improvements here; include date, problem, evidence/reference, verification, remaining limit, and next candidate.
+First-cycle competitive refinements (2026-12-09): replaced the calculation-mode dropdown in `PercentageCalculatorUtility` with three live natural-language equation rows (`What is X% of Y?`, `Percentage change from A to B`, and `Part is X% of what original value?`) containing inline editable numerical inputs, per-row live answers, and active-row result readout. Verification: TypeScript and 14 `mathUtilityModel.test.ts` unit tests pass; Playwright assertion updated in `chemistry-utilities.spec.ts` (live browser execution pending).
 
 ## Next review
 
@@ -57,4 +57,4 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
-- [ ] Replace the calculation-mode dropdown with natural-language equations containing editable numerical fields.
+- [x] Replace the calculation-mode dropdown with natural-language equations containing editable numerical fields.

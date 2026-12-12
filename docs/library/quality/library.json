@@ -1,0 +1,91 @@
+{
+  "schemaVersion": "1.0.0",
+  "productId": "library",
+  "productType": "application-subsystem",
+  "tier": "flagship-application",
+  "referenceDoc": "docs/library/metadata/README.md",
+  "status": "unevaluated",
+  "current": null,
+  "capabilities": ["catalog-discovery", "artifact-reader", "search", "organization", "progress-bookmarks", "annotations", "audio", "course-integration", "content-pipeline"],
+  "findings": [
+    {
+      "id": "LIB-001",
+      "capabilityId": "search",
+      "title": "Keep document search available on narrow reader layouts",
+      "severity": "medium",
+      "effort": "xs",
+      "affectedDimensions": ["usability", "accessibility", "responsiveness"],
+      "status": "resolved",
+      "evidence": ["Before this change, library.css hid .library-search-small under 480px, removing document search from phone layouts.", "At a 390px browser viewport, tapped the compact control, confirmed its input expanded and received 16 in-book matches for 'molecule'."],
+      "createdAt": "2026-12-10",
+      "updatedAt": "2026-12-10",
+      "resolvedInCommit": null
+    },
+    {
+      "id": "LIB-002",
+      "capabilityId": "catalog-discovery",
+      "title": "Improve catalog scanning and discovery as the collection grows",
+      "severity": "medium",
+      "effort": "m",
+      "affectedDimensions": ["usability", "visual_design", "responsiveness"],
+      "status": "open",
+      "evidence": ["Current catalog provides subject filters, book cards, metadata search, and continue-reading cards; review comparative scan hierarchy against bookstore and library catalogs before changing card density."],
+      "createdAt": "2026-12-10",
+      "updatedAt": "2026-12-10",
+      "resolvedInCommit": null
+    },
+    {
+      "id": "LIB-003",
+      "capabilityId": "search",
+      "title": "Evaluate result ranking, scope clarity, and pagination on the hosted index",
+      "severity": "medium",
+      "effort": "m",
+      "affectedDimensions": ["functionality", "usability", "performance"],
+      "status": "open",
+      "evidence": ["The UI supports catalog-wide and document-scoped search with result tabs and incremental loading; hosted relevance and large-index behavior require measured verification."],
+      "createdAt": "2026-12-10",
+      "updatedAt": "2026-12-10",
+      "resolvedInCommit": null
+    },
+    {
+      "id": "LIB-004",
+      "capabilityId": "annotations",
+      "title": "Verify annotation anchoring and storage recovery across reader modes",
+      "severity": "medium",
+      "effort": "m",
+      "affectedDimensions": ["functionality", "reliability", "interoperability"],
+      "status": "open",
+      "evidence": ["Quote/note/color annotations are stored as browser-local sidecar records and exposed in LibraryAnnotationsPanel; test original-PDF page and normalized-section anchors, storage quota/error behavior, and edition changes."],
+      "createdAt": "2026-12-10",
+      "updatedAt": "2026-12-10",
+      "resolvedInCommit": null
+    },
+    {
+      "id": "LIB-005",
+      "capabilityId": "audio",
+      "title": "Improve read-aloud continuity and accessibility feedback",
+      "severity": "medium",
+      "effort": "m",
+      "affectedDimensions": ["functionality", "accessibility", "usability"],
+      "status": "open",
+      "evidence": ["LibraryAudioPlayer uses browser SpeechSynthesis and supports selection or section text and speed; available voices vary and no synchronized text highlight is present."],
+      "createdAt": "2026-12-10",
+      "updatedAt": "2026-12-10",
+      "resolvedInCommit": null
+    },
+    {
+      "id": "LIB-006",
+      "capabilityId": "organization",
+      "title": "Define an account-backed persistence boundary for personal Library state",
+      "severity": "medium",
+      "effort": "l",
+      "affectedDimensions": ["reliability", "interoperability", "privacy"],
+      "status": "deferred",
+      "evidence": ["Favorites, bookmarks, annotations, and reading positions are browser-local; account synchronization is a product/privacy decision."],
+      "createdAt": "2026-12-10",
+      "updatedAt": "2026-12-10",
+      "resolvedInCommit": null
+    }
+  ],
+  "history": []
+}

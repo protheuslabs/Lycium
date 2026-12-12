@@ -36,8 +36,10 @@ Provide a compact Quick Tools workflow for pasting a short passage, selecting a 
 
 2026-12-08: added compact UI over the shared `speechService`; reads the existing Speech Studio voice preference and stores no passage text. Browser inspection is pending.
 
+First-cycle competitive refinements (2026-12-09): added sentence segmentation (`splitSpeechSentences`), WAV-measured sentence timestamps (`inspectWaveBlob` + `activeTimedSentenceIndex`), and an interactive follow-along transcript in `SpeechReaderUtility` that highlights the currently spoken sentence during `<audio>` playback and allows click-to-seek without leaving the compact reader workflow. Verification: TypeScript, 8 `textToSpeechReaderModel.test.ts` unit tests, and LOC guard pass (live browser audio/model execution pending).
+
 ## Competitive refinement candidates — first cycle
 
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
-- [ ] Display the current spoken sentence with synchronized highlighting while generated audio plays. Keep the compact workflow focused.
+- [x] Display the current spoken sentence with synchronized highlighting while generated audio plays. Keep the compact workflow focused.

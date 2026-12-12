@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "task-manager",
+  "tier": "advanced-utility",
+  "referenceDoc": "docs/tools/metadata/task-manager.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [],
+  "history": []
+}

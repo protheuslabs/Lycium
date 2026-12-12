@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "blackboard",
+  "tier": "flagship-studio",
+  "referenceDoc": "docs/tools/metadata/blackboard.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [],
+  "history": []
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adjustManualElectronCount, atomicProperties, createAtomicDocument, fullConfiguration, groundStateOrbitals, nobleGasConfiguration, orbitalElectronCount, parseAtomicDocument, type AtomicDocument, type OrbitalOccupancy } from "./atomicModel";
+import { adjustManualElectronCount, atomicProperties, createAtomicDocument, elementIsotopes, fullConfiguration, groundStateOrbitals, nobleGasConfiguration, orbitalElectronCount, parseAtomicDocument, type AtomicDocument, type OrbitalOccupancy } from "./atomicModel";
 import { gradeAtomicDocument, validateOrbitals } from "./atomicValidation";
 import { resolveAtomAssistance } from "./atomConfig";
 
@@ -89,6 +89,15 @@ describe("atomic documents", () => {
     expect(grade.credit).toBeGreaterThan(0);
     expect(grade.criteria.find(item => item.id === "neutrons")?.correct).toBe(false);
     expect(orbitalElectronCount(response.orbitals)).toBe(6);
+  });
+
+  it("provides isotope presets that match neutron count and notation", () => {
+    expect(elementIsotopes(0)).toEqual([]);
+    const carbon = elementIsotopes(6);
+    expect(carbon.map(item => item.label)).toEqual(["C-12", "C-13", "C-14"]);
+    expect(carbon.map(item => item.neutrons)).toEqual([6, 7, 8]);
+    const hydrogen = elementIsotopes(1);
+    expect(hydrogen.map(item => item.label)).toEqual(["H-1", "H-2", "H-3"]);
   });
 
   it("removes mutating assistance from read-only and assessment modes", () => {

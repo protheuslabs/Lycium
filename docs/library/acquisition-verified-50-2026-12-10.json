@@ -1,0 +1,3476 @@
+{
+  "manifestVersion": "1.0",
+  "createdDate": "2026-12-10",
+  "purpose": "Evidence record for 50 complete, redistribution-cleared textbooks. This manifest is not the Supabase importer schema.",
+  "summary": {
+    "otlCandidatesDiscovered": 83,
+    "otlAttempts": 73,
+    "otlAcquisitions": 52,
+    "internetArchiveAttempts": 4,
+    "internetArchiveAcquisitions": 4,
+    "totalCompleteAcquisitions": 56,
+    "rightsClearedForThisBatch": 50,
+    "heldAfterRightsReview": 6,
+    "bytes": 811229184,
+    "pages": 23058,
+    "otlSuccessRatePercent": 71.2,
+    "internetArchiveSuccessRatePercent": 100.0,
+    "combinedSuccessRatePercent": 72.7,
+    "fullFileCorsPermittedCount": 10,
+    "contentRangeExposedCount": 0,
+    "subjects": {
+      "Humanities - Philosophy": 2,
+      "Mathematics": 2,
+      "Computer Science - Programming Languages": 2,
+      "Law": 1,
+      "Law - Contract Law": 1,
+      "Humanities - Languages": 2,
+      "Computer Science": 7,
+      "Education": 1,
+      "Law - Civil Law": 1,
+      "Engineering & Technology - Electrical Engineering": 1,
+      "Humanities - History": 2,
+      "Humanities - Arts": 2,
+      "Humanities - Literature, Rhetoric, and Poetry": 3,
+      "Mathematics - Applied": 3,
+      "Education - Higher Education": 2,
+      "Natural Sciences - Earth Sciences": 1,
+      "Mathematics - Algebra": 2,
+      "Natural Sciences - Chemistry": 1,
+      "Business": 1,
+      "Computer Science - Cryptography": 1,
+      "Natural Sciences - Biology": 2,
+      "Mathematics - Pure": 1,
+      "Computer Science - Artificial Intelligence": 1,
+      "Education - Curriculum & Instruction": 1,
+      "Natural Sciences": 1,
+      "Business - Management": 1,
+      "Medicine - Public Health": 1,
+      "Business - Accounting": 1,
+      "Social Sciences - Political Science": 1,
+      "Physics": 1,
+      "Environmental Studies": 1
+    },
+    "acquisitionFailureReasons": {
+      "non-pdf": 5,
+      "http-redirect": 5,
+      "http-403": 2,
+      "other": 1,
+      "timeout": 3,
+      "http-429": 1,
+      "http-404": 3,
+      "http-410": 1
+    }
+  },
+  "publications": [
+    {
+      "publicationId": "otl-54",
+      "bibliographicMetadata": {
+        "title": "An Introduction to Formal Logic",
+        "contributors": "P.D. Magnus - Author",
+        "copyrightYear": 2012,
+        "publisher": "Fecundity",
+        "isbn13": null,
+        "subject1": "Humanities - Philosophy",
+        "subject2": null,
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY 4.0",
+        "version": "4.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": false,
+        "evidenceType": "PDF front matter",
+        "evidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "catalogLabel": "Attribution-ShareAlike"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/an-introduction-to-formal-logic",
+        "directPdfUrl": "https://www.fecundity.com/codex/forallx.pdf",
+        "resolvedPdfUrl": "https://www.fecundity.com/codex/forallx.pdf",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "54"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 638146,
+        "pageCount": 154,
+        "sha256": "b3dc1d216c7e5f06865a604579c202d5fa793ff59d4bdf99daa75c96ae341355",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/an-introduction-to-formal-logic-54.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": null,
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS not permitted for Lycium origin on probe"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/638146",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-98",
+      "bibliographicMetadata": {
+        "title": "Math in Society - Edition 2.5",
+        "contributors": "David Lippman - Author",
+        "copyrightYear": 2017,
+        "publisher": "David Lippman",
+        "isbn13": null,
+        "subject1": "Mathematics",
+        "subject2": null,
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY-SA 3.0 US",
+        "version": "3.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": true,
+        "evidenceType": "PDF front matter",
+        "evidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/US/",
+        "catalogLabel": "Attribution-ShareAlike"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/math-in-society",
+        "directPdfUrl": "https://www.opentextbookstore.com/mathinsociety/2.5/MathinSociety.pdf",
+        "resolvedPdfUrl": "https://www.opentextbookstore.com/mathinsociety/2.5/MathinSociety.pdf",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "98"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 8696290,
+        "pageCount": 476,
+        "sha256": "82078aaaff0b55726cceab4274199da321807e6b2e41873784402d62cf9a9bc5",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/math-in-society-edition-2-5-98.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": null,
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS not permitted for Lycium origin on probe"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/8696290",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-80",
+      "bibliographicMetadata": {
+        "title": "How to Think Like a Computer Scientist: Learning with Python",
+        "contributors": "Allen Downey - Author / Jeff Elkner - Author / Chris Meyers - Author",
+        "copyrightYear": 2008,
+        "publisher": "Green Tea Press",
+        "isbn13": null,
+        "subject1": "Computer Science - Programming Languages",
+        "subject2": null,
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "GNU FDL 1.1 or later",
+        "version": "1.1",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": false,
+        "evidenceType": "PDF front matter",
+        "evidence": "PDF front matter states GNU FDL; OTL broad license label differs.",
+        "licenseUrl": "https://open.umn.edu/opentextbooks/textbooks/how-to-think-like-a-computer-scientist-learning-with-python",
+        "catalogLabel": "Attribution"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/how-to-think-like-a-computer-scientist-learning-with-python",
+        "directPdfUrl": "https://www.greenteapress.com/thinkpython/thinkCSpy/thinkCSpy.pdf",
+        "resolvedPdfUrl": "https://greenteapress.com/thinkpython/thinkCSpy/thinkCSpy.pdf",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "80"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 1024265,
+        "pageCount": 280,
+        "sha256": "19ec37dde818a4330b7391a8506208826233a08ac70ba6dbbde440a9e844bbd7",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/how-to-think-like-a-computer-scientist-learning-with-python-80.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": null,
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS not permitted for Lycium origin on probe"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/1024265",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-99",
+      "bibliographicMetadata": {
+        "title": "Introduction to Basic Legal Citation",
+        "contributors": "Peter W. Martin - Author",
+        "copyrightYear": 2013,
+        "publisher": "CALI's eLangdell® Press",
+        "isbn13": null,
+        "subject1": "Law",
+        "subject2": null,
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY-SA (version unspecified)",
+        "version": null,
+        "commercialRedistributionPermitted": true,
+        "shareAlike": true,
+        "evidenceType": "official Open Textbook Library record",
+        "evidence": "Official OTL title record states CC BY-SA; edition title/year match downloaded PDF.",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/unspecified)/",
+        "catalogLabel": "Attribution-ShareAlike"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/introduction-to-basic-legal-citation",
+        "directPdfUrl": "https://www.cali.org/sites/default/files/basic_legal_citation_1.pdf",
+        "resolvedPdfUrl": "https://www.cali.org/sites/default/files/basic_legal_citation_1.pdf",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "99"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 1623990,
+        "pageCount": 277,
+        "sha256": "01097e4d022fb91536bedd596778690c4fb94f51f6ec892f9969e3160790db81",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/introduction-to-basic-legal-citation-99.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": null,
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS not permitted for Lycium origin on probe"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/1623990",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-172",
+      "bibliographicMetadata": {
+        "title": "Contract Doctrine, Theory & Practice Volume 3",
+        "contributors": "J.H. Verkerke - Author",
+        "copyrightYear": 2012,
+        "publisher": "CALI's eLangdell® Press",
+        "isbn13": null,
+        "subject1": "Law - Contract Law",
+        "subject2": null,
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY-SA 3.0",
+        "version": "3.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": true,
+        "evidenceType": "PDF front matter",
+        "evidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "catalogLabel": "Attribution-ShareAlike"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/contract-doctrine-theory-practice-volume-3",
+        "directPdfUrl": "https://www.cali.org/sites/default/files/ContractDoctrineTheoryPractice3_Verkerke_Dec2014.pdf",
+        "resolvedPdfUrl": "https://www.cali.org/sites/default/files/ContractDoctrineTheoryPractice3_Verkerke_Dec2014.pdf",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "172"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 1565915,
+        "pageCount": 240,
+        "sha256": "5a3aa151d15c1443ae2c8cb9aa62d3028cd4041cea1b3b356e8983da0f09cb71",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/contract-doctrine-theory-practice-volume-3-172.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": null,
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS not permitted for Lycium origin on probe"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/1565915",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-218",
+      "bibliographicMetadata": {
+        "title": "Java, Java, Java: Object-Oriented Problem Solving",
+        "contributors": "Ralph Morelli - Author / Ralph Walde - Author",
+        "copyrightYear": 2016,
+        "publisher": "Ralph Morelli, Ralph Walde",
+        "isbn13": null,
+        "subject1": "Computer Science - Programming Languages",
+        "subject2": null,
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY 4.0",
+        "version": "4.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": false,
+        "evidenceType": "PDF front matter",
+        "evidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "catalogLabel": "Attribution"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/java-java-java-object-oriented-problem-solving",
+        "directPdfUrl": "https://www.cs.trincoll.edu/~ram/jjj/jjj-os-20170625.pdf",
+        "resolvedPdfUrl": "https://www.cs.trincoll.edu/~ram/jjj/jjj-os-20170625.pdf",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "218"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 5885059,
+        "pageCount": 856,
+        "sha256": "f8f4dc6320070e3d54afb4061ad1bb8e0644dd42180a5a721d4c1235a476b678",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/java-java-java-object-oriented-problem-solving-218.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": null,
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS not permitted for Lycium origin on probe"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/5885059",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-248",
+      "bibliographicMetadata": {
+        "title": "Français interactif",
+        "contributors": "Karen Kelton - Author / Nancy Guilloteau - Author / Carl Blyth - Author",
+        "copyrightYear": 2019,
+        "publisher": "COERLL",
+        "isbn13": "9781937963040",
+        "subject1": "Humanities - Languages",
+        "subject2": null,
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY 4.0",
+        "version": "4.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": false,
+        "evidenceType": "PDF front matter",
+        "evidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "catalogLabel": "Attribution"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/francais-interactif",
+        "directPdfUrl": "https://laits.utexas.edu/fi/FrancaisInteractif-textbook.pdf",
+        "resolvedPdfUrl": "https://laits.utexas.edu/fi/FrancaisInteractif-textbook.pdf",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "248"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 25032616,
+        "pageCount": 345,
+        "sha256": "7b990fe2688c8d1cd61d3e32cabd53f4db8f1d08c0ea7ec3f84e24c1a8c357ee",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/fran-ais-interactif-248.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": null,
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS not permitted for Lycium origin on probe"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/25032616",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-262",
+      "bibliographicMetadata": {
+        "title": "Le Littéraire dans le quotidien",
+        "contributors": "Joanna Gay Luks - Author",
+        "copyrightYear": 2015,
+        "publisher": "COERLL",
+        "isbn13": "9781937963064",
+        "subject1": "Humanities - Languages",
+        "subject2": null,
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY 3.0 US",
+        "version": "3.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": false,
+        "evidenceType": "PDF front matter",
+        "evidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseUrl": "https://creativecommons.org/licenses/by/US/",
+        "catalogLabel": "Attribution"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/le-litteraire-dans-le-quotidien",
+        "directPdfUrl": "https://www.coerll.utexas.edu/lldq/LLDQ-textbook.pdf",
+        "resolvedPdfUrl": "https://www.coerll.utexas.edu/lldq/LLDQ-textbook.pdf",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "262"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 28155590,
+        "pageCount": 220,
+        "sha256": "78de4e1ed881f55803c9829d5d31f50ac6e10397b4b27b669e27503a9e8b94df",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/le-litt-raire-dans-le-quotidien-262.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": null,
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS not permitted for Lycium origin on probe"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/28155590",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-315",
+      "bibliographicMetadata": {
+        "title": "Deep into Pharo",
+        "contributors": "Alexandre Bergel - Author / Damien Cassou - Author / Stéphane Ducasse - Author / Jannik Laval - Author",
+        "copyrightYear": 2013,
+        "publisher": "Square Bracket Associates",
+        "isbn13": "9783952334164",
+        "subject1": "Computer Science",
+        "subject2": null,
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY-SA 3.0",
+        "version": "3.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": true,
+        "evidenceType": "PDF front matter",
+        "evidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "catalogLabel": "Attribution-ShareAlike"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/deep-into-pharo",
+        "directPdfUrl": "https://files.pharo.org/books-pdfs/deep-into-pharo/2013-DeepIntoPharo-EN.pdf",
+        "resolvedPdfUrl": "https://files.pharo.org/books-pdfs/deep-into-pharo/2013-DeepIntoPharo-EN.pdf",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "315"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 7638001,
+        "pageCount": 420,
+        "sha256": "deb3bbe733e91f7770c6a26b79419269201a547c61a22671b1897b48a0782754",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/deep-into-pharo-315.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": null,
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS not permitted for Lycium origin on probe"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/7638001",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-153",
+      "bibliographicMetadata": {
+        "title": "Educational Psychology - Second Edition",
+        "contributors": "Kelvin Seifert - Author / Rosemary Sutton - Author",
+        "copyrightYear": 2009,
+        "publisher": "University of Manitoba",
+        "isbn13": null,
+        "subject1": "Education",
+        "subject2": "Social Sciences - Psychology",
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY 3.0",
+        "version": "3.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": false,
+        "evidenceType": "PDF front matter",
+        "evidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "catalogLabel": "Attribution"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/educational-psychology",
+        "directPdfUrl": "https://home.cc.umanitoba.ca/~seifert/EdPsy2009.pdf",
+        "resolvedPdfUrl": "https://home.cc.umanitoba.ca/~seifert/EdPsy2009.pdf",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "153"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 2915354,
+        "pageCount": 376,
+        "sha256": "4905ee1ace211495bfd4abed3f9ab045beafddcfaf4b6e229c56f460cbca28b5",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/educational-psychology-second-edition-153.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": null,
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS not permitted for Lycium origin on probe"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/2915354",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-331",
+      "bibliographicMetadata": {
+        "title": "Torts: Cases and Contexts Volume 1",
+        "contributors": "Eric E. Johnson - Author",
+        "copyrightYear": 2016,
+        "publisher": "CALI's eLangdell® Press",
+        "isbn13": null,
+        "subject1": "Law - Civil Law",
+        "subject2": null,
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY-SA 4.0",
+        "version": "4.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": true,
+        "evidenceType": "PDF front matter",
+        "evidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "catalogLabel": "Attribution-ShareAlike"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/torts-cases-and-contexts-volume-1",
+        "directPdfUrl": "https://www.cali.org/sites/default/files/Dec212015FINAL_Johnson_Torts_Cases_and_Context_Volume_1.pdf",
+        "resolvedPdfUrl": "https://www.cali.org/sites/default/files/Dec212015FINAL_Johnson_Torts_Cases_and_Context_Volume_1.pdf",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "331"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 2759704,
+        "pageCount": 454,
+        "sha256": "a844974cf97ebf1526fe4c1b9315e47e4a051eef5568759a116e35df65e0b350",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/torts-cases-and-contexts-volume-1-331.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": null,
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS not permitted for Lycium origin on probe"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/2759704",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-337",
+      "bibliographicMetadata": {
+        "title": "Fundamentals of Electrical Engineering I",
+        "contributors": "Don Johnson - Author",
+        "copyrightYear": 2014,
+        "publisher": "OpenStax CNX",
+        "isbn13": "9781300160137",
+        "subject1": "Engineering & Technology - Electrical Engineering",
+        "subject2": null,
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY 1.0",
+        "version": "1.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": false,
+        "evidenceType": "PDF front matter",
+        "evidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseUrl": "https://creativecommons.org/licenses/by/1.0/",
+        "catalogLabel": "Attribution"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/fundamentals-of-electrical-engineering-1",
+        "directPdfUrl": "https://www.ece.rice.edu/~dhj/courses/elec241/col10040.pdf",
+        "resolvedPdfUrl": "https://www.ece.rice.edu/~dhj/courses/elec241/col10040.pdf",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "337"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 3540677,
+        "pageCount": 278,
+        "sha256": "3774aab6d6d78108cef4f8e78e8d4cf90fade501b73b340e46bddd9fd592eff2",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/fundamentals-of-electrical-engineering-i-337.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": null,
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS not permitted for Lycium origin on probe"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/3540677",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-368",
+      "bibliographicMetadata": {
+        "title": "History in the Making: A History of the People of the United States of America to 1877 - 1",
+        "contributors": "Catherine Locks - Author / Sarah K. Mergel - Author / Pamela Thomas Roseman - Author / Tamara Spike - Author",
+        "copyrightYear": 2013,
+        "publisher": "The University Press of North Georgia",
+        "isbn13": "9780988223738",
+        "subject1": "Humanities - History",
+        "subject2": null,
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY-SA 3.0",
+        "version": "3.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": true,
+        "evidenceType": "PDF front matter",
+        "evidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "catalogLabel": "Attribution-ShareAlike"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/history-in-the-making-a-history-of-the-people-of-the-united-states-of-america-to-1877",
+        "directPdfUrl": "https://ung.edu/university-press/_uploads/files/us-history/US-History-I-Full-Text%20.pdf?t=1657213684154",
+        "resolvedPdfUrl": "https://ung.edu/university-press/_uploads/files/us-history/US-History-I-Full-Text%20.pdf?t=1657213684154",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "368"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 19732231,
+        "pageCount": 863,
+        "sha256": "7dc590c550c616d7f4f83e73ebd9390ea0e9e91c8d4c64046f52d2c09ffb0b9c",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/history-in-the-making-a-history-of-the-people-of-the-united-state-368.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": "*",
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS-permitted response; full body and PDF.js rendering unverified"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/19732231",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-375",
+      "bibliographicMetadata": {
+        "title": "World History: Cultures, States, and Societies to 1500",
+        "contributors": "Eugene Berger - Author / George L. Israel - Author / Charolette Miller - Author",
+        "copyrightYear": 2016,
+        "publisher": "University of North Georgia Press",
+        "isbn13": "9781940771106",
+        "subject1": "Humanities - History",
+        "subject2": null,
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY-SA 4.0",
+        "version": "4.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": true,
+        "evidenceType": "PDF front matter",
+        "evidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "catalogLabel": "Attribution-ShareAlike"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/world-history-cultures-states-and-societies-to-1500",
+        "directPdfUrl": "https://web.ung.edu/media/university-press/World%20History%20Textbook-082817.pdf?t=1510261063109",
+        "resolvedPdfUrl": "https://web.ung.edu/media/university-press/World%20History%20Textbook-082817.pdf?t=1510261063109",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "375"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 52210563,
+        "pageCount": 487,
+        "sha256": "d034e3b6900a8f533b10760d9796b3b32f5299acda6b7d0b326965a37b469340",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/world-history-cultures-states-and-societies-to-1500-375.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": null,
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS not permitted for Lycium origin on probe"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/52210563",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-407",
+      "bibliographicMetadata": {
+        "title": "Understanding Music: Past and Present",
+        "contributors": "Alan Clark - Author / Thomas Heflin - Author / Jeffery Kluball - Author / Elizabeth Kramer - Author",
+        "copyrightYear": 2015,
+        "publisher": "University of North Georgia Press",
+        "isbn13": "9781940771335",
+        "subject1": "Humanities - Arts",
+        "subject2": null,
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY-SA 4.0",
+        "version": "4.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": true,
+        "evidenceType": "PDF front matter",
+        "evidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "catalogLabel": "Attribution-ShareAlike"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/understanding-music-past-and-present",
+        "directPdfUrl": "https://web.ung.edu/media/university-press/Understanding%20Music-Past%20and%20Present-082817.pdf?t=1510261279926",
+        "resolvedPdfUrl": "https://web.ung.edu/media/university-press/Understanding%20Music-Past%20and%20Present-082817.pdf?t=1510261279926",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "407"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 29726658,
+        "pageCount": 315,
+        "sha256": "00d022cfe16abc73cba6d8466fb90e6c9bd2782af18117878eae32e0152321e5",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/understanding-music-past-and-present-407.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": null,
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS not permitted for Lycium origin on probe"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/29726658",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-408",
+      "bibliographicMetadata": {
+        "title": "Writing the Nation: A Concise Introduction to American Literature 1865 to Present",
+        "contributors": "Amy Berke - Author / Robert Bleil - Author / Jordan Cofer - Author",
+        "copyrightYear": 2015,
+        "publisher": "University of North Georgia Press",
+        "isbn13": "9781940771342",
+        "subject1": "Humanities - Literature, Rhetoric, and Poetry",
+        "subject2": null,
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY-SA 4.0",
+        "version": "4.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": true,
+        "evidenceType": "PDF front matter",
+        "evidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "catalogLabel": "Attribution-ShareAlike"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/writing-the-nation-a-concise-introduction-to-american-literature-1865-to-present",
+        "directPdfUrl": "https://ung.edu/university-press/_uploads/files/Writing-the-Nation.pdf?t=1510261164762",
+        "resolvedPdfUrl": "https://ung.edu/university-press/_uploads/files/Writing-the-Nation.pdf?t=1510261164762",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "408"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 15191322,
+        "pageCount": 775,
+        "sha256": "c401e6976388f3cf8fc7ed52a277d7158299bc4450e527aa1c5687ede2443ab4",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/writing-the-nation-a-concise-introduction-to-american-literature--408.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": "*",
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS-permitted response; full body and PDF.js rendering unverified"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/15191322",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-447",
+      "bibliographicMetadata": {
+        "title": "Statistical Inference For Everyone",
+        "contributors": "Brian Blais - Author",
+        "copyrightYear": 2017,
+        "publisher": "Brian Blais",
+        "isbn13": null,
+        "subject1": "Mathematics - Applied",
+        "subject2": "Mathematics",
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY-SA 4.0",
+        "version": "4.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": true,
+        "evidenceType": "PDF front matter",
+        "evidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "catalogLabel": "Attribution-ShareAlike"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/statistical-inference-for-everyone",
+        "directPdfUrl": "https://raw.githubusercontent.com/bblais/Statistical-Inference-for-Everyone/master/Statistical%20Inference%20For%20Everyone.pdf",
+        "resolvedPdfUrl": "https://raw.githubusercontent.com/bblais/Statistical-Inference-for-Everyone/master/Statistical%20Inference%20For%20Everyone.pdf",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "447"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/octet-stream",
+        "bytes": 6517420,
+        "pageCount": 242,
+        "sha256": "d82dc4bf4b0101f6725d7472e336de54e28a1fb99cc4cf10cb32f23956f28d8a",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/statistical-inference-for-everyone-447.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/octet-stream",
+          "acao": "*",
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS-permitted response; full body and PDF.js rendering unverified"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/6517420",
+          "returnedBytes": 1024,
+          "acao": "*",
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-451",
+      "bibliographicMetadata": {
+        "title": "Open Research",
+        "contributors": "Rebecca Pitt - Author / Beatriz de los Arcos - Author / Rob Farrow - Author",
+        "copyrightYear": 2016,
+        "publisher": "OER Hub",
+        "isbn13": null,
+        "subject1": "Education - Higher Education",
+        "subject2": null,
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY-SA 4.0",
+        "version": "4.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": true,
+        "evidenceType": "PDF front matter",
+        "evidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "catalogLabel": "Attribution-ShareAlike"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/open-research",
+        "directPdfUrl": "https://oerhub.net/wp-content/uploads/2016/12/OpenResearch.FINAL_.pdf",
+        "resolvedPdfUrl": "https://oerhub.net/wp-content/uploads/2016/12/OpenResearch.FINAL_.pdf",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "451"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 5488666,
+        "pageCount": 79,
+        "sha256": "ee3cf0acef0dfa2e800b0b4e71c15c372b9791dd6afd66af510353d28a19da64",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/open-research-451.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": null,
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS not permitted for Lycium origin on probe"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/5488666",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-506",
+      "bibliographicMetadata": {
+        "title": "Laboratory Manual for Introductory Geology",
+        "contributors": "Bradley Deline - Author / Randa Harris - Author / Karen Tefend - Author",
+        "copyrightYear": 2015,
+        "publisher": "University of North Georgia Press",
+        "isbn13": "9781940771366",
+        "subject1": "Natural Sciences - Earth Sciences",
+        "subject2": null,
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY-SA 4.0",
+        "version": "4.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": true,
+        "evidenceType": "PDF front matter",
+        "evidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "catalogLabel": "Attribution-ShareAlike"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/laboratory-manual-for-introductory-geology",
+        "directPdfUrl": "https://web.ung.edu/media/university-press/Laboratory%20Manual%20for%20Introductory%20Geology%20Updated%20082817.pdf?t=1510260756287",
+        "resolvedPdfUrl": "https://web.ung.edu/media/university-press/Laboratory%20Manual%20for%20Introductory%20Geology%20Updated%20082817.pdf?t=1510260756287",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "506"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 104468346,
+        "pageCount": 361,
+        "sha256": "70f794ae0c783630405df7ac762e52dc1b01bee90de80b74011a91d905749b36",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/laboratory-manual-for-introductory-geology-506.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": null,
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS not permitted for Lycium origin on probe"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/104468346",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-557",
+      "bibliographicMetadata": {
+        "title": "Introduction to GNU Octave: A brief tutorial for linear algebra and calculus students",
+        "contributors": "Jason Lachniet - Author",
+        "copyrightYear": 2017,
+        "publisher": "Jason Lachniet",
+        "isbn13": null,
+        "subject1": "Mathematics - Algebra",
+        "subject2": "Mathematics - Calculus",
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY-SA 4.0",
+        "version": "4.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": true,
+        "evidenceType": "PDF front matter",
+        "evidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "catalogLabel": "Attribution-ShareAlike"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/introduction-to-gnu-octave-a-brief-tutorial-for-linear-algebra-and-calculus-students",
+        "directPdfUrl": "https://www.wcc.vccs.edu/sites/default/files/Introduction-to-GNU-Octave.pdf",
+        "resolvedPdfUrl": "https://www.wcc.vccs.edu/sites/default/files/Introduction-to-GNU-Octave.pdf",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "557"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 17798377,
+        "pageCount": 182,
+        "sha256": "ec521e617fe65c466702e53bd5a52fd0390cd4a4186a20bd6094769c8ef686fd",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/introduction-to-gnu-octave-a-brief-tutorial-for-linear-algebra-an-557.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": null,
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS not permitted for Lycium origin on probe"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/17798377",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-559",
+      "bibliographicMetadata": {
+        "title": "Learning Statistics with R: A tutorial for psychology students and other beginners",
+        "contributors": "Danielle Navarro - Author",
+        "copyrightYear": 2018,
+        "publisher": "Danielle Navarro",
+        "isbn13": null,
+        "subject1": "Mathematics - Applied",
+        "subject2": "Mathematics",
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY-SA 4.0",
+        "version": "4.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": true,
+        "evidenceType": "PDF front matter",
+        "evidence": "Author-maintained version 0.6 page: https://old.learningstatisticswithr.com/",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "catalogLabel": "Attribution-ShareAlike"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/learning-statistics-with-r-a-tutorial-for-psychology-students-and-other-beginners",
+        "directPdfUrl": "https://learningstatisticswithr.com/Learning-Statistics-with-R.pdf",
+        "resolvedPdfUrl": "https://learningstatisticswithr.com/Learning-Statistics-with-R.pdf",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "559"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 3826416,
+        "pageCount": 796,
+        "sha256": "a5314ddd00a2f1db5c02321c9002ae290115cc64575cbccf5d41f7f12faa638b",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/learning-statistics-with-r-a-tutorial-for-psychology-students-and-559.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": "*",
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS-permitted response; full body and PDF.js rendering unverified"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/3826416",
+          "returnedBytes": 1024,
+          "acao": "*",
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-583",
+      "bibliographicMetadata": {
+        "title": "Music Fundamentals 2: Rhythm and Meter",
+        "contributors": "Terry B. Ewell - Author / Catherine Schmidt-Jones - Author",
+        "copyrightYear": 2013,
+        "publisher": "OpenStax CNX",
+        "isbn13": null,
+        "subject1": "Humanities - Arts",
+        "subject2": "Humanities",
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY 3.0",
+        "version": "3.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": false,
+        "evidenceType": "PDF front matter",
+        "evidence": "OTL record; CNX collection/module attribution metadata.",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "catalogLabel": "Attribution"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/music-fundamentals-2-rhythm-and-meter",
+        "directPdfUrl": "https://dn720004.ca.archive.org/0/items/cnx-org-col10716/music-fundamentals-2-rhythm-and-meter.pdf",
+        "resolvedPdfUrl": "https://dn720004.ca.archive.org/0/items/cnx-org-col10716/music-fundamentals-2-rhythm-and-meter.pdf",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "583"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 880718,
+        "pageCount": 50,
+        "sha256": "30e2a1e16fc8eb89755f0bbb95440cff186788ab58dfb5d95af08291ee3cc38f",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/music-fundamentals-2-rhythm-and-meter-583.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": null,
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS not permitted for Lycium origin on probe"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/880718",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-614",
+      "bibliographicMetadata": {
+        "title": "Chemical Process Dynamics and Controls",
+        "contributors": "Peter J. Woolf - Author",
+        "copyrightYear": 2009,
+        "publisher": "openmichigan",
+        "isbn13": null,
+        "subject1": "Natural Sciences - Chemistry",
+        "subject2": "Engineering & Technology",
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY 3.0",
+        "version": "3.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": false,
+        "evidenceType": "PDF front matter",
+        "evidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "catalogLabel": "Attribution"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/chemical-process-dynamics-and-controls",
+        "directPdfUrl": "https://ia601905.us.archive.org/24/items/ChemicalProcessDynamicsAndControls/ChemicalProcessDynamicsAndControls.pdf",
+        "resolvedPdfUrl": "https://ia601905.us.archive.org/24/items/ChemicalProcessDynamicsAndControls/ChemicalProcessDynamicsAndControls.pdf",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "614"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 39431460,
+        "pageCount": 1400,
+        "sha256": "b4f589095afe242ce6a7aebae8f58cfb398c49f0110e8db1742e4e216e999285",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/chemical-process-dynamics-and-controls-614.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": null,
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS not permitted for Lycium origin on probe"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/39431460",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-618",
+      "bibliographicMetadata": {
+        "title": "Object-Oriented Reengineering Patterns",
+        "contributors": "Serge Demeyer - Author / Stéphane Ducasse - Author / Oscar Nierstrasz - Author",
+        "copyrightYear": 2008,
+        "publisher": "Stéphane Ducasse",
+        "isbn13": null,
+        "subject1": "Computer Science",
+        "subject2": null,
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY-SA 3.0",
+        "version": "3.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": true,
+        "evidenceType": "PDF front matter",
+        "evidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "catalogLabel": "Attribution-ShareAlike"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/object-oriented-reengineering-patterns",
+        "directPdfUrl": "https://www.oscar.nierstrasz.org/files/oorp/OORP-2013-11-27.pdf",
+        "resolvedPdfUrl": "https://www.oscar.nierstrasz.org/files/oorp/OORP-2013-11-27.pdf",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "618"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 2808177,
+        "pageCount": 360,
+        "sha256": "0eddb6b41e9bd47d32027259dee9f6eba8f060370183ed2dac4c30cb340535fa",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/object-oriented-reengineering-patterns-618.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": "*",
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS-permitted response; full body and PDF.js rendering unverified"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/2808177",
+          "returnedBytes": 1024,
+          "acao": "*",
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-639",
+      "bibliographicMetadata": {
+        "title": "British Literature I Anthology: From the Middle Ages to Neoclassicism and the Eighteenth Century",
+        "contributors": "Bonnie J. Robinson - Editor / Laura J. Getty - Editor",
+        "copyrightYear": 2018,
+        "publisher": "University of North Georgia Press",
+        "isbn13": "9781940771281",
+        "subject1": "Humanities - Literature, Rhetoric, and Poetry",
+        "subject2": null,
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY-SA 4.0",
+        "version": "4.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": true,
+        "evidenceType": "PDF front matter",
+        "evidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "catalogLabel": "Attribution-ShareAlike"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/british-literature-i-anthology-from-the-middle-ages-to-neoclassicism-and-the-eighteenth-century",
+        "directPdfUrl": "https://web.ung.edu/media/university-press/Brit-Lit-I.pdf?t=1542406724004",
+        "resolvedPdfUrl": "https://web.ung.edu/media/university-press/Brit-Lit-I.pdf?t=1542406724004",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "639"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 42133571,
+        "pageCount": 2982,
+        "sha256": "6fd28e695547273b42b55986bfbbd82899853e45284c1394f350dae90a528695",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/british-literature-i-anthology-from-the-middle-ages-to-neoclassic-639.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": null,
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS not permitted for Lycium origin on probe"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/42133571",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-640",
+      "bibliographicMetadata": {
+        "title": "Principles of Financial Accounting",
+        "contributors": "Christine Jonick - Author",
+        "copyrightYear": 2017,
+        "publisher": "University of North Georgia Press",
+        "isbn13": null,
+        "subject1": "Business",
+        "subject2": "Business - Accounting",
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY-SA 4.0",
+        "version": "4.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": true,
+        "evidenceType": "PDF front matter",
+        "evidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "catalogLabel": "Attribution-ShareAlike"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/principles-of-financial-accounting",
+        "directPdfUrl": "https://web.ung.edu/media/university-press/Principles-of-Financial-Accounting.pdf?t=1542408454385",
+        "resolvedPdfUrl": "https://web.ung.edu/media/university-press/Principles-of-Financial-Accounting.pdf?t=1542408454385",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "640"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 5296257,
+        "pageCount": 318,
+        "sha256": "ddc74629d85972a05bc362c0e3f3a23e678b4869c8b97a512aba00bf1a220174",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/principles-of-financial-accounting-640.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": null,
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS not permitted for Lycium origin on probe"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/5296257",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-673",
+      "bibliographicMetadata": {
+        "title": "Yet Another Introductory Number Theory Textbook (Cryptology Emphasis Version)",
+        "contributors": "Jonathan A. Poritz - Author",
+        "copyrightYear": 2014,
+        "publisher": "Jonathan Poritz",
+        "isbn13": null,
+        "subject1": "Computer Science - Cryptography",
+        "subject2": "Mathematics - Applied",
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY-SA 4.0",
+        "version": "4.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": true,
+        "evidenceType": "PDF front matter",
+        "evidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "catalogLabel": "Attribution-ShareAlike"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/yet-another-introductory-number-theory-textbook-cryptology-emphasis-version",
+        "directPdfUrl": "https://www.poritz.net/jonathan/share/yaintt.pdf",
+        "resolvedPdfUrl": "https://www.poritz.net/jonathan/share/yaintt.pdf",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "673"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 881013,
+        "pageCount": 128,
+        "sha256": "44ae6b2b3dd3c44ee4a6c59c57b623861cabae2a33d1d057df99a1e5c6dcb09f",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/yet-another-introductory-number-theory-textbook-cryptology-emphas-673.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": null,
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS not permitted for Lycium origin on probe"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/881013",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-691",
+      "bibliographicMetadata": {
+        "title": "Phylogenetic Comparative Methods",
+        "contributors": "Luke J. Harmon - Author",
+        "copyrightYear": 2019,
+        "publisher": "Luke J. Harmon",
+        "isbn13": "9781719584463",
+        "subject1": "Natural Sciences - Biology",
+        "subject2": null,
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY 4.0",
+        "version": "4.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": false,
+        "evidenceType": "PDF front matter",
+        "evidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "catalogLabel": "Attribution"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/phylogenetic-comparative-methods",
+        "directPdfUrl": "https://lukejharmon.github.io/pcm/pdf/phylogeneticComparativeMethods.pdf",
+        "resolvedPdfUrl": "https://lukejharmon.github.io/pcm/pdf/phylogeneticComparativeMethods.pdf",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "691"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 12834825,
+        "pageCount": 234,
+        "sha256": "39270d259d4e40a73ef3e883346bc4d94d950905badbc4da100eb5fd66e9943b",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/phylogenetic-comparative-methods-691.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": "*",
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS-permitted response; full body and PDF.js rendering unverified"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/12834825",
+          "returnedBytes": 1024,
+          "acao": "*",
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-794",
+      "bibliographicMetadata": {
+        "title": "Bad Ideas About Writing",
+        "contributors": "Cheryl E Ball - Author / Drew M Loewe - Author",
+        "copyrightYear": 2017,
+        "publisher": "West Virginia University",
+        "isbn13": null,
+        "subject1": "Education - Higher Education",
+        "subject2": null,
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY 4.0",
+        "version": "4.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": false,
+        "evidenceType": "PDF front matter",
+        "evidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "catalogLabel": "Attribution"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/bad-ideas-about-writing",
+        "directPdfUrl": "https://textbooks.lib.wvu.edu/badideas/badideasaboutwriting-book.pdf",
+        "resolvedPdfUrl": "https://textbooks.lib.wvu.edu/badideas/badideasaboutwriting-book.pdf",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "794"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 2425678,
+        "pageCount": 382,
+        "sha256": "dd825e5e8975ff148908a5d4b6c04e8ef9425bc60e5e3a49a25b9d4a6bfd7a89",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/bad-ideas-about-writing-794.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": null,
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS not permitted for Lycium origin on probe"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/2425678",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-802",
+      "bibliographicMetadata": {
+        "title": "Introduction to Game Theory: a Discovery Approach - 2nd Edition",
+        "contributors": "Jennifer Firkins Nordstrom - Author",
+        "copyrightYear": 2025,
+        "publisher": "Jennifer Firkins Nordstrom",
+        "isbn13": null,
+        "subject1": "Mathematics - Applied",
+        "subject2": null,
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY-SA 4.0",
+        "version": "4.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": true,
+        "evidenceType": "PDF front matter",
+        "evidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "catalogLabel": "Attribution-ShareAlike"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/introduction-to-game-theory-a-discovery-approach",
+        "directPdfUrl": "https://nordstrommath.com/IGT2ndEd.pdf",
+        "resolvedPdfUrl": "https://nordstrommath.com/IGT2ndEd.pdf",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "802"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 586344,
+        "pageCount": 121,
+        "sha256": "400b8bee36797ac484b05ec10582e1d4f6ba962553e16776075658eb63e742d4",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/introduction-to-game-theory-a-discovery-approach-2nd-edition-802.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": "*",
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS-permitted response; full body and PDF.js rendering unverified"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/586344",
+          "returnedBytes": 1024,
+          "acao": "*",
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-820",
+      "bibliographicMetadata": {
+        "title": "Biotechnology Foundations - 2nd Edition",
+        "contributors": "Jack O'Grady - Author",
+        "copyrightYear": 2013,
+        "publisher": "OpenStax CNX",
+        "isbn13": null,
+        "subject1": "Natural Sciences - Biology",
+        "subject2": null,
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY 4.0",
+        "version": "4.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": false,
+        "evidenceType": "PDF front matter",
+        "evidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "catalogLabel": "Attribution"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/biotechnology-foundations",
+        "directPdfUrl": "https://peachf.org/images/Science/BiotechnologyFoundationsOGrady.pdf",
+        "resolvedPdfUrl": "https://peachf.org/images/Science/BiotechnologyFoundationsOGrady.pdf",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "820"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 19949772,
+        "pageCount": 625,
+        "sha256": "319ed45eb4df074c6b9ec945f371c8063a055c62f005bc2402b2cebcd9e7c070",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/biotechnology-foundations-2nd-edition-820.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": null,
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS not permitted for Lycium origin on probe"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/19949772",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-842",
+      "bibliographicMetadata": {
+        "title": "Blueprints: Creating, Describing, and Implementing Designs for Larger-scale Software Projects - version 2.5",
+        "contributors": "Stephen Davies - Author",
+        "copyrightYear": 2024,
+        "publisher": "University of Mary Washington",
+        "isbn13": "9798331222161",
+        "subject1": "Computer Science",
+        "subject2": null,
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY-SA 4.0",
+        "version": "4.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": true,
+        "evidenceType": "PDF front matter",
+        "evidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "catalogLabel": "Attribution-ShareAlike"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/blueprints-creating-describing-and-implementing-designs-for-larger-scale-software-projects-davis",
+        "directPdfUrl": "https://stephendavies.org/blue.pdf",
+        "resolvedPdfUrl": "https://stephendavies.org/blue.pdf",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "842"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 11371450,
+        "pageCount": 322,
+        "sha256": "36047d137d02938986584b49b54b07b1cffa9918f03c52b5d9bc3508f6745504",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/blueprints-creating-describing-and-implementing-designs-for-large-842.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": null,
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS not permitted for Lycium origin on probe"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/11371450",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-843",
+      "bibliographicMetadata": {
+        "title": "A Cool Brisk Walk Through Discrete Mathematics - version 2.2",
+        "contributors": "Stephen Davies - Author",
+        "copyrightYear": 2023,
+        "publisher": "University of Mary Washington",
+        "isbn13": null,
+        "subject1": "Mathematics - Pure",
+        "subject2": null,
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY-SA 4.0",
+        "version": "4.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": true,
+        "evidenceType": "PDF front matter",
+        "evidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "catalogLabel": "Attribution-ShareAlike"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/a-cool-brisk-walkthrough-discrete-mathematics-davis",
+        "directPdfUrl": "https://stephendavies.org/brisk.pdf",
+        "resolvedPdfUrl": "https://stephendavies.org/brisk.pdf",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "843"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 1753103,
+        "pageCount": 254,
+        "sha256": "861eacfb7090f3b936893f03250c9a4aa2bf80b4c4e822d1f2992f0fe86321b6",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/a-cool-brisk-walk-through-discrete-mathematics-version-2-2-843.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": null,
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS not permitted for Lycium origin on probe"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/1753103",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-915",
+      "bibliographicMetadata": {
+        "title": "The Crystal Ball Instruction Manual - version 1.1 Volume One: Introduction to Data Science",
+        "contributors": "Stephen Davies - Author",
+        "copyrightYear": 2020,
+        "publisher": "University of Mary Washington",
+        "isbn13": "9781715320041",
+        "subject1": "Computer Science - Artificial Intelligence",
+        "subject2": "Computer Science",
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY-SA 4.0",
+        "version": "4.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": true,
+        "evidenceType": "PDF front matter",
+        "evidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "catalogLabel": "Attribution-ShareAlike"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/the-crystal-ball-instruction-manual-volume-one-introduction-to-data-science",
+        "directPdfUrl": "https://stephendavies.org/crystal1.pdf",
+        "resolvedPdfUrl": "https://stephendavies.org/crystal1.pdf",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "915"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 26375971,
+        "pageCount": 314,
+        "sha256": "7493eecbb43edbebe101c78c8ef59af0c9621bd315dad086721c414f4989f15c",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/the-crystal-ball-instruction-manual-version-1-1-volume-one-introd-915.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": null,
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS not permitted for Lycium origin on probe"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/26375971",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-927",
+      "bibliographicMetadata": {
+        "title": "Philosophical Ethics",
+        "contributors": "George W. Matthews - Author",
+        "copyrightYear": 2020,
+        "publisher": "George W. Matthews",
+        "isbn13": null,
+        "subject1": "Humanities - Philosophy",
+        "subject2": null,
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY-SA 4.0",
+        "version": "4.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": true,
+        "evidenceType": "PDF front matter",
+        "evidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "catalogLabel": "Attribution-ShareAlike"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/philosophical-ethics",
+        "directPdfUrl": "https://gwmatthews.github.io/ethics/ethics-guidebook.pdf",
+        "resolvedPdfUrl": "https://gwmatthews.github.io/ethics/ethics-guidebook.pdf",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "927"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 3059531,
+        "pageCount": 185,
+        "sha256": "2ec1dffaff2c41eeb577225bc3bad7d24894411c4e942f2d3470507017d99386",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/philosophical-ethics-927.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": "*",
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS-permitted response; full body and PDF.js rendering unverified"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/3059531",
+          "returnedBytes": 1024,
+          "acao": "*",
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-972",
+      "bibliographicMetadata": {
+        "title": "Foundations of Learning and Instructional Design Technology",
+        "contributors": "Richard E> West - Author",
+        "copyrightYear": 2018,
+        "publisher": "EdTech Books",
+        "isbn13": null,
+        "subject1": "Education - Curriculum & Instruction",
+        "subject2": null,
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY (version unspecified)",
+        "version": null,
+        "commercialRedistributionPermitted": true,
+        "shareAlike": false,
+        "evidenceType": "PDF front matter",
+        "evidence": "PDF front matter and OTL record; preserve any separately stated content exceptions.",
+        "licenseUrl": "https://creativecommons.org/licenses/by/unspecified)/",
+        "catalogLabel": "Attribution"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/foundations-of-learning-and-instructional-design-technology",
+        "directPdfUrl": "https://edtechbooks.s3.us-west-2.amazonaws.com/pdfs/3/_3.pdf",
+        "resolvedPdfUrl": "https://edtechbooks.s3.us-west-2.amazonaws.com/pdfs/3/_3.pdf",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "972"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 17123774,
+        "pageCount": 622,
+        "sha256": "8c23b1cc63745a5112220173b9332345a06ec81679825f052877e3dbbe1ae321",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/foundations-of-learning-and-instructional-design-technology-972.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": null,
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS not permitted for Lycium origin on probe"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/17123774",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-1011",
+      "bibliographicMetadata": {
+        "title": "Marine Ecology Notes - 2nd Edition",
+        "contributors": "Carsten F. Dormann - Author / Arne Schroeder - Author",
+        "copyrightYear": 2021,
+        "publisher": "Carsten Dormann and Arne Schroeder",
+        "isbn13": null,
+        "subject1": "Natural Sciences",
+        "subject2": null,
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY-SA (version unspecified)",
+        "version": null,
+        "commercialRedistributionPermitted": true,
+        "shareAlike": true,
+        "evidenceType": "official Open Textbook Library record",
+        "evidence": "PDF front matter and OTL record; preserve any separately stated content exceptions.",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/unspecified)/",
+        "catalogLabel": "Attribution-ShareAlike"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/marine-ecology-notes",
+        "directPdfUrl": "https://www.biom.uni-freiburg.de/mitarbeiter/dormann/marineecologynotes-compressed.pdf",
+        "resolvedPdfUrl": "https://www.biom.uni-freiburg.de/mitarbeiter/dormann/marineecologynotes-compressed.pdf",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "1011"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 8044791,
+        "pageCount": 192,
+        "sha256": "b7218477ac3804c603f2b8a832436608ca3e1aae39410ed7fab6ee609e5ac113",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/marine-ecology-notes-2nd-edition-1011.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": null,
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS not permitted for Lycium origin on probe"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/8044791",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-1044",
+      "bibliographicMetadata": {
+        "title": "Introduction to Statistical Thinking",
+        "contributors": "Benjamin Yakir - Author",
+        "copyrightYear": 2010,
+        "publisher": "Benjamin Yakir",
+        "isbn13": null,
+        "subject1": "Computer Science",
+        "subject2": "Mathematics - Applied",
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY 3.0",
+        "version": "3.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": false,
+        "evidenceType": "PDF front matter",
+        "evidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "catalogLabel": "Attribution"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/introduction-to-statistical-thinking",
+        "directPdfUrl": "https://eleuven.github.io/statthink/statthink.pdf",
+        "resolvedPdfUrl": "https://eleuven.github.io/statthink/statthink.pdf",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "1044"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 2376991,
+        "pageCount": 380,
+        "sha256": "612aefbdeb4f0f668efa5f554137ef6d2c42091a8f01356b63e5dca339215563",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/introduction-to-statistical-thinking-1044.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": "*",
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS-permitted response; full body and PDF.js rendering unverified"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/2376991",
+          "returnedBytes": 1024,
+          "acao": "*",
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-1224",
+      "bibliographicMetadata": {
+        "title": "Tea Time Linear Algebra Explorations in Mathematics - 2nd Edition",
+        "contributors": "Leon Q. Brin - Author",
+        "copyrightYear": 2022,
+        "publisher": "Leon Q. Brin",
+        "isbn13": null,
+        "subject1": "Mathematics - Algebra",
+        "subject2": "Mathematics - Pure",
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY-SA 4.0",
+        "version": "4.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": true,
+        "evidenceType": "PDF front matter",
+        "evidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "catalogLabel": "Attribution-ShareAlike"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/tea-time-linear-algebra-explorations-in-mathematics",
+        "directPdfUrl": "https://raw.githubusercontent.com/lqbrin/tea-time-linear/main/TeaTimeLinearAlgebra-edition02.pdf",
+        "resolvedPdfUrl": "https://raw.githubusercontent.com/lqbrin/tea-time-linear/main/TeaTimeLinearAlgebra-edition02.pdf",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "1224"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/octet-stream",
+        "bytes": 9945390,
+        "pageCount": 386,
+        "sha256": "5f3b3605090d78b64b0d3a1f7bfd38082dcb56b90fb492afcf0005a286c8c601",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/tea-time-linear-algebra-explorations-in-mathematics-2nd-edition-1224.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/octet-stream",
+          "acao": "*",
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS-permitted response; full body and PDF.js rendering unverified"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/9945390",
+          "returnedBytes": 1024,
+          "acao": "*",
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-1237",
+      "bibliographicMetadata": {
+        "title": "The Fundamentals of Healthcare Administration: Navigating Challenges and Coordinating Care",
+        "contributors": "Whitney N. Hamilton - Author / Dorothy J. Howell - Author / Melissa Jordan - Author",
+        "copyrightYear": 2021,
+        "publisher": "University of North Georgia Press",
+        "isbn13": "9781940771885",
+        "subject1": "Business - Management",
+        "subject2": "Medicine - Public Health",
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY-SA 4.0",
+        "version": "4.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": true,
+        "evidenceType": "PDF front matter",
+        "evidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "catalogLabel": "Attribution-ShareAlike"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/the-fundamentals-of-healthcare-administration-navigating-challenges-and-coordinating-care",
+        "directPdfUrl": "https://web.ung.edu/media/university-press/fundamentals-of-healthcare-administration.pdf?t=1661432340837",
+        "resolvedPdfUrl": "https://web.ung.edu/media/university-press/fundamentals-of-healthcare-administration.pdf?t=1661432340837",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "1237"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 16217707,
+        "pageCount": 344,
+        "sha256": "e2c4d25daeec4de0169e20a671999d65828fc3c905af54c3a0f5beb8c79c7b90",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/the-fundamentals-of-healthcare-administration-navigating-challeng-1237.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": null,
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS not permitted for Lycium origin on probe"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/16217707",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-1239",
+      "bibliographicMetadata": {
+        "title": "Overview of: Healthcare Compliance",
+        "contributors": "Sarah Godwin Brinson - Author / Lesley Clack - Author / Larecia Money Gill - Author / Laura Kim Gosa - Author",
+        "copyrightYear": 2021,
+        "publisher": "University of North Georgia Press",
+        "isbn13": "9781940771854",
+        "subject1": "Medicine - Public Health",
+        "subject2": null,
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY-SA 4.0",
+        "version": "4.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": true,
+        "evidenceType": "PDF front matter",
+        "evidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "catalogLabel": "Attribution-ShareAlike"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/overview-of-healthcare-compliance",
+        "directPdfUrl": "https://web.ung.edu/media/university-press/overview-of-healthcare-compliance.pdf?t=1661448716344",
+        "resolvedPdfUrl": "https://web.ung.edu/media/university-press/overview-of-healthcare-compliance.pdf?t=1661448716344",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "1239"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 5865737,
+        "pageCount": 132,
+        "sha256": "8a65e9bbdbde0099e5be7adfba5acf8c9fb2a12a3080c13a9befd7811ed5a021",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/overview-of-healthcare-compliance-1239.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": null,
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS not permitted for Lycium origin on probe"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/5865737",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-1240",
+      "bibliographicMetadata": {
+        "title": "Principles of Managerial Accounting",
+        "contributors": "Christine Jonick - Author",
+        "copyrightYear": 2017,
+        "publisher": "University of North Georgia Press",
+        "isbn13": "9781940771458",
+        "subject1": "Business - Accounting",
+        "subject2": null,
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY-SA 4.0",
+        "version": "4.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": true,
+        "evidenceType": "PDF front matter",
+        "evidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "catalogLabel": "Attribution-ShareAlike"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/principles-fo-managerial-accounting",
+        "directPdfUrl": "https://web.ung.edu/media/university-press/Principles%20of%20Managerial%20Accounting.pdf?t=1661449521181",
+        "resolvedPdfUrl": "https://web.ung.edu/media/university-press/Principles%20of%20Managerial%20Accounting.pdf?t=1661449521181",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "1240"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 3817028,
+        "pageCount": 126,
+        "sha256": "2da84c761a604accb2e89a8b895f6ba66370dcd7ca27cb96d3dd3f400d68c1ca",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/principles-of-managerial-accounting-1240.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": null,
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS not permitted for Lycium origin on probe"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/3817028",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-1241",
+      "bibliographicMetadata": {
+        "title": "Public Policy: Origins, Practice, and Analysis",
+        "contributors": "Kimberly Martin - Author / Keith E. Lee Jr. - Author / John Powell Hall - Author",
+        "copyrightYear": null,
+        "publisher": "University of North Georgia Press",
+        "isbn13": "9781940771830",
+        "subject1": "Social Sciences - Political Science",
+        "subject2": null,
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY-SA 4.0",
+        "version": "4.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": true,
+        "evidenceType": "PDF front matter",
+        "evidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "catalogLabel": "Attribution-ShareAlike"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/public-policy-origins-practice-and-analysis",
+        "directPdfUrl": "https://web.ung.edu/media/university-press/public-policy.pdf?t=1661449833017",
+        "resolvedPdfUrl": "https://web.ung.edu/media/university-press/public-policy.pdf?t=1661449833017",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "1241"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 7926624,
+        "pageCount": 146,
+        "sha256": "cd8e80b33535299c909246c0e5d652ad76a272d216568893ea9fa34485b110b5",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/public-policy-origins-practice-and-analysis-1241.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": null,
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS not permitted for Lycium origin on probe"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/7926624",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-1381",
+      "bibliographicMetadata": {
+        "title": "Producing Open Source Software: How to Run a Successful Free Software Project - 2nd Edition",
+        "contributors": "Karl Fogel - Author",
+        "copyrightYear": 2005,
+        "publisher": "Karl Fogel",
+        "isbn13": null,
+        "subject1": "Computer Science",
+        "subject2": null,
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY-SA 4.0",
+        "version": "4.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": true,
+        "evidenceType": "PDF front matter",
+        "evidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "catalogLabel": "Attribution-ShareAlike"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/producing-open-source-software-how-to-run-a-successful-free-software-project",
+        "directPdfUrl": "https://producingoss.com/en/producingoss-letter.pdf",
+        "resolvedPdfUrl": "https://producingoss.com/en/producingoss-letter.pdf",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "1381"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 1171593,
+        "pageCount": 233,
+        "sha256": "55c912bfb9412ec87f9af05e827865ebaa6adb6f20d928685eda559269568403",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/producing-open-source-software-how-to-run-a-successful-free-softw-1381.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": null,
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS not permitted for Lycium origin on probe"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/1171593",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-1414",
+      "bibliographicMetadata": {
+        "title": "Introduction to College Research",
+        "contributors": "Walter D Butler - Author / Aloha Sargent - Author / Kelsey Smith - Author",
+        "copyrightYear": 2021,
+        "publisher": "Academic Senate for California Community Colleges",
+        "isbn13": null,
+        "subject1": "Humanities - Literature, Rhetoric, and Poetry",
+        "subject2": null,
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY 4.0",
+        "version": "4.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": false,
+        "evidenceType": "PDF front matter",
+        "evidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "catalogLabel": "Attribution"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/introduction-to-college-research",
+        "directPdfUrl": "https://pressbooks.pub/app/uploads/sites/1163/2023/03/Introduction-to-College-Research-1677596378.pdf",
+        "resolvedPdfUrl": "https://pressbooks.pub/app/uploads/sites/1163/2023/03/Introduction-to-College-Research-1677596378.pdf",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "1414"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 7096556,
+        "pageCount": 231,
+        "sha256": "91fbe7aaac74289ae910a75ffe095720fb41f1dece69baca6561afbbfe1a102b",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/introduction-to-college-research-1414.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": null,
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS not permitted for Lycium origin on probe"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/7096556",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "otl-1706",
+      "bibliographicMetadata": {
+        "title": "The Crystal Ball Instruction Manual Volume Two: Foundations For Data Science",
+        "contributors": "Stephen Davies - Author",
+        "copyrightYear": 2020,
+        "publisher": "University of Mary Washington",
+        "isbn13": null,
+        "subject1": "Computer Science",
+        "subject2": "Mathematics",
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY-SA 4.0",
+        "version": "4.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": true,
+        "evidenceType": "PDF front matter",
+        "evidence": "Downloaded PDF front matter and exact OTL edition record.",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "catalogLabel": "Attribution-ShareAlike"
+      },
+      "provenance": {
+        "catalogRecordUrl": "https://open.umn.edu/opentextbooks/textbooks/the-crystal-ball-instruction-manual-volume-two-foundations-for-data-science",
+        "directPdfUrl": "https://stephendavies.org/crystal2.pdf",
+        "resolvedPdfUrl": "https://stephendavies.org/crystal2.pdf",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "catalogId": "1706"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 15206058,
+        "pageCount": 330,
+        "sha256": "1a473f6b57c32d6f47e55f8932b1cba32807cde764783dd8cb010cb5ca587f17",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/the-crystal-ball-instruction-manual-volume-two-foundations-for-da-1706.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": null,
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS not permitted for Lycium origin on probe"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/15206058",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "ia-lm_20220102",
+      "bibliographicMetadata": {
+        "title": "Light and Matter",
+        "contributors": "Benjamin Crowell",
+        "copyrightYear": null,
+        "publisher": "Internet Archive / source publisher",
+        "isbn13": null,
+        "subject1": "Physics",
+        "subject2": null,
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4.0",
+        "version": "4.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": true,
+        "evidenceType": "Internet Archive item metadata and acquired PDF",
+        "evidenceUrl": "https://archive.org/metadata/lm_20220102",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      "provenance": {
+        "catalogRecordUrl": null,
+        "directPdfUrl": "https://archive.org/download/lm_20220102/lm.pdf",
+        "resolvedPdfUrl": "https://ia800100.us.archive.org/27/items/lm_20220102/lm.pdf",
+        "provider": "Internet Archive authorized item download",
+        "catalogId": "lm_20220102",
+        "metadataUrl": "https://archive.org/metadata/lm_20220102"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 85937593,
+        "pageCount": 1062,
+        "sha256": "43bc4835b63fe4dca599fe14982596b54a261e4d01af9c23a48070ca88bde105",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/internet-archive/lm.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": null,
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS not permitted for Lycium origin on probe"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/85937593",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "ia-cnx-org-col11325",
+      "bibliographicMetadata": {
+        "title": "Sustainability: A Comprehensive Foundation",
+        "contributors": "Tom Theis and Jonathan Tomkin",
+        "copyrightYear": null,
+        "publisher": "Internet Archive / source publisher",
+        "isbn13": null,
+        "subject1": "Environmental Studies",
+        "subject2": null,
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY 4.0",
+        "identifier": "CC-BY-4.0",
+        "version": "4.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": false,
+        "evidenceType": "Internet Archive item metadata and acquired PDF",
+        "evidenceUrl": "https://archive.org/metadata/cnx-org-col11325",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "provenance": {
+        "catalogRecordUrl": null,
+        "directPdfUrl": "https://archive.org/download/cnx-org-col11325/sustainability-a-comprehensive-foundation.pdf",
+        "resolvedPdfUrl": "https://dn720001.ca.archive.org/0/items/cnx-org-col11325/sustainability-a-comprehensive-foundation.pdf",
+        "provider": "Internet Archive authorized item download",
+        "catalogId": "cnx-org-col11325",
+        "metadataUrl": "https://archive.org/metadata/cnx-org-col11325"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 99036671,
+        "pageCount": 922,
+        "sha256": "61cf4cccb11ead62dc04698cd84035a0bd806d6b10074d388b277957f1caab29",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/internet-archive/sustainability-a-comprehensive-foundation.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": null,
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS not permitted for Lycium origin on probe"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/99036671",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "ia-cnx-org-col10621",
+      "bibliographicMetadata": {
+        "title": "Programming Fundamentals: A Modular Structured Approach using C++",
+        "contributors": "Kenneth Leroy Busbee",
+        "copyrightYear": null,
+        "publisher": "Internet Archive / source publisher",
+        "isbn13": null,
+        "subject1": "Computer Science",
+        "subject2": null,
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY 3.0",
+        "identifier": "CC-BY-3.0",
+        "version": "3.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": false,
+        "evidenceType": "Internet Archive item metadata and acquired PDF",
+        "evidenceUrl": "https://archive.org/metadata/cnx-org-col10621",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/"
+      },
+      "provenance": {
+        "catalogRecordUrl": null,
+        "directPdfUrl": "https://archive.org/download/cnx-org-col10621/programming-fundamentals-a-modular-structured-approach.pdf",
+        "resolvedPdfUrl": "https://ia601406.us.archive.org/34/items/cnx-org-col10621/programming-fundamentals-a-modular-structured-approach.pdf",
+        "provider": "Internet Archive authorized item download",
+        "catalogId": "cnx-org-col10621",
+        "metadataUrl": "https://archive.org/metadata/cnx-org-col10621"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 3749034,
+        "pageCount": 444,
+        "sha256": "c3da05b92a473e2a889e4dbe13d0788118bb5fd29181b6530e080f66f71fb300",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/internet-archive/programming-fundamentals-a-modular-structured-approach.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": null,
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS not permitted for Lycium origin on probe"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/3749034",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    },
+    {
+      "publicationId": "ia-cnx-org-col10615",
+      "bibliographicMetadata": {
+        "title": "Fundamentals of Mathematics",
+        "contributors": "Denny Burzynski; Wade Ellis",
+        "copyrightYear": null,
+        "publisher": "Internet Archive / source publisher",
+        "isbn13": null,
+        "subject1": "Mathematics",
+        "subject2": null,
+        "recordType": "textbook"
+      },
+      "license": {
+        "label": "CC BY 2.0",
+        "identifier": "CC-BY-2.0",
+        "version": "2.0",
+        "commercialRedistributionPermitted": true,
+        "shareAlike": false,
+        "evidenceType": "Internet Archive item metadata and acquired PDF",
+        "evidenceUrl": "https://archive.org/metadata/cnx-org-col10615",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+      },
+      "provenance": {
+        "catalogRecordUrl": null,
+        "directPdfUrl": "https://archive.org/download/cnx-org-col10615/fundamentals-of-mathematics.pdf",
+        "resolvedPdfUrl": "https://dn720005.ca.archive.org/0/items/cnx-org-col10615/fundamentals-of-mathematics.pdf",
+        "provider": "Internet Archive authorized item download",
+        "catalogId": "cnx-org-col10615",
+        "metadataUrl": "https://archive.org/metadata/cnx-org-col10615"
+      },
+      "acquisition": {
+        "status": "complete",
+        "httpStatus": 200,
+        "contentType": "application/pdf",
+        "bytes": 13490161,
+        "pageCount": 1357,
+        "sha256": "44860c639c2569b032045121ffb9a28463d28f6b5e9591f70b50e71d632ab6b5",
+        "pdfSignatureVerified": true,
+        "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/internet-archive/fundamentals-of-mathematics.pdf"
+      },
+      "browserDelivery": {
+        "origin": "https://protheuslabs.github.io",
+        "fullGet": {
+          "status": 200,
+          "contentType": "application/pdf",
+          "acao": null,
+          "readBytesBeforeClose": 1024,
+          "classification": "CORS not permitted for Lycium origin on probe"
+        },
+        "rangeGet": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/13490161",
+          "returnedBytes": 1024,
+          "acao": null,
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        }
+      },
+      "libraryImport": {
+        "status": "not imported",
+        "reason": "Existing importer requires a Supabase service credential unavailable in this runtime."
+      }
+    }
+  ],
+  "acquiredButHeld": [
+    {
+      "publicationId": "otl-116",
+      "title": "Federal Rules of Evidence",
+      "catalogUrl": "https://open.umn.edu/opentextbooks/textbooks/federal-rules-of-evidence",
+      "pdfUrl": "https://www.cali.org/sites/default/files/FRE_LII_0.pdf",
+      "licenseObserved": "CC BY-NC-SA 2.5",
+      "bytes": 1850788,
+      "pageCount": 213,
+      "sha256": "08b86beeeee6918c4e2e9d45304908ca98197eeb119eea95e8b39243699506c1",
+      "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/federal-rules-of-evidence-116.pdf",
+      "reasonHeld": "CC BY-NC-SA 2.5; import only if Lycium use is determined to satisfy NonCommercial."
+    },
+    {
+      "publicationId": "otl-118",
+      "title": "Federal Rules of Civil Procedure",
+      "catalogUrl": "https://open.umn.edu/opentextbooks/textbooks/federal-rules-of-civil-procedure",
+      "pdfUrl": "https://www.cali.org/sites/default/files/FRCP_LII_0.pdf",
+      "licenseObserved": "CC BY-NC-SA 2.5",
+      "bytes": 3461487,
+      "pageCount": 482,
+      "sha256": "6b47fa7a734f70425057504b23c87aac58feba22cccbdfa76ed41d14e1173078",
+      "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/federal-rules-of-civil-procedure-118.pdf",
+      "reasonHeld": "CC BY-NC-SA 2.5; import only if Lycium use is determined to satisfy NonCommercial."
+    },
+    {
+      "publicationId": "otl-341",
+      "title": "Property Volume 1",
+      "catalogUrl": "https://open.umn.edu/opentextbooks/textbooks/property-volume-1",
+      "pdfUrl": "https://www.cali.org/sites/default/files/Property1_Turner_Dec2014.pdf",
+      "licenseObserved": "CC BY-NC-SA 3.0",
+      "bytes": 3652131,
+      "pageCount": 751,
+      "sha256": "5797dffdb191b670cec000cdf289122f837dfc3f5620be6341ace9cb8a04237b",
+      "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/property-volume-1-341.pdf",
+      "reasonHeld": "Third-party casebook excerpts have permission terms not established for republication."
+    },
+    {
+      "publicationId": "otl-342",
+      "title": "Property Volume 2",
+      "catalogUrl": "https://open.umn.edu/opentextbooks/textbooks/property-volume-2",
+      "pdfUrl": "https://www.cali.org/sites/default/files/Property2_Turner_Dec2014-ISBN.pdf",
+      "licenseObserved": "CC BY-NC-SA 3.0",
+      "bytes": 3387204,
+      "pageCount": 553,
+      "sha256": "8dd1ad843d925304d28549e80e7fa53d1df3e6b077e6104610fb44ddd3d50ec2",
+      "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/property-volume-2-342.pdf",
+      "reasonHeld": "Third-party casebook excerpts have permission terms not established for republication."
+    },
+    {
+      "publicationId": "otl-343",
+      "title": "The Law of Trusts",
+      "catalogUrl": "https://open.umn.edu/opentextbooks/textbooks/the-law-of-trusts",
+      "pdfUrl": "https://www.cali.org/sites/default/files/Trusts_Lewis_Dec2014-ISBN.pdf",
+      "licenseObserved": "CC BY-NC-SA 3.0",
+      "bytes": 2098978,
+      "pageCount": 396,
+      "sha256": "836300bcf7bac0cb46d1f5fb6df5db868f1184b5c354b8674b7a1c8f3d78db97",
+      "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/the-law-of-trusts-343.pdf",
+      "reasonHeld": "Third-party casebook excerpts have permission terms not established for republication."
+    },
+    {
+      "publicationId": "otl-1282",
+      "title": "A People’s History of Structural Racism in Academia: From A(dministration of Justice) to Z(oology)",
+      "catalogUrl": "https://open.umn.edu/opentextbooks/textbooks/a-people-s-history-of-structural-racism-in-academia-from-a-dministration-of-justice-to-z-oology",
+      "pdfUrl": "https://www.hancockcollege.edu/ccecho/documents/A%20Peoples%20History%20of%20Structural%20Racism%20in%20Academia%20From%20A%20to%20Z.pdf",
+      "licenseObserved": "Mixed CC BY / CC BY-ND",
+      "bytes": 1850539,
+      "pageCount": 260,
+      "sha256": "e66779bb0fd3f355abcd690c8f11141b896067f25fb9f29d7dedcda060ddbbc5",
+      "localArtifactPath": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/a-people-s-history-of-structural-racism-in-academia-from-a-dminis-1282.pdf",
+      "reasonHeld": "Mixed component rights include CC BY-ND; edition-wide republication scope unresolved."
+    }
+  ],
+  "failedAcquisitionAttempts": [
+    {
+      "catalogId": "210",
+      "title": "Linear Algebra, Theory And Applications",
+      "catalogUrl": "https://open.umn.edu/opentextbooks/textbooks/linear-algebra-theory-and-applications",
+      "pdfUrl": "https://www.saylor.org/site/wp-content/uploads/2012/02/Linear-Algebra-Kuttler-1-30-11-OTC.pdf",
+      "reasonCategory": "non-pdf",
+      "reason": "download is not PDF; signature b'<!doctype html>\\n'"
+    },
+    {
+      "catalogId": "249",
+      "title": "Deutsch im Blick - 2nd Edition",
+      "catalogUrl": "https://open.umn.edu/opentextbooks/textbooks/deutsch-im-blick",
+      "pdfUrl": "http://coerll.utexas.edu/dib/pdfs/DeutschImBlick-textbook.pdf",
+      "reasonCategory": "http-redirect",
+      "reason": "final URL is not HTTPS"
+    },
+    {
+      "catalogId": "328",
+      "title": "Signal Computing: Digital Signals in the Software Domain",
+      "catalogUrl": "https://open.umn.edu/opentextbooks/textbooks/signal-computing-digital-signals-in-the-software-domain",
+      "pdfUrl": "https://faculty.washington.edu/stiber/pubs/Signal-Computing/Signal%20Computing.pdf",
+      "reasonCategory": "http-403",
+      "reason": "HTTP Error 403: "
+    },
+    {
+      "catalogId": "352",
+      "title": "Computer Networking : Principles, Protocols and Practice",
+      "catalogUrl": "https://open.umn.edu/opentextbooks/textbooks/computer-networking-principles-protocols-and-practice",
+      "pdfUrl": "https://www.saylor.org/site/wp-content/uploads/2012/02/Computer-Networking-Principles-Bonaventure-1-30-31-OTC1.pdf",
+      "reasonCategory": "non-pdf",
+      "reason": "download is not PDF; signature b'<!doctype html>\\n'"
+    },
+    {
+      "catalogId": "356",
+      "title": "Education for a Digital World: Advice, Guidelines and Effective Practice from Around Globe",
+      "catalogUrl": "https://open.umn.edu/opentextbooks/textbooks/education-for-a-digital-world-advice-guidelines-and-effective-practice-from-around-globe",
+      "pdfUrl": "https://oasis.col.org/bitstream/handle/11599/52/Education_for_a_Digital_World.pdf?sequence=1&isAllowed=y",
+      "reasonCategory": "non-pdf",
+      "reason": "download is not PDF; signature b'<!DOCTYPE html><'"
+    },
+    {
+      "catalogId": "374",
+      "title": "Introduction to Art: Design, Context, and Meaning",
+      "catalogUrl": "https://open.umn.edu/opentextbooks/textbooks/introduction-to-art-design-context-and-meaning",
+      "pdfUrl": "https://web.ung.edu/media/university-press/Introduction%20to%20Art-082817.pdf?t=1510261341891",
+      "reasonCategory": "other",
+      "reason": "over 120 MB safety cap"
+    },
+    {
+      "catalogId": "161",
+      "title": "Operating Systems and Middleware: Supporting Controlled Interaction",
+      "catalogUrl": "https://open.umn.edu/opentextbooks/textbooks/operating-systems-and-middleware-supporting-controlled-interaction",
+      "pdfUrl": "https://ia902302.us.archive.org/27/items/osm-rev1.2/osm-rev1.2.pdf",
+      "reasonCategory": "timeout",
+      "reason": "<urlopen error timed out>"
+    },
+    {
+      "catalogId": "715",
+      "title": "Thermodynamics and Chemistry - Second Edition, V.10",
+      "catalogUrl": "https://open.umn.edu/opentextbooks/textbooks/thermodynamics-and-chemistry",
+      "pdfUrl": "https://upload.wikimedia.org/wikipedia/commons/7/7d/DeVoe%2C_Howard._%C2%ABThermodynamics_and_Chemistry%C2%BB.pdf?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+      "reasonCategory": "http-429",
+      "reason": "HTTP Error 429: Too Many Requests (015d12c)"
+    },
+    {
+      "catalogId": "752",
+      "title": "An Introduction to the Theory of Numbers",
+      "catalogUrl": "https://open.umn.edu/opentextbooks/textbooks/an-introduction-to-the-theory-of-numbers",
+      "pdfUrl": "http://www.trillia.com/dA/moser-number-us-one.pdf",
+      "reasonCategory": "http-redirect",
+      "reason": "final URL is not HTTPS"
+    },
+    {
+      "catalogId": "781",
+      "title": "Problem Solving in Teams and Groups - 2",
+      "catalogUrl": "https://open.umn.edu/opentextbooks/textbooks/problem-solving-in-teams-and-groups",
+      "pdfUrl": "https://kuscholarworks.ku.edu/bitstream/handle/1808/29447/Problem-Solving-in-Teams-and-Groups-FALL2022.pdf?sequence=9&isAllowed=y",
+      "reasonCategory": "non-pdf",
+      "reason": "download is not PDF; signature b'<!DOCTYPE html><'"
+    },
+    {
+      "catalogId": "868",
+      "title": "Technical Theatre Practicum - Version 1",
+      "catalogUrl": "https://open.umn.edu/opentextbooks/textbooks/technical-theatre-practicum-version-1-boltz",
+      "pdfUrl": "https://www.canyons.edu/_resources/documents/academics/onlineeducation/TechnicalTheatrePracticumV1.pdf",
+      "reasonCategory": "http-404",
+      "reason": "HTTP Error 404: Not Found"
+    },
+    {
+      "catalogId": "996",
+      "title": "Computer Science I - Version 1.3.7",
+      "catalogUrl": "https://open.umn.edu/opentextbooks/textbooks/computer-science-i",
+      "pdfUrl": "https://bitbucket.org/chrisbourke/computersciencei/raw/44fb9b39be3221dc02c1b5d0712f9b9f03260e46/ComputerScienceOne.pdf",
+      "reasonCategory": "http-410",
+      "reason": "HTTP Error 410: Gone"
+    },
+    {
+      "catalogId": "1121",
+      "title": "Evidence-based Software Engineering",
+      "catalogUrl": "https://open.umn.edu/opentextbooks/textbooks/evidence-based-software-engineering",
+      "pdfUrl": "http://knosof.co.uk/ESEUR/ESEUR.pdf",
+      "reasonCategory": "http-redirect",
+      "reason": "final URL is not HTTPS"
+    },
+    {
+      "catalogId": "1222",
+      "title": "Tort Law: Cases and Commentaries - 2nd Edition",
+      "catalogUrl": "https://open.umn.edu/opentextbooks/textbooks/tort-law-cases-and-commentaries",
+      "pdfUrl": "https://www.canlii.org/w/canlii/2021CanLIIDocs1859.pdf",
+      "reasonCategory": "http-403",
+      "reason": "HTTP Error 403: Forbidden"
+    },
+    {
+      "catalogId": "1232",
+      "title": "Basic Algebra with Applications - 6th Edition",
+      "catalogUrl": "https://open.umn.edu/opentextbooks/textbooks/basic-algebra-with-applications",
+      "pdfUrl": "http://melikamp.com/math/basic-algebra-text/basic-algebra-web.pdf",
+      "reasonCategory": "http-redirect",
+      "reason": "final URL is not HTTPS"
+    },
+    {
+      "catalogId": "1281",
+      "title": "Sexuality, the Self, and Society",
+      "catalogUrl": "https://open.umn.edu/opentextbooks/textbooks/sexuality-the-self-and-society",
+      "pdfUrl": "https://www.hancockcollege.edu/ccecho/documents/Sexuality%20the%20Self%20and%20Society.pdf",
+      "reasonCategory": "http-404",
+      "reason": "HTTP Error 404: Not Found"
+    },
+    {
+      "catalogId": "1310",
+      "title": "Analysis and Design of Elementary MOS Amplifier Stages",
+      "catalogUrl": "https://open.umn.edu/opentextbooks/textbooks/analysis-and-design-of-elementary-mos-amplifier-stages",
+      "pdfUrl": "https://github.com/bmurmann/Book-on-MOS-stages/blob/main/book/Analysis%20and%20Design%20of%20Elementary%20MOS%20Amplifier%20Stages.pdf",
+      "reasonCategory": "non-pdf",
+      "reason": "download is not PDF; signature b'\\n\\n\\n\\n  \\n\\n<!DOCTYP'"
+    },
+    {
+      "catalogId": "1331",
+      "title": "COMPUTATIONAL PHYSICS: A Practical Introduction to Computational Physics and Scientific Computing (using C++) - Second Edition",
+      "catalogUrl": "https://open.umn.edu/opentextbooks/textbooks/computational-physics-a-practical-introduction-to-computational-physics-and-scientific-computing-using-c",
+      "pdfUrl": "http://www.physics.ntua.gr/~konstant/ComputationalPhysics/C++/Book/ComputationalPhysicsKNA2ndEd.pdf",
+      "reasonCategory": "http-redirect",
+      "reason": "final URL is not HTTPS"
+    },
+    {
+      "catalogId": "1897",
+      "title": "Understanding the Whole Child: Prenatal Development through Adolescence",
+      "catalogUrl": "https://open.umn.edu/opentextbooks/textbooks/understanding-the-whole-child-prenatal-development-through-adolescence",
+      "pdfUrl": "https://www.ltcc.edu/campusresources/ece102understandingthewholechildoerbook.pdf",
+      "reasonCategory": "http-404",
+      "reason": "HTTP Error 404: Not Found"
+    },
+    {
+      "catalogId": "385",
+      "title": "Introductory Business Statistics",
+      "catalogUrl": "https://open.umn.edu/opentextbooks/textbooks/introductory-business-statistics",
+      "pdfUrl": "http://solr.bccampus.ca:8001/bcc/file/b98db368-2b3d-4f32-97d5-837719f2fcce/1/Introductory%20Business%20Statistics.pdf",
+      "reasonCategory": "timeout",
+      "reason": "<urlopen error timed out>"
+    },
+    {
+      "catalogId": "388",
+      "title": "Introducing Marketing",
+      "catalogUrl": "https://open.umn.edu/opentextbooks/textbooks/introducing-marketing",
+      "pdfUrl": "http://solr.bccampus.ca:8001/bcc/file/ddbe3343-9796-4801-a0cb-7af7b02e3191/1/Core%20Concepts%20of%20Marketing.pdf",
+      "reasonCategory": "timeout",
+      "reason": "<urlopen error timed out>"
+    }
+  ],
+  "deliveryProbeMethodology": {
+    "origin": "https://protheuslabs.github.io",
+    "rangeProbe": "Origin + Range bytes=0-1023; read <=1KB; compare observed Content-Range to local file size; close response.",
+    "fullGetProbe": "Origin GET without Range; read <=1KB; close response.",
+    "pdfJsRendering": "Not tested. CORS-compatible header probe is not a render claim.",
+    "acquisitionEligibility": "CORS/range results do not affect rights-cleared acquisition status."
+  },
+  "hostedImport": {
+    "status": "not imported",
+    "reason": "No Supabase service credential available for the existing importer. No bypass, direct database write, or credential request was made."
+  }
+}

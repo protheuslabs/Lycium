@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "resistor-color-code",
+  "tier": "simple-utility",
+  "referenceDoc": "docs/tools/metadata/resistor-color-code.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [],
+  "history": []
+}

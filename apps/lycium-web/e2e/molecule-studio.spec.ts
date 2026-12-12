@@ -59,6 +59,37 @@ test("submits a named structure with Enter, fits its target geometry, and undoes
   await expect(page.getByText("H2O", { exact: true })).toBeVisible();
 });
 
+test("toggles skeletal hydrogens and validation overlays while preserving the document", async ({ page }) => {
+  await page.goto(moleculePath);
+  await page.getByRole("button", { name: "Example" }).locator("xpath=..").getByRole("combobox").selectOption("water");
+  await expect(page.locator(".molecule-atom")).toHaveCount(3);
+  const hydrogenToggle = page.locator(".molecule-hydrogen-toggle");
+  await expect(hydrogenToggle).toHaveAttribute("aria-pressed", "true");
+  await hydrogenToggle.click();
+  await expect(hydrogenToggle).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator(".molecule-atom")).toHaveCount(1);
+  await expect(page.getByText("H2O", { exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Add lone electron pair" }).click();
+  const canvas = page.getByRole("application", { name: "Molecule construction canvas" });
+  const oxygen = canvas.locator(".molecule-atom").first();
+  await oxygen.click({ position: { x: 10, y: 10 } });
+  await expect(page.locator(".molecule-atom")).toHaveCount(1);
+
+  const validationToggle = page.locator(".molecule-validation-toggle");
+  await expect(validationToggle).toHaveAttribute("aria-pressed", "false");
+  await validationToggle.click();
+  await expect(validationToggle).toHaveAttribute("aria-pressed", "true");
+  await oxygen.click({ position: { x: 10, y: 10 } });
+  await expect(canvas.locator(".molecule-atom").first()).toHaveAttribute("data-validation", "inconsistent");
+  await expect(canvas.locator(".molecule-validation-overlay-ring")).toHaveCount(1);
+  await hydrogenToggle.click();
+  await expect(canvas.locator(".molecule-atom")).toHaveCount(3);
+  await expect(canvas.locator(".molecule-validation-overlay-ring")).toHaveCount(3);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByText("H2O", { exact: true })).toBeVisible();
+});
+
 test("renders curated single, double, and triple bonds with native SVG geometry", async ({ page }) => {
   await page.goto(moleculePath);
   const fixtures = resolve(process.cwd(), "../../docs/course-production/fixtures");

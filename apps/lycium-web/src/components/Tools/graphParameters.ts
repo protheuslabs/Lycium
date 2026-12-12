@@ -26,10 +26,34 @@ export function snapParameterValue(value: number, min: number, max: number, step
   return Math.max(min, Math.min(max, valueWithoutRoundingNoise));
 }
 
-/** Advance in step-sized increments, reflecting at each end without overshoot. */
-export function advanceAnimatedParameter(parameter: GraphParameter, position: number, delta: number): { position: number; value: number } {
+export type ParameterLoopMode = "bounce" | "loop" | "once";
+
+/** Advance in step-sized increments with bounce, wrap-around loop, or single-pass clamp. */
+export function advanceAnimatedParameter(
+  parameter: GraphParameter,
+  position: number,
+  delta: number,
+  loopMode: ParameterLoopMode = "bounce",
+): { position: number; value: number; finished?: boolean } {
   const steps = Math.floor((parameter.max - parameter.min) / parameter.step + 1e-10);
   if (!Number.isFinite(steps) || steps < 1 || steps > Number.MAX_SAFE_INTEGER || !Number.isFinite(delta)) return { position, value: parameter.value };
+  if (loopMode === "once") {
+    const clamped = Math.max(0, Math.min(steps, position + delta));
+    const finished = (delta > 0 && clamped >= steps) || (delta < 0 && clamped <= 0);
+    return {
+      position: clamped,
+      value: snapParameterValue(parameter.min + Math.round(clamped) * parameter.step, parameter.min, parameter.max, parameter.step),
+      finished,
+    };
+  }
+  if (loopMode === "loop") {
+    const cycle = steps + 1;
+    const next = ((position + delta) % cycle + cycle) % cycle;
+    return {
+      position: next,
+      value: snapParameterValue(parameter.min + Math.min(steps, Math.round(next)) * parameter.step, parameter.min, parameter.max, parameter.step),
+    };
+  }
   const period = 2 * steps;
   const next = ((position + delta) % period + period) % period;
   const reflected = next <= steps ? next : period - next;

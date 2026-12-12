@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "subscription-budget",
+  "tier": "simple-utility",
+  "referenceDoc": "docs/tools/metadata/subscription-budget.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [],
+  "history": []
+}

@@ -8,7 +8,8 @@ const node = { id: "node-1", edition_id: "edition-1", parent_node_id: null, stab
 const passage = { id: "passage-1", edition_id: "edition-1", content_node_id: "node-1", stable_anchor: "section-1", passage_text: "Atomic content is searchable.", source_page: 4, source_url: "https://example.test/book", attribution: "Test attribution", license, status: "published" };
 const asset = { id: "asset-1", edition_id: "edition-1", content_node_id: "node-1", asset_kind: "original-document", storage_bucket: "library-public", storage_path: "pub-1/edition-1/book.pdf", media_type: "application/pdf", content_sha256: "a".repeat(64), file_size_bytes: 1, attribution: "Test attribution", license, access_level: "public", status: "published" };
 
-function makeRepository() {
+function makeRepository(overrides: { asset?: unknown } = {}) {
+  const selectedAsset = overrides.asset ?? asset;
   const calls: Array<{ url: URL; init?: RequestInit }> = [];
   const fetcher: typeof fetch = vi.fn(async (input, init) => {
     const url = new URL(String(input)); calls.push({ url, init });
@@ -18,7 +19,7 @@ function makeRepository() {
     if (table === "library_editions") return Response.json([edition]);
     if (table === "library_content_nodes") return Response.json(url.searchParams.get("select")?.includes(",blocks") ? [node] : [{ ...node, blocks: undefined }]);
     if (table === "library_passages") return Response.json(url.searchParams.get("id") === "eq.passage-1" ? [passage] : []);
-    if (table === "library_assets") return Response.json([asset]);
+    if (table === "library_assets") return Response.json([selectedAsset]);
     return Response.json([]);
   });
   return { repository: createSupabaseLibraryRepository({ url: "https://project.supabase.co", publishableKey: "sb_publishable_test", fetcher }), calls };
@@ -35,6 +36,16 @@ describe("Supabase Library repository", () => {
     expect(editions[0]?.originalDocumentPath).toBe("supabase:library-public/pub-1/edition-1/book.pdf");
     expect(editions[0]?.content[0]?.sourcePage).toBe(12);
     expect(editions[0]?.assets).toHaveLength(1);
+  });
+
+  it("maps an external original PDF to its source URL without inventing a Storage path", async () => {
+    const sourceUrl = "https://example.test/book.pdf";
+    const { repository } = makeRepository({
+      asset: { ...asset, storage_bucket: null, storage_path: null, external_url: sourceUrl, file_size_bytes: 1234 },
+    });
+    const editions = await repository.listEditions("pub-1");
+    expect(editions[0]?.originalDocumentPath).toBe(sourceUrl);
+    expect(editions[0]?.externalSource).toMatchObject({ url: sourceUrl, format: "pdf", fileSizeBytes: 1234 });
   });
 
   it("batches edition, node, and asset reads across a publication catalog", async () => {

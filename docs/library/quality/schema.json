@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LyciumProductQualityProfile",
+  "type": "object",
+  "required": ["schemaVersion", "productId", "productType", "tier", "referenceDoc", "status", "capabilities", "current", "findings", "history"],
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "1.0.0" },
+    "productId": { "type": "string", "minLength": 1 },
+    "productType": { "type": "string", "enum": ["tool", "application-subsystem"] },
+    "tier": { "type": "string", "enum": ["simple-utility", "advanced-utility", "studio", "flagship-studio", "flagship-application"] },
+    "referenceDoc": { "type": "string", "pattern": "^docs/.+\\.md$" },
+    "status": { "type": "string", "enum": ["unevaluated", "evaluated", "stale"] },
+    "capabilities": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+    "current": { "anyOf": [{ "$ref": "#/$defs/snapshot" }, { "type": "null" }] },
+    "findings": { "type": "array", "items": { "$ref": "#/$defs/finding" } },
+    "history": { "type": "array", "items": { "$ref": "#/$defs/snapshot" } }
+  },
+  "$defs": {
+    "snapshot": {
+      "type": "object",
+      "required": ["evaluatedAt", "evaluator", "confidence", "rubricVersion", "commitSha", "toolVersion", "overallScore", "dimensions"],
+      "properties": {
+        "evaluatedAt": { "type": "string" },
+        "evaluator": { "type": "string", "minLength": 1 },
+        "confidence": { "type": "string", "enum": ["low", "medium", "high"] },
+        "rubricVersion": { "type": "string", "minLength": 1 },
+        "commitSha": { "type": "string", "minLength": 1 },
+        "toolVersion": { "type": ["string", "null"] },
+        "overallScore": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+        "dimensions": { "type": "object", "additionalProperties": { "type": "object", "required": ["applicable", "score", "evidence"], "properties": { "applicable": { "type": "boolean" }, "score": { "type": ["number", "null"], "minimum": 0, "maximum": 100 }, "evidence": { "type": "array", "items": { "type": "string" } } } } }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "required": ["id", "capabilityId", "title", "severity", "effort", "affectedDimensions", "status", "evidence", "createdAt", "updatedAt"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "capabilityId": { "type": "string", "minLength": 1 },
+        "title": { "type": "string", "minLength": 1 },
+        "severity": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+        "effort": { "type": "string", "enum": ["xs", "s", "m", "l", "xl"] },
+        "affectedDimensions": { "type": "array", "items": { "type": "string" } },
+        "status": { "type": "string", "enum": ["open", "resolved", "deferred", "rejected"] },
+        "evidence": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" },
+        "resolvedInCommit": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

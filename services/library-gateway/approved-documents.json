@@ -1,0 +1,86 @@
+{
+  "manifestVersion": "1.0.0",
+  "approvalPolicy": "This file is a fixed local allowlist. The service accepts no user-supplied torrent identifiers, magnets, torrent files, or source URLs.",
+  "documents": [
+    {
+      "id": "openstax-intro-stats",
+      "title": "Introductory Statistics",
+      "edition": "2013 OER edition",
+      "creator": "OpenStax / Rice University",
+      "archiveIdentifier": "introductory-statistics-op-i-6t-ai-7e",
+      "torrentUrl": "https://archive.org/download/introductory-statistics-op-i-6t-ai-7e/introductory-statistics-op-i-6t-ai-7e_archive.torrent",
+      "fileName": "IntroductoryStatistics-OP_i6tAI7e.pdf",
+      "expectedFileBytes": 26571083,
+      "authorization": {
+        "basis": "CC BY 4.0",
+        "evidenceUrl": "https://archive.org/metadata/introductory-statistics-op-i-6t-ai-7e",
+        "evidence": "Internet Archive item metadata records CC BY 4.0; exact PDF license statement and hash must be confirmed by retrieval before reuse. Attribution required; inspect third-party notices."
+      },
+      "directHttpUrl": "https://archive.org/download/introductory-statistics-op-i-6t-ai-7e/IntroductoryStatistics-OP_i6tAI7e.pdf"
+    },
+    {
+      "id": "granville-calculus-1904",
+      "title": "Elements of the Differential and Integral Calculus",
+      "edition": "1904 edition",
+      "creator": "William Anthony Granville; Percey Franklyn Smith",
+      "archiveIdentifier": "elementsdiffere01smitgoog",
+      "torrentUrl": "https://archive.org/download/elementsdiffere01smitgoog/elementsdiffere01smitgoog_archive.torrent",
+      "fileName": "elementsdiffere01smitgoog.pdf",
+      "expectedFileBytes": 10257021,
+      "authorization": {
+        "basis": "Public domain in the United States based on documented US publication before 1931",
+        "evidenceUrl": "https://archive.org/metadata/elementsdiffere01smitgoog",
+        "evidence": "Internet Archive metadata gives 1904 and Ginn & Company. US Copyright Office states US-published works before January 1, 1931 are public domain. Confirm title-page imprint during acquisition."
+      },
+      "directHttpUrl": "https://archive.org/download/elementsdiffere01smitgoog/elementsdiffere01smitgoog.pdf"
+    },
+    {
+      "id": "higgins-physics-1909",
+      "title": "Simple Experiments in Physics",
+      "edition": "1909 edition",
+      "creator": "Lothrop Davis Higgins",
+      "archiveIdentifier": "simpleexperimen00higggoog",
+      "torrentUrl": "https://archive.org/download/simpleexperimen00higggoog/simpleexperimen00higggoog_archive.torrent",
+      "fileName": "simpleexperimen00higggoog.pdf",
+      "expectedFileBytes": 1910122,
+      "authorization": {
+        "basis": "Public domain in the United States based on documented US publication before 1931",
+        "evidenceUrl": "https://archive.org/metadata/simpleexperimen00higggoog",
+        "evidence": "Internet Archive metadata gives 1909 and Ginn & Co. US Copyright Office states US-published works before January 1, 1931 are public domain. Confirm title-page imprint during acquisition."
+      },
+      "directHttpUrl": "https://archive.org/download/simpleexperimen00higggoog/simpleexperimen00higggoog.pdf"
+    },
+    {
+      "id": "osborne-calculus-1906",
+      "title": "Differential and Integral Calculus, with Examples and Applications",
+      "edition": "1906 edition",
+      "creator": "George A. Osborne",
+      "archiveIdentifier": "cu31924015990108",
+      "torrentUrl": "https://archive.org/download/cu31924015990108/cu31924015990108_archive.torrent",
+      "fileName": "cu31924015990108.pdf",
+      "expectedFileBytes": 7333583,
+      "authorization": {
+        "basis": "Public domain in the United States based on documented US publication before 1931",
+        "evidenceUrl": "https://archive.org/metadata/cu31924015990108",
+        "evidence": "Internet Archive metadata gives 1906 and Boston, D. C. Heath. US Copyright Office states US-published works before January 1, 1931 are public domain. Confirm title-page imprint during acquisition."
+      },
+      "directHttpUrl": "https://archive.org/download/cu31924015990108/cu31924015990108.pdf"
+    },
+    {
+      "id": "march-wolff-calculus-1917",
+      "title": "Calculus",
+      "edition": "1917 edition",
+      "creator": "Herman W. March; Henry C. Wolff",
+      "archiveIdentifier": "calculus01wolfgoog",
+      "torrentUrl": "https://archive.org/download/calculus01wolfgoog/calculus01wolfgoog_archive.torrent",
+      "fileName": "calculus01wolfgoog.pdf",
+      "expectedFileBytes": 5414949,
+      "authorization": {
+        "basis": "Public domain in the United States based on documented US publication before 1931",
+        "evidenceUrl": "https://archive.org/metadata/calculus01wolfgoog",
+        "evidence": "Internet Archive metadata gives 1917 and New York, McGraw-Hill. US Copyright Office states US-published works before January 1, 1931 are public domain. Confirm title-page imprint during acquisition."
+      },
+      "directHttpUrl": "https://archive.org/download/calculus01wolfgoog/calculus01wolfgoog.pdf"
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createParticleDocument, parseParticleDocument, PARTICLE_PRESETS } from "./particleModel";
 import { advanceParticleSimulation, initializeParticleSimulation, particleKineticEnergy, particleMeasurements, particleMomentum, resizeParticleContainer, setParticleDivider, setParticleTemperature } from "./particlePhysics";
+import { appendParticleHistorySample } from "./ParticleMeasurementChart";
 
 const close = (a:number,b:number,tolerance=1e-8)=>expect(Math.abs(a-b)).toBeLessThanOrEqual(tolerance);
 
@@ -74,5 +75,17 @@ describe("Particle Studio document and deterministic physics",()=>{
     for(let i=0;i<600;i++)state=advanceParticleSimulation(state,1);
     expect(state.particles).toHaveLength(110);
     expect(state.particles.every(p=>[p.x,p.y,p.vx,p.vy].every(Number.isFinite)&&p.x>=p.radius&&p.x<=state.width-p.radius&&p.y>=p.radius&&p.y<=state.height-p.radius)).toBe(true);
+  });
+
+  it("maintains a bounded non-duplicating measurement history buffer",()=>{
+    let samples = appendParticleHistorySample([], { elapsed: 0, pressure2D: 0, kineticTemperature: 3, meanSpeed: 2, totalKineticEnergy: 100, numberDensity: 0.01 }, 3);
+    samples = appendParticleHistorySample(samples, { elapsed: 0, pressure2D: 0.1, kineticTemperature: 3, meanSpeed: 2, totalKineticEnergy: 100, numberDensity: 0.01 }, 3);
+    expect(samples).toHaveLength(1);
+    expect(samples[0]!.pressure2D).toBe(0.1);
+    samples = appendParticleHistorySample(samples, { elapsed: 1, pressure2D: 0.2, kineticTemperature: 3, meanSpeed: 2, totalKineticEnergy: 100, numberDensity: 0.01 }, 3);
+    samples = appendParticleHistorySample(samples, { elapsed: 2, pressure2D: 0.3, kineticTemperature: 3, meanSpeed: 2, totalKineticEnergy: 100, numberDensity: 0.01 }, 3);
+    samples = appendParticleHistorySample(samples, { elapsed: 3, pressure2D: 0.4, kineticTemperature: 3, meanSpeed: 2, totalKineticEnergy: 100, numberDensity: 0.01 }, 3);
+    expect(samples).toHaveLength(3);
+    expect(samples.map(s => s.elapsed)).toEqual([1, 2, 3]);
   });
 });

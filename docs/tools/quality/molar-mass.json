@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "molar-mass",
+  "tier": "simple-utility",
+  "referenceDoc": "docs/tools/metadata/molar-mass.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [],
+  "history": []
+}

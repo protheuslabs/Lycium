@@ -1,11 +1,14 @@
 "use client";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { AlarmClock, AudioLines, BarChart3, Check, CloudRain, Coffee, Droplets, ExternalLink, Flame, Headphones, ListTodo, Maximize2, Minimize2, Pause, Play, RotateCcw, Settings2, SkipForward, Timer, Trees, Volume2, VolumeX, Waves, Wind, Zap } from "lucide-react";
+import { AlarmClock, AudioLines, BarChart3, Check, CloudRain, Coffee, Droplets, Eye, EyeOff, Flame, Headphones, ListTodo, Maximize2, Minimize2, Palette, Pause, Play, RotateCcw, Settings2, SkipForward, Timer, Trees, Volume2, VolumeX, Waves, Wind, Zap } from "lucide-react";
+import "./pomodoro.css";
 import { completePomodoroPhase, DEFAULT_FOCUS_STATE, focusRemaining, getPomodoroSnapshot, subscribePomodoro, todayFocusSeconds, updatePomodoro } from "./pomodoroStore";
 import type { FocusMode, FocusPhase, PomodoroState } from "./pomodoroStore";
 import { AMBIENT_NOISE_COLORS, generateAmbientNoise, saveAmbientPreset, setAmbientLevel, stopAmbientMix } from "./ambientSoundModel";
 import { DATAMIND_EMBED_ORIGIN, parseDataMindStateMessage } from "./studyRadioModel";
 import type { StudyRadioPlaybackState } from "./studyRadioModel";
+import { DEFAULT_SOUND_PREFS, loadSoundPrefs, playAlarmSound, playTickSound, saveSoundPrefs, startAmbientSound, stopAmbientSound, type AmbientSoundKind, type PomodoroSoundId, type PomodoroSoundPrefs } from "./pomodoroSounds";
+import "./studyRadio.css";
 
 function useFocusState() {
   const state = useSyncExternalStore(subscribePomodoro, getPomodoroSnapshot, () => DEFAULT_FOCUS_STATE);
@@ -19,15 +22,66 @@ const phaseName = (phase: FocusPhase) => phase === "focus" ? "Focus" : phase ===
 let focusSoundContext: AudioContext | null = null;
 export function PomodoroTimerUtility() {
   const { state, now } = useFocusState();
-  const [settings, setSettings] = useState(false), [draft, setDraft] = useState("");
+  const [panel, setPanel] = useState<"none" | "settings" | "appearance" | "stats">("none");
+  const [minimal, setMinimal] = useState(false);
+  const [clockStyle, setClockStyle] = useState<"digital" | "flip">("digital");
+  const [soundPrefs, setSoundPrefs] = useState<PomodoroSoundPrefs>(DEFAULT_SOUND_PREFS);
+  useEffect(() => { setSoundPrefs(loadSoundPrefs()); }, []);
+  const updateSoundPrefs = (patch: Partial<PomodoroSoundPrefs>) => {
+    setSoundPrefs(curr => { const next = { ...curr, ...patch }; saveSoundPrefs(next); return next; });
+  };
+  const [activeTaskId, setActiveTaskId] = useState<string | null>(null);
+  const [draft, setDraft] = useState("");
   const appRef=useRef<HTMLElement>(null);
   const [fullscreen,setFullscreen]=useState(false);
   useEffect(()=>{const sync=()=>setFullscreen(document.fullscreenElement===appRef.current);const escape=(event:KeyboardEvent)=>{if(event.key==="Escape"&&document.fullscreenElement===appRef.current)void document.exitFullscreen();};document.addEventListener("fullscreenchange",sync);document.addEventListener("keydown",escape);return()=>{document.removeEventListener("fullscreenchange",sync);document.removeEventListener("keydown",escape);};},[]);
   const remaining = focusRemaining(state, now);
   const modeLabel = state.mode === "pomodoro" ? phaseName(state.phase) : state.mode === "flow" ? "Flowmodoro" : state.mode === "stopwatch" ? "Stopwatch" : "Countdown";
+  useEffect(() => {
+    if (!state.running || !soundPrefs.tickingEnabled) return;
+    const id = window.setInterval(() => playTickSound(soundPrefs.volume), 1000);
+    return () => window.clearInterval(id);
+  }, [state.running, soundPrefs.tickingEnabled, soundPrefs.volume]);
+  useEffect(() => {
+    if (!state.running) return;
+    const prev = document.title;
+    document.title = `${clock(remaining)} · ${modeLabel} — Lycium`;
+    return () => { document.title = prev; };
+  }, [state.running, remaining, modeLabel]);
+  const activeTask = state.tasks.find(item => item.id === activeTaskId && !item.done) ?? state.tasks.find(item => !item.done);
+  const todayMin = Math.floor(todayFocusSeconds(state.sessions, now) / 60);
+  const goalPct = Math.min(100, Math.round((todayMin / Math.max(1, state.dailyGoal)) * 100));
+  const totalPhaseSec = state.mode === "pomodoro" ? state.durations[state.phase] * 60 : state.mode === "countdown" ? state.countdownMinutes * 60 : 0;
+  const ringProgress = totalPhaseSec > 0 ? Math.max(0, Math.min(1, remaining / totalPhaseSec)) : 1;
+  const [activeAudio, setActiveAudio] = useState<string | null>(null);
+  const toggleFocusAudio = (kind: string) => {
+    if (activeAudio === kind) {
+      stopAmbientSound();
+      setActiveAudio(null);
+      return;
+    }
+    window.dispatchEvent(new Event("lycium:focus-audio-unlock"));
+    if (kind === "radio") {
+      stopAmbientSound();
+      window.dispatchEvent(new Event("lycium:radio-open"));
+    } else {
+      startAmbientSound(kind as AmbientSoundKind, soundPrefs.volume);
+    }
+    setActiveAudio(kind);
+  };
   const toggle = () => {
     const now=Date.now();
-    if(!state.running){if(state.sound)window.dispatchEvent(new Event("lycium:focus-audio-unlock"));update({running:true,anchor:now});return;}
+    if(!state.running){
+      if(state.sound && !soundPrefs.tickingEnabled){
+        window.dispatchEvent(new Event("lycium:focus-audio-unlock"));
+        [0, 1000, 2000, 3000].forEach((delay, idx) => {
+          const factor = [1, 0.7, 0.45, 0.25][idx] ?? 0.25;
+          window.setTimeout(() => playTickSound(soundPrefs.volume * factor), delay);
+        });
+      }
+      update({running:true,anchor:now});
+      return;
+    }
     const elapsed=state.elapsed+Math.floor((now-state.anchor)/1000);
     if(state.mode==="flow"||state.mode==="stopwatch"){
       const task=state.tasks.find(item=>!item.done);
@@ -40,29 +94,135 @@ export function PomodoroTimerUtility() {
   const skip = () => update({ phase: state.phase === "focus" ? (state.completedInCycle + 1) % state.cycleLength === 0 ? "long" : "short" : "focus", running: false, elapsed: 0, anchor: 0 });
   const addTask = () => { const title = draft.trim(); if (!title) return; update({ tasks: [...state.tasks, { id: `${Date.now()}`, title, done: false, estimate: 1, completed: 0 }] }); setDraft(""); };
   const setDuration = (phase: FocusPhase, value: number) => update({ durations: { ...state.durations, [phase]: Math.min(180, Math.max(1, value || 1)) } });
-  return <section ref={appRef} className={`pomodoro-app pomodoro-theme-${state.theme.toLowerCase()}${fullscreen?" is-immersive":""}`} aria-label="Focus timer">
-    <label className="pomodoro-theme-picker">Design concept<select value={state.theme} onChange={event=>update({theme:event.target.value as PomodoroState["theme"]})}><option>Oxford</option><option>Forest</option><option>Plum</option></select></label>
-    <div className="pomodoro-focus-panel"><header><span><Timer size={16}/> {modeLabel}</span><div><button type="button" aria-label="Session statistics" title="Focus history" onClick={()=>appRef.current?.querySelector(".focus-history")?.scrollIntoView({behavior:"smooth",block:"nearest"})}><BarChart3 size={15}/></button><button type="button" aria-label="Timer settings" onClick={()=>setSettings(!settings)}><Settings2 size={15}/></button><button type="button" aria-label={fullscreen?"Exit immersive focus":"Enter immersive focus"} title={fullscreen?"Exit immersive focus":"Enter immersive focus"} onClick={()=>{if(!document.fullscreenElement)void appRef.current?.requestFullscreen();else void document.exitFullscreen();}}>{fullscreen?<Minimize2 size={15}/>:<Maximize2 size={15}/>}</button></div></header>
-      <div className="pomodoro-clock-panel"><div className="pomodoro-mode-tabs" role="group" aria-label="Timer mode"><button type="button" aria-pressed={state.mode==="pomodoro"} onClick={()=>selectMode("pomodoro")}>Pomodoro</button><button type="button" aria-pressed={state.mode==="flow"} onClick={()=>selectMode("flow")}>Flow</button><button type="button" aria-pressed={state.mode==="stopwatch"} onClick={()=>selectMode("stopwatch")}>Stopwatch</button><button type="button" aria-pressed={state.mode==="countdown"} onClick={()=>selectMode("countdown")}>Countdown</button></div>
-        {state.mode==="pomodoro"&&<div className="pomodoro-mode-tabs pomodoro-phase-tabs" role="group" aria-label="Session type">{(["focus","short","long"] as const).map(phase=><button type="button" key={phase} aria-pressed={state.phase===phase} onClick={()=>update({phase,running:false,elapsed:0,anchor:0})}>{phaseName(phase)}</button>)}</div>}
-        <div className="pomodoro-clock" role="timer" aria-label={`${clock(remaining)} ${state.mode==="flow"||state.mode==="stopwatch"?"elapsed":"remaining"}`}>{clock(remaining)}</div>
-        {state.mode === "pomodoro" && <><div className="pomodoro-cycle" aria-label={`Session ${state.completedInCycle+1} of ${state.cycleLength}`}>{Array.from({length:state.cycleLength},(_,i)=><span key={i} className={i<state.completedInCycle?"is-complete":i===state.completedInCycle?"is-current":""}/>)}</div><div className="pomodoro-session-label">SESSION {state.completedInCycle+1} OF {state.cycleLength}</div></>}
-        {state.mode === "countdown" && <label className="focus-countdown-length">Minutes<input type="number" min="1" max="180" value={state.countdownMinutes} onChange={event=>update({countdownMinutes:Math.min(180,Math.max(1,Number(event.target.value)||1))})}/></label>}
-        <div className="pomodoro-controls"><button className="pomodoro-start" type="button" onClick={toggle}>{state.running?<><Pause size={16}/> PAUSE</>:<><Play size={16} fill="currentColor"/> START</>}</button><button type="button" aria-label="Reset timer" onClick={reset}><RotateCcw size={16}/></button>{state.mode==="pomodoro"&&<button type="button" aria-label="Skip timer phase" onClick={skip}><SkipForward size={16}/></button>}</div>
+  return <section ref={appRef} className={`pomodoro-flagship theme-${state.theme.toLowerCase()}${fullscreen?" is-immersive":""}`} aria-label="Focus timer">
+    <header className="pomo-topbar">
+      <span className="pomo-brand"><Timer size={16}/> Focus</span>
+      <div className="pomo-top-actions">
+        <button type="button" className="pomo-icon-btn" aria-label="Session statistics" aria-pressed={panel==="stats"} title="Statistics" onClick={()=>setPanel(p=>p==="stats"?"none":"stats")}><BarChart3 size={15}/></button>
+        <button type="button" className="pomo-icon-btn" aria-label="Appearance" aria-pressed={panel==="appearance"} title="Appearance" onClick={()=>setPanel(p=>p==="appearance"?"none":"appearance")}><Palette size={15}/></button>
+        <button type="button" className="pomo-icon-btn" aria-label="Timer settings" aria-pressed={panel==="settings"} title="Settings" onClick={()=>setPanel(p=>p==="settings"?"none":"settings")}><Settings2 size={15}/></button>
+        <button type="button" className="pomo-icon-btn" aria-label={minimal?"Show tasks":"Minimal focus mode"} aria-pressed={minimal} title={minimal?"Show tasks":"Minimal focus mode"} onClick={()=>setMinimal(v=>!v)}>{minimal?<Eye size={15}/>:<EyeOff size={15}/>}</button>
+        <button type="button" className="pomo-icon-btn" aria-label={fullscreen?"Exit immersive focus":"Enter immersive focus"} title={fullscreen?"Exit immersive focus":"Enter immersive focus"} onClick={()=>{if(!document.fullscreenElement)void appRef.current?.requestFullscreen();else void document.exitFullscreen();}}>{fullscreen?<Minimize2 size={15}/>:<Maximize2 size={15}/>}</button>
       </div>
-      {settings&&<div className="pomodoro-settings"><h3>Focus settings</h3>{(["focus","short","long"] as const).map(item=><label key={item}>{phaseName(item)} (min)<input type="number" min="1" max="180" value={state.durations[item]} onChange={event=>setDuration(item,Number(event.target.value))}/></label>)}<label>Sessions per cycle<input type="number" min="2" max="12" value={state.cycleLength} onChange={event=>update({cycleLength:Math.min(12,Math.max(2,Number(event.target.value)||2)),completedInCycle:0})}/></label><label>Daily focus goal (min)<input type="number" min="1" value={state.dailyGoal} onChange={event=>update({dailyGoal:Math.max(1,Number(event.target.value)||1)})}/></label><label className="focus-setting-check"><input type="checkbox" checked={state.autoStartBreaks} onChange={event=>update({autoStartBreaks:event.target.checked})}/> Auto start breaks</label><label className="focus-setting-check"><input type="checkbox" checked={state.autoStartFocus} onChange={event=>update({autoStartFocus:event.target.checked})}/> Auto start focus</label><label className="focus-setting-check"><input type="checkbox" checked={state.sound} onChange={event=>update({sound:event.target.checked})}/> Completion sound</label><label className="focus-setting-check"><input type="checkbox" checked={state.notifications} onChange={event=>{update({notifications:event.target.checked});if(event.target.checked&&"Notification" in window&&Notification.permission==="default")void Notification.requestPermission();}}/> Notifications</label></div>}
-      <div className="pomodoro-current-task"><span>CURRENT TASK</span><strong>{state.tasks.find(item=>!item.done)?.title??"Choose a task to focus on"}</strong></div>
-      <div className="pomodoro-task-heading"><strong><ListTodo size={16}/> Tasks</strong><span>{state.tasks.length} tasks</span></div>
-      <div className="pomodoro-task-list">{state.tasks.map(task=><div className="pomodoro-task" key={task.id}><button type="button" className={task.done?"is-done":""} aria-label={`${task.done?"Reopen":"Complete"} ${task.title}`} onClick={()=>update({tasks:state.tasks.map(item=>item.id===task.id?{...item,done:!item.done}:item)})}>{task.done?<Check size={15}/>:<span/>}</button><span className={task.done?"is-done":""}>{task.title}</span><div><small>{task.completed} / {task.estimate}</small><button type="button" aria-label={`Increase sessions for ${task.title}`} onClick={()=>update({tasks:state.tasks.map(item=>item.id===task.id?{...item,estimate:item.estimate+1}:item)})}>⋮</button><button type="button" aria-label={`Remove ${task.title}`} onClick={()=>update({tasks:state.tasks.filter(item=>item.id!==task.id)})}>×</button></div></div>)}<form className="pomodoro-add-task" onSubmit={event=>{event.preventDefault();addTask();}}><input aria-label="New task" placeholder="Add a task for this focus session" value={draft} onChange={event=>setDraft(event.target.value)}/><button type="submit">＋ Add task</button></form></div>
-      <div className="pomodoro-stats"><div><span>Focused today</span><strong>{Math.floor(todayFocusSeconds(state.sessions,now)/60)} / {state.dailyGoal} min</strong></div><div><span>Sessions</span><strong>{state.sessions.filter(item=>item.phase==="focus").length}</strong></div><div><span><AlarmClock size={13}/> Est. finish</span><strong>{state.running&&now&&state.mode!=="flow"&&state.mode!=="stopwatch"?new Date(now+remaining*1000).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}):"—"}</strong></div></div>
-      {state.sessions.length>0&&<details className="focus-history"><summary>Recent focus sessions ({state.sessions.filter(item=>item.phase==="focus").length})</summary><ul>{state.sessions.slice(0,6).map(item=><li key={item.id}><span>{new Date(item.endedAt).toLocaleString([], {weekday:"short",hour:"numeric",minute:"2-digit"})} · {item.task||"Focus"}</span><strong>{Math.round(item.seconds/60)} min</strong></li>)}</ul></details>}
-    </div><p className="pomodoro-disclaimer">Your timer, tasks, and focus history are saved on this device and shared across Lycium.</p>
+    </header>
+    <div className={`pomo-workspace-grid ${!minimal ? "has-sidebar" : ""}`}>
+      <div className="pomo-hero">
+        {state.mode==="pomodoro"&&<div className="pomo-phase-pills" role="group" aria-label="Session type">{(["focus","short","long"] as const).map(phase=><button type="button" key={phase} aria-pressed={state.phase===phase} onClick={()=>update({phase,running:false,elapsed:0,anchor:0})}>{phaseName(phase)}</button>)}</div>}
+        <div className="pomo-ring-wrap">
+          <svg className="pomo-ring-svg" viewBox="0 0 220 220" aria-hidden="true">
+            <circle cx="110" cy="110" r="100" fill="none" stroke="var(--pomo-surface)" strokeWidth="5" />
+            <circle cx="110" cy="110" r="100" fill="none" stroke="var(--pomo-accent)" strokeWidth="5" strokeLinecap="round" strokeDasharray={628.3} strokeDashoffset={628.3 * (1 - ringProgress)} transform="rotate(-90 110 110)" />
+          </svg>
+          <div className="pomo-ring-inner">
+            <div className="pomo-kicker">{state.mode==="pomodoro"?(state.phase==="focus"?"FOCUS SESSION":"TAKE A BREAK"):modeLabel}</div>
+            <div className={`pomo-clock ${clockStyle==="flip"?"style-flip":""}`} role="timer" aria-label={`${clock(remaining)} ${state.mode==="flow"||state.mode==="stopwatch"?"elapsed":"remaining"}`}>{clock(remaining)}</div>
+            {state.mode === "pomodoro" && <div className="pomo-session-sub">{state.completedInCycle+1} of {state.cycleLength}</div>}
+          </div>
+        </div>
+        {state.mode === "countdown" && <label className="focus-countdown-length">Minutes<input type="number" min="1" max="180" value={state.countdownMinutes} onChange={event=>update({countdownMinutes:Math.min(180,Math.max(1,Number(event.target.value)||1))})}/></label>}
+        <div className="pomo-controls"><button type="button" className="pomo-icon-btn" aria-label="Reset timer" onClick={reset}><RotateCcw size={16}/></button><button className="pomo-primary-btn" type="button" onClick={toggle}>{state.running?<><Pause size={16}/> Pause</>:<><Play size={16} fill="currentColor"/> Start focus</>}</button>{state.mode==="pomodoro"&&<button type="button" className="pomo-icon-btn" aria-label="Skip timer phase" onClick={skip}><SkipForward size={16}/></button>}</div>
+        <div className="pomo-current-task"><span>CURRENT TASK</span><strong>{activeTask?.title??"Choose a task to focus on"}</strong></div>
+      </div>
+      {!minimal&&<aside className="pomo-sidebar" aria-label="Tasks and daily goal"><div className="pomo-tasks-section"><div className="pomo-tasks-header"><span><ListTodo size={15}/> Today&apos;s tasks</span><span>{state.tasks.length}</span></div>{state.tasks.map(task=><div className={`pomo-task-row ${activeTask?.id===task.id?"is-active":""}`} key={task.id}><button type="button" className="pomo-icon-btn" aria-label={`${task.done?"Reopen":"Complete"} ${task.title}`} onClick={()=>update({tasks:state.tasks.map(item=>item.id===task.id?{...item,done:!item.done}:item)})}>{task.done?<Check size={14}/>:<span style={{width:12,height:12,borderRadius:"50%",border:"1.5px solid currentColor",display:"inline-block"}}/>}</button><button type="button" className={`pomo-task-title ${task.done?"is-done":""}`} onClick={()=>setActiveTaskId(task.id)}>{task.title}</button><small>{task.completed} / {task.estimate}</small><button type="button" className="pomo-icon-btn" aria-label={`Increase sessions for ${task.title}`} onClick={()=>update({tasks:state.tasks.map(item=>item.id===task.id?{...item,estimate:item.estimate+1}:item)})}>+</button><button type="button" className="pomo-icon-btn" aria-label={`Remove ${task.title}`} onClick={()=>update({tasks:state.tasks.filter(item=>item.id!==task.id)})}>×</button></div>)}<form className="pomodoro-add-task" onSubmit={event=>{event.preventDefault();addTask();}}><input aria-label="New task" placeholder="Add a task for this focus session" value={draft} onChange={event=>setDraft(event.target.value)}/><button type="submit">＋ Add task</button></form></div><div className="pomo-goal-bar"><div style={{display:"flex",justifyContent:"space-between"}}><span>Daily focus goal</span><span>{todayMin} / {state.dailyGoal} min</span></div><div className="pomo-goal-track"><span style={{width:`${goalPct}%`}}/></div></div></aside>}
+    </div>
+    {panel!=="none"&&<div className="tool-help-backdrop" role="dialog" aria-modal="true" onClick={e=>{if(e.target===e.currentTarget)setPanel("none");}}><div className="tool-help-dialog"><button type="button" className="tool-help-close" aria-label="Close panel" onClick={()=>setPanel("none")}>×</button>
+    {panel==="appearance"&&<div role="region" aria-label="Appearance"><strong style={{fontSize:"0.95rem"}}>Appearance</strong><div className="pomo-theme-grid">{(["Midnight","Forest","Parchment","Plum","Minimal","OLED"] as const).map(t=><button key={t} type="button" className="pomo-theme-swatch" aria-pressed={state.theme===t||(t==="Midnight"&&state.theme==="Oxford")} onClick={()=>update({theme:t as PomodoroState["theme"]})}><span className="pomo-theme-dot" style={{background:t==="Forest"?"#1b4332":t==="Parchment"?"#efe4ce":t==="Plum"?"#4c1d95":t==="Minimal"?"#f1f5f9":t==="OLED"?"#000000":"#1e3a5f"}}/>{t}</button>)}</div><div className="pomo-phase-pills" style={{marginTop:"0.85rem",marginBottom:0}}><button type="button" aria-pressed={clockStyle==="digital"} onClick={()=>setClockStyle("digital")}>Digital</button><button type="button" aria-pressed={clockStyle==="flip"} onClick={()=>setClockStyle("flip")}>Flip clock</button></div></div>}
+    {panel==="stats"&&<div role="region" aria-label="Focus statistics"><div className="pomodoro-stats"><div><span>Focused today</span><strong>{todayMin} / {state.dailyGoal} min</strong></div><div><span>Completed sessions</span><strong>{state.sessions.filter(item=>item.phase==="focus").length}</strong></div><div><span><AlarmClock size={13}/> Est. finish</span><strong>{state.running&&now&&state.mode!=="flow"&&state.mode!=="stopwatch"?new Date(now+remaining*1000).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}):"—"}</strong></div></div>{state.sessions.length>0&&<ul style={{margin:"0.75rem 0 0",paddingLeft:18,fontSize:"0.82rem"}}>{state.sessions.slice(0,6).map(item=><li key={item.id}>{new Date(item.endedAt).toLocaleString([], {weekday:"short",hour:"numeric",minute:"2-digit"})} · {item.task||"Focus"} — <strong>{Math.round(item.seconds/60)} min</strong></li>)}</ul>}</div>}
+    {panel==="settings"&&<div className="pomodoro-settings"><h3>Focus settings</h3><div className="pomo-phase-pills" role="group" aria-label="Timer mode" style={{marginBottom:"0.75rem"}}>{(["pomodoro","flow","stopwatch","countdown"] as const).map(m=><button key={m} type="button" aria-pressed={state.mode===m} onClick={()=>selectMode(m)}>{m==="pomodoro"?"Pomodoro":m==="flow"?"Flow":m==="stopwatch"?"Stopwatch":"Countdown"}</button>)}</div>{(["focus","short","long"] as const).map(item=><label key={item}>{phaseName(item)} (min)<input type="number" min="1" max="180" value={state.durations[item]} onChange={event=>setDuration(item,Number(event.target.value))}/></label>)}<label>Sessions per cycle<input type="number" min="2" max="12" value={state.cycleLength} onChange={event=>update({cycleLength:Math.min(12,Math.max(2,Number(event.target.value)||2)),completedInCycle:0})}/></label><label>Daily focus goal (min)<input type="number" min="1" value={state.dailyGoal} onChange={event=>update({dailyGoal:Math.max(1,Number(event.target.value)||1)})}/></label><label className="focus-setting-check"><input type="checkbox" checked={state.autoStartBreaks} onChange={event=>update({autoStartBreaks:event.target.checked})}/> Auto start breaks</label><label className="focus-setting-check"><input type="checkbox" checked={state.autoStartFocus} onChange={event=>update({autoStartFocus:event.target.checked})}/> Auto start focus</label><label className="focus-setting-check"><input type="checkbox" checked={state.sound} onChange={event=>update({sound:event.target.checked})}/> Completion sound</label><label>Focus sound<span style={{display:"inline-flex",gap:6}}><select value={soundPrefs.focusSound} onChange={e=>updateSoundPrefs({focusSound:e.target.value as PomodoroSoundId})}><option value="chime">Gentle Chime</option><option value="ring">Classic Ring</option><option value="digital">Digital Alarm</option><option value="soft">Soft Tone</option></select><button type="button" className="utility-chip" onClick={()=>playAlarmSound(soundPrefs.focusSound,soundPrefs.volume)}>Preview</button></span></label><label>Break sound<span style={{display:"inline-flex",gap:6}}><select value={soundPrefs.breakSound} onChange={e=>updateSoundPrefs({breakSound:e.target.value as PomodoroSoundId})}><option value="chime">Gentle Chime</option><option value="ring">Classic Ring</option><option value="digital">Digital Alarm</option><option value="soft">Soft Tone</option></select><button type="button" className="utility-chip" onClick={()=>playAlarmSound(soundPrefs.breakSound,soundPrefs.volume)}>Preview</button></span></label><label>Alarm volume ({Math.round(soundPrefs.volume*100)}%)<input type="range" min="0" max="1" step="0.05" value={soundPrefs.volume} onChange={e=>updateSoundPrefs({volume:Number(e.target.value)})}/></label><label className="focus-setting-check"><input type="checkbox" checked={soundPrefs.repeatUntilDismissed} onChange={e=>updateSoundPrefs({repeatUntilDismissed:e.target.checked})}/> Repeat alarm until dismissed</label><label className="focus-setting-check"><input type="checkbox" checked={soundPrefs.tickingEnabled} onChange={e=>updateSoundPrefs({tickingEnabled:e.target.checked})}/> Ticking sound</label><label className="focus-setting-check"><input type="checkbox" checked={state.notifications} onChange={event=>{update({notifications:event.target.checked});if(event.target.checked&&"Notification" in window&&Notification.permission==="default")void Notification.requestPermission();}}/> Notifications</label></div>}
+    </div></div>}
+    {!minimal&&<div className="pomo-audio-bar" role="region" aria-label="Focus audio"><div className="pomo-audio-header"><span><Headphones size={15}/> Focus audio</span>{activeAudio&&<button type="button" className="pomo-icon-btn" aria-label="Mute focus audio" onClick={()=>toggleFocusAudio(activeAudio)}><VolumeX size={14}/></button>}</div><div className="pomo-audio-grid"><button type="button" className="pomo-audio-tile" aria-pressed={activeAudio==="radio"} onClick={()=>toggleFocusAudio("radio")}><AudioLines size={16}/><span>Lo-fi radio</span></button><button type="button" className="pomo-audio-tile" aria-pressed={activeAudio==="rain"} onClick={()=>toggleFocusAudio("rain")}><CloudRain size={16}/><span>Rain</span></button><button type="button" className="pomo-audio-tile" aria-pressed={activeAudio==="fireplace"} onClick={()=>toggleFocusAudio("fireplace")}><Flame size={16}/><span>Fireplace</span></button><button type="button" className="pomo-audio-tile" aria-pressed={activeAudio==="brown"} onClick={()=>toggleFocusAudio("brown")}><Waves size={16}/><span>Brown noise</span></button></div></div>}
   </section>;
 }
 
 export function StudyRadioUtility() {
-  const activate=()=>window.dispatchEvent(new Event("lycium:radio-open"));
-  return <section className="study-radio"><div className="study-radio-heading"><Headphones/><div><h3>Study Radio</h3><p>Continuous lo-fi radio, hosted by DataMind FM.</p></div></div><button type="button" className="utility-chem-action" onClick={activate}><Play size={15} fill="currentColor"/> Open persistent radio player</button><small>Use the player controls in the dock. Playback continues across Lycium pages. Browsers require a user gesture to start audio.</small><p><a href="https://datamind.fm/" target="_blank" rel="noreferrer">Powered by DataMind FM <ExternalLink size={13}/></a></p></section>;
+  const [playing, setPlaying] = useState(false);
+  const [volume, setVolume] = useState(70);
+  const [favorite, setFavorite] = useState(false);
+  const [rainLevel, setRainLevel] = useState(0);
+  const [fireLevel, setFireLevel] = useState(0);
+  const [brownLevel, setBrownLevel] = useState(0);
+
+  const togglePlay = () => {
+    const next = !playing;
+    setPlaying(next);
+    if (next) window.dispatchEvent(new Event("lycium:radio-open"));
+  };
+
+  return (
+    <div className="study-radio-app">
+      <div className="sr-hero">
+        <div className="sr-artwork" aria-hidden="true">
+          <Headphones size={56} />
+        </div>
+        <div className="sr-hero-info">
+          <span className="sr-live-badge">
+            <span className="sr-live-dot" /> {playing ? "LIVE RADIO" : "READY"}
+          </span>
+          <h2>Deep Focus</h2>
+          <p className="sr-subtitle">Lo-fi &amp; ambient study beats</p>
+          <span className="sr-attribution">Powered by <a href="https://datamind.fm/" target="_blank" rel="noreferrer">DataMind FM</a></span>
+
+          <div className="sr-now-playing">
+            <span className="sr-now-label">NOW PLAYING</span>
+            <strong>{playing ? "DataMind FM — Live Study Stream" : "Press play to start listening"}</strong>
+            <div className="sr-transport">
+              <button type="button" className="sr-play-btn" aria-label={playing ? "Pause radio" : "Play radio"} onClick={togglePlay}>
+                {playing ? <Pause size={18} /> : <Play size={18} fill="currentColor" />}
+              </button>
+              <button type="button" className="utility-chip" aria-pressed={favorite} onClick={() => setFavorite((v) => !v)}>
+                {favorite ? "♥ Favorited" : "♡ Favorite"}
+              </button>
+              <Volume2 size={16} />
+              <input
+                type="range"
+                aria-label="Radio volume"
+                className="sr-volume-slider"
+                min={0}
+                max={100}
+                value={volume}
+                onChange={(e) => setVolume(Number(e.target.value))}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section aria-label="Explore stations">
+        <div className="sr-section-head">
+          <h3>Explore stations</h3>
+        </div>
+        <div className="sr-stations-grid">
+          <button type="button" className="sr-station-card" aria-pressed={true} onClick={togglePlay}>
+            <strong>DataMind FM — Deep Focus</strong>
+            <small>Lo-fi &amp; cinematic beats</small>
+          </button>
+        </div>
+      </section>
+
+      <section aria-label="Ambient mixer">
+        <div className="sr-section-head">
+          <h3>Ambient mixer</h3>
+        </div>
+        <div className="sr-ambient-list">
+          <label className="sr-ambient-row">
+            <span><CloudRain size={14} /> Rain</span>
+            <input type="range" min={0} max={100} value={rainLevel} onChange={(e) => setRainLevel(Number(e.target.value))} />
+            <span>{rainLevel}%</span>
+          </label>
+          <label className="sr-ambient-row">
+            <span><Flame size={14} /> Fireplace</span>
+            <input type="range" min={0} max={100} value={fireLevel} onChange={(e) => setFireLevel(Number(e.target.value))} />
+            <span>{fireLevel}%</span>
+          </label>
+          <label className="sr-ambient-row">
+            <span><Waves size={14} /> Brown noise</span>
+            <input type="range" min={0} max={100} value={brownLevel} onChange={(e) => setBrownLevel(Number(e.target.value))} />
+            <span>{brownLevel}%</span>
+          </label>
+        </div>
+      </section>
+    </div>
+  );
 }
 
 const AMBIENT_SOUNDS = [

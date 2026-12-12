@@ -24,6 +24,16 @@ Use these maturity levels only after reviewing real functionality and the user e
 
 For core tools, metadata should record primary and secondary references, scope and core workflows, a capability comparison, the maturity level **or `unassessed`**, evidence and review date, capability/UX/performance gaps, differentiation, prioritized work, and the conditions for the next level. `unassessed` is required until an actual implementation and rendered experience have been reviewed. Keep comparisons source-linked and dated; label unverified details and time-sensitive restrictions. Each improvement pass should choose a consequential gap that advances the next maturity condition, then record actual verification and remaining limits.
 
+## Application publication and quality-gated visibility
+
+Application registration and public discovery are separate concerns. Keep every registered application available in the development catalog; choose a publication status independently: **Incubating**, **Experimental**, **Beta**, **Published**, or **Featured**. New applications start as `Incubating`. Existing unclassified applications retain their current public visibility until a human review explicitly changes their status; missing assessment data is not grounds to withdraw an established route or its data.
+
+Reuse the M0-M5 competitive maturity assessment above; do not introduce a numeric quality score or let a self-assigned rating control publication. A release assessment must be dated, human-reviewed, and evidence-linked across functionality, reliability, visual polish, accessibility, mobile usability, performance, privacy, and security. Record unresolved critical defects explicitly; any critical defect blocks all public discovery, regardless of maturity or aggregate rating.
+
+`apps/lycium-web/src/releaseVisibility.ts` is the runtime policy source. Its `APPLICATION_VISIBILITY_THRESHOLDS` configures minimum status and maturity independently for the Tools page, search, recommendations, navigation, and experimental catalog. The development surface is unconditional and is for development use, not access control. A reviewer may use `getPublicationRecommendation` to receive a proposed next status and evidence gaps. Recommendations always require human approval and never mutate publication metadata automatically. Visibility filtering is discovery behavior only; it is not route authorization.
+
+When registering a new application, add an explicit entry to `APPLICATION_RELEASE_METADATA` with `status: "Incubating"`; do not rely on the compatibility fallback for existing unclassified entries. Promote through status changes only after the evidence and maturity criteria meet the configured surface threshold. Preserve established URLs and persisted application data through every status change.
+
 ## Reference-first product and visual review
 
 Before a substantial tool redesign, choose a primary product reference for the same user workflow, a secondary reference when useful, and an implementation reference only when a code/library decision is involved. Inspect current first-party documentation and, where accessible, the actual rendered interface while completing a representative workflow; a marketing page or screenshot alone is not interaction evidence. Record the review date, URLs, access limits, observed layout and control patterns, desktop/mobile behavior, and the specific Lycium gap in that tool's existing metadata or `TOOL-###` spec. Use screenshots only when they are actually captured and retained; never invent their location or imply a reference was tested when it was inaccessible.
@@ -45,7 +55,7 @@ Prefer improving or composing existing Lycium capabilities. Add a new product on
 ## Adding a utility
 
 1. Implement the reusable interaction as a small React component in `apps/lycium-web/src/components/Utilities/`. Keep its deterministic domain logic in a UI-independent module and add focused unit tests.
-2. Register it once in `utilityRegistry.tsx`: stable ID, title, concise description, subject, standalone route, icon, component, and any relevant studio recommendations.
+2. Register it once in `utilityRegistry.tsx`: stable ID, title, concise description, subject, standalone route, optional `tileSize` (`"compact"` 1×1 default for utilities, `"standard"` 2×1 for advanced utilities, `"expanded"` 2×2 for Studios), icon, component, and any relevant studio recommendations. `tileSize` communicates functional scope, not quality, and stays independent of `classification` and quality profiles.
 3. Add the utility ID and `utilityStaticParams` support to the shared standalone utility route. The GitHub Pages export verifier reads the registry and checks that every registered utility has an exported route.
 4. Add or update its representation in the Tools directory through `toolRegistry.ts`; the directory consumes registry entries rather than maintaining a second utility list.
 5. Ensure the component works both inside the constrained Quick Tools popover and on the standalone page. Use existing Lycium design tokens, keyboard-accessible controls, visible validation, and responsive layouts.

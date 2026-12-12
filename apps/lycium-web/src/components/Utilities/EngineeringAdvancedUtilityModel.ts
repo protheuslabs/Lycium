@@ -28,6 +28,37 @@ export function solveKinematics(equation: KinematicsEquation, unknown: Kinematic
   return result;
 }
 
+export interface KinematicsProfile {
+  solvedValue: number;
+  initialVelocity: number;
+  finalVelocity: number;
+  acceleration: number;
+  time: number;
+  displacement: number;
+  times: number[];
+  positions: number[];
+  velocities: number[];
+}
+
+export function solveKinematicsProfile(
+  equation: KinematicsEquation,
+  unknown: KinematicsUnknown,
+  values: Record<KinematicsUnknown, number | null>,
+): KinematicsProfile {
+  const solvedValue = solveKinematics(equation, unknown, values);
+  const full = { ...values, [unknown]: solvedValue };
+  const u = full.initialVelocity!;
+  const a = full.acceleration!;
+  const t = full.time!;
+  const v = equation === "velocity" ? full.finalVelocity! : u + a * t;
+  const s = equation === "displacement" ? full.displacement! : u * t + 0.5 * a * t * t;
+  const steps = 24;
+  const times = Array.from({ length: steps + 1 }, (_, i) => (t >= 0 ? (t * i) / steps : 0));
+  const positions = times.map(tau => u * tau + 0.5 * a * tau * tau);
+  const velocities = times.map(tau => u + a * tau);
+  return { solvedValue, initialVelocity: u, finalVelocity: v, acceleration: a, time: t, displacement: s, times, positions, velocities };
+}
+
 export function calculateTorque(forceN: number, leverArmM: number, angleDegrees: number) {
   if (![forceN, leverArmM, angleDegrees].every(Number.isFinite) || forceN < 0 || leverArmM < 0 || angleDegrees < 0 || angleDegrees > 180) throw new Error("Enter nonnegative force and lever arm, and an angle from 0° to 180°.");
   return forceN * leverArmM * Math.sin(angleDegrees * Math.PI / 180);

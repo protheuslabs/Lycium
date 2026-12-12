@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "regex-tester",
+  "tier": "simple-utility",
+  "referenceDoc": "docs/tools/metadata/regex-tester.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [],
+  "history": []
+}

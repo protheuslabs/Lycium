@@ -116,6 +116,27 @@
 
 .atom-neutralize:hover { text-decoration: underline; }
 
+.atom-isotope-picker {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: .5rem;
+  margin: .2rem 0 .65rem;
+  font-size: .74rem;
+  color: var(--lycium-color-text-muted);
+}
+
+.atom-isotope-picker select {
+  min-width: 0;
+  min-height: 1.95rem;
+  padding: .2rem .45rem;
+  border: 1px solid var(--lycium-color-border);
+  border-radius: .35rem;
+  background: var(--lycium-color-control-surface);
+  color: var(--lycium-color-text);
+  font: 600 .76rem/1.2 var(--lycium-font-sans);
+}
+
 .atomic-notation {
   display: inline-flex;
   align-items: flex-start;

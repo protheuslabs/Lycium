@@ -13,8 +13,8 @@ import DatasetPanel from "./DatasetPanel";
 import GraphLabelsPanel from "./GraphLabelsPanel";
 import GraphAnalysisResults from "./GraphAnalysisResults";
 import OrvaneGuide from "./OrvaneGuide";
+import OrvaneExpressionRow from "./OrvaneExpressionRow";
 import { numericPoints, type GraphDataset } from "./graphDataset";
-import MathField from "../Math/MathField";
 import { PARAMETER_NAMES, type GraphParameter } from "./graphParameters";
 import type { CoordinatePrecision } from "./graphCoordinates";
 import { parseGraphDocument, type GraphDocument, type GraphLabels, type GraphPoint } from "./graphDocument";
@@ -314,49 +314,45 @@ export default function GraphingStudio({ workspace = false, initialDocument }: {
             onClickCapture={(event) => {
               if (event.target instanceof Element && !event.target.closest(".graphing-expression, .graph-add-menu")) setSelectedRowKey(null);
             }}>
-            {expressions.map((expression, index) => (
-              <div className="graphing-expression" key={expression.id} data-hidden={!expression.visible} style={{ order: rowOrder.indexOf(`function:${expression.id}`) }}>
-                <div className="graphing-expression-row">
-                  <span className="graphing-expression-color" style={{ backgroundColor: expression.color }} aria-hidden="true">{rowOrder.indexOf(`function:${expression.id}`) + 1}</span>
-                  <div onPointerDown={() => selectExpression(expression)} onFocus={() => selectExpression(expression)} onClick={() => selectExpression(expression)}>
-                  <MathField
-                    label={`Function ${index + 1}`}
-                    format="ascii-math"
-                    variant="graph"
-                    invalid={Boolean(errors[expression.id])}
-                    describedBy={errors[expression.id] ? `${id}-error-${expression.id}` : undefined}
-                    value={expression.expr}
-                    onChange={(value) => {
-                      setAdjustments((previous) => ({ ...previous, [expression.id]: defaultAdjustment(value) }));
-                      updateExpression(expression.id, { expr: value });
-                    }}
-                    onValidityChange={(invalid) => setInvalidDrafts((previous) => ({ ...previous, [expression.id]: invalid }))}
-                  />
-                  </div>
-                  <button type="button" className="graphing-icon-button" aria-label={`Remove function ${index + 1}`} title="Remove function" onClick={() => { setExpressions((previous) => previous.filter(({ id: expressionId }) => expressionId !== expression.id)); setInvalidDrafts((previous) => { const next = { ...previous }; delete next[expression.id]; return next; }); }}>
-                    <X size={18} aria-hidden="true" />
-                  </button>
-                </div>
-                {selectedRowKey === `function:${expression.id}` && !expression.expr.includes(";") && (() => {
-                  const adjustment = adjustments[expression.id] ?? defaultAdjustment(expression.expr);
-                  const capabilities = getAdjustmentCapabilities(adjustment.base || expression.expr);
-                  return <div className="graph-function-adjustments" aria-label={`Adjust function ${index + 1}`}>
-                    <label>Magnitude <input type="range" min="-3" max="3" step="0.1" value={adjustment.magnitude} onChange={(event) => updateAdjustment(expression, { magnitude: Number(event.target.value) })} /><output>{adjustment.magnitude}</output></label>
-                    {capabilities.frequency && <label>Frequency <input type="range" min="0.1" max="4" step="0.1" value={adjustment.frequency} onChange={(event) => updateAdjustment(expression, { frequency: Number(event.target.value) })} /><output>{adjustment.frequency}</output></label>}
-                    {capabilities.horizontal && <label>Horizontal <input type="range" min="-5" max="5" step="0.1" value={adjustment.horizontal} onChange={(event) => updateAdjustment(expression, { horizontal: Number(event.target.value) })} /><output>{adjustment.horizontal}</output></label>}
-                    <label>Vertical <input type="range" min="-5" max="5" step="0.1" value={adjustment.vertical} onChange={(event) => updateAdjustment(expression, { vertical: Number(event.target.value) })} /><output>{adjustment.vertical}</output></label>
-                  </div>;
-                })()}
-                {errors[expression.id] && <p className="graphing-error" id={`${id}-error-${expression.id}`} role="status">{errors[expression.id]}</p>}
-                {(() => {
-                  const missing = errors[expression.id]?.match(/^symbol "([a-z])" is undefined$/)?.[1];
-                  const names = [...new Set(expression.expr.match(/\b[a-z]\b/g) ?? [])].filter((name) => PARAMETER_NAMES.includes(name) && !parameters.some((parameter) => parameter.name === name));
-                  return missing && PARAMETER_NAMES.includes(missing) && !parameters.some(({ name }) => name === missing)
-                    ? <><button type="button" className="graphing-suggest-slider" onClick={() => addParameter(missing)}>Add slider {missing}</button>{names.length > 1 && <button type="button" className="graphing-suggest-slider" onClick={() => addParameters(names)}>Add sliders {names.join(", ")}</button>}</>
-                    : null;
-                })()}
-              </div>
-            ))}
+            {expressions.map((expression, index) => {
+              const adjustment = adjustments[expression.id] ?? defaultAdjustment(expression.expr);
+              const capabilities = getAdjustmentCapabilities(adjustment.base || expression.expr);
+              const missing = errors[expression.id]?.match(/^symbol "([a-z])" is undefined$/)?.[1];
+              const missingNames = [...new Set(expression.expr.match(/\b[a-z]\b/g) ?? [])].filter((name) => PARAMETER_NAMES.includes(name) && !parameters.some((parameter) => parameter.name === name));
+              return (
+                <OrvaneExpressionRow
+                  key={expression.id}
+                  idPrefix={id}
+                  expression={expression}
+                  index={index}
+                  order={rowOrder.indexOf(`function:${expression.id}`)}
+                  rowNumber={rowOrder.indexOf(`function:${expression.id}`) + 1}
+                  error={errors[expression.id]}
+                  isSelected={selectedRowKey === `function:${expression.id}`}
+                  capabilities={capabilities}
+                  adjustment={adjustment}
+                  onSelect={() => selectExpression(expression)}
+                  onChange={(value) => {
+                    setAdjustments((previous) => ({ ...previous, [expression.id]: defaultAdjustment(value) }));
+                    updateExpression(expression.id, { expr: value });
+                  }}
+                  onValidityChange={(invalid) => setInvalidDrafts((previous) => ({ ...previous, [expression.id]: invalid }))}
+                  onUpdate={(patch) => updateExpression(expression.id, patch)}
+                  onRemove={() => { setExpressions((previous) => previous.filter(({ id: expressionId }) => expressionId !== expression.id)); setInvalidDrafts((previous) => { const next = { ...previous }; delete next[expression.id]; return next; }); }}
+                  onUpdateAdjustment={(patch) => updateAdjustment(expression, patch)}
+                  onAddParameter={addParameter}
+                  onAddParameters={addParameters}
+                  missingParameter={missing && PARAMETER_NAMES.includes(missing) && !parameters.some(({ name }) => name === missing) ? missing : undefined}
+                  missingNames={missingNames}
+                  onNavigateRow={(direction, addIfLast) => {
+                    const targetIndex = index + direction;
+                    if (addIfLast && targetIndex >= expressions.length) { addFunction(); return; }
+                    const targetRow = document.querySelector<HTMLElement>(`.graphing-expression[data-row-index="${targetIndex}"] math-field`);
+                    targetRow?.focus();
+                  }}
+                />
+              );
+            })}
             {expressions.length === 0 && <p className="graphing-hint">Add a function to start plotting.</p>}
             <>
             {parameters.map((parameter) => <div key={parameter.name} className="graph-sidebar-item" style={{ order: rowOrder.indexOf(`parameter:${parameter.name}`) }}><div className="graph-sidebar-item-content"><ParameterSliders key={documentRevision} parameters={[parameter]} hideAdd rowNumber={rowOrder.indexOf(`parameter:${parameter.name}`) + 1} onChange={(next) => setParameters((previous) => previous.flatMap((item) => item.name === parameter.name ? next : [item]))} /></div></div>)}

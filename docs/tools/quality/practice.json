@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "practice",
+  "tier": "flagship-studio",
+  "referenceDoc": "docs/tools/metadata/practice.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [],
+  "history": []
+}

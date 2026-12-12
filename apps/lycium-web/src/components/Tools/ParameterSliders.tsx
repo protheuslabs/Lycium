@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { Pause, Play, Plus, X } from "lucide-react";
-import { advanceAnimatedParameter, PARAMETER_NAMES, parameterRangeError, snapParameterValue, type GraphParameter } from "./graphParameters";
+import { advanceAnimatedParameter, PARAMETER_NAMES, parameterRangeError, snapParameterValue, type GraphParameter, type ParameterLoopMode } from "./graphParameters";
 
 type ParameterSlidersProps = {
   parameters: readonly GraphParameter[];
@@ -26,6 +26,7 @@ function ParameterSlider({ parameter, onChange, onRemove, playback, setPlayback,
   const [error, setError] = useState<string | null>(null);
   const [speed, setSpeed] = useState(1);
   const [direction, setDirection] = useState<1 | -1>(1);
+  const [loopMode, setLoopMode] = useState<ParameterLoopMode>("bounce");
   const { name, value, min, max, step } = parameter;
 
   return (
@@ -36,8 +37,9 @@ function ParameterSlider({ parameter, onChange, onRemove, playback, setPlayback,
       </div>
       <input id={id} aria-label={`Parameter ${name}`} aria-valuetext={`${name} = ${value}`} type="range" min={min} max={max} step={step} value={value} onChange={(event) => { setPlayback(null); onChange({ ...parameter, value: Number(event.target.value) }); }} />
       <div className="graphing-animation-controls">
-        <button type="button" className="graphing-animation-button" aria-label={`${playback ? "Pause" : "Play"} slider ${name}`} onClick={() => setPlayback(playback ? null : { speed, direction })}>{playback ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}{playback ? "Pause" : "Play"}</button>
-        <label>Speed <select aria-label={`Animation speed for ${name}`} value={speed} onChange={(event) => { const next = Number(event.target.value); setSpeed(next); if (playback) setPlayback({ ...playback, speed: next }); }}><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option></select></label>
+        <button type="button" className="graphing-animation-button" aria-label={`${playback ? "Pause" : "Play"} slider ${name}`} onClick={() => setPlayback(playback ? null : { speed, direction, loopMode })}>{playback ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}{playback ? "Pause" : "Play"}</button>
+        <label>Speed <select aria-label={`Animation speed for ${name}`} value={speed} onChange={(event) => { const next = Number(event.target.value); setSpeed(next); if (playback) setPlayback({ ...playback, speed: next }); }}><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+        <label>Loop <select aria-label={`Loop mode for ${name}`} value={loopMode} onChange={(event) => { const next = event.target.value as ParameterLoopMode; setLoopMode(next); if (playback) setPlayback({ ...playback, loopMode: next }); }}><option value="bounce">Bounce</option><option value="loop">Loop</option><option value="once">Once</option></select></label>
         <button type="button" className="graphing-animation-button" aria-label={`Reverse slider ${name}`} onClick={() => { const next = direction === 1 ? -1 : 1; setDirection(next); if (playback) setPlayback({ ...playback, direction: next }); }}>Reverse</button>
       </div>
       <div className="graphing-parameter-limits" aria-hidden="true"><span>{min}</span><span>{max}</span></div>
@@ -66,7 +68,7 @@ function ParameterSlider({ parameter, onChange, onRemove, playback, setPlayback,
   );
 }
 
-type Playback = { speed: number; direction: 1 | -1 };
+type Playback = { speed: number; direction: 1 | -1; loopMode: ParameterLoopMode };
 
 export default function ParameterSliders({ parameters, onChange, presentation = false, hideAdd = false, rowNumber }: ParameterSlidersProps) {
   const [playing, setPlaying] = useState<Record<string, Playback>>({});
@@ -82,16 +84,25 @@ export default function ParameterSliders({ parameters, onChange, presentation = 
     const tick = (time: number) => {
       const elapsed = lastTime === undefined ? 0 : Math.min((time - lastTime) / 1000, 0.1);
       lastTime = time;
+      const completed: string[] = [];
       const next = latest.current.parameters.map((parameter) => {
         const active = playing[parameter.name];
         if (!active) return parameter;
         const steps = Math.floor((parameter.max - parameter.min) / parameter.step + 1e-10);
         const current = positions.current[parameter.name] ?? (parameter.value - parameter.min) / parameter.step;
-        const result = advanceAnimatedParameter(parameter, current, active.direction * active.speed * steps * elapsed / 5);
+        const result = advanceAnimatedParameter(parameter, current, active.direction * active.speed * steps * elapsed / 5, active.loopMode);
         positions.current[parameter.name] = result.position;
+        if (result.finished) completed.push(parameter.name);
         return result.value === parameter.value ? parameter : { ...parameter, value: result.value };
       });
       if (next.some((parameter, index) => parameter !== latest.current.parameters[index])) latest.current.onChange(next);
+      if (completed.length > 0) {
+        setPlaying(previous => {
+          const updated = { ...previous };
+          for (const name of completed) delete updated[name];
+          return updated;
+        });
+      }
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);

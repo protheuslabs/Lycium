@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { atomBondAvailability, atomBondCapacity, canSetBondOrder, defaultLonePairs, atomElectronStatus, molecularFormula, molarMass } from "./moleculeChemistry";
 import { moleculesEquivalent } from "./moleculeComparison";
-import { cleanMoleculeLayout, connectedAtomIds, insertCarbonRing, MOLECULE_EXAMPLES, parseMoleculeDocument, resolveMoleculeAssistance } from "./moleculeModel";
+import { cleanMoleculeLayout, connectedAtomIds, insertCarbonRing, moleculeDocumentWithHydrogenVisibility, MOLECULE_EXAMPLES, parseMoleculeDocument, resolveMoleculeAssistance } from "./moleculeModel";
 import { atomVisual, lonePairPositions } from "./moleculeAppearance";
 import { preferredBondLength, snapBondPosition } from "./moleculeGeometry";
 
@@ -40,8 +40,10 @@ describe("molecule documents", () => {
 
   it("reports electron-count consistency without preventing invalid structures", () => {
     const oxygen = MOLECULE_EXAMPLES.water.atoms.find(atom => atom.element === "O")!;
-    expect(atomElectronStatus(MOLECULE_EXAMPLES.water, oxygen).valid).toBe(true);
-    expect(atomElectronStatus({ ...MOLECULE_EXAMPLES.water, bonds: [] }, oxygen).valid).toBe(false);
+    expect(atomElectronStatus(MOLECULE_EXAMPLES.water, oxygen)).toMatchObject({ status: "consistent", valid: true });
+    const disconnected = atomElectronStatus({ ...MOLECULE_EXAMPLES.water, bonds: [] }, oxygen);
+    expect(disconnected).toMatchObject({ status: "inconsistent", valid: false });
+    expect(disconnected.message).toContain("expected charge");
   });
 
   it("enforces available atom connections using bond order", () => {
@@ -93,7 +95,9 @@ describe("molecule documents", () => {
     };
     expect(atomElectronStatus(pcl5, pcl5.atoms[0]).status).toBe("consistent");
     const nitricOxide = { version: 1 as const, atoms: [{ id: "n", element: "N", x: 0, y: 0, formalCharge: 0, lonePairs: 1 }, { id: "o", element: "O", x: 80, y: 0, formalCharge: 0, lonePairs: 2 }], bonds: [{ id: "b", source: "n", target: "o", order: 2 as const }] };
-    expect(atomElectronStatus(nitricOxide, nitricOxide.atoms[0]).status).toBe("unsupported");
+    const unsupported = atomElectronStatus(nitricOxide, nitricOxide.atoms[0]);
+    expect(unsupported).toMatchObject({ status: "unsupported", valid: null });
+    expect(unsupported.message).toContain("Odd-electron");
   });
 
   it("compresses covalent radii and keeps lone pairs away from bonds", () => {
@@ -149,6 +153,17 @@ describe("molecule documents", () => {
     const angle = Math.atan2(angled.y, angled.x) * 180 / Math.PI;
     expect(angle).toBeCloseTo(109.5, 8);
     expect(snapBondPosition(withNeighbor, "c", { x: 37, y: 83 }, "H", { lengths: false, angles: false })).toEqual({ x: 37, y: 83 });
+  });
+
+  it("filters explicit hydrogens for rendering without mutating the document", () => {
+    const water = MOLECULE_EXAMPLES.water;
+    const skeletal = moleculeDocumentWithHydrogenVisibility(water, false);
+    expect(skeletal.atoms.map(atom => atom.id)).toEqual(["o"]);
+    expect(skeletal.bonds).toEqual([]);
+    expect(water.atoms).toHaveLength(3);
+    expect(moleculeDocumentWithHydrogenVisibility(water, true)).toBe(water);
+    const loneHydrogen = { version: 1 as const, atoms: [water.atoms[1]], bonds: [] };
+    expect(moleculeDocumentWithHydrogenVisibility(loneHydrogen, false)).toBe(loneHydrogen);
   });
 
   it("keeps chemistry assistance configurable by learning context", () => {

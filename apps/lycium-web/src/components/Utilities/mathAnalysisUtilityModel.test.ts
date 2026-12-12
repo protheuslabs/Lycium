@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateDistribution, descriptiveStatistics, dotProduct, matrixAdd, matrixDeterminant, matrixInverse, matrixMultiply, matrixTranspose, normalizeVector, parseNumberList, parseNumericMatrix, solveLinearSystem, vectorAngleDegrees, vectorMagnitude, crossProduct } from "./mathAnalysisUtilityModel";
+import { buildDistributionChart, calculateDistribution, descriptiveStatistics, dotProduct, matrixAdd, matrixDeterminant, matrixInverse, matrixMultiply, matrixTranspose, normalizeVector, parseNumberList, parseNumericMatrix, solveLinearSystem, vectorAngleDegrees, vectorMagnitude, crossProduct } from "./mathAnalysisUtilityModel";
 
 describe("simultaneous equation solver", () => {
   it("solves a unique system and distinguishes dependent and inconsistent rows", () => {
@@ -79,5 +79,16 @@ describe("probability distributions", () => {
     expect(() => calculateDistribution("binomial", { n: 3, p: 1.2, k: 2 })).toThrow();
     expect(() => calculateDistribution("exponential", { rate: 1, x: -1 })).toThrow();
     expect(() => calculateDistribution("uniform", { minimum: 2, maximum: 2, x: 2 })).toThrow();
+  });
+  it("builds continuous and discrete chart series with shaded regions", () => {
+    const normal = buildDistributionChart("normal", { mean: 0, sd: 1, x: 0 });
+    expect(normal.discrete).toBe(false);
+    expect(normal.points.some(pt => pt.shaded)).toBe(true);
+    expect(normal.points.some(pt => !pt.shaded)).toBe(true);
+
+    const binomial = buildDistributionChart("binomial", { n: 6, p: 0.5, k: 3 });
+    expect(binomial.discrete).toBe(true);
+    expect(binomial.points.filter(pt => pt.shaded).map(pt => pt.x)).toEqual([0, 1, 2, 3]);
+    expect(binomial.points.find(pt => pt.highlight)?.x).toBe(3);
   });
 });

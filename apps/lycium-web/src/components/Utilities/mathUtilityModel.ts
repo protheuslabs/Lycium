@@ -107,15 +107,86 @@ function toSuperscript(value: number) {
   return String(value).replace(/-/g, "⁻").replace(/\d/g, digit => "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(digit)]!);
 }
 
-export function countSignificantFigures(input: string) {
+export type SignificantDigitKind = "significant" | "nonsignificant" | "ambiguous" | "punctuation";
+
+export interface SignificantDigitToken {
+  char: string;
+  kind: SignificantDigitKind;
+}
+
+export interface SignificantFiguresAnalysis {
+  count: number;
+  ambiguousTrailingZeros: boolean;
+  tokens: SignificantDigitToken[];
+}
+
+export function analyzeSignificantFigures(input: string): SignificantFiguresAnalysis {
   const value = input.trim().replace(/,/g, "");
-  if (!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(value)) throw new Error("Enter a number, optionally using scientific notation.");
-  const mantissa = value.split(/e/i)[0]!.replace(/^[+-]/, "");
-  const digits = mantissa.replace(".", "");
-  const nonzero = digits.search(/[1-9]/);
-  if (nonzero < 0) return mantissa.includes(".") ? Math.max(1, mantissa.length - mantissa.indexOf(".") - 1) : 1;
-  const significant = digits.slice(nonzero);
-  return mantissa.includes(".") ? significant.length : significant.replace(/0+$/, "").length;
+  if (!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(value)) {
+    throw new Error("Enter a number, optionally using scientific notation.");
+  }
+  const eIndex = value.search(/e/i);
+  const mantissaPart = eIndex >= 0 ? value.slice(0, eIndex) : value;
+  const exponentPart = eIndex >= 0 ? value.slice(eIndex) : "";
+  const hasDecimal = mantissaPart.includes(".");
+  const tokens: SignificantDigitToken[] = [];
+  const digitPositions: number[] = [];
+
+  for (let i = 0; i < mantissaPart.length; i += 1) {
+    const char = mantissaPart[i]!;
+    if (/\d/.test(char)) {
+      digitPositions.push(tokens.length);
+      tokens.push({ char, kind: "nonsignificant" });
+    } else {
+      tokens.push({ char, kind: "punctuation" });
+    }
+  }
+
+  const firstNonzeroIdx = digitPositions.findIndex(pos => tokens[pos]!.char !== "0");
+  let count = 0;
+  let ambiguousTrailingZeros = false;
+
+  if (firstNonzeroIdx < 0) {
+    if (hasDecimal) {
+      const dotPos = tokens.findIndex(token => token.char === ".");
+      const afterDot = digitPositions.filter(pos => pos > dotPos);
+      afterDot.forEach(pos => { tokens[pos]!.kind = "significant"; });
+      count = Math.max(1, afterDot.length);
+      if (afterDot.length === 0 && digitPositions.length > 0) {
+        tokens[digitPositions[digitPositions.length - 1]!]!.kind = "significant";
+      }
+    } else {
+      if (digitPositions.length > 0) tokens[digitPositions[digitPositions.length - 1]!]!.kind = "significant";
+      count = 1;
+    }
+  } else if (hasDecimal) {
+    for (let i = firstNonzeroIdx; i < digitPositions.length; i += 1) {
+      tokens[digitPositions[i]!]!.kind = "significant";
+    }
+    count = digitPositions.length - firstNonzeroIdx;
+  } else {
+    let lastNonzeroIdx = firstNonzeroIdx;
+    for (let i = firstNonzeroIdx; i < digitPositions.length; i += 1) {
+      if (tokens[digitPositions[i]!]!.char !== "0") lastNonzeroIdx = i;
+    }
+    for (let i = firstNonzeroIdx; i <= lastNonzeroIdx; i += 1) {
+      tokens[digitPositions[i]!]!.kind = "significant";
+    }
+    for (let i = lastNonzeroIdx + 1; i < digitPositions.length; i += 1) {
+      tokens[digitPositions[i]!]!.kind = "ambiguous";
+      ambiguousTrailingZeros = true;
+    }
+    count = lastNonzeroIdx - firstNonzeroIdx + 1;
+  }
+
+  for (const char of exponentPart) {
+    tokens.push({ char, kind: "punctuation" });
+  }
+  return { count, ambiguousTrailingZeros, tokens };
+}
+
+export function countSignificantFigures(input: string) {
+  return analyzeSignificantFigures(input).count;
 }
 
 export function roundSignificantFigures(input: number, figures: number) {

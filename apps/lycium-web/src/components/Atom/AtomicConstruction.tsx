@@ -5,7 +5,7 @@ import { Hand, Minus, MousePointer2, Plus } from "lucide-react";
 import ElementPickerDialog from "../PeriodicTable/ElementPickerDialog";
 import { getElement } from "../../chemistry-core";
 import type { AtomAssistance } from "./atomConfig";
-import { adjustManualElectronCount, atomicProperties, createAtomicDocument, groundStateOrbitals, orbitalElectronCount, shellTotals, type AtomicDocument } from "./atomicModel";
+import { adjustManualElectronCount, atomicProperties, createAtomicDocument, elementIsotopes, groundStateOrbitals, orbitalElectronCount, shellTotals, type AtomicDocument } from "./atomicModel";
 import { canvasWheelAction, clientDeltaToCanvas, zoomViewportFromWheel, type SandboxViewport } from "../Sandbox/sandboxViewport";
 import SandboxCanvasBackground from "../Sandbox/SandboxCanvasBackground";
 import PeriodicElementTile from "../PeriodicTable/PeriodicElementTile";
@@ -35,6 +35,7 @@ export default function AtomicConstruction({ document, assistance, readonly = fa
   const [canvasHovered,setCanvasHovered] = useState(false);
   const panRef = useRef<{x:number;y:number;panX:number;panY:number}|null>(null);
   const properties = useMemo(() => atomicProperties(document), [document]);
+  const isotopeOptions = useMemo(() => elementIsotopes(document.protons), [document.protons]);
   const nucleons = nucleusParticles(document.protons,document.neutrons);
   const previewNucleus = nucleusLayout(nucleons.length+1).positions.at(-1);
   const previewDocument = tool === "electron" ? withParticleCount(document,"electron",1,assistance) : null;
@@ -68,6 +69,28 @@ export default function AtomicConstruction({ document, assistance, readonly = fa
     <aside className="atom-inspector">
       <div className="atom-identity">{assistance.identifyElement&&properties.element?<PeriodicElementTile element={properties.element} footer="weight" className="atom-element-tile" tileStyle={{"--tile-size":"3.8rem"} as CSSProperties}/>:<span className="atom-element-placeholder">?</span>}<div><strong>{assistance.identifyElement ? properties.element?.name ?? "Unknown element" : "Element hidden"}</strong>{assistance.identifyElement && properties.element && <small>{properties.element.familyLabel}{properties.element.group ? ` · Group ${properties.element.group}` : ""} · Period {properties.element.period}</small>}</div></div>
       <div className="atom-count-controls">{(["proton","neutron","electron"] as const).map(particle => { const value = document[particle === "proton" ? "protons" : particle === "neutron" ? "neutrons" : "electrons"]; return <div key={particle}><span>{particle}s</span><button aria-label={`Remove ${particle}`} disabled={readonly || value === 0} onClick={() => change(particle,-1)}><Minus size={14}/></button><b>{assistance.displayParticleCounts ? value : "?"}</b><button aria-label={`Add ${particle}`} disabled={readonly} onClick={() => change(particle,1)}><Plus size={14}/></button></div>; })}</div>
+      {!readonly && assistance.displayMassNumber && assistance.displayIsotopeNotation && properties.element && <label className="atom-isotope-picker">
+        <span>Nuclide</span>
+        <select
+          aria-label="Select isotope"
+          value={isotopeOptions.some(item => item.massNumber === properties.massNumber) ? String(properties.massNumber) : "custom"}
+          onChange={event => {
+            const mass = Number(event.target.value);
+            if (Number.isInteger(mass) && mass >= document.protons) {
+              onChange({ ...document, neutrons: mass - document.protons });
+            }
+          }}
+        >
+          {!isotopeOptions.some(item => item.massNumber === properties.massNumber) && (
+            <option value="custom">{properties.element.symbol}-{properties.massNumber} ({document.neutrons} n)</option>
+          )}
+          {isotopeOptions.map(item => (
+            <option key={item.massNumber} value={String(item.massNumber)}>
+              {item.label} ({item.neutrons} n)
+            </option>
+          ))}
+        </select>
+      </label>}
       <dl className="atom-derived-properties">{assistance.displayMassNumber && <div><dt>Mass number</dt><dd><strong>{properties.massNumber}</strong><small>{document.protons} + {document.neutrons}</small></dd></div>}{assistance.displayCharge && <><div><dt>Net charge</dt><dd><strong>{properties.charge}</strong><small>{document.protons} − {document.electrons}</small></dd></div><div><dt>Electrical state</dt><dd><strong>{properties.charge === 0 ? "Neutral atom" : properties.charge > 0 ? "Cation" : "Anion"}</strong>{!readonly && properties.element && properties.charge !== 0 && <button type="button" className="atom-neutralize" onClick={() => { const delta=document.protons-document.electrons; onChange(withParticleCount(document,"electron",delta,assistance)); }}>Make neutral</button>}</dd></div><div><dt>Ion notation</dt><dd>{properties.element ? <span className="atomic-notation">{properties.element.symbol}{properties.charge !== 0 && <sup>{Math.abs(properties.charge) === 1 ? "" : Math.abs(properties.charge)}{properties.charge > 0 ? "+" : "−"}</sup>}</span> : "—"}</dd></div></>}{assistance.displayIsotopeNotation && <div><dt>Isotope notation</dt><dd>{properties.element ? <span className="atomic-isotope"><sup>{properties.massNumber}</sup><sub>{properties.atomicNumber}</sub><span>{properties.element.symbol}</span></span> : "—"}</dd></div>}{assistance.displayElectronConfiguration && <div><dt>Orbital electrons</dt><dd><strong>{electronCount}</strong></dd></div>}</dl>
       {assistance.allowPeriodicTable && <button type="button" className="atom-periodic-button" onClick={() => setPickerOpen(true)}>Choose element</button>}
     </aside>

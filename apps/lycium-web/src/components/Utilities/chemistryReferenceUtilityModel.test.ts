@@ -1,10 +1,28 @@
 import { describe, expect, it } from "vitest";
-import { calculateEmpiricalFormula, solveGasLaw, solveHalfLife, solvePH } from "./chemistryReferenceUtilityModel";
+import {
+  calculateEmpiricalFormula,
+  calculateEmpiricalFormulaSteps,
+  convertPressure,
+  convertTemperature,
+  convertVolume,
+  solveGasLaw,
+  solveGasLawWithUnits,
+  solveHalfLife,
+  solvePH,
+  solvePHProfile,
+} from "./chemistryReferenceUtilityModel";
 
 describe("empirical formula calculation", () => {
   it("uses the shared atomic weights and reduces a percentage composition", () => {
     expect(calculateEmpiricalFormula("C, H, O", [40, 6.72, 53.28], "percent")).toBe("CH2O");
     expect(calculateEmpiricalFormula("H, O", [2, 16], "mass")).toBe("H2O");
+  });
+  it("returns conversion step breakdown with multiplier and whole-number counts", () => {
+    const steps = calculateEmpiricalFormulaSteps("Fe, O", [69.94, 30.06], "percent");
+    expect(steps.formula).toBe("Fe2O3");
+    expect(steps.multiplier).toBe(2);
+    expect(steps.rows.map(row => row.wholeCount)).toEqual([2, 3]);
+    expect(steps.rows[0]!.moles).toBeCloseTo(69.94 / 55.845, 2);
   });
   it("rejects duplicate symbols, invalid percentages, and ambiguous ratios", () => {
     expect(() => calculateEmpiricalFormula("C,C", [50, 50], "percent")).toThrow("only once");
@@ -21,9 +39,23 @@ describe("ideal gas law", () => {
     expect(solveGasLaw("moles", { pressure: 101.325, volume: 22.414, moles: null, temperature: 273.15 })).toBeCloseTo(1, 2);
     expect(solveGasLaw("temperature", { pressure: 101.325, volume: 22.414, moles: 1, temperature: null })).toBeCloseTo(273.15, 1);
   });
+  it("converts pressure, volume, and temperature units cleanly", () => {
+    expect(convertPressure(1, "atm", "kPa")).toBeCloseTo(101.325, 4);
+    expect(convertVolume(250, "mL", "L")).toBeCloseTo(0.25, 6);
+    expect(convertTemperature(0, "C", "K")).toBeCloseTo(273.15, 4);
+    expect(convertTemperature(32, "F", "C")).toBeCloseTo(0, 4);
+    const solved = solveGasLawWithUnits(
+      "temperature",
+      { pressure: 1, volume: 22414, moles: 1, temperature: null },
+      { pressure: "atm", volume: "mL", temperature: "C" },
+    );
+    expect(solved.value).toBeCloseTo(0, 1);
+    expect(solved.consistentValue).toBeCloseTo(273.15, 1);
+  });
   it("requires exactly three positive known values", () => {
     expect(() => solveGasLaw("pressure", { pressure: null, volume: null, moles: 1, temperature: 298 })).toThrow("exactly the three");
     expect(() => solveGasLaw("pressure", { pressure: null, volume: 0, moles: 1, temperature: 298 })).toThrow("greater than zero");
+    expect(() => solveGasLawWithUnits("pressure", { pressure: null, volume: 1, moles: 1, temperature: -273.15 }, { pressure: "kPa", volume: "L", temperature: "C" })).toThrow("greater than zero");
   });
 });
 
@@ -33,6 +65,9 @@ describe("aqueous pH calculator", () => {
     expect(solvePH("hydrogen", { ph: 3, poh: null, hydrogen: null, hydroxide: null })).toBeCloseTo(1e-3);
     expect(solvePH("hydroxide", { ph: null, poh: 3, hydrogen: null, hydroxide: null })).toBeCloseTo(1e-3);
     expect(solvePH("poh", { ph: null, poh: null, hydrogen: 1e-7, hydroxide: null })).toBeCloseTo(7);
+    expect(solvePHProfile("ph", { ph: null, poh: 4, hydrogen: null, hydroxide: null }).classification).toBe("Basic");
+    expect(solvePHProfile("ph", { ph: null, poh: 7, hydrogen: null, hydroxide: null }).classification).toBe("Neutral");
+    expect(solvePHProfile("poh", { ph: 2, poh: null, hydrogen: null, hydroxide: null }).classification).toBe("Acidic");
   });
   it("rejects nonpositive concentration and ambiguous inputs", () => {
     expect(() => solvePH("ph", { ph: null, poh: null, hydrogen: 0, hydroxide: null })).toThrow("greater than zero");

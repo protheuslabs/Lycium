@@ -3,8 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { AlarmClock, BarChart3, Check, ChevronRight, ListTodo, Pause, Play, RotateCcw, Settings2, SkipForward, Timer, X } from "lucide-react";
 import MathField from "../Math/MathField";
-import { normalizeSymbolSearch, pickRandomEntry, pomodoroSeconds, validateCitationInput } from "./AcademicAdvancedUtilityModel";
+import { normalizeSymbolSearch, parsePickerEntries, pickRandomIndexFromPool, pomodoroSeconds, validateCitationInput } from "./AcademicAdvancedUtilityModel";
 import type { CitationSourceType, CitationStyle } from "./AcademicAdvancedUtilityModel";
+import "./utilityVisuals.css";
 
 function Field({ label, value, onChange, multiline = false }: { label: string; value: string; onChange: (value: string) => void; multiline?: boolean }) { return <label className="utility-chem-field"><span>{label}</span>{multiline ? <textarea value={value} rows={3} onChange={event => onChange(event.target.value)}/> : <input value={value} onChange={event => onChange(event.target.value)}/>}</label>; }
 function Output({ children }: { children: string }) { return <div className="utility-chem-result"><output aria-live="polite">{children}</output></div>; }
@@ -107,7 +108,90 @@ export function PomodoroTimerUtility() {
   </section>;
 }
 
+const WHEEL_COLORS = ["#3b82f6", "#10b981", "#f59e0b", "#8b5cf6", "#ec4899", "#06b6d4", "#ef4444", "#84cc16"];
+
+function polarToCartesian(cx: number, cy: number, r: number, angleDeg: number) {
+  const rad = ((angleDeg - 90) * Math.PI) / 180;
+  return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+}
+
+function wedgePath(cx: number, cy: number, r: number, startAngle: number, endAngle: number) {
+  const start = polarToCartesian(cx, cy, r, endAngle);
+  const end = polarToCartesian(cx, cy, r, startAngle);
+  const largeArc = endAngle - startAngle <= 180 ? "0" : "1";
+  return `M ${cx} ${cy} L ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${r} ${r} 0 ${largeArc} 0 ${end.x.toFixed(2)} ${end.y.toFixed(2)} Z`;
+}
+
 export function RandomPickerUtility() {
-  const [input, setInput] = useState("Question 1\nQuestion 2\nQuestion 3"), [picked, setPicked] = useState(""), [error, setError] = useState("");
-  return <div className="utility-chemistry"><Field label="Entries (one per line, or separated by commas/semicolons)" value={input} onChange={value=>{setInput(value);setError("");}} multiline/><button type="button" className="utility-chem-action" onClick={()=>{try { setPicked(pickRandomEntry(input).selected);setError(""); } catch(cause) {setPicked("");setError(cause instanceof Error?cause.message:"Enter a list of choices.");}}}>Pick randomly</button>{picked&&<Output>{picked}</Output>}<Alert>{error}</Alert><small>Each nonempty entry is an equally likely choice. Repeated entries count as separate choices.</small></div>;
+  const [input, setInput] = useState("Question 1\nQuestion 2\nQuestion 3");
+  const [withoutReplacement, setWithoutReplacement] = useState(false);
+  const [drawnIndices, setDrawnIndices] = useState<number[]>([]);
+  const [picked, setPicked] = useState("");
+  const [wheelDeg, setWheelDeg] = useState(0);
+  const [error, setError] = useState("");
+
+  const entries = useMemo(() => parsePickerEntries(input), [input]);
+  const usedSet = useMemo(() => new Set(drawnIndices), [drawnIndices]);
+  const remainingIndices = useMemo(
+    () => entries.map((_, idx) => idx).filter(idx => !withoutReplacement || !usedSet.has(idx)),
+    [entries, usedSet, withoutReplacement],
+  );
+  const wheelEntries = entries.slice(0, 24);
+  const sliceAngle = wheelEntries.length > 0 ? 360 / wheelEntries.length : 360;
+
+  const spinAndPick = () => {
+    try {
+      if (!entries.length) throw new Error("Enter at least one item to choose from.");
+      const pool = withoutReplacement ? remainingIndices : entries.map((_, idx) => idx);
+      const chosenIdx = pickRandomIndexFromPool(pool);
+      const chosenLabel = entries[chosenIdx]!;
+      if (withoutReplacement) setDrawnIndices(old => [...old, chosenIdx]);
+      if (chosenIdx < wheelEntries.length && wheelEntries.length > 1) {
+        const targetCenter = chosenIdx * sliceAngle + sliceAngle / 2;
+        const desiredMod = (360 - targetCenter % 360) % 360;
+        const currentMod = ((wheelDeg % 360) + 360) % 360;
+        const delta = ((desiredMod - currentMod + 360) % 360) + 720;
+        setWheelDeg(old => old + delta);
+      }
+      setPicked(chosenLabel);
+      setError("");
+    } catch (cause) {
+      setPicked("");
+      setError(cause instanceof Error ? cause.message : "Enter a list of choices.");
+    }
+  };
+
+  return <div className="utility-chemistry">
+    <Field label="Entries (one per line, or separated by commas/semicolons)" value={input} onChange={value => { setInput(value); setDrawnIndices([]); setPicked(""); setError(""); }} multiline/>
+    <div className="utility-picker-options">
+      <label className="utility-inline-check">
+        <input type="checkbox" checked={withoutReplacement} onChange={event => { setWithoutReplacement(event.target.checked); setDrawnIndices([]); setError(""); }}/>
+        <span>Sample without replacement</span>
+      </label>
+      {withoutReplacement && entries.length > 0 && <span className="utility-picker-remaining">Remaining: {remainingIndices.length} / {entries.length}</span>}
+    </div>
+    {wheelEntries.length >= 2 && <div className="utility-picker-wheel-wrap">
+      <div className="utility-picker-pointer" aria-hidden="true"/>
+      <svg className="utility-picker-wheel" style={{ transform: `rotate(${wheelDeg}deg)` }} viewBox="0 0 240 240" role="img" aria-label={`Selection wheel with ${wheelEntries.length} slices${picked ? `, landed on ${picked}` : ""}`}>
+        {wheelEntries.map((entry, idx) => {
+          const start = idx * sliceAngle, end = start + sliceAngle, mid = start + sliceAngle / 2;
+          const used = withoutReplacement && usedSet.has(idx);
+          const textPos = polarToCartesian(120, 120, 74, mid);
+          const shortLabel = entry.length > 12 ? `${entry.slice(0, 11)}…` : entry;
+          return <g key={`${idx}-${entry}`} opacity={used ? 0.35 : 1}>
+            <path d={wedgePath(120, 120, 112, start, end)} fill={WHEEL_COLORS[idx % WHEEL_COLORS.length]} stroke="#fff" strokeWidth="1.5"/>
+            {wheelEntries.length <= 16 && <text x={textPos.x} y={textPos.y} fill="#fff" fontSize={wheelEntries.length > 10 ? "8" : "10"} fontWeight="700" textAnchor="middle" dominantBaseline="central" transform={`rotate(${mid - 90} ${textPos.x.toFixed(1)} ${textPos.y.toFixed(1)})`}>{shortLabel}</text>}
+          </g>;
+        })}
+        <circle cx="120" cy="120" r="14" fill="var(--lycium-color-surface-raised,#fff)" stroke="var(--lycium-color-border,#cbd5e1)" strokeWidth="2"/>
+      </svg>
+    </div>}
+    <div className="utility-picker-actions">
+      <button type="button" className="utility-chem-action" onClick={spinAndPick}>Pick randomly</button>
+      {withoutReplacement && drawnIndices.length > 0 && <button type="button" className="utility-chem-action" onClick={() => { setDrawnIndices([]); setError(""); }}>Reset pool</button>}
+    </div>
+    {picked && <Output>{picked}</Output>}
+    <Alert>{error}</Alert>
+    <small>{withoutReplacement ? "Without-replacement mode draws each entry once until reset." : "Each nonempty entry is an equally likely choice. Repeated entries count as separate choices."}</small>
+  </div>;
 }

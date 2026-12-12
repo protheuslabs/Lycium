@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "dilution",
+  "tier": "simple-utility",
+  "referenceDoc": "docs/tools/metadata/dilution.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [],
+  "history": []
+}

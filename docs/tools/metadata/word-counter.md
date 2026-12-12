@@ -47,6 +47,8 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 ## Improvement history
 
+2026-12-09 — Reproduced inconsistent character totals for supplementary Unicode characters (for example, an emoji counted as two with spaces and one without). Both totals now use the same Unicode code-point count; this is not grapheme-cluster segmentation. Added unit and standalone browser regressions. Next: evaluate whether a learner-facing grapheme-count option is useful.
+
 No per-tool history was reconstructed before this metadata baseline. Record only meaningful, verified improvements here; include date, problem, evidence/reference, verification, remaining limit, and next candidate.
 
 ## Next review

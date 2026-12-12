@@ -54,6 +54,17 @@ export const MOLECULE_EXAMPLES: Record<string, MoleculeDocument> = {
   ethene: { version: 1, atoms: [atom("c1", "C", -50, 0), atom("c2", "C", 50, 0), atom("h1", "H", -105, -70), atom("h2", "H", -105, 70), atom("h3", "H", 105, -70), atom("h4", "H", 105, 70)], bonds: [bond("b1", "c1", "c2", 2), bond("b2", "c1", "h1"), bond("b3", "c1", "h2"), bond("b4", "c2", "h3"), bond("b5", "c2", "h4")] },
 };
 
+export function moleculeDocumentWithHydrogenVisibility(document: MoleculeDocument, showHydrogens = true) {
+  if (showHydrogens || document.atoms.length <= 1) return document;
+  const hiddenHydrogens = new Set(document.atoms.filter(atom => atom.element === "H").map(atom => atom.id));
+  if (!hiddenHydrogens.size) return document;
+  return {
+    ...document,
+    atoms: document.atoms.filter(atom => !hiddenHydrogens.has(atom.id)),
+    bonds: document.bonds.filter(bond => !hiddenHydrogens.has(bond.source) && !hiddenHydrogens.has(bond.target)),
+  };
+}
+
 export function connectedAtomIds(document: MoleculeDocument, startId: string) {
   if (!document.atoms.some(atom => atom.id === startId)) return [];
   const connected = new Set([startId]);

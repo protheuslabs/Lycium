@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "pomodoro-timer",
+  "tier": "advanced-utility",
+  "referenceDoc": "docs/tools/metadata/pomodoro-timer.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [],
+  "history": []
+}

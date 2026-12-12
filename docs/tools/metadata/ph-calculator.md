@@ -47,7 +47,7 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 ## Improvement history
 
-No per-tool history was reconstructed before this metadata baseline. Record only meaningful, verified improvements here; include date, problem, evidence/reference, verification, remaining limit, and next candidate.
+First-cycle competitive refinements (2026-12-09): added `solvePHProfile` in `chemistryReferenceUtilityModel.ts` and an accessible horizontal 0–14 pH scale indicator in `PHUtility` showing Acidic/Neutral/Basic classification, clamped indicator marker, out-of-range note when pH < 0 or > 14, and explicit 25 °C ($K_w = 1.0 \times 10^{-14}$) temperature assumptions. Verification: TypeScript and 10 chemistry reference model unit tests pass; Playwright assertion added to `chemistry-utilities.spec.ts` (live browser execution pending).
 
 ## Next review
 
@@ -57,4 +57,4 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
-- [ ] Add a horizontal pH scale with an indicator for the calculated value and temperature-related assumptions.
+- [x] Add a horizontal pH scale with an indicator for the calculated value and temperature-related assumptions.

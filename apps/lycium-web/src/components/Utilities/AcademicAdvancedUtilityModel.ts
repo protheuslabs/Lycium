@@ -7,12 +7,24 @@ export function validateCitationInput(input: Pick<CitationInput, "authors" | "ti
 }
 
 export function normalizeSymbolSearch(query: string) { return query.trim().toLocaleLowerCase(); }
+export function parsePickerEntries(input: string) {
+  return input.split(/[\n,;]+/).map(value => value.trim()).filter(Boolean);
+}
+
 export function pickRandomEntry(input: string, random: () => number = Math.random) {
-  const entries = input.split(/[\n,;]+/).map(value => value.trim()).filter(Boolean);
+  const entries = parsePickerEntries(input);
   if (!entries.length) throw new Error("Enter at least one item to choose from.");
   const value = random();
   if (!Number.isFinite(value) || value < 0 || value >= 1) throw new Error("Random source must return a value from 0 (inclusive) to 1 (exclusive).");
-  return { entries, selected: entries[Math.floor(value * entries.length)]! };
+  const index = Math.floor(value * entries.length);
+  return { entries, index, selected: entries[index]! };
+}
+
+export function pickRandomIndexFromPool(remainingIndices: readonly number[], random: () => number = Math.random) {
+  if (!remainingIndices.length) throw new Error("All entries have been drawn. Reset the pool to pick again.");
+  const value = random();
+  if (!Number.isFinite(value) || value < 0 || value >= 1) throw new Error("Random source must return a value from 0 (inclusive) to 1 (exclusive).");
+  return remainingIndices[Math.floor(value * remainingIndices.length)]!;
 }
 
 export function pomodoroSeconds(minutes: number) {

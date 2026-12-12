@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateGpa, calculateWeightedGrade, combineGpaPeriods, countText, estimateDuration, requiredFinalExamScore } from "./AcademicUtilityModel";
+import { calculateGpa, calculateWeightedGrade, combineGpaPeriods, countText, estimateDuration, estimateReadingAndSpeaking, requiredFinalExamScore } from "./AcademicUtilityModel";
 
 describe("GPA calculation", () => {
   it("supports credit weighting and selectable grade scales", () => {
@@ -47,5 +47,27 @@ describe("text counts and time estimates", () => {
     expect(estimateDuration(1000, 200)).toEqual({ minutes: 5, seconds: 300, display: "5 min 0 sec" });
     expect(estimateDuration(1000, 125).display).toBe("8 min 0 sec");
     expect(() => estimateDuration(-1, 0)).toThrow("nonnegative whole number");
+  });
+});
+
+describe("mixed timing inputs and Unicode text", () => {
+  it("counts an astral character consistently in both totals", () => {
+    expect(countText("a 🌱 b")).toMatchObject({ characters: 5, charactersWithoutSpaces: 3 });
+  });
+
+  it("keeps the other estimate visible when either rate is invalid", () => {
+    expect(estimateReadingAndSpeaking("120", "", "120")).toEqual({
+      reading: null, speaking: "1 min 0 sec", errors: ["Enter a positive reading rate."],
+    });
+    expect(estimateReadingAndSpeaking("120", "120", "-1")).toEqual({
+      reading: "1 min 0 sec", speaking: null, errors: ["Enter a positive speaking rate."],
+    });
+  });
+
+  it("distinguishes a missing word count from an explicit zero", () => {
+    expect(estimateReadingAndSpeaking("", "120", "120")).toMatchObject({ reading: null, speaking: null });
+    expect(estimateReadingAndSpeaking("0", "120", "120")).toEqual({
+      reading: "0 min 0 sec", speaking: "0 min 0 sec", errors: [],
+    });
   });
 });

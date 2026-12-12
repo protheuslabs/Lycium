@@ -34,3 +34,11 @@
 .graphing-studio .graph-draggable-point::after { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: currentColor; pointer-events: none; }
 .graphing-studio .graph-draggable-point:hover { background: transparent; }
 .graphing-studio .graph-draggable-point:active { cursor: grabbing; }
+.graph-analysis-overlay { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.graphing-studio .graph-analysis-dot { position: absolute; width: 18px; height: 18px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; box-shadow: none; transform: translate(-50%, -50%); pointer-events: auto; cursor: pointer; }
+.graphing-studio .graph-analysis-dot::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: #64748b; border: 1.5px solid #fff; transition: transform .12s ease, background-color .12s ease; }
+.graphing-studio .graph-analysis-dot[data-selected="true"]::after,
+.graphing-studio .graph-analysis-dot:hover::after { background: var(--lycium-color-accent, #2563eb); transform: scale(1.25); }
+.graph-analysis-label { position: absolute; transform: translate(10px, calc(-100% - 6px)); display: inline-flex; align-items: center; gap: 6px; padding: 3px 7px; border: 1px solid var(--lycium-color-border, #cbd5e1); border-radius: 6px; background: var(--graph-canvas, #fff); color: var(--graph-axis, #171717); font-size: 12px; box-shadow: 0 2px 8px #0002; pointer-events: auto; user-select: text; white-space: nowrap; z-index: 4; }
+.graph-analysis-label strong { font-size: 11px; color: var(--lycium-color-text-muted, #64748b); }
+.graphing-studio .graph-analysis-label button { width: 18px; height: 18px; min-height: 0; padding: 0; border: 0; background: transparent; color: inherit; font-size: 14px; line-height: 1; cursor: pointer; }

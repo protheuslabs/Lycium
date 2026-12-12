@@ -47,6 +47,8 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 ## Improvement history
 
+2026-12-09 — Reproduced that clearing the reading rate suppressed a valid speaking estimate and that a blank word count appeared as zero. Validate the two rates independently and require an explicit word count. Added unit and standalone browser regressions. Next: verify whether pasting a script directly would remove a useful handoff to the word counter.
+
 No per-tool history was reconstructed before this metadata baseline. Record only meaningful, verified improvements here; include date, problem, evidence/reference, verification, remaining limit, and next candidate.
 
 ## Next review

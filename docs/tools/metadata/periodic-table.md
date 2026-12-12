@@ -58,7 +58,7 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 ## Improvement history
 
-No per-tool history was reconstructed before this metadata baseline. Record only meaningful, verified improvements here; include date, problem, evidence/reference, verification, remaining limit, and next candidate.
+First-cycle competitive refinements (2026-12-09): upgraded the comparison view in `PeriodicTable.tsx` and `periodicTable.css` into a multi-element comparison drawer (`.periodic-compare-drawer`) supporting up to 5 elements with per-element remove/clear actions, a property-by-property comparison matrix across atomic radius, electronegativity, atomic weight, first ionization energy, electron affinity, density, melting/boiling points, standard state, and electron configuration with relative magnitude bars, plus a quick `Compare (N)` shortcut from the element inspector. Verification: TypeScript passes and `periodic-table.spec.ts` updated for multi-element comparison and removal (live browser execution pending).
 
 ## Next review
 
@@ -68,4 +68,4 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
-- [ ] Add a multi-element comparison drawer for atomic radius, electronegativity, mass, ionization energy and other available properties. Reference: Ptable.
+- [x] Add a multi-element comparison drawer for atomic radius, electronegativity, mass, ionization energy and other available properties. Reference: Ptable.

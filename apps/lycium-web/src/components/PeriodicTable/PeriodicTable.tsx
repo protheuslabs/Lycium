@@ -72,7 +72,15 @@ export default function PeriodicTable({ mode = "explore", selection = "single", 
   const cells = useRef(new Map<number, HTMLButtonElement>());
   const familyLegend = useRef<HTMLDivElement>(null);
   const inspected = getElement(selected.at(-1) ?? "O") ?? elements[7];
-  const comparison = selected.map(symbol => getElement(symbol)).filter((element): element is ChemicalElement => Boolean(element)).slice(-3);
+  const comparison = selected.map(symbol => getElement(symbol)).filter((element): element is ChemicalElement => Boolean(element)).slice(-5);
+  const comparisonExtremes = useMemo(() => {
+    const map = new Map<ElementPropertyKey, { max: number }>();
+    for (const key of visibleProperties) {
+      const vals = comparison.map(item => elementProperty(item, key)).filter((v): v is number => v !== null && v > 0);
+      if (vals.length) map.set(key, { max: Math.max(...vals) });
+    }
+    return map;
+  }, [comparison, visibleProperties]);
   const trendValues = elements.map(element => elementProperty(element, trend)).filter((value): value is number => value !== null);
   const trendMin = Math.min(...trendValues), trendMax = Math.max(...trendValues);
   const matches = query ? searchElements(query, allowedSymbols).slice(0, 8) : [];
@@ -132,8 +140,52 @@ export default function PeriodicTable({ mode = "explore", selection = "single", 
 
     <div ref={familyLegend} className="periodic-family-legend" aria-label="Element family key">{FAMILY_ORDER.map(family => <button type="button" key={family} data-family={family} aria-pressed={activeFamily === family} onClick={() => setActiveFamily(current => current === family ? null : family)}><i />{FAMILY_LABELS.get(family)}</button>)}</div>
 
-    {tab === "compare" ? <div className="periodic-compare-panel">{comparison.length < 2 && <p>Select two or three elements to compare. Turn on multiple selection when embedding the table as a comparison picker.</p>}{comparison.map(element => <article key={element.symbol}><header><b>{element.symbol}</b><div><h2>{element.name}</h2><span>Atomic number {element.atomicNumber}</span></div></header><dl>{visibleProperties.map(key => <div key={key}><dt>{TREND_LABELS[key].label}</dt><dd>{formatProperty(element, key)}</dd></div>)}</dl></article>)}</div>
-    : <div className="periodic-inspector"><div className="periodic-element-identity"><span data-family={inspected.family}>{inspected.atomicNumber}<strong>{inspected.symbol}</strong><small>{inspected.atomicWeight.display}</small></span><div><h2>{inspected.name}</h2><p>{inspected.group ? `Group ${inspected.group} · ` : ""}Period {inspected.period} · {inspected.standardState ?? "State unavailable"}</p><p>{inspected.electronConfiguration}</p></div></div>
+    {tab === "compare" ? <aside className="periodic-compare-drawer" aria-label="Multi-element comparison drawer">
+      <div className="periodic-compare-drawer-header">
+        <strong>Compare elements ({comparison.length}/5)</strong>
+        <div>
+          {selection === "multiple" && comparison.length > 0 && <button type="button" onClick={() => emit([])}>Clear</button>}
+          <button type="button" onClick={() => setActiveTab("properties")}>Close</button>
+        </div>
+      </div>
+      <div className="periodic-compare-panel">
+        {comparison.length < 2 && <p>Select two to five elements to compare properties side by side.{selection !== "multiple" ? " Turn on multiple selection when embedding the table as a comparison picker." : ""}</p>}
+        {comparison.map(element => <article key={element.symbol}>
+          <header>
+            <b>{element.symbol}</b>
+            <div><h2>{element.name}</h2><span>Atomic number {element.atomicNumber}</span></div>
+            {selection === "multiple" && <button type="button" aria-label={`Remove ${element.name} from comparison`} onClick={() => emit(selected.filter(item => item !== element.symbol))}>×</button>}
+          </header>
+          <dl>{visibleProperties.map(key => <div key={key}><dt>{TREND_LABELS[key].label}</dt><dd>{formatProperty(element, key)}</dd></div>)}</dl>
+        </article>)}
+      </div>
+      {comparison.length > 0 && <div className="periodic-compare-table-wrap">
+        <table className="periodic-compare-table">
+          <thead>
+            <tr><th>Property</th>{comparison.map(element => <th key={element.symbol}>{element.symbol} ({element.atomicNumber})</th>)}</tr>
+          </thead>
+          <tbody>
+            {visibleProperties.map(key => {
+              const max = comparisonExtremes.get(key)?.max ?? 0;
+              return <tr key={key}>
+                <th scope="row">{TREND_LABELS[key].label}</th>
+                {comparison.map(element => {
+                  const raw = elementProperty(element, key);
+                  const ratio = raw !== null && raw > 0 && max > 0 ? Math.min(1, raw / max) : 0;
+                  return <td key={element.symbol}>
+                    <span>{formatProperty(element, key)}</span>
+                    {ratio > 0 && <i className="periodic-compare-bar" style={{ width: `${Math.round(ratio * 100)}%` }} aria-hidden="true" />}
+                  </td>;
+                })}
+              </tr>;
+            })}
+            <tr><th scope="row">Standard state</th>{comparison.map(element => <td key={element.symbol}>{element.standardState ?? "Not available"}</td>)}</tr>
+            <tr><th scope="row">Electron configuration</th>{comparison.map(element => <td key={element.symbol}>{element.electronConfiguration}</td>)}</tr>
+          </tbody>
+        </table>
+      </div>}
+    </aside>
+    : <div className="periodic-inspector"><div className="periodic-element-identity"><span data-family={inspected.family}>{inspected.atomicNumber}<strong>{inspected.symbol}</strong><small>{inspected.atomicWeight.display}</small></span><div><h2>{inspected.name}</h2><p>{inspected.group ? `Group ${inspected.group} · ` : ""}Period {inspected.period} · {inspected.standardState ?? "State unavailable"}</p><p>{inspected.electronConfiguration}</p>{selection === "multiple" && <button type="button" className="periodic-compare-shortcut" onClick={() => setActiveTab("compare")}>Compare ({comparison.length})</button>}</div></div>
       {tab === "electrons" ? <><ShellDiagram element={inspected} /><dl className="periodic-electron-details"><div><dt>Shell distribution</dt><dd>{inspected.shells.join(" · ")}</dd></div><div><dt>Oxidation states</dt><dd>{inspected.oxidationStates.join(", ") || "Not available"}</dd></div></dl></>
       : <><dl className="periodic-property-list">{visibleProperties.map(key => <div key={key}><dt>{TREND_LABELS[key].label}</dt><dd>{formatProperty(inspected, key)}</dd></div>)}</dl><ShellDiagram element={inspected} /></>}
     </div>}

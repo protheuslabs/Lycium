@@ -47,7 +47,7 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 ## Improvement history
 
-No per-tool history was reconstructed before this metadata baseline. Record only meaningful, verified improvements here; include date, problem, evidence/reference, verification, remaining limit, and next candidate.
+First-cycle competitive refinements (2026-12-09): added a dynamic SVG schematic in `ResistanceUtility` rendering series chains or parallel branch ladders with labeled resistor symbols (`R₁`, `R₂`, ...), formatted Ω/kΩ/MΩ values, and equivalent resistance `Req` (capping drawn branches cleanly when more than 5 resistors are entered). Verification: TypeScript, 11 `engineeringUtilityModel.test.ts` unit tests, and LOC guard pass; Playwright assertions added to `chemistry-utilities.spec.ts` (live browser execution pending).
 
 ## Next review
 
@@ -57,4 +57,4 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
-- [ ] Visualize the resistor configuration as a dynamically generated schematic with labeled resistance values.
+- [x] Visualize the resistor configuration as a dynamically generated schematic with labeled resistance values.

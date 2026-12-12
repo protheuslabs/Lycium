@@ -1,0 +1,33 @@
+---
+tool: regex-tester
+name: "Regex Tester and Explainer"
+classification: utility
+subject: "Study & Teaching"
+route: /utilities/regex-tester
+priority: standard
+review_status: implementation-audited-partial-browser-review-pending
+last_substantive_review: 2026-12-09
+---
+
+# Regex Tester and Explainer
+
+## Purpose and users
+
+Helps CS/data students and writers test regular expressions locally with live highlights, capture-group inspection, student presets, and token-by-token plain-English explanations.
+
+## External references
+
+- [MDN Web Docs: Regular Expressions](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions) — JavaScript `RegExp` syntax, flags, capture groups, and zero-length match advancement behavior.
+
+## Verified baseline
+
+- Implemented `evaluateRegex`, `explainRegexPattern`, and `REGEX_PRESETS` in `apps/lycium-web/src/components/Utilities/regexUtilityModel.ts` with zero-length match loop protection.
+- Added interactive utility UI in `apps/lycium-web/src/components/Utilities/RegexTesterUtility.tsx`.
+
+## Existing test coverage
+
+- `apps/lycium-web/src/components/Utilities/regexUtilityModel.test.ts`
+
+## Next review
+
+Verify responsive desktop/mobile rendering and live browser interaction.

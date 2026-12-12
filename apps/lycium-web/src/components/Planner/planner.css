@@ -1,0 +1,243 @@
+.planner-studio {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--lycium-color-canvas);
+  color: var(--lycium-color-text);
+}
+
+.planner-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--lycium-color-border);
+  background: var(--lycium-color-surface);
+  flex-wrap: wrap;
+}
+
+.planner-toolbar-left,
+.planner-toolbar-center,
+.planner-toolbar-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.planner-create-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--lycium-color-accent, #2563eb);
+  color: #ffffff;
+  font-weight: 650;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.planner-nav-btn {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--lycium-color-border);
+  border-radius: 6px;
+  background: var(--lycium-color-surface-raised);
+  color: var(--lycium-color-text);
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.planner-range-label {
+  font-size: 1rem;
+  font-weight: 650;
+  min-width: 10rem;
+  text-align: center;
+}
+
+.planner-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 230px 1fr;
+  min-height: 0;
+}
+
+@media (max-width: 760px) {
+  .planner-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+.planner-sidebar {
+  border-right: 1px solid var(--lycium-color-border);
+  padding: 1rem;
+  background: var(--lycium-color-surface);
+  display: grid;
+  gap: 1.5rem;
+  align-content: start;
+}
+
+.planner-sidebar h2 {
+  margin: 0 0 0.6rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--lycium-color-text-muted);
+}
+
+.planner-cal-list,
+.planner-task-list {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.planner-cal-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.planner-cal-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.planner-task-card {
+  padding: 0.55rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid var(--lycium-color-border);
+  background: var(--lycium-color-surface-raised);
+  display: grid;
+  gap: 0.15rem;
+  cursor: grab;
+  font-size: 0.82rem;
+}
+
+.planner-task-card small {
+  color: var(--lycium-color-text-muted);
+  font-size: 0.74rem;
+}
+
+.planner-grid-wrap {
+  overflow: auto;
+  padding: 0.5rem 1rem 1.5rem;
+}
+
+.planner-week-grid {
+  display: grid;
+  grid-template-columns: 56px repeat(7, minmax(110px, 1fr));
+  min-width: 780px;
+}
+
+.planner-day-header {
+  padding: 0.5rem;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--lycium-color-text-muted);
+  border-bottom: 1px solid var(--lycium-color-border);
+}
+
+.planner-day-header.is-today {
+  color: var(--lycium-color-accent);
+}
+
+.planner-hour-label {
+  padding: 0.35rem 0.5rem 0 0;
+  text-align: right;
+  font-size: 0.72rem;
+  color: var(--lycium-color-text-muted);
+  height: 54px;
+}
+
+.planner-slot {
+  position: relative;
+  height: 54px;
+  border-bottom: 1px solid var(--lycium-color-border);
+  border-left: 1px solid var(--lycium-color-border);
+}
+
+.planner-slot:hover {
+  background: var(--lycium-color-accent-soft);
+}
+
+.planner-event-block {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  top: 2px;
+  z-index: 2;
+  padding: 0.3rem 0.45rem;
+  border-radius: 6px;
+  color: #ffffff;
+  font-size: 0.76rem;
+  text-align: left;
+  border: 0;
+  cursor: pointer;
+  overflow: hidden;
+  display: grid;
+  align-content: start;
+  gap: 0.1rem;
+}
+
+.planner-event-block strong {
+  font-weight: 650;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.planner-event-block small {
+  font-size: 0.68rem;
+  opacity: 0.9;
+}
+
+.planner-agenda-list,
+.planner-month-grid {
+  display: grid;
+  gap: 0.65rem;
+  padding: 1rem;
+}
+
+.planner-month-grid {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.planner-month-cell {
+  min-height: 92px;
+  padding: 0.45rem;
+  border: 1px solid var(--lycium-color-border);
+  border-radius: 8px;
+  background: var(--lycium-color-surface-raised);
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+  font-size: 0.78rem;
+}
+
+/* Continuous month grid & outside-month styling */
+.planner-month-grid.is-continuous {
+  gap: 0;
+  padding: 0;
+  border-top: 1px solid var(--lycium-color-border);
+  border-left: 1px solid var(--lycium-color-border);
+}
+
+.planner-month-grid.is-continuous .planner-month-cell {
+  border: 0;
+  border-right: 1px solid var(--lycium-color-border);
+  border-bottom: 1px solid var(--lycium-color-border);
+  border-radius: 0;
+  min-height: 108px;
+}
+
+.planner-month-cell.is-outside {
+  opacity: 0.45;
+}
+
+.planner-month-cell.is-today strong {
+  color: var(--lycium-color-accent);
+}

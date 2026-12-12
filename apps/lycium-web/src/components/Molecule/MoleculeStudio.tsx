@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, ChevronRight, Eraser, Focus, Hand, Minus, MousePointer2, Plus, Redo2, Sparkles, Trash2, Undo2 } from "lucide-react";
 import MoleculeCanvas, { type MoleculeEditorTool } from "./MoleculeCanvas";
 import { atomBondAvailability, canSetBondOrder, defaultLonePairs, molecularFormula, molarMass, moleculeWarnings } from "./moleculeChemistry";
-import { cleanMoleculeLayout, EMPTY_MOLECULE, insertCarbonRing, MOLECULE_EXAMPLES, parseMoleculeDocument, resolveMoleculeAssistance, STARTER_MOLECULE, type MoleculeDocument, type MoleculeWorkspaceConfig } from "./moleculeModel";
+import { cleanMoleculeLayout, EMPTY_MOLECULE, insertCarbonRing, MOLECULE_EXAMPLES, parseMoleculeDocument, resolveMoleculeAssistance, type MoleculeDocument, type MoleculeWorkspaceConfig } from "./moleculeModel";
 import { elements } from "../../chemistry-core";
 import { resolveCompound, type CuratedCompound } from "./compoundLibrary";
 import ElementPickerDialog from "../PeriodicTable/ElementPickerDialog";
@@ -26,7 +26,7 @@ export function MoleculeWorkspace({ mode = "standalone", initialDocument, transi
   allowedBondOrders = [1, 2, 3], allowCharges = true, allowLonePairs = true, allowImportExport = mode === "standalone",
   allowTemplates = mode !== "assessment" && mode !== "readonly", showProperties = mode !== "assessment", assistance: assistanceOption, onChange }: Props) {
   const assistance = resolveMoleculeAssistance(mode, assistanceOption);
-  const history = useDocumentHistory(clone(initialDocument ?? (mode === "standalone" ? (consumeStagedInstrumentDocument("molecule") as MoleculeDocument|null)??STARTER_MOLECULE : EMPTY_MOLECULE)), { onChange });
+  const history = useDocumentHistory(clone(initialDocument ?? (mode === "standalone" ? (consumeStagedInstrumentDocument("molecule") as MoleculeDocument|null)??MOLECULE_EXAMPLES.water : EMPTY_MOLECULE)), { onChange });
   const historyRef = useRef(history); historyRef.current = history;
   const lastTransition = useRef(transitionSequence);
   const [tool, setTool] = useState<MoleculeEditorTool>(mode === "readonly" ? "pan" : "select");
@@ -36,6 +36,8 @@ export function MoleculeWorkspace({ mode = "standalone", initialDocument, transi
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [displayMode, setDisplayMode] = useState<MoleculeDisplayMode>("model");
+  const [showValidationOverlay, setShowValidationOverlay] = useState(false);
+  const [showHydrogens, setShowHydrogens] = useState(true);
   const [periodicOpen, setPeriodicOpen] = useState(false);
   const [pickerTargetAtomId, setPickerTargetAtomId] = useState<string | null>(null);
   const [propertiesOpen, setPropertiesOpen] = useState(true);
@@ -122,6 +124,8 @@ export function MoleculeWorkspace({ mode = "standalone", initialDocument, transi
         <button type="button" aria-label="Clear molecule" title="Clear molecule" disabled={!document.atoms.length || readonly} onClick={() => { commit(clone(EMPTY_MOLECULE)); setSelectedAtomId(null); setSelectedBondId(null); }}><Trash2 size={17} /></button>
       </div>
       <label className="molecule-display-picker">Display <select value={displayMode} onChange={event => setDisplayMode(event.target.value as MoleculeDisplayMode)}><option value="model">Educational model</option><option value="lewis">Lewis notation</option></select></label>
+      <button type="button" className="molecule-hydrogen-toggle" aria-pressed={showHydrogens} onClick={() => setShowHydrogens(value => !value)}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="16" r="3"/><line x1="10" y1="10" x2="14" y2="14"/></svg> Hydrogens</button>
+      <button type="button" className="molecule-validation-toggle" aria-pressed={showValidationOverlay} onClick={() => setShowValidationOverlay(value => !value)}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Validation overlay</button>
       <div className="molecule-command-group">
         <button type="button" aria-label="Zoom out" onClick={() => zoomBy(1/1.18)}><Minus size={17} /></button>
         <button type="button" aria-label="Zoom in" onClick={() => zoomBy(1.18)}><Plus size={17} /></button>
@@ -148,7 +152,7 @@ export function MoleculeWorkspace({ mode = "standalone", initialDocument, transi
         <button type="button" className="molecule-tool-button" aria-label="Delete selected atom or bond" title="Delete selected atom or bond" disabled={(!selectedAtomId && !selectedBondId) || readonly} onClick={removeSelected}><Trash2 size={18} /></button>
       </nav>
       <div className="molecule-canvas-wrap">
-        <MoleculeCanvas document={document} tool={tool} element={element} selectedAtomId={selectedAtomId} selectedBondId={selectedBondId} zoom={zoom} pan={pan} displayMode={displayMode} readonly={readonly}
+        <MoleculeCanvas document={document} tool={tool} element={element} selectedAtomId={selectedAtomId} selectedBondId={selectedBondId} zoom={zoom} pan={pan} displayMode={displayMode} readonly={readonly} showValidationOverlay={showValidationOverlay} showHydrogens={showHydrogens}
           directBondOrder={allowedBondOrders[0] ?? null} assistance={assistance}
           transitionFrom={transitionFrom} onChange={commit} onSelectAtom={setSelectedAtomId} onSelectBond={setSelectedBondId} onPanChange={setPan} onZoomChange={setZoom} onToolChange={setTool} onValidationMessage={setMessage} />
         <span className="molecule-canvas-hint">Place atoms · select a bond tool, then choose two atoms · click lone pairs or charges onto an atom</span>

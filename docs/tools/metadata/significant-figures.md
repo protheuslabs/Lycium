@@ -49,7 +49,7 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 ## Improvement history
 
-No per-tool history was reconstructed before this metadata baseline. Record only meaningful, verified improvements here; include date, problem, evidence/reference, verification, remaining limit, and next candidate.
+First-cycle competitive refinements (2026-12-09): added `analyzeSignificantFigures` in `mathUtilityModel.ts` and a color-coded digit breakdown in `SignificantFiguresUtility` distinguishing significant digits, leading placeholder zeros, and ambiguous trailing zeros in whole numbers without a decimal point, paired with a legend and disambiguation guidance (`1200.` or `1.20e3`). Verification: TypeScript and 14 `mathUtilityModel.test.ts` unit tests pass; Playwright assertions added to `chemistry-utilities.spec.ts` (live browser execution pending).
 
 ## Next review
 
@@ -59,4 +59,4 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
-- [ ] Color-code significant and nonsignificant digits, clearly explaining ambiguous trailing zeros.
+- [x] Color-code significant and nonsignificant digits, clearly explaining ambiguous trailing zeros.

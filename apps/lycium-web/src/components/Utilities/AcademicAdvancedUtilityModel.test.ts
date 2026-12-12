@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateCitationInput, pickRandomEntry, pomodoroSeconds } from "./AcademicAdvancedUtilityModel";
+import { validateCitationInput, pickRandomEntry, pickRandomIndexFromPool, pomodoroSeconds } from "./AcademicAdvancedUtilityModel";
 
 describe("citation metadata validation", () => {
   it("accepts supplied source identity and a four-digit year with suffix", () => {
@@ -13,8 +13,10 @@ describe("citation metadata validation", () => {
 
 describe("random entry picker", () => {
   it("chooses a supplied entry using the injected random source", () => {
-    expect(pickRandomEntry("Ada\nAlan\nGrace", () => .5)).toEqual({ entries: ["Ada", "Alan", "Grace"], selected: "Alan" });
+    expect(pickRandomEntry("Ada\nAlan\nGrace", () => .5)).toEqual({ entries: ["Ada", "Alan", "Grace"], index: 1, selected: "Alan" });
     expect(pickRandomEntry("only", () => 0).selected).toBe("only");
+    expect(pickRandomIndexFromPool([0, 2], () => 0.9)).toBe(2);
+    expect(() => pickRandomIndexFromPool([])).toThrow("All entries have been drawn");
   });
   it("rejects empty entries and invalid random values", () => {
     expect(() => pickRandomEntry(" ; \n , ")).toThrow("at least one item");

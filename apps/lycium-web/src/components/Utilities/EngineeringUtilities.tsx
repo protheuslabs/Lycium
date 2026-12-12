@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { calculateResistance, decodeResistorBands, solveElectricalPower, solveOhmsLaw, solveVoltageDivider } from "./engineeringUtilityModel";
-import type { DividerVariable, OhmVariable, PowerVariable, ResistorBandCount, ResistorColor } from "./engineeringUtilityModel";
+import { calculateResistance, decodeResistorBands, siPrefixDisplay, solveElectricalPowerWithPrefixes, solveOhmsLaw, solveVoltageDivider } from "./engineeringUtilityModel";
+import type { DividerVariable, OhmVariable, PowerVariable, ResistorBandCount, ResistorColor, SiPrefix } from "./engineeringUtilityModel";
 
 function Field({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) { return <label className="utility-chem-field"><span>{label}</span><input inputMode="decimal" value={value} onChange={event => onChange(event.target.value)}/></label>; }
 function Result({ children }: { children: string }) { return <div className="utility-chem-result"><output aria-live="polite">{children}</output></div>; }
@@ -33,11 +33,85 @@ export function ResistorColorCodeUtility() {
   return <div className="utility-chemistry"><label className="utility-chem-field"><span>Resistor bands</span><select value={bandCount} onChange={event => setBandCount(Number(event.target.value) as ResistorBandCount)}><option value={4}>4 bands</option><option value={5}>5 bands</option><option value={6}>6 bands</option></select></label><figure className="utility-resistor-illustration"><figcaption>Click a colored band to cycle its value</figcaption><div className="utility-resistor-body" role="group" aria-label={`${bandCount}-band resistor. ${colors.slice(0,bandCount).map((color,i)=>`Band ${i+1} ${colorLabels[color]}`).join(", ")}`}><span className="utility-resistor-lead"/>{colors.slice(0, bandCount).map((color, index) => <button type="button" key={index} aria-label={`Band ${index+1}: ${colorLabels[color]}. Click to change color`} className="utility-resistor-band" style={{backgroundColor:colorHex[color]}} onClick={()=>cycleBand(index)}/>) }<span className="utility-resistor-lead"/></div></figure><div className="utility-resistor-bands">{colors.slice(0, bandCount).map((color, index) => <label className="utility-chem-field" key={index}><span>Band {index + 1}</span><select aria-label={`Band ${index + 1} color`} value={color} onChange={event => setColors(old => old.map((item, i) => i === index ? event.target.value as ResistorColor : item))}>{colorChoices.map(item => <option key={item} value={item}>{colorLabels[item]}</option>)}</select></label>)}</div><Result>{result}</Result><ErrorMessage>{error}</ErrorMessage><small>Four-band: 2 digits, multiplier, tolerance. Five/six-band: 3 digits, multiplier, tolerance; the sixth band is temperature coefficient. Click bands to cycle colors, or use the menus for direct selection.</small></div>;
 }
 
+function formatOhms(ohms: number) {
+  if (ohms >= 1e6) return `${Number((ohms / 1e6).toPrecision(4))} MΩ`;
+  if (ohms >= 1e3) return `${Number((ohms / 1e3).toPrecision(4))} kΩ`;
+  return `${Number(ohms.toPrecision(4))} Ω`;
+}
+
+function ResistorZigzag({ x, y }: { x: number; y: number }) {
+  return <path className="utility-circuit-resistor" d={`M${x} ${y}l6-9 8 18 8-18 8 18 8-18 8 18 6-9`}/>;
+}
+
 export function ResistanceUtility() {
   const [mode, setMode] = useState<"series" | "parallel">("series"), [input, setInput] = useState("10, 20");
-  let result = "—", error = "";
-  try { result = format(calculateResistance(input.split(",").map(value => value.trim() === "" ? Number.NaN : Number(value)), mode), "Ω"); } catch (cause) { error = cause instanceof Error ? cause.message : "Check resistance values."; }
-  return <div className="utility-chemistry"><label className="utility-chem-field"><span>Configuration</span><select value={mode} onChange={event => setMode(event.target.value as typeof mode)}><option value="series">Series</option><option value="parallel">Parallel</option></select></label><Field label="Resistances (Ω), comma-separated" value={input} onChange={setInput}/><Result>{result}</Result><ErrorMessage>{error}</ErrorMessage><small>For ideal resistors: series values add; parallel values combine by reciprocal sum. Supports up to 100 positive values.</small></div>;
+  let result = "—", error = "", resistors: number[] = [], totalOhms: number | null = null;
+  try {
+    resistors = input.split(",").map(value => value.trim() === "" ? Number.NaN : Number(value));
+    totalOhms = calculateResistance(resistors, mode);
+    result = format(totalOhms, "Ω");
+  } catch (cause) { error = cause instanceof Error ? cause.message : "Check resistance values."; }
+  const shown = resistors.slice(0, 5);
+  const extraCount = resistors.length - shown.length;
+  const displayCount = shown.length + (extraCount > 0 ? 1 : 0);
+
+  return <div className="utility-chemistry">
+    <label className="utility-chem-field"><span>Configuration</span><select value={mode} onChange={event => setMode(event.target.value as typeof mode)}><option value="series">Series</option><option value="parallel">Parallel</option></select></label>
+    <Field label="Resistances (Ω), comma-separated" value={input} onChange={setInput}/>
+    <Result>{result}</Result>
+    <ErrorMessage>{error}</ErrorMessage>
+    {totalOhms !== null && <figure className="utility-circuit-visual">
+      <figcaption>{mode === "series" ? "Series" : "Parallel"} resistor schematic (Req = {formatOhms(totalOhms)})</figcaption>
+      {mode === "series" ? (
+        <svg viewBox={`0 0 ${Math.max(300, 60 + displayCount * 96)} 110`} role="img" aria-label={`Series circuit with ${resistors.length} resistors totaling ${formatOhms(totalOhms)}.`}>
+          <line x1="20" y1="55" x2="40" y2="55" className="utility-circuit-wire"/>
+          <circle cx="20" cy="55" r="3.5" className="utility-circuit-node"/>
+          {shown.map((val, idx) => {
+            const x = 40 + idx * 96;
+            return <g key={idx}>
+              <ResistorZigzag x={x} y={55}/>
+              <line x1={x + 52} y1="55" x2={x + 96} y2="55" className="utility-circuit-wire"/>
+              <text x={x + 26} y="28" textAnchor="middle">R{idx + 1}</text>
+              <text x={x + 26} y="92" textAnchor="middle">{formatOhms(val)}</text>
+            </g>;
+          })}
+          {extraCount > 0 && <g>
+            <text x={40 + shown.length * 96 + 28} y="59" textAnchor="middle">+{extraCount} more</text>
+            <line x1={40 + shown.length * 96 + 64} y1="55" x2={40 + displayCount * 96} y2="55" className="utility-circuit-wire"/>
+          </g>}
+          <circle cx={40 + displayCount * 96} cy="55" r="3.5" className="utility-circuit-node"/>
+        </svg>
+      ) : (
+        <svg viewBox={`0 0 340 ${Math.max(120, 34 + displayCount * 42)}`} role="img" aria-label={`Parallel circuit with ${resistors.length} branches totaling ${formatOhms(totalOhms)}.`}>
+          {(() => {
+            const topY = 30, botY = 30 + (displayCount - 1) * 42, midY = (topY + botY) / 2;
+            return <>
+              <line x1="24" y1={midY} x2="72" y2={midY} className="utility-circuit-wire"/>
+              <line x1="268" y1={midY} x2="316" y2={midY} className="utility-circuit-wire"/>
+              <circle cx="24" cy={midY} r="3.5" className="utility-circuit-node"/>
+              <circle cx="316" cy={midY} r="3.5" className="utility-circuit-node"/>
+              {displayCount > 1 && <><line x1="72" y1={topY} x2="72" y2={botY} className="utility-circuit-wire"/><line x1="268" y1={topY} x2="268" y2={botY} className="utility-circuit-wire"/></>}
+              {shown.map((val, idx) => {
+                const y = topY + idx * 42;
+                return <g key={idx}>
+                  <line x1="72" y1={y} x2="144" y2={y} className="utility-circuit-wire"/>
+                  <ResistorZigzag x={144} y={y}/>
+                  <line x1="196" y1={y} x2="268" y2={y} className="utility-circuit-wire"/>
+                  <text x="108" y={y - 7} textAnchor="middle">R{idx + 1}</text>
+                  <text x="232" y={y - 7} textAnchor="middle">{formatOhms(val)}</text>
+                </g>;
+              })}
+              {extraCount > 0 && <g>
+                <line x1="72" y1={botY} x2="268" y2={botY} className="utility-circuit-wire" strokeDasharray="4 4"/>
+                <text x="170" y={botY - 8} textAnchor="middle">+{extraCount} more branches</text>
+              </g>}
+            </>;
+          })()}
+        </svg>
+      )}
+    </figure>}
+    <small>For ideal resistors: series values add; parallel values combine by reciprocal sum. Supports up to 100 positive values.</small>
+  </div>;
 }
 
 const dividerLabels: Record<DividerVariable, string> = { inputVoltage: "Input voltage (V)", r1: "Upper resistor R₁ (Ω)", r2: "Lower resistor R₂ (Ω)", outputVoltage: "Output voltage (V)" };
@@ -49,10 +123,41 @@ export function VoltageDividerUtility() {
   return <div className="utility-chemistry"><label className="utility-chem-field"><span>Solve for</span><select value={unknown} onChange={event => { const next = event.target.value as DividerVariable; setUnknown(next); setValues(old => ({ ...old, [next]: "" })); }}><option value="inputVoltage">Input voltage</option><option value="r1">Upper resistor R₁</option><option value="r2">Lower resistor R₂</option><option value="outputVoltage">Output voltage</option></select></label><div className="utility-chem-grid">{(Object.keys(dividerLabels) as DividerVariable[]).map(key => <Field key={key} label={dividerLabels[key]} value={values[key]} onChange={value => setValues(old => ({ ...old, [key]: value }))}/>)}</div><Result>{result}</Result><ErrorMessage>{error}</ErrorMessage><figure className="utility-circuit-visual"><figcaption>Unloaded voltage divider</figcaption><svg viewBox="0 0 640 200" role="img" aria-label={`Voltage divider: input ${shown("inputVoltage")}; upper resistance R1 ${shown("r1")}; lower resistance R2 ${shown("r2")}; output voltage ${shown("outputVoltage")}.`}><path className="utility-circuit-wire" d="M128 35H320V48M320 91V105M320 147V165H128V35M320 105H510"/><path className="utility-circuit-resistor" d="M320 48l-14 7 28 9-28 9 28 9-14 9M320 105l-14 7 28 9-28 9 28 9-14 8"/><path className="utility-circuit-cell" d="M98 80h60M108 106h40M300 165h40m-34 7h28m-21 7h14"/><circle cx="320" cy="105" r="4" className="utility-circuit-node"/><circle cx="510" cy="105" r="4" className="utility-circuit-node"/><text x="72" y="96">Vin {shown("inputVoltage")}</text><text x="355" y="74">R₁ {shown("r1")}</text><text x="355" y="135">R₂ {shown("r2")}</text><text x="522" y="110">Vout {shown("outputVoltage")}</text></svg></figure><small>Vout = Vin × R₂/(R₁ + R₂), with R₁ above the output and R₂ to ground. Assumes an ideal source and no load on the output.</small></div>;
 }
 
-const powerLabels: Record<PowerVariable, string> = { power: "Power (W)", voltage: "Voltage (V)", current: "Current (A)", resistance: "Resistance (Ω)" };
+const powerBaseUnits: Record<PowerVariable, string> = { power: "W", voltage: "V", current: "A", resistance: "Ω" };
+const powerNames: Record<PowerVariable, string> = { power: "Power", voltage: "Voltage", current: "Current", resistance: "Resistance" };
+const SI_PREFIXES: SiPrefix[] = ["u", "m", "", "k", "M"];
+
 export function ElectricalPowerUtility() {
-  const [unknown, setUnknown] = useState<PowerVariable>("power"), [values, setValues] = useState<Record<PowerVariable, string>>({ power: "", voltage: "12", current: "2", resistance: "" });
-  let result = "—", error = "";
-  try { result = format(solveElectricalPower(unknown, parseInputs(values)), { power: "W", voltage: "V", current: "A", resistance: "Ω" }[unknown]); } catch (cause) { error = cause instanceof Error ? cause.message : "Check electrical values."; }
-  return <div className="utility-chemistry"><label className="utility-chem-field"><span>Solve for</span><select value={unknown} onChange={event => { const next = event.target.value as PowerVariable; setUnknown(next); setValues(old => ({ ...old, [next]: "" })); }}><option value="power">Power</option><option value="voltage">Voltage</option><option value="current">Current</option><option value="resistance">Resistance</option></select></label><div className="utility-chem-grid">{(Object.keys(powerLabels) as PowerVariable[]).map(key => <Field key={key} label={powerLabels[key]} value={values[key]} onChange={value => setValues(old => ({ ...old, [key]: value }))}/>)}</div><Result>{result}</Result><ErrorMessage>{error}</ErrorMessage><small>Uses P = VI and Ohm’s law. Enter any two or more consistent positive values; the selected value is calculated.</small></div>;
+  const [unknown, setUnknown] = useState<PowerVariable>("power");
+  const [values, setValues] = useState<Record<PowerVariable, string>>({ power: "", voltage: "12", current: "2", resistance: "" });
+  const [prefixes, setPrefixes] = useState<Record<PowerVariable, SiPrefix>>({ power: "", voltage: "", current: "", resistance: "" });
+  let result = "—", error = "", baseNote = "";
+  const unitFor = (key: PowerVariable) => `${siPrefixDisplay(prefixes[key])}${powerBaseUnits[key]}`;
+  try {
+    const solved = solveElectricalPowerWithPrefixes(unknown, parseInputs(values), prefixes);
+    result = format(solved.value, unitFor(unknown));
+    if (Object.values(prefixes).some(prefix => prefix !== "")) {
+      baseNote = `Base SI result: ${format(solved.baseValue, powerBaseUnits[unknown])}.`;
+    }
+  } catch (cause) { error = cause instanceof Error ? cause.message : "Check electrical values."; }
+  return <div className="utility-chemistry">
+    <label className="utility-chem-field"><span>Solve for</span><select value={unknown} onChange={event => { const next = event.target.value as PowerVariable; setUnknown(next); setValues(old => ({ ...old, [next]: "" })); }}><option value="power">Power</option><option value="voltage">Voltage</option><option value="current">Current</option><option value="resistance">Resistance</option></select></label>
+    <div className="utility-chem-grid">
+      {(Object.keys(powerNames) as PowerVariable[]).map(key => (
+        <div key={key} className="utility-unit-field">
+          <Field label={`${powerNames[key]} (${unitFor(key)})`} value={values[key]} onChange={value => setValues(old => ({ ...old, [key]: value }))}/>
+          <label className="utility-chem-field">
+            <span>Unit</span>
+            <select aria-label={`${powerNames[key]} unit`} value={prefixes[key]} onChange={event => setPrefixes(old => ({ ...old, [key]: event.target.value as SiPrefix }))}>
+              {SI_PREFIXES.map(prefix => <option key={prefix || "base"} value={prefix}>{siPrefixDisplay(prefix)}{powerBaseUnits[key]}</option>)}
+            </select>
+          </label>
+        </div>
+      ))}
+    </div>
+    <Result>{result}</Result>
+    {baseNote && <p className="utility-finance-detail">{baseNote}</p>}
+    <ErrorMessage>{error}</ErrorMessage>
+    <small>Uses P = VI and Ohm’s law. Select SI prefixes (µ, m, base, k, M) directly; inputs convert automatically before solving.</small>
+  </div>;
 }

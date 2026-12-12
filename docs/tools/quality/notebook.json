@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "notebook",
+  "tier": "advanced-utility",
+  "referenceDoc": "docs/tools/metadata/notebook.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [],
+  "history": []
+}

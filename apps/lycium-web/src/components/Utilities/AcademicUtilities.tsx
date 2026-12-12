@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { calculateGpa, calculateWeightedGrade, countText, estimateDuration, requiredFinalExamScore, combineGpaPeriods } from "./AcademicUtilityModel";
+import { calculateGpa, calculateWeightedGrade, countText, estimateReadingAndSpeaking, requiredFinalExamScore, combineGpaPeriods } from "./AcademicUtilityModel";
 import type { GradeScale } from "./AcademicUtilityModel";
 
 function Input({ label, value, onChange, type = "text" }: { label: string; value: string; onChange: (value: string) => void; type?: "text" | "number" }) { return <label className="utility-chem-field"><span>{label}</span><input type={type} inputMode={type === "number" ? "decimal" : undefined} value={value} onChange={event => onChange(event.target.value)}/></label>; }
@@ -38,8 +38,8 @@ export function WordCounterUtility() {
 }
 
 export function ReadingTimeUtility() {
-  const [words, setWords] = useState("1000"), [readingRate, setReadingRate] = useState("220"), [speakingRate, setSpeakingRate] = useState("130"); let reading = "—", speaking = "—", error = "";
-  try { reading = estimateDuration(Number(words), Number(readingRate)).display; speaking = estimateDuration(Number(words), Number(speakingRate)).display; } catch (cause) { error = cause instanceof Error ? cause.message : "Check word count and rates."; }
+  const [words, setWords] = useState("1000"), [readingRate, setReadingRate] = useState("220"), [speakingRate, setSpeakingRate] = useState("130");
+  const { reading, speaking, errors } = estimateReadingAndSpeaking(words, readingRate, speakingRate);
   const presets=[{name:"Careful study",rate:150},{name:"Normal reading",rate:220},{name:"Public speaking",rate:130}];
-  return <div className="utility-chemistry"><div className="utility-chem-grid"><Input label="Word count" value={words} onChange={setWords} type="number"/><Input label="Reading rate (words/min)" value={readingRate} onChange={setReadingRate} type="number"/><Input label="Speaking rate (words/min)" value={speakingRate} onChange={setSpeakingRate} type="number"/></div><div className="utility-reading-presets" aria-label="Reading speed presets">{presets.map(preset=><button type="button" key={preset.name} aria-pressed={readingRate===String(preset.rate)} onClick={()=>setReadingRate(String(preset.rate))}>{preset.name} · {preset.rate} wpm</button>)}</div><div className="utility-word-counts"><div><span>Reading time</span><strong>{reading}</strong></div><div><span>Speaking time</span><strong>{speaking}</strong></div></div><Alert>{error}</Alert><small>Rates are configurable estimates. Actual time varies with reading pace, pauses, and delivery style.</small></div>;
+  return <div className="utility-chemistry"><div className="utility-chem-grid"><Input label="Word count" value={words} onChange={setWords} type="number"/><Input label="Reading rate (words/min)" value={readingRate} onChange={setReadingRate} type="number"/><Input label="Speaking rate (words/min)" value={speakingRate} onChange={setSpeakingRate} type="number"/></div><div className="utility-reading-presets" aria-label="Reading speed presets">{presets.map(preset=><button type="button" key={preset.name} aria-pressed={readingRate===String(preset.rate)} onClick={()=>setReadingRate(String(preset.rate))}>{preset.name} · {preset.rate} wpm</button>)}</div><div className="utility-word-counts"><div><span>Reading time</span><strong>{reading ?? "—"}</strong></div><div><span>Speaking time</span><strong>{speaking ?? "—"}</strong></div></div><Alert>{errors.join(" ")}</Alert><small>Rates are configurable estimates. Actual time varies with reading pace, pauses, and delivery style.</small></div>;
 }
