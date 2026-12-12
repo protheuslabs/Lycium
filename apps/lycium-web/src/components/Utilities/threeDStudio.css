@@ -58,9 +58,18 @@
 .lycium-3d-view-menu{position:relative}
 .lycium-3d-view-popover{position:absolute;top:34px;left:0;display:grid;min-width:128px;gap:2px;padding:5px;border:1px solid var(--lycium-color-border);border-radius:7px;background:var(--lycium-color-surface-raised);box-shadow:0 10px 25px #1113}
 .lycium-3d-view-popover button{min-height:29px;padding:4px 7px;border:0;border-radius:4px;background:transparent;color:var(--lycium-color-text);text-align:left;cursor:pointer}.lycium-3d-view-popover button:hover{background:var(--lycium-color-accent-soft);color:var(--lycium-color-accent)}
-.lycium-3d-axis-gizmo{position:absolute;top:12px;right:14px;display:flex;gap:3px}
-.lycium-3d-axis-gizmo button{display:grid;width:27px;height:27px;place-items:center;border:1px solid #b8cad250;border-radius:5px;background:#16212cc9;color:#f3f7fb;font-size:.65rem;font-weight:800;cursor:pointer;backdrop-filter:blur(6px)}
-.lycium-3d-axis-gizmo button:hover{background:#2d70aa;color:white}
+.lycium-3d-axis-gizmo{position:absolute;top:8px;right:8px;width:92px;height:92px;overflow:visible;filter:drop-shadow(0 3px 6px #07111c55)}
+.lycium-3d-axis-gizmo g{cursor:pointer;outline:none}
+.lycium-3d-axis-gizmo polygon{stroke:#d8e6f1b0;stroke-width:1.1;transition:filter .12s,fill .12s}
+.lycium-3d-axis-gizmo .lycium-3d-cube-top{fill:#263a4bcc}
+.lycium-3d-axis-gizmo .lycium-3d-cube-front{fill:#1d3043e8}
+.lycium-3d-axis-gizmo .lycium-3d-cube-right{fill:#172739e8}
+.lycium-3d-axis-gizmo g:hover polygon,.lycium-3d-axis-gizmo g:focus-visible polygon{fill:#2d70aa;filter:brightness(1.2)}
+.lycium-3d-axis-gizmo text{fill:#f3f7fb;font-size:5px;font-weight:800;text-anchor:middle;pointer-events:none}
+.lycium-3d-axis-gizmo .lycium-3d-cube-edge{fill:#8bbbe3;stroke:#f0f6fc;stroke-width:1;transition:r .12s}
+.lycium-3d-axis-gizmo .lycium-3d-cube-corner{fill:#ffc86e;stroke:#fff2d7;stroke-width:1.2}
+.lycium-3d-axis-gizmo g:hover circle,.lycium-3d-axis-gizmo g:focus-visible circle{r:6}
+.lycium-3d-axis-gizmo g:focus-visible polygon,.lycium-3d-axis-gizmo g:focus-visible circle{stroke:#fff;stroke-width:2}
 .lycium-3d-orbit-hint{position:absolute;left:12px;bottom:11px;color:#eef3f9b8;font-size:.64rem;text-shadow:0 1px 2px #0008;pointer-events:none}
 .lycium-3d-viewport-mode{position:absolute;right:12px;bottom:10px;display:flex;align-items:center;gap:5px;color:#eef3f9c8;font-size:.65rem;text-shadow:0 1px 2px #0008;pointer-events:none}
 .lycium-3d-viewport-mode span{display:flex}

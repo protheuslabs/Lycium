@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import * as THREE from "three";
+import { applyWorldDeltaToLocalTransform, applyWorldDeltaToRoots, calculateWorldTransforms, reparentPreservingWorldTransforms } from "./threeDStudioTransforms";
 import {
   createRoomDemoScene, createSceneDocument, executeThreeDStudioCommand, geometryToTopology, parseThreeDStudioDocument,
   primitiveGeometry, threeDStudioAgentApi,
@@ -41,6 +43,23 @@ describe("3D Studio scene model", () => {
     }
   });
 
+  it("builds non-degenerate outward-facing closed primitive topology", () => {
+    for (const kind of ["box", "sphere", "cylinder", "cone", "pyramid"] as const) {
+      const { vertices, faces } = geometryToTopology(primitiveGeometry(kind));
+      for (const face of faces) {
+        const [a, b, c] = face.slice(0, 3).map(index => vertices[index]!);
+        const ab = new THREE.Vector3(b![0]-a![0], b![1]-a![1], b![2]-a![2]);
+        const ac = new THREE.Vector3(c![0]-a![0], c![1]-a![1], c![2]-a![2]);
+        const normal = ab.cross(ac);
+        expect(normal.lengthSq(), `${kind} face area`).toBeGreaterThan(1e-12);
+        const center = face.reduce((sum, index) => sum.add(new THREE.Vector3(...vertices[index]!)), new THREE.Vector3()).divideScalar(face.length);
+        expect(normal.dot(center), `${kind} outward winding`).toBeGreaterThan(0);
+      }
+    }
+    const cone = geometryToTopology(primitiveGeometry("cone"));
+    expect(cone.vertices.filter(vertex => vertex[1] === 0.5)).toHaveLength(1);
+  });
+
   it("uses the validated command API for geometry, grouping, and property changes", () => {
     let scene = createSceneDocument("Commands","command-test");
     let result = executeThreeDStudioCommand(scene,{ type:"createPrimitive",primitive:"box",id:"box-a",name:"Block" });
@@ -60,6 +79,77 @@ describe("3D Studio scene model", () => {
     const duplicateId = result.affectedIds[0]!;
     result = executeThreeDStudioCommand(result.document,{ type:"group",ids:["box-a",duplicateId],id:"group-a" });
     expect(result.ok && result.document.objects.filter(item => item.parentId === "group-a")).toHaveLength(2);
+  });
+
+  it("preserves world transforms when grouping objects from transformed hierarchies", () => {
+    let scene=createSceneDocument("Hierarchy transforms","world-group-test");
+    for(const id of ["a","b","c"]){const result=executeThreeDStudioCommand(scene,{type:"createPrimitive",primitive:"box",id});if(!result.ok)throw new Error(result.error.message);scene=result.document;}
+    const initialGroup=executeThreeDStudioCommand(scene,{type:"group",ids:["a","b"],id:"initial-group"});
+    if(!initialGroup.ok)throw new Error(initialGroup.error.message);
+    scene=initialGroup.document;
+    const transforms:Array<[string,{position:[number,number,number];rotation:[number,number,number];scale:[number,number,number]}]>=[["initial-group",{position:[2,1,-1],rotation:[15,28,-12],scale:[2,2,2]}],["a",{position:[1,2,0],rotation:[20,5,35],scale:[0.5,0.75,1]}],["b",{position:[-2,0.5,1],rotation:[-10,30,5],scale:[1.2,0.8,0.7]}],["c",{position:[-5,3,2],rotation:[5,-20,10],scale:[1,1,1]}]];
+    for(const [id,transform] of transforms){
+      const result=executeThreeDStudioCommand(scene,{type:"setTransform",id,transform});if(!result.ok)throw new Error(result.error.message);scene=result.document;
+    }
+    const before=calculateWorldTransforms(scene.objects);
+    const grouped=executeThreeDStudioCommand(scene,{type:"group",ids:["initial-group","c"],id:"outer-group"});
+    expect(grouped.ok).toBe(true);if(!grouped.ok)return;
+    const after=calculateWorldTransforms(grouped.document.objects);
+    for(const id of ["a","b","c","initial-group"]){
+      const expected=before.get(id)!.elements,actual=after.get(id)!.elements;
+      expect(actual.every((value,index)=>Math.abs(value-expected[index]!)<1e-5),`${id} world matrix`).toBe(true);
+    }
+    expect(grouped.document.objects.find(object=>object.id==="initial-group")?.parentId).toBe("outer-group");
+    expect(grouped.document.objects.find(object=>object.id==="a")?.parentId).toBe("initial-group");
+  });
+
+  it("duplicates group descendants and preserves transforms when reparenting", () => {
+    let scene=createSceneDocument("Duplicate hierarchy","duplicate-group-test");
+    for(const id of ["child-a","child-b"]){const result=executeThreeDStudioCommand(scene,{type:"createPrimitive",primitive:"box",id});if(!result.ok)throw new Error(result.error.message);scene=result.document;}
+    const grouped=executeThreeDStudioCommand(scene,{type:"group",ids:["child-a","child-b"],id:"source-group"});
+    if(!grouped.ok)throw new Error(grouped.error.message);
+    scene=grouped.document;
+    const transformed=executeThreeDStudioCommand(scene,{type:"setTransform",id:"source-group",transform:{position:[3,2,1],rotation:[10,20,30],scale:[2,2,2]}});
+    if(!transformed.ok)throw new Error(transformed.error.message);
+    scene=transformed.document;
+    const duplicated=executeThreeDStudioCommand(scene,{type:"duplicate",ids:["source-group"]});
+    expect(duplicated.ok).toBe(true);if(!duplicated.ok)return;
+    expect(duplicated.affectedIds).toHaveLength(3);
+    const duplicateGroup=duplicated.document.objects.find(object=>duplicated.affectedIds.includes(object.id)&&object.kind==="group");
+    expect(duplicated.document.objects.filter(object=>object.parentId===duplicateGroup?.id)).toHaveLength(2);
+
+    const source=duplicated.document.objects;
+    const worldBefore=calculateWorldTransforms(source);
+    const moved=reparentPreservingWorldTransforms(source,["child-a"],duplicateGroup!.id);
+    const worldAfter=calculateWorldTransforms(moved);
+    expect(worldAfter.get("child-a")!.elements.every((value,index)=>Math.abs(value-worldBefore.get("child-a")!.elements[index]!)<1e-5)).toBe(true);
+    expect(moved.find(object=>object.id==="child-a")?.parentId).toBe(duplicateGroup!.id);
+  });
+
+  it("uses degree rotations consistently and rejects unrepresentable hierarchy shear", () => {
+    const makeObject=(id:string,parentId:string|null,position:[number,number,number],rotation:[number,number,number],scale:[number,number,number],kind:"group"|"mesh"="group")=>({id,name:id,kind,parentId,visible:true,position,rotation,scale,...(kind==="mesh"?{geometry:{kind:"box" as const,width:1,height:1,depth:1},materialId:"mat-default"}:{})});
+    const objects=[makeObject("parent",null,[4,0,0],[0,0,90],[2,2,2]),makeObject("target",null,[-2,1,0],[0,45,0],[0.5,0.5,0.5]),makeObject("object","parent",[1,0,0],[0,0,0],[1,1,1],"mesh")];
+    const original=calculateWorldTransforms(objects).get("object")!;
+    expect(new THREE.Vector3().setFromMatrixPosition(original).toArray()).toEqual(expect.arrayContaining([4,2,0]));
+    const moved=reparentPreservingWorldTransforms(objects,["object"],"target");
+    const actual=calculateWorldTransforms(moved).get("object")!.elements;
+    expect(actual.every((value,index)=>Math.abs(value-original.elements[index]!)<1e-5)).toBe(true);
+    const delta=new THREE.Matrix4().makeTranslation(1,0,0);
+    expect(applyWorldDeltaToLocalTransform(original,calculateWorldTransforms(objects).get("parent")!,delta).position).toHaveLength(3);
+    const sheared=[makeObject("nonuniform-parent",null,[0,0,0],[0,0,45],[2,1,1]),makeObject("child","nonuniform-parent",[1,0,0],[0,0,30],[1,1,1],"mesh")];
+    expect(()=>reparentPreservingWorldTransforms(sheared,["child"],null)).toThrow(/shear/);
+  });
+
+  it("rejects a multi-object world transform atomically when one parent would introduce shear", () => {
+    const objects=[
+      {id:"scaled-parent",parentId:null,position:[0,0,0] as [number,number,number],rotation:[0,0,0] as [number,number,number],scale:[2,1,1] as [number,number,number]},
+      {id:"nested-object",parentId:"scaled-parent",position:[1,0,0] as [number,number,number],rotation:[0,0,0] as [number,number,number],scale:[1,1,1] as [number,number,number]},
+      {id:"independent-object",parentId:null,position:[-2,0,0] as [number,number,number],rotation:[0,0,0] as [number,number,number],scale:[1,1,1] as [number,number,number]},
+    ];
+    const before=structuredClone(objects);
+    const rotation=new THREE.Matrix4().makeRotationZ(THREE.MathUtils.degToRad(35));
+    expect(()=>applyWorldDeltaToRoots(objects,["nested-object","independent-object"],rotation)).toThrow(/shear/);
+    expect(objects).toEqual(before);
   });
 
   it("reorders objects only among siblings and rejects movement past sibling boundaries", () => {

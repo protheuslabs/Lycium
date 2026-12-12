@@ -1,85 +1,13 @@
-export type Vector3Tuple = [number, number, number];
-export type ThreeDPrimitive = "box" | "sphere" | "cylinder" | "cone" | "plane" | "torus" | "pyramid" | "circle";
-export type GeometrySpec =
-  | { kind: "box"; width: number; height: number; depth: number }
-  | { kind: "sphere"; radius: number; widthSegments: number; heightSegments: number }
-  | { kind: "cylinder"; radiusTop: number; radiusBottom: number; height: number; radialSegments: number }
-  | { kind: "cone"; radius: number; height: number; radialSegments: number }
-  | { kind: "plane"; width: number; height: number }
-  | { kind: "torus"; radius: number; tube: number; radialSegments: number; tubularSegments: number }
-  | { kind: "pyramid"; size: number; height: number }
-  | { kind: "circle"; radius: number; segments: number }
-  | { kind: "mesh"; vertices: Vector3Tuple[]; faces: number[][] };
+import * as THREE from "three";
+import { extrudeFaces, MAX_FACES, MAX_VERTICES, primitiveGeometry, subdivideFaces } from "./threeDStudioGeometry";
+import { calculateWorldTransforms, reparentPreservingWorldTransforms, selectedHierarchyRoots } from "./threeDStudioTransforms";
+import type { GeometrySpec, StudioMaterial, ThreeDObject, ThreeDStudioCommand, ThreeDStudioCommandResult, ThreeDStudioDocument, Vector3Tuple } from "./threeDStudioTypes";
 
-export type StudioMaterial = {
-  id: string;
-  name: string;
-  color: string;
-  roughness: number;
-  metalness: number;
-  opacity: number;
-  emissive: string;
-  wireframe: boolean;
-};
-
-export type ThreeDObject = {
-  id: string;
-  name: string;
-  kind: "mesh" | "group" | "camera" | "pointLight" | "directionalLight" | "ambientLight";
-  parentId: string | null;
-  visible: boolean;
-  position: Vector3Tuple;
-  rotation: Vector3Tuple;
-  scale: Vector3Tuple;
-  geometry?: GeometrySpec;
-  materialId?: string;
-  light?: { color: string; intensity: number; distance?: number };
-  camera?: { projection: "perspective" | "orthographic"; fov: number; near: number; far: number; zoom: number };
-};
-
-export type ThreeDStudioDocument = {
-  format: "lycium-3d-scene";
-  version: 1;
-  id: string;
-  title: string;
-  unit: "meter";
-  coordinateSystem: "right-handed-y-up";
-  updatedAt: string;
-  objects: ThreeDObject[];
-  materials: StudioMaterial[];
-  settings: { background: string; grid: boolean; axes: boolean; cameraProjection: "perspective" | "orthographic"; activeCamera: { position: Vector3Tuple; target: Vector3Tuple; fov: number; zoom: number } };
-};
-
-export type ThreeDStudioCommand =
-  | { type: "createPrimitive"; primitive: ThreeDPrimitive; id?: string; name?: string; position?: Vector3Tuple }
-  | { type: "createLight"; light: "pointLight" | "directionalLight" | "ambientLight"; id?: string; name?: string }
-  | { type: "createCamera"; id?: string; name?: string }
-  | { type: "setTransform"; id: string; transform: Partial<Pick<ThreeDObject, "position" | "rotation" | "scale">> }
-  | { type: "setGeometry"; id: string; geometry: GeometrySpec }
-  | { type: "setMaterial"; id: string; material: Partial<Omit<StudioMaterial, "id" | "name">> }
-  | { type: "setLight"; id: string; light: Partial<NonNullable<ThreeDObject["light"]>> }
-  | { type: "setCamera"; id: string; camera: Partial<NonNullable<ThreeDObject["camera"]>> }
-  | { type: "setSceneSettings"; settings: Partial<Pick<ThreeDStudioDocument["settings"], "background" | "grid" | "axes" | "cameraProjection">> & { activeCamera?: Partial<ThreeDStudioDocument["settings"]["activeCamera"]> } }
-  | { type: "rename"; id: string; name: string }
-  | { type: "setVisibility"; id: string; visible: boolean }
-  | { type: "delete"; ids: string[] }
-  | { type: "duplicate"; ids: string[] }
-  | { type: "group"; ids: string[]; id?: string; name?: string }
-  | { type: "reparent"; ids: string[]; parentId: string | null }
-  | { type: "reorder"; id: string; direction: "up" | "down" }
-  | { type: "moveVertices"; id: string; indices: number[]; delta: Vector3Tuple }
-  | { type: "extrudeFaces"; id: string; indices: number[]; distance: number }
-  | { type: "deleteFaces"; id: string; indices: number[] }
-  | { type: "subdivideFaces"; id: string; indices: number[] };
-
-export type ThreeDStudioCommandResult =
-  | { ok: true; document: ThreeDStudioDocument; affectedIds: string[]; message: string }
-  | { ok: false; error: { code: "invalid_document" | "invalid_command" | "not_found" | "unsupported"; message: string } };
+export * from "./threeDStudioTypes";
+export { geometryToTopology, primitiveGeometry } from "./threeDStudioGeometry";
 
 const MAX_DOCUMENT_BYTES = 25 * 1024 * 1024;
 const MAX_OBJECTS = 500;
-const MAX_VERTICES = 80_000;
-const MAX_FACES = 100_000;
 const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$/;
 const COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/;
 const clone = <T,>(value: T): T => structuredClone(value);
@@ -88,63 +16,6 @@ const vec = (x = 0, y = 0, z = 0): Vector3Tuple => [x, y, z];
 
 function material(id: string, name: string, color: string, roughness = 0.72, metalness = 0.04): StudioMaterial {
   return { id, name, color, roughness, metalness, opacity: 1, emissive: "#000000", wireframe: false };
-}
-
-export function primitiveGeometry(kind: ThreeDPrimitive): GeometrySpec {
-  switch (kind) {
-    case "box": return { kind, width: 1, height: 1, depth: 1 };
-    case "sphere": return { kind, radius: 0.5, widthSegments: 24, heightSegments: 16 };
-    case "cylinder": return { kind, radiusTop: 0.5, radiusBottom: 0.5, height: 1, radialSegments: 24 };
-    case "cone": return { kind, radius: 0.5, height: 1, radialSegments: 24 };
-    case "plane": return { kind, width: 1, height: 1 };
-    case "torus": return { kind, radius: 0.5, tube: 0.15, radialSegments: 12, tubularSegments: 36 };
-    case "pyramid": return { kind, size: 1, height: 1 };
-    case "circle": return { kind, radius: 0.5, segments: 32 };
-  }
-}
-
-export function geometryToTopology(spec: GeometrySpec): Extract<GeometrySpec, { kind: "mesh" }> {
-  if (spec.kind === "mesh") return clone(spec);
-  const vertices: Vector3Tuple[] = [];
-  const faces: number[][] = [];
-  if (spec.kind === "box") {
-    const x = spec.width/2, y = spec.height/2, z = spec.depth/2;
-    vertices.push([-x,-y,-z],[x,-y,-z],[x,y,-z],[-x,y,-z],[-x,-y,z],[x,-y,z],[x,y,z],[-x,y,z]);
-    faces.push([0,3,2,1],[4,5,6,7],[0,1,5,4],[3,7,6,2],[1,2,6,5],[0,4,7,3]);
-  } else if (spec.kind === "plane") {
-    const x = spec.width/2, y = spec.height/2;
-    vertices.push([-x,-y,0],[x,-y,0],[x,y,0],[-x,y,0]); faces.push([0,1,2,3]);
-  } else if (spec.kind === "pyramid") {
-    const x = spec.size/2, h = spec.height/2;
-    vertices.push([-x,-h,-x],[x,-h,-x],[x,-h,x],[-x,-h,x],[0,h,0]); faces.push([0,3,2,1],[0,1,4],[1,2,4],[2,3,4],[3,0,4]);
-  } else if (spec.kind === "circle") {
-    vertices.push([0,0,0]);
-    for (let index=0; index<spec.segments; index++) { const angle = index/spec.segments*Math.PI*2; vertices.push([Math.cos(angle)*spec.radius,Math.sin(angle)*spec.radius,0]); }
-    for (let index=0; index<spec.segments; index++) faces.push([0,index+1,(index+1)%spec.segments+1]);
-  } else if (spec.kind === "sphere") {
-    const rows = Math.max(3, Math.min(spec.heightSegments, 32)), columns = Math.max(6, Math.min(spec.widthSegments, 64));
-    vertices.push([0,spec.radius,0]);
-    for (let row=1; row<rows; row++) { const phi = row/rows*Math.PI; for (let column=0; column<columns; column++) { const theta = column/columns*Math.PI*2; vertices.push([spec.radius*Math.sin(phi)*Math.cos(theta),spec.radius*Math.cos(phi),spec.radius*Math.sin(phi)*Math.sin(theta)]); } }
-    const bottom = vertices.push([0,-spec.radius,0])-1;
-    for (let column=0; column<columns; column++) faces.push([0,1+column,1+(column+1)%columns]);
-    for (let row=0; row<rows-2; row++) for (let column=0; column<columns; column++) { const a=1+row*columns+column,b=1+row*columns+(column+1)%columns,c=b+columns,d=a+columns; faces.push([a,b,c,d]); }
-    const lastRing = 1+(rows-2)*columns;
-    for (let column=0; column<columns; column++) faces.push([lastRing+column,bottom,lastRing+(column+1)%columns]);
-  } else if (spec.kind === "cylinder" || spec.kind === "cone") {
-    const segments = Math.min(spec.kind === "cone" ? spec.radialSegments : spec.radialSegments, 64);
-    const topRadius = spec.kind === "cone" ? 0 : spec.radiusTop, bottomRadius = spec.kind === "cone" ? spec.radius : spec.radiusBottom, halfHeight = (spec.kind === "cone" ? spec.height : spec.height)/2;
-    const bottomStart = 0, topStart = segments;
-    for (let index=0; index<segments; index++) { const angle=index/segments*Math.PI*2; vertices.push([Math.cos(angle)*bottomRadius,-halfHeight,Math.sin(angle)*bottomRadius]); }
-    for (let index=0; index<segments; index++) { const angle=index/segments*Math.PI*2; vertices.push([Math.cos(angle)*topRadius,halfHeight,Math.sin(angle)*topRadius]); }
-    for (let index=0; index<segments; index++) { const next=(index+1)%segments; if (topRadius===0) faces.push([bottomStart+index,topStart, bottomStart+next]); else if (bottomRadius===0) faces.push([bottomStart+index,topStart+index,topStart+next]); else faces.push([bottomStart+index,topStart+index,topStart+next,bottomStart+next]); }
-    if (bottomRadius>0) { const center=vertices.push([0,-halfHeight,0])-1; for (let index=0; index<segments; index++) faces.push([center,bottomStart+(index+1)%segments,bottomStart+index]); }
-    if (topRadius>0) { const center=vertices.push([0,halfHeight,0])-1; for (let index=0; index<segments; index++) faces.push([center,topStart+index,topStart+(index+1)%segments]); }
-  } else if (spec.kind === "torus") {
-    const radial=Math.min(spec.radialSegments,24), tubular=Math.min(spec.tubularSegments,48);
-    for (let row=0; row<radial; row++) for (let column=0; column<tubular; column++) { const u=row/radial*Math.PI*2,v=column/tubular*Math.PI*2,r=spec.radius+spec.tube*Math.cos(v); vertices.push([r*Math.cos(u),spec.tube*Math.sin(v),r*Math.sin(u)]); }
-    for (let row=0; row<radial; row++) for (let column=0; column<tubular; column++) { const a=row*tubular+column,b=row*tubular+(column+1)%tubular,c=((row+1)%radial)*tubular+(column+1)%tubular,d=((row+1)%radial)*tubular+column; faces.push([a,d,c,b]); }
-  }
-  return { kind: "mesh", vertices, faces };
 }
 
 export function createSceneDocument(title = "Untitled Scene", id = newId("scene")): ThreeDStudioDocument {
@@ -288,75 +159,10 @@ function validateTransform(transform: Partial<Pick<ThreeDObject, "position" | "r
   if (transform.rotation) assertVector(transform.rotation, "Rotation");
   if (transform.scale) assertVector(transform.scale, "Scale", false);
 }
-function faceNormal(vertices: Vector3Tuple[], face: number[]): Vector3Tuple {
-  const a = vertices[face[0]!]!, b = vertices[face[1]!]!, c = vertices[face[2]!]!;
-  const u: Vector3Tuple = [b[0]-a[0], b[1]-a[1], b[2]-a[2]], v: Vector3Tuple = [c[0]-a[0], c[1]-a[1], c[2]-a[2]];
-  const n: Vector3Tuple = [u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]];
-  const length = Math.hypot(...n) || 1;
-  return [n[0]/length, n[1]/length, n[2]/length];
-}
 function editableMesh(document: ThreeDStudioDocument, id: string): { object: ThreeDObject; geometry: Extract<GeometrySpec, { kind: "mesh" }> } {
   const object = requireObject(document, id);
   if (object.kind !== "mesh" || object.geometry?.kind !== "mesh") throw new Error("Enter Edit Mode to convert this primitive to editable mesh geometry first.");
   return { object, geometry: object.geometry };
-}
-
-function extrudeFaces(geometry: Extract<GeometrySpec, { kind: "mesh" }>, indices: number[], distance: number): Extract<GeometrySpec, { kind: "mesh" }> {
-  if (!Number.isFinite(distance) || distance < 0.001 || distance > 1000) throw new Error("Extrusion distance must be between 0.001 and 1,000 meters.");
-  const selected = new Set(indices);
-  if (!selected.size || [...selected].some(index => !Number.isInteger(index) || index < 0 || index >= geometry.faces.length)) throw new Error("Select one or more faces to extrude.");
-  const vertices = geometry.vertices.map(point => [...point] as Vector3Tuple);
-  const faces = geometry.faces.filter((_, index) => !selected.has(index)).map(face => [...face]);
-  const selectedFaces = [...selected].map(index => geometry.faces[index]!);
-  const vertexNormals = new Map<number, Vector3Tuple>();
-  for (const face of selectedFaces) {
-    const normal = faceNormal(geometry.vertices, face);
-    for (const vertexIndex of face) {
-      const prior = vertexNormals.get(vertexIndex) ?? vec();
-      vertexNormals.set(vertexIndex, [prior[0]+normal[0], prior[1]+normal[1], prior[2]+normal[2]]);
-    }
-  }
-  const duplicate = new Map<number, number>();
-  for (const [index, raw] of vertexNormals) {
-    const length = Math.hypot(...raw) || 1; const normal = raw.map(value => value / length) as Vector3Tuple;
-    const point = geometry.vertices[index]!;
-    duplicate.set(index, vertices.push([point[0]+normal[0]*distance, point[1]+normal[1]*distance, point[2]+normal[2]*distance])-1);
-  }
-  const edgeKey = (a: number, b: number) => a < b ? `${a}:${b}` : `${b}:${a}`;
-  const selectedEdgeCounts = new Map<string, { count: number; edge: [number, number] }>();
-  selectedFaces.forEach(face => face.forEach((a, index) => {
-    const b = face[(index+1)%face.length]!; const key = edgeKey(a,b); const found = selectedEdgeCounts.get(key);
-    selectedEdgeCounts.set(key, { count: (found?.count ?? 0)+1, edge: [a,b] });
-  }));
-  for (const { count, edge: [a,b] } of selectedEdgeCounts.values()) if (count === 1) faces.push([a,b,duplicate.get(b)!,duplicate.get(a)!]);
-  const topFaces = selectedFaces.map(face => face.map(index => duplicate.get(index)!));
-  faces.push(...topFaces);
-  if (vertices.length > MAX_VERTICES || faces.length > MAX_FACES) throw new Error("This edit exceeds supported mesh size limits.");
-  return { kind: "mesh", vertices, faces };
-}
-
-function subdivideFaces(geometry: Extract<GeometrySpec, { kind: "mesh" }>, indices: number[]): Extract<GeometrySpec, { kind: "mesh" }> {
-  const selected = new Set(indices);
-  if (!selected.size || [...selected].some(index => !Number.isInteger(index) || index < 0 || index >= geometry.faces.length)) throw new Error("Select one or more faces to subdivide.");
-  const vertices = geometry.vertices.map(point => [...point] as Vector3Tuple);
-  const midpointCache = new Map<string, number>();
-  const midpoint = (a: number, b: number) => {
-    const key = a < b ? `${a}:${b}` : `${b}:${a}`;
-    if (!midpointCache.has(key)) {
-      const p = geometry.vertices[a]!, q = geometry.vertices[b]!;
-      midpointCache.set(key, vertices.push([(p[0]+q[0])/2, (p[1]+q[1])/2, (p[2]+q[2])/2])-1);
-    }
-    return midpointCache.get(key)!;
-  };
-  const faces: number[][] = [];
-  geometry.faces.forEach((face, faceIndex) => {
-    if (!selected.has(faceIndex)) { faces.push([...face]); return; }
-    const midpoints = face.map((vertex, index) => midpoint(vertex, face[(index+1)%face.length]!));
-    const center = vertices.push([face.reduce((sum, index) => sum + geometry.vertices[index]![0], 0)/face.length, face.reduce((sum, index) => sum + geometry.vertices[index]![1], 0)/face.length, face.reduce((sum, index) => sum + geometry.vertices[index]![2], 0)/face.length])-1;
-    face.forEach((vertex, index) => faces.push([vertex, midpoints[index]!, center, midpoints[(index+face.length-1)%face.length]!]));
-  });
-  if (vertices.length > MAX_VERTICES || faces.length > MAX_FACES) throw new Error("This edit exceeds supported mesh size limits.");
-  return { kind: "mesh", vertices, faces };
 }
 
 export function executeThreeDStudioCommand(input: unknown, command: ThreeDStudioCommand): ThreeDStudioCommandResult {
@@ -430,8 +236,14 @@ export function executeThreeDStudioCommand(input: unknown, command: ThreeDStudio
       }
       case "duplicate": {
         if (!command.ids.length) throw new Error("Select at least one object to duplicate.");
-        const selected = command.ids.map(id => requireObject(document,id)); const mapping = new Map(selected.map(object => [object.id, newId("obj")]));
-        const duplicates = selected.map(object => ({ ...clone(object), id: mapping.get(object.id)!, name: `${object.name} copy`, parentId: object.parentId && mapping.has(object.parentId) ? mapping.get(object.parentId)! : object.parentId, position: [object.position[0]+0.35, object.position[1], object.position[2]+0.35] as Vector3Tuple }));
+        const roots = selectedHierarchyRoots(document.objects, command.ids);
+        const subtree = new Set(roots.map(object => object.id));
+        let changed = true;
+        while (changed) { changed = false; for (const object of document.objects) if (object.parentId && subtree.has(object.parentId) && !subtree.has(object.id)) { subtree.add(object.id); changed = true; } }
+        const selected = document.objects.filter(object => subtree.has(object.id));
+        const mapping = new Map(selected.map(object => [object.id, newId("obj")]));
+        const rootIds = new Set(roots.map(object => object.id));
+        const duplicates = selected.map(object => ({ ...clone(object), id: mapping.get(object.id)!, name: rootIds.has(object.id) ? `${object.name} copy` : object.name, parentId: object.parentId && mapping.has(object.parentId) ? mapping.get(object.parentId)! : object.parentId, position: rootIds.has(object.id) ? [object.position[0]+0.35, object.position[1], object.position[2]+0.35] as Vector3Tuple : [...object.position] as Vector3Tuple }));
         const materialCopies = new Map<string,string>();
         for (const duplicate of duplicates) if (duplicate.materialId && !materialCopies.has(duplicate.materialId)) { const original = document.materials.find(item => item.id === duplicate.materialId); if (original) { const nextId = newId("mat"); materialCopies.set(original.id,nextId); document = { ...document, materials: [...document.materials, { ...clone(original), id: nextId, name: `${original.name} copy` }] }; } }
         document = { ...document, objects: [...document.objects, ...duplicates.map(object => object.materialId ? { ...object, materialId: materialCopies.get(object.materialId)! } : object)] };
@@ -440,13 +252,20 @@ export function executeThreeDStudioCommand(input: unknown, command: ThreeDStudio
       case "group": {
         if (command.ids.length < 2) throw new Error("Select at least two objects to create a group.");
         command.ids.forEach(id => requireObject(document,id)); const id = command.id ?? newId("group");
-        document = addRawObject(document, { id, name: command.name ?? "Group", kind: "group", parentId: null, position: vec() });
-        document = { ...document, objects: document.objects.map(item => command.ids.includes(item.id) ? { ...item, parentId: id } : item) };
+        const roots = selectedHierarchyRoots(document.objects, command.ids);
+        if (roots.length < 2) throw new Error("Select at least two separate objects to create a group.");
+        const world = calculateWorldTransforms(document.objects);
+        const center = new THREE.Vector3();
+        for (const object of roots) center.add(new THREE.Vector3().setFromMatrixPosition(world.get(object.id)!));
+        center.divideScalar(roots.length);
+        const groupWorld = new THREE.Matrix4().makeTranslation(center.x, center.y, center.z);
+        document = addRawObject(document, { id, name: command.name ?? "Group", kind: "group", parentId: null, position: center.toArray() as Vector3Tuple });
+        document = { ...document, objects: reparentPreservingWorldTransforms(document.objects, roots.map(object => object.id), id, groupWorld) };
         affectedIds = [id]; message = "Grouped selected objects."; break;
       }
       case "reparent": {
         command.ids.forEach(id => requireObject(document,id)); if (command.parentId) { const parent = requireObject(document,command.parentId); if (parent.kind !== "group") throw new Error("Objects can only be parented to a group."); if (command.ids.includes(parent.id)) throw new Error("A group cannot contain itself."); }
-        document = { ...document, objects: document.objects.map(item => command.ids.includes(item.id) ? { ...item, parentId: command.parentId } : item) };
+        document = { ...document, objects: reparentPreservingWorldTransforms(document.objects, command.ids, command.parentId) };
         affectedIds = [...command.ids]; message = "Updated scene hierarchy."; break;
       }
       case "reorder": {

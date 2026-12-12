@@ -3,13 +3,25 @@ import { expect, test } from "@playwright/test";
 
 test.use({ launchOptions: { args: ["--enable-webgl", "--use-gl=angle", "--use-angle=swiftshader", "--ignore-gpu-blocklist"] } });
 
+test("the shared 3D viewport serves an independent scene consumer",async({page},testInfo)=>{
+  test.setTimeout(90_000);
+  test.skip(testInfo.project.name!=="chromium","The independent shared-viewport fixture uses desktop Chromium WebGL.");
+  const pageErrors:string[]=[];page.on("pageerror",error=>pageErrors.push(error.message));
+  await page.goto("/Lycium/dev/three-d-framework",{waitUntil:"domcontentloaded"});
+  await expect(page.getByText("Independent scientific visualization consumer")).toBeVisible();
+  await expect(page.locator('canvas[aria-label="Independent scientific visualization viewport"]')).toBeVisible({timeout:30_000});
+  await page.getByRole("button",{name:"Top view"}).click();
+  await page.getByRole("button",{name:"Frame scene"}).click();
+  expect(pageErrors).toEqual([]);
+});
+
 test("3D Studio creates, edits, saves, and imports real scene geometry", async ({ page }, testInfo) => {
   test.setTimeout(120_000);
   test.skip(testInfo.project.name !== "chromium", "The full modeling and GLB round-trip runs once on desktop Chromium.");
   const pageErrors: string[] = [];
   page.on("pageerror", error => pageErrors.push(error.message));
   await page.goto("/Lycium/utilities/3d-studio", { waitUntil: "domcontentloaded" });
-  await expect(page.locator("[data-testid=three-d-workspace]")).toBeVisible();
+  await expect(page.locator("[data-testid=three-d-workspace]")).toBeVisible({timeout:30_000});
   await expect(page.locator(".lycium-3d-viewport-tools")).toBeVisible({ timeout: 30_000 });
   await expect(page.locator(".lycium-3d-webgl-error")).toHaveCount(0);
   await expect(page.locator(".lycium-3d-canvas")).toBeVisible();
@@ -83,6 +95,9 @@ test("3D Studio creates, edits, saves, and imports real scene geometry", async (
   await page.getByRole("button", { name: "Choose viewport direction" }).click();
   await page.getByRole("button", { name: "Top", exact: true }).click();
   await expect.poll(() => page.getByRole("spinbutton", { name: "Saved view position Y" }).inputValue()).not.toBe(originalViewY);
+  const topViewZ = await page.getByRole("spinbutton", { name: "Saved view position Z" }).inputValue();
+  await page.getByRole("button", { name: "Top-front edge view" }).click();
+  await expect.poll(() => page.getByRole("spinbutton", { name: "Saved view position Z" }).inputValue()).not.toBe(topViewZ);
   const savedViewY = await page.getByRole("spinbutton", { name: "Saved view position Y" }).inputValue();
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByRole("status").filter({ hasText: "Scene saved in this browser." })).toBeVisible();
@@ -116,7 +131,7 @@ test("3D Studio fills mobile workspace and can open its scene sidebar", async ({
   test.setTimeout(90_000);
   test.skip(testInfo.project.name !== "mobile-chrome", "Run the responsive viewport check once on mobile Chromium.");
   await page.goto("/Lycium/utilities/3d-studio", { waitUntil: "domcontentloaded" });
-  await expect(page.locator("[data-testid=three-d-workspace]")).toBeVisible();
+  await expect(page.locator("[data-testid=three-d-workspace]")).toBeVisible({timeout:30_000});
   await expect(page.locator(".lycium-3d-viewport-tools")).toBeVisible({ timeout: 30_000 });
   await expect(page.getByRole("button", { name: "Open scene sidebar" })).toBeVisible();
   expect(await page.locator("body").evaluate(node => node.scrollWidth <= window.innerWidth)).toBe(true);
