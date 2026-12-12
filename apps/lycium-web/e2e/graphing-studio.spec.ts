@@ -35,14 +35,14 @@ test("scientific graphs label axes, fit independent scales, and export annotatio
   await page.getByLabel("Annotation 1 y").fill("1");
   await page.getByLabel("Annotation 1 y").blur();
   await expect(page.locator(".graph-scientific-labels")).toContainText("Initial concentration");
-  await openDisclosure(page, ".graph-workspace-menu:has([aria-label='Export graph'])");
+  await openDisclosure(page, ".graph-workspace-actions details:has(> summary[aria-label='Download'])");
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export SVG" }).click();
   const file = await (await download).path(); if (!file) throw new Error("SVG unavailable");
   const { readFile } = await import("node:fs/promises");
   const svg = await readFile(file, "utf8"); expect(svg).toContain("Reaction kinetics"); expect(svg).toContain("Initial concentration");
   const graphDownload = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Export JSON" }).click();
+  await page.getByRole("button", { name: "Export graph JSON", exact: true }).click();
   const graphFile = await (await graphDownload).path(); if (!graphFile) throw new Error("Graph JSON unavailable");
   const document = JSON.parse(await readFile(graphFile, "utf8"));
   expect(document.labels.title).toBe("Reaction kinetics"); expect(document.labels.annotations[0].text).toBe("Initial concentration");
@@ -61,9 +61,9 @@ test("imports measurements, fits a line, and preserves the table in graph files"
   const previousTicks = await ticks.allTextContents();
   await page.getByRole("button", { name: "Fit data in view" }).click();
   await expect.poll(() => ticks.allTextContents()).not.toEqual(previousTicks);
-  await openDisclosure(page, ".graph-workspace-menu:has([aria-label='Export graph'])");
+  await openDisclosure(page, ".graph-workspace-actions details:has(> summary[aria-label='Download'])");
   const downloadPromise = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Export JSON" }).click();
+  await page.getByRole("button", { name: "Export graph JSON", exact: true }).click();
   const file = await (await downloadPromise).path();
   if (!file) throw new Error("Graph download unavailable");
   await page.getByRole("button", { name: "Remove Dataset 1", exact: true }).click();
