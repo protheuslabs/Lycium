@@ -11,6 +11,7 @@ const valueAfter = name => { const index = args.indexOf(name); return index < 0 
 const argValue = name => args.find(value => value.startsWith(`${name}=`))?.slice(name.length + 1) ?? valueAfter(name);
 const apply = args.includes("--apply");
 const contentOnly = args.includes("--content-only");
+const coversOnly = args.includes("--covers-only");
 const publicationFilter = argValue("--publication");
 const manifestPath = path.resolve(argValue("--manifest") ?? path.join(defaultDataRoot, "manifest.json"));
 const dataRoot = path.resolve(argValue("--data-root") ?? path.dirname(manifestPath));
@@ -72,7 +73,9 @@ async function validateAndBuild() {
   if (manifest.contractVersion !== "library-v1") fail(`Unsupported Library contract version: ${manifest.contractVersion ?? "missing"}.`);
   if (!Array.isArray(manifest.publications) || !Array.isArray(manifest.editions)) fail("Manifest must contain publication and edition arrays.");
   const selected = publicationFilter ? manifest.publications.filter(item => item.id === publicationFilter) : manifest.publications;
+  if (contentOnly && coversOnly) fail("Choose either --content-only or --covers-only, not both.");
   if (contentOnly && !publicationFilter) fail("--content-only requires --publication so the content update is explicitly scoped.");
+  if (coversOnly && !publicationFilter) fail("--covers-only requires --publication so the cover update is explicitly scoped.");
   if (!selected.length) fail(publicationFilter ? `Publication not found: ${publicationFilter}` : "No publications are present in the manifest.");
   const selectedIds = new Set(selected.map(item => item.id));
 
@@ -199,6 +202,11 @@ async function validateAndBuild() {
         const digest = createHash("sha256").update(bytes).digest("hex");
         if (asset.sha256 && asset.sha256.toLowerCase() !== digest) fail(`${editionLabel}/${assetId}: SHA-256 does not match the manifest.`);
         const redistributable = licenseIsValid(asset.license, `${editionLabel}/${assetId}`);
+        const externalCoverUrl = coversOnly ? requireString(asset.externalUrl, `${editionLabel}/${assetId} external cover URL`) : null;
+        const repositoryCoverUrl = /^https:\/\/raw\.githubusercontent\.com\/protheuslabs\/Lycium\/[0-9a-f]{40}\/apps\/lycium-web\/public\/library-covers\/[a-z0-9._-]+\.(?:jpe?g|png|webp)$/i.test(externalCoverUrl ?? "");
+        if (coversOnly && (asset.contentNodeId || assetId !== publication.coverAssetId || !repositoryCoverUrl || !/^image\/(?:jpeg|png|webp)$/i.test(asset.mediaType ?? ""))) {
+          fail(`${editionLabel}/${assetId}: --covers-only accepts only the selected image cover at an immutable Lycium repository HTTPS URL.`);
+        }
         const accessLevel = editionStatus === "published" && redistributable ? "public" : "restricted";
         const bucket = accessLevel === "public" ? publicBucket : privateBucket;
             const storagePath = contentAddressedPath(digest);
@@ -206,7 +214,7 @@ async function validateAndBuild() {
         const row = {
           id: assetId, edition_id: editionId, content_node_id: asset.contentNodeId ?? null,
           asset_kind: asset.contentNodeId ? "figure" : asset.id === publication.coverAssetId ? "cover" : "supplemental",
-          storage_bucket: bucket, storage_path: storagePath, external_url: null,
+          storage_bucket: coversOnly ? null : bucket, storage_path: coversOnly ? null : storagePath, external_url: externalCoverUrl,
           media_type: asset.mediaType, content_sha256: digest, file_size_bytes: fileStats.size,
           alt: asset.alt ?? null, caption: asset.caption ?? null, attribution: asset.attribution,
           license: asset.license, access_level: accessLevel, source_record_id: editionSourceId,
@@ -214,7 +222,7 @@ async function validateAndBuild() {
         };
         assets.push(row);
         localAssetById.set(assetId, { filePath: assetPath, row });
-        uploadedAssets.push({ row, filePath: assetPath, redistributable });
+        if (!coversOnly) uploadedAssets.push({ row, filePath: assetPath, redistributable });
         importedAssets += 1;
       }
       if (edition.originalDocumentPath) {
@@ -457,9 +465,10 @@ async function requirePublishedContentParents() {
     }
   }
   for (const edition of editions) {
-    const rows = await apiRequest(`/rest/v1/library_editions?id=eq.${encodeURIComponent(edition.id)}&publication_id=eq.${encodeURIComponent(edition.publication_id)}&select=id,status`);
-    if (!Array.isArray(rows) || !rows.some(row => row.id === edition.id && row.status === "published")) {
-      throw new Error(`Content-only import requires existing published edition ${edition.id}.`);
+    const select = coversOnly ? "id,status,is_current" : "id,status";
+    const rows = await apiRequest(`/rest/v1/library_editions?id=eq.${encodeURIComponent(edition.id)}&publication_id=eq.${encodeURIComponent(edition.publication_id)}&select=${select}`);
+    if (!Array.isArray(rows) || !rows.some(row => row.id === edition.id && row.status === "published" && (!coversOnly || row.is_current === true))) {
+      throw new Error(`${coversOnly ? "Cover-only import requires the existing published current edition" : "Content-only import requires existing published edition"} ${edition.id}.`);
     }
   }
 }
@@ -476,7 +485,9 @@ try {
     if (!apply) {
       console.log(contentOnly
         ? "Dry run only. Pass --apply to upsert content nodes and passages only."
-        : "Dry run only. Pass --apply to upsert records and assets.");
+        : coversOnly
+          ? "Dry run only. Pass --apply to register cover asset metadata and the publication cover pointer only."
+          : "Dry run only. Pass --apply to upsert records and assets.");
     } else {
       if (!apiRoot || !/^https?:\/\//i.test(apiRoot)) throw new Error("Set SUPABASE_URL to an authorized Supabase project URL before applying.");
       if (!adminKey) throw new Error("Set SUPABASE_SECRET_KEY (or legacy SUPABASE_SERVICE_ROLE_KEY) before applying. Never use this key in frontend configuration.");
@@ -487,6 +498,34 @@ try {
         await verifyRows("library_content_nodes", nodes);
         await verifyRows("library_passages", passages);
         console.log("Content-only import complete. Publication metadata, editions, assets, and storage were not changed.");
+      } else if (coversOnly) {
+        if (publications.length !== 1) throw new Error("--covers-only must select exactly one publication.");
+        if (nodes.length || passages.length) throw new Error("--covers-only manifests must not include content nodes or searchable passages.");
+        const coverAssets = assets.filter(asset => asset.asset_kind === "cover");
+        if (!coverAssets.length || coverAssets.length !== assets.length) {
+          throw new Error("--covers-only accepts cover assets only; the selected import must contain at least one cover and no other assets.");
+        }
+        if (coverAssets.some(asset => asset.access_level !== "public" || asset.storage_bucket || asset.storage_path || !/^https:\/\//i.test(asset.external_url ?? ""))) {
+          throw new Error("--covers-only requires redistributable public HTTPS cover URLs and forbids managed-storage uploads.");
+        }
+        const requestedCoverId = manifest.publications.find(item => item.id === publications[0].id)?.coverAssetId;
+        if (!requestedCoverId || coverAssets.some(asset => asset.id !== requestedCoverId)) {
+          throw new Error("The selected publication must point to the sole selected cover asset.");
+        }
+        await requirePublishedContentParents();
+        await upsert("library_assets", coverAssets);
+        await updatePublicationCovers(manifest);
+        await verifyRows("library_assets", coverAssets);
+        const assetReadback = await apiRequest(`/rest/v1/library_assets?id=eq.${encodeURIComponent(coverAssets[0].id)}&select=id,edition_id,asset_kind,external_url,content_sha256,access_level,storage_bucket,storage_path`);
+        const persistedAsset = Array.isArray(assetReadback) ? assetReadback.find(row => row.id === coverAssets[0].id) : null;
+        if (!persistedAsset || persistedAsset.edition_id !== coverAssets[0].edition_id || persistedAsset.asset_kind !== "cover" || persistedAsset.external_url !== coverAssets[0].external_url || persistedAsset.content_sha256 !== coverAssets[0].content_sha256 || persistedAsset.access_level !== "public" || persistedAsset.storage_bucket !== null || persistedAsset.storage_path !== null) {
+          throw new Error(`Cover asset read-back verification failed for ${coverAssets[0].id}.`);
+        }
+        const readBack = await apiRequest(`/rest/v1/library_publications?id=eq.${encodeURIComponent(publications[0].id)}&select=id,cover_asset_id`);
+        if (!Array.isArray(readBack) || !readBack.some(row => row.id === publications[0].id && row.cover_asset_id === requestedCoverId)) {
+          throw new Error(`Cover pointer verification failed for ${publications[0].id}.`);
+        }
+        console.log("Cover-only import complete. Publication and edition metadata, document assets, and managed storage were not changed.");
       } else {
         await rememberExistingPublicAssets(manifest);
         await upsert("source_records", sources);

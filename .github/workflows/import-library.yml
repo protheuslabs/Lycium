@@ -7,6 +7,23 @@ on:
         description: Type IMPORT to seed the hosted Library
         required: true
         type: string
+      import_mode:
+        description: Full catalog import or a constrained cover-only update
+        required: true
+        type: choice
+        options:
+          - full
+          - covers
+        default: full
+      publication_id:
+        description: Required for covers mode; ID of the existing published publication
+        required: false
+        type: string
+      cover_manifest_path:
+        description: Covers-mode manifest path under scripts/library/source-configs
+        required: false
+        type: string
+        default: scripts/library/source-configs/hefferon-cover-only.json
 
 permissions:
   contents: read
@@ -46,19 +63,44 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Validate complete import manifest
-        run: pnpm library:import:dry-run
+        env:
+          IMPORT_MODE: ${{ inputs.import_mode }}
+          PUBLICATION_ID: ${{ inputs.publication_id }}
+          COVER_MANIFEST_PATH: ${{ inputs.cover_manifest_path }}
+        run: |
+          if [ "$IMPORT_MODE" = "full" ]; then
+            pnpm library:import:dry-run
+            exit 0
+          fi
+          if [ "$IMPORT_MODE" != "covers" ]; then
+            echo "Unsupported Library import mode: $IMPORT_MODE"
+            exit 1
+          fi
+          bash scripts/library/run_cover_import.sh validate "$COVER_MANIFEST_PATH" "$PUBLICATION_ID"
 
       - name: Import Library publications and assets
         env:
           SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-        run: pnpm library:import
+          IMPORT_MODE: ${{ inputs.import_mode }}
+        run: |
+          if [ "$IMPORT_MODE" = "full" ]; then
+            pnpm library:import
+          else
+            bash scripts/library/run_cover_import.sh apply "$COVER_MANIFEST_PATH" "$PUBLICATION_ID"
+          fi
 
       - name: Repeat import and verify idempotency
         env:
           SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-        run: pnpm library:import
+          IMPORT_MODE: ${{ inputs.import_mode }}
+        run: |
+          if [ "$IMPORT_MODE" = "full" ]; then
+            pnpm library:import
+          else
+            bash scripts/library/run_cover_import.sh apply "$COVER_MANIFEST_PATH" "$PUBLICATION_ID"
+          fi
 
       - name: Install Playwright Chromium
         run: pnpm --filter @lycium/web exec playwright install --with-deps chromium
