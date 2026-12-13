@@ -15,9 +15,9 @@ export function simplifyFraction(numerator: bigint, denominator: bigint): Fracti
 }
 
 export function parseFraction(input: string): Fraction {
-  const value = input.trim();
-  if (!value || value.length > 80) throw new Error("Enter an integer, fraction, or mixed number.");
-  const mixed = value.match(/^([+-]?)\s*(\d+)\s+(\d+)\/(\d+)$/);
+  const value = input.trim().replace(/−/g, "-").replace(/[⁄∕]/g, "/");
+  if (!value || value.length > 80) throw new Error("Enter an integer, finite decimal, fraction, or mixed number.");
+  const mixed = value.match(/^([+-]?)\s*(\d+)\s+(\d+)\s*\/\s*(\d+)$/);
   const fraction = value.match(/^([+-]?\d+)\s*\/\s*([+-]?\d+)$/);
   const integer = value.match(/^[+-]?\d+$/);
   if (mixed) {
@@ -30,7 +30,12 @@ export function parseFraction(input: string): Fraction {
   }
   if (fraction) return simplifyFraction(BigInt(fraction[1]!), BigInt(fraction[2]!));
   if (integer) return simplifyFraction(BigInt(value), 1n);
-  throw new Error("Enter an integer, fraction, or mixed number.");
+  const decimal = /^([+-]?)(\d*)\.(\d+)$/.exec(value);
+  if (decimal) {
+    const [, sign, whole, places] = decimal;
+    return simplifyFraction(BigInt(`${sign}${whole}${places}`), 10n ** BigInt(places!.length));
+  }
+  throw new Error("Enter an integer, finite decimal, fraction, or mixed number.");
 }
 
 export function fractionOperation(leftInput: string, rightInput: string, operation: "+" | "−" | "×" | "÷") {
