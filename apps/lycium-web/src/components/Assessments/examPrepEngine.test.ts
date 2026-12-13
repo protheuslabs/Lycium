@@ -32,6 +32,11 @@ describe("exam prep inventory", () => {
     expect(mostlySeen.repeatedQuestionCount).toBe(3);
   });
 
+  it("refuses to assemble a full blueprint-sized form from sampler inventory", () => {
+    expect(() => createSectionForm("sat", "sat-math", 1, [], examQuestionBank, examStimuli, 44, "sat-digital-current"))
+      .toThrow(/sat-math needs 44 published questions, but only 4 are available/);
+  });
+
   it("stores a reproducible answer order and grades by stable option ID", () => {
     const first = createSectionForm("sat", "reading-writing", 31, [], examQuestionBank, examStimuli);
     const repeat = createSectionForm("sat", "reading-writing", 31, [], examQuestionBank, examStimuli);

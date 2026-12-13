@@ -7,3 +7,4 @@ export * from "./sourceIndexTypes";
 export * from "./libraryTypes";
 export * from "./testingPolicy";
 export * from "./assessmentBank";
+export * from "./assessmentBlueprint";

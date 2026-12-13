@@ -68,23 +68,24 @@ export class FormInventoryError extends Error {
   }
 }
 
-export function createSectionForm(framework: ExamFramework, section: ExamSectionId, seed: number, seenQuestionIds: string[] = [], bank: ExamQuestion[] = [], stimuli: ExamStimulus[] = []) {
+export function createSectionForm(framework: ExamFramework, section: ExamSectionId, seed: number, seenQuestionIds: string[] = [], bank: ExamQuestion[] = [], stimuli: ExamStimulus[] = [], requiredQuestionCount = 4, blueprintId?: string) {
   const available = sectionQuestions(bank, framework, section);
   const state = seed >>> 0;
   const sorted = [...available].sort((left, right) => stableHash(`${state}:${left.id}`) - stableHash(`${state}:${right.id}`));
   const seen = new Set(seenQuestionIds);
   const unseen = sorted.filter(question => !seen.has(question.id));
   const previouslySeen = sorted.filter(question => seen.has(question.id));
-  const questions = [...unseen, ...previouslySeen].slice(0, 4);
+  const questions = [...unseen, ...previouslySeen].slice(0, requiredQuestionCount);
   const displayedOptionIdsByQuestionId = Object.fromEntries(questions
     .filter(question => question.type === "single-choice")
     .map(question => [question.id, getDisplayedOptionIds(question, state)]));
   const repeatedQuestions = questions.filter(question => seenQuestionIds.includes(question.id));
   const sectionInfo = examSectionCatalog.find(item => item.framework === framework && item.section === section);
-  if (questions.length !== 4) throw new FormInventoryError(section, 4, available.length);
+  if (!Number.isInteger(requiredQuestionCount) || requiredQuestionCount < 1) throw new Error("A form must request a positive integer number of questions.");
+  if (questions.length !== requiredQuestionCount) throw new FormInventoryError(section, requiredQuestionCount, available.length);
   return {
     id: `${framework}-${section}-sampler-v1`, revision: 1, framework, section,
-    blueprintId: framework === "sat" ? "sat-digital-current" : "act-enhanced-current",
+    blueprintId: blueprintId ?? (framework === "sat" ? "sat-digital-current" : "act-enhanced-current"),
     title: `${framework.toUpperCase()} ${sectionInfo?.title ?? section} practice`, questions,
     stimuli: stimuli.filter(stimulus => questions.some(question => question.stimulusId === stimulus.id)),
     displayedOptionIdsByQuestionId,

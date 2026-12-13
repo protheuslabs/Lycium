@@ -19,6 +19,7 @@ corepack pnpm --filter @lycium/contracts docs:schemas:check
 ## Public schema exports
 
 - `@lycium/contracts/schemas/lycium-assessment-administration-v1.schema.json`
+- `@lycium/contracts/schemas/lycium-assessment-blueprint-v1.schema.json`
 - `@lycium/contracts/schemas/lycium-assessment-question-batch-v1.schema.json`
 - `@lycium/contracts/schemas/lycium-assessment-question-v1.schema.json`
 - `@lycium/contracts/schemas/lycium-assessment-stimulus-v1.schema.json`
@@ -64,6 +65,32 @@ corepack pnpm --filter @lycium/contracts docs:schemas:check
 | `policyId` | string | required |
 | `policyRevision` | integer | required |
 | `version` | unspecified | required |
+
+## Lycium Assessment Blueprint V1
+
+- Schema file: `packages/contracts/schemas/lycium-assessment-blueprint-v1.schema.json`
+- Public export: Yes
+- JSON Schema ID: `https://protheuslabs.github.io/Lycium/schemas/lycium-assessment-blueprint-v1.schema.json`
+- Root type: `object`
+- Required root fields: `id`, `version`, `framework`, `examVersion`, `effectiveFrom`, `verifiedAt`, `source`, `sections`, `scoring`
+- Example fixture: _None yet_
+
+### Top-level properties
+
+| Property | Type | Required |
+| --- | --- | --- |
+| `adaptiveRouting` | string | optional |
+| `breaks` | array | optional |
+| `effectiveFrom` | oneOf | required |
+| `examVersion` | string | required |
+| `framework` | enum(SAT, ACT) | required |
+| `id` | string | required |
+| `legacyDefault` | boolean | optional |
+| `scoring` | string | required |
+| `sections` | array | required |
+| `source` | string | required |
+| `verifiedAt` | string | required |
+| `version` | integer | required |
 
 ## Lycium Assessment Question Batch V1
 
