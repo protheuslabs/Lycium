@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import candidateBatch from "../../../../../assessment-bank/candidates/math-procedural-families-v1.json";
+import candidateBatchV2 from "../../../../../assessment-bank/candidates/math-procedural-families-v2.json";
 import { compileProblemType } from "./problemAuthoring";
 import { generateConversionProblem } from "./conversionRuntime";
 
@@ -49,6 +50,18 @@ const independentlySolve: Record<string, (values: Values) => number> = {
   "act-simple-interest-earned": values => n(values, "principal") * n(values, "annualRate") * n(values, "years") / 100,
   "act-median-five-ordered-values": values => n(values, "first") + n(values, "gapOne") + n(values, "gapTwo"),
   "act-arithmetic-sequence-term": values => n(values, "firstTerm") + (n(values, "termNumber") - 1) * n(values, "difference"),
+  "sat-evaluate-linear-function": values => n(values, "slope") * n(values, "input") + n(values, "intercept"),
+  "sat-percent-tax-total": values => n(values, "price") * (100 + n(values, "taxRate")) / 100,
+  "sat-proportion-fourth-term": values => n(values, "second") * n(values, "third") / n(values, "first"),
+  "sat-rectangle-perimeter": values => 2 * (n(values, "length") + n(values, "width")),
+  "sat-combined-trip-average-speed": values => (n(values, "firstDistance") + n(values, "secondDistance")) / (n(values, "firstHours") + n(values, "secondHours")),
+  "sat-arithmetic-sequence-partial-sum": values => n(values, "termCount") * (2 * n(values, "firstTerm") + (n(values, "termCount") - 1) * n(values, "commonDifference")) / 2,
+  "act-midpoint-x-coordinate": values => (n(values, "xOne") + n(values, "xTwo")) / 2,
+  "act-rhombus-area": values => n(values, "diagonalOne") * n(values, "diagonalTwo") / 2,
+  "act-parallelogram-perimeter": values => 2 * (n(values, "sideOne") + n(values, "sideTwo")),
+  "act-circle-sector-arc-length": values => n(values, "angle") * 2 * Math.PI * n(values, "radius") / 360,
+  "act-probability-two-favorable-draws": values => n(values, "favorable") * (n(values, "favorable") - 1) / ((n(values, "favorable") + n(values, "other")) * (n(values, "favorable") + n(values, "other") - 1)),
+  "act-average-speed-two-leg-journey": values => 60 * (n(values, "firstMiles") + n(values, "secondMiles")) / (n(values, "firstMinutes") + n(values, "secondMinutes")),
 };
 function n(values: Values, key: string) { return Number(values[key]); }
 
@@ -56,7 +69,7 @@ describe("assessment procedural family candidates", () => {
   it("generates and independently checks 10,000+ deterministic SAT/ACT instances", () => {
     const ids = new Set<string>();
     let validatedInstances = 0;
-    for (const definition of candidateBatch.families) {
+    for (const definition of [...candidateBatch.families, ...candidateBatchV2.families]) {
       expect(ids.has(definition.id)).toBe(false);
       ids.add(definition.id);
       expect(definition.assessment.framework).toMatch(/^(SAT|ACT)$/);
@@ -80,8 +93,8 @@ describe("assessment procedural family candidates", () => {
         validatedInstances += 1;
       }
     }
-    expect(ids.size).toBe(candidateBatch.families.length);
-    expect(validatedInstances).toBe(candidateBatch.families.length * candidateBatch.qaInstancesPerFamily);
+    expect(ids.size).toBe(candidateBatch.families.length + candidateBatchV2.families.length);
+    expect(validatedInstances).toBe(candidateBatch.families.length * candidateBatch.qaInstancesPerFamily + candidateBatchV2.families.length * candidateBatchV2.qaInstancesPerFamily);
     expect(validatedInstances).toBeGreaterThanOrEqual(10_000);
-  });
+  }, 30_000);
 });
