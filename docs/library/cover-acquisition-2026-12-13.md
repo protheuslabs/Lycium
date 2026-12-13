@@ -26,6 +26,11 @@ Read-only production counts now show 63 published publications, 68 published edi
 
 *A Cool Brisk Walk Through Discrete Mathematics* remains excluded as a cover source. Although the book is CC BY-SA 4.0, its exact PDF separately identifies the cover art as copyrighted to Elizabeth M. Davies. The book license does not clear that artwork. See the [University of Mary Washington record](https://scholar.umw.edu/computer_science/1/) and [PDF rights page](https://math4cs.university/textbooks/davies.pdf#page=2).
 
+Two additional candidates were checked during the follow-up and not registered:
+
+- *Math in Society, Edition 2.5*: the exact published PDF checksum and front matter confirm the edition and credit the front-cover photo to Jan Tik under CC BY 2.0. The PDF's first page is a title/contents page, not a cover. OpenTextBookStore's available thumbnail is labeled Edition 2, so it is not used for the Edition 2.5 record. See the [exact Edition 2.5 PDF](https://www.opentextbookstore.com/mathinsociety/2.5/MathinSociety.pdf) and [OpenTextBookStore catalog record](https://www.opentextbookstore.com/details.php?id=1).
+- *World History: Cultures, States, and Societies to 1500*: eCampusOntario lists an edition-matched cover file and credits its underlying photograph as CC0, but the record does not explicitly license the full eCampusOntario-branded cover composition. The complete image is therefore held rather than redistributed. See the [eCampusOntario item and file description](https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/495).
+
 ## Storage and remaining cover work
 
 The two covers use 132,903 bytes of static repository assets and zero additional managed storage. This is separate from the 43,875,614 bytes of published managed-asset metadata recorded in the production audit; that metadata total is not a live Storage API measurement. Continue to check cover-image rights independently of book-text licenses, verify every image against the exact edition, and prefer lightweight source-page renders only when the page artwork is cleared.
