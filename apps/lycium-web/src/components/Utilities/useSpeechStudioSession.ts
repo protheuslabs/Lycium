@@ -10,7 +10,6 @@ import {
   loadSpeechModel,
   subscribeSpeechDiagnostics,
   type SpeechDiagnostics,
-  type SpeechPrecision,
   type SpeechProgress,
 } from "../../runtime/speechService";
 import { assembleMp3, assembleWav } from "./textToSpeechAudio";
@@ -30,12 +29,11 @@ import {
   invalidateSectionsForSettingsChange,
   markSectionPendingForRegeneration,
   reconcileSpeechSections,
+  elapsedSpeechDuration,
+  readySpeechDuration,
   type SpeechSection,
 } from "./textToSpeechSections";
-
-const PREVIEW_TEXT = "A clear voice can make a long passage easier to follow. This is a short sample of the selected speaker.";
-const PRECISIONS: SpeechPrecision[] = ["fp32", "fp16", "q8", "q4", "q4f16"];
-export type SpeechPlaybackState = "idle" | "playing" | "paused" | "speed-reading" | "speed-paused";
+import { PRECISIONS, PREVIEW_TEXT, type SpeechPlaybackState } from "./speechStudioSessionTypes";
 
 export function useSpeechStudioSession() {
   const [settings, setSettings] = useState<SpeechStudioSettings>(DEFAULT_SETTINGS);
@@ -76,22 +74,8 @@ export function useSpeechStudioSession() {
   const selectedIdSet = useMemo(() => new Set(sections.filter(s => selectedSectionIds.includes(s.id)).map(s => s.id)), [sections, selectedSectionIds]);
   const estimatedSeconds = estimateGeneratedAudioSeconds(settings.text, settings.synthesisSpeed);
 
-  const readyDuration = useMemo(() => {
-    let seconds = 0;
-    for (const segment of segments) {
-      if (segment.status !== "ready" || !segment.durationSeconds) break;
-      seconds += segment.durationSeconds;
-    }
-    return seconds;
-  }, [segments]);
-
-  const elapsedDuration = useMemo(() => {
-    let total = 0;
-    for (let index = 0; index < Math.min(currentIndex, segments.length); index += 1) {
-      total += segments[index]!.durationSeconds ?? 0;
-    }
-    return total + currentTime;
-  }, [currentIndex, currentTime, segments]);
+  const readyDuration = useMemo(() => readySpeechDuration(segments), [segments]);
+  const elapsedDuration = useMemo(() => elapsedSpeechDuration(segments, currentIndex, currentTime), [currentIndex, currentTime, segments]);
 
   const readyCount = segments.filter(segment => segment.status === "ready").length;
   const failedCount = segments.filter(segment => segment.status === "error").length;

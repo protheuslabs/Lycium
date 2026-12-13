@@ -3,8 +3,12 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Maximize2, Minimize2, Monitor, MoreHorizontal, PanelLeft, Play, Plus, RefreshCw, Settings, Share2, Smartphone, Tablet } from "lucide-react";
 import "./codePlayground.css";
+import { CodePlaygroundConsole } from "./CodePlaygroundConsole";
+import { CodePlaygroundLanguageBadge } from "./CodePlaygroundLanguageBadge";
 import {
+  CODE_PLAYGROUND_PROJECTS_KEY,
   buildSandboxedSrcDoc,
+  getSandboxEditorView,
   highlightCode,
   inferLang,
   makeProject,
@@ -12,14 +16,6 @@ import {
   type ConsoleEntry,
   type SandboxProject,
 } from "./codePlaygroundHelpers";
-
-const PROJECTS_KEY = "lycium_code_sandbox_projects_v1";
-
-function LangBadge({ lang }: { lang: "html" | "css" | "js" }) {
-  const color = lang === "html" ? "#e34c26" : lang === "css" ? "#3b82f6" : "#eab308";
-  const label = lang === "html" ? "<>" : lang === "css" ? "#" : "JS";
-  return <span style={{ color, fontWeight: 700, fontSize: "10px", width: "16px", textAlign: "center" }}>{label}</span>;
-}
 
 export function CodePlaygroundUtility() {
   const [projects, setProjects] = useState<SandboxProject[]>(() => [makeProject("My Sandbox", "counter")]);
@@ -40,9 +36,6 @@ export function CodePlaygroundUtility() {
   const [previewDark, setPreviewDark] = useState(false);
   const [logs, setLogs] = useState<ConsoleEntry[]>([]);
   const [logFilter, setLogFilter] = useState<"all" | "error" | "log">("all");
-  const [replInput, setReplInput] = useState("");
-  const [replHistory, setReplHistory] = useState<string[]>([]);
-  const [replIdx, setReplIdx] = useState(-1);
   const [consoleCollapsed, setConsoleCollapsed] = useState(false);
   const [consoleHeight, setConsoleHeight] = useState(140);
   const [draggingConsole, setDraggingConsole] = useState(false);
@@ -67,11 +60,10 @@ export function CodePlaygroundUtility() {
   const gutterRef = useRef<HTMLDivElement>(null);
   const workspaceRef = useRef<HTMLDivElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
-  const consoleEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem(PROJECTS_KEY);
+      const saved = localStorage.getItem(CODE_PLAYGROUND_PROJECTS_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
@@ -94,7 +86,7 @@ export function CodePlaygroundUtility() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(PROJECTS_KEY, JSON.stringify(projects));
+      localStorage.setItem(CODE_PLAYGROUND_PROJECTS_KEY, JSON.stringify(projects));
     } catch {
       // ignore
     }
@@ -112,13 +104,7 @@ export function CodePlaygroundUtility() {
     return () => window.removeEventListener("message", onMessage);
   }, [sessionToken]);
 
-  useEffect(() => {
-    consoleEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [logs]);
-
-  const activeProject = projects.find((p) => p.id === activeProjectId) ?? projects[0];
-  const files = activeProject.files;
-  const activeFile = files.find((f) => f.id === activeFileId) ?? files[0];
+  const { activeProject, files, activeFile } = getSandboxEditorView(projects, activeProjectId, activeFileId);
 
   const updateProject = (updater: (p: SandboxProject) => SandboxProject) => {
     setProjects((prev) => prev.map((p) => (p.id === activeProject.id ? updater(p) : p)));
@@ -237,10 +223,7 @@ export function CodePlaygroundUtility() {
     setNewPkgName("");
   };
 
-  const lineCount = activeFile.content.split("\n").length;
-  const visibleLogs = logs.filter((l) => logFilter === "all" || l.level === logFilter);
   const errorCount = logs.filter((l) => l.level === "error").length;
-
   return (
     <div className="cp-ide">
       {pendingShared && (
@@ -380,7 +363,7 @@ export function CodePlaygroundUtility() {
                   {!isCollapsed && folderFiles.map((f) => (
                     <div key={f.id} style={{ display: "flex", alignItems: "center", gap: "2px", paddingLeft: "14px" }}>
                       <button type="button" onClick={() => openFile(f.id)} className={`cp-file-btn ${activeFile.id === f.id ? "is-active" : ""}`} style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}>
-                        <LangBadge lang={f.lang} />
+                        <CodePlaygroundLanguageBadge lang={f.lang} />
                         <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{f.name.slice(folder.length + 1)}</span>
                       </button>
                       {files.length > 1 && <button type="button" onClick={() => removeFile(f.id)} style={{ background: "transparent", border: "none", color: "#737373", cursor: "pointer", padding: "0 4px", fontSize: "12px" }}>×</button>}
@@ -395,7 +378,7 @@ export function CodePlaygroundUtility() {
                   <input type="text" value={renameValue} autoFocus onChange={(e) => setRenameValue(e.target.value)} onBlur={() => { const t = renameValue.trim(); if (t) updateProject((p) => ({ ...p, files: p.files.map((x) => (x.id === f.id ? { ...x, name: t, lang: inferLang(t) } : x)) })); setRenamingId(null); }} onKeyDown={(e) => { if (e.key === "Enter") (e.currentTarget as HTMLInputElement).blur(); if (e.key === "Escape") setRenamingId(null); }} style={{ flex: 1, minWidth: 0, background: "#1c1c1c", color: "#fff", border: "1px solid #3b82f6", borderRadius: "4px", padding: "4px 6px", fontSize: "12px" }} />
                 ) : (
                   <button type="button" onClick={() => openFile(f.id)} onDoubleClick={() => { setRenamingId(f.id); setRenameValue(f.name); }} className={`cp-file-btn ${activeFile.id === f.id ? "is-active" : ""}`} style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}>
-                    <LangBadge lang={f.lang} />
+                    <CodePlaygroundLanguageBadge lang={f.lang} />
                     <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{f.name}</span>
                   </button>
                 )}
@@ -441,7 +424,7 @@ export function CodePlaygroundUtility() {
             {files.filter((f) => openFileIds.includes(f.id)).map((f) => (
               <div key={f.id} className={`cp-tab ${activeFile.id === f.id ? "is-active" : ""}`} style={{ paddingRight: "6px" }}>
                 <button type="button" onClick={() => setActiveFileId(f.id)} style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: "transparent", border: "none", color: "inherit", font: "inherit", cursor: "pointer", padding: 0 }}>
-                  <LangBadge lang={f.lang} />
+                  <CodePlaygroundLanguageBadge lang={f.lang} />
                   <span>{f.name}</span>
                 </button>
                 <button
@@ -461,7 +444,7 @@ export function CodePlaygroundUtility() {
             </div>
           ) : (
             <div className="cp-editor-body">
-              <div ref={gutterRef} className="cp-gutter" style={{ fontSize: `${fontSize}px` }}>{Array.from({ length: lineCount }, (_, i) => <div key={i}>{i + 1}</div>)}</div>
+              <div ref={gutterRef} className="cp-gutter" style={{ fontSize: `${fontSize}px` }}>{Array.from({ length: activeFile.content.split("\n").length }, (_, i) => <div key={i}>{i + 1}</div>)}</div>
               <div className="cp-editor-stack">
                 <pre ref={highlightRef} aria-hidden="true" className="cp-highlight" style={{ fontSize: `${fontSize}px`, whiteSpace: wordWrap ? "pre-wrap" : "pre" }} dangerouslySetInnerHTML={{ __html: highlightCode(activeFile.content, activeFile.lang) }} />
                 <textarea
@@ -497,79 +480,13 @@ export function CodePlaygroundUtility() {
           <div className="cp-preview-wrap" style={{ background: previewDark ? "#101010" : "#e5e5e5" }}>
             <iframe ref={iframeRef} key={runKey} title="Code Sandbox Preview" sandbox="allow-scripts" srcDoc={srcDoc} style={{ width: viewport }} className="cp-iframe" />
           </div>
-          {!consoleCollapsed && (
-            <div
-              role="separator"
-              aria-orientation="horizontal"
-              onMouseDown={() => setDraggingConsole(true)}
-              style={{ height: "4px", cursor: "row-resize", background: draggingConsole ? "#3b82f6" : "#262626" }}
-            />
-          )}
-          <div className="cp-console" style={{ height: consoleCollapsed ? "34px" : `${consoleHeight}px` }}>
-            <div className="cp-console-head">
-              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                <span>Console ({visibleLogs.length})</span>
-                {!consoleCollapsed && (["all", "log", "error"] as const).map((lvl) => <button key={lvl} type="button" onClick={() => setLogFilter(lvl)} className={`cp-btn ${logFilter === lvl ? "cp-btn-active" : ""}`} style={{ padding: "1px 6px", fontSize: "11px" }}>{lvl}</button>)}
-              </div>
-              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                {!consoleCollapsed && <><label className="cp-autorun" style={{ fontSize: "11px" }}><input type="checkbox" checked={clearOnRun} onChange={(e) => setClearOnRun(e.target.checked)} />Clear on run</label><button type="button" onClick={() => setLogs([])} className="cp-btn" style={{ padding: "2px 8px" }}>Clear</button></>}
-                <button type="button" onClick={() => setConsoleCollapsed((c) => !c)} className="cp-btn" style={{ padding: "2px 8px" }}>{consoleCollapsed ? "Expand" : "Minimize"}</button>
-              </div>
-            </div>
-            {!consoleCollapsed && (
-              <>
-                <div className="cp-console-logs">
-                  {visibleLogs.length === 0 ? <div style={{ color: "#525252" }}>No console output yet.</div> : visibleLogs.map((l, i) => <div key={i} style={{ color: l.level === "error" ? "#f87171" : l.level === "warn" ? "#fbbf24" : "#e5e5e5" }}><span style={{ color: "#525252" }}>[{l.time}]</span> {l.line ? `[L${l.line}] ` : ""}&gt; {l.text}</div>)}
-                  <div ref={consoleEndRef} />
-                </div>
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    const raw = replInput.trim();
-                    if (!raw) return;
-                    setReplHistory((h) => [raw, ...h.slice(0, 29)]);
-                    setReplIdx(-1);
-                    const time = new Date().toLocaleTimeString([], { hour12: false });
-                    if (raw === "clear") {
-                      setLogs([]);
-                    } else if (raw === "help") {
-                      setLogs((prev) => [...prev, { level: "log", time, text: "Commands: clear, files, run, help — or any JS expression" }]);
-                    } else if (raw === "files") {
-                      setLogs((prev) => [...prev, { level: "log", time, text: files.map((f) => f.name).join("  ") }]);
-                    } else if (raw === "run") {
-                      triggerRun();
-                    } else {
-                      iframeRef.current?.contentWindow?.postMessage({ type: "lycium-repl", token: sessionToken, code: raw }, "*");
-                    }
-                    setReplInput("");
-                  }}
-                  style={{ display: "flex", gap: "6px", borderTop: "1px solid #262626", paddingTop: "4px", marginTop: "4px" }}
-                >
-                  <span style={{ color: "#3b82f6" }}>&gt;</span>
-                  <input
-                    type="text"
-                    value={replInput}
-                    onChange={(e) => setReplInput(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "ArrowUp" && replHistory.length > 0) {
-                        e.preventDefault();
-                        const next = Math.min(replHistory.length - 1, replIdx + 1);
-                        setReplIdx(next);
-                        setReplInput(replHistory[next]);
-                      } else if (e.key === "ArrowDown") {
-                        e.preventDefault();
-                        const next = replIdx - 1;
-                        setReplIdx(next);
-                        setReplInput(next >= 0 ? replHistory[next] : "");
-                      }
-                    }}
-                    placeholder="JS or command (help, clear, files, run)..."
-                    style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: "#e5e5e5", fontSize: "12px", fontFamily: "inherit" }}
-                  />
-                </form>
-              </>
-            )}
-          </div>
+          <CodePlaygroundConsole
+            logs={logs} setLogs={setLogs} logFilter={logFilter} setLogFilter={setLogFilter}
+            clearOnRun={clearOnRun} setClearOnRun={setClearOnRun}
+            collapsed={consoleCollapsed} setCollapsed={setConsoleCollapsed} height={consoleHeight}
+            setDragging={setDraggingConsole} files={files} sessionToken={sessionToken}
+            iframeRef={iframeRef} onRun={triggerRun}
+          />
         </div>
       </div>
 

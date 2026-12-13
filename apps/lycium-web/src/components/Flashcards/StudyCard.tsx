@@ -31,11 +31,11 @@ export default function StudyCard({ card, flipped, reversed, starred, tinted, au
       <button className={"fc-card-trigger" + contentClass} data-study-card="true" onClick={() => { if (swiped.current) swiped.current = false; else if (canReveal || flipped) onFlip(); }} onPointerDown={(event) => { swiped.current = false; if (onMove && event.pointerType === "touch") touch.current = { x: event.clientX, y: event.clientY }; }} onPointerUp={(event) => { if (!touch.current) return; const dx = event.clientX - touch.current.x, dy = event.clientY - touch.current.y; touch.current = null; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { swiped.current = true; onMove?.(dx < 0 ? 1 : -1); } }} onPointerCancel={() => { touch.current = null; }} aria-label={flipped ? "Flip card to prompt" : canReveal ? "Flip card to answer" : "Answer hidden until you check a typed response"} aria-disabled={!canReveal && !flipped} aria-describedby={flipped ? "fc-card-answer" : "fc-card-prompt"}>
         <span className={"fc-card-inner" + (flipped ? " is-flipped" : "")}>
           <span className="fc-card-face fc-card-front" aria-hidden={flipped}>
-            <span className="fc-card-content" id="fc-card-prompt">{front}</span>
+            <span className="fc-card-content fc-card-prompt" id="fc-card-prompt">{front}</span>
             <span className="fc-card-hint"><RotateCw size={14} /><span className="fc-mouse-hint">Click card to flip</span><span className="fc-touch-hint">Tap card to flip</span></span>
           </span>
           <span className="fc-card-face fc-card-back" aria-hidden={!flipped}>
-            <span className="fc-card-content" id="fc-card-answer">{back}</span>
+            <span className="fc-card-content fc-card-answer" id="fc-card-answer">{back}</span>
             <span className="fc-card-hint"><RotateCw size={14} /><span className="fc-mouse-hint">Click card to flip back</span><span className="fc-touch-hint">Tap card to flip back</span></span>
           </span>
         </span>

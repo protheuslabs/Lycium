@@ -5,6 +5,8 @@ export interface ConsoleEntry {
   time: string;
 }
 
+export const CODE_PLAYGROUND_PROJECTS_KEY = "lycium_code_sandbox_projects_v1";
+
 export interface IdeFile {
   id: string;
   name: string;
@@ -19,6 +21,12 @@ export interface SandboxProject {
   folders?: string[];
   packages: string[];
   tailwind?: boolean;
+}
+
+export function getSandboxEditorView(projects: SandboxProject[], activeProjectId: string, activeFileId: string) {
+  const activeProject = projects.find(project => project.id === activeProjectId) ?? projects[0]!;
+  const files = activeProject.files;
+  return { activeProject, files, activeFile: files.find(file => file.id === activeFileId) ?? files[0]! };
 }
 
 export const PRESETS: Record<string, { label: string; html: string; css: string; js: string; packages?: string[] }> = {
