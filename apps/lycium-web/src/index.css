@@ -76,6 +76,64 @@ button:focus-visible {
   outline-offset: 3px;
 }
 
+:root :is(input[type="search"], input[aria-label*="Search" i]):focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+:root :is(
+  [role="search"],
+  .site-search,
+  .site-search-control,
+  .catalog-search-field,
+  .catalog-topbar-search,
+  .catalog-topbar-search-field,
+  .library-search,
+  .library-search-small,
+  .practice-directory-search,
+  .academic-directory-search,
+  .tools-directory-search,
+  .learning-search,
+  .fc-search,
+  .periodic-search,
+  .utility-element-search,
+  .quick-tools-search,
+  .study-task-search,
+  .reference-manager-search,
+  .lycium-notebook-search,
+  .notebook-browser-search
+):focus-within {
+  outline: none !important;
+  filter: none !important;
+  box-shadow: none !important;
+}
+
+:root :is(
+  [role="search"],
+  .site-search,
+  .site-search-control,
+  .catalog-search-field,
+  .catalog-topbar-search,
+  .catalog-topbar-search-field,
+  .library-search,
+  .library-search-small,
+  .practice-directory-search,
+  .academic-directory-search,
+  .tools-directory-search,
+  .learning-search,
+  .fc-search,
+  .periodic-search,
+  .utility-element-search,
+  .quick-tools-search,
+  .study-task-search,
+  .reference-manager-search,
+  .lycium-notebook-search,
+  .notebook-browser-search
+):focus-within input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
 *,
 *::before,
 *::after {

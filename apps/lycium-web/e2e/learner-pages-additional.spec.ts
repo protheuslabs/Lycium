@@ -91,27 +91,18 @@ test("site search opens shareable catalog results and supports a second search",
   await expect(page.locator(".course-tile")).toContainText(freshTitle);
 });
 
-test("settings uses the utility disclosure", async ({ page }, info) => {
+test("signed-out header exposes account access without user-only quick tools", async ({ page }) => {
   await page.goto("/Lycium/");
-  await expect(page.getByRole("button", { name: "Log in", exact: true })).toBeVisible();
-  const trigger = page.getByRole("button", { name: "More options", exact: true });
-  const options = page.getByRole("navigation", { name: "Site options", exact: true });
-  await expect(options).not.toBeVisible();
-  await trigger.focus();
-  await page.keyboard.press("ArrowDown");
-  await expect(options.getByRole("link", { name: "Studio", exact: true })).toBeFocused();
+  const signIn = page.getByRole("button", { name: "Sign In", exact: true });
+  await expect(signIn).toBeVisible();
+  await expect(page.locator(".top-bar-actions").getByRole("button", { name: /Quick Tools/ })).toHaveCount(0);
+  await signIn.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(options).not.toBeVisible();
-  await expect(trigger).toBeFocused();
-  await trigger.click();
-  await page.screenshot({ path: info.outputPath("login-and-settings.png") });
-  await page.mouse.click(2, 700);
-  await expect(options).not.toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await openSiteSettings(page);
-  await expect(options).not.toBeVisible();
   await expect(page.getByRole("dialog", { name: "Settings", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Close Settings", exact: true }).click();
-  await expect(trigger).toBeFocused();
 });
 
 test("mobile navigation and search dialogs dismiss and restore focus", async ({ page }, info) => {

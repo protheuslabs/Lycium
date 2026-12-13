@@ -17,12 +17,11 @@ test("restores an account after refresh and clears it on sign-out", async ({ pag
   await page.goto("/Lycium/catalog/?code=test-code");
   await expect(page).toHaveURL(/\/Lycium\/catalog\/?$/);
   await page.reload();
-  await page.getByRole("button", { name: "More options" }).click();
-  await page.getByRole("button", { name: email }).click();
+  await page.getByRole("button", { name: `Account menu for ${email}` }).click();
   await page.getByRole("button", { name: "Sign out" }).click();
   await page.reload();
-  await page.getByRole("button", { name: "More options" }).click();
-  await expect(page.getByRole("button", { name: "Sign in or create account" })).toBeVisible();
+  await page.getByRole("button", { name: "Sign In", exact: true }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
 });
 
 test("renews a Supabase session while the learner keeps Lycium open", async ({ page }) => {
@@ -58,8 +57,7 @@ test("reports an expired magic link and removes callback errors from the URL", a
   test.skip(!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, "Requires public Auth configuration");
   await page.goto("/Lycium/catalog/#error=access_denied&error_description=Email+link+is+invalid+or+has+expired");
   await expect(page).toHaveURL(/\/Lycium\/catalog\/?$/);
-  await page.getByRole("button", { name: "More options" }).click();
-  await page.getByRole("button", { name: "Sign in or create account" }).click();
+  await page.getByRole("button", { name: "Sign In", exact: true }).click();
   await expect(page.getByText("The sign-in or recovery link is invalid or expired. Request a new link.")).toBeVisible();
 });
 
@@ -73,8 +71,7 @@ test("requests a PKCE magic link using Lycium's deployed base-path callback URL"
     await route.fulfill({ status: 200, body: "{}" });
   });
   await page.goto("/Lycium/catalog/");
-  await page.getByRole("button", { name: "More options" }).click();
-  await page.getByRole("button", { name: "Sign in or create account" }).click();
+  await page.getByRole("button", { name: "Sign In", exact: true }).click();
   await page.getByLabel("Email address").fill("learner@example.test");
   await page.getByRole("button", { name: "Email me a sign-in link" }).click();
   await page.getByLabel("Email address").fill("learner@example.test");
@@ -90,8 +87,7 @@ test("signs in with email and password and shares the session with the account m
     await route.fulfill({ json: { access_token: "password-access", refresh_token: "password-refresh", expires_in: 3600, user: { id: "learner-1", email: "learner@example.test" } } });
   });
   await page.goto("/Lycium/catalog/");
-  await page.getByRole("button", { name: "More options" }).click();
-  await page.getByRole("button", { name: "Sign in or create account" }).click();
+  await page.getByRole("button", { name: "Sign In", exact: true }).click();
   await page.getByLabel("Email address").fill("learner@example.test");
   await page.getByLabel("Password", { exact: true }).fill("correct-horse-battery");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
@@ -110,8 +106,7 @@ test("creates an account through PKCE and preserves the deployed base-path redir
     await route.fulfill({ json: { user: { id: "new-learner", email: "new-learner@example.test" } } });
   });
   await page.goto("/Lycium/catalog/");
-  await page.getByRole("button", { name: "More options" }).click();
-  await page.getByRole("button", { name: "Sign in or create account" }).click();
+  await page.getByRole("button", { name: "Sign In", exact: true }).click();
   await page.getByRole("tab", { name: "Create account" }).click();
   await page.getByLabel("Email address").fill("new-learner@example.test");
   await page.getByLabel("Password (8 characters minimum)").fill("long-password-123");
@@ -130,8 +125,7 @@ test("requests password recovery and updates a password from a recovery session"
     await route.fulfill({ status: 200, body: "{}" });
   });
   await page.goto("/Lycium/catalog/");
-  await page.getByRole("button", { name: "More options" }).click();
-  await page.getByRole("button", { name: "Sign in or create account" }).click();
+  await page.getByRole("button", { name: "Sign In", exact: true }).click();
   await page.getByRole("button", { name: "Forgot password?" }).click();
   await page.getByLabel("Email address").fill("learner@example.test");
   await page.getByRole("button", { name: "Send reset link" }).click();
@@ -164,8 +158,7 @@ test("starts Google OAuth with a PKCE callback under the Lycium Pages base path"
     await route.fulfill({ status: 200, body: "OAuth provider handoff intercepted for deterministic test." });
   });
   await page.goto("/Lycium/catalog/");
-  await page.getByRole("button", { name: "More options" }).click();
-  await page.getByRole("button", { name: "Sign in or create account" }).click();
+  await page.getByRole("button", { name: "Sign In", exact: true }).click();
   await page.getByRole("button", { name: "Continue with Google" }).click();
   await expect.poll(() => authorizationUrl?.searchParams.get("provider")).toBe("google");
   expect(new URL(authorizationUrl!.searchParams.get("redirect_to")!).pathname).toBe("/Lycium/catalog");

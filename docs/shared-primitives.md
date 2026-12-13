@@ -1,6 +1,6 @@
 # Lycium Shared Primitive Catalog
 
-Updated: 2026-12-09
+Updated: 2026-12-13
 
 **Before implementing any new tool capability, check this catalog and [the Mini-SaaS shared capability registry](mini-saas-product-initiative.md#shared-capability-registry) so tools compose existing browser-native primitives rather than duplicating audio, PDF, ASR, data, or handoff stacks.**
 
@@ -37,6 +37,15 @@ Substantial shared primitives must remain:
 - **Runtime:** Pure Web APIs (`Blob`, `DataView`, `ArrayBuffer`); works in Node/Vitest and browser main thread/workers
 - **Tests:** `apps/lycium-web/src/components/Utilities/textToSpeechAudio.test.ts`
 - **Known limits:** Expects matching sample rate/channel format across joined segments; no sample-rate resampling inside `assembleWav` yet (see `SVC-03`).
+
+### `SVC-01D` — Local Audio Editing, Playback, Waveform & WAV Rendering
+- **Location:** `apps/lycium-web/src/runtime/audioWaveform.ts`, `audioStudioModel.ts`, `audioStudioAudioEngine.ts`, `audioStudioRender.ts`, `audioStudioStorage.ts`
+- **API:** UI-independent waveform-envelope computation; versioned serializable project and deterministic editing commands (`audioStudioAgentApi.inspect/execute`); browser decode/import, synchronized `AudioContext` playback, seek/pause, mute/solo/gain/pan/filter, stereo peak metering; bounded PCM WAV render; IndexedDB project/archive persistence.
+- **Consumers:** Audio Studio (`/utilities/audio-editor`); waveform envelope shared with Speech Studio's `SpeechWaveform.tsx`. Future consumers must preserve their own document types and compose these runtime operations directly.
+- **Dependencies:** Existing browser Web Audio/MediaRecorder APIs and existing `fflate@0.8.3` for portable archives; no new package. WAV encoding is deterministic TypeScript PCM16; imported compressed formats are limited to codecs supported by the current browser's `decodeAudioData`.
+- **Runtime:** Browser-local, no server or paid service; core model, envelope, audio render, and storage modules have no React imports. Playback schedules against `AudioContext.currentTime`; source assets remain immutable while clips refer to offsets.
+- **Tests:** `audioWaveform.test.ts`, `audioStudioModel.test.ts`, `audioStudioRender.test.ts`, `audioStudioStorage.test.ts`, and browser acceptance `e2e/audio-studio.spec.ts`.
+- **Known limits:** The current project cap is 128 MiB per imported file / 512 MiB decoded audio per workspace. Export is PCM16 WAV only. No spectrum/spectrogram, pitch-preserving stretch, noise reduction, broad codec export, advanced routing, or full generic timeline API. Browser codec, IndexedDB quota, microphone permission, and device behavior vary.
 
 ### `SVC-06A` — PDF Rendering & Text Extraction (Read-Only)
 - **Location:** `apps/lycium-web/src/components/Library/LibraryPdfViewer.tsx`, `apps/lycium-web/src/components/Slideshow/presentationImport.ts`
@@ -77,6 +86,24 @@ Substantial shared primitives must remain:
 - **Runtime contract:** the scene document remains authoritative. The viewport reconciles scene objects incrementally and disposes replaced/removed GPU resources. Imported coincident vertices are welded within a fixed 1e-6 model-unit tolerance, degenerate triangles are omitted with warnings, and unsupported root objects are not silently skipped.
 - **Known limits:** This is a creative polygon-mesh foundation, not a CAD kernel. Current topology commands provide bounded face extrusion/subdivision/deletion and vertex movement; robust bevel/inset, boolean operations, UVs, textures, rigging, and animation are deferred. The generic selection/transform seams are established, but reusable box/lasso selection, application-defined snapping providers, and CAD constraints are not. CAD must maintain exact B-rep and parametric feature state separately; a tessellated mesh is only its display/export representation.
 
+### `SVC-11` — Dockable Workbench Layout Contract
+- **Location:** `apps/lycium-web/src/runtime/workbenchModel.ts`; React host in `apps/lycium-web/src/components/Workbench/DockableWorkbench.tsx`
+- **API:** Framework-independent panel, placement, preset, and saved-layout contracts plus validation and stable panel identity helpers. Dockview is the current UI adapter for tabs, splits, drag/drop, resize, collapse, maximize, and popout.
+- **Consumers:** Code Studio; available to other Lycium Studios when they need a docked workspace, while retaining each tool's own panels and document state.
+- **Dependencies:** `dockview-react@8.11.1` (MIT core) only in the host adapter; the layout model has no React dependency.
+- **Runtime:** Browser client with versioned local layout storage; static-export compatible.
+- **Tests:** `apps/lycium-web/src/runtime/workbenchModel.test.ts`, `e2e/code-studio-workbench.spec.ts`.
+- **Known limits:** This is workspace composition, not a full application/extension host. It does not own domain documents or panel persistence beyond layout state.
+
+### `SVC-12` — Browser-Local Terminal Session Contract
+- **Location:** `apps/lycium-web/src/runtime/terminalSessionService.ts`; Code Studio virtual filesystem adapter in `browserFilesystemTerminal.ts`
+- **API:** Generic typed session lifecycle, command history, cancellation, output, working-directory context, and backend interface. The Code Studio adapter mutates its existing project VFS; xterm.js is the current terminal presentation.
+- **Consumers:** Code Studio. Other browser-local tools may reuse the session model with their own explicit command backend.
+- **Dependencies:** UI-independent TypeScript contract; `@xterm/xterm@6.0.0` plus fit/search/web-links addons in the Code Studio UI.
+- **Runtime:** Browser-only and local. No OS process, shell, package installation, or server terminal is claimed.
+- **Tests:** `terminalSessionService.test.ts`, `browserFilesystemTerminal.test.ts`, and `e2e/code-studio-workbench.spec.ts`.
+- **Known limits:** Commands are constrained to the configured backend; Code Studio supports project file operations only.
+
 ---
 
 ## Approved & Queued Shared Primitives (Implementation Roadmap Order)
@@ -86,14 +113,18 @@ Substantial shared primitives must remain:
 | **1a** | QR Matrix Generation (ordinary dependency, no wrapper service) | `uqr@0.1.3` (MIT, zero runtime deps, SVG & bit-matrix) | **Implemented** (`/utilities/qr-generator`) | `QR & Card Generator` |
 | **1b** | `SVC-06B` PDF Mutation (separate from `pdfjs-dist` viewer) | `pdf-lib@1.17.1` (MIT) in `src/runtime/pdfMutation.ts` | **Implemented** (`/utilities/pdf-organizer`) | `PDF Organizer`, worksheet/packet export |
 | **1c** | `SVC-01C` Educational Text Normalization (model-independent TTS preprocessing) | Pure TS STEM-to-spoken-language normalizer (`src/runtime/educationalTextNormalization.ts`: `H₂SO₄`, `x² + y² = z²`, `6.022 × 10²³`, `25 °C`, `Na⁺`, `∫₀¹ x dx`) | **Implemented** (wired into `speechService.ts` & `kleinPhonemizer.ts`) | `Speech Studio`, `Kokoro`, `Klein Flash`, `Lecture Player` |
-| **2** | `SVC-09` Cross-Tool Artifact Handoff Protocol | Typed artifact envelopes (`schemaVersion`, `type`, `provenance`, `sourceRef`) backed by IndexedDB for large blobs + registry capability metadata | **Approved next** | `Syllabus Extractor`, `Transcription Studio`, `Notebook`, `Flashcards`, `Slideshow`, `Speech Studio`, `Practice` |
+| **2** | `SVC-09` Cross-Tool Artifact Handoff Protocol | Typed artifact envelopes (`schemaVersion`, `type`, `provenance`, `sourceRef`) backed by IndexedDB for payloads over 64 KiB + registry capability metadata | **Implemented for Code Studio → Slideshow** (2 MiB artifact cap; other consumers remain queued) | `Code Studio`, `Slideshow`; next: `Syllabus Extractor`, `Transcription Studio`, `Notebook`, `Flashcards`, `Speech Studio`, `Practice` |
 | **3** | `SVC-03` Audio Decode, Normalization & Resample | `src/runtime/audioProcessing.ts` (`decodeAudioBlobToMono16k`, `resampleLinearMono`, `normalizePeak`, `chunkMonoAudio`) | **Implemented** | `Transcription Studio`, future audio tools |
 | **4** | `SVC-02` Speech Recognition (ASR) | `src/runtime/asrService.ts` + `asr.worker.ts` (`@huggingface/transformers` Whisper ONNX, WebGPU/WASM fallback, timestamps) | **Implemented** | `Transcription Studio` |
-| **5** | Browser Analytical SQL Engine | `src/runtime/duckdbClient.ts` (lazy-loaded `@duckdb/duckdb-wasm`, CSV/JSON/Parquet) | **Implemented** | `SQL Scratchpad` (`/utilities/sql-scratchpad`) |
+| **5a** | Browser Relational SQL Engine | `src/runtime/pgliteDatabaseClient.ts` (`@electric-sql/pglite`, PostgreSQL-WASM, IndexedDB VFS, dedicated worker) | **Implemented** | Database Studio, Database Designer |
+| **5b** | Browser Analytical SQL Engine | `src/runtime/duckdbClient.ts` (`@duckdb/duckdb-wasm`, project-scoped schemas, CSV/JSON/Parquet) | **Implemented** | SQL Scratchpad, future data analysis workflows |
+| **5c** | Shared SQL Editor | `DatabaseStudioSqlEditor.tsx` (CodeMirror SQL language, schema-aware completions, run-selection shortcut) | **Implemented** | Database Studio, SQL Scratchpad |
+| **6** | `SVC-11` Dockable Workbench Layout Contract | Generic panel/preset model, validation, and Dockview host adapter | **Implemented** (Code Studio) | Code Studio; future professional Studios |
+| **7** | `SVC-12` Browser-Local Terminal Session Contract | Generic session lifecycle and explicit backend interface; xterm.js presentation | **Implemented** (Code Studio VFS adapter) | Code Studio; future local runtimes |
 
 ## Deferred Capabilities (Research Before Committing)
 
 | ID & Primitive | Decision | Research Gate |
 | --- | --- | --- |
-| `SVC-07` Local LLM Inference | **Deferred** | Benchmark quantized WebGPU model footprint, latency, browser support, and prompt reliability before adding a runtime. |
+| `SVC-07` Local LLM Inference | **Deferred after candidate evaluation** | Candidate evidence is recorded in [Code Studio's model evaluation](architecture/code-studio-local-completion-evaluation.md). Current ~100M FIM candidates fail usefulness, artifact, or license gates; do not add a model runtime until a candidate passes reproducible browser completion tests. |
 | `SVC-04` AI Image Processing | **Deferred** | Benchmark ONNX model sizes, weights/licenses, tiled memory, and browser runtime speed (non-AI 2D Canvas utilities use `SVC-08`). |
