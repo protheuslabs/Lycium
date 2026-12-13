@@ -22,6 +22,10 @@ Lycium's primary intellectual property and engineering investment should be conc
 
 **Compose before implementing. Implement before abstracting. Complete before optimizing.**
 
+## Source file size governance
+
+Follow [`docs/architecture/loc-governance.md`](docs/architecture/loc-governance.md). Treat the 500-line ordinary-source threshold as a soft warning, not a deployment gate. Use the category-specific thresholds for stylesheets, tests, complex Studio interfaces, and runtime engines. For files above their architectural-review threshold, require reviewer consideration and a documented justification. Do not split cohesive code solely to meet a line-count target. Keep generated and appropriately isolated vendored implementations outside first-party LoC checks. Only hard-limit violations block the size-policy check; soft warnings must remain non-blocking.
+
 ## Unified lecture playback
 
 Treat every learner-facing lecture as virtual video, whether its visuals are prerecorded media or deterministically rendered Slideshow scenes. Reuse the existing Lecture Player controller, timeline, and rendering architecture; do not introduce a parallel player or rewrite. Keep authoring and live-presentation capabilities distinct from passive learner playback. Apply the narration, synchronization, and acceptance guidance in `docs/architecture/unified-lecture-playback.md` and `docs/course-production/lecture-narration-checklist.md`.
