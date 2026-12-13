@@ -46,6 +46,10 @@ test("the public SAT library grades an original section sampler and shows explan
   await expect(page.getByRole("heading", { name: "Practice result: 4 of 4" })).toBeVisible();
   await expect(page.getByText("Raw accuracy: 100%.")).toBeVisible();
   await expect(page.getByText("Set 18 + 12m = 90.")).toBeVisible();
+  await page.getByRole("button", { name: "Back to library" }).click();
+  await expect(page.getByRole("heading", { name: "Skill review" })).toBeVisible();
+  const linearSkillRow = page.locator(".exam-prep-skill-row").filter({ hasText: "linear-equations-in-one-variable" });
+  await expect(linearSkillRow).toContainText("1/1 correct");
 });
 
 test("a missed item starts practice focused on that question's skill", async ({ page }) => {
