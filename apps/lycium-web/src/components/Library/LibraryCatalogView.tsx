@@ -14,6 +14,7 @@ import type { SavedLibraryPosition } from "./libraryReadingProgress";
 import { listEditionBookmarks, type LibraryBookmark } from "./libraryBookmarks";
 import { LibraryBookInfoModal } from "./LibraryBookInfoModal";
 import { LibraryPublicationDetail } from "./LibraryPublicationDetail";
+import { groupLibrarySubjects } from "./librarySubjectTaxonomy";
 
 export type CatalogReadingHistoryItem = {
   publication: LibraryPublication;
@@ -88,22 +89,7 @@ export function LibraryCatalogView({
   }, []);
 
   const normalizedQuery = query.trim().toLowerCase();
-  const subjects = ["All subjects", ...new Set(publications.flatMap((item) => item.subjects))];
-  const subjectCategories = [
-    { label: "Mathematics & statistics", match: /mathematics|statistics/i },
-    { label: "Natural sciences", match: /biology|chemistry|physics|earth science|environment|ecology|conservation/i },
-    { label: "Engineering & technology", match: /engineering|technology/i },
-    { label: "Computer science", match: /computer science|programming|software|cryptography/i },
-    { label: "Business & economics", match: /business|accounting|economics|finance|management/i },
-    { label: "Health sciences", match: /medicine|health|public health/i },
-    { label: "Humanities & literature", match: /humanities|literature|language|history|philosophy|arts|classics|religious/i },
-    { label: "Social sciences", match: /social science|psychology|political science|international relations|law/i },
-  ];
-  const groupedSubjects = subjectCategories
-    .map(({ label, match }) => ({ label, subjects: subjects.slice(1).filter((subject) => match.test(subject)) }))
-    .filter((group) => group.subjects.length > 0);
-  const categorizedSubjects = new Set(groupedSubjects.flatMap((group) => group.subjects));
-  const otherSubjects = subjects.slice(1).filter((subject) => !categorizedSubjects.has(subject));
+  const groupedSubjects = groupLibrarySubjects(publications.map((item) => item.subjects));
   const searchPublicationIds = new Set(searchHits.map((hit) => hit.publication.id));
 
   const recentOrder = useMemo(() => {
@@ -212,11 +198,6 @@ export function LibraryCatalogView({
                     {group.subjects.map((subject) => <option value={subject} key={subject}>{subject}</option>)}
                   </optgroup>
                 ))}
-                {otherSubjects.length > 0 && (
-                  <optgroup label="Other subjects">
-                    {otherSubjects.map((subject) => <option value={subject} key={subject}>{subject}</option>)}
-                  </optgroup>
-                )}
               </select>
             </label>
             <div className="library-view-controls">
