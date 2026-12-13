@@ -33,10 +33,11 @@ test("the public SAT library grades an original section sampler and shows explan
   await page.locator(".exam-prep-product").first().getByRole("button", { name: /Math.*Original skill sampler/ }).click();
   await expect(page.getByRole("heading", { name: "SAT Math practice" })).toBeVisible();
   const questions = page.locator(".exam-prep-question");
-  await questions.nth(0).getByRole("spinbutton").fill("6");
-  await questions.nth(1).getByRole("radio").first().check();
-  await questions.nth(2).getByRole("spinbutton").fill("30");
-  await questions.nth(3).getByRole("radio").first().check();
+  // The sampler deliberately shuffles questions. Answer each visible prompt by identity.
+  await questions.filter({ hasText: "A gym charges" }).getByRole("spinbutton").fill("6");
+  await questions.filter({ hasText: "Which expression is equivalent" }).getByRole("radio", { name: "A. x² - 2x - 15", exact: true }).check();
+  await questions.filter({ hasText: "A map uses a scale" }).getByRole("spinbutton").fill("30");
+  await questions.filter({ hasText: "A rectangle has a width" }).getByRole("radio", { name: "A. 40", exact: true }).check();
   await page.getByRole("button", { name: "Submit sampler" }).click();
   await expect(page.getByRole("heading", { name: "Practice result: 4 of 4" })).toBeVisible();
   await expect(page.getByText("Raw accuracy: 100%.")).toBeVisible();
