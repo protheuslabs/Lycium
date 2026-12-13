@@ -16,6 +16,17 @@ const independentlySolve: Record<string, (values: Values) => number> = {
   "act-right-triangle-hypotenuse": values => Math.sqrt(n(values, "legA") ** 2 + n(values, "legB") ** 2),
   "act-range-of-data": values => n(values, "maximum") - n(values, "minimum"),
   "act-probability-single-draw": values => n(values, "favorable") / (n(values, "favorable") + n(values, "unfavorable")),
+  "sat-scale-recipe-servings": values => n(values, "baseCups") * n(values, "desiredServings") / n(values, "baseServings"),
+  "sat-exponential-growth": values => n(values, "initial") * n(values, "growthFactor") ** n(values, "periods"),
+  "sat-circle-area": values => Math.PI * n(values, "radius") ** 2,
+  "sat-volume-rectangular-prism": values => n(values, "length") * n(values, "width") * n(values, "height"),
+  "sat-missing-data-value-from-mean": values => 4 * n(values, "mean") - n(values, "a") - n(values, "b") - n(values, "c"),
+  "sat-intersection-linear-functions": values => (n(values, "interceptTwo") - n(values, "interceptOne")) / (n(values, "slopeOne") - n(values, "slopeTwo")),
+  "sat-percent-increase-new-value": values => n(values, "startingValue") * (1 + n(values, "increasePercent") / 100),
+  "act-triangle-area": values => n(values, "base") * n(values, "height") / 2,
+  "act-cylinder-volume": values => Math.PI * n(values, "radius") ** 2 * n(values, "height"),
+  "act-missing-pythagorean-leg": values => Math.sqrt(n(values, "hypotenuse") ** 2 - n(values, "leg") ** 2),
+  "act-consecutive-integers-sum": values => n(values, "sum") / 3,
 };
 function n(values: Values, key: string) { return Number(values[key]); }
 
@@ -47,7 +58,7 @@ describe("assessment procedural family candidates", () => {
         validatedInstances += 1;
       }
     }
-    expect(ids.size).toBe(11);
+    expect(ids.size).toBe(candidateBatch.families.length);
     expect(validatedInstances).toBe(candidateBatch.families.length * candidateBatch.qaInstancesPerFamily);
     expect(validatedInstances).toBeGreaterThanOrEqual(10_000);
   });
