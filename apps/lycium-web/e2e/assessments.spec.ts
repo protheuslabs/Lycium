@@ -48,6 +48,22 @@ test("the public SAT library grades an original section sampler and shows explan
   await expect(page.getByText("Set 18 + 12m = 90.")).toBeVisible();
 });
 
+test("a missed item starts practice focused on that question's skill", async ({ page }) => {
+  await page.goto("/Lycium/assessments", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { name: "SAT and ACT preparation" })).toBeVisible();
+  await page.locator(".exam-prep-product").first().getByRole("button", { name: /Reading and Writing.*Original skill sampler/ }).click();
+  await expect(page.getByRole("heading", { name: "SAT Reading and Writing practice" })).toBeVisible();
+  const firstQuestion = page.locator(".exam-prep-question").first();
+  await firstQuestion.locator("fieldset label:not(.is-correct-answer) input").first().check();
+  await page.getByRole("button", { name: "Submit sampler" }).click();
+  const practiceButton = page.getByRole("button", { name: /^Practice / }).first();
+  const practiceLabel = await practiceButton.innerText();
+  const skill = practiceLabel.replace(/^Practice\s+/, "");
+  await practiceButton.click();
+  await expect(page.getByRole("heading", { name: new RegExp(`${skill} skill practice`) })).toBeVisible();
+  await expect(page.locator(".exam-prep-question-heading span").nth(1)).toContainText(skill);
+});
+
 test("authors, saves, and completes a standalone Atom Studio practical", async ({ page }) => {
   await page.goto("/Lycium/assessments");
   await page.getByRole("button", { name: "New assessment" }).click();
