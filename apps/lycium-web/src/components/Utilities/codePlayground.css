@@ -210,6 +210,26 @@
 .cp-snapshot-diff [data-kind="changed"] span { color: #fbbf24; }
 .cp-snapshot-diff [data-kind="removed"] span { color: #f87171; }
 .cp-snapshot-diff code { color: #ddd; overflow-wrap: anywhere; }
+.cp-capability-panel,.cp-agent-review { position: relative; z-index: 4; display: grid; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #303030; background: #171717; color: #ddd; }
+.cp-capability-panel header,.cp-agent-review header,.cp-agent-review footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cp-capability-panel > div { display: grid; grid-template-columns: repeat(auto-fit,minmax(230px,1fr)); gap: 8px 16px; }
+.cp-capability-panel p { display: grid; gap: 3px; margin: 0; font-size: 11px; }
+.cp-capability-panel p b { color: #93c5fd; }
+.cp-capability-panel p span { color: #aaa; }
+.cp-agent-review nav { display: flex; flex-wrap: wrap; gap: 5px; }
+.cp-diff-editor { height: min(42vh,390px); overflow: auto; border: 1px solid #333; border-radius: 6px; }
+.cp-diff-editor .cm-mergeView { height: 100%; overflow: auto; }
+.cp-diff-editor .cm-editor { min-height: 100%; font-size: 12px; }
+.cp-preview-wrap { position: relative; }
+.cp-inspection-result,.cp-network-panel { display: grid; max-height: 230px; flex: 0 0 auto; overflow: hidden; border-top: 1px solid #333; background: #111; color: #ddd; }
+.cp-inspection-result header,.cp-network-panel header { display: flex; align-items: center; justify-content: space-between; padding: 5px 9px; border-bottom: 1px solid #292929; font-size: 11px; }
+.cp-inspection-result pre { max-height: 190px; overflow: auto; margin: 0; padding: 8px; color: #b9d6ff; font: 11px/1.5 ui-monospace,monospace; white-space: pre-wrap; }
+.cp-network-panel > div { overflow: auto; }
+.cp-network-panel article { display: grid; grid-template-columns: 42px 42px minmax(120px,1fr) auto; align-items: center; gap: 8px; padding: 5px 9px; border-bottom: 1px solid #222; font-size: 10px; }
+.cp-network-panel article > span { color: #4ade80; }
+.cp-network-panel article > span.is-error { color: #f87171; }
+.cp-network-panel article code { overflow: hidden; color: #bbb; text-overflow: ellipsis; white-space: nowrap; }
+.cp-network-panel article small,.cp-network-panel > div > small { color: #777; }
 .cp-quick-open-backdrop { position: fixed; z-index: 2000; inset: 0; display: flex; justify-content: center; align-items: flex-start; padding: min(14vh, 100px) 16px 16px; background: rgb(0 0 0 / 60%); }
 .cp-quick-open { width: min(560px, 100%); overflow: hidden; border: 1px solid #3a3a3a; border-radius: 10px; background: #171717; box-shadow: 0 24px 80px rgb(0 0 0 / 45%); }
 .cp-quick-open > input { width: 100%; box-sizing: border-box; padding: 13px 15px; border: 0; border-bottom: 1px solid #303030; outline: 0; background: transparent; color: #f5f5f5; font: inherit; }

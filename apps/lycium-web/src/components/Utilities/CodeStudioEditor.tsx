@@ -8,6 +8,7 @@ import { html } from "@codemirror/lang-html";
 import { javascript } from "@codemirror/lang-javascript";
 import { bracketMatching, defaultHighlightStyle, foldGutter, foldKeymap, indentUnit, syntaxHighlighting, syntaxTree } from "@codemirror/language";
 import { lintGutter, linter } from "@codemirror/lint";
+import { expand as expandEmmet } from "@emmetio/expand-abbreviation";
 import { search, searchKeymap } from "@codemirror/search";
 import { Compartment, EditorState } from "@codemirror/state";
 import { drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from "@codemirror/view";
@@ -65,6 +66,7 @@ export function CodeStudioEditor({ fileId, name, value, fontSize, wordWrap, edit
     const lowerName = name.toLowerCase();
     return lowerName.endsWith(".html") || lowerName.endsWith(".htm") ? html() : lowerName.endsWith(".css") ? css() : javascript({ jsx: /\.[jt]sx$/.test(lowerName), typescript: /\.[cm]?tsx?$/.test(lowerName) });
   }, [name]);
+  const emmetSyntax = name.toLowerCase().endsWith(".css") ? "css" : /\.html?$/.test(name.toLowerCase()) ? "html" : null;
 
   useEffect(() => {
     if (!hostRef.current) return;
@@ -104,7 +106,20 @@ export function CodeStudioEditor({ fileId, name, value, fontSize, wordWrap, edit
           }
           return false;
         } }),
-        keymap.of([{ key: "Mod-Enter", run: () => { callbacks.current.onRun(); return true; } }, { key: "Mod-Shift-f", run: () => { callbacks.current.onFormatRequest(); return true; } }, indentWithTab, ...defaultKeymap, ...historyKeymap, ...searchKeymap, ...completionKeymap, ...foldKeymap]),
+        keymap.of([{ key: "Mod-Enter", run: () => { callbacks.current.onRun(); return true; } }, { key: "Mod-Shift-f", run: () => { callbacks.current.onFormatRequest(); return true; } }, { key: "Tab", run: (view) => {
+          if (!emmetSyntax) return (indentWithTab.run?.(view) ?? false);
+          const cursor = view.state.selection.main.head;
+          const line = view.state.doc.lineAt(cursor);
+          const abbreviation = line.text.slice(0, cursor - line.from).match(/[\w.#>+*:[\]{}()$@!-]+$/)?.[0];
+          if (!abbreviation) return (indentWithTab.run?.(view) ?? false);
+          try {
+            const expanded = expandEmmet(abbreviation, { syntax: emmetSyntax });
+            if (!expanded || expanded === abbreviation) return (indentWithTab.run?.(view) ?? false);
+            const from = cursor - abbreviation.length;
+            view.dispatch({ changes: { from, to: cursor, insert: expanded }, selection: { anchor: from + expanded.length } });
+            return true;
+          } catch { return (indentWithTab.run?.(view) ?? false); }
+        } }, indentWithTab, ...defaultKeymap, ...historyKeymap, ...searchKeymap, ...completionKeymap, ...foldKeymap]),
         EditorView.updateListener.of((update) => {
           editorStates.set(cacheKey, update.state);
           if (update.docChanged) callbacks.current.onChange(update.state.doc.toString());

@@ -120,6 +120,8 @@ export function highlightCode(code: string, lang: "html" | "css" | "js"): string
 }
 
 export function buildSandboxedSrcDoc(project: SandboxProject, sessionToken: string): { srcDoc: string; blobUrls: string[] } {
+  const lyciumOrigin = typeof window === "undefined" ? "" : window.location.origin;
+  const previewBaseUrl = typeof window === "undefined" ? "" : window.location.href;
   const assets = project.files.filter((file) => file.content.startsWith("data:"));
   const resolveAssets = (content: string) => assets.reduce((result, asset) => result
     .split(`/${asset.name}`).join(asset.content)
@@ -149,8 +151,23 @@ export function buildSandboxedSrcDoc(project: SandboxProject, sessionToken: stri
   const consoleBridge = `<script>
     (function(){
       const token = ${JSON.stringify(sessionToken)};
+      const lyciumOrigin = ${JSON.stringify(lyciumOrigin)};
+      const previewBaseUrl = ${JSON.stringify(previewBaseUrl)};
       const fmt = a => typeof a === "object" ? JSON.stringify(a, null, 2) : String(a);
       const send = (level, args, line, fileName) => parent.postMessage({ source: "lycium-playground", token, level, text: args.map(fmt).join(" "), line, fileName }, "*");
+      const sendNetwork = entry => parent.postMessage({ source: "lycium-playground", token, type: "network", ...entry }, "*");
+      const safeUrl = input => { try { const value = new URL(typeof input === "string" ? input : input.url, previewBaseUrl); value.search = value.search ? "?…" : ""; value.hash = ""; return value.href; } catch { return String(input).slice(0, 500); } };
+      const isLyciumAppUrl = input => { try { return Boolean(lyciumOrigin) && new URL(typeof input === "string" ? input : input.url, previewBaseUrl).origin === lyciumOrigin; } catch { return false; } };
+      const reportNetwork = (method, url, started, status, contentType, error) => sendNetwork({ method, url: safeUrl(url), status, contentType, error: error ? String(error).slice(0, 240) : undefined, durationMs: Math.round(performance.now() - started) });
+      const originalFetch = window.fetch.bind(window);
+      window.fetch = async (input, init) => { const started = performance.now(); const method = (init && init.method) || (input && input.method) || "GET"; if (isLyciumAppUrl(input)) { reportNetwork(method.toUpperCase(), input, started, undefined, undefined, "Blocked access to Lycium application data"); throw new TypeError("Access to Lycium application data is blocked in the code preview."); } try { const response = await originalFetch(input, init); reportNetwork(method.toUpperCase(), input, started, response.status, response.headers.get("content-type")); return response; } catch (error) { reportNetwork(method.toUpperCase(), input, started, undefined, undefined, error && error.message || error); throw error; } };
+      const originalXhrOpen = XMLHttpRequest.prototype.open;
+      XMLHttpRequest.prototype.open = function(method, url, ...rest) { this.__lyciumRequest = { method: String(method).toUpperCase(), url, started: performance.now(), blocked: isLyciumAppUrl(url) }; return originalXhrOpen.call(this, method, url, ...rest); };
+      const originalXhrSend = XMLHttpRequest.prototype.send;
+      XMLHttpRequest.prototype.send = function(...args) { const request = this.__lyciumRequest; if (request && request.blocked) { reportNetwork(request.method, request.url, request.started, undefined, undefined, "Blocked access to Lycium application data"); queueMicrotask(() => { this.dispatchEvent(new ProgressEvent("error")); this.dispatchEvent(new ProgressEvent("loadend")); }); return; } if (request) this.addEventListener("loadend", () => reportNetwork(request.method, request.url, request.started, this.status || undefined, this.getResponseHeader("content-type") || undefined, this.status ? undefined : "Network request failed"), { once: true }); return originalXhrSend.apply(this, args); };
+      const summarizeElement = element => { if (!(element instanceof Element)) return { error: "No element selected" }; const style = getComputedStyle(element); const rect = element.getBoundingClientRect(); const describe = node => ({ tag: node.tagName.toLowerCase(), id: node.id || undefined, classes: [...node.classList] }); return { tag: element.tagName.toLowerCase(), id: element.id || undefined, classes: [...element.classList], text: (element.textContent || "").trim().slice(0, 240), attributes: Object.fromEntries([...element.attributes].slice(0, 20).map(attribute => [attribute.name, attribute.value.slice(0, 240)])), parent: element.parentElement ? describe(element.parentElement) : null, children: [...element.children].slice(0, 30).map(describe), rect: { x: Math.round(rect.x), y: Math.round(rect.y), width: Math.round(rect.width), height: Math.round(rect.height) }, computed: { display: style.display, position: style.position, color: style.color, backgroundColor: style.backgroundColor, font: style.font, padding: style.padding, margin: style.margin, border: style.border, width: style.width, height: style.height } }; };
+      let inspectMode = false;
+      document.addEventListener("click", event => { if (!inspectMode) return; event.preventDefault(); event.stopImmediatePropagation(); parent.postMessage({ source: "lycium-playground", token, type: "inspection", result: summarizeElement(event.target) }, "*"); inspectMode = false; document.documentElement.style.cursor = ""; }, true);
       const reportLocation = () => parent.postMessage({ source: "lycium-playground", token, type: "navigation", path: location.pathname + location.search + location.hash }, "*");
       addEventListener("popstate", reportLocation);
       addEventListener("hashchange", reportLocation);
@@ -159,6 +176,8 @@ export function buildSandboxedSrcDoc(project: SandboxProject, sessionToken: stri
       window.onerror = (msg, src, line) => send("error", [msg], line, src);
       window.addEventListener("unhandledrejection", ev => { const stack = String(ev.reason && ev.reason.stack || ""); const location = stack.match(/lycium-sandbox\\/([^:]+):(\\d+):/); send("error", [stack || ev.reason || "Unhandled promise rejection"], location ? Number(location[2]) : undefined, location ? decodeURIComponent(location[1]) : undefined); });
       window.addEventListener("message", (ev) => {
+        if (ev.data && ev.data.token === token && ev.data.type === "lycium-inspect-mode") { inspectMode = Boolean(ev.data.enabled); document.documentElement.style.cursor = inspectMode ? "crosshair" : ""; }
+        if (ev.data && ev.data.token === token && ev.data.type === "lycium-preview-inspect") { let element = null; try { element = ev.data.selector ? document.querySelector(ev.data.selector) : document.activeElement; } catch (error) { element = null; } parent.postMessage({ source: "lycium-playground", token, type: "inspection", requestId: ev.data.requestId, result: element ? summarizeElement(element) : { error: ev.data.selector ? "Selector did not match an element or was invalid." : "No active preview element. Use Inspect and click an element." } }, "*"); }
         if (ev.data && ev.data.type === "lycium-preview-navigate" && ev.data.token === token) {
           try { history.pushState({}, "", ev.data.path); reportLocation(); } catch (err) { send("error", [err.message]); }
         }

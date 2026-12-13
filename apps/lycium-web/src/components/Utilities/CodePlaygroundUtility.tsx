@@ -6,6 +6,9 @@ import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { deleteProjectSnapshots, loadProjectSnapshots, loadSandboxProjects, saveProjectSnapshot, saveSandboxProjects, type SandboxSnapshot } from "./codePlaygroundStorage";
 import "./codePlayground.css";
 import { CodeStudioEditor } from "./CodeStudioEditor";
+import { CodeStudioDiffReview } from "./CodeStudioDiffReview";
+import { CODE_STUDIO_CAPABILITIES, MAX_PREVIEW_RUNTIME_MS, MAX_PREVIEW_SOURCE_BYTES } from "./codeStudioCapabilities";
+import { analyzeProjectImports, type ProjectLanguageDiagnostic } from "./codeStudioLanguageIntelligence";
 import { compileSandboxProject } from "./codePlaygroundCompiler";
 import {
   buildSandboxedSrcDoc,
@@ -15,6 +18,22 @@ import {
   type ConsoleEntry,
   type SandboxProject,
 } from "./codePlaygroundHelpers";
+
+declare global {
+  interface Window {
+    lyciumCodeStudio?: {
+      getCapabilities: () => typeof CODE_STUDIO_CAPABILITIES;
+      listProjects: () => { id: string; name: string; files: string[] }[];
+      getProject: (projectId?: string) => SandboxProject | null;
+      readFile: (path: string, projectId?: string) => string | null;
+      proposeChanges: (changes: { path: string; content: string }[], projectId?: string) => { queuedForReview: number };
+      runPreview: () => { started: boolean };
+      inspectPreview: (selector?: string) => Promise<Record<string, unknown>>;
+      getConsole: () => ConsoleEntry[];
+      getNetworkRequests: () => { method: string; url: string; status?: number; durationMs: number; contentType?: string; error?: string; time: string }[];
+    };
+  }
+}
 
 function FileIcon({ name }: { name: string }) {
   const lower = name.toLowerCase();
@@ -103,7 +122,15 @@ export function CodePlaygroundUtility() {
   const [previewDark, setPreviewDark] = useState(false);
   const [logs, setLogs] = useState<ConsoleEntry[]>([]);
   const [showProblems, setShowProblems] = useState(false);
+  const [showNetwork, setShowNetwork] = useState(false);
+  const [networkEntries, setNetworkEntries] = useState<{ method: string; url: string; status?: number; durationMs: number; contentType?: string; error?: string; time: string }[]>([]);
+  const [inspectionMode, setInspectionMode] = useState(false);
+  const [inspectionResult, setInspectionResult] = useState<Record<string, unknown> | null>(null);
+  const [showCapabilities, setShowCapabilities] = useState(false);
+  const [pendingReview, setPendingReview] = useState<{ projectId: string; changes: { path: string; before: string; after: string }[] } | null>(null);
+  const [reviewIndex, setReviewIndex] = useState(0);
   const [syntaxDiagnostics, setSyntaxDiagnostics] = useState<{ fileId: string; fileName: string; line: number; message: string }[]>([]);
+  const [projectDiagnostics, setProjectDiagnostics] = useState<ProjectLanguageDiagnostic[]>([]);
   const [logFilter, setLogFilter] = useState<"all" | "error" | "log">("all");
   const [replInput, setReplInput] = useState("");
   const [replHistory, setReplHistory] = useState<string[]>([]);
@@ -144,7 +171,42 @@ export function CodePlaygroundUtility() {
   const workspaceRef = useRef<HTMLDivElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const consoleEndRef = useRef<HTMLDivElement>(null);
+  const runtimeLimitRef = useRef<number | null>(null);
+  const inspectionRequestsRef = useRef(new Map<string, (result: Record<string, unknown>) => void>());
+  const agentRuntimeRef = useRef({ activeProjectId, logs, networkEntries });
   projectsRef.current = projects;
+  agentRuntimeRef.current = { activeProjectId, logs, networkEntries };
+
+  useEffect(() => {
+    const api = {
+      getCapabilities: () => CODE_STUDIO_CAPABILITIES,
+      listProjects: () => projectsRef.current.map(({ id, name, files }) => ({ id, name, files: files.map(({ name: path }) => path) })),
+      getProject: (projectId?: string) => projectsRef.current.find((project) => project.id === (projectId ?? agentRuntimeRef.current.activeProjectId)) ?? null,
+      readFile: (path: string, projectId?: string) => projectsRef.current.find((project) => project.id === (projectId ?? agentRuntimeRef.current.activeProjectId))?.files.find((file) => file.name === path)?.content ?? null,
+      proposeChanges: (changes: { path: string; content: string }[], projectId?: string) => {
+        projectId ??= agentRuntimeRef.current.activeProjectId;
+        const project = projectsRef.current.find((candidate) => candidate.id === projectId);
+        if (!project) throw new Error("Project not found.");
+        if (changes.some((change) => !change.path.trim() || change.path.startsWith("/") || change.path.split(/[\\/]/).includes(".."))) throw new Error("Proposed paths must stay inside the project.");
+        if (new Set(changes.map((change) => change.path)).size !== changes.length) throw new Error("A proposal cannot contain the same path more than once.");
+        if (changes.some((change) => change.content.length > MAX_PREVIEW_SOURCE_BYTES)) throw new Error("A proposed file exceeds the 2 MiB source limit.");
+        setReviewIndex(0);
+        setPendingReview({ projectId, changes: changes.map(({ path, content }) => ({ path, before: project.files.find((file) => file.name === path)?.content ?? "", after: content })) });
+        return { queuedForReview: changes.length };
+      },
+      runPreview: () => { const project = projectsRef.current.find((candidate) => candidate.id === agentRuntimeRef.current.activeProjectId) ?? null; if (project) { setLogs([]); setRunProject(project); setPreviewStopped(false); setRunKey((key) => key + 1); } return { started: Boolean(project) }; },
+      inspectPreview: (selector?: string) => new Promise<Record<string, unknown>>((resolve, reject) => {
+        const requestId = crypto.randomUUID();
+        const timeout = window.setTimeout(() => { inspectionRequestsRef.current.delete(requestId); reject(new Error("Preview inspection timed out.")); }, 5000);
+        inspectionRequestsRef.current.set(requestId, (result) => { window.clearTimeout(timeout); resolve(result); });
+        iframeRef.current?.contentWindow?.postMessage({ type: "lycium-preview-inspect", token: sessionToken, requestId, selector }, "*");
+      }),
+      getConsole: () => [...agentRuntimeRef.current.logs],
+      getNetworkRequests: () => [...agentRuntimeRef.current.networkEntries],
+    };
+    window.lyciumCodeStudio = api;
+    return () => { if (window.lyciumCodeStudio === api) delete window.lyciumCodeStudio; };
+  }, [sessionToken]);
 
   useEffect(() => {
     void (async () => {
@@ -248,6 +310,13 @@ export function CodePlaygroundUtility() {
       if (e.source !== iframeRef.current?.contentWindow) return;
       if (e.data && e.data.source === "lycium-playground" && e.data.token === sessionToken && e.data.type === "navigation") {
         setPreviewPath(e.data.path || "/");
+      } else if (e.data?.source === "lycium-playground" && e.data.token === sessionToken && e.data.type === "network") {
+        setNetworkEntries((previous) => [...previous.slice(-99), { method: String(e.data.method ?? "GET"), url: String(e.data.url ?? ""), status: Number(e.data.status) || undefined, durationMs: Number(e.data.durationMs) || 0, contentType: e.data.contentType ? String(e.data.contentType) : undefined, error: e.data.error ? String(e.data.error) : undefined, time: new Date().toLocaleTimeString([], { hour12: false }) }]);
+      } else if (e.data?.source === "lycium-playground" && e.data.token === sessionToken && e.data.type === "inspection") {
+        const result = e.data.result as Record<string, unknown>;
+        setInspectionResult(result);
+        if (e.data.requestId) inspectionRequestsRef.current.get(String(e.data.requestId))?.(result);
+        if (!e.data.requestId) setInspectionMode(false);
       } else if (e.data && e.data.source === "lycium-playground" && e.data.token === sessionToken) {
         const time = new Date().toLocaleTimeString([], { hour12: false });
         const sourceMatch = String(e.data.fileName ?? "").match(/lycium-sandbox\/(.+)$/);
@@ -281,6 +350,8 @@ export function CodePlaygroundUtility() {
   const files = activeProject.files;
   const activeFile = files.find((f) => f.id === activeFileId) ?? files[0];
   const splitEditorFile = splitEditorFileId ? files.find((file) => file.id === splitEditorFileId) : undefined;
+
+  useEffect(() => { setProjectDiagnostics(analyzeProjectImports(activeProject.files)); }, [activeProject.files]);
 
   const updateProject = (updater: (p: SandboxProject) => SandboxProject) => {
     setProjects((prev) => prev.map((p) => (p.id === activeProject.id ? updater(p) : p)));
@@ -338,11 +409,15 @@ export function CodePlaygroundUtility() {
     let cancelled = false;
     void (async () => {
       try {
+        const sourceBytes = previewProject.files.reduce((total, file) => total + (file.content.startsWith("data:") ? Math.ceil(file.content.length * 0.75) : new Blob([file.content]).size), 0);
+        if (sourceBytes > MAX_PREVIEW_SOURCE_BYTES) throw new Error("This preview exceeds the 2 MiB source limit. Remove or split files before running it.");
         const compiledProject = await compileSandboxProject(previewProject);
         const generated = buildSandboxedSrcDoc(compiledProject, sessionToken);
         if (cancelled) { generated.blobUrls.forEach((url) => URL.revokeObjectURL(url)); return; }
         setSrcDoc(generated.srcDoc);
         setBlobUrls(generated.blobUrls);
+        setNetworkEntries([]);
+        setInspectionResult(null);
       } catch (error) {
         if (cancelled) return;
         const message = error instanceof Error ? error.message : "Could not compile this project for the browser preview.";
@@ -359,6 +434,15 @@ export function CodePlaygroundUtility() {
     })();
     return () => { cancelled = true; };
   }, [previewProject, sessionToken]);
+
+  useEffect(() => {
+    if (previewStopped || !srcDoc || srcDoc === "about:blank") return;
+    runtimeLimitRef.current = window.setTimeout(() => {
+      setPreviewStopped(true);
+      setLogs((previous) => [...previous.slice(-49), { level: "warn", text: "Preview stopped after its two-minute execution window.", time: new Date().toLocaleTimeString([], { hour12: false }) }]);
+    }, MAX_PREVIEW_RUNTIME_MS);
+    return () => { if (runtimeLimitRef.current !== null) window.clearTimeout(runtimeLimitRef.current); };
+  }, [runKey, srcDoc, previewStopped]);
 
   useEffect(() => {
     return () => {
@@ -983,6 +1067,7 @@ export function CodePlaygroundUtility() {
             <Settings size={15} />
           </button>
           <button type="button" onClick={() => setShowProblems((visible) => !visible)} className={`cp-icon-btn ${showProblems ? "is-active" : ""}`} title="Problems" aria-label="Toggle Problems panel"><Bug size={15} /></button>
+          <button type="button" onClick={() => setShowCapabilities((visible) => !visible)} className={`cp-btn ${showCapabilities ? "cp-btn-active" : ""}`} title="Show the supported language, runtime, and security manifest">Runtime</button>
           <button type="button" onClick={requestFormat} className="cp-icon-btn" title={formatStatus || "Format current file (Ctrl/Cmd+Shift+F)"} aria-label="Format current file" disabled={!activeFile || activeFile.content.startsWith("data:")}>
             <AlignLeft size={15} />
           </button>
@@ -1038,11 +1123,32 @@ export function CodePlaygroundUtility() {
         </div>
       )}
 
+      {showCapabilities && <section className="cp-capability-panel" aria-label="Runtime capabilities">
+        <header><strong>Runtime capabilities</strong><button type="button" className="cp-btn" onClick={() => setShowCapabilities(false)}>Close</button></header>
+        <div><p><b>Runtime</b><span>{CODE_STUDIO_CAPABILITIES.runtime}</span></p><p><b>Browser runtime</b><span>{CODE_STUDIO_CAPABILITIES.languages.browserRuntime.join(" · ")}</span></p><p><b>Transformed</b><span>{CODE_STUDIO_CAPABILITIES.languages.transformed.join(" · ")}</span></p><p><b>Editor only</b><span>{CODE_STUDIO_CAPABILITIES.languages.editorOnly.join(" · ")}</span></p><p><b>Frameworks</b><span>{CODE_STUDIO_CAPABILITIES.frameworks.join(" · ")}</span></p><p><b>Compilation</b><span>{CODE_STUDIO_CAPABILITIES.compilation}</span></p><p><b>Project intelligence</b><span>{CODE_STUDIO_CAPABILITIES.projectIntelligence}</span></p><p><b>Agent interface</b><span>{CODE_STUDIO_CAPABILITIES.agentInterface}</span></p><p><b>Browser APIs</b><span>{CODE_STUDIO_CAPABILITIES.browserApis.join(" · ")}</span></p><p><b>Security</b><span>{CODE_STUDIO_CAPABILITIES.security}</span></p><p><b>Limits</b><span>{CODE_STUDIO_CAPABILITIES.limitations.join(" · ")}</span></p></div>
+      </section>}
+
+      {pendingReview && <section className="cp-agent-review" aria-label="Review agent changes">
+        <header><strong>Review proposed changes ({pendingReview.changes.length})</strong><button type="button" className="cp-btn" onClick={() => setPendingReview(null)}>Reject all</button></header>
+        <nav>{pendingReview.changes.map((change, index) => <button type="button" key={change.path} className={`cp-btn ${reviewIndex === index ? "cp-btn-active" : ""}`} onClick={() => setReviewIndex(index)}>{change.path}</button>)}</nav>
+        {pendingReview.changes[reviewIndex] && <><CodeStudioDiffReview before={pendingReview.changes[reviewIndex].before} after={pendingReview.changes[reviewIndex].after} /><footer><button type="button" className="cp-btn" onClick={() => { const next = pendingReview.changes.filter((_, index) => index !== reviewIndex); setReviewIndex(Math.min(reviewIndex, Math.max(0, next.length - 1))); setPendingReview(next.length ? { ...pendingReview, changes: next } : null); }}>Reject file</button><button type="button" className="cp-btn cp-btn-primary" onClick={() => {
+          const proposal = pendingReview.changes[reviewIndex];
+          const project = projectsRef.current.find((item) => item.id === pendingReview.projectId);
+          const current = project?.files.find((file) => file.name === proposal.path)?.content ?? "";
+          if (!project || current !== proposal.before) { window.alert("This file changed after the proposal was created. Ask the agent to review the latest version."); return; }
+          setProjects((previous) => previous.map((item) => item.id !== pendingReview.projectId ? item : { ...item, files: item.files.some((file) => file.name === proposal.path) ? item.files.map((file) => file.name === proposal.path ? { ...file, content: proposal.after } : file) : [...item.files, { id: crypto.randomUUID(), name: proposal.path, lang: inferLang(proposal.path), content: proposal.after }] }));
+          const nextChanges = pendingReview.changes.filter((_, index) => index !== reviewIndex);
+          setReviewIndex(Math.min(reviewIndex, Math.max(0, nextChanges.length - 1)));
+          setPendingReview(nextChanges.length ? { ...pendingReview, changes: nextChanges } : null);
+        }}>Accept file</button></footer></>}
+      </section>}
+
       {showProblems && <section className="cp-problems-panel" aria-label="Problems">
-        <header><strong>Problems</strong><span>{syntaxDiagnostics.length + logs.filter((entry) => entry.level === "error").length} issue(s)</span><button type="button" className="cp-btn" onClick={() => setShowProblems(false)}>Close</button></header>
+        <header><strong>Problems</strong><span>{syntaxDiagnostics.length + projectDiagnostics.length + logs.filter((entry) => entry.level === "error").length} issue(s)</span><button type="button" className="cp-btn" onClick={() => setShowProblems(false)}>Close</button></header>
         <div>{syntaxDiagnostics.map((diagnostic, index) => <button type="button" key={`syntax-${diagnostic.fileId}-${diagnostic.line}-${index}`} onClick={() => openSyntaxLocation(diagnostic)}><span>Syntax</span><code>{diagnostic.fileName}:{diagnostic.line}</code><small>{diagnostic.message}</small></button>)}
+          {projectDiagnostics.map((diagnostic, index) => <button type="button" key={`project-${diagnostic.fileId}-${diagnostic.line}-${index}`} onClick={() => openSyntaxLocation(diagnostic)}><span>Module</span><code>{diagnostic.fileName}:{diagnostic.line}</code><small>{diagnostic.message}</small></button>)}
           {logs.filter((entry) => entry.level === "error").map((entry, index) => <button type="button" key={`runtime-${entry.time}-${index}`} onClick={() => openConsoleLocation(entry)}><span>Runtime</span><code>{entry.fileName ? `${entry.fileName}:${entry.line ?? "?"}` : "Preview"}</code><small>{entry.text}</small></button>)}
-          {!syntaxDiagnostics.length && !logs.some((entry) => entry.level === "error") && <small>No problems found.</small>}
+          {!syntaxDiagnostics.length && !projectDiagnostics.length && !logs.some((entry) => entry.level === "error") && <small>No problems found.</small>}
         </div>
       </section>}
 
@@ -1219,6 +1325,8 @@ export function CodePlaygroundUtility() {
               <button type="button" onClick={triggerRun} className="cp-icon-btn" title="Refresh Preview"><RefreshCw size={13} /></button>
               <button type="button" onClick={() => setPreviewStopped(true)} className="cp-icon-btn" title="Stop Preview" aria-label="Stop Preview" disabled={previewStopped}><Square size={13} /></button>
               <button type="button" onClick={() => setPreviewDark((d) => !d)} className="cp-btn" style={{ padding: "2px 6px", fontSize: "11px" }}>{previewDark ? "Dark" : "Light"}</button>
+              <button type="button" onClick={() => { const next = !inspectionMode; setInspectionMode(next); iframeRef.current?.contentWindow?.postMessage({ type: "lycium-inspect-mode", token: sessionToken, enabled: next }, "*"); }} className={`cp-btn ${inspectionMode ? "cp-btn-active" : ""}`} title="Click an element to inspect its DOM and computed styles">Inspect</button>
+              <button type="button" onClick={() => setShowNetwork((value) => !value)} className={`cp-btn ${showNetwork ? "cp-btn-active" : ""}`} title="Inspect preview network requests">Network {networkEntries.length ? `(${networkEntries.length})` : ""}</button>
               <button type="button" onClick={openStandalonePreview} className="cp-icon-btn" title="Open isolated preview in a new tab" aria-label="Open preview in a new tab"><ExternalLink size={13} /></button>
               <button type="button" onClick={() => setPreviewFullscreen((f) => !f)} className="cp-icon-btn" title={previewFullscreen ? "Exit Fullscreen" : "Fullscreen Preview"}>
                 {previewFullscreen ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
@@ -1228,6 +1336,8 @@ export function CodePlaygroundUtility() {
           <div className="cp-preview-wrap" style={{ background: previewDark ? "#101010" : "#e5e5e5" }}>
             <iframe ref={iframeRef} key={runKey} title="Code Sandbox Preview" sandbox="allow-scripts" srcDoc={previewStopped ? "about:blank" : srcDoc} style={{ width: viewport }} className="cp-iframe" />
           </div>
+          {inspectionResult && <section className="cp-inspection-result" aria-label="Inspected element"><header><strong>Element inspection</strong><button type="button" className="cp-btn" onClick={() => setInspectionResult(null)}>Clear</button></header><pre>{JSON.stringify(inspectionResult, null, 2)}</pre></section>}
+          {showNetwork && <section className="cp-network-panel" aria-label="Network requests"><header><strong>Requests ({networkEntries.length})</strong><button type="button" className="cp-btn" onClick={() => setNetworkEntries([])}>Clear</button></header><div>{networkEntries.length ? networkEntries.slice().reverse().map((request, index) => <article key={`${request.time}-${index}`}><span className={request.error ? "is-error" : ""}>{request.status ?? (request.error ? "ERR" : "…")}</span><code>{request.method}</code><code title={request.url}>{request.url}</code><small>{request.durationMs} ms{request.contentType ? ` · ${request.contentType}` : ""}{request.error ? ` · ${request.error}` : ""}</small></article>) : <small>No requests captured.</small>}</div></section>}
           {!consoleCollapsed && (
             <div
               role="separator"

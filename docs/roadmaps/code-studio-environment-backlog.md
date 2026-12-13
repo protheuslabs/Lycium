@@ -8,6 +8,12 @@
 - Quick open, command palette, run/stop/refresh, preview device sizes, URL path navigation, standalone sandboxed preview, runtime console reporting, source-linked errors, and a Problems panel.
 - Start screen, project templates, split editor panes, dark/light editor themes, keyboard resizing, mobile editor/preview tabs, share links, read-only preview, and save-a-copy flow.
 - Lazy esbuild WASM compilation for TS, TSX, JSX, and JS entry files, with inline source maps. The React + TypeScript starter runs in the isolated preview and loads React through the package import map.
+- Emmet abbreviation expansion in HTML and CSS editors.
+- `window.lyciumCodeStudio` agent API for project/file access, staged change proposals, preview execution, DOM inspection, console logs, and network records. File edits remain pending until a person accepts them in the side-by-side diff reviewer.
+- Preview DOM inspection by click or selector, including element structure, attributes, geometry, and computed CSS. Network panel records Fetch and XHR status/failure, duration, content type, and redacted URL (query values are hidden).
+- Runtime capability manifest and execution guardrails: an opaque-origin `sandbox="allow-scripts"` iframe, blocked requests to the Lycium app origin, a 2 MiB aggregate source limit, a two-minute preview lifetime, and bounded console/network records.
+- Project-wide relative-import resolution and named-export checks in the Problems panel. These are static checks, not full TypeScript type analysis.
+- Playwright screenshot regression coverage for desktop and mobile Code Studio workspaces (`e2e/code-studio-visual.spec.ts`). Review intentional changes by updating the checked-in baseline images.
 
 ## Environment and integration backlog
 
@@ -19,6 +25,16 @@
 - Inline source maps are generated for browser-transformed files. Connect source maps to runtime error reporting so transformed-code errors reliably navigate to original TS/JSX lines; generate project maps for future bundled builds.
 - Check browser support, package registry access, and runtime licensing when selecting the provider.
 
+### Type and source-map intelligence
+
+- Add semantic TypeScript checking and cross-file symbol navigation. Current project analysis catches unresolved local modules and named imports without loading full type declarations or a TypeScript language service into the browser.
+- Map runtime stack locations through inline TS/JSX source maps so diagnostics reliably select original source lines.
+
+### Lecture demonstrations and browser test coverage
+
+- Add instructor/agent demonstrations through the existing Lecture Player and its single timeline after the shared artifact handoff protocol (`SVC-09`) is implemented. Follow the passive learner playback, deterministic seek, and authoring/live/playback boundaries in [the unified lecture contract](../architecture/unified-lecture-playback.md); do not embed the standalone Code Studio controls in learner playback.
+- Extend visual baselines to the agent review panel, DOM inspector, network inspector, and themes as those interfaces stabilize. The current desktop/mobile workspace baseline runs on `macos-15` in `.github/workflows/code-studio-visual.yml` to keep font rendering consistent.
+
 ### Server-backed services
 
 - Real-time multi-user editing and shared cursors need a collaboration service. Current cross-tab sync is local to same-browser tabs.
@@ -28,4 +44,4 @@
 
 ### Course exercise integration
 
-- Add course exercise workflows after the shared artifact handoff protocol (`SVC-09`) is implemented. The shared primitive is approved but queued in [the shared primitive catalog](../shared-primitives.md).
+- Add standalone course exercise workflows after the shared artifact handoff protocol (`SVC-09`) is implemented. The shared primitive is approved but queued in [the shared primitive catalog](../shared-primitives.md).
