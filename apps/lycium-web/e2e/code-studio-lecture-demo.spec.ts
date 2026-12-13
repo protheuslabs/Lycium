@@ -24,7 +24,7 @@ test("publish Code Studio changes into a live Slideshow demonstration", async ({
     ]);
   });
   await page.getByRole("button", { name: "Accept file" }).click();
-  await page.getByRole("region", { name: "Review agent changes" }).getByRole("button", { name: "lecture-notes.md", exact: true }).click();
+  await page.locator(".cp-change-review-panel").getByRole("button", { name: "lecture-notes.md", exact: true }).click();
   await page.getByRole("button", { name: "Accept file" }).click();
   await page.getByRole("button", { name: "Project Options" }).click();
   await page.getByRole("button", { name: "Save Snapshot" }).click();
