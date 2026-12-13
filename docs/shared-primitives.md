@@ -126,5 +126,5 @@ Substantial shared primitives must remain:
 
 | ID & Primitive | Decision | Research Gate |
 | --- | --- | --- |
-| `SVC-07` Local LLM Inference | **Deferred after candidate evaluation** | Candidate evidence is recorded in [Code Studio's model evaluation](architecture/code-studio-local-completion-evaluation.md). Current ~100M FIM candidates fail usefulness, artifact, or license gates; do not add a model runtime until a candidate passes reproducible browser completion tests. |
+| `SVC-07` Local LLM Inference | **Deferred after candidate evaluation** | Candidate evidence is recorded in [Code Studio's model evaluation](architecture/code-studio-local-completion-evaluation.md). Tested ~100M candidates fail usefulness, artifact, or license gates; expanded 150–500M research found Qwen2.5-Coder-0.5B but its ONNX derivative licensing and ~487 MB artifact still need review and browser benchmarks. Do not add a model runtime until a candidate passes the acceptance gates. |
 | `SVC-04` AI Image Processing | **Deferred** | Benchmark ONNX model sizes, weights/licenses, tiled memory, and browser runtime speed (non-AI 2D Canvas utilities use `SVC-08`). |

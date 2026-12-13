@@ -21,6 +21,8 @@ export interface SandboxProject {
   packages: string[];
   tailwind?: boolean;
   entryFile?: string;
+  /** Present only on an ephemeral compiled preview project. */
+  sourceMapBase64?: string;
 }
 
 export const PRESETS: Record<string, { label: string; description?: string; html: string; css: string; js: string; packages?: string[]; files?: IdeFile[]; entryFile?: string }> = {
@@ -126,9 +128,13 @@ export function buildSandboxedSrcDoc(project: SandboxProject, sessionToken: stri
   const resolveAssets = (content: string) => assets.reduce((result, asset) => result
     .split(`/${asset.name}`).join(asset.content)
     .split(asset.name).join(asset.content), content);
-  const htmlAll = resolveAssets(project.files.filter((f) => f.lang === "html" && !f.content.startsWith("data:")).map((f) => f.content).join("\n"));
+  const htmlAll = resolveAssets(project.files.filter((f) => f.lang === "html" && !f.content.startsWith("data:")).map((f) => {
+    const document = f.content;
+    const body = document.match(/<body\b[^>]*>([\s\S]*?)<\/body\s*>/i)?.[1] ?? document.replace(/<!doctype[^>]*>|<\/?(?:html|head|body)\b[^>]*>|<title\b[^>]*>[\s\S]*?<\/title\s*>/gi, "");
+    return body.replace(/<script\b(?=[^>]*\bsrc\s*=)[^>]*>[\s\S]*?<\/script\s*>/gi, "");
+  }).join("\n"));
   const cssAll = resolveAssets(project.files.filter((f) => f.lang === "css" && !f.content.startsWith("data:")).map((f) => f.content).join("\n"));
-  const jsFiles = project.files.filter((f) => f.lang === "js" && !f.content.startsWith("data:"));
+  const jsFiles = project.files.filter((f) => f.lang === "js" && /\.[cm]?[jt]sx?$/i.test(f.name) && !f.content.startsWith("data:"));
 
   const imports: Record<string, string> = {};
   const blobUrls: string[] = [];
@@ -138,20 +144,13 @@ export function buildSandboxedSrcDoc(project: SandboxProject, sessionToken: stri
     imports[packageName] = packageUrl;
     imports[`${packageName}/`] = `https://esm.sh/${packageName}/`;
   }
-  for (const jf of jsFiles) {
-    const sourceLabel = `lycium-sandbox/${encodeURIComponent(jf.name)}`;
-    const blobUrl = URL.createObjectURL(new Blob([jf.content, `\n//# sourceURL=${sourceLabel}`], { type: "application/javascript" }));
-    blobUrls.push(blobUrl);
-    imports[`./${jf.name}`] = blobUrl;
-  }
-
   const entryFile = jsFiles.find((file) => file.name === project.entryFile) ?? jsFiles[0];
   const sourceLabel = entryFile?.name ? `lycium-sandbox/${encodeURIComponent(entryFile.name)}` : "";
   const entryUsesModules = Boolean(entryFile && /^\s*(?:import|export)\b/m.test(entryFile.content));
   const entryScript = !entryFile?.name ? "" : entryUsesModules
-    ? `<script type="module">import "./${entryFile.name}";\n//# sourceURL=${sourceLabel}</script>`
+    ? `<script type="module">${entryFile.content.replace(/<\/script/gi, "<\\/script")}\n//# sourceURL=${sourceLabel}</script>`
     : `<script>${entryFile.content.replace(/<\/script/gi, "<\\/script")}\n//# sourceURL=${sourceLabel}</script>`;
-  const tailwindTag = project.tailwind ? `<script src="https://cdn.tailwindcss.com"><\/script>` : "";
+  const tailwindTag = project.tailwind ? `<script src="https://cdn.tailwindcss.com"></script>` : "";
   const consoleBridge = `<script>
     (function(){
       const token = ${JSON.stringify(sessionToken)};
@@ -177,7 +176,7 @@ export function buildSandboxedSrcDoc(project: SandboxProject, sessionToken: stri
       addEventListener("hashchange", reportLocation);
       reportLocation();
       ["log","warn","error"].forEach(l => { const orig = console[l]; console[l] = (...a) => { send(l, a); orig.apply(console, a); }; });
-      window.onerror = (msg, src, line) => send("error", [msg], line, src);
+      window.onerror = (msg, src, line, column) => parent.postMessage({ source: "lycium-playground", token, level: "error", text: String(msg), line, column, fileName: src }, "*");
       window.addEventListener("unhandledrejection", ev => { const stack = String(ev.reason && ev.reason.stack || ""); const location = stack.match(/lycium-sandbox\\/([^:]+):(\\d+):/); send("error", [stack || ev.reason || "Unhandled promise rejection"], location ? Number(location[2]) : undefined, location ? decodeURIComponent(location[1]) : undefined); });
       window.addEventListener("message", (ev) => {
         if (ev.data && ev.data.token === token && ev.data.type === "lycium-inspect-mode") { inspectMode = Boolean(ev.data.enabled); document.documentElement.style.cursor = inspectMode ? "crosshair" : ""; }
@@ -190,8 +189,8 @@ export function buildSandboxedSrcDoc(project: SandboxProject, sessionToken: stri
         }
       });
     })();
-  <\/script>`;
+  </script>`;
 
-  const srcDoc = `<!doctype html><html><head>${tailwindTag}<style>${cssAll}</style>${consoleBridge}<script type="importmap">${JSON.stringify({ imports })}<\/script></head><body>${htmlAll}${entryScript}</body></html>`;
+  const srcDoc = `<!doctype html><html><head>${tailwindTag}<style>${cssAll}</style>${consoleBridge}<script type="importmap">${JSON.stringify({ imports })}</script></head><body>${htmlAll}${entryScript}</body></html>`;
   return { srcDoc, blobUrls };
 }
