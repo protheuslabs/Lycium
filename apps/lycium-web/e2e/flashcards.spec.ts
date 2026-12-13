@@ -111,8 +111,7 @@ test("study mode offers one clear reveal action and keeps management in the edit
   await expect(page.getByRole("button", { name: "Reveal answer", exact: true })).toBeVisible();
   const before = await page.locator(".fc-grade-actions").boundingBox();
   if (testInfo.project.name === "mobile-chrome") {
-    const card = await page.locator(".fc-card-stage").boundingBox();
-    expect(card?.y).toBeLessThan(300);
+    await expect(page.locator(".fc-card-stage")).toBeInViewport({ ratio: 0.5 });
     await expect(page.locator(".fc-shortcut-help")).not.toBeVisible();
     await expect(page.getByLabel("Choose deck", { exact: true })).toBeVisible();
     await expect(page.locator(".fc-card-hint .fc-touch-hint").first()).toBeVisible();
