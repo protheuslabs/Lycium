@@ -186,10 +186,13 @@ async function writeJson(path, value) {
   await writeFile(path, `${JSON.stringify(value, null, 2)}\n`);
 }
 
-async function publish(path, validator) {
+async function publish(path, validator, { allowUnverified = false } = {}) {
   const batch = await check(path, validator);
-  if (batch.questions.some(question => question.review.status !== "approved" || question.publicationStatus !== "draft")) throw new Error("Every new question must be draft content with an approved review before publication.");
+  if (batch.questions.some(question => question.publicationStatus !== "draft" || (question.review.status !== "approved" && !(allowUnverified && question.review.status === "legacy-unverified")))) {
+    throw new Error("Questions must be drafts with approved review; use --allow-unverified only when explicitly authorized to publish legacy-unverified content.");
+  }
   if (batch.questions.some(question => {
+    if (question.review.status === "legacy-unverified") return false;
     const independentSolve = question.review.history.find(item => item.action === "independent-solve");
     const editorialApproval = question.review.history.find(item => item.action === "editorial-approval");
     return !independentSolve || !editorialApproval || independentSolve.reviewer === editorialApproval.reviewer;
@@ -224,7 +227,8 @@ async function publish(path, validator) {
     await writeJson(target, item.document);
   }
   await writeJson(join(publicRoot, "manifest.json"), manifest);
-  console.log(`Published ${batch.questions.length} questions from ${batch.batchId}.`);
+  const unverifiedCount = batch.questions.filter(question => question.review.status === "legacy-unverified").length;
+  console.log(`Published ${batch.questions.length} questions from ${batch.batchId}; ${unverifiedCount} explicitly remain unverified.`);
 }
 
 async function readJsonIfExists(path) {
@@ -253,9 +257,11 @@ async function candidateInventoryReport() {
 }
 
 async function main() {
-  const [command, suppliedPath] = process.argv.slice(2).filter(argument => argument !== "--");
+  const args = process.argv.slice(2);
+  const allowUnverified = args.includes("--allow-unverified");
+  const [command, suppliedPath] = args.filter(argument => argument !== "--" && argument !== "--allow-unverified");
   const path = suppliedPath ?? (command === "check" ? "fixtures/valid-assessment-question-batch.json" : undefined);
-  if (!["check", "check-procedural", "report", "publish"].includes(command)) throw new Error("Usage: assessment-bank.mjs <check|check-procedural|report|publish> [batch.json]");
+  if (!["check", "check-procedural", "report", "publish"].includes(command)) throw new Error("Usage: assessment-bank.mjs <check|check-procedural|report|publish> [batch.json] [--allow-unverified]");
   if (command !== "report" && !path) throw new Error(`${command} requires a candidate batch path.`);
   if (command === "check-procedural") {
     const batch = await readJson(resolve(process.cwd(), path));
@@ -272,7 +278,7 @@ async function main() {
     const sections = await sectionFiles(sourceRoot);
     console.log(JSON.stringify({ ...inventory(sections), ...await fullLengthFormInventory(sections), ...await candidateInventoryReport() }, null, 2));
   }
-  else await publish(path, validator);
+  else await publish(path, validator, { allowUnverified });
 }
 
 main().catch(error => { console.error(error.message); process.exitCode = 1; });

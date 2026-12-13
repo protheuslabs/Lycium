@@ -1,0 +1,1059 @@
+{
+  "format": "lycium-assessment-question-batch",
+  "version": 1,
+  "batchId": "first-release-sat-rw-001",
+  "createdAt": "2026-12-13T00:00:00.000Z",
+  "questions": [
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-027",
+      "revision": 1,
+      "familyId": "sat-rw-027-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "standard-english-conventions",
+      "skillId": "form-structure-and-sense",
+      "learningObjectives": [
+        "form-structure-and-sense"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "The set of ceramic tiles ___ arranged by the artist according to color.",
+        "options": [
+          {
+            "id": "sat-rw-027@1:option-1",
+            "text": "was"
+          },
+          {
+            "id": "sat-rw-027@1:option-2",
+            "text": "were"
+          },
+          {
+            "id": "sat-rw-027@1:option-3",
+            "text": "have been"
+          },
+          {
+            "id": "sat-rw-027@1:option-4",
+            "text": "are"
+          }
+        ],
+        "answerOptionId": "sat-rw-027@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-027@1:option-2",
+            "rationale": "This option makes a stronger claim than the information in the prompt supports."
+          },
+          {
+            "optionId": "sat-rw-027@1:option-3",
+            "rationale": "Have been is plural."
+          },
+          {
+            "optionId": "sat-rw-027@1:option-4",
+            "rationale": "Are is plural."
+          }
+        ]
+      },
+      "solution": "The singular subject set takes was.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Published early at the product owner’s direction; not independently solved or editorially approved. Review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-rw-001"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-028",
+      "revision": 1,
+      "familyId": "sat-rw-028-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "expression-of-ideas",
+      "skillId": "transitions",
+      "learningObjectives": [
+        "transitions"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "The first trial used glass containers. ___, the second trial used metal containers to test whether material affected heat loss.",
+        "options": [
+          {
+            "id": "sat-rw-028@1:option-1",
+            "text": "In contrast"
+          },
+          {
+            "id": "sat-rw-028@1:option-2",
+            "text": "For example"
+          },
+          {
+            "id": "sat-rw-028@1:option-3",
+            "text": "As a result"
+          },
+          {
+            "id": "sat-rw-028@1:option-4",
+            "text": "Likewise"
+          }
+        ],
+        "answerOptionId": "sat-rw-028@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-028@1:option-2",
+            "rationale": "This option makes a stronger claim than the information in the prompt supports."
+          },
+          {
+            "optionId": "sat-rw-028@1:option-3",
+            "rationale": "No causal result is reported."
+          },
+          {
+            "optionId": "sat-rw-028@1:option-4",
+            "rationale": "The trials use different materials, not the same approach."
+          }
+        ]
+      },
+      "solution": "The materials differ between the two trials.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Published early at the product owner’s direction; not independently solved or editorially approved. Review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-rw-001"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-029",
+      "revision": 1,
+      "familyId": "sat-rw-029-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "information-and-ideas",
+      "skillId": "inferences",
+      "learningObjectives": [
+        "inferences"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A university tracked optional tutoring sessions. Students who attended more sessions earned higher final scores, but students chose whether to attend. Which conclusion is best supported?",
+        "options": [
+          {
+            "id": "sat-rw-029@1:option-1",
+            "text": "Tutoring attendance was associated with higher scores, but the data do not establish that tutoring caused the difference."
+          },
+          {
+            "id": "sat-rw-029@1:option-2",
+            "text": "Tutoring caused every attendee to improve."
+          },
+          {
+            "id": "sat-rw-029@1:option-3",
+            "text": "Students who skipped tutoring learned nothing."
+          },
+          {
+            "id": "sat-rw-029@1:option-4",
+            "text": "Final scores were unrelated to attendance."
+          }
+        ],
+        "answerOptionId": "sat-rw-029@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-029@1:option-2",
+            "rationale": "This option makes a stronger claim than the information in the prompt supports."
+          },
+          {
+            "optionId": "sat-rw-029@1:option-3",
+            "rationale": "No conclusion about learning by nonattendees is given."
+          },
+          {
+            "optionId": "sat-rw-029@1:option-4",
+            "rationale": "The stated association contradicts this choice."
+          }
+        ]
+      },
+      "solution": "The association is reported, but voluntary attendance leaves other explanations possible.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Published early at the product owner’s direction; not independently solved or editorially approved. Review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-rw-001"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-030",
+      "revision": 1,
+      "familyId": "sat-rw-030-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "craft-and-structure",
+      "skillId": "text-structure-and-purpose",
+      "learningObjectives": [
+        "text-structure-and-purpose"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A passage opens with a failed attempt to map a cave, describes how a team revised its equipment, and ends with a successful map of a lower chamber. The opening anecdote primarily serves to",
+        "options": [
+          {
+            "id": "sat-rw-030@1:option-1",
+            "text": "introduce a problem that motivates the team's later method"
+          },
+          {
+            "id": "sat-rw-030@1:option-2",
+            "text": "show that cave mapping is impossible"
+          },
+          {
+            "id": "sat-rw-030@1:option-3",
+            "text": "compare the team's work with a rival expedition"
+          },
+          {
+            "id": "sat-rw-030@1:option-4",
+            "text": "explain the geology of the lower chamber"
+          }
+        ],
+        "answerOptionId": "sat-rw-030@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-030@1:option-2",
+            "rationale": "This option makes a stronger claim than the information in the prompt supports."
+          },
+          {
+            "optionId": "sat-rw-030@1:option-3",
+            "rationale": "No rival expedition is discussed."
+          },
+          {
+            "optionId": "sat-rw-030@1:option-4",
+            "rationale": "Geology is not the purpose of the opening anecdote."
+          }
+        ]
+      },
+      "solution": "The failure sets up the need for the equipment changes described later.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Published early at the product owner’s direction; not independently solved or editorially approved. Review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-rw-001"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-031",
+      "revision": 1,
+      "familyId": "sat-rw-031-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "expression-of-ideas",
+      "skillId": "rhetorical-synthesis",
+      "learningObjectives": [
+        "rhetorical-synthesis"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A student wants to show that a city's rain-garden program reduces runoff. Notes: gardens were installed at 12 intersections; the city measured runoff during storms before and after installation; the average runoff volume declined 18 percent; volunteers planted native flowers. Which choice best supports the goal?",
+        "options": [
+          {
+            "id": "sat-rw-031@1:option-1",
+            "text": "Average runoff volume declined 18 percent after the rain gardens were installed."
+          },
+          {
+            "id": "sat-rw-031@1:option-2",
+            "text": "The gardens were installed at 12 intersections."
+          },
+          {
+            "id": "sat-rw-031@1:option-3",
+            "text": "Volunteers planted native flowers."
+          },
+          {
+            "id": "sat-rw-031@1:option-4",
+            "text": "The city has a rain-garden program."
+          }
+        ],
+        "answerOptionId": "sat-rw-031@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-031@1:option-2",
+            "rationale": "This option makes a stronger claim than the information in the prompt supports."
+          },
+          {
+            "optionId": "sat-rw-031@1:option-3",
+            "rationale": "The flowers do not support the runoff claim."
+          },
+          {
+            "optionId": "sat-rw-031@1:option-4",
+            "rationale": "This merely restates the program."
+          }
+        ]
+      },
+      "solution": "The measured decline directly addresses runoff reduction.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Published early at the product owner’s direction; not independently solved or editorially approved. Review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-rw-001"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-032",
+      "revision": 1,
+      "familyId": "sat-rw-032-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "standard-english-conventions",
+      "skillId": "form-structure-and-sense",
+      "learningObjectives": [
+        "form-structure-and-sense"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "The notebooks, along with the field map, ___ stored in the archive.",
+        "options": [
+          {
+            "id": "sat-rw-032@1:option-1",
+            "text": "are"
+          },
+          {
+            "id": "sat-rw-032@1:option-2",
+            "text": "is"
+          },
+          {
+            "id": "sat-rw-032@1:option-3",
+            "text": "was"
+          },
+          {
+            "id": "sat-rw-032@1:option-4",
+            "text": "has been"
+          }
+        ],
+        "answerOptionId": "sat-rw-032@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-032@1:option-2",
+            "rationale": "This option makes a stronger claim than the information in the prompt supports."
+          },
+          {
+            "optionId": "sat-rw-032@1:option-3",
+            "rationale": "Was is singular and past tense."
+          },
+          {
+            "optionId": "sat-rw-032@1:option-4",
+            "rationale": "Has been is singular."
+          }
+        ]
+      },
+      "solution": "The plural subject notebooks takes are; the phrase along with the field map does not change its number.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Published early at the product owner’s direction; not independently solved or editorially approved. Review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-rw-001"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-033",
+      "revision": 1,
+      "familyId": "sat-rw-033-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "craft-and-structure",
+      "skillId": "words-in-context",
+      "learningObjectives": [
+        "words-in-context"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "The editor called the biography's account of the inventor's childhood tentative because only a few letters from that period survive. Tentative most nearly means",
+        "options": [
+          {
+            "id": "sat-rw-033@1:option-1",
+            "text": "uncertain"
+          },
+          {
+            "id": "sat-rw-033@1:option-2",
+            "text": "careless"
+          },
+          {
+            "id": "sat-rw-033@1:option-3",
+            "text": "brief"
+          },
+          {
+            "id": "sat-rw-033@1:option-4",
+            "text": "deliberate"
+          }
+        ],
+        "answerOptionId": "sat-rw-033@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-033@1:option-2",
+            "rationale": "This option makes a stronger claim than the information in the prompt supports."
+          },
+          {
+            "optionId": "sat-rw-033@1:option-3",
+            "rationale": "The passage concerns evidential confidence, not length."
+          },
+          {
+            "optionId": "sat-rw-033@1:option-4",
+            "rationale": "Deliberate does not fit the uncertainty."
+          }
+        ]
+      },
+      "solution": "The limited evidence makes the account uncertain.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Published early at the product owner’s direction; not independently solved or editorially approved. Review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-rw-001"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-034",
+      "revision": 1,
+      "familyId": "sat-rw-034-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "information-and-ideas",
+      "skillId": "command-of-evidence",
+      "learningObjectives": [
+        "command-of-evidence"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "challenging"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A researcher claims that a new irrigation schedule reduced water use without lowering crop yield. Which result most directly supports the claim?",
+        "options": [
+          {
+            "id": "sat-rw-034@1:option-1",
+            "text": "Water use declined while measured crop yields remained statistically similar across the two schedules."
+          },
+          {
+            "id": "sat-rw-034@1:option-2",
+            "text": "Farmers preferred the new schedule after one season."
+          },
+          {
+            "id": "sat-rw-034@1:option-3",
+            "text": "The new schedule required fewer workers."
+          },
+          {
+            "id": "sat-rw-034@1:option-4",
+            "text": "The crops grew taller during the trial."
+          }
+        ],
+        "answerOptionId": "sat-rw-034@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-034@1:option-2",
+            "rationale": "This option makes a stronger claim than the information in the prompt supports."
+          },
+          {
+            "optionId": "sat-rw-034@1:option-3",
+            "rationale": "Labor needs do not establish the claim."
+          },
+          {
+            "optionId": "sat-rw-034@1:option-4",
+            "rationale": "Plant height alone does not show yield or water use."
+          }
+        ]
+      },
+      "solution": "The result addresses both water use and yield.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Published early at the product owner’s direction; not independently solved or editorially approved. Review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-rw-001"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-035",
+      "revision": 1,
+      "familyId": "sat-rw-035-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "standard-english-conventions",
+      "skillId": "boundaries",
+      "learningObjectives": [
+        "boundaries"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "The theater's roof collects rainwater ___ the stored water is used to irrigate nearby gardens.",
+        "options": [
+          {
+            "id": "sat-rw-035@1:option-1",
+            "text": ";"
+          },
+          {
+            "id": "sat-rw-035@1:option-2",
+            "text": "although"
+          },
+          {
+            "id": "sat-rw-035@1:option-3",
+            "text": "which"
+          },
+          {
+            "id": "sat-rw-035@1:option-4",
+            "text": "because"
+          }
+        ],
+        "answerOptionId": "sat-rw-035@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-035@1:option-2",
+            "rationale": "This option makes a stronger claim than the information in the prompt supports."
+          },
+          {
+            "optionId": "sat-rw-035@1:option-3",
+            "rationale": "Which creates a dependent clause without a clear antecedent."
+          },
+          {
+            "optionId": "sat-rw-035@1:option-4",
+            "rationale": "Because reverses the stated relationship."
+          }
+        ]
+      },
+      "solution": "A semicolon joins two complete, closely related clauses.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Published early at the product owner’s direction; not independently solved or editorially approved. Review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-rw-001"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-036",
+      "revision": 1,
+      "familyId": "sat-rw-036-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "expression-of-ideas",
+      "skillId": "transitions",
+      "learningObjectives": [
+        "transitions"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "The first edition of the field guide grouped plants by flower color. ___, the new edition groups them by leaf shape, which remains visible after many flowers fade.",
+        "options": [
+          {
+            "id": "sat-rw-036@1:option-1",
+            "text": "Instead"
+          },
+          {
+            "id": "sat-rw-036@1:option-2",
+            "text": "Similarly"
+          },
+          {
+            "id": "sat-rw-036@1:option-3",
+            "text": "For example"
+          },
+          {
+            "id": "sat-rw-036@1:option-4",
+            "text": "Consequently"
+          }
+        ],
+        "answerOptionId": "sat-rw-036@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-036@1:option-2",
+            "rationale": "This option makes a stronger claim than the information in the prompt supports."
+          },
+          {
+            "optionId": "sat-rw-036@1:option-3",
+            "rationale": "The second clause is not an example of the first."
+          },
+          {
+            "optionId": "sat-rw-036@1:option-4",
+            "rationale": "No consequence is described."
+          }
+        ]
+      },
+      "solution": "Instead introduces the replacement organization.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Published early at the product owner’s direction; not independently solved or editorially approved. Review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-rw-001"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-037",
+      "revision": 1,
+      "familyId": "sat-rw-037-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "craft-and-structure",
+      "skillId": "cross-text-connections",
+      "learningObjectives": [
+        "cross-text-connections"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "challenging"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Text 1 argues that remote work can reduce commuting emissions. Text 2 reports lower weekday traffic in one district after a firm adopted remote work, while noting that public transit service also expanded. How would Text 2 most likely qualify Text 1?",
+        "options": [
+          {
+            "id": "sat-rw-037@1:option-1",
+            "text": "The traffic change is consistent with the claim, but the transit expansion is another possible influence."
+          },
+          {
+            "id": "sat-rw-037@1:option-2",
+            "text": "The traffic data prove remote work has no effect on emissions."
+          },
+          {
+            "id": "sat-rw-037@1:option-3",
+            "text": "Transit service cannot affect traffic levels."
+          },
+          {
+            "id": "sat-rw-037@1:option-4",
+            "text": "The firm caused the same change across the entire city."
+          }
+        ],
+        "answerOptionId": "sat-rw-037@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-037@1:option-2",
+            "rationale": "This option makes a stronger claim than the information in the prompt supports."
+          },
+          {
+            "optionId": "sat-rw-037@1:option-3",
+            "rationale": "The passage explicitly mentions transit expansion."
+          },
+          {
+            "optionId": "sat-rw-037@1:option-4",
+            "rationale": "One district does not establish a citywide effect."
+          }
+        ]
+      },
+      "solution": "The report notes another change that could contribute to lower traffic.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Published early at the product owner’s direction; not independently solved or editorially approved. Review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-rw-001"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-038",
+      "revision": 1,
+      "familyId": "sat-rw-038-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "standard-english-conventions",
+      "skillId": "form-structure-and-sense",
+      "learningObjectives": [
+        "form-structure-and-sense"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Neither the sketches nor the final model ___ available for public viewing yet.",
+        "options": [
+          {
+            "id": "sat-rw-038@1:option-1",
+            "text": "is"
+          },
+          {
+            "id": "sat-rw-038@1:option-2",
+            "text": "are"
+          },
+          {
+            "id": "sat-rw-038@1:option-3",
+            "text": "have been"
+          },
+          {
+            "id": "sat-rw-038@1:option-4",
+            "text": "were"
+          }
+        ],
+        "answerOptionId": "sat-rw-038@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-038@1:option-2",
+            "rationale": "This option makes a stronger claim than the information in the prompt supports."
+          },
+          {
+            "optionId": "sat-rw-038@1:option-3",
+            "rationale": "Have been is plural."
+          },
+          {
+            "optionId": "sat-rw-038@1:option-4",
+            "rationale": "Were does not fit the present-tense context."
+          }
+        ]
+      },
+      "solution": "With neither…nor, the verb agrees with the nearer singular subject model.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Published early at the product owner’s direction; not independently solved or editorially approved. Review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-rw-001"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-039",
+      "revision": 1,
+      "familyId": "sat-rw-039-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "information-and-ideas",
+      "skillId": "central-ideas-and-details",
+      "learningObjectives": [
+        "central-ideas-and-details"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A study of city trees found that newly planted trees grew more slowly on paved blocks than in nearby parks. Researchers linked the difference to smaller soil areas around street trees. Which statement best captures the study's main point?",
+        "options": [
+          {
+            "id": "sat-rw-039@1:option-1",
+            "text": "Limited soil space may help explain slower growth of street trees."
+          },
+          {
+            "id": "sat-rw-039@1:option-2",
+            "text": "Trees cannot grow on paved blocks."
+          },
+          {
+            "id": "sat-rw-039@1:option-3",
+            "text": "Park trees receive no maintenance."
+          },
+          {
+            "id": "sat-rw-039@1:option-4",
+            "text": "New trees grow faster than mature trees in every setting."
+          }
+        ],
+        "answerOptionId": "sat-rw-039@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-039@1:option-2",
+            "rationale": "This option makes a stronger claim than the information in the prompt supports."
+          },
+          {
+            "optionId": "sat-rw-039@1:option-3",
+            "rationale": "Maintenance is not discussed."
+          },
+          {
+            "optionId": "sat-rw-039@1:option-4",
+            "rationale": "No general comparison with mature trees is made."
+          }
+        ]
+      },
+      "solution": "The study links smaller soil areas with slower growth on paved blocks.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Published early at the product owner’s direction; not independently solved or editorially approved. Review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-rw-001"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-040",
+      "revision": 1,
+      "familyId": "sat-rw-040-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "expression-of-ideas",
+      "skillId": "rhetorical-synthesis",
+      "learningObjectives": [
+        "rhetorical-synthesis"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "challenging"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A student wants to emphasize that a translator's method preserved a poem's rhythm. Notes: the translator compared several drafts aloud; the final version keeps the original's four-beat pattern in most lines; several word choices differ from literal translations; the translator published an essay about the process. Which choice best supports the goal?",
+        "options": [
+          {
+            "id": "sat-rw-040@1:option-1",
+            "text": "Most lines in the final version preserve the original poem's four-beat pattern."
+          },
+          {
+            "id": "sat-rw-040@1:option-2",
+            "text": "The translator published an essay about the process."
+          },
+          {
+            "id": "sat-rw-040@1:option-3",
+            "text": "Some word choices differ from literal translations."
+          },
+          {
+            "id": "sat-rw-040@1:option-4",
+            "text": "The translator compared several drafts aloud."
+          }
+        ],
+        "answerOptionId": "sat-rw-040@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-040@1:option-2",
+            "rationale": "This option makes a stronger claim than the information in the prompt supports."
+          },
+          {
+            "optionId": "sat-rw-040@1:option-3",
+            "rationale": "Word choice differences concern literal meaning, not rhythm."
+          },
+          {
+            "optionId": "sat-rw-040@1:option-4",
+            "rationale": "Comparing drafts describes a method but not the result."
+          }
+        ]
+      },
+      "solution": "The retained four-beat pattern is direct evidence about rhythm.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Published early at the product owner’s direction; not independently solved or editorially approved. Review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-rw-001"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    }
+  ],
+  "stimuli": []
+}

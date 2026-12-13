@@ -1,17 +1,17 @@
 {
   "format": "lycium-assessment-bank-manifest",
   "version": 1,
-  "generatedAt": "2026-12-12T00:00:00.000Z",
-  "publishedFixedQuestions": 24,
-  "retainedQuestionRevisions": 25,
+  "generatedAt": "2026-12-13T08:55:00.148Z",
+  "publishedFixedQuestions": 38,
+  "retainedQuestionRevisions": 39,
   "retiredQuestions": 1,
-  "distinctQuestionFamilies": 24,
+  "distinctQuestionFamilies": 38,
   "proceduralFamilies": 0,
   "validatedGeneratedInstances": 0,
   "distinctStimuli": 2,
   "stimulusBasedQuestions": 8,
   "editorialApprovedQuestions": 0,
-  "legacyUnverifiedQuestions": 18,
+  "legacyUnverifiedQuestions": 32,
   "awaitingEditorialReview": 6,
   "draftQuestions": 0,
   "sections": [
@@ -50,10 +50,10 @@
     {
       "framework": "SAT",
       "section": "reading-writing",
-      "published": 4,
+      "published": 18,
       "editorialApproved": 0,
       "awaitingEditorialReview": 3,
-      "legacyUnverified": 1
+      "legacyUnverified": 15
     },
     {
       "framework": "SAT",

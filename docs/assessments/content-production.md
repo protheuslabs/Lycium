@@ -44,7 +44,9 @@ corepack pnpm --filter @lycium/contracts assessment-bank:check -- ../../assessme
 - Do not count procedural instances as fixed items. Report fixed revisions, families, approved content, generated instances, stimuli, review backlog, full-length forms, and fresh-form capacity separately.
 - The public manifest records editorial-approved counts by section and estimates complete-form availability from approved items only. Legacy-unverified questions and drafts do not count toward a full SAT or ACT form. A student launch requires every section in the form to meet its blueprint count.
 - A publication revision is immutable. Fixes produce a new revision and preserve the previous item for attempt reconstruction.
-- A candidate batch may be structurally valid while remaining unresolved or unpublished. Only approved content belongs in the learner bank.
+- A candidate batch may be structurally valid while remaining unresolved or unpublished. Standard publication requires approved content.
+
+For an explicitly authorized early release, mark each unreviewed item `legacy-unverified` with no fabricated review history, keep its provenance note honest, and pass `--allow-unverified` to the publish command. This exception does not record editorial approval, and these questions do not count toward full-length form readiness. Use it only when the product owner requests an early public release.
 
 The candidate file `assessment-bank/candidates/act-writing-prompts-v1.json` contains 20 original ACT Writing prompt drafts with shared rubric guidance. They remain `draft` with `generated` review status and are not included in the public manifest or learner interface.
 

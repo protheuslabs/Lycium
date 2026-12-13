@@ -12,7 +12,7 @@ This roadmap records the current boundary between learner practice, realistic te
 - Self-study policy is constrained to untimed/free navigation, no identity verification, open educational resources, no required secure browser/fullscreen/camera/microphone/screen share/proctor, and no recording. These are schema guarantees; policy data does not activate browser telemetry, capture media, enforce access, or create a secure environment.
 - Event records can distinguish browser, connection, camera, microphone, screen-share, navigation, clipboard, inactivity, and human observations, with duration, student-notice, and human-review fields. Policy actions distinguish recording, warning, correction request, proctor notification, pause, and human review. These contracts do not label a student as cheating or invalidate a result automatically.
 
-The current bank contains 24 published fixed questions, 24 question families, 25 retained revisions (one retired), zero validated generated instances, two stimuli, and six items awaiting editorial review. It is a four-question-per-section sampler, not a full-length exam release.
+The current bank contains 38 published fixed questions across 38 families, 39 retained revisions (one retired), zero validated generated instances, two stimuli, 32 legacy-unverified questions, six items awaiting editorial review, and zero editorial-approved items. It remains a four-question-per-section sampler, not a full-length exam release.
 
 ## Release stages
 
@@ -28,7 +28,7 @@ The content target is 229 reviewed questions for these two forms, plus any revie
 - Report raw performance and descriptive skill accuracy only. Do not predict official SAT/ACT scores or present author-estimated difficulty as calibrated psychometrics.
 - Publish one complete SAT and ACT form only when each has the full blueprint count and every published item has the required review disposition. Show the actual inventory and review state while that gate is unmet.
 
-Current blocker: the public bank has 24 fixed items (four per section), six awaiting editorial review, and no independently editorial-approved questions. The 76 procedural math families and additional authored batches are still candidates. The student-facing library therefore remains a sampler until reviewed content and the shared timed player both meet the criteria above.
+Current blocker: the public bank has 38 fixed items, including a 14-question SAT Reading and Writing batch explicitly released as unverified at the product owner's direction; 32 published items are legacy-unverified, six await editorial review, and none are editorial-approved. The 76 procedural math families and additional authored batches remain candidates. The student-facing library therefore remains samplers until reviewed content and the shared timed player both meet the criteria above.
 
 ### 2. Expand and improve practice inventory
 

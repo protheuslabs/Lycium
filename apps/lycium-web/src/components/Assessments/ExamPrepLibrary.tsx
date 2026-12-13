@@ -43,6 +43,8 @@ export default function ExamPrepLibrary() {
   const questionCount = bankManifest?.publishedFixedQuestions ?? null;
   const fullLengthForms = bankManifest?.availableFullLengthForms ?? { sat: 0, actCore: 0 };
   const reviewedQuestionCount = bankManifest?.editorialApprovedQuestions ?? 0;
+  const unverifiedQuestionCount = bankManifest?.legacyUnverifiedQuestions ?? 0;
+  const reviewPendingCount = bankManifest?.awaitingEditorialReview ?? 0;
   const sat = examSectionCatalog.filter(item => item.framework === "sat");
   const act = examSectionCatalog.filter(item => item.framework === "act");
   const inventoryCountFor = (framework: ExamFramework, section: ExamSectionId) => bankManifest?.sections.find(item => item.framework.toLowerCase() === framework && item.section === section)?.published ?? "loading";
@@ -256,6 +258,7 @@ export default function ExamPrepLibrary() {
 
   return <section className="exam-prep-library" aria-labelledby="exam-prep-title">
     <header className="exam-prep-heading"><div><p className="exam-prep-eyebrow">Public assessment library</p><h2 id="exam-prep-title">SAT and ACT preparation</h2><p>Original Lycium practice questions with skill tags, worked explanations, and device or account history.</p></div><span className="exam-prep-count">{questionCount === null ? "Loading inventory…" : `${questionCount} original questions`}</span></header>
+      {bankManifest && (unverifiedQuestionCount > 0 || reviewPendingCount > 0) && <aside className="exam-prep-review-notice" role="note"><strong>Early-release question bank</strong><span>{unverifiedQuestionCount} published questions have not had an independent review; {reviewPendingCount} more are awaiting editorial review. Use results as practice feedback, not as validated score evidence.</span></aside>}
       {!active && !writingMode && activeExam && <div className="full-exam-resume"><span><strong>{activeExam.stage === "complete" ? "Completed full-length practice" : "Full-length practice in progress"}</strong><small>{activeExam.form.title} · {activeExam.form.questionCount} questions</small></span><button type="button" onClick={() => setShowFullExam(true)}>{activeExam.stage === "complete" ? "Review results" : "Resume exam"} <ArrowRight size={16}/></button></div>}
       {!active && !writingMode && <section className="full-exam-launchers" aria-label="Full-length practice tests">
         <article><div><span className="exam-prep-mark">SAT</span><h3>Digital SAT · Full Length</h3><p>98 questions · 134 minutes · two Reading and Writing modules, then two Math modules.</p><small>{fullLengthForms.sat} complete reviewed form{fullLengthForms.sat === 1 ? "" : "s"} available · {reviewedQuestionCount} editorial-approved questions in the public bank.</small></div><button type="button" disabled={loadingSection || fullLengthForms.sat < 1} onClick={() => void startFullExam("sat")}>{loadingSection ? "Preparing exam…" : "Start full SAT"} <ArrowRight size={16}/></button></article>
