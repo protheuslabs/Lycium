@@ -120,6 +120,46 @@
 .outlineList button span { min-width: 0; overflow-wrap: anywhere; }
 .outlineList button small { flex: 0 0 auto; color: var(--lycium-color-text-muted); font-variant-numeric: tabular-nums; }
 
+.thumbnailPanel {
+  position: absolute;
+  z-index: 8;
+  top: 5.4rem;
+  right: .5rem;
+  bottom: .5rem;
+  display: flex;
+  width: min(25rem, calc(100% - 1rem));
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--lycium-color-border);
+  border-radius: .55rem;
+  background: var(--lycium-color-surface-raised);
+  box-shadow: 0 8px 28px rgb(15 23 42 / 18%);
+}
+
+.thumbnailScroll { min-height: 0; flex: 1; overflow: auto; overscroll-behavior: contain; padding: .5rem; }
+.thumbnailCanvas { position: relative; width: 100%; }
+.thumbnailRow { position: absolute; inset-inline: 0; display: grid; height: 260px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+.thumbnailButton {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: .35rem;
+  padding: .35rem;
+  border: 1px solid var(--lycium-color-border);
+  border-radius: .4rem;
+  color: var(--lycium-color-text);
+  background: var(--lycium-color-surface);
+  font: inherit;
+  cursor: pointer;
+}
+.thumbnailButton:hover, .thumbnailButton:focus-visible { border-color: var(--lycium-color-accent); outline: none; }
+.thumbnailActive { border: 2px solid var(--lycium-color-accent); }
+.thumbnailButton small { color: var(--lycium-color-text-secondary); font-size: .75rem; font-variant-numeric: tabular-nums; }
+.thumbnailPreview { display: grid; width: 100%; height: 218px; place-items: center; overflow: hidden; background: var(--lycium-color-surface-sunken, var(--lycium-color-surface)); }
+.thumbnailPreview canvas { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
+.thumbnailPreview>span { padding: .25rem; color: var(--lycium-color-text-muted); font-size: .72rem; text-align: center; }
+
 @media (max-width: 600px) {
   .searchRow {
     padding-inline: 0.5rem;
@@ -134,4 +174,6 @@
   .searchStatus {
     flex-basis: 100%;
   }
+
+  .thumbnailRow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

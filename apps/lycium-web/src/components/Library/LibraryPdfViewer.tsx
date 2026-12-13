@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, ListTree, Minus, Plus, Search, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, LayoutGrid, ListTree, Minus, Plus, Search, X } from "lucide-react";
 import { searchPdfDocument } from "./libraryPdfSearch";
 import { resolveLibraryPdfOutline, type LibraryPdfOutlineEntry } from "./libraryPdfOutline";
+import { getVirtualThumbnailRows } from "./libraryPdfThumbnailRange";
 import searchStyles from "./libraryPdfSearch.module.css";
 
 type PdfDocument = import("pdfjs-dist").PDFDocumentProxy;
@@ -18,6 +19,7 @@ export default function LibraryPdfViewer({ source, pageNumber, onPageChange, lab
   const [pageCount, setPageCount] = useState(0);
   const [outline, setOutline] = useState<LibraryPdfOutlineEntry[]>([]);
   const [outlineOpen, setOutlineOpen] = useState(false);
+  const [thumbnailsOpen, setThumbnailsOpen] = useState(false);
   const [scale, setScale] = useState(1);
   const [fitMode, setFitMode] = useState<FitMode>("width");
   const [searchQuery, setSearchQuery] = useState("");
@@ -221,6 +223,7 @@ export default function LibraryPdfViewer({ source, pageNumber, onPageChange, lab
       <span>{label}</span>
       <div className="library-pdf-controls">
         {outline.length > 0 && <button aria-label="Toggle PDF table of contents" aria-expanded={outlineOpen} onClick={() => setOutlineOpen(value => !value)}><ListTree size={16}/></button>}
+        <button aria-label="Toggle PDF page thumbnails" title="Page thumbnails" aria-expanded={thumbnailsOpen} onClick={() => setThumbnailsOpen(value => !value)}><LayoutGrid size={16}/></button>
         <button aria-label="Previous PDF page" disabled={pageNumber <= firstPage} onClick={() => goToPage(pageNumber - 1)}><ArrowLeft size={16}/></button>
         <label><span className="visually-hidden">PDF page number</span><input aria-label="PDF page number" type="number" min={firstPage} max={lastPage === Number.MAX_SAFE_INTEGER ? pageCount || undefined : lastPage} value={pageNumber} onChange={event => goToPage(Number(event.target.value) || firstPage)}/><span> / {pageCount || "…"}</span></label>
         <button aria-label="Next PDF page" disabled={pageNumber >= lastPage} onClick={() => goToPage(pageNumber + 1)}><ArrowRight size={16}/></button>
@@ -258,6 +261,16 @@ export default function LibraryPdfViewer({ source, pageNumber, onPageChange, lab
       <div className={searchStyles.outlineHeader}><strong>Contents</strong><button type="button" aria-label="Close table of contents" onClick={() => setOutlineOpen(false)}><X size={15}/></button></div>
       {outline.length ? <nav aria-label="Document sections"><PdfOutlineList entries={outline} onSelect={page => { goToPage(page); setOutlineOpen(false); }}/></nav> : <p>No document outline is available.</p>}
     </aside>}
+    {thumbnailsOpen && document && <aside className={searchStyles.thumbnailPanel} aria-label="PDF page thumbnails">
+      <div className={searchStyles.outlineHeader}><strong>Pages</strong><button type="button" aria-label="Close page thumbnails" onClick={() => setThumbnailsOpen(false)}><X size={15}/></button></div>
+      <PdfThumbnailGrid
+        document={document}
+        firstPage={firstPage}
+        lastPage={lastPage}
+        currentPage={pageNumber}
+        onSelect={page => { goToPage(page); setThumbnailsOpen(false); }}
+      />
+    </aside>}
     {error ? (
       <div className="library-pdf-error" role="alert">
         <p>{error}</p>
@@ -287,6 +300,87 @@ function PdfOutlineList({ entries, depth = 0, onSelect }: { entries: LibraryPdfO
       {entry.children.length > 0 && <PdfOutlineList entries={entry.children} depth={depth + 1} onSelect={onSelect}/>}
     </li>)}
   </ul>;
+}
+
+const THUMBNAIL_ROW_HEIGHT = 260;
+const THUMBNAIL_OVERSCAN_ROWS = 3;
+
+function PdfThumbnailGrid({ document, firstPage, lastPage, currentPage, onSelect }: { document: PdfDocument; firstPage: number; lastPage: number; currentPage: number; onSelect: (page: number) => void }) {
+  const [scrollTop, setScrollTop] = useState(0);
+  const [viewportHeight, setViewportHeight] = useState(420);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const count = Math.max(0, lastPage - firstPage + 1);
+  const rowCount = Math.ceil(count / 2);
+  const range = getVirtualThumbnailRows(rowCount, scrollTop, viewportHeight, THUMBNAIL_ROW_HEIGHT, THUMBNAIL_OVERSCAN_ROWS);
+
+  useEffect(() => {
+    const element = scrollRef.current;
+    if (!element) return;
+    const observer = new ResizeObserver(entries => setViewportHeight(entries[0]?.contentRect.height ?? 420));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  return <div ref={scrollRef} className={searchStyles.thumbnailScroll} aria-label="Scroll through PDF pages" onScroll={event => setScrollTop(event.currentTarget.scrollTop)}>
+    <div className={searchStyles.thumbnailCanvas} style={{ height: rowCount * THUMBNAIL_ROW_HEIGHT }}>
+      {Array.from({ length: Math.max(0, range.endRow - range.startRow) }, (_, index) => range.startRow + index).map(row => (
+        <div className={searchStyles.thumbnailRow} key={row} style={{ top: row * THUMBNAIL_ROW_HEIGHT }}>
+          {[0, 1].map(column => {
+            const pageNumber = firstPage + row * 2 + column;
+            if (pageNumber > lastPage) return null;
+            return <PdfPageThumbnail key={pageNumber} document={document} pageNumber={pageNumber} active={pageNumber === currentPage} scrollRoot={scrollRef.current} onSelect={onSelect} />;
+          })}
+        </div>
+      ))}
+    </div>
+  </div>;
+}
+
+function PdfPageThumbnail({ document, pageNumber, active, scrollRoot, onSelect }: { document: PdfDocument; pageNumber: number; active: boolean; scrollRoot: HTMLDivElement | null; onSelect: (page: number) => void }) {
+  const buttonRef = useRef<HTMLButtonElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [visible, setVisible] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    const element = buttonRef.current;
+    if (!element || typeof IntersectionObserver === "undefined") { setVisible(true); return; }
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) { setVisible(true); observer.disconnect(); }
+    }, { root: scrollRoot, rootMargin: "140px" });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [scrollRoot]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!visible || !canvas) return;
+    let live = true;
+    let renderTask: { cancel(): void; promise: Promise<unknown> } | null = null;
+    void document.getPage(pageNumber).then(page => {
+      if (!live || !canvasRef.current) return;
+      const base = page.getViewport({ scale: 1 });
+      const scale = Math.min(.2, 112 / base.width);
+      const viewport = page.getViewport({ scale });
+      const target = canvasRef.current;
+      if (!target) return;
+      target.width = Math.max(1, Math.floor(viewport.width));
+      target.height = Math.max(1, Math.floor(viewport.height));
+      const context = target.getContext("2d");
+      if (!context) { setFailed(true); return; }
+      renderTask = page.render({ canvas: target, canvasContext: context, viewport });
+      return renderTask.promise;
+    }).catch(() => { if (live) setFailed(true); });
+    return () => {
+      live = false;
+      try { renderTask?.cancel(); } catch { /* A completed thumbnail needs no cancellation. */ }
+    };
+  }, [document, pageNumber, visible]);
+
+  return <button ref={buttonRef} type="button" className={`${searchStyles.thumbnailButton} ${active ? searchStyles.thumbnailActive : ""}`} aria-label={`Go to PDF page ${pageNumber}`} aria-current={active ? "page" : undefined} onClick={() => onSelect(pageNumber)}>
+    <span className={searchStyles.thumbnailPreview}>{visible && !failed ? <canvas ref={canvasRef} aria-hidden="true"/> : <span>{failed ? "Preview unavailable" : "Loading page…"}</span>}</span>
+    <small>Page {pageNumber}</small>
+  </button>;
 }
 
 function PdfPageView({ document, pageNumber, containerWidth, containerHeight, fitMode, scale, searchQuery, onError }: { document: PdfDocument; pageNumber: number; containerWidth: number; containerHeight: number; fitMode: FitMode; scale: number; searchQuery: string; onError: (message: string) => void }) {
