@@ -68,6 +68,24 @@ test("a missed item starts practice focused on that question's skill", async ({ 
   await expect(page.locator(".exam-prep-question-heading span").nth(1)).toContainText(skill);
 });
 
+test("skill review aggregates restored attempts after question content is unloaded", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.addInitScript(() => localStorage.setItem("lycium-exam-prep-history-v1:anonymous", JSON.stringify([{
+    form: { id: "account-synced-sat-math", revision: 1, blueprintId: "sat-digital-current", framework: "sat", section: "sat-math", title: "SAT Math practice", questions: [], stimuli: [], displayedOptionIdsByQuestionId: {}, repeatedQuestionCount: 0, notice: "Restored account attempt." },
+    responses: {}, startedAt: "2026-12-12T10:00:00.000Z", submittedAt: "2026-12-12T10:10:00.000Z", score: 1, maxScore: 2,
+    historyAnswers: [
+      { questionId: "sat-math-001", questionRevision: 1, response: "6", skill: "linear-equations-in-one-variable", domain: "algebra", correct: true },
+      { questionId: "sat-math-002", questionRevision: 1, response: "wrong", skill: "linear-equations-in-one-variable", domain: "algebra", correct: false },
+    ],
+  }])));
+  await page.goto("/Lycium/assessments", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { name: "SAT and ACT preparation" })).toBeVisible();
+  const linearSkillRow = page.locator(".exam-prep-skill-row").filter({ hasText: "linear-equations-in-one-variable" });
+  await expect(linearSkillRow).toContainText("1/2 correct");
+  await linearSkillRow.getByRole("button", { name: "Practice skill" }).click();
+  await expect(page.getByRole("heading", { name: /linear-equations-in-one-variable skill practice/ })).toBeVisible();
+});
+
 test("authors, saves, and completes a standalone Atom Studio practical", async ({ page }) => {
   await page.goto("/Lycium/assessments");
   await page.getByRole("button", { name: "New assessment" }).click();

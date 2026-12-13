@@ -10,7 +10,8 @@ import { loadExamPrepManifest, loadExamSection } from "./assessmentBankRepositor
 
 type FormState = ReturnType<typeof createSectionForm>;
 type SavedPractice = { form: FormState; responses: Record<string, string>; startedAt: string; submittedAt?: string };
-type PracticeHistoryRecord = Pick<SavedPractice, "form" | "responses" | "startedAt" | "submittedAt"> & { submittedAt: string; score?: number; maxScore?: number; historyAnswers?: Array<{ questionId: string; questionRevision: number; response: string; displayedOptionIds?: string[] }> };
+type PracticeHistoryAnswer = { questionId: string; questionRevision: number; response: string; displayedOptionIds?: string[]; domain?: string; skill?: string; correct?: boolean };
+type PracticeHistoryRecord = Pick<SavedPractice, "form" | "responses" | "startedAt" | "submittedAt"> & { submittedAt: string; score?: number; maxScore?: number; historyAnswers?: PracticeHistoryAnswer[] };
 const userScopedKey = (userId: string | undefined, key: string) => `${key}:${userId ?? "anonymous"}`;
 const seenKey = (userId: string | undefined, framework: ExamFramework, section: ExamSectionId) => userScopedKey(userId, `lycium-exam-prep-seen:${framework}:${section}`);
 const writingPrompt = "Some communities are considering using vacant public spaces for shared gardens. Write an essay in which you explain your position on whether a community garden is a worthwhile use of public space. Support your position with reasons and examples, and address a different perspective.";
@@ -41,11 +42,15 @@ export default function ExamPrepLibrary() {
   const skillProgress = useMemo(() => {
     const progress = new Map<string, { framework: ExamFramework; section: ExamSectionId; skill: string; correct: number; attempted: number }>();
     for (const attempt of history) {
-      for (const question of attempt.form.questions) {
-        const key = `${attempt.form.framework}:${attempt.form.section}:${question.skill}`;
-        const item = progress.get(key) ?? { framework: attempt.form.framework, section: attempt.form.section, skill: question.skill, correct: 0, attempted: 0 };
+      const answers = attempt.form.questions.length
+        ? attempt.form.questions.map(question => ({ skill: question.skill, correct: gradeExamResponse(question, attempt.responses[question.id] ?? "", attempt.form.displayedOptionIdsByQuestionId?.[question.id]) }))
+        : (attempt.historyAnswers ?? []).filter(answer => answer.skill).map(answer => ({ skill: answer.skill!, correct: answer.correct === true }));
+      for (const answer of answers) {
+        if (!answer.skill) continue;
+        const key = `${attempt.form.framework}:${attempt.form.section}:${answer.skill}`;
+        const item = progress.get(key) ?? { framework: attempt.form.framework, section: attempt.form.section, skill: answer.skill, correct: 0, attempted: 0 };
         item.attempted += 1;
-        if (gradeExamResponse(question, attempt.responses[question.id] ?? "", attempt.form.displayedOptionIdsByQuestionId?.[question.id])) item.correct += 1;
+        if (answer.correct) item.correct += 1;
         progress.set(key, item);
       }
     }
@@ -83,10 +88,25 @@ export default function ExamPrepLibrary() {
     void Promise.all(examSectionCatalog.map(async section => {
       const assessmentId = `lycium-${section.framework}-${section.section}-sampler`;
       const attempts = await hostedSupabaseLearnerRecordsRepository!.listStandaloneAssessmentAttempts(assessmentId, 1, "practice", accessToken);
+      const needsLegacyMetadata = attempts.some(attempt => {
+        const answers = (attempt.response as { answers?: Array<{ questionId?: string; skill?: string; correct?: boolean }> }).answers ?? [];
+        return answers.some(answer => answer.questionId && (!answer.skill || typeof answer.correct !== "boolean"));
+      });
+      const sectionBank = needsLegacyMetadata ? await loadExamSection(section.framework, section.section) : null;
       return attempts.flatMap(attempt => {
-        const response = attempt.response as { answers?: Array<{ questionId?: string; questionRevision?: number; response?: string | number; displayedOptionIds?: string[] }>; blueprintId?: string; formRevision?: number; formId?: string; formTitle?: string; startedAt?: string; submittedAt?: string };
+        const response = attempt.response as { answers?: Array<{ questionId?: string; questionRevision?: number; response?: string | number; displayedOptionIds?: string[]; domain?: string; skill?: string; correct?: boolean }>; blueprintId?: string; formRevision?: number; formId?: string; formTitle?: string; startedAt?: string; submittedAt?: string };
         const sectionInfo = examSectionCatalog.find(item => item.framework === section.framework && item.section === section.section);
-        const historyAnswers = (response.answers ?? []).filter(answer => answer.questionId).map(answer => ({ questionId: answer.questionId!, questionRevision: answer.questionRevision ?? 1, response: String(answer.response ?? ""), displayedOptionIds: answer.displayedOptionIds }));
+        const historyAnswers = (response.answers ?? []).filter(answer => answer.questionId).map(answer => {
+          const questionRevision = answer.questionRevision ?? 1;
+          const question = sectionBank?.questions.find(item => item.id === answer.questionId && item.revision === questionRevision);
+          const learnerResponse = String(answer.response ?? "");
+          const displayedOptionIds = answer.displayedOptionIds;
+          return {
+            questionId: answer.questionId!, questionRevision, response: learnerResponse, displayedOptionIds,
+            domain: answer.domain ?? question?.domain, skill: answer.skill ?? question?.skill,
+            correct: typeof answer.correct === "boolean" ? answer.correct : question ? gradeExamResponse(question, learnerResponse, displayedOptionIds) : undefined,
+          };
+        });
         if (historyAnswers.length < 1 || historyAnswers.length > 4) return [];
         return [{
           form: { id: response.formId ?? assessmentId, revision: response.formRevision ?? 1, blueprintId: response.blueprintId ?? (section.framework === "sat" ? "sat-digital-current" : "act-enhanced-current"), framework: section.framework, section: section.section, title: response.formTitle ?? `${section.framework.toUpperCase()} ${sectionInfo?.title ?? section.section} practice`, questions: [], stimuli: [], displayedOptionIdsByQuestionId: Object.fromEntries(historyAnswers.filter(answer => answer.displayedOptionIds).map(answer => [answer.questionId, answer.displayedOptionIds!])), repeatedQuestionCount: 0, notice: "Private account attempt restored." } as FormState,
@@ -145,7 +165,7 @@ export default function ExamPrepLibrary() {
     setSaving(true);
     const submittedAt = new Date().toISOString();
     const completed = { ...active, submittedAt };
-    const answers = completed.form.questions.map(question => ({ questionId: question.id, questionRevision: question.revision, response: completed.responses[question.id] ?? "", displayedOptionIds: completed.form.displayedOptionIdsByQuestionId?.[question.id], correct: gradeExamResponse(question, completed.responses[question.id] ?? "", completed.form.displayedOptionIdsByQuestionId?.[question.id]) }));
+    const answers = completed.form.questions.map(question => ({ questionId: question.id, questionRevision: question.revision, response: completed.responses[question.id] ?? "", displayedOptionIds: completed.form.displayedOptionIdsByQuestionId?.[question.id], domain: question.domain, skill: question.skill, correct: gradeExamResponse(question, completed.responses[question.id] ?? "", completed.form.displayedOptionIdsByQuestionId?.[question.id]) }));
     const score = answers.filter(item => item.correct).length;
     const record = { framework: completed.form.framework, section: completed.form.section, blueprintId: completed.form.blueprintId, formRevision: completed.form.revision, formId: completed.form.id, formTitle: completed.form.title, score, maxScore: answers.length, scorePercent: score / answers.length * 100, startedAt: completed.startedAt, submittedAt, answers };
     try {
