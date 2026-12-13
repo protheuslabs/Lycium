@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { BookOpen, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import type { LibraryPublication } from "@lycium/contracts";
+import { browserPathForRoute } from "../../utils/courseRouting";
+import { loadLibraryCollections, type LibraryCollection } from "./libraryPersonalStore";
 import { groupLibrarySubjects } from "./librarySubjectTaxonomy";
 import styles from "./libraryCatalogNavigation.module.css";
 
@@ -15,10 +17,22 @@ type Props = {
 export function LibraryCatalogNavigation({ publications, selectedSubject, onSelectSubject }: Props) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [collections, setCollections] = useState<LibraryCollection[]>([]);
   const groups = groupLibrarySubjects(publications.map(publication => publication.subjects));
 
   useEffect(() => {
     try { setCollapsed(localStorage.getItem("lycium-library-nav-collapsed:v1") === "true"); } catch { /* Navigation preference is optional. */ }
+  }, []);
+
+  useEffect(() => {
+    const refresh = () => setCollections(loadLibraryCollections());
+    refresh();
+    window.addEventListener("lycium-library-collections-changed", refresh);
+    window.addEventListener("storage", refresh);
+    return () => {
+      window.removeEventListener("lycium-library-collections-changed", refresh);
+      window.removeEventListener("storage", refresh);
+    };
   }, []);
 
   const toggleCollapsed = () => setCollapsed(value => {
@@ -47,6 +61,21 @@ export function LibraryCatalogNavigation({ publications, selectedSubject, onSele
           <span className={styles.subjectMarker} aria-hidden="true"/><span>{subject}</span>
         </button>)}
       </section>)}
+      {collections.length > 0 && <section className={styles.group} aria-label="My collections">
+        {!collapsed && <h2>My collections</h2>}
+        {collections.map(collection => {
+          const books = collection.publicationIds.flatMap(id => {
+            const publication = publications.find(item => item.id === id);
+            return publication ? [publication] : [];
+          });
+          return <details className={styles.collection} key={collection.id}>
+            <summary title={collection.name}><span>{collection.name}</span><small>{books.length}</small></summary>
+            <ul>
+              {books.length ? books.map(book => <li key={book.id}><a href={`${browserPathForRoute("/library")}?publication=${encodeURIComponent(book.id)}`} onClick={() => setMobileOpen(false)}>{book.title}</a></li>) : <li className={styles.collectionEmpty}>No books saved yet</li>}
+            </ul>
+          </details>;
+        })}
+      </section>}
       {!groups.length && !collapsed && <p className={styles.empty}>Subjects appear as the catalog grows.</p>}
     </nav>
   </aside>;

@@ -58,6 +58,17 @@
 .subject span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .subjectMarker { width: .35rem; height: .35rem; flex: 0 0 auto; border-radius: 50%; background: currentColor; opacity: .45; }
 .empty { margin: .35rem .55rem; color: var(--lycium-color-text-muted); font-size: .75rem; }
+.collection { min-width: 0; }
+.collection summary { display: flex; min-height: 2rem; align-items: center; justify-content: space-between; gap: .4rem; padding: .35rem .55rem; border-radius: .4rem; color: var(--lycium-color-text-secondary); font-size: .76rem; cursor: pointer; list-style: none; }
+.collection summary::-webkit-details-marker { display: none; }
+.collection summary::before { width: .35rem; height: .35rem; flex: 0 0 auto; border: 1px solid currentColor; border-radius: 2px; content: ""; }
+.collection summary span { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.collection summary small { color: var(--lycium-color-text-muted); font-size: .68rem; }
+.collection summary:hover,.collection[open] summary { color: var(--lycium-color-text); background: var(--lycium-color-surface-raised); }
+.collection ul { display: grid; gap: .1rem; margin: 0; padding: .15rem 0 .3rem 1.2rem; list-style: none; }
+.collection a { display: block; overflow: hidden; padding: .3rem .45rem; border-radius: .3rem; color: var(--lycium-color-text-secondary); font-size: .72rem; line-height: 1.35; text-decoration: none; text-overflow: ellipsis; }
+.collection a:hover,.collection a:focus-visible { color: var(--lycium-color-accent); background: var(--lycium-color-accent-soft); }
+.collectionEmpty { padding: .3rem .45rem; color: var(--lycium-color-text-muted); font-size: .7rem; }
 
 :global(.library-catalog-inner:has(.library-catalog-navigation)) {
   display: grid;

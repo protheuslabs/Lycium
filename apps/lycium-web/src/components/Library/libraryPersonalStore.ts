@@ -29,6 +29,7 @@ export function loadLibraryCollections(): LibraryCollection[] {
 
 function saveLibraryCollections(collections: LibraryCollection[]): LibraryCollection[] {
   try { localStorage.setItem(COLLECTIONS_KEY, JSON.stringify(collections)); } catch { /* Personal collections are optional. */ }
+  if (typeof window !== "undefined") window.dispatchEvent(new Event("lycium-library-collections-changed"));
   return collections;
 }
 
