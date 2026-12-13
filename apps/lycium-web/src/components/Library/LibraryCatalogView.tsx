@@ -271,6 +271,8 @@ export function LibraryCatalogView({
           <LibraryDiscoverShelves
             publications={publications}
             editionsByPublication={catalogEditions}
+            favoriteIds={favoriteIds}
+            onToggleFavorite={onToggleFavorite}
             onOpenPublication={onOpenPublication}
             onViewAll={(subject) => {
               setShowAllPublications(true);

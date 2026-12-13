@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Heart } from "lucide-react";
 import type { LibraryContentNode } from "@lycium/contracts";
 import { resolveEditionDocumentSource } from "./documentSourceResolver";
 import { buildLibraryDiscoverShelves } from "./libraryCatalogShelves";
@@ -7,11 +7,13 @@ import { LibraryCoverArtwork } from "./LibraryCoverArtwork";
 type Props = {
   publications: Parameters<typeof buildLibraryDiscoverShelves>[0];
   editionsByPublication: Parameters<typeof buildLibraryDiscoverShelves>[1];
+  favoriteIds: string[];
+  onToggleFavorite: (publicationId: string) => void;
   onOpenPublication: (publication: Props["publications"][number], edition: NonNullable<Props["editionsByPublication"][string]>[number], node?: LibraryContentNode) => void;
   onViewAll: (subject?: string) => void;
 };
 
-export function LibraryDiscoverShelves({ publications, editionsByPublication, onOpenPublication, onViewAll }: Props) {
+export function LibraryDiscoverShelves({ publications, editionsByPublication, favoriteIds, onToggleFavorite, onOpenPublication, onViewAll }: Props) {
   const shelves = buildLibraryDiscoverShelves(publications, editionsByPublication);
   if (!shelves.length) return null;
 
@@ -39,6 +41,16 @@ export function LibraryDiscoverShelves({ publications, editionsByPublication, on
 
               return (
                 <article className="library-discover-book" key={publication.id}>
+                  <button
+                    type="button"
+                    className="library-icon-btn library-discover-save"
+                    aria-label={`${favoriteIds.includes(publication.id) ? "Remove from" : "Save to"} My Library: ${publication.title}`}
+                    aria-pressed={favoriteIds.includes(publication.id)}
+                    title={favoriteIds.includes(publication.id) ? "Remove from My Library" : "Save to My Library"}
+                    onClick={() => onToggleFavorite(publication.id)}
+                  >
+                    <Heart size={15} fill={favoriteIds.includes(publication.id) ? "currentColor" : "none"} />
+                  </button>
                   <button
                     type="button"
                     className="library-discover-book-open"
