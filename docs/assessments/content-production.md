@@ -25,6 +25,8 @@ Publishing preserves existing question and stimulus revisions, rejects a repeate
 
 The initial JSON migration preserves the prior public sampler without upgrading its review claims: 24 published fixed questions, 25 retained revisions (one retired), 24 distinct families, two stimuli, eight stimulus-based questions, zero approved editorial questions, 18 legacy-unverified questions, six items still requiring editorial review, zero procedural families, and zero validated generated instances. The public manifest lives at `assessment-bank/v1/manifests/public-v1.json`. The report command also lists candidate batches and review counts separately from published inventory.
 
+The candidate batch `assessment-bank/candidates/editorial-corrections-v1.json` contains six unpublished revision drafts for the live items awaiting editorial review. It adds item-specific distractor rationales, clarifies the ACT Science comparison, and corrects the ACT English concision answer so it retains the proposal as the subject of the discussion. The revisions pass structural validation but remain drafts; each still requires an independent solve and a separate editorial approval before it can replace a public revision.
+
 ## Content release rules
 
 - Treat original, licensed, and authorized-adaptation rights as explicit per item and stimulus. Do not copy official or commercial questions into public content.
