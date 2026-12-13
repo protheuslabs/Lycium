@@ -89,7 +89,9 @@ Substantial shared primitives must remain:
 | **2** | `SVC-09` Cross-Tool Artifact Handoff Protocol | Typed artifact envelopes (`schemaVersion`, `type`, `provenance`, `sourceRef`) backed by IndexedDB for large blobs + registry capability metadata | **Approved next** | `Syllabus Extractor`, `Transcription Studio`, `Notebook`, `Flashcards`, `Slideshow`, `Speech Studio`, `Practice` |
 | **3** | `SVC-03` Audio Decode, Normalization & Resample | `src/runtime/audioProcessing.ts` (`decodeAudioBlobToMono16k`, `resampleLinearMono`, `normalizePeak`, `chunkMonoAudio`) | **Implemented** | `Transcription Studio`, future audio tools |
 | **4** | `SVC-02` Speech Recognition (ASR) | `src/runtime/asrService.ts` + `asr.worker.ts` (`@huggingface/transformers` Whisper ONNX, WebGPU/WASM fallback, timestamps) | **Implemented** | `Transcription Studio` |
-| **5** | Browser Analytical SQL Engine | `src/runtime/duckdbClient.ts` (lazy-loaded `@duckdb/duckdb-wasm`, CSV/JSON/Parquet) | **Implemented** | `SQL Scratchpad` (`/utilities/sql-scratchpad`) |
+| **5a** | Browser Relational SQL Engine | `src/runtime/pgliteDatabaseClient.ts` (`@electric-sql/pglite`, PostgreSQL-WASM, IndexedDB VFS, dedicated worker) | **Implemented** | Database Studio, Database Designer |
+| **5b** | Browser Analytical SQL Engine | `src/runtime/duckdbClient.ts` (`@duckdb/duckdb-wasm`, project-scoped schemas, CSV/JSON/Parquet) | **Implemented** | SQL Scratchpad, future data analysis workflows |
+| **5c** | Shared SQL Editor | `DatabaseStudioSqlEditor.tsx` (CodeMirror SQL language, schema-aware completions, run-selection shortcut) | **Implemented** | Database Studio, SQL Scratchpad |
 
 ## Deferred Capabilities (Research Before Committing)
 
