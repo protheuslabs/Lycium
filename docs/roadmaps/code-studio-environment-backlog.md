@@ -11,11 +11,19 @@
 - Emmet abbreviation expansion in HTML and CSS editors.
 - `window.lyciumCodeStudio` agent API for project/file access, staged change proposals, preview execution, DOM inspection, console logs, and network records. File edits remain pending until a person accepts them in the side-by-side diff reviewer.
 - Preview DOM inspection by click or selector, including element structure, attributes, geometry, and computed CSS. Network panel records Fetch and XHR status/failure, duration, content type, and redacted URL (query values are hidden).
-- Runtime capability manifest and execution guardrails: an opaque-origin `sandbox="allow-scripts"` iframe, blocked requests to the Lycium app origin, a 2 MiB aggregate source limit, a two-minute preview lifetime, and bounded console/network records.
+- Runtime capability manifest and execution guardrails: an opaque-origin `sandbox="allow-scripts"` iframe, blocked requests to the Lycium app origin, a 2 MiB aggregate source limit, a 30-minute preview lifetime, 10-minute suspension while hidden, and bounded console/network records.
 - Full project semantic type diagnostics through a lazily loaded TypeScript Language Service in a Web Worker, with cross-file definition navigation. Local project modules are type checked against TypeScript's standard libraries; packages not installed in the browser sandbox are represented as `any`.
 - Playwright screenshot regression coverage for desktop and mobile Code Studio workspaces (`e2e/code-studio-visual.spec.ts`). Review intentional changes by updating the checked-in baseline images.
 - Typed `SVC-09` artifact handoff from Code Studio to Slideshow. Code Studio publishes up to 12 saved source snapshots; Slideshow inserts them as a code demonstration, supports live presenter stepping and sentence cues, and reconstructs the selected step on seek. Payloads above 64 KiB use the IndexedDB blob store; artifacts are limited to 2 MiB.
-- Lecture playback renders the authored HTML/CSS step in a sandbox with scripts disabled. Live presenter mode can execute the demo in the existing isolated preview sandbox, with the same source-size and two-minute runtime limits as Code Studio.
+- Lecture playback renders the authored HTML/CSS step in a sandbox with scripts disabled. Live presenter mode can execute the demo in the existing isolated preview sandbox, with the same source-size and 30-minute runtime limits as Code Studio.
+
+## Dockable workspace and panel refinement
+
+- Dockview now hosts reusable workspace layouts, editor groups, preview, file explorer, project search, history, dependencies, terminal, Debug Console, Build Output, Problems, Network Inspector, DOM Inspector, settings, and change review. Layout state and named presets persist in browser storage; opening/moving panels preserves editor and live preview state.
+- Terminal uses xterm.js and a separately tested session service connected to the project's browser virtual filesystem. Supported file commands operate on real project files; OS shell, npm, and arbitrary processes remain explicitly unavailable.
+- Debug Console and Build Output use compact toolbar/status primitives, filtering/search, chronological output, severity, expandable structured console values, source navigation, command history, clear/copy, and configurable auto-scroll. Preview, Problems, Network Inspector, Terminal, and explorer controls adapt to dock-container width; short panels hide secondary status first.
+- `e2e/code-studio-workbench.spec.ts` and `e2e/code-studio-panels-responsive.spec.ts` exercise real file mutations, preview preservation, console evaluation, request capture, dock widths, and short panel layouts. Record the result of the latest focused runs in [Code Studio metadata](../tools/metadata/code-playground.md).
+- Menu buttons in file rows are centered independently from the filename control; the existing filename hover color remains unchanged and only the three-dot button receives a compact hover/focus fill.
 
 ## Environment and integration backlog
 
@@ -36,7 +44,7 @@
 
 - Extend SVC-09 beyond the Code Studio → Slideshow consumer as additional tools adopt the shared envelope and blob store.
 - The Code Studio → Slideshow demo uses authored snapshot steps and the existing sentence cue timeline. Learner playback remains passive and deterministic; only the live presenter can run code. Cross-device sharing of local artifact records still requires an explicit artifact transfer or hosted storage path.
-- Extend visual baselines to the agent review panel, DOM inspector, network inspector, and themes as those interfaces stabilize. The desktop/mobile workspace and desktop lecture-demo baselines run on `macos-15` in `.github/workflows/code-studio-visual.yml` to keep font rendering consistent.
+- Retain the responsive panel visual baselines and extend them to the agent review panel and DOM inspector when their UI changes. The desktop/mobile workspace and desktop lecture-demo baselines run on `macos-15` in `.github/workflows/code-studio-visual.yml` to keep font rendering consistent.
 
 ### Server-backed services
 

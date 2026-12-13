@@ -1,13 +1,13 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
-import { AlignLeft, Bug, Command, Copy, Download, ExternalLink, FileCode2, FileJson, FileText, Folder, FolderDown, History, Maximize2, Minimize2, Monitor, MoreHorizontal, PanelLeft, Pencil, Play, Plus, RefreshCw, Search, Settings, Share2, Smartphone, Square, Tablet, Trash2, Upload } from "lucide-react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { AlignLeft, Bug, Command, Copy, Download, ExternalLink, FileCode2, FileJson, FileText, Folder, FolderDown, History, Maximize2, Minimize2, Monitor, MoreHorizontal, MoreVertical, Network, PanelLeft, Pencil, Play, Plus, RefreshCw, ScanSearch, Search, Settings, Share2, Smartphone, Square, Tablet, Trash2, Upload } from "lucide-react";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { deleteProjectSnapshots, loadProjectSnapshots, loadSandboxProjects, saveProjectSnapshot, saveSandboxProjects, type SandboxSnapshot } from "./codePlaygroundStorage";
 import "./codePlayground.css";
 import { CodeStudioEditor } from "./CodeStudioEditor";
 import { CodeStudioDiffReview } from "./CodeStudioDiffReview";
-import { CODE_STUDIO_CAPABILITIES, MAX_PREVIEW_RUNTIME_MS, MAX_PREVIEW_SOURCE_BYTES } from "./codeStudioCapabilities";
+import { CODE_STUDIO_CAPABILITIES, MAX_PREVIEW_SESSION_MS, MAX_PREVIEW_SOURCE_BYTES } from "./codeStudioCapabilities";
 import { analyzeProjectImports, type ProjectLanguageDiagnostic } from "./codeStudioLanguageIntelligence";
 import { analyzeCodeStudioProject, findCodeStudioDefinition } from "./codeStudioTypecheckClient";
 import type { TypeScriptDiagnostic } from "./codeStudioTypeScriptService";
@@ -15,6 +15,26 @@ import { browserPathForRoute } from "../../utils/courseRouting";
 import { publishArtifact } from "../../runtime/artifactHandoff";
 import { buildCodeStudioLectureDemo } from "../../runtime/codeStudioLectureDemo";
 import { compileSandboxProject } from "./codePlaygroundCompiler";
+import { DockableWorkbench } from "../Workbench/DockableWorkbench";
+import { CODE_STUDIO_PANEL_DEFINITIONS, CODE_STUDIO_WORKBENCH_PRESETS, DEFAULT_CODE_STUDIO_WORKBENCH_PRESET } from "./codeStudioWorkbenchConfig";
+import { CodeStudioTerminal } from "./CodeStudioTerminal";
+import { CodeStudioEditorGroup, type EditorNavigationRequest } from "./CodeStudioEditorGroup";
+import { CodeStudioDebugConsole } from "./CodeStudioDebugConsole";
+import { CodeStudioBuildOutput, type BuildOutputEntry } from "./CodeStudioBuildOutput";
+import { CodeStudioNetworkPanel } from "./CodeStudioNetworkPanel";
+import { CodeStudioProblemsPanel, type CodeStudioProblem } from "./CodeStudioProblemsPanel";
+import { PanelIconButton, PanelOverflowMenu, PanelToolbar } from "./CodeStudioPanelPrimitives";
+
+const PREVIEW_INACTIVE_SUSPEND_MS = 10 * 60 * 1000;
+
+function PreviewInactivityGuard({ visible, onSuspend, children }: { visible: boolean; onSuspend: () => void; children: React.ReactNode }) {
+  useEffect(() => {
+    if (visible) return;
+    const timeout = window.setTimeout(onSuspend, PREVIEW_INACTIVE_SUSPEND_MS);
+    return () => window.clearTimeout(timeout);
+  }, [visible, onSuspend]);
+  return <>{children}</>;
+}
 import {
   buildSandboxedSrcDoc,
   inferLang,
@@ -91,14 +111,12 @@ export function CodePlaygroundUtility() {
   const [saveState, setSaveState] = useState<"saving" | "saved" | "error">("saved");
   const [activeProjectId, setActiveProjectId] = useState<string>(() => projects[0].id);
   const [activeFileId, setActiveFileId] = useState("html");
-  const [openFileIds, setOpenFileIds] = useState<string[]>(["html"]);
-  const [splitEditorFileId, setSplitEditorFileId] = useState<string | null>(null);
+  const [editorNavigation, setEditorNavigation] = useState<EditorNavigationRequest | null>(null);
   const [pendingShared, setPendingShared] = useState<SandboxProject | null>(null);
   const [showStartScreen, setShowStartScreen] = useState(false);
   const [readOnlySharePreview, setReadOnlySharePreview] = useState<{ srcDoc: string; blobUrls: string[]; name: string } | null>(null);
   const [undoProject, setUndoProject] = useState<SandboxProject | null>(null);
   const [tabConflict, setTabConflict] = useState<{ current: SandboxProject; incoming: SandboxProject | null } | null>(null);
-  const [showExplorer, setShowExplorer] = useState(true);
   const [quickOpen, setQuickOpen] = useState(false);
   const [quickOpenQuery, setQuickOpenQuery] = useState("");
   const [quickOpenMode, setQuickOpenMode] = useState<"files" | "commands">("files");
@@ -113,9 +131,6 @@ export function CodePlaygroundUtility() {
   const [showHistory, setShowHistory] = useState(false);
   const [snapshots, setSnapshots] = useState<SandboxSnapshot[]>([]);
   const [compareSnapshotId, setCompareSnapshotId] = useState<string | null>(null);
-  const [showSettings, setShowSettings] = useState(false);
-  const [showPackages, setShowPackages] = useState(true);
-  const [mobilePane, setMobilePane] = useState<"editor" | "preview">("editor");
   const [autoRun, setAutoRun] = useState(true);
   const [clearOnRun, setClearOnRun] = useState(true);
   const [wordWrap, setWordWrap] = useState(true);
@@ -127,8 +142,8 @@ export function CodePlaygroundUtility() {
   const [viewport, setViewport] = useState<"100%" | "768px" | "375px">("100%");
   const [previewDark, setPreviewDark] = useState(false);
   const [logs, setLogs] = useState<ConsoleEntry[]>([]);
-  const [showProblems, setShowProblems] = useState(false);
-  const [showNetwork, setShowNetwork] = useState(false);
+  const [buildOutput, setBuildOutput] = useState<BuildOutputEntry[]>([]);
+  const [buildState, setBuildState] = useState<"building" | "complete" | "failed" | "idle">("idle");
   const [networkEntries, setNetworkEntries] = useState<{ method: string; url: string; status?: number; durationMs: number; contentType?: string; error?: string; time: string }[]>([]);
   const [inspectionMode, setInspectionMode] = useState(false);
   const [inspectionResult, setInspectionResult] = useState<Record<string, unknown> | null>(null);
@@ -140,13 +155,6 @@ export function CodePlaygroundUtility() {
   const [projectDiagnostics, setProjectDiagnostics] = useState<ProjectLanguageDiagnostic[]>([]);
   const [typeDiagnostics, setTypeDiagnostics] = useState<TypeScriptDiagnostic[]>([]);
   const [languageServiceError, setLanguageServiceError] = useState("");
-  const [logFilter, setLogFilter] = useState<"all" | "error" | "log">("all");
-  const [replInput, setReplInput] = useState("");
-  const [replHistory, setReplHistory] = useState<string[]>([]);
-  const [replIdx, setReplIdx] = useState(-1);
-  const [consoleCollapsed, setConsoleCollapsed] = useState(false);
-  const [consoleHeight, setConsoleHeight] = useState(140);
-  const [draggingConsole, setDraggingConsole] = useState(false);
   const [previewFullscreen, setPreviewFullscreen] = useState(false);
   const [runKey, setRunKey] = useState(0);
   const [runProject, setRunProject] = useState<SandboxProject | null>(() => projects[0]);
@@ -157,6 +165,7 @@ export function CodePlaygroundUtility() {
   const [shared, setShared] = useState(false);
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState("");
+  const [openFileActionsId, setOpenFileActionsId] = useState<string | null>(null);
   const [creatingFile, setCreatingFile] = useState(false);
   const [creatingFolder, setCreatingFolder] = useState(false);
   const [showAddMenu, setShowAddMenu] = useState(false);
@@ -165,8 +174,6 @@ export function CodePlaygroundUtility() {
   const [collapsedFolders, setCollapsedFolders] = useState<Record<string, boolean>>({});
   const [addingPkg, setAddingPkg] = useState(false);
   const [newPkgName, setNewPkgName] = useState("");
-  const [editorPct, setEditorPct] = useState(50);
-  const [dragging, setDragging] = useState(false);
   const [dragOverFolder, setDragOverFolder] = useState<string | null>(null);
   const [cursor, setCursor] = useState({ ln: 1, col: 1 });
   const [sessionToken] = useState(() => crypto.randomUUID());
@@ -177,14 +184,34 @@ export function CodePlaygroundUtility() {
   const fileUploadRef = useRef<HTMLInputElement>(null);
   const folderUploadRef = useRef<HTMLInputElement>(null);
   const archiveUploadRef = useRef<HTMLInputElement>(null);
-  const workspaceRef = useRef<HTMLDivElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
-  const consoleEndRef = useRef<HTMLDivElement>(null);
+  const fileActionsRef = useRef<HTMLDivElement>(null);
+  const activeEditorInstanceRef = useRef<string | null>(null);
+  const editorInstancesRef = useRef(new Set<string>());
+  const editorNavigationSequenceRef = useRef(0);
   const runtimeLimitRef = useRef<number | null>(null);
   const inspectionRequestsRef = useRef(new Map<string, (result: Record<string, unknown>) => void>());
   const agentRuntimeRef = useRef({ activeProjectId, logs, networkEntries });
   projectsRef.current = projects;
   agentRuntimeRef.current = { activeProjectId, logs, networkEntries };
+
+  useEffect(() => {
+    if (!openFileActionsId) return;
+    const closeOutside = (event: PointerEvent) => {
+      if (!fileActionsRef.current?.contains(event.target as Node)) setOpenFileActionsId(null);
+    };
+    const closeOnEscape = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpenFileActionsId(null);
+      fileActionsRef.current?.querySelector<HTMLButtonElement>(".cp-file-actions-trigger")?.focus();
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [openFileActionsId]);
 
   useEffect(() => {
     const api = {
@@ -201,6 +228,7 @@ export function CodePlaygroundUtility() {
         if (changes.some((change) => change.content.length > MAX_PREVIEW_SOURCE_BYTES)) throw new Error("A proposed file exceeds the 2 MiB source limit.");
         setReviewIndex(0);
         setPendingReview({ projectId, changes: changes.map(({ path, content }) => ({ path, before: project.files.find((file) => file.name === path)?.content ?? "", after: content })) });
+        window.dispatchEvent(new CustomEvent("lycium-workbench-open-panel", { detail: "diff-review" }));
         return { queuedForReview: changes.length };
       },
       runPreview: () => { const project = projectsRef.current.find((candidate) => candidate.id === agentRuntimeRef.current.activeProjectId) ?? null; if (project) { setLogs([]); setRunProject(project); setPreviewStopped(false); setRunKey((key) => key + 1); } return { started: Boolean(project) }; },
@@ -368,14 +396,14 @@ export function CodePlaygroundUtility() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  useEffect(() => {
-    consoleEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [logs]);
-
   const activeProject = projects.find((p) => p.id === activeProjectId) ?? projects[0];
   const files = activeProject.files;
   const activeFile = files.find((f) => f.id === activeFileId) ?? files[0];
-  const splitEditorFile = splitEditorFileId ? files.find((file) => file.id === splitEditorFileId) : undefined;
+  const isFileDirty = (file: SandboxProject["files"][number]) => {
+    const savedProject = knownProjectsRef.current.get(activeProject.id);
+    const savedFile = savedProject?.files.find((candidate) => candidate.id === file.id);
+    return !savedFile || savedFile.name !== file.name || savedFile.content !== file.content;
+  };
 
   useEffect(() => {
     const projectFiles = activeProject.files;
@@ -400,51 +428,18 @@ export function CodePlaygroundUtility() {
     const t = setTimeout(() => {
       setRunProject(activeProject);
       setPreviewStopped(false);
-      setRunKey((key) => key + 1);
     }, 400);
     return () => clearTimeout(t);
   }, [activeProject, autoRun, pendingShared]);
 
-  useEffect(() => {
-    if (!dragging) return;
-    const onMove = (e: MouseEvent) => {
-      const rect = workspaceRef.current?.getBoundingClientRect();
-      if (!rect) return;
-      const explorerW = showExplorer ? 190 : 0;
-      const available = rect.width - explorerW;
-      if (available <= 0) return;
-      const pct = ((e.clientX - rect.left - explorerW) / available) * 100;
-      setEditorPct(Math.min(75, Math.max(25, pct)));
-    };
-    const onUp = () => setDragging(false);
-    window.addEventListener("mousemove", onMove);
-    window.addEventListener("mouseup", onUp);
-    return () => {
-      window.removeEventListener("mousemove", onMove);
-      window.removeEventListener("mouseup", onUp);
-    };
-  }, [dragging, showExplorer]);
-
-  useEffect(() => {
-    if (!draggingConsole) return;
-    const onMove = (e: MouseEvent) => {
-      const rect = workspaceRef.current?.getBoundingClientRect();
-      if (!rect) return;
-      const h = rect.bottom - e.clientY;
-      setConsoleHeight(Math.min(360, Math.max(64, h)));
-    };
-    const onUp = () => setDraggingConsole(false);
-    window.addEventListener("mousemove", onMove);
-    window.addEventListener("mouseup", onUp);
-    return () => {
-      window.removeEventListener("mousemove", onMove);
-      window.removeEventListener("mouseup", onUp);
-    };
-  }, [draggingConsole]);
-
   const previewProject = runProject ?? activeProject;
   useEffect(() => {
     let cancelled = false;
+    const startedAt = performance.now();
+    const addBuildOutput = (entry: BuildOutputEntry) => setBuildOutput((previous) => [...previous.slice(-199), entry]);
+    const timestamp = () => new Date().toLocaleTimeString([], { hour12: false });
+    setBuildState("building");
+    addBuildOutput({ level: "info", text: `Building ${previewProject.name} (${previewProject.files.length} files)…`, time: timestamp() });
     void (async () => {
       try {
         const sourceBytes = previewProject.files.reduce((total, file) => total + (file.content.startsWith("data:") ? Math.ceil(file.content.length * 0.75) : new Blob([file.content]).size), 0);
@@ -456,10 +451,14 @@ export function CodePlaygroundUtility() {
         setBlobUrls(generated.blobUrls);
         setNetworkEntries([]);
         setInspectionResult(null);
+        setBuildState("complete");
+        addBuildOutput({ level: "info", text: `Build completed in ${Math.round(performance.now() - startedAt)} ms.`, time: timestamp() });
       } catch (error) {
         if (cancelled) return;
         const message = error instanceof Error ? error.message : "Could not compile this project for the browser preview.";
         const location = message.match(/(?:^|\n)([^:\n]+\.(?:tsx?|jsx)):(\d+):/);
+        addBuildOutput({ level: "error", text: message, time: timestamp(), fileName: location?.[1], line: location ? Number(location[2]) : undefined });
+        setBuildState("failed");
         setLogs((previous) => [...previous.slice(-49), {
           level: "error",
           text: message,
@@ -477,8 +476,8 @@ export function CodePlaygroundUtility() {
     if (previewStopped || !srcDoc || srcDoc === "about:blank") return;
     runtimeLimitRef.current = window.setTimeout(() => {
       setPreviewStopped(true);
-      setLogs((previous) => [...previous.slice(-49), { level: "warn", text: "Preview stopped after its two-minute execution window.", time: new Date().toLocaleTimeString([], { hour12: false }) }]);
-    }, MAX_PREVIEW_RUNTIME_MS);
+      setLogs((previous) => [...previous.slice(-49), { level: "warn", text: "Preview stopped after its 30-minute session limit. Run it again to continue.", time: new Date().toLocaleTimeString([], { hour12: false }) }]);
+    }, MAX_PREVIEW_SESSION_MS);
     return () => { if (runtimeLimitRef.current !== null) window.clearTimeout(runtimeLimitRef.current); };
   }, [runKey, srcDoc, previewStopped]);
 
@@ -490,18 +489,26 @@ export function CodePlaygroundUtility() {
 
   useEffect(() => () => { readOnlySharePreview?.blobUrls.forEach((url) => URL.revokeObjectURL(url)); }, [readOnlySharePreview]);
 
+  const registerEditor = useCallback((instanceId: string) => {
+    editorInstancesRef.current.add(instanceId);
+    activeEditorInstanceRef.current ??= instanceId;
+  }, []);
+  const unregisterEditor = useCallback((instanceId: string) => {
+    editorInstancesRef.current.delete(instanceId);
+    if (activeEditorInstanceRef.current === instanceId) activeEditorInstanceRef.current = editorInstancesRef.current.values().next().value ?? null;
+  }, []);
+  const focusEditor = useCallback((instanceId: string) => { activeEditorInstanceRef.current = instanceId; }, []);
+  const selectEditorFile = useCallback((instanceId: string, fileId: string) => {
+    activeEditorInstanceRef.current = instanceId;
+    setActiveFileId(fileId);
+  }, []);
+
   const openFile = (id: string) => {
-    setOpenFileIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
     setActiveFileId(id);
+    const targetInstanceId = activeEditorInstanceRef.current ?? editorInstancesRef.current.values().next().value;
+    if (targetInstanceId) setEditorNavigation({ sequence: ++editorNavigationSequenceRef.current, fileId: id, targetInstanceId });
   };
 
-  const closeTab = (id: string) => {
-    const next = openFileIds.filter((x) => x !== id);
-    setOpenFileIds(next);
-    if (activeFileId === id && next.length > 0) {
-      setActiveFileId(next[next.length - 1]);
-    }
-  };
   const triggerRun = () => {
     if (clearOnRun) setLogs([]);
     setRunProject(activeProject);
@@ -514,7 +521,6 @@ export function CodePlaygroundUtility() {
     setProjects((current) => current.length === 1 && current[0].name === "My Sandbox" ? [project] : [...current, project]);
     setActiveProjectId(project.id);
     setActiveFileId(project.files[0]?.id ?? "");
-    setOpenFileIds(project.files[0] ? [project.files[0].id] : []);
     setRunProject(project);
     setPreviewStopped(false);
     setShowStartScreen(false);
@@ -525,7 +531,6 @@ export function CodePlaygroundUtility() {
     const nextProject = { ...makeProject(activeProject.name, presetKey), id: activeProject.id };
     updateProject(() => nextProject);
     setActiveFileId(nextProject.files[0]?.id ?? "");
-    setOpenFileIds(nextProject.files[0] ? [nextProject.files[0].id] : []);
     setRunProject(nextProject);
     setPreviewStopped(false);
     setRunKey((key) => key + 1);
@@ -581,7 +586,6 @@ export function CodePlaygroundUtility() {
     setProjects((current) => current.map((project) => project.id === undoProject.id ? undoProject : project));
     setActiveProjectId(undoProject.id);
     setActiveFileId(undoProject.files[0]?.id ?? "");
-    setOpenFileIds(undoProject.files[0] ? [undoProject.files[0].id] : []);
     setUndoProject(null);
   };
   const resolveTabConflict = (useIncoming: boolean) => {
@@ -612,7 +616,6 @@ export function CodePlaygroundUtility() {
       const restored = { ...snapshot.project, id: activeProject.id };
       setProjects((current) => current.map((project) => project.id === activeProject.id ? restored : project));
       setActiveFileId(restored.files[0]?.id ?? "");
-      setOpenFileIds(restored.files[0] ? [restored.files[0].id] : []);
       setRunProject(restored);
       setPreviewStopped(false);
       setRunKey((key) => key + 1);
@@ -673,7 +676,6 @@ export function CodePlaygroundUtility() {
       folders: (project.folders ?? []).filter((path) => path !== folder && !path.startsWith(`${folder}/`)),
     }));
     const removedIds = new Set(removedFiles.map((file) => file.id));
-    setOpenFileIds((current) => current.filter((id) => !removedIds.has(id)));
     if (removedIds.has(activeFileId)) {
       setActiveFileId(nextFiles.find((file) => file.lang === "html")?.id ?? nextFiles[0].id);
     }
@@ -737,7 +739,6 @@ export function CodePlaygroundUtility() {
     setNewPkgName("");
   };
 
-  const visibleLogs = logs.filter((l) => logFilter === "all" || l.level === logFilter);
   const errorCount = logs.filter((l) => l.level === "error").length;
   const comparisonSnapshot = snapshots.find((snapshot) => snapshot.id === compareSnapshotId);
   const snapshotDiff = comparisonSnapshot ? (() => {
@@ -774,7 +775,6 @@ export function CodePlaygroundUtility() {
     const from = lines.slice(0, Math.max(0, entry.line - 1)).reduce((offset, line) => offset + line.length + 1, 0);
     openFile(file.id);
     setSearchSelection({ from, to: from + (lines[entry.line - 1]?.length ?? 0), id: Date.now() });
-    setMobilePane("editor");
   };
   const openSyntaxLocation = (diagnostic: (typeof syntaxDiagnostics)[number]) => {
     const file = files.find((candidate) => candidate.id === diagnostic.fileId);
@@ -783,7 +783,6 @@ export function CodePlaygroundUtility() {
     const from = lines.slice(0, Math.max(0, diagnostic.line - 1)).reduce((offset, line) => offset + line.length + 1, 0);
     openFile(file.id);
     setSearchSelection({ from, to: from + (lines[diagnostic.line - 1]?.length ?? 0), id: Date.now() });
-    setMobilePane("editor");
   };
   const openTypeScriptSymbol = (fileName: string, offset: number) => {
     void findCodeStudioDefinition(activeProject.files, fileName, offset, browserPathForRoute("/code-studio/typescript-libs.json"))
@@ -794,7 +793,6 @@ export function CodePlaygroundUtility() {
         const from = target.content.split("\n").slice(0, definition.line - 1).reduce((sum, line) => sum + line.length + 1, 0) + definition.column - 1;
         openFile(target.id);
         setSearchSelection({ from, to: Math.min(target.content.length, from + 1), id: Date.now() });
-        setMobilePane("editor");
       })
       .catch((error: unknown) => setLanguageServiceError(error instanceof Error ? error.message : "Symbol navigation could not start."));
   };
@@ -813,12 +811,12 @@ export function CodePlaygroundUtility() {
       { id: "run", label: "Run Preview", detail: "Execute the current project", run: triggerRun },
       { id: "format", label: "Format File", detail: "Format the current file (Ctrl/Cmd+Shift+F)", run: requestFormat },
       { id: "stop", label: "Stop Preview", detail: "Stop the current preview", run: () => setPreviewStopped(true) },
-      { id: "explorer", label: "Toggle Explorer", detail: "Show or hide project files", run: () => setShowExplorer((visible) => !visible) },
+      { id: "explorer", label: "Open Explorer", detail: "Browse project files", run: () => openWorkbenchPanel("explorer") },
       { id: "autorun", label: `${autoRun ? "Disable" : "Enable"} Auto-run`, detail: "Control preview updates after edits", run: () => setAutoRun((enabled) => !enabled) },
-      { id: "settings", label: "Toggle Editor Settings", detail: "Open editor options", run: () => setShowSettings((visible) => !visible) },
-      { id: "search", label: "Search Project Files", detail: "Find or replace across the project", run: () => { setShowExplorer(true); setShowSearch(true); } },
-      { id: "new-file", label: "Create File", detail: "Add a file to the project", run: () => { setShowExplorer(true); setCreatingFile(true); setNewFileName(""); } },
-      { id: "new-folder", label: "Create Folder", detail: "Add a nested folder", run: () => { setShowExplorer(true); setCreatingFolder(true); setNewFolderName(""); } },
+      { id: "settings", label: "Open Project Settings", detail: "Configure editor and preview", run: () => openWorkbenchPanel("settings") },
+      { id: "search", label: "Search Project Files", detail: "Find or replace across the project", run: () => openWorkbenchPanel("search") },
+      { id: "new-file", label: "Create File", detail: "Add a file to the project", run: () => { openWorkbenchPanel("explorer"); setCreatingFile(true); setNewFileName(""); } },
+      { id: "new-folder", label: "Create Folder", detail: "Add a nested folder", run: () => { openWorkbenchPanel("explorer"); setCreatingFolder(true); setNewFolderName(""); } },
       { id: "snapshot", label: "Save Snapshot", detail: "Create a restorable project version", run: () => { void saveSnapshot().catch(() => setSaveState("error")); } },
       { id: "download", label: "Download Project ZIP", detail: "Export project files and folders", run: () => downloadArchive(activeProject.name, files, activeProject.folders ?? []) },
     ].filter((command) => `${command.label} ${command.detail}`.toLowerCase().includes(quickOpenQuery.trim().toLowerCase()));
@@ -874,7 +872,6 @@ export function CodePlaygroundUtility() {
     if (first) {
       const firstId = files.find((file) => file.name === first.name)?.id ?? first.id;
       setActiveFileId(firstId);
-      setOpenFileIds((current) => [...new Set([...current, firstId])]);
     }
   };
 
@@ -928,7 +925,6 @@ export function CodePlaygroundUtility() {
     if (merged[0]) {
       const targetId = files.find((file) => file.name === merged[0].name)?.id ?? merged[0].id;
       setActiveFileId(targetId);
-      setOpenFileIds((current) => [...new Set([...current, targetId])]);
     }
   };
 
@@ -971,6 +967,33 @@ export function CodePlaygroundUtility() {
     updateProject((project) => ({ ...project, files: [...project.files, copy] }));
     openFile(copy.id);
   };
+  const renderFileActions = (file: SandboxProject["files"][number]) => {
+    const isOpen = openFileActionsId === file.id;
+    return <div className="cp-file-overflow" ref={isOpen ? fileActionsRef : null}>
+      <button type="button" className="cp-file-actions-trigger" aria-label={`File actions for ${file.name}`} aria-expanded={isOpen} aria-controls={`cp-file-actions-${file.id}`} title="File actions" onClick={() => setOpenFileActionsId(current => current === file.id ? null : file.id)}>
+        <MoreVertical size={14} />
+      </button>
+      {isOpen && <div id={`cp-file-actions-${file.id}`} className="cp-file-overflow-panel" role="group" aria-label={`Actions for ${file.name}`}>
+        <button type="button" onClick={() => { setOpenFileActionsId(null); duplicateFile(file); }}><Copy size={13} />Duplicate</button>
+        <button type="button" onClick={() => { setOpenFileActionsId(null); downloadFile(file); }}><Download size={13} />Download</button>
+        <button type="button" disabled={files.length <= 1} title={files.length <= 1 ? "A project must keep at least one file." : `Delete ${file.name}`} onClick={() => { setOpenFileActionsId(null); removeFile(file.id); }}><Trash2 size={13} />Delete</button>
+      </div>}
+    </div>;
+  };
+  const renderFolderActions = (folder: string) => {
+    const key = `folder:${folder}`;
+    const isOpen = openFileActionsId === key;
+    const safeId = folder.replace(/[^a-z0-9_-]/gi, "-");
+    return <div className="cp-file-overflow" ref={isOpen ? fileActionsRef : null}>
+      <button type="button" className="cp-file-actions-trigger" aria-label={`Folder actions for ${folder}`} aria-expanded={isOpen} aria-controls={`cp-folder-actions-${safeId}`} title="Folder actions" onClick={() => setOpenFileActionsId((current) => current === key ? null : key)}><MoreVertical size={14} /></button>
+      {isOpen && <div id={`cp-folder-actions-${safeId}`} className="cp-file-overflow-panel" role="group" aria-label={`Actions for ${folder}`}>
+        <button type="button" onClick={() => { setOpenFileActionsId(null); renameFolder(folder); }}><Pencil size={13} />Rename</button>
+        <button type="button" onClick={() => { setOpenFileActionsId(null); duplicateFolder(folder); }}><Copy size={13} />Duplicate</button>
+        <button type="button" onClick={() => { setOpenFileActionsId(null); const folderFiles = files.filter((file) => file.name.startsWith(`${folder}/`)).map((file) => ({ ...file, name: file.name.slice(folder.length + 1) })); const folderPaths = (activeProject.folders ?? []).filter((path) => path.startsWith(`${folder}/`)).map((path) => path.slice(folder.length + 1)); downloadArchive(folder, folderFiles, folderPaths); }}><Download size={13} />Download folder</button>
+        <button type="button" onClick={() => { setOpenFileActionsId(null); removeFolder(folder); }}><Trash2 size={13} />Delete</button>
+      </div>}
+    </div>;
+  };
   const renameFolder = (folder: string) => {
     const leaf = folder.split("/").at(-1) ?? folder;
     const nextLeaf = window.prompt("Rename folder", leaf)?.trim();
@@ -991,58 +1014,214 @@ export function CodePlaygroundUtility() {
   };
   const renderFolder = (folder: string, depth = 0): React.ReactNode => {
     const isCollapsed = Boolean(collapsedFolders[folder]);
-    return <React.Fragment key={folder}>
+    return <div key={folder} className="cp-folder-node" role="treeitem" aria-expanded={!isCollapsed}>
       <div className={`cp-folder-row${dragOverFolder === folder ? " is-drop-target" : ""}`} style={{ paddingLeft: `${depth * 12}px` }}>
         <button type="button" draggable onDragStart={(event) => { event.dataTransfer.setData("application/x-lycium-folder", folder); event.dataTransfer.effectAllowed = "move"; }} onDragOver={(event) => { event.preventDefault(); event.stopPropagation(); setDragOverFolder(folder); }} onDragLeave={() => setDragOverFolder(null)} onDrop={(event) => { event.preventDefault(); event.stopPropagation(); setDragOverFolder(null); const fileId = event.dataTransfer.getData("application/x-lycium-file"); const sourceFolder = event.dataTransfer.getData("application/x-lycium-folder"); if (fileId) moveFileToFolder(fileId, folder); else if (sourceFolder) moveFolderToFolder(sourceFolder, folder); }} onDoubleClick={() => renameFolder(folder)} onClick={() => setCollapsedFolders((current) => ({ ...current, [folder]: !current[folder] }))} className="cp-file-btn cp-folder-button" aria-expanded={!isCollapsed} title="Drag to move, double-click to rename">
           <span className="cp-folder-chevron">{isCollapsed ? "▸" : "▾"}</span><Folder aria-hidden="true" size={14} /><span>{folder.split("/").at(-1)}</span>
         </button>
-        <button type="button" className="cp-folder-download" title={`Rename ${folder}`} aria-label={`Rename ${folder}`} onClick={() => renameFolder(folder)}><Pencil size={12} /></button>
-        <button type="button" className="cp-folder-download" title={`Duplicate ${folder}`} aria-label={`Duplicate ${folder}`} onClick={() => duplicateFolder(folder)}><Copy size={12} /></button>
-        <button type="button" className="cp-folder-download" title={`Delete ${folder}`} aria-label={`Delete ${folder}`} onClick={() => removeFolder(folder)}><Trash2 size={12} /></button>
-        <button type="button" className="cp-folder-download" title={`Download ${folder} folder`} aria-label={`Download ${folder} folder`} onClick={() => {
-          const folderFiles = files.filter((file) => file.name.startsWith(`${folder}/`)).map((file) => ({ ...file, name: file.name.slice(folder.length + 1) }));
-          const folderPaths = (activeProject.folders ?? []).filter((path) => path.startsWith(`${folder}/`)).map((path) => path.slice(folder.length + 1));
-          downloadArchive(folder, folderFiles, folderPaths);
-        }}><FolderDown size={13} /></button>
+        {renderFolderActions(folder)}
       </div>
-      {!isCollapsed && <>
+      {!isCollapsed && <div role="group">
         {folderChildren(folder).map((child) => renderFolder(child, depth + 1))}
-        {directFolderFiles(folder).map((file) => <div key={file.id} className="cp-file-row cp-file-row-nested" style={{ paddingLeft: `${(depth + 1) * 12}px` }}>
+        {directFolderFiles(folder).map((file) => <div key={file.id} role="treeitem" aria-selected={activeFile.id === file.id} className="cp-file-row cp-file-row-nested" style={{ paddingLeft: `${(depth + 1) * 12}px` }}>
           <button type="button" draggable onDragStart={(event) => { event.dataTransfer.setData("application/x-lycium-file", file.id); event.dataTransfer.effectAllowed = "move"; }} onClick={() => openFile(file.id)} onDoubleClick={() => renameFile(file)} className={`cp-file-btn ${activeFile.id === file.id ? "is-active" : ""}`} title="Drag to move, double-click to rename">
-            <FileIcon name={file.name} /><span>{file.name.split("/").at(-1)}</span>
+            <FileIcon name={file.name} /><span>{file.name.split("/").at(-1)}{isFileDirty(file) ? " •" : ""}</span>
           </button>
-          <button type="button" onClick={() => duplicateFile(file)} className="cp-file-remove" aria-label={`Duplicate ${file.name}`} title={`Duplicate ${file.name}`}><Copy size={12} /></button>
-          {files.length > 1 && <button type="button" onClick={() => removeFile(file.id)} className="cp-file-remove" aria-label={`Delete ${file.name}`}>×</button>}
-          <button type="button" onClick={() => downloadFile(file)} className="cp-file-remove" aria-label={`Download ${file.name}`} title={`Download ${file.name}`}><Download size={13} /></button>
+          {renderFileActions(file)}
         </div>)}
-      </>}
-    </React.Fragment>;
+      </div>}
+    </div>;
   };
 
-  const renderEditor = (file: SandboxProject["files"][number], pane: "primary" | "split") => file.content.startsWith("data:") ? (() => {
+  const renderEditor = (file: SandboxProject["files"][number], editorInstanceId: string, isActive: boolean) => file.content.startsWith("data:") ? (() => {
     const mime = file.content.match(/^data:([^;,]+)/)?.[1] ?? mimeTypeForFile(file.name);
     return <div className="cp-asset-preview">
       {mime.startsWith("image/") ? <img src={file.content} alt={file.name} /> : mime.startsWith("audio/") ? <audio controls src={file.content} /> : mime.startsWith("video/") ? <video controls src={file.content} /> : mime === "application/pdf" ? <iframe title={`Preview ${file.name}`} src={file.content} /> : <div><FileIcon name={file.name} /><p>Preview is unavailable for this file type.</p></div>}
       <button type="button" className="cp-btn" onClick={() => downloadFile(file)}><Download size={13} />Download {file.name.split("/").at(-1)}</button>
     </div>;
   })() : <CodeStudioEditor
-    fileId={file.id}
+    fileId={editorInstanceId}
     name={file.name}
     value={file.content}
     fontSize={fontSize}
     wordWrap={wordWrap}
     editorTheme={editorTheme}
-    selection={pane === "primary" && searchSelection && file.id === activeFileId ? searchSelection : undefined}
-    formatRequest={pane === "primary" && file.id === formatRequestFileId ? formatRequest : 0}
+    selection={isActive && searchSelection && file.id === activeFileId ? searchSelection : undefined}
+    formatRequest={isActive && file.id === formatRequestFileId ? formatRequest : 0}
     onChange={(value) => updateProject((project) => ({ ...project, files: project.files.map((item) => item.id === file.id ? { ...item, content: value } : item) }))}
-    onCursor={pane === "primary" ? (ln, col) => setCursor({ ln, col }) : () => undefined}
+    onCursor={isActive ? (ln, col) => setCursor({ ln, col }) : () => undefined}
     onRun={triggerRun}
-    onFormatRequest={pane === "primary" ? requestFormat : () => undefined}
-    onFormatStatus={pane === "primary" ? (message) => { setFormatStatus(message); if (!message.startsWith("Formatting")) setFormatRequestFileId(null); } : () => undefined}
-    onDiagnostics={pane === "primary" ? (items) => setSyntaxDiagnostics(items.map((item) => ({ ...item, fileId: file.id, fileName: file.name }))) : () => undefined}
+    onFormatRequest={isActive ? requestFormat : () => undefined}
+    onFormatStatus={isActive ? (message) => { setFormatStatus(message); if (!message.startsWith("Formatting")) setFormatRequestFileId(null); } : () => undefined}
+    onDiagnostics={isActive ? (items) => setSyntaxDiagnostics(items.map((item) => ({ ...item, fileId: file.id, fileName: file.name }))) : () => undefined}
     onOpenFile={(path) => { const target = files.find((candidate) => candidate.name === path); if (!target) return false; openFile(target.id); return true; }}
     onOpenSymbol={(position) => openTypeScriptSymbol(file.name, position)}
   />;
+
+  const openWorkbenchPanel = (type: string) => window.dispatchEvent(new CustomEvent("lycium-workbench-open-panel", { detail: type }));
+  const handleActiveWorkbenchPanelChange = useCallback((panelId: string | null, type: string | null) => {
+    if (panelId && type === "editor") activeEditorInstanceRef.current = panelId;
+  }, []);
+  const suspendInactivePreview = React.useCallback(() => {
+    if (previewStopped) return;
+    setPreviewStopped(true);
+    setLogs((previous) => [...previous.slice(-49), { level: "warn", text: "Preview suspended after being inactive for 10 minutes. Run it again to resume.", time: new Date().toLocaleTimeString([], { hour12: false }) }]);
+  }, [previewStopped]);
+
+  const submitDebugCommand = (command: string) => {
+    const time = new Date().toLocaleTimeString([], { hour12: false });
+    if (command === "clear") { setLogs([]); return; }
+    if (command === "help") {
+      setLogs((previous) => [...previous.slice(-49), { level: "log", time, text: "Commands: clear, files, run — or evaluate JavaScript in the preview." }]);
+      return;
+    }
+    if (command === "files") {
+      setLogs((previous) => [...previous.slice(-49), { level: "log", time, text: activeProject.files.map((file) => file.name).join("  ") || "No project files." }]);
+      return;
+    }
+    if (command === "run") { triggerRun(); return; }
+    iframeRef.current?.contentWindow?.postMessage({ type: "lycium-repl", token: sessionToken, code: command }, "*");
+  };
+
+  const problems: CodeStudioProblem[] = [
+    ...syntaxDiagnostics.map((diagnostic, index) => ({ id: `syntax-${diagnostic.fileId}-${diagnostic.line}-${index}`, kind: "Syntax", location: `${diagnostic.fileName}:${diagnostic.line}`, message: diagnostic.message, severity: "error" as const, onSelect: () => openSyntaxLocation(diagnostic) })),
+    ...projectDiagnostics.map((diagnostic, index) => ({ id: `module-${diagnostic.fileId}-${diagnostic.line}-${index}`, kind: "Module", location: `${diagnostic.fileName}:${diagnostic.line}`, message: diagnostic.message, severity: "error" as const, onSelect: () => openSyntaxLocation(diagnostic) })),
+    ...typeDiagnostics.map((diagnostic, index) => ({ id: `type-${diagnostic.fileId}-${diagnostic.code}-${diagnostic.line}-${index}`, kind: `TypeScript ${diagnostic.code}`, location: `${diagnostic.fileName}:${diagnostic.line}:${diagnostic.column}`, message: diagnostic.message, severity: "error" as const, onSelect: () => openSyntaxLocation(diagnostic) })),
+    ...logs.filter((entry) => entry.level === "error").map((entry, index) => ({ id: `runtime-${entry.time}-${index}`, kind: "Runtime", location: entry.fileName ? `${entry.fileName}:${entry.line ?? "?"}` : "Preview", message: entry.text, severity: "error" as const, onSelect: () => openConsoleLocation(entry) })),
+  ];
+
+  const renderWorkbenchPanel = ({ type, instanceId, visible, onClose }: { type: string; instanceId: string; visible: boolean; onClose: () => void }): React.ReactNode => {
+    if (type === "explorer") return <aside className="cp-explorer cp-dock-panel" onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); const fileId = event.dataTransfer.getData("application/x-lycium-file"); const sourceFolder = event.dataTransfer.getData("application/x-lycium-folder"); if (fileId) moveFileToFolder(fileId, ""); else if (sourceFolder) moveFolderToFolder(sourceFolder, ""); }}>
+      <div className="cp-explorer-toolbar">
+        <span className="cp-explorer-title">{activeProject.name}</span>
+        <button type="button" onClick={() => setShowSearch((value) => !value)} className={`cp-icon-btn ${showSearch ? "is-active" : ""}`} title="Search files" aria-label="Search files"><Search size={13} /></button>
+        <button type="button" onClick={() => setShowAddMenu((menu) => !menu)} className="cp-icon-btn" title="New File or Folder" aria-label="New file or folder"><Plus size={13} /></button>
+        {showAddMenu && <div className="cp-explorer-add-menu">
+          <button type="button" onClick={() => { setShowAddMenu(false); setCreatingFile(true); setNewFileName(""); }}>New File</button>
+          <button type="button" onClick={() => { setShowAddMenu(false); setCreatingFolder(true); setNewFolderName(""); }}>New Folder</button>
+          <button type="button" onClick={() => { setShowAddMenu(false); fileUploadRef.current?.click(); }}><Upload size={13} />Upload Files</button>
+          <button type="button" onClick={() => { setShowAddMenu(false); folderUploadRef.current?.click(); }}><Folder size={13} />Upload Folder</button>
+          <button type="button" onClick={() => { setShowAddMenu(false); archiveUploadRef.current?.click(); }}><FolderDown size={13} />Import ZIP</button>
+        </div>}
+      </div>
+      {showSearch && <section className="cp-project-search" aria-label="Search project files">
+        <input autoFocus type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search files…" aria-label="Search project files" />
+        <div className="cp-search-options"><label><input type="checkbox" checked={searchCaseSensitive} onChange={(event) => setSearchCaseSensitive(event.target.checked)} />Match case</label><label><input type="checkbox" checked={searchRegex} onChange={(event) => setSearchRegex(event.target.checked)} />Regex</label></div>
+        <div className="cp-search-replace"><input type="text" value={replaceQuery} onChange={(event) => setReplaceQuery(event.target.value)} placeholder="Replace with…" aria-label="Replace with" /><button type="button" disabled={!searchResults.length} onClick={replaceAllSearchResults}>Replace all</button></div>
+        <div className="cp-project-search-results" role="list" aria-live="polite">{searchResults.slice(0, 100).map((result) => <button type="button" role="listitem" key={`${result.file.id}-${result.from}`} onClick={() => openSearchResult(result)}><strong>{result.file.name}:{result.line}</strong><span>{result.snippet}</span></button>)}{searchQuery.trim() && !searchResults.length && <small>No matches</small>}</div>
+      </section>}
+      <input ref={fileUploadRef} hidden type="file" multiple onChange={(event) => { void uploadFiles(event.currentTarget.files); event.currentTarget.value = ""; }} />
+      <input ref={(node) => { folderUploadRef.current = node; node?.setAttribute("webkitdirectory", ""); }} hidden type="file" multiple onChange={(event) => { void uploadFiles(event.currentTarget.files); event.currentTarget.value = ""; }} />
+      <input ref={archiveUploadRef} hidden type="file" accept=".zip,application/zip" onChange={(event) => { void importArchive(event.currentTarget.files?.[0]).catch(() => window.alert("The ZIP archive could not be imported.")); event.currentTarget.value = ""; }} />
+      {creatingFolder && <input className="cp-explorer-create-input" type="text" autoFocus placeholder="src" value={newFolderName} onChange={(event) => setNewFolderName(event.target.value)} onBlur={commitNewFolder} onKeyDown={(event) => { if (event.key === "Enter") commitNewFolder(); if (event.key === "Escape") { setCreatingFolder(false); setNewFolderName(""); } }} />}
+      {creatingFile && <input className="cp-explorer-create-input" type="text" autoFocus placeholder="src/utils.js" value={newFileName} onChange={(event) => setNewFileName(event.target.value)} onBlur={commitNewFile} onKeyDown={(event) => { if (event.key === "Enter") commitNewFile(); if (event.key === "Escape") { setCreatingFile(false); setNewFileName(""); } }} />}
+      <div className="cp-explorer-tree" role="tree" aria-label="Project files" onKeyDown={(event) => {
+        if (!["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+        const controls = [...event.currentTarget.querySelectorAll<HTMLButtonElement>(".cp-file-btn")];
+        const current = controls.indexOf(event.target as HTMLButtonElement);
+        if (current < 0 || !controls.length) return;
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+          const button = event.target as HTMLButtonElement;
+          const node = button.closest<HTMLElement>(".cp-folder-node");
+          if (event.key === "ArrowRight" && node) {
+            if (button.getAttribute("aria-expanded") === "false") button.click();
+            else node.querySelector<HTMLElement>("[role=group] .cp-file-btn")?.focus();
+          } else if (event.key === "ArrowLeft") {
+            if (node && button.getAttribute("aria-expanded") === "true") button.click();
+            else node?.parentElement?.closest<HTMLElement>(".cp-folder-node")?.querySelector<HTMLElement>(":scope > .cp-folder-row .cp-folder-button")?.focus();
+          }
+          return;
+        }
+        event.preventDefault();
+        const next = event.key === "Home" ? 0 : event.key === "End" ? controls.length - 1 : (current + (event.key === "ArrowDown" ? 1 : -1) + controls.length) % controls.length;
+        controls[next]?.focus();
+      }}>
+        {(activeProject.folders ?? []).filter((folder) => !folder.includes("/")).map((folder) => renderFolder(folder))}
+        {files.filter((file) => !(activeProject.folders ?? []).some((folder) => file.name.startsWith(`${folder}/`))).map((file) => <div key={file.id} className="cp-file-row" role="treeitem" aria-selected={activeFile.id === file.id}>
+          {renamingId === file.id ? <input type="text" value={renameValue} autoFocus onChange={(event) => setRenameValue(event.target.value)} onBlur={() => { const value = renameValue.trim(); if (value) updateProject((project) => ({ ...project, files: project.files.map((item) => item.id === file.id ? { ...item, name: value, lang: inferLang(value) } : item) })); setRenamingId(null); }} onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); if (event.key === "Escape") setRenamingId(null); }} /> : <button type="button" draggable onDragStart={(event) => { event.dataTransfer.setData("application/x-lycium-file", file.id); event.dataTransfer.effectAllowed = "move"; }} onClick={() => openFile(file.id)} onDoubleClick={() => { setRenamingId(file.id); setRenameValue(file.name); }} className={`cp-file-btn ${activeFile.id === file.id ? "is-active" : ""}`} title="Drag to move, double-click to rename"><FileIcon name={file.name} /><span>{file.name}{isFileDirty(file) ? " •" : ""}</span></button>}
+          {renderFileActions(file)}
+        </div>)}
+      </div>
+      <div className="cp-explorer-bottom"><span>{files.length} files · {activeProject.folders?.length ?? 0} folders</span><div><button type="button" onClick={() => setCollapsedFolders({})} title="Expand all folders">Expand all</button><button type="button" onClick={() => setCollapsedFolders(Object.fromEntries((activeProject.folders ?? []).map((folder) => [folder, true])))} title="Collapse all folders">Collapse all</button></div></div>
+    </aside>;
+
+    if (type === "editor") return <CodeStudioEditorGroup
+      instanceId={instanceId}
+      files={files}
+      initialFileId={activeFile.id}
+      navigation={editorNavigation}
+      onRegister={registerEditor}
+      onUnregister={unregisterEditor}
+      onFocus={focusEditor}
+      onActiveFileChange={selectEditorFile}
+      isDirty={isFileDirty}
+      renderEditor={(file, editorInstanceId, isActive) => renderEditor(file, editorInstanceId, isActive)}
+    />;
+
+    if (type === "preview") return <PreviewInactivityGuard visible={visible} onSuspend={suspendInactivePreview}><div className="cp-right-pane cp-dock-panel">
+      <PanelToolbar label="Preview controls" className="cp-preview-toolbar">
+        <span className={`cp-preview-state${previewStopped ? " is-stopped" : ""}`}><i aria-hidden="true" />{previewStopped ? "Stopped" : "Live"}</span>
+        <form className="cp-preview-path" onSubmit={(event) => { event.preventDefault(); navigatePreview(previewPath); }}><input className="cp-preview-location" aria-label="Preview path" value={previewPath} onChange={(event) => setPreviewPath(event.target.value)} onBlur={(event) => navigatePreview(event.target.value)} /></form>
+        <PanelIconButton label="Restart Preview" onClick={triggerRun}><RefreshCw size={14} /></PanelIconButton>
+        <PanelIconButton label="Stop Preview" onClick={() => setPreviewStopped(true)} disabled={previewStopped}><Square size={13} /></PanelIconButton>
+        <PanelOverflowMenu label="Preview tools and settings">
+          <button type="button" className="cs-panel-overflow-item" aria-pressed={inspectionMode} onClick={() => { const next = !inspectionMode; setInspectionMode(next); iframeRef.current?.contentWindow?.postMessage({ type: "lycium-inspect-mode", token: sessionToken, enabled: next }, "*"); }}><ScanSearch size={13} />{inspectionMode ? "Stop inspecting" : "Inspect element"}</button>
+          <button type="button" className="cs-panel-overflow-item" onClick={() => openWorkbenchPanel("network")}><Network size={13} />Network Inspector{networkEntries.length ? ` (${networkEntries.length})` : ""}</button>
+          <button type="button" className="cs-panel-overflow-item" onClick={() => setPreviewDark((dark) => !dark)}><Monitor size={13} />Switch to {previewDark ? "light" : "dark"} canvas</button>
+          <button type="button" className="cs-panel-overflow-item" onClick={openStandalonePreview}><ExternalLink size={13} />Open in new tab</button>
+          <button type="button" className="cs-panel-overflow-item" onClick={() => setPreviewFullscreen((fullscreen) => !fullscreen)}>{previewFullscreen ? <Minimize2 size={13} /> : <Maximize2 size={13} />}{previewFullscreen ? "Exit fullscreen" : "Fullscreen preview"}</button>
+        </PanelOverflowMenu>
+      </PanelToolbar>
+      <div className="cp-preview-wrap" style={{ background: previewDark ? "#101010" : "#e5e5e5" }}><iframe ref={iframeRef} key={runKey} title="Code Studio Preview" sandbox="allow-scripts" srcDoc={previewStopped ? "about:blank" : srcDoc} className="cp-iframe" style={{ width: viewport }} /></div>
+      {previewStopped && <div className="cp-preview-stopped"><span>Preview stopped · Run to resume</span><button type="button" className="cp-btn cp-btn-primary" onClick={triggerRun}><Play size={13} />Run preview</button></div>}
+    </div></PreviewInactivityGuard>;
+
+    if (type === "debug-console") return <CodeStudioDebugConsole entries={logs} clearOnRun={clearOnRun} onClearOnRunChange={setClearOnRun} onClear={() => setLogs([])} onOpenLocation={openConsoleLocation} onCommand={submitDebugCommand} />;
+
+    if (type === "build-output") return <CodeStudioBuildOutput entries={buildOutput} buildState={buildState} onClear={() => setBuildOutput([])} onOpenLocation={(entry) => openConsoleLocation({ ...entry, level: "error" })} />;
+
+    if (type === "problems") return <CodeStudioProblemsPanel problems={problems} serviceError={languageServiceError} />;
+
+    if (type === "network") return <CodeStudioNetworkPanel entries={networkEntries} onClear={() => setNetworkEntries([])} />;
+
+    if (type === "dom-inspector") return <section className="cp-inspection-result cp-dock-panel" aria-label="DOM Inspector"><header><strong>DOM Inspector</strong><button type="button" className="cp-btn" onClick={() => setInspectionResult(null)}>Clear result</button></header>
+      <p>Choose Inspect in the Preview panel, then select an element. Inspection data stays in this browser.</p>{inspectionResult ? <pre>{JSON.stringify(inspectionResult, null, 2)}</pre> : <small>No element selected.</small>}
+    </section>;
+
+    if (type === "dependencies") return <section className="cp-dependencies cp-dock-panel" aria-label="Dependencies"><header><strong>Preview dependencies</strong><span>{activeProject.packages.length}</span></header>
+      <p>These packages are resolved by the preview import map. Package installation and arbitrary npm scripts are not available in this browser runtime.</p>
+      {activeProject.packages.map((pkg) => <div key={pkg}><code>{pkg}</code><button type="button" onClick={() => updateProject((project) => ({ ...project, packages: project.packages.filter((entry) => entry !== pkg) }))} aria-label={`Remove ${pkg}`}>Remove</button></div>)}
+      {addingPkg ? <form onSubmit={(event) => { event.preventDefault(); commitNewPkg(); }}><input autoFocus value={newPkgName} onChange={(event) => setNewPkgName(event.target.value)} onBlur={commitNewPkg} placeholder="package-name" aria-label="New package name" /></form> : <button type="button" onClick={() => { setAddingPkg(true); setNewPkgName(""); }}>+ Add package</button>}
+    </section>;
+
+    if (type === "history") return <section className="cp-history-panel cp-dock-panel" aria-label="Project History"><header><strong>Project History</strong><button type="button" className="cp-btn" onClick={() => { void saveSnapshot().catch(() => setSaveState("error")); }}>Save snapshot</button></header>
+      <p>Up to ten local snapshots are kept for this project. Restore creates a new working copy in the current editor.</p>
+      {snapshots.length ? snapshots.map((snapshot) => <article key={snapshot.id}><span>{new Date(snapshot.createdAt).toLocaleString()}</span><div><button type="button" onClick={() => setCompareSnapshotId((current) => current === snapshot.id ? null : snapshot.id)}>{compareSnapshotId === snapshot.id ? "Hide diff" : "Compare"}</button><button type="button" onClick={() => restoreSnapshot(snapshot)}>Restore</button></div>{compareSnapshotId === snapshot.id && <div className="cp-snapshot-diff">{snapshotDiff.length ? snapshotDiff.map((change) => <code key={change.name}>{change.kind}: {change.name}</code>) : <small>No file changes.</small>}</div>}</article>) : <small>No snapshots yet.</small>}
+    </section>;
+
+    if (type === "search") return <section className="cp-search-panel cp-dock-panel" aria-label="Project Search"><header><strong>Project Search</strong><label><input type="checkbox" checked={searchCaseSensitive} onChange={(event) => setSearchCaseSensitive(event.target.checked)} />Match case</label><label><input type="checkbox" checked={searchRegex} onChange={(event) => setSearchRegex(event.target.checked)} />Regex</label></header>
+      <input type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search all project files…" aria-label="Search all project files" /><div className="cp-search-replace"><input type="text" value={replaceQuery} onChange={(event) => setReplaceQuery(event.target.value)} placeholder="Replace with…" aria-label="Replace with" /><button type="button" disabled={!searchResults.length} onClick={replaceAllSearchResults}>Replace all</button></div>
+      <div className="cp-project-search-results" role="list" aria-live="polite">{searchResults.slice(0, 200).map((result) => <button type="button" role="listitem" key={`${result.file.id}-${result.from}`} onClick={() => openSearchResult(result)}><strong>{result.file.name}:{result.line}</strong><span>{result.snippet}</span></button>)}{searchQuery.trim() && !searchResults.length && <small>No matches</small>}</div>
+    </section>;
+
+    if (type === "settings") return <section className="cp-settings-panel cp-dock-panel" aria-label="Project Settings"><header><strong>Project Settings</strong></header>
+      <label><input type="checkbox" checked={autoRun} onChange={(event) => setAutoRun(event.target.checked)} /> Auto-run preview after edits</label><label><input type="checkbox" checked={wordWrap} onChange={(event) => setWordWrap(event.target.checked)} /> Word wrap</label>
+      <label>Editor theme <select value={editorTheme} onChange={(event) => setEditorTheme(event.target.value as "dark" | "light")}><option value="dark">Dark</option><option value="light">Light</option></select></label>
+      <label>Font size <select value={fontSize} onChange={(event) => setFontSize(Number(event.target.value))}>{[12, 13, 14, 16].map((size) => <option key={size} value={size}>{size}px</option>)}</select></label>
+      <label>Preview viewport <select value={viewport} onChange={(event) => setViewport(event.target.value as typeof viewport)}><option value="100%">Responsive</option><option value="768px">Tablet · 768px</option><option value="375px">Mobile · 375px</option></select></label>
+      <label><input type="checkbox" checked={Boolean(activeProject.tailwind)} onChange={(event) => updateProject((project) => ({ ...project, tailwind: event.target.checked }))} /> Tailwind CDN in preview</label>
+      <label>Entry file <select value={activeProject.entryFile ?? activeProject.files.find((file) => file.lang === "js")?.name ?? ""} onChange={(event) => updateProject((project) => ({ ...project, entryFile: event.target.value || undefined }))} disabled={!activeProject.files.some((file) => file.lang === "js")}>{activeProject.files.filter((file) => file.lang === "js" && !file.content.startsWith("data:")).map((file) => <option key={file.id} value={file.name}>{file.name}</option>)}</select></label>
+      <small>{CODE_STUDIO_CAPABILITIES.runtime} · {CODE_STUDIO_CAPABILITIES.security}</small>
+    </section>;
+
+    if (type === "terminal") return <CodeStudioTerminal project={activeProject} onProjectChange={(nextProject) => updateProject(() => nextProject)} />;
+
+    if (type === "diff-review") return <section className="cp-change-review-panel cp-dock-panel" aria-label="Change Review"><header><strong>{pendingReview ? `Review proposed changes (${pendingReview.changes.length})` : "Change Review"}</strong>{pendingReview && <button type="button" className="cp-btn" onClick={() => setPendingReview(null)}>Reject all</button>}</header>
+      {pendingReview ? <><nav>{pendingReview.changes.map((change, index) => <button type="button" key={change.path} className={`cp-btn ${reviewIndex === index ? "cp-btn-active" : ""}`} onClick={() => setReviewIndex(index)}>{change.path}</button>)}</nav>{pendingReview.changes[reviewIndex] && <><CodeStudioDiffReview before={pendingReview.changes[reviewIndex].before} after={pendingReview.changes[reviewIndex].after} /><footer><button type="button" className="cp-btn" onClick={() => { const next = pendingReview.changes.filter((_, index) => index !== reviewIndex); setReviewIndex(Math.min(reviewIndex, Math.max(0, next.length - 1))); setPendingReview(next.length ? { ...pendingReview, changes: next } : null); }}>Reject file</button><button type="button" className="cp-btn cp-btn-primary" onClick={() => { const proposal = pendingReview.changes[reviewIndex]; const project = projectsRef.current.find((item) => item.id === pendingReview.projectId); const current = project?.files.find((file) => file.name === proposal.path)?.content ?? ""; if (!project || current !== proposal.before) { window.alert("This file changed after the proposal was created. Ask the agent to review the latest version."); return; } setProjects((previous) => previous.map((item) => item.id !== pendingReview.projectId ? item : { ...item, files: item.files.some((file) => file.name === proposal.path) ? item.files.map((file) => file.name === proposal.path ? { ...file, content: proposal.after } : file) : [...item.files, { id: crypto.randomUUID(), name: proposal.path, lang: inferLang(proposal.path), content: proposal.after }] })); const next = pendingReview.changes.filter((_, index) => index !== reviewIndex); setReviewIndex(Math.min(reviewIndex, Math.max(0, next.length - 1))); setPendingReview(next.length ? { ...pendingReview, changes: next } : null); }}>Accept file</button></footer></>}</> : <p>No proposed changes waiting for review.</p>}
+    </section>;
+    return <section className="cp-empty-panel cp-dock-panel" aria-label="Workspace panel"><span>Panel is unavailable.</span><button type="button" onClick={onClose}>Close</button></section>;
+  };
 
   return (
     <div className="cp-ide">
@@ -1095,7 +1274,7 @@ export function CodePlaygroundUtility() {
 
       <div className="cp-toolbar">
         <div className="cp-toolbar-group">
-          <button type="button" onClick={() => setShowExplorer((s) => !s)} className={`cp-icon-btn ${showExplorer ? "is-active" : ""}`} title="Toggle Explorer" aria-label="Toggle Explorer">
+          <button type="button" onClick={() => openWorkbenchPanel("explorer")} className="cp-icon-btn" title="Open Explorer" aria-label="Open Explorer">
             <PanelLeft size={15} />
           </button>
           <select value={activeProject.id} onChange={(e) => { setActiveProjectId(e.target.value); const np = projects.find((p) => p.id === e.target.value); if (np?.files[0]) setActiveFileId(np.files[0].id); }} className="cp-select" aria-label="Select project">
@@ -1115,10 +1294,10 @@ export function CodePlaygroundUtility() {
             <button type="button" onClick={() => setViewport("768px")} className={`cp-icon-btn ${viewport === "768px" ? "is-active" : ""}`} title="Tablet"><Tablet size={14} /></button>
             <button type="button" onClick={() => setViewport("375px")} className={`cp-icon-btn ${viewport === "375px" ? "is-active" : ""}`} title="Mobile"><Smartphone size={14} /></button>
           </div>
-          <button type="button" onClick={() => setShowSettings((s) => !s)} className={`cp-icon-btn ${showSettings ? "is-active" : ""}`} title="Editor Settings" aria-label="Editor Settings">
+          <button type="button" onClick={() => openWorkbenchPanel("settings")} className="cp-icon-btn" title="Project Settings" aria-label="Project Settings">
             <Settings size={15} />
           </button>
-          <button type="button" onClick={() => setShowProblems((visible) => !visible)} className={`cp-icon-btn ${showProblems ? "is-active" : ""}`} title="Problems" aria-label="Toggle Problems panel"><Bug size={15} /></button>
+          <button type="button" onClick={() => openWorkbenchPanel("problems")} className="cp-icon-btn" title="Problems" aria-label="Open Problems panel"><Bug size={15} /></button>
           <button type="button" onClick={() => { void window.lyciumCodeStudio?.createLectureDemo().catch((error: unknown) => setLectureDemoStatus(error instanceof Error ? error.message : "Could not create a lecture demo.")); }} className="cp-btn" title="Save project versions as a Slideshow-ready interactive code demonstration">Lecture demo</button>
           <button type="button" onClick={() => setShowCapabilities((visible) => !visible)} className={`cp-btn ${showCapabilities ? "cp-btn-active" : ""}`} title="Show the supported language, runtime, and security manifest">Runtime</button>
           <button type="button" onClick={requestFormat} className="cp-icon-btn" title={formatStatus || "Format current file (Ctrl/Cmd+Shift+F)"} aria-label="Format current file" disabled={!activeFile || activeFile.content.startsWith("data:")}>
@@ -1163,19 +1342,6 @@ export function CodePlaygroundUtility() {
         </div>
       )}
 
-      {showSettings && (
-        <div className="cp-toolbar" style={{ background: "#121212", padding: "6px 12px" }}>
-          <div className="cp-toolbar-group">
-            <label className="cp-autorun"><input type="checkbox" checked={autoRun} onChange={(e) => setAutoRun(e.target.checked)} />Auto-run</label>
-            <label className="cp-autorun"><input type="checkbox" checked={wordWrap} onChange={(e) => setWordWrap(e.target.checked)} />Word Wrap</label>
-            <label className="cp-autorun">Theme:<select value={editorTheme} onChange={(event) => setEditorTheme(event.target.value as "dark" | "light")} className="cp-select"><option value="dark">Dark</option><option value="light">Light</option></select></label>
-            <label className="cp-autorun">Font:<select value={fontSize} onChange={(e) => setFontSize(Number(e.target.value))} className="cp-select">{[12, 13, 14, 16].map((sz) => <option key={sz} value={sz}>{sz}px</option>)}</select></label>
-            <label className="cp-autorun">Entry file:<select value={activeProject.entryFile ?? activeProject.files.find((file) => file.lang === "js")?.name ?? ""} onChange={(event) => updateProject((project) => ({ ...project, entryFile: event.target.value || undefined }))} className="cp-select" disabled={!activeProject.files.some((file) => file.lang === "js")}>{activeProject.files.filter((file) => file.lang === "js" && !file.content.startsWith("data:")).map((file) => <option key={file.id} value={file.name}>{file.name}</option>)}</select></label>
-          </div>
-          <button type="button" onClick={() => setShowSettings(false)} className="cp-btn">Close</button>
-        </div>
-      )}
-
       {showCapabilities && <section className="cp-capability-panel" aria-label="Runtime capabilities">
         <header><strong>Runtime capabilities</strong><button type="button" className="cp-btn" onClick={() => setShowCapabilities(false)}>Close</button></header>
         <div><p><b>Runtime</b><span>{CODE_STUDIO_CAPABILITIES.runtime}</span></p><p><b>Browser runtime</b><span>{CODE_STUDIO_CAPABILITIES.languages.browserRuntime.join(" · ")}</span></p><p><b>Transformed</b><span>{CODE_STUDIO_CAPABILITIES.languages.transformed.join(" · ")}</span></p><p><b>Editor only</b><span>{CODE_STUDIO_CAPABILITIES.languages.editorOnly.join(" · ")}</span></p><p><b>Frameworks</b><span>{CODE_STUDIO_CAPABILITIES.frameworks.join(" · ")}</span></p><p><b>Compilation</b><span>{CODE_STUDIO_CAPABILITIES.compilation}</span></p><p><b>Project intelligence</b><span>{CODE_STUDIO_CAPABILITIES.projectIntelligence}</span></p><p><b>Agent interface</b><span>{CODE_STUDIO_CAPABILITIES.agentInterface}</span></p><p><b>Browser APIs</b><span>{CODE_STUDIO_CAPABILITIES.browserApis.join(" · ")}</span></p><p><b>Security</b><span>{CODE_STUDIO_CAPABILITIES.security}</span></p><p><b>Limits</b><span>{CODE_STUDIO_CAPABILITIES.limitations.join(" · ")}</span></p></div>
@@ -1183,304 +1349,24 @@ export function CodePlaygroundUtility() {
 
       {lectureDemoStatus && <div className="cp-status-toast" role="status"><span>{lectureDemoStatus}</span><button type="button" onClick={() => setLectureDemoStatus("")} aria-label="Dismiss status">×</button></div>}
 
-      {pendingReview && <section className="cp-agent-review" aria-label="Review agent changes">
-        <header><strong>Review proposed changes ({pendingReview.changes.length})</strong><button type="button" className="cp-btn" onClick={() => setPendingReview(null)}>Reject all</button></header>
-        <nav>{pendingReview.changes.map((change, index) => <button type="button" key={change.path} className={`cp-btn ${reviewIndex === index ? "cp-btn-active" : ""}`} onClick={() => setReviewIndex(index)}>{change.path}</button>)}</nav>
-        {pendingReview.changes[reviewIndex] && <><CodeStudioDiffReview before={pendingReview.changes[reviewIndex].before} after={pendingReview.changes[reviewIndex].after} /><footer><button type="button" className="cp-btn" onClick={() => { const next = pendingReview.changes.filter((_, index) => index !== reviewIndex); setReviewIndex(Math.min(reviewIndex, Math.max(0, next.length - 1))); setPendingReview(next.length ? { ...pendingReview, changes: next } : null); }}>Reject file</button><button type="button" className="cp-btn cp-btn-primary" onClick={() => {
-          const proposal = pendingReview.changes[reviewIndex];
-          const project = projectsRef.current.find((item) => item.id === pendingReview.projectId);
-          const current = project?.files.find((file) => file.name === proposal.path)?.content ?? "";
-          if (!project || current !== proposal.before) { window.alert("This file changed after the proposal was created. Ask the agent to review the latest version."); return; }
-          setProjects((previous) => previous.map((item) => item.id !== pendingReview.projectId ? item : { ...item, files: item.files.some((file) => file.name === proposal.path) ? item.files.map((file) => file.name === proposal.path ? { ...file, content: proposal.after } : file) : [...item.files, { id: crypto.randomUUID(), name: proposal.path, lang: inferLang(proposal.path), content: proposal.after }] }));
-          const nextChanges = pendingReview.changes.filter((_, index) => index !== reviewIndex);
-          setReviewIndex(Math.min(reviewIndex, Math.max(0, nextChanges.length - 1)));
-          setPendingReview(nextChanges.length ? { ...pendingReview, changes: nextChanges } : null);
-        }}>Accept file</button></footer></>}
-      </section>}
-
-      {showProblems && <section className="cp-problems-panel" aria-label="Problems">
-        <header><strong>Problems</strong><span>{syntaxDiagnostics.length + projectDiagnostics.length + typeDiagnostics.length + logs.filter((entry) => entry.level === "error").length} issue(s)</span><button type="button" className="cp-btn" onClick={() => setShowProblems(false)}>Close</button></header>
-        <div>{syntaxDiagnostics.map((diagnostic, index) => <button type="button" key={`syntax-${diagnostic.fileId}-${diagnostic.line}-${index}`} onClick={() => openSyntaxLocation(diagnostic)}><span>Syntax</span><code>{diagnostic.fileName}:{diagnostic.line}</code><small>{diagnostic.message}</small></button>)}
-          {projectDiagnostics.map((diagnostic, index) => <button type="button" key={`project-${diagnostic.fileId}-${diagnostic.line}-${index}`} onClick={() => openSyntaxLocation(diagnostic)}><span>Module</span><code>{diagnostic.fileName}:{diagnostic.line}</code><small>{diagnostic.message}</small></button>)}
-          {typeDiagnostics.map((diagnostic, index) => <button type="button" key={`type-${diagnostic.fileId}-${diagnostic.code}-${diagnostic.line}-${index}`} onClick={() => openSyntaxLocation(diagnostic)}><span>TypeScript {diagnostic.code}</span><code>{diagnostic.fileName}:{diagnostic.line}:{diagnostic.column}</code><small>{diagnostic.message}</small></button>)}
-          {logs.filter((entry) => entry.level === "error").map((entry, index) => <button type="button" key={`runtime-${entry.time}-${index}`} onClick={() => openConsoleLocation(entry)}><span>Runtime</span><code>{entry.fileName ? `${entry.fileName}:${entry.line ?? "?"}` : "Preview"}</code><small>{entry.text}</small></button>)}
-          {languageServiceError && <small role="status">TypeScript service: {languageServiceError}</small>}
-          {!syntaxDiagnostics.length && !projectDiagnostics.length && !typeDiagnostics.length && !logs.some((entry) => entry.level === "error") && !languageServiceError && <small>No problems found.</small>}
-        </div>
-      </section>}
-
-      <div className="cp-mobile-tabs">
-        <button type="button" onClick={() => setMobilePane("editor")} className={`cp-btn ${mobilePane === "editor" ? "cp-btn-active" : ""}`}>Editor</button>
-        <button type="button" onClick={() => setMobilePane("preview")} className={`cp-btn ${mobilePane === "preview" ? "cp-btn-active" : ""}`}>Preview &amp; Console</button>
-      </div>
-
-      <div ref={workspaceRef} className="cp-workspace" style={{ gridTemplateColumns: showExplorer ? `190px minmax(0, ${editorPct}fr) 4px minmax(0, ${100 - editorPct}fr)` : `minmax(0, ${editorPct}fr) 4px minmax(0, ${100 - editorPct}fr)`, userSelect: dragging ? "none" : undefined }}>
-        {showExplorer && (
-          <aside className="cp-explorer" onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); const fileId = event.dataTransfer.getData("application/x-lycium-file"); const sourceFolder = event.dataTransfer.getData("application/x-lycium-folder"); if (fileId) moveFileToFolder(fileId, ""); else if (sourceFolder) moveFolderToFolder(sourceFolder, ""); }}>
-            <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "2px 4px 6px" }}>
-              <span className="cp-explorer-title" style={{ padding: 0 }}>Explorer</span>
-              <button type="button" onClick={() => setShowSearch((value) => !value)} className={`cp-icon-btn ${showSearch ? "is-active" : ""}`} title="Search files (Ctrl/Cmd+Shift+F)" aria-label="Search files"><Search size={13} /></button>
-              <button type="button" onClick={() => setShowAddMenu((m) => !m)} className="cp-icon-btn" title="New File or Folder" style={{ padding: "2px" }}><Plus size={13} /></button>
-              {showAddMenu && (
-                <div style={{ position: "absolute", right: 4, top: "24px", zIndex: 20, background: "#1c1c1c", border: "1px solid #303030", borderRadius: "6px", padding: "4px", display: "flex", flexDirection: "column", minWidth: "110px", boxShadow: "0 8px 20px rgba(0,0,0,0.45)" }}>
-                  <button type="button" onClick={() => { setShowAddMenu(false); setCreatingFile(true); setNewFileName(""); }} className="cp-file-btn" style={{ padding: "5px 8px" }}>New File</button>
-                  <button type="button" onClick={() => { setShowAddMenu(false); setCreatingFolder(true); setNewFolderName(""); }} className="cp-file-btn" style={{ padding: "5px 8px" }}>New Folder</button>
-                  <button type="button" onClick={() => { setShowAddMenu(false); fileUploadRef.current?.click(); }} className="cp-file-btn" style={{ padding: "5px 8px" }}><Upload size={13} />Upload Files</button>
-                  <button type="button" onClick={() => { setShowAddMenu(false); folderUploadRef.current?.click(); }} className="cp-file-btn" style={{ padding: "5px 8px" }}><Folder size={13} />Upload Folder</button>
-                  <button type="button" onClick={() => { setShowAddMenu(false); archiveUploadRef.current?.click(); }} className="cp-file-btn" style={{ padding: "5px 8px" }}><FolderDown size={13} />Import ZIP</button>
-                </div>
-              )}
-            </div>
-            {showSearch && <section className="cp-project-search" aria-label="Search project files">
-              <input autoFocus type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search files…" aria-label="Search project files" />
-              <div className="cp-search-options">
-                <label><input type="checkbox" checked={searchCaseSensitive} onChange={(event) => setSearchCaseSensitive(event.target.checked)} />Match case</label>
-                <label><input type="checkbox" checked={searchRegex} onChange={(event) => setSearchRegex(event.target.checked)} />Regex</label>
-              </div>
-              <div className="cp-search-replace"><input type="text" value={replaceQuery} onChange={(event) => setReplaceQuery(event.target.value)} placeholder="Replace with…" aria-label="Replace with" /><button type="button" disabled={!searchResults.length} onClick={replaceAllSearchResults}>Replace all</button></div>
-              <div className="cp-project-search-results" role="list" aria-live="polite">
-                {searchQuery.trim() && <small>{searchResults.length} {searchResults.length === 1 ? "match" : "matches"}</small>}
-                {searchResults.slice(0, 100).map((result) => <button type="button" role="listitem" key={`${result.file.id}-${result.from}`} onClick={() => openSearchResult(result)}>
-                  <strong>{result.file.name}:{result.line}</strong><span>{result.snippet}</span>
-                </button>)}
-                {searchQuery.trim() && searchResults.length === 0 && <small>No matches</small>}
-              </div>
-            </section>}
-            <input ref={fileUploadRef} hidden type="file" multiple onChange={(event) => { void uploadFiles(event.currentTarget.files); event.currentTarget.value = ""; }} />
-            <input ref={(node) => { folderUploadRef.current = node; node?.setAttribute("webkitdirectory", ""); }} hidden type="file" multiple onChange={(event) => { void uploadFiles(event.currentTarget.files); event.currentTarget.value = ""; }} />
-            <input ref={archiveUploadRef} hidden type="file" accept=".zip,application/zip" onChange={(event) => { void importArchive(event.currentTarget.files?.[0]).catch(() => window.alert("The ZIP archive could not be imported.")); event.currentTarget.value = ""; }} />
-            {creatingFolder && (
-              <input
-                type="text"
-                autoFocus
-                placeholder="src"
-                value={newFolderName}
-                onChange={(e) => setNewFolderName(e.target.value)}
-                onBlur={commitNewFolder}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") commitNewFolder();
-                  if (e.key === "Escape") { setCreatingFolder(false); setNewFolderName(""); }
-                }}
-                style={{ width: "100%", marginBottom: "4px", background: "#1c1c1c", color: "#fff", border: "1px solid #3b82f6", borderRadius: "4px", padding: "4px 8px", fontSize: "12px", fontFamily: "ui-monospace, monospace", outline: "none" }}
-              />
-            )}
-            {creatingFile && (
-              <input
-                type="text"
-                autoFocus
-                placeholder="src/utils.js"
-                value={newFileName}
-                onChange={(e) => setNewFileName(e.target.value)}
-                onBlur={commitNewFile}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") commitNewFile();
-                  if (e.key === "Escape") { setCreatingFile(false); setNewFileName(""); }
-                }}
-                style={{ width: "100%", marginBottom: "4px", background: "#1c1c1c", color: "#fff", border: "1px solid #3b82f6", borderRadius: "4px", padding: "4px 8px", fontSize: "12px", fontFamily: "ui-monospace, monospace", outline: "none" }}
-              />
-            )}
-            {(activeProject.folders ?? []).filter((folder) => !folder.includes("/")).map((folder) => renderFolder(folder))}
-            {files.filter((f) => !(activeProject.folders ?? []).some((folder) => f.name.startsWith(`${folder}/`))).map((f) => (
-              <div key={f.id} style={{ display: "flex", alignItems: "center", gap: "2px" }}>
-                {renamingId === f.id ? (
-                  <input type="text" value={renameValue} autoFocus onChange={(e) => setRenameValue(e.target.value)} onBlur={() => { const t = renameValue.trim(); if (t) updateProject((p) => ({ ...p, files: p.files.map((x) => (x.id === f.id ? { ...x, name: t, lang: inferLang(t) } : x)) })); setRenamingId(null); }} onKeyDown={(e) => { if (e.key === "Enter") (e.currentTarget as HTMLInputElement).blur(); if (e.key === "Escape") setRenamingId(null); }} style={{ flex: 1, minWidth: 0, background: "#1c1c1c", color: "#fff", border: "1px solid #3b82f6", borderRadius: "4px", padding: "4px 6px", fontSize: "12px" }} />
-                ) : (
-                  <button type="button" draggable onDragStart={(event) => { event.dataTransfer.setData("application/x-lycium-file", f.id); event.dataTransfer.effectAllowed = "move"; }} onClick={() => openFile(f.id)} onDoubleClick={() => { setRenamingId(f.id); setRenameValue(f.name); }} className={`cp-file-btn ${activeFile.id === f.id ? "is-active" : ""}`} style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}>
-                    <FileIcon name={f.name} />
-                    <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{f.name}</span>
-                  </button>
-                )}
-                <button type="button" onClick={() => duplicateFile(f)} className="cp-file-remove" aria-label={`Duplicate ${f.name}`} title={`Duplicate ${f.name}`}><Copy size={12} /></button>
-                <button type="button" onClick={() => downloadFile(f)} className="cp-file-remove" aria-label={`Download ${f.name}`} title={`Download ${f.name}`}><Download size={13} /></button>
-                {files.length > 1 && <button type="button" onClick={() => removeFile(f.id)} className="cp-file-remove" aria-label={`Delete ${f.name}`}>×</button>}
-              </div>
-            ))}
-
-            <button type="button" onClick={() => setShowPackages((p) => !p)} className="cp-explorer-title" style={{ marginTop: "14px", background: "transparent", border: "none", textAlign: "left", cursor: "pointer" }}>
-              {showPackages ? "▾" : "▸"} Packages ({activeProject.packages.length})
-            </button>
-            {showPackages && (
-              <>
-                {activeProject.packages.map((pkg) => (
-                  <div key={pkg} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "2px 8px", fontSize: "11px", color: "#a3a3a3" }}>
-                    <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{pkg}</span>
-                    <button type="button" onClick={() => updateProject((p) => ({ ...p, packages: p.packages.filter((x) => x !== pkg) }))} style={{ background: "transparent", border: "none", color: "#737373", cursor: "pointer" }}>×</button>
-                  </div>
-                ))}
-                {addingPkg ? (
-                  <input
-                    type="text"
-                    autoFocus
-                    placeholder="canvas-confetti"
-                    value={newPkgName}
-                    onChange={(e) => setNewPkgName(e.target.value)}
-                    onBlur={commitNewPkg}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") commitNewPkg();
-                      if (e.key === "Escape") { setAddingPkg(false); setNewPkgName(""); }
-                    }}
-                    style={{ width: "100%", marginTop: "4px", background: "#1c1c1c", color: "#fff", border: "1px solid #3b82f6", borderRadius: "4px", padding: "4px 8px", fontSize: "11px", fontFamily: "ui-monospace, monospace", outline: "none" }}
-                  />
-                ) : (
-                  <button type="button" onClick={() => { setAddingPkg(true); setNewPkgName(""); }} className="cp-file-btn" style={{ color: "#737373", fontSize: "11px" }}>+ Add package</button>
-                )}
-              </>
-            )}
-          </aside>
-        )}
-
-        <div className={`cp-editor-pane ${mobilePane !== "editor" ? "cp-is-hidden-mobile" : ""}`}>
-          <div className="cp-tabs-bar">
-            {files.filter((f) => openFileIds.includes(f.id)).map((f) => (
-              <div key={f.id} className={`cp-tab ${activeFile.id === f.id ? "is-active" : ""}`} style={{ paddingRight: "6px" }}>
-                <button type="button" onClick={() => setActiveFileId(f.id)} style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: "transparent", border: "none", color: "inherit", font: "inherit", cursor: "pointer", padding: 0 }}>
-                  <FileIcon name={f.name} />
-                  <span>{f.name}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => closeTab(f.id)}
-                  title={`Close ${f.name}`}
-                  style={{ background: "transparent", border: "none", color: "#737373", cursor: "pointer", padding: "0 2px", fontSize: "13px", lineHeight: 1 }}
-                >
-                  ×
-                </button>
-              </div>
-            ))}
-            <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 5, padding: "0 6px" }}>
-              <button type="button" className="cp-btn" onClick={() => setSplitEditorFileId((current) => current ? null : files.find((file) => file.id !== activeFile.id && !file.content.startsWith("data:"))?.id ?? null)} aria-pressed={Boolean(splitEditorFileId)}>Split editor</button>
-              {splitEditorFile && <select className="cp-select" aria-label="File in split editor" value={splitEditorFile.id} onChange={(event) => setSplitEditorFileId(event.target.value)}>{files.filter((file) => !file.content.startsWith("data:")).map((file) => <option key={file.id} value={file.id}>{file.name}</option>)}</select>}
-            </div>
-          </div>
-          {openFileIds.length === 0 ? (
-            <div style={{ flex: 1, display: "grid", placeItems: "center", color: "#525252", fontSize: "13px" }}>
-              Select a file from Explorer to start editing
-            </div>
-          ) : (
-            <div className={`cp-editor-body${splitEditorFile ? " cp-editor-body-split" : ""}`}>
-              <div className="cp-editor-surface">{renderEditor(activeFile, "primary")}</div>
-              {splitEditorFile && <><div className="cp-editor-divider" /><div className="cp-editor-surface">{renderEditor(splitEditorFile, "split")}</div></>}
-            </div>
-          )}
-        </div>
-
-        <div role="separator" aria-label="Resize editor and preview" aria-orientation="vertical" aria-valuemin={25} aria-valuemax={75} aria-valuenow={Math.round(editorPct)} tabIndex={0} onKeyDown={(event) => {
-          if (event.key === "ArrowLeft" || event.key === "ArrowDown") { event.preventDefault(); setEditorPct((value) => Math.max(25, value - 3)); }
-          else if (event.key === "ArrowRight" || event.key === "ArrowUp") { event.preventDefault(); setEditorPct((value) => Math.min(75, value + 3)); }
-          else if (event.key === "Home") { event.preventDefault(); setEditorPct(25); }
-          else if (event.key === "End") { event.preventDefault(); setEditorPct(75); }
-        }} onMouseDown={() => setDragging(true)} className={`cp-resizer ${dragging ? "is-dragging" : ""}`} />
-
-        <div
-          className={`cp-right-pane ${mobilePane !== "preview" ? "cp-is-hidden-mobile" : ""}`}
-          style={previewFullscreen ? { position: "fixed", inset: 0, zIndex: 50 } : undefined}
-        >
-          <div className="cp-pane-header">
-            <span>Preview · <span style={{ color: previewStopped ? "#a3a3a3" : "#22c55e" }}>{previewStopped ? "● Stopped" : "● Live"}</span></span>
-            <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-              <form onSubmit={(event) => { event.preventDefault(); navigatePreview(previewPath); }}><input className="cp-preview-location" aria-label="Preview path" value={previewPath} onChange={(event) => setPreviewPath(event.target.value)} onBlur={(event) => navigatePreview(event.target.value)} /></form>
-              <button type="button" onClick={triggerRun} className="cp-icon-btn" title="Refresh Preview"><RefreshCw size={13} /></button>
-              <button type="button" onClick={() => setPreviewStopped(true)} className="cp-icon-btn" title="Stop Preview" aria-label="Stop Preview" disabled={previewStopped}><Square size={13} /></button>
-              <button type="button" onClick={() => setPreviewDark((d) => !d)} className="cp-btn" style={{ padding: "2px 6px", fontSize: "11px" }}>{previewDark ? "Dark" : "Light"}</button>
-              <button type="button" onClick={() => { const next = !inspectionMode; setInspectionMode(next); iframeRef.current?.contentWindow?.postMessage({ type: "lycium-inspect-mode", token: sessionToken, enabled: next }, "*"); }} className={`cp-btn ${inspectionMode ? "cp-btn-active" : ""}`} title="Click an element to inspect its DOM and computed styles">Inspect</button>
-              <button type="button" onClick={() => setShowNetwork((value) => !value)} className={`cp-btn ${showNetwork ? "cp-btn-active" : ""}`} title="Inspect preview network requests">Network {networkEntries.length ? `(${networkEntries.length})` : ""}</button>
-              <button type="button" onClick={openStandalonePreview} className="cp-icon-btn" title="Open isolated preview in a new tab" aria-label="Open preview in a new tab"><ExternalLink size={13} /></button>
-              <button type="button" onClick={() => setPreviewFullscreen((f) => !f)} className="cp-icon-btn" title={previewFullscreen ? "Exit Fullscreen" : "Fullscreen Preview"}>
-                {previewFullscreen ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
-              </button>
-            </div>
-          </div>
-          <div className="cp-preview-wrap" style={{ background: previewDark ? "#101010" : "#e5e5e5" }}>
-            <iframe ref={iframeRef} key={runKey} title="Code Sandbox Preview" sandbox="allow-scripts" srcDoc={previewStopped ? "about:blank" : srcDoc} style={{ width: viewport }} className="cp-iframe" />
-          </div>
-          {inspectionResult && <section className="cp-inspection-result" aria-label="Inspected element"><header><strong>Element inspection</strong><button type="button" className="cp-btn" onClick={() => setInspectionResult(null)}>Clear</button></header><pre>{JSON.stringify(inspectionResult, null, 2)}</pre></section>}
-          {showNetwork && <section className="cp-network-panel" aria-label="Network requests"><header><strong>Requests ({networkEntries.length})</strong><button type="button" className="cp-btn" onClick={() => setNetworkEntries([])}>Clear</button></header><div>{networkEntries.length ? networkEntries.slice().reverse().map((request, index) => <article key={`${request.time}-${index}`}><span className={request.error ? "is-error" : ""}>{request.status ?? (request.error ? "ERR" : "…")}</span><code>{request.method}</code><code title={request.url}>{request.url}</code><small>{request.durationMs} ms{request.contentType ? ` · ${request.contentType}` : ""}{request.error ? ` · ${request.error}` : ""}</small></article>) : <small>No requests captured.</small>}</div></section>}
-          {!consoleCollapsed && (
-            <div
-              role="separator"
-              tabIndex={0}
-              aria-label="Resize console"
-              aria-orientation="horizontal"
-              aria-valuemin={80}
-              aria-valuemax={360}
-              aria-valuenow={consoleHeight}
-              onKeyDown={(event) => {
-                if (event.key === "ArrowUp" || event.key === "ArrowRight") { event.preventDefault(); setConsoleHeight((height) => Math.min(360, height + 20)); }
-                else if (event.key === "ArrowDown" || event.key === "ArrowLeft") { event.preventDefault(); setConsoleHeight((height) => Math.max(80, height - 20)); }
-                else if (event.key === "Home") { event.preventDefault(); setConsoleHeight(80); }
-                else if (event.key === "End") { event.preventDefault(); setConsoleHeight(360); }
-              }}
-              onMouseDown={() => setDraggingConsole(true)}
-              style={{ height: "4px", cursor: "row-resize", background: draggingConsole ? "#3b82f6" : "#262626" }}
-            />
-          )}
-          <div className="cp-console" style={{ height: consoleCollapsed ? "34px" : `${consoleHeight}px` }}>
-            <div className="cp-console-head">
-              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                <span>Console ({visibleLogs.length})</span>
-                {!consoleCollapsed && (["all", "log", "error"] as const).map((lvl) => <button key={lvl} type="button" onClick={() => setLogFilter(lvl)} className={`cp-btn ${logFilter === lvl ? "cp-btn-active" : ""}`} style={{ padding: "1px 6px", fontSize: "11px" }}>{lvl}</button>)}
-              </div>
-              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                {!consoleCollapsed && <><label className="cp-autorun" style={{ fontSize: "11px" }}><input type="checkbox" checked={clearOnRun} onChange={(e) => setClearOnRun(e.target.checked)} />Clear on run</label><button type="button" onClick={() => setLogs([])} className="cp-btn" style={{ padding: "2px 8px" }}>Clear</button></>}
-                <button type="button" onClick={() => setConsoleCollapsed((c) => !c)} className="cp-btn" style={{ padding: "2px 8px" }}>{consoleCollapsed ? "Expand" : "Minimize"}</button>
-              </div>
-            </div>
-            {!consoleCollapsed && (
-              <>
-                <div className="cp-console-logs">
-                  {visibleLogs.length === 0 ? <div style={{ color: "#525252" }}>No console output yet.</div> : visibleLogs.map((l, i) => <div key={i} style={{ color: l.level === "error" ? "#f87171" : l.level === "warn" ? "#fbbf24" : "#e5e5e5" }}><span style={{ color: "#525252" }}>[{l.time}]</span> {l.line ? `[L${l.line}] ` : ""}&gt; {l.fileName ? <button type="button" onClick={() => openConsoleLocation(l)} className="cp-console-source">{l.fileName}</button> : null} {l.text}</div>)}
-                  <div ref={consoleEndRef} />
-                </div>
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    const raw = replInput.trim();
-                    if (!raw) return;
-                    setReplHistory((h) => [raw, ...h.slice(0, 29)]);
-                    setReplIdx(-1);
-                    const time = new Date().toLocaleTimeString([], { hour12: false });
-                    if (raw === "clear") {
-                      setLogs([]);
-                    } else if (raw === "help") {
-                      setLogs((prev) => [...prev, { level: "log", time, text: "Commands: clear, files, run, help — or any JS expression" }]);
-                    } else if (raw === "files") {
-                      setLogs((prev) => [...prev, { level: "log", time, text: files.map((f) => f.name).join("  ") }]);
-                    } else if (raw === "run") {
-                      triggerRun();
-                    } else {
-                      iframeRef.current?.contentWindow?.postMessage({ type: "lycium-repl", token: sessionToken, code: raw }, "*");
-                    }
-                    setReplInput("");
-                  }}
-                  style={{ display: "flex", gap: "6px", borderTop: "1px solid #262626", paddingTop: "4px", marginTop: "4px" }}
-                >
-                  <span style={{ color: "#3b82f6" }}>&gt;</span>
-                  <input
-                    type="text"
-                    value={replInput}
-                    onChange={(e) => setReplInput(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "ArrowUp" && replHistory.length > 0) {
-                        e.preventDefault();
-                        const next = Math.min(replHistory.length - 1, replIdx + 1);
-                        setReplIdx(next);
-                        setReplInput(replHistory[next]);
-                      } else if (e.key === "ArrowDown") {
-                        e.preventDefault();
-                        const next = replIdx - 1;
-                        setReplIdx(next);
-                        setReplInput(next >= 0 ? replHistory[next] : "");
-                      }
-                    }}
-                    placeholder="JS or command (help, clear, files, run)..."
-                    style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: "#e5e5e5", fontSize: "12px", fontFamily: "inherit" }}
-                  />
-                </form>
-              </>
-            )}
-          </div>
-        </div>
-      </div>
+      <DockableWorkbench
+        key={activeProject.id}
+        id="code-studio"
+        layoutStorageKey={`lycium.code-studio.workbench.v1:${activeProject.id}`}
+        definitions={CODE_STUDIO_PANEL_DEFINITIONS}
+        presets={CODE_STUDIO_WORKBENCH_PRESETS}
+        defaultPresetId={DEFAULT_CODE_STUDIO_WORKBENCH_PRESET}
+        popoutUrl={browserPathForRoute("/popout.html")}
+        renderPanel={renderWorkbenchPanel}
+        onActivePanelChange={handleActiveWorkbenchPanelChange}
+        activityItems={[
+          { type: "explorer", label: "Files", icon: <Folder size={15} /> },
+          { type: "search", label: "Search", icon: <Search size={15} /> },
+          { type: "dependencies", label: "Packages", icon: <FolderDown size={15} /> },
+          { type: "history", label: "History", icon: <History size={15} /> },
+          { type: "terminal", label: "Terminal", icon: <Square size={15} /> },
+        ]}
+      />
 
       <footer className="cp-statusbar">
         <span>Local project · {saveState === "saving" ? "Saving…" : saveState === "error" ? "Save failed" : "Saved"}{formatStatus ? ` · ${formatStatus}` : ""}{errorCount > 0 ? ` · ${errorCount} error(s)` : ""}</span>

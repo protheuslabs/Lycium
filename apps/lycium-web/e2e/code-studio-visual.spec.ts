@@ -3,8 +3,10 @@ import { expect, test } from "@playwright/test";
 test("Code Studio workspace stays visually consistent", async ({ page }) => {
   test.skip(process.platform !== "darwin", "Visual baselines are pinned to the macOS runner to keep font rendering consistent.");
   test.setTimeout(120_000);
+  await page.clock.setFixedTime(new Date("2026-12-13T10:00:00.000Z"));
   await page.goto("/Lycium/utilities/code-playground");
   await page.getByRole("button", { name: /Interactive Counter/ }).click();
+  await page.mouse.move(0, 0);
   if ((page.viewportSize()?.width ?? 1280) < 900) {
     await expect(page.locator(".cp-ide")).toHaveScreenshot("code-studio-mobile-editor.png", { animations: "disabled", caret: "hide", maxDiffPixelRatio: 0.04, scale: "css" });
     await page.getByRole("button", { name: "Preview & Console" }).click();
@@ -37,10 +39,11 @@ test("Code Studio workspace stays visually consistent", async ({ page }) => {
       { path: "agent-preview.js", content: "console.info('agent-created-file');" },
     ]);
   });
-  await expect(page.getByRole("region", { name: "Review agent changes" })).toBeVisible();
+  const reviewPanel = page.locator(".cp-change-review-panel");
+  await expect(reviewPanel).toBeVisible();
   await expect(page.locator(".cp-diff-editor")).toBeVisible();
   await page.getByRole("button", { name: "Accept file" }).click();
-  await page.getByRole("region", { name: "Review agent changes" }).getByRole("button", { name: "agent-preview.js", exact: true }).click();
+  await reviewPanel.getByRole("button", { name: "agent-preview.js", exact: true }).click();
   await page.getByRole("button", { name: "Accept file" }).click();
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect(page.locator(".cp-iframe").contentFrame().getByRole("heading", { name: "Agent proposal" })).toBeVisible();
@@ -55,4 +58,27 @@ test("Code Studio workspace stays visually consistent", async ({ page }) => {
     const api = (window as Window & { lyciumCodeStudio?: { getNetworkRequests: () => { error?: string }[] } }).lyciumCodeStudio;
     return api?.getNetworkRequests().filter((entry) => entry.error).length ?? 0;
   })).toBeGreaterThan(0);
+});
+
+test("file action controls align to the row and own their hover highlight", async ({ page }) => {
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: /Interactive Counter/ }).click();
+
+  const row = page.locator(".cp-file-row").filter({ has: page.getByRole("button", { name: "styles.css", exact: true }) });
+  const fileButton = row.locator(".cp-file-btn");
+  const actionsButton = row.locator(".cp-file-actions-trigger");
+  const alignment = await row.evaluate((element) => {
+    const rowBox = element.getBoundingClientRect();
+    const buttonBox = element.querySelector(".cp-file-actions-trigger")!.getBoundingClientRect();
+    return Math.abs((rowBox.top + rowBox.height / 2) - (buttonBox.top + buttonBox.height / 2));
+  });
+  expect(alignment).toBeLessThanOrEqual(1);
+
+  await fileButton.hover();
+  await expect(fileButton).toHaveCSS("background-color", "rgb(29, 29, 29)");
+  await actionsButton.hover();
+  await expect(actionsButton).toHaveCSS("background-color", "rgb(48, 54, 64)");
+  await expect(row).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await actionsButton.click();
+  await expect(page.getByRole("group", { name: "Actions for styles.css" })).toContainText("Download");
 });
