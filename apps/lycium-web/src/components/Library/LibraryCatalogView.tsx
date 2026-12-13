@@ -1,5 +1,7 @@
 "use client";
 
+import { LibraryCatalogNavigation } from "./LibraryCatalogNavigation";
+
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Bookmark, BookOpen, ExternalLink, Heart, Info, LayoutGrid, List, Search, Trash2 } from "lucide-react";
 import type { LibraryContentNode, LibraryEdition, LibraryPublication } from "@lycium/contracts";
@@ -164,6 +166,7 @@ export function LibraryCatalogView({
   return (
     <main id="main-content" className="library-catalog">
       <div className="library-catalog-inner">
+        <LibraryCatalogNavigation publications={publications} selectedSubject={selectedSubject} onSelectSubject={onSelectSubject}/>
         <header className="library-catalog-heading">
           <div>
             <span className="library-eyebrow">LYCIUM LIBRARY</span>
