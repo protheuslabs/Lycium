@@ -19,8 +19,11 @@ jobs:
         with:
           node-version: 24
 
-      - name: Check code file size limits
+      - name: Audit source size policy (soft warnings are non-blocking)
         run: node scripts/check-loc.mjs
+
+      - name: Test source size policy
+        run: pnpm test:loc-policy
 
   web-and-contracts:
     runs-on: ubuntu-24.04
