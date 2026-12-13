@@ -4,7 +4,9 @@
 
 The already prepared, rights-cleared import batch contains three publications, three editions, three content nodes, and three local PDF assets totaling 8,730,611 bytes. The batch remains within the previously authorized 25,000,000-byte additional-storage cap. Its existing local importer dry-run passed.
 
-No production import was run in this follow-up. The import workflow is main-only, and PR #14 still has failed `code-size` and `web-and-contracts` checks. PRs #5 and #13 contain overlapping CI repairs; they were not duplicated or bypassed. No publication count or storage delta is claimed as newly verified here. The previously reported production total was 63 publications; 66 remains the expected total only if all three new records import successfully.
+No production import was run in this follow-up. A read-only query of the connected production Supabase project confirms 63 published publications and six objects in `library-public` totaling 42,589,601 bytes. The 8,730,611-byte batch projects to 51,320,212 bytes total, leaving 16,269,389 bytes of the authorized 25 MB additional-storage budget. The actual post-import count remains unmeasured; 66 is the expected total only if all three new records import successfully.
+
+The import workflow is main-only, and PR #14 still has failed `code-size` and `web-and-contracts` checks. PRs #5 and #13 contain overlapping CI repairs; they were not duplicated or bypassed. Therefore no production writes or post-import storage delta have occurred.
 
 The managed import workflow now has a pre-upload projection gate. It uses the merged manifest's `sourceArtifactBytes`, measures the current `library-public` bucket, and rejects the batch if current usage plus projected document bytes exceeds the fixed baseline plus the authorized 25 MB cap. A focused unit test covers an in-budget projection, an over-budget projection, and invalid negative input. The gate runs before importer dry-run and apply steps.
 
