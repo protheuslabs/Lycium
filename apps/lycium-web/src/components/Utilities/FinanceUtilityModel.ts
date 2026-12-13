@@ -2,8 +2,8 @@ export type CompoundingFrequency = 1 | 2 | 4 | 12 | 365;
 export function compoundBalance(principal: number, contributionPerPeriod: number, annualRatePercent: number, years: number, frequency: CompoundingFrequency) {
   if (![principal, contributionPerPeriod, annualRatePercent, years].every(Number.isFinite) || principal < 0 || contributionPerPeriod < 0 || annualRatePercent < 0 || annualRatePercent > 1000 || !Number.isInteger(years) || years < 0 || years > 100) throw new Error("Use nonnegative balances/rates and a whole duration from 0 to 100 years.");
   const periods = years * frequency, rate = annualRatePercent / 100 / frequency;
-  const factor = (1 + rate) ** periods;
-  const balance = principal * factor + (rate === 0 ? contributionPerPeriod * periods : contributionPerPeriod * (factor - 1) / rate);
+  const growth = periods * Math.log1p(rate);
+  const balance = principal * Math.exp(growth) + contributionPerPeriod * (rate === 0 ? periods : Math.expm1(growth) / rate);
   if (!Number.isFinite(balance)) throw new Error("The projected balance exceeds the supported numeric range.");
   return { balance, contributions: principal + contributionPerPeriod * periods, periods };
 }
