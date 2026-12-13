@@ -1686,7 +1686,7 @@
       "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": "2026-12-12T19:19:56.928542+00:00",
+      "lastAttemptAt": "2026-12-13T01:11:18.853104+00:00",
       "nextAttemptAt": null,
       "evidence": [
         {
@@ -1694,6 +1694,11 @@
           "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
           "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/38",
           "verifiedAt": "2026-12-12T19:19:56.928522+00:00"
+        },
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version redistribution license URI on selected document",
+          "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/38"
         }
       ],
       "duplicateOf": null,
@@ -1707,6 +1712,11 @@
           "status": "manual_review_required",
           "at": "2026-12-12T19:19:56.928545+00:00",
           "reason": "Exact-edition document rights could not be automatically established"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-13T01:11:18.853126+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -3940,7 +3950,7 @@
       "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": "2026-12-12T19:19:56.922633+00:00",
+      "lastAttemptAt": "2026-12-13T01:11:18.821081+00:00",
       "nextAttemptAt": null,
       "evidence": [
         {
@@ -3948,6 +3958,26 @@
           "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
           "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/85",
           "verifiedAt": "2026-12-12T19:19:56.922611+00:00"
+        },
+        {
+          "kind": "provider_document_resolution",
+          "provider": "zenodo",
+          "recordId": "17328511",
+          "metadataUrl": "https://zenodo.org/api/records/17328511",
+          "licenseId": "gpl-3.0-or-later",
+          "licenseUri": null,
+          "documentKey": "fluidMechanics.pdf",
+          "documentChecksum": "md5:eeb295b7b52bce28d7418d53983203f2",
+          "documentSizeBytes": 17240514,
+          "documentUrl": "https://zenodo.org/records/17328511/files/fluidMechanics.pdf?download=1",
+          "documentVerified": true,
+          "rightsVerified": false,
+          "verified": false
+        },
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version redistribution license URI on selected document",
+          "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/85"
         }
       ],
       "duplicateOf": null,
@@ -3961,8 +3991,74 @@
           "status": "manual_review_required",
           "at": "2026-12-12T19:19:56.922636+00:00",
           "reason": "Exact-edition document rights could not be automatically established"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-13T01:11:18.821114+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
-      ]
+      ],
+      "resolvedCandidate": {
+        "provider": "open_textbook_library",
+        "providerId": "85",
+        "stablePublicationId": "otl-85",
+        "title": "Basics of Fluid Mechanics",
+        "description": "The topic of fluid mechanics is common to several disciplines: mechanical engineering, aerospace engineering, chemical engineering, and civil engineering. In fact, it is also related to disciplines like industrial engineering, and electrical engineering. While the emphasis is somewhat different in this book, the common material is presented and hopefully can be used by all. One can only admire the wonderful advances done by the previous geniuses who work in this field. In this book it is hoped to insert, what and when a certain model is suitable than other models. One of the difference in this book is the insertion of the introduction to multiphase flow. Clearly, multiphase is an advance topic. However, some minimal familiarity can be helpful for many engineers who have to deal with non pure single phase fluid. This book is the third book in the series of POTTO project books. POTTO project books are open content textbooks so everyone are welcome to joint in. The topic of fluid mechanics was chosen just to fill the introduction chapter to compressible flow. During the writing it became apparent that it should be a book in its own right. In writing the chapter on fluid statics, there was a realization that it is the best chapter written on this topic. It is hoped that the other chapters will be as good this one. This book is written in the spirit of my adviser and mentor E.R.G. Eckert. Eckert, aside from his research activity, wrote the book that brought a revolution in the education of the heat transfer. Up to Egret's book, the study of heat transfer was without any dimensional analysis. He wrote his book because he realized that the dimensional analysis utilized by him and his adviser (for the post doc), Ernst Schmidt, and their colleagues, must be taught in engineering classes. His book met strong criticism in which some called to \"burn\" his book. Today, however, there is no known place in world that does not teach according to Eckert's doctrine. It is assumed that the same kind of individual(s) who criticized Eckert's work will criticize this work. Indeed, the previous book, on compressible flow, met its opposition. For example, anonymous Wikipedia user name EMBaero claimed that the material in the book is plagiarizing, he just doesn't know from where and what. Maybe that was the reason that he felt that is okay to plagiarize the book on Wikipedia. These criticisms will not change the future or the success of the ideas in this work. As a wise person says \"don't tell me that it is wrong, show me what is wrong\"; this is the only reply. With all the above, it must be emphasized that this book is not expected to revolutionize the field but change some of the way things are taught. The book is organized into several chapters which, as a traditional textbook, deals with a basic introduction to the fluid properties and concepts (under construction). The second chapter deals with Thermodynamics. The third book chapter is a review of mechanics. The next topic is statics. When the Static Chapter was written, this author did not realize that so many new ideas will be inserted into this topic. As traditional texts in this field, ideal flow will be presented with the issue of added mass and added forces (under construction). The classic issue of turbulence (and stability) will be presented. An introduction to multi-phase flow, not a traditional topic, will be presented next (again under construction). The next two chapters will deal with open channel flow and gas dynamics. At this stage, dimensional analysis will be present (again under construction).",
+        "authors": [
+          "Genick Bar-Meir"
+        ],
+        "publisher": "Potto Project",
+        "year": 2025,
+        "isbn": "9781616100940",
+        "language": "eng",
+        "subjects": [
+          "Civil Engineering",
+          "Engineering & Technology",
+          "Mechanical Engineering"
+        ],
+        "catalogUrl": "https://open.umn.edu/opentextbooks/textbooks/85",
+        "license": {
+          "name": "Free Documentation License (GNU)",
+          "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/85"
+        },
+        "licenseReview": "license_details_required",
+        "formats": [
+          {
+            "type": "PDF",
+            "url": "https://zenodo.org/records/17328511",
+            "delivery": "landing_page"
+          },
+          {
+            "type": "application/pdf",
+            "url": "https://zenodo.org/records/17328511/files/fluidMechanics.pdf?download=1",
+            "licenseUri": null,
+            "sizeBytes": 17240514,
+            "checksum": "eeb295b7b52bce28d7418d53983203f2",
+            "checksumAlgorithm": "MD5",
+            "sourceLandingPage": "https://zenodo.org/records/17328511",
+            "metadataUrl": "https://zenodo.org/api/records/17328511"
+          }
+        ],
+        "externalDelivery": "no_direct_pdf",
+        "importEligible": false,
+        "importBlockers": [
+          "Exact license terms/version must be verified",
+          "Direct PDF must pass the deployed-origin range and CORS probe"
+        ],
+        "providerResolution": {
+          "provider": "zenodo",
+          "recordId": "17328511",
+          "metadataUrl": "https://zenodo.org/api/records/17328511",
+          "licenseId": "gpl-3.0-or-later",
+          "licenseUri": null,
+          "documentKey": "fluidMechanics.pdf",
+          "documentChecksum": "md5:eeb295b7b52bce28d7418d53983203f2",
+          "documentSizeBytes": 17240514,
+          "documentUrl": "https://zenodo.org/records/17328511/files/fluidMechanics.pdf?download=1",
+          "documentVerified": true,
+          "rightsVerified": false
+        }
+      }
     },
     "open_textbook_library:86": {
       "candidateKey": "open_textbook_library:86",
@@ -3989,11 +4085,11 @@
           "delivery": "landing_page"
         }
       ],
-      "status": "manual_review_required",
-      "nextAction": "manual_review_required",
+      "status": "eligible_for_import",
+      "nextAction": "eligible_for_import",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": "2026-12-12T19:19:56.910189+00:00",
+      "lastAttemptAt": "2026-12-13T01:11:18.034973+00:00",
       "nextAttemptAt": null,
       "evidence": [
         {
@@ -4001,6 +4097,101 @@
           "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
           "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/86",
           "verifiedAt": "2026-12-12T19:19:56.910184+00:00"
+        },
+        {
+          "kind": "provider_document_resolution",
+          "provider": "zenodo",
+          "recordId": "18217916",
+          "metadataUrl": "https://zenodo.org/api/records/18217916",
+          "licenseId": "cc-by-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "documentKey": "gasDynamics.pdf",
+          "documentChecksum": "md5:cae869079fcc60e35da5f15c95469542",
+          "documentSizeBytes": 6542678,
+          "documentUrl": "https://zenodo.org/records/18217916/files/gasDynamics.pdf?download=1",
+          "documentVerified": true,
+          "rightsVerified": true,
+          "verified": true
+        },
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "evidenceUrl": "https://zenodo.org/api/records/18217916",
+          "documentUrl": "https://zenodo.org/records/18217916/files/gasDynamics.pdf?download=1",
+          "sourceField": "selected original document rights URI"
+        },
+        {
+          "kind": "exact_document_license_uri",
+          "license": "CC-BY-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "evidenceUrl": "https://zenodo.org/api/records/18217916",
+          "documentUrl": "https://zenodo.org/records/18217916/files/gasDynamics.pdf?download=1",
+          "sourceField": "selected original document rights URI"
+        },
+        {
+          "kind": "direct_document_url",
+          "url": "https://zenodo.org/records/18217916/files/gasDynamics.pdf?download=1",
+          "mimeType": "application/pdf",
+          "providerSizeBytes": 6542678,
+          "providerChecksum": "cae869079fcc60e35da5f15c95469542",
+          "checksumAlgorithm": "MD5",
+          "verifiedAt": "2026-12-13T01:11:05.943134+00:00"
+        },
+        {
+          "kind": "delivery_probe",
+          "requestedUrl": "https://zenodo.org/records/18217916/files/gasDynamics.pdf?download=1",
+          "finalUrl": "https://zenodo.org/records/18217916/files/gasDynamics.pdf?download=1",
+          "httpStatus": 206,
+          "contentType": "application/octet-stream",
+          "corsAllowed": false,
+          "contentRangeExposed": false,
+          "contentRange": "bytes 0-2047/6542678",
+          "advertisedLength": 2048,
+          "probedBytes": 2048,
+          "elapsedMs": 575,
+          "verifiedAt": "2026-12-13T01:11:06.519190+00:00",
+          "ok": true,
+          "delivery": "federated",
+          "reason": "Verified PDF is readable by the acquisition service but blocked from in-app browser access by CORS"
+        },
+        {
+          "requestedUrl": "https://zenodo.org/records/18217916/files/gasDynamics.pdf?download=1",
+          "finalUrl": "https://zenodo.org/records/18217916/files/gasDynamics.pdf?download=1",
+          "httpStatus": 206,
+          "contentType": "application/octet-stream",
+          "corsAllowed": false,
+          "contentRangeExposed": false,
+          "contentRange": "bytes 0-2047/6542678",
+          "advertisedLength": 2048,
+          "probedBytes": 2048,
+          "elapsedMs": 575,
+          "verifiedAt": "2026-12-13T01:11:06.519190+00:00",
+          "ok": true,
+          "delivery": "federated",
+          "reason": "Verified PDF is readable by the acquisition service but blocked from in-app browser access by CORS"
+        },
+        {
+          "kind": "provider_document_checksum",
+          "algorithm": "MD5",
+          "value": "cae869079fcc60e35da5f15c95469542",
+          "source": "provider metadata",
+          "verifiedAt": "2026-12-13T01:11:06.519460+00:00"
+        },
+        {
+          "kind": "computed_document_fingerprint",
+          "downloaded": true,
+          "bytes": 6542678,
+          "sha256": "c22a282bc397a216956b7d5f90d5f84c19291aaf92dda42769cc963c47a24695",
+          "md5": "cae869079fcc60e35da5f15c95469542",
+          "pageCount": 521,
+          "pdfParser": "pypdf",
+          "integrityValidated": true
+        },
+        {
+          "kind": "import_eligibility",
+          "delivery": "federated",
+          "verifiedAt": "2026-12-13T01:11:18.034876+00:00"
         }
       ],
       "duplicateOf": null,
@@ -4014,8 +4205,96 @@
           "status": "manual_review_required",
           "at": "2026-12-12T19:19:56.910191+00:00",
           "reason": "Exact-edition document rights could not be automatically established"
+        },
+        {
+          "status": "rights_verified",
+          "at": "2026-12-13T01:11:05.943131+00:00",
+          "reason": "Exact supported license URI matches selected original-document rights URI"
+        },
+        {
+          "status": "document_resolved",
+          "at": "2026-12-13T01:11:05.943138+00:00",
+          "reason": "Direct PDF URL resolved from the normalized provider record"
+        },
+        {
+          "status": "delivery_verified",
+          "at": "2026-12-13T01:11:06.519452+00:00",
+          "reason": "Bounded PDF bytes and delivery behavior verified"
+        },
+        {
+          "status": "eligible_for_import",
+          "at": "2026-12-13T01:11:18.034991+00:00",
+          "reason": "Exact rights, resolved PDF, bounded delivery, and provider checksum evidence are present"
         }
-      ]
+      ],
+      "resolvedCandidate": {
+        "provider": "open_textbook_library",
+        "providerId": "86",
+        "stablePublicationId": "otl-86",
+        "title": "Fundamentals of Compressible Flow Mechanics",
+        "description": "This book deals with an introduction to the flow of compressible substances (gases). The main difference between compressible flow and almost incompressible flow is not the fact that compressibility has to be considered. Rather, the difference is in two phenomena that do not exist in incompressible flow. The first phenomenon is the very sharp discontinuity (jump) in the flow in properties. The second phenomenon is the choking of the flow. Choking is when downstream variations don't effect the flow. Though choking occurs in certain pipe flows in astronomy, there also are situations of choking in general (external) flow.",
+        "authors": [
+          "Genick Bar-Meir"
+        ],
+        "publisher": "Potto Project",
+        "year": 2026,
+        "isbn": null,
+        "language": "eng",
+        "subjects": [
+          "Engineering & Technology",
+          "Mechanical Engineering"
+        ],
+        "catalogUrl": "https://open.umn.edu/opentextbooks/textbooks/86",
+        "license": {
+          "name": "Attribution",
+          "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/86"
+        },
+        "licenseReview": "license_details_required",
+        "formats": [
+          {
+            "type": "Online",
+            "url": "https://zenodo.org/records/18217916",
+            "delivery": "not_pdf"
+          },
+          {
+            "type": "PDF",
+            "url": "https://zenodo.org/records/18217916",
+            "delivery": "landing_page"
+          },
+          {
+            "type": "application/pdf",
+            "url": "https://zenodo.org/records/18217916/files/gasDynamics.pdf?download=1",
+            "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+            "sizeBytes": 6542678,
+            "checksum": "cae869079fcc60e35da5f15c95469542",
+            "checksumAlgorithm": "MD5",
+            "sourceLandingPage": "https://zenodo.org/records/18217916",
+            "metadataUrl": "https://zenodo.org/api/records/18217916"
+          }
+        ],
+        "externalDelivery": "no_direct_pdf",
+        "importEligible": false,
+        "importBlockers": [
+          "Exact license terms/version must be verified",
+          "Direct PDF must pass the deployed-origin range and CORS probe"
+        ],
+        "resolvedDocumentLicenseUri": "https://creativecommons.org/licenses/by/4.0/",
+        "licenseEvidenceUrl": "https://zenodo.org/api/records/18217916",
+        "providerResolution": {
+          "provider": "zenodo",
+          "recordId": "18217916",
+          "metadataUrl": "https://zenodo.org/api/records/18217916",
+          "licenseId": "cc-by-4.0",
+          "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+          "documentKey": "gasDynamics.pdf",
+          "documentChecksum": "md5:cae869079fcc60e35da5f15c95469542",
+          "documentSizeBytes": 6542678,
+          "documentUrl": "https://zenodo.org/records/18217916/files/gasDynamics.pdf?download=1",
+          "documentVerified": true,
+          "rightsVerified": true
+        }
+      },
+      "deliveryClassification": "federated"
     },
     "open_textbook_library:91": {
       "candidateKey": "open_textbook_library:91",
@@ -14695,7 +14974,7 @@
       "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": "2026-12-12T19:19:56.916248+00:00",
+      "lastAttemptAt": "2026-12-13T01:11:18.053015+00:00",
       "nextAttemptAt": null,
       "evidence": [
         {
@@ -14703,6 +14982,11 @@
           "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
           "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/318",
           "verifiedAt": "2026-12-12T19:19:56.916238+00:00"
+        },
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version redistribution license URI on selected document",
+          "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/318"
         }
       ],
       "duplicateOf": null,
@@ -14716,6 +15000,11 @@
           "status": "manual_review_required",
           "at": "2026-12-12T19:19:56.916250+00:00",
           "reason": "Exact-edition document rights could not be automatically established"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-13T01:11:18.053247+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -18192,7 +18481,7 @@
       "nextAction": "manual_review_required",
       "retryCount": 0,
       "errorCategory": null,
-      "lastAttemptAt": "2026-12-12T19:19:56.935931+00:00",
+      "lastAttemptAt": "2026-12-13T01:11:18.870139+00:00",
       "nextAttemptAt": null,
       "evidence": [
         {
@@ -18200,6 +18489,11 @@
           "reason": "No matching exact-version CC BY or CC BY-SA URI on selected document",
           "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/394",
           "verifiedAt": "2026-12-12T19:19:56.935920+00:00"
+        },
+        {
+          "kind": "rights_blocker",
+          "reason": "No matching exact-version redistribution license URI on selected document",
+          "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/394"
         }
       ],
       "duplicateOf": null,
@@ -18213,6 +18507,11 @@
           "status": "manual_review_required",
           "at": "2026-12-12T19:19:56.935933+00:00",
           "reason": "Exact-edition document rights could not be automatically established"
+        },
+        {
+          "status": "manual_review_required",
+          "at": "2026-12-13T01:11:18.870246+00:00",
+          "reason": "Exact-edition rights for the selected PDF could not be automatically established"
         }
       ]
     },
@@ -27656,6 +27955,6 @@
       ]
     }
   },
-  "updatedAt": "2026-12-12T19:39:13.433585+00:00",
+  "updatedAt": "2026-12-13T01:11:18.888234+00:00",
   "providerBatch": "otl-500-2026-12-11.json"
 }

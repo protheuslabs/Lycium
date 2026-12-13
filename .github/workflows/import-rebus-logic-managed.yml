@@ -94,6 +94,13 @@ jobs:
           result=$(node scripts/library/storage_usage.mjs --bucket=library-public --baseline-bytes=42589601 --max-additional-bytes=25000000)
           echo "$result"
           echo "bytes=$(node -e 'console.log(JSON.parse(process.argv[1]).totalBytes)' "$result")" >> "$GITHUB_OUTPUT"
+      - name: Preflight projected aggregate storage before uploads
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          node scripts/library/test_managed_storage_budget.mjs
+          node scripts/library/managed_storage_preflight.mjs "$RUNNER_TEMP/library-acquisition/manifest.json" 42589601 25000000
       - name: Validate import manifest without writing
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
