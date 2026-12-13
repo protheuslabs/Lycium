@@ -32,6 +32,7 @@
         "id": { "type": "string", "minLength": 1 }, "title": { "type": "string", "minLength": 1 },
         "questionCount": { "type": "integer", "minimum": 1 }, "minutes": { "type": "number", "exclusiveMinimum": 0 },
         "scoredQuestions": { "type": "integer", "minimum": 0 }, "optional": { "type": "boolean" },
+        "answerChoiceCount": { "type": "integer", "minimum": 2 },
         "modules": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/module" } },
         "domains": { "type": "array", "items": { "$ref": "#/$defs/domain" } },
         "questionFormats": { "type": "array", "items": { "type": "string", "minLength": 1 } },

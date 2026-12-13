@@ -40,6 +40,9 @@ export type FullLengthExamRun = {
   responses: Record<string, string>;
   reviewFlags: string[];
   eliminatedOptionIdsByQuestionId: Record<string, string[]>;
+  questionStartedAt?: number;
+  questionTimeSpentSecondsById?: Record<string, number>;
+  moduleTimeSpentSecondsById?: Record<string, number>;
   submittedAt?: string;
 };
 
@@ -153,6 +156,9 @@ export function startFullLengthExam(form: FullLengthExamForm, now = Date.now()):
     responses: {},
     reviewFlags: [],
     eliminatedOptionIdsByQuestionId: {},
+    questionStartedAt: now,
+    questionTimeSpentSecondsById: {},
+    moduleTimeSpentSecondsById: {},
   };
 }
 
@@ -161,24 +167,60 @@ export function advanceFullLengthExam(run: FullLengthExamRun, now = Date.now()):
   if (run.stage === "break") {
     const nextModule = run.form.modules[run.moduleIndex];
     if (!nextModule) return { ...run, stage: "complete", submittedAt: new Date(now).toISOString() };
-    return { ...run, stage: "module", questionIndex: 0, deadlineAt: now + nextModule.durationSeconds * 1000, breakDeadlineAt: undefined };
+    const breakExpired = now >= (run.breakDeadlineAt ?? now);
+    const startedAt = breakExpired ? run.breakDeadlineAt! : now;
+    const next = { ...run, stage: "module" as const, questionIndex: 0, deadlineAt: startedAt + nextModule.durationSeconds * 1000, questionStartedAt: startedAt, breakDeadlineAt: undefined };
+    return next.deadlineAt <= now ? advanceFullLengthExam(next, now) : next;
   }
 
   const currentModule = run.form.modules[run.moduleIndex];
   if (!currentModule) return { ...run, stage: "complete", submittedAt: new Date(now).toISOString() };
+  const expired = now >= run.deadlineAt;
+  const transitionAt = expired ? run.deadlineAt : now;
+  const currentQuestion = currentModule.questions[run.questionIndex];
+  const questionTimeSpentSecondsById = currentQuestion
+    ? recordQuestionTime(run, currentQuestion.id, transitionAt)
+    : run.questionTimeSpentSecondsById ?? {};
+  const moduleTimeSpentSecondsById = {
+    ...run.moduleTimeSpentSecondsById,
+    [currentModule.id]: Math.max(0, Math.min(currentModule.durationSeconds, Math.floor((transitionAt - (run.deadlineAt - currentModule.durationSeconds * 1000)) / 1000))),
+  };
   const nextIndex = run.moduleIndex + 1;
   const nextModule = run.form.modules[nextIndex];
-  if (!nextModule) return { ...run, stage: "complete", submittedAt: new Date(now).toISOString() };
+  if (!nextModule) return { ...run, stage: "complete", questionTimeSpentSecondsById, moduleTimeSpentSecondsById, submittedAt: new Date(now).toISOString() };
   if (currentModule.breakAfterSeconds > 0) {
-    return { ...run, stage: "break", moduleIndex: nextIndex, questionIndex: 0, breakDeadlineAt: now + currentModule.breakAfterSeconds * 1000, deadlineAt: 0 };
+    const breakEnd = transitionAt + currentModule.breakAfterSeconds * 1000;
+    const next = { ...run, stage: "break" as const, moduleIndex: nextIndex, questionIndex: 0, questionStartedAt: undefined, questionTimeSpentSecondsById, moduleTimeSpentSecondsById, breakDeadlineAt: breakEnd, deadlineAt: 0 };
+    return breakEnd <= now ? advanceFullLengthExam(next, now) : next;
   }
-  return { ...run, stage: "module", moduleIndex: nextIndex, questionIndex: 0, deadlineAt: now + nextModule.durationSeconds * 1000 };
+  const next = { ...run, stage: "module" as const, moduleIndex: nextIndex, questionIndex: 0, deadlineAt: transitionAt + nextModule.durationSeconds * 1000, questionStartedAt: transitionAt, questionTimeSpentSecondsById, moduleTimeSpentSecondsById };
+  return next.deadlineAt <= now ? advanceFullLengthExam(next, now) : next;
+}
+
+export function moveFullLengthExamQuestion(run: FullLengthExamRun, questionIndex: number, now = Date.now()): FullLengthExamRun {
+  const module = run.form.modules[run.moduleIndex];
+  if (run.stage !== "module" || !module || questionIndex < 0 || questionIndex >= module.questions.length || questionIndex === run.questionIndex) return run;
+  const currentQuestion = module.questions[run.questionIndex];
+  return {
+    ...run,
+    questionIndex,
+    questionStartedAt: now,
+    questionTimeSpentSecondsById: currentQuestion
+      ? recordQuestionTime(run, currentQuestion.id, now)
+      : run.questionTimeSpentSecondsById ?? {},
+  };
 }
 
 export function fullLengthTimeRemaining(run: FullLengthExamRun, now = Date.now()) {
   if (run.stage === "complete") return 0;
   const deadline = run.stage === "break" ? run.breakDeadlineAt ?? now : run.deadlineAt;
   return Math.max(0, Math.ceil((deadline - now) / 1000));
+}
+
+function recordQuestionTime(run: FullLengthExamRun, questionId: string, now: number) {
+  const elapsed = Math.max(0, Math.floor((Math.min(now, run.deadlineAt) - (run.questionStartedAt ?? now)) / 1000));
+  const prior = run.questionTimeSpentSecondsById?.[questionId] ?? 0;
+  return { ...(run.questionTimeSpentSecondsById ?? {}), [questionId]: prior + elapsed };
 }
 
 function stableHash(value: string) {

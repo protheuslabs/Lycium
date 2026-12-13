@@ -3,7 +3,7 @@ import { examQuestionBank, examQuestionRevisions, examStimuli, getExamQuestionRe
 import { createSectionForm, examPrepInventoryReport, getCorrectExamOptionId, getDisplayedOptionIds, gradeExamResponse, sectionQuestions, validateExamQuestionBank } from "./examPrepEngine";
 
 describe("exam prep inventory", () => {
-  it("validates the original question bank and its stimulus references", () => {
+  it("validates the live public bank and its stimulus references", () => {
     expect(validateExamQuestionBank(examQuestionBank, examStimuli)).toEqual({ valid: true, errors: [] });
   });
 
@@ -32,9 +32,18 @@ describe("exam prep inventory", () => {
     expect(mostlySeen.repeatedQuestionCount).toBe(3);
   });
 
-  it("refuses to assemble a full blueprint-sized form from sampler inventory", () => {
-    expect(() => createSectionForm("sat", "sat-math", 1, [], examQuestionBank, examStimuli, 44, "sat-digital-current"))
+  it("refuses to assemble a full blueprint-sized form from a sampler-sized subset", () => {
+    const samplerInventory = sectionQuestions(examQuestionBank, "sat", "sat-math").slice(0, 4);
+    expect(() => createSectionForm("sat", "sat-math", 1, [], samplerInventory, examStimuli, 44, "sat-digital-current"))
       .toThrow(/sat-math needs 44 published questions, but only 4 are available/);
+  });
+
+  it("contains enough reviewed inventory to build one complete nonadaptive SAT and ACT core form", () => {
+    expect(sectionQuestions(examQuestionBank, "sat", "reading-writing")).toHaveLength(60);
+    expect(sectionQuestions(examQuestionBank, "sat", "sat-math").length).toBeGreaterThanOrEqual(44);
+    expect(sectionQuestions(examQuestionBank, "act", "english")).toHaveLength(50);
+    expect(sectionQuestions(examQuestionBank, "act", "act-math").length).toBeGreaterThanOrEqual(45);
+    expect(sectionQuestions(examQuestionBank, "act", "reading")).toHaveLength(36);
   });
 
   it("builds a practice session only from the selected skill", () => {
@@ -73,7 +82,7 @@ describe("exam prep inventory", () => {
     expect(getExamQuestionRevision("sat-rw-004", 1)?.publicationStatus).toBe("retired");
     expect(getExamQuestionRevision("sat-rw-004", 2)?.publicationStatus).toBe("published");
     expect(examQuestionBank.find(question => question.id === "sat-rw-004")?.revision).toBe(2);
-    expect(examQuestionRevisions).toHaveLength(25);
+    expect(examQuestionRevisions.length).toBeGreaterThan(25);
   });
 
   it("grades choice and numeric responses deterministically", () => {
@@ -87,6 +96,14 @@ describe("exam prep inventory", () => {
   });
 
   it("reports fixed items, reusable stimuli, and review backlog separately", () => {
-    expect(examPrepInventoryReport(examQuestionBank, examQuestionRevisions, examStimuli)).toMatchObject({ publishedFixedQuestions: 24, retainedQuestionRevisions: 25, retiredQuestionRevisions: 1, uniqueQuestionFamilies: 24, validatedGeneratedInstances: 0, uniqueStimuli: 2, stimulusBasedQuestions: 8, awaitingEditorialReview: 6 });
+    const report = examPrepInventoryReport(examQuestionBank, examQuestionRevisions, examStimuli);
+    expect(report.publishedFixedQuestions).toBe(examQuestionBank.length);
+    expect(report.retainedQuestionRevisions).toBe(examQuestionRevisions.length);
+    expect(report.retiredQuestionRevisions).toBe(examQuestionRevisions.filter(question => question.publicationStatus === "retired").length);
+    expect(report.uniqueQuestionFamilies).toBe(examQuestionBank.length);
+    expect(report.validatedGeneratedInstances).toBe(0);
+    expect(report.uniqueStimuli).toBe(examStimuli.length);
+    expect(report.stimulusBasedQuestions).toBe(examQuestionBank.filter(question => question.stimulusId).length);
+    expect(report.awaitingEditorialReview).toBe(6);
   });
 });

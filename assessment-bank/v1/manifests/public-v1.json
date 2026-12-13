@@ -1,16 +1,19 @@
 {
   "format": "lycium-assessment-bank-manifest",
   "version": 1,
-  "generatedAt": "2026-12-13T09:08:20.619Z",
-  "publishedFixedQuestions": 72,
-  "retainedQuestionRevisions": 73,
-  "retiredQuestions": 1,
-  "distinctQuestionFamilies": 72,
+  "generatedAt": "2026-12-13T19:02:43.617Z",
+  "publishedFixedQuestions": 242,
+  "retainedQuestionRevisions": 245,
+  "retiredQuestions": 3,
+  "distinctQuestionFamilies": 242,
   "proceduralFamilies": 0,
   "validatedGeneratedInstances": 0,
-  "distinctStimuli": 4,
-  "stimulusBasedQuestions": 14,
+  "distinctStimuli": 53,
+  "stimulusBasedQuestions": 113,
   "editorialApprovedQuestions": 0,
+  "independentlyCheckedQuestions": 170,
+  "aiEditorialReviewedQuestions": 170,
+  "automatedValidationQuestions": 0,
   "legacyUnverifiedQuestions": 66,
   "awaitingEditorialReview": 6,
   "draftQuestions": 0,
@@ -18,24 +21,30 @@
     {
       "framework": "ACT",
       "section": "act-math",
-      "published": 6,
+      "published": 45,
       "editorialApproved": 0,
+      "independentlyChecked": 39,
+      "aiEditorialReviewed": 39,
       "awaitingEditorialReview": 0,
       "legacyUnverified": 6
     },
     {
       "framework": "ACT",
       "section": "english",
-      "published": 24,
+      "published": 50,
       "editorialApproved": 0,
+      "independentlyChecked": 26,
+      "aiEditorialReviewed": 26,
       "awaitingEditorialReview": 2,
       "legacyUnverified": 22
     },
     {
       "framework": "ACT",
       "section": "reading",
-      "published": 7,
+      "published": 36,
       "editorialApproved": 0,
+      "independentlyChecked": 29,
+      "aiEditorialReviewed": 29,
       "awaitingEditorialReview": 0,
       "legacyUnverified": 7
     },
@@ -44,37 +53,43 @@
       "section": "science",
       "published": 7,
       "editorialApproved": 0,
+      "independentlyChecked": 0,
+      "aiEditorialReviewed": 0,
       "awaitingEditorialReview": 1,
       "legacyUnverified": 6
     },
     {
       "framework": "SAT",
       "section": "reading-writing",
-      "published": 20,
+      "published": 60,
       "editorialApproved": 0,
+      "independentlyChecked": 40,
+      "aiEditorialReviewed": 40,
       "awaitingEditorialReview": 3,
       "legacyUnverified": 17
     },
     {
       "framework": "SAT",
       "section": "sat-math",
-      "published": 8,
+      "published": 44,
       "editorialApproved": 0,
+      "independentlyChecked": 36,
+      "aiEditorialReviewed": 36,
       "awaitingEditorialReview": 0,
       "legacyUnverified": 8
     }
   ],
   "availableFullLengthForms": {
-    "sat": 0,
-    "actCore": 0
+    "sat": 1,
+    "actCore": 1
   },
   "reviewedFullLengthForms": {
     "sat": 0,
     "actCore": 0
   },
   "estimatedFreshFormCapacity": {
-    "sat": 0,
-    "actCore": 0,
+    "sat": 1,
+    "actCore": 1,
     "actWithScience": 0
   }
 }

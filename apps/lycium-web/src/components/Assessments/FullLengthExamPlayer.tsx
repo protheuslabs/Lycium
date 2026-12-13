@@ -4,9 +4,10 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, Flag, MinusCircle, PlusCircle } from "lucide-react";
 import QuickToolsLauncher from "../Utilities/QuickToolsLauncher";
 import { getCorrectExamOptionId, getStimulus, gradeExamResponse } from "./examPrepEngine";
-import { advanceFullLengthExam, fullLengthTimeRemaining, type FullLengthExamRun } from "./fullLengthExam";
+import type { ExamSectionId } from "./examPrepBank";
+import { advanceFullLengthExam, fullLengthTimeRemaining, moveFullLengthExamQuestion, type FullLengthExamRun } from "./fullLengthExam";
 
-type Props = { run: FullLengthExamRun; onRunChange: (run: FullLengthExamRun) => void; onBack: () => void };
+type Props = { run: FullLengthExamRun; onRunChange: (run: FullLengthExamRun) => void; onBack: () => void; onPracticeSkill: (section: ExamSectionId, skill: string) => void };
 
 const referenceSheet = [
   "Circle: A = πr², C = 2πr",
@@ -23,10 +24,11 @@ function formatClock(seconds: number) {
   return `${minutes}:${remainder}`;
 }
 
-export default function FullLengthExamPlayer({ run, onRunChange, onBack }: Props) {
+export default function FullLengthExamPlayer({ run, onRunChange, onBack, onPracticeSkill }: Props) {
   const [now, setNow] = useState(Date.now());
   const [showCalculator, setShowCalculator] = useState(false);
   const [showReference, setShowReference] = useState(false);
+  const [reviewFilter, setReviewFilter] = useState<"all" | "missed" | "flagged" | "unanswered">("all");
   const currentModule = run.form.modules[run.moduleIndex];
   const currentQuestion = currentModule?.questions[run.questionIndex];
   const currentStimulus = currentQuestion ? getStimulus(currentQuestion, currentModule?.stimuli) : undefined;
@@ -39,21 +41,51 @@ export default function FullLengthExamPlayer({ run, onRunChange, onBack }: Props
   }))), [run.form, run.responses]);
   const correctCount = results.filter(item => item.correct).length;
   const skillResults = useMemo(() => {
-    const bySkill = new Map<string, { skill: string; correct: number; attempted: number }>();
+    const bySkill = new Map<string, { section: ExamSectionId; skill: string; correct: number; attempted: number; unanswered: number }>();
     for (const result of results) {
-      const skill = result.question.skill;
-      const entry = bySkill.get(skill) ?? { skill, correct: 0, attempted: 0 };
+      const { section, skill } = result.question;
+      const key = `${section}:${skill}`;
+      const entry = bySkill.get(key) ?? { section, skill, correct: 0, attempted: 0, unanswered: 0 };
       entry.attempted += 1;
       if (result.correct) entry.correct += 1;
-      bySkill.set(skill, entry);
+      if (!result.response.trim()) entry.unanswered += 1;
+      bySkill.set(key, entry);
     }
     return [...bySkill.values()].sort((left, right) => left.correct / left.attempted - right.correct / right.attempted || left.skill.localeCompare(right.skill));
   }, [results]);
+  const domainResults = useMemo(() => {
+    const byDomain = new Map<string, { section: ExamSectionId; domain: string; correct: number; attempted: number }>();
+    for (const result of results) {
+      const { section, domain } = result.question;
+      const key = `${section}:${domain}`;
+      const entry = byDomain.get(key) ?? { section, domain, correct: 0, attempted: 0 };
+      entry.attempted += 1;
+      if (result.correct) entry.correct += 1;
+      byDomain.set(key, entry);
+    }
+    return [...byDomain.values()].sort((left, right) => left.section.localeCompare(right.section) || left.domain.localeCompare(right.domain));
+  }, [results]);
+  const difficultyResults = useMemo(() => {
+    const byDifficulty = new Map<string, { difficulty: string; correct: number; attempted: number }>();
+    for (const result of results) {
+      const difficulty = result.question.difficulty;
+      const entry = byDifficulty.get(difficulty) ?? { difficulty, correct: 0, attempted: 0 };
+      entry.attempted += 1;
+      if (result.correct) entry.correct += 1;
+      byDifficulty.set(difficulty, entry);
+    }
+    return [...byDifficulty.values()];
+  }, [results]);
+  const unansweredCount = results.filter(item => !item.response.trim()).length;
+  const totalTimeSpent = Object.values(run.moduleTimeSpentSecondsById ?? {}).reduce((sum, seconds) => sum + seconds, 0);
 
   const update = (change: (previous: FullLengthExamRun) => FullLengthExamRun) => {
-    const next = change(run);
+    const tick = Date.now();
+    const next = run.stage === "module" && fullLengthTimeRemaining(run, tick) === 0
+      ? advanceFullLengthExam(run, tick)
+      : change(run);
     onRunChange(next);
-    setNow(Date.now());
+    setNow(tick);
   };
 
   useEffect(() => {
@@ -84,23 +116,44 @@ export default function FullLengthExamPlayer({ run, onRunChange, onBack }: Props
     return { ...previous, eliminatedOptionIdsByQuestionId: { ...previous.eliminatedOptionIdsByQuestionId, [questionId]: next } };
   });
 
-  const setQuestionIndex = (questionIndex: number) => update(previous => ({ ...previous, questionIndex }));
-  const nextQuestion = () => currentModule && update(previous => ({ ...previous, questionIndex: Math.min(previous.questionIndex + 1, currentModule.questions.length - 1) }));
-  const previousQuestion = () => update(previous => ({ ...previous, questionIndex: Math.max(previous.questionIndex - 1, 0) }));
+  const setQuestionIndex = (questionIndex: number) => update(previous => moveFullLengthExamQuestion(previous, questionIndex));
+  const nextQuestion = () => currentModule && setQuestionIndex(Math.min(run.questionIndex + 1, currentModule.questions.length - 1));
+  const previousQuestion = () => setQuestionIndex(Math.max(run.questionIndex - 1, 0));
 
   if (run.stage === "complete") {
     return <section className="full-exam-player" aria-labelledby="full-exam-result-title">
       <div className="full-exam-toolbar"><button type="button" onClick={onBack}><ArrowLeft size={16}/> Assessment Library</button><span>Completed · {run.form.title}</span></div>
       <h2 id="full-exam-result-title">Practice result: {correctCount} of {results.length}</h2>
-      <p className="exam-prep-feedback">Raw accuracy: {Math.round(correctCount / Math.max(results.length, 1) * 100)}%. This is descriptive practice feedback, not an official or calibrated SAT/ACT score.</p>
-      <section className="full-exam-skill-results" aria-labelledby="full-exam-skill-title"><h3 id="full-exam-skill-title">Skill review</h3>{skillResults.map(item => <div key={item.skill}><span>{item.skill}</span><strong>{item.correct}/{item.attempted}</strong></div>)}</section>
-      {run.form.modules.map(module => <section className="full-exam-solutions" key={module.id}><h3>{module.title} · worked solutions</h3>{module.questions.map((question, index) => {
+      <p className="exam-prep-feedback">Raw accuracy: {Math.round(correctCount / Math.max(results.length, 1) * 100)}% · {correctCount} correct · {results.length - correctCount - unansweredCount} incorrect · {unansweredCount} unanswered · {Math.floor(totalTimeSpent / 60)} min spent. This is descriptive practice feedback, not an official or calibrated SAT/ACT score.</p>
+      <section className="full-exam-skill-results" aria-labelledby="full-exam-section-title"><h3 id="full-exam-section-title">Section performance</h3>{run.form.modules.map(module => {
+        const sectionItems = results.filter(item => item.module.id === module.id);
+        const sectionCorrect = sectionItems.filter(item => item.correct).length;
+        return <div key={module.id}><span>{module.title}</span><strong>{sectionCorrect}/{sectionItems.length} · {Math.round(sectionCorrect / Math.max(sectionItems.length, 1) * 100)}%</strong></div>;
+      })}</section>
+      <section className="full-exam-skill-results" aria-labelledby="full-exam-domain-title"><h3 id="full-exam-domain-title">Performance by domain</h3>{domainResults.map(item => <div key={`${item.section}:${item.domain}`}><span>{item.domain}</span><strong>{item.correct}/{item.attempted} · {Math.round(item.correct / item.attempted * 100)}%</strong></div>)}</section>
+      <section className="full-exam-skill-results" aria-labelledby="full-exam-difficulty-title"><h3 id="full-exam-difficulty-title">Performance by difficulty</h3>{difficultyResults.map(item => <div key={item.difficulty}><span>{item.difficulty}</span><strong>{item.correct}/{item.attempted} · {Math.round(item.correct / item.attempted * 100)}%</strong></div>)}</section>
+      <section className="full-exam-skill-results" aria-labelledby="full-exam-skill-title"><h3 id="full-exam-skill-title">Skills to practice</h3>{skillResults.map(item => <div key={`${item.section}:${item.skill}`}><span>{item.skill} · {item.correct}/{item.attempted} · {item.unanswered} unanswered</span>{item.correct < item.attempted && <button type="button" onClick={() => onPracticeSkill(item.section, item.skill)}>Practice this skill</button>}</div>)}</section>
+      <nav className="full-exam-review-filters" aria-label="Filter reviewed questions">{(["all", "missed", "flagged", "unanswered"] as const).map(filter => <button key={filter} type="button" aria-pressed={reviewFilter === filter} onClick={() => setReviewFilter(filter)}>{filter === "all" ? "All questions" : filter[0]!.toUpperCase() + filter.slice(1)}</button>)}</nav>
+      {run.form.modules.map(module => {
+        const questions = module.questions.filter(question => {
+          const response = run.responses[question.id] ?? "";
+          if (reviewFilter === "flagged") return run.reviewFlags.includes(question.id);
+          if (reviewFilter === "unanswered") return !response.trim();
+          if (reviewFilter === "missed") return Boolean(response.trim()) && !gradeExamResponse(question, response, module.displayedOptionIdsByQuestionId[question.id]);
+          return true;
+        });
+        if (!questions.length) return null;
+        return <section className="full-exam-solutions" key={module.id}><h3>{module.title} · question review</h3>{questions.map(question => {
         const response = run.responses[question.id] ?? "";
         const correct = gradeExamResponse(question, response, module.displayedOptionIdsByQuestionId[question.id]);
         const correctOptionId = getCorrectExamOptionId(question);
         const correctAnswer = question.type === "single-choice" ? question.options?.[question.optionIds?.indexOf(correctOptionId ?? "") ?? -1] : question.answer;
-        return <article key={question.id} className="full-exam-solution"><strong>Question {index + 1}: {correct ? "Correct" : "Review"}</strong><p>{question.prompt}</p>{!correct && <p>Your answer: {response || "No answer"} · Correct answer: {correctAnswer}</p>}<p>{question.explanation}</p></article>;
-      })}</section>)}
+        const stimulus = getStimulus(question, module.stimuli);
+        const index = module.questions.findIndex(item => item.id === question.id);
+        const secondsSpent = run.questionTimeSpentSecondsById?.[question.id] ?? 0;
+        return <article key={question.id} className="full-exam-solution"><strong>Question {index + 1}: {correct ? "Correct" : "Review"} · {question.skill} · {Math.floor(secondsSpent / 60)}:{String(secondsSpent % 60).padStart(2, "0")}</strong>{stimulus && <aside className="full-exam-review-stimulus"><strong>{stimulus.title}</strong>{stimulus.body && <p>{stimulus.body}</p>}{stimulus.rows && <table><tbody>{stimulus.rows.map((row, rowIndex) => <tr key={rowIndex}>{row.map((cell, cellIndex) => rowIndex === 0 ? <th key={cellIndex}>{cell}</th> : <td key={cellIndex}>{cell}</td>)}</tr>)}</tbody></table>}</aside>}<p>{question.prompt}</p><p>Your answer: {response || "No answer"}</p><p>Correct answer: {correctAnswer}</p><p>{question.explanation}</p></article>;
+      })}</section>;
+      })}
       <button className="exam-prep-submit" type="button" onClick={onBack}>Back to Assessment Library</button>
     </section>;
   }

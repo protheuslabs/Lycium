@@ -29,7 +29,7 @@ export type LyciumAssessmentQuestionV1 = {
   commonMisconceptions?: string[];
   provenance: { kind: "original" | "licensed" | "authorized-adaptation"; rights: string; sourceReference?: string; notes?: string };
   authoring: { createdAt: string; authorId?: string; batchId: string };
-  review: { status: "generated" | "structurally-validated" | "independently-checked" | "editorial-review-required" | "approved" | "legacy-unverified"; history: Array<{ reviewer: string; action: "independent-solve" | "editorial-approval" | "rejection" | "revision-request"; at: string; notes?: string }> };
+  review: { status: "generated" | "structurally-validated" | "independently-checked" | "editorial-review-required" | "approved" | "legacy-unverified"; history: Array<{ reviewer: string; reviewerType: "automated" | "independent-agent" | "ai-editorial" | "human-editorial" | "empirical-psychometric"; action: "independent-solve" | "editorial-approval" | "rejection" | "revision-request"; at: string; notes?: string }> };
   publicationStatus: "draft" | "published" | "retired";
 };
 

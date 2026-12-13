@@ -1,0 +1,2466 @@
+{
+  "format": "lycium-assessment-question-batch",
+  "version": 1,
+  "batchId": "first-release-act-english-002",
+  "createdAt": "2026-12-13T00:00:00.000Z",
+  "questions": [
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-025",
+      "revision": 1,
+      "familyId": "act-eng-025-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "conventions-of-standard-english",
+      "skillId": "comma-after-introductory-clause",
+      "learningObjectives": [
+        "comma after introductory clause"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 48,
+      "stimulusId": "act-english-seed-library",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "In sentence 1, which version follows standard punctuation conventions?",
+        "options": [
+          {
+            "id": "act-eng-025@1:option-1",
+            "text": "When the East Ridge branch opened a seed library, gardeners could borrow packets of vegetables and herbs."
+          },
+          {
+            "id": "act-eng-025@1:option-2",
+            "text": "When the East Ridge branch opened, a seed library gardeners could borrow packets of vegetables and herbs."
+          },
+          {
+            "id": "act-eng-025@1:option-3",
+            "text": "When the East Ridge branch opened a seed library; gardeners could borrow packets of vegetables and herbs."
+          },
+          {
+            "id": "act-eng-025@1:option-4",
+            "text": "When, the East Ridge branch opened a seed library gardeners could borrow packets of vegetables and herbs."
+          }
+        ],
+        "answerOptionId": "act-eng-025@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-025@1:option-2",
+            "rationale": "This splits the noun phrase “a seed library” from the rest of its clause."
+          },
+          {
+            "optionId": "act-eng-025@1:option-3",
+            "rationale": "A semicolon cannot separate an introductory clause from the main clause it modifies."
+          },
+          {
+            "optionId": "act-eng-025@1:option-4",
+            "rationale": "The comma interrupts the introductory clause without a grammatical reason."
+          }
+        ]
+      },
+      "solution": "“When the East Ridge branch opened a seed library” is an introductory dependent clause. A comma marks its end before the independent clause.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original passage-based item drafted for Lycium. Not independently solved or editorially approved; review is required before reviewed release."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys, grammar/editing tasks, and passage linkage; repaired questions 028, 038, 044, 046, and 047 were included in the review."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked question-stem alignment, passage context, distractor rationale, and revisions. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-026",
+      "revision": 1,
+      "familyId": "act-eng-026-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "conventions-of-standard-english",
+      "skillId": "subject-verb-agreement",
+      "learningObjectives": [
+        "subject verb agreement"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 48,
+      "stimulusId": "act-english-seed-library",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Sentence 2 is being revised. Which choice correctly completes it? “The packets, along with a planting guide, ___ donated by residents and local farms.”",
+        "options": [
+          {
+            "id": "act-eng-026@1:option-1",
+            "text": "was"
+          },
+          {
+            "id": "act-eng-026@1:option-2",
+            "text": "were"
+          },
+          {
+            "id": "act-eng-026@1:option-3",
+            "text": "has been"
+          },
+          {
+            "id": "act-eng-026@1:option-4",
+            "text": "is"
+          }
+        ],
+        "answerOptionId": "act-eng-026@1:option-2",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-026@1:option-1",
+            "rationale": "“Packets” is plural, so the singular “was” does not agree."
+          },
+          {
+            "optionId": "act-eng-026@1:option-3",
+            "rationale": "“Has been” is singular and also shifts the sentence into the present perfect."
+          },
+          {
+            "optionId": "act-eng-026@1:option-4",
+            "rationale": "“Is” is singular and does not agree with “packets.”"
+          }
+        ]
+      },
+      "solution": "The subject is “packets,” a plural noun. “Along with a planting guide” is an interrupting phrase, so the verb is “were.”",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original passage-based item drafted for Lycium. Not independently solved or editorially approved; review is required before reviewed release."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys, grammar/editing tasks, and passage linkage; repaired questions 028, 038, 044, 046, and 047 were included in the review."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked question-stem alignment, passage context, distractor rationale, and revisions. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-027",
+      "revision": 1,
+      "familyId": "act-eng-027-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "knowledge-of-language",
+      "skillId": "concise-wording",
+      "learningObjectives": [
+        "concise wording"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 48,
+      "stimulusId": "act-english-seed-library",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "The writer wants to avoid redundancy in sentence 3. Which revision best accomplishes that goal?",
+        "options": [
+          {
+            "id": "act-eng-027@1:option-1",
+            "text": "Because many first-time gardeners asked the same questions, librarian Mara Chen began hosting short monthly demonstrations."
+          },
+          {
+            "id": "act-eng-027@1:option-2",
+            "text": "Due to the fact that many first-time gardeners asked the same questions, librarian Mara Chen began hosting short monthly demonstrations."
+          },
+          {
+            "id": "act-eng-027@1:option-3",
+            "text": "Because many first-time gardeners asked the same questions repeatedly over and over, librarian Mara Chen began hosting short monthly demonstrations."
+          },
+          {
+            "id": "act-eng-027@1:option-4",
+            "text": "In view of the fact that many first-time gardeners asked the same questions, librarian Mara Chen started to begin hosting short monthly demonstrations."
+          }
+        ],
+        "answerOptionId": "act-eng-027@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-027@1:option-2",
+            "rationale": "“Due to the fact that” is wordier than “because” without adding meaning."
+          },
+          {
+            "optionId": "act-eng-027@1:option-3",
+            "rationale": "“Repeatedly over and over” repeats the same idea."
+          },
+          {
+            "optionId": "act-eng-027@1:option-4",
+            "rationale": "“Started to begin” is redundant, and the opening is unnecessarily wordy."
+          }
+        ]
+      },
+      "solution": "The original “Because” clause is direct and clear. The alternatives add words without adding information or repeat the same meaning.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original passage-based item drafted for Lycium. Not independently solved or editorially approved; review is required before reviewed release."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys, grammar/editing tasks, and passage linkage; repaired questions 028, 038, 044, 046, and 047 were included in the review."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked question-stem alignment, passage context, distractor rationale, and revisions. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-028",
+      "revision": 1,
+      "familyId": "act-eng-028-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "production-of-writing",
+      "skillId": "transition-contrast",
+      "learningObjectives": [
+        "transition contrast"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 48,
+      "stimulusId": "act-english-seed-library",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "The writer wants to show that the photographs served a purpose beyond sharing results. Which transition best begins sentence 5?",
+        "options": [
+          {
+            "id": "act-eng-028@1:option-1",
+            "text": "For example,"
+          },
+          {
+            "id": "act-eng-028@1:option-2",
+            "text": "In addition,"
+          },
+          {
+            "id": "act-eng-028@1:option-3",
+            "text": "Instead,"
+          },
+          {
+            "id": "act-eng-028@1:option-4",
+            "text": "By contrast,"
+          }
+        ],
+        "answerOptionId": "act-eng-028@1:option-2",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-028@1:option-1",
+            "rationale": "Sentence 5 adds another observation rather than giving an example of sentence 4."
+          },
+          {
+            "optionId": "act-eng-028@1:option-3",
+            "rationale": "“Instead” implies the new purpose replaced the earlier one; the passage describes an additional benefit."
+          },
+          {
+            "optionId": "act-eng-028@1:option-4",
+            "rationale": "The relationship is additive, not a contrast."
+          }
+        ]
+      },
+      "solution": "Sentence 5 adds a second use for the photographs: they also helped Chen find unclear instructions. “In addition” signals that relationship.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original passage-based item drafted for Lycium. Not independently solved or editorially approved; review is required before reviewed release."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys, grammar/editing tasks, and passage linkage; repaired questions 028, 038, 044, 046, and 047 were included in the review."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked question-stem alignment, passage context, distractor rationale, and revisions. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-029",
+      "revision": 1,
+      "familyId": "act-eng-029-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "conventions-of-standard-english",
+      "skillId": "pronoun-antecedent-agreement",
+      "learningObjectives": [
+        "pronoun antecedent agreement"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 48,
+      "stimulusId": "act-english-seed-library",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which revision of sentence 5 uses a pronoun that clearly agrees with its antecedent?",
+        "options": [
+          {
+            "id": "act-eng-029@1:option-1",
+            "text": "Chen noticed that the photographs revealed which instructions were unclear."
+          },
+          {
+            "id": "act-eng-029@1:option-2",
+            "text": "Chen noticed that it revealed which instructions were unclear."
+          },
+          {
+            "id": "act-eng-029@1:option-3",
+            "text": "Chen noticed that they revealed which instructions were unclear."
+          },
+          {
+            "id": "act-eng-029@1:option-4",
+            "text": "Chen noticed that she revealed which instructions were unclear."
+          }
+        ],
+        "answerOptionId": "act-eng-029@1:option-3",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-029@1:option-1",
+            "rationale": "This is the original sentence and is already grammatical, but the question asks for the pronoun revision."
+          },
+          {
+            "optionId": "act-eng-029@1:option-2",
+            "rationale": "“It” is singular and cannot refer to the plural “photographs.”"
+          },
+          {
+            "optionId": "act-eng-029@1:option-4",
+            "rationale": "“She” would refer to Chen, changing the meaning and not matching the intended antecedent."
+          }
+        ]
+      },
+      "solution": "The plural pronoun “they” agrees with the plural antecedent “photographs” and preserves the intended meaning.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original passage-based item drafted for Lycium. Not independently solved or editorially approved; review is required before reviewed release."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys, grammar/editing tasks, and passage linkage; repaired questions 028, 038, 044, 046, and 047 were included in the review."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked question-stem alignment, passage context, distractor rationale, and revisions. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-030",
+      "revision": 1,
+      "familyId": "act-eng-030-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "production-of-writing",
+      "skillId": "rhetorical-purpose",
+      "learningObjectives": [
+        "rhetorical purpose"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 48,
+      "stimulusId": "act-english-seed-library",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "The writer is considering deleting sentence 6. Should it be kept?",
+        "options": [
+          {
+            "id": "act-eng-030@1:option-1",
+            "text": "Yes, because it explains a specific response Chen made after examining the photographs."
+          },
+          {
+            "id": "act-eng-030@1:option-2",
+            "text": "Yes, because it introduces a new library program unrelated to the seed library."
+          },
+          {
+            "id": "act-eng-030@1:option-3",
+            "text": "No, because it repeats the opening sentence’s description of the seed packets."
+          },
+          {
+            "id": "act-eng-030@1:option-4",
+            "text": "No, because it shifts the passage from practical information to an unrelated personal story."
+          }
+        ],
+        "answerOptionId": "act-eng-030@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-030@1:option-2",
+            "rationale": "The sentence is directly about revisions to the seed-library handouts, not an unrelated program."
+          },
+          {
+            "optionId": "act-eng-030@1:option-3",
+            "rationale": "The sentence describes revised handouts and a planting calendar, not the original seed packets."
+          },
+          {
+            "optionId": "act-eng-030@1:option-4",
+            "rationale": "It remains focused on the program and contains no personal story."
+          }
+        ]
+      },
+      "solution": "Keep sentence 6. It gives a concrete outcome of Chen’s observation and shows how participant feedback improved the seed-library materials.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original passage-based item drafted for Lycium. Not independently solved or editorially approved; review is required before reviewed release."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys, grammar/editing tasks, and passage linkage; repaired questions 028, 038, 044, 046, and 047 were included in the review."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked question-stem alignment, passage context, distractor rationale, and revisions. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-031",
+      "revision": 1,
+      "familyId": "act-eng-031-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "production-of-writing",
+      "skillId": "concluding-sentence-function",
+      "learningObjectives": [
+        "concluding sentence function"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 48,
+      "stimulusId": "act-english-seed-library",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which choice best describes the role of sentence 7 in the passage?",
+        "options": [
+          {
+            "id": "act-eng-031@1:option-1",
+            "text": "It introduces a problem that makes the seed library impossible to maintain."
+          },
+          {
+            "id": "act-eng-031@1:option-2",
+            "text": "It broadens the passage’s focus by identifying a community benefit of the program."
+          },
+          {
+            "id": "act-eng-031@1:option-3",
+            "text": "It contradicts the earlier claim that participants exchange photographs."
+          },
+          {
+            "id": "act-eng-031@1:option-4",
+            "text": "It shifts the passage to a different branch of the library system."
+          }
+        ],
+        "answerOptionId": "act-eng-031@1:option-2",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-031@1:option-1",
+            "rationale": "The sentence reports a benefit and does not say the program cannot continue."
+          },
+          {
+            "optionId": "act-eng-031@1:option-3",
+            "rationale": "The photographs support, rather than contradict, the exchange of practical knowledge."
+          },
+          {
+            "optionId": "act-eng-031@1:option-4",
+            "rationale": "No other branch is mentioned."
+          }
+        ]
+      },
+      "solution": "The last sentence draws a broader conclusion: the seed library helps neighbors share knowledge, extending its value beyond gardening.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original passage-based item drafted for Lycium. Not independently solved or editorially approved; review is required before reviewed release."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys, grammar/editing tasks, and passage linkage; repaired questions 028, 038, 044, 046, and 047 were included in the review."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked question-stem alignment, passage context, distractor rationale, and revisions. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-032",
+      "revision": 1,
+      "familyId": "act-eng-032-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "conventions-of-standard-english",
+      "skillId": "semicolon-between-independent-clauses",
+      "learningObjectives": [
+        "semicolon between independent clauses"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 48,
+      "stimulusId": "act-english-map-mural",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Sentence 2 contains two independent clauses. Which punctuation correctly joins them?",
+        "options": [
+          {
+            "id": "act-eng-032@1:option-1",
+            "text": "A blue thread marks the old shoreline; removable cards identify former workshops and docks."
+          },
+          {
+            "id": "act-eng-032@1:option-2",
+            "text": "A blue thread marks the old shoreline, removable cards identify former workshops and docks."
+          },
+          {
+            "id": "act-eng-032@1:option-3",
+            "text": "A blue thread marks the old shoreline: while removable cards identify former workshops and docks."
+          },
+          {
+            "id": "act-eng-032@1:option-4",
+            "text": "A blue thread marks the old shoreline removable cards; identify former workshops and docks."
+          }
+        ],
+        "answerOptionId": "act-eng-032@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-032@1:option-2",
+            "rationale": "This creates a comma splice between independent clauses."
+          },
+          {
+            "optionId": "act-eng-032@1:option-3",
+            "rationale": "The colon is followed by “while,” making the second clause subordinate and the construction awkward."
+          },
+          {
+            "optionId": "act-eng-032@1:option-4",
+            "rationale": "The semicolon wrongly interrupts the second clause between its subject and verb."
+          }
+        ]
+      },
+      "solution": "Both clauses can stand alone. A semicolon joins them without creating a comma splice.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original passage-based item drafted for Lycium. Not independently solved or editorially approved; review is required before reviewed release."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys, grammar/editing tasks, and passage linkage; repaired questions 028, 038, 044, 046, and 047 were included in the review."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked question-stem alignment, passage context, distractor rationale, and revisions. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-033",
+      "revision": 1,
+      "familyId": "act-eng-033-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "conventions-of-standard-english",
+      "skillId": "verb-tense-consistency",
+      "learningObjectives": [
+        "verb tense consistency"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 48,
+      "stimulusId": "act-english-map-mural",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Sentence 3 has a blank after the modal verb “can.” Which verb form correctly completes the sentence and keeps the passage in present tense?",
+        "options": [
+          {
+            "id": "act-eng-033@1:option-1",
+            "text": "moved"
+          },
+          {
+            "id": "act-eng-033@1:option-2",
+            "text": "move"
+          },
+          {
+            "id": "act-eng-033@1:option-3",
+            "text": "had moved"
+          },
+          {
+            "id": "act-eng-033@1:option-4",
+            "text": "will have moved"
+          }
+        ],
+        "answerOptionId": "act-eng-033@1:option-2",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-033@1:option-1",
+            "rationale": "“Moved” shifts the ongoing description into past tense."
+          },
+          {
+            "optionId": "act-eng-033@1:option-3",
+            "rationale": "“Had moved” is past perfect and does not fit the present-tense description."
+          },
+          {
+            "optionId": "act-eng-033@1:option-4",
+            "rationale": "“Will have moved” describes a completed future action, which is not intended."
+          }
+        ]
+      },
+      "solution": "The passage describes the current display in present tense. “Visitors can move the cards” keeps that tense consistent.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original passage-based item drafted for Lycium. Not independently solved or editorially approved; review is required before reviewed release."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys, grammar/editing tasks, and passage linkage; repaired questions 028, 038, 044, 046, and 047 were included in the review."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked question-stem alignment, passage context, distractor rationale, and revisions. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-034",
+      "revision": 1,
+      "familyId": "act-eng-034-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "production-of-writing",
+      "skillId": "sentence-placement",
+      "learningObjectives": [
+        "sentence placement"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 48,
+      "stimulusId": "act-english-map-mural",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "The writer plans to add: “The map also identifies how the riverfront’s uses changed over time.” Where would this sentence fit best?",
+        "options": [
+          {
+            "id": "act-eng-034@1:option-1",
+            "text": "After sentence 1, before the map’s design is described."
+          },
+          {
+            "id": "act-eng-034@1:option-2",
+            "text": "After sentence 2, where it adds another detail about information shown on the map."
+          },
+          {
+            "id": "act-eng-034@1:option-3",
+            "text": "After sentence 5, where the passage explains visitors’ difficulty."
+          },
+          {
+            "id": "act-eng-034@1:option-4",
+            "text": "After sentence 7, where it would introduce an unrelated conclusion."
+          }
+        ],
+        "answerOptionId": "act-eng-034@1:option-2",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-034@1:option-1",
+            "rationale": "The sentence refers to labels, which have not yet been introduced in sentence 1."
+          },
+          {
+            "optionId": "act-eng-034@1:option-3",
+            "rationale": "Sentence 5 turns to a design problem; this detail belongs with the earlier description of the map."
+          },
+          {
+            "optionId": "act-eng-034@1:option-4",
+            "rationale": "The sentence concerns what the map displays and does not function as a conclusion after the school-group detail."
+          }
+        ]
+      },
+      "solution": "Place it after sentence 2, which introduces the thread and removable cards. The added sentence continues the map-feature description.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original passage-based item drafted for Lycium. Not independently solved or editorially approved; review is required before reviewed release."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys, grammar/editing tasks, and passage linkage; repaired questions 028, 038, 044, 046, and 047 were included in the review."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked question-stem alignment, passage context, distractor rationale, and revisions. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-035",
+      "revision": 1,
+      "familyId": "act-eng-035-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "production-of-writing",
+      "skillId": "transition-cause-effect",
+      "learningObjectives": [
+        "transition cause effect"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 48,
+      "stimulusId": "act-english-map-mural",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which transition best begins sentence 6 to show why the team changed the labels?",
+        "options": [
+          {
+            "id": "act-eng-035@1:option-1",
+            "text": "As a result,"
+          },
+          {
+            "id": "act-eng-035@1:option-2",
+            "text": "For instance,"
+          },
+          {
+            "id": "act-eng-035@1:option-3",
+            "text": "Similarly,"
+          },
+          {
+            "id": "act-eng-035@1:option-4",
+            "text": "Meanwhile,"
+          }
+        ],
+        "answerOptionId": "act-eng-035@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-035@1:option-2",
+            "rationale": "The sentence gives the consequence of testing, not an example of the confusion."
+          },
+          {
+            "optionId": "act-eng-035@1:option-3",
+            "rationale": "It does not compare two similar events."
+          },
+          {
+            "optionId": "act-eng-035@1:option-4",
+            "rationale": "The replacement happened in response to testing, not merely at the same time."
+          }
+        ]
+      },
+      "solution": "Sentence 5 reports that visitors struggled with overlapping labels. Sentence 6 describes the team’s response, so “As a result” expresses cause and effect.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original passage-based item drafted for Lycium. Not independently solved or editorially approved; review is required before reviewed release."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys, grammar/editing tasks, and passage linkage; repaired questions 028, 038, 044, 046, and 047 were included in the review."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked question-stem alignment, passage context, distractor rationale, and revisions. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-036",
+      "revision": 1,
+      "familyId": "act-eng-036-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "knowledge-of-language",
+      "skillId": "precise-word-choice",
+      "learningObjectives": [
+        "precise word choice"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 48,
+      "stimulusId": "act-english-map-mural",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "In sentence 6, the writer wants a precise verb for what the cards allow the team to do as dates change. Which choice is best?",
+        "options": [
+          {
+            "id": "act-eng-036@1:option-1",
+            "text": "update"
+          },
+          {
+            "id": "act-eng-036@1:option-2",
+            "text": "decorate"
+          },
+          {
+            "id": "act-eng-036@1:option-3",
+            "text": "interrupt"
+          },
+          {
+            "id": "act-eng-036@1:option-4",
+            "text": "estimate"
+          }
+        ],
+        "answerOptionId": "act-eng-036@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-036@1:option-2",
+            "rationale": "The sentence is about changing information, not making the display more ornamental."
+          },
+          {
+            "optionId": "act-eng-036@1:option-3",
+            "rationale": "The cards do not disrupt or stop the display."
+          },
+          {
+            "optionId": "act-eng-036@1:option-4",
+            "rationale": "The team is not approximating dates; it is revising the display."
+          }
+        ]
+      },
+      "solution": "“Update” accurately describes revising displayed information as it changes.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original passage-based item drafted for Lycium. Not independently solved or editorially approved; review is required before reviewed release."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys, grammar/editing tasks, and passage linkage; repaired questions 028, 038, 044, 046, and 047 were included in the review."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked question-stem alignment, passage context, distractor rationale, and revisions. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-037",
+      "revision": 1,
+      "familyId": "act-eng-037-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "conventions-of-standard-english",
+      "skillId": "comma-nonessential-clause",
+      "learningObjectives": [
+        "comma nonessential clause"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 48,
+      "stimulusId": "act-english-map-mural",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "In sentence 6, which punctuation correctly marks the nonessential clause “which made the display easier to update”?",
+        "options": [
+          {
+            "id": "act-eng-037@1:option-1",
+            "text": "The team replaced the printed dates with the cards, which made the display easier to update."
+          },
+          {
+            "id": "act-eng-037@1:option-2",
+            "text": "The team replaced the printed dates, with the cards which made the display easier to update."
+          },
+          {
+            "id": "act-eng-037@1:option-3",
+            "text": "The team replaced the printed dates with the cards; which made the display easier to update."
+          },
+          {
+            "id": "act-eng-037@1:option-4",
+            "text": "The team replaced the printed dates with the cards which, made the display easier to update."
+          }
+        ],
+        "answerOptionId": "act-eng-037@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-037@1:option-2",
+            "rationale": "The comma separates “dates” from the phrase completing “replaced.”"
+          },
+          {
+            "optionId": "act-eng-037@1:option-3",
+            "rationale": "A semicolon cannot precede a dependent “which” clause."
+          },
+          {
+            "optionId": "act-eng-037@1:option-4",
+            "rationale": "The comma incorrectly separates “which” from its verb."
+          }
+        ]
+      },
+      "solution": "The “which” clause adds a nonessential result. Set it off with a comma; do not split the clause’s subject from its verb.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original passage-based item drafted for Lycium. Not independently solved or editorially approved; review is required before reviewed release."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys, grammar/editing tasks, and passage linkage; repaired questions 028, 038, 044, 046, and 047 were included in the review."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked question-stem alignment, passage context, distractor rationale, and revisions. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-038",
+      "revision": 1,
+      "familyId": "act-eng-038-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "conventions-of-standard-english",
+      "skillId": "objective-pronoun-case",
+      "learningObjectives": [
+        "objective-pronoun-case"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 48,
+      "stimulusId": "act-english-dune-grass",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Complete the sentence with the object pronoun required by “helped”: “After placing the barriers, the volunteers said the signs helped ___ explain the restoration to visitors.”",
+        "options": [
+          {
+            "id": "act-eng-038@1:option-1",
+            "text": "them"
+          },
+          {
+            "id": "act-eng-038@1:option-2",
+            "text": "they"
+          },
+          {
+            "id": "act-eng-038@1:option-3",
+            "text": "their"
+          },
+          {
+            "id": "act-eng-038@1:option-4",
+            "text": "themselves"
+          }
+        ],
+        "answerOptionId": "act-eng-038@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-038@1:option-2",
+            "rationale": "“They” is a subject pronoun and cannot serve as the object of “helped.”"
+          },
+          {
+            "optionId": "act-eng-038@1:option-3",
+            "rationale": "“Their” is possessive and needs a noun to follow it."
+          },
+          {
+            "optionId": "act-eng-038@1:option-4",
+            "rationale": "The sentence does not describe the volunteers helping themselves; the signs helped the volunteers explain."
+          }
+        ]
+      },
+      "solution": "The signs helped the volunteers, so the pronoun is the object of “helped.” Use “them.”",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original passage-based item drafted for Lycium. Not independently solved or editorially approved; review is required before reviewed release."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys, grammar/editing tasks, and passage linkage; repaired questions 028, 038, 044, 046, and 047 were included in the review."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked question-stem alignment, passage context, distractor rationale, and revisions. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-039",
+      "revision": 1,
+      "familyId": "act-eng-039-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "production-of-writing",
+      "skillId": "transition-time-sequence",
+      "learningObjectives": [
+        "transition time sequence"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 48,
+      "stimulusId": "act-english-dune-grass",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which transition best begins sentence 4 to show the order of events?",
+        "options": [
+          {
+            "id": "act-eng-039@1:option-1",
+            "text": "At first,"
+          },
+          {
+            "id": "act-eng-039@1:option-2",
+            "text": "In addition,"
+          },
+          {
+            "id": "act-eng-039@1:option-3",
+            "text": "For example,"
+          },
+          {
+            "id": "act-eng-039@1:option-4",
+            "text": "On the contrary,"
+          }
+        ],
+        "answerOptionId": "act-eng-039@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-039@1:option-2",
+            "rationale": "The sentence is not an additional measure; it reports an early difficulty."
+          },
+          {
+            "optionId": "act-eng-039@1:option-3",
+            "rationale": "It is not an example of the barriers’ purpose."
+          },
+          {
+            "optionId": "act-eng-039@1:option-4",
+            "rationale": "It does not oppose the preceding sentence; it follows it chronologically."
+          }
+        ]
+      },
+      "solution": "“At first” indicates that visitors initially stepped over the barriers, before the later response described in sentence 5.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original passage-based item drafted for Lycium. Not independently solved or editorially approved; review is required before reviewed release."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys, grammar/editing tasks, and passage linkage; repaired questions 028, 038, 044, 046, and 047 were included in the review."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked question-stem alignment, passage context, distractor rationale, and revisions. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-040",
+      "revision": 1,
+      "familyId": "act-eng-040-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "conventions-of-standard-english",
+      "skillId": "verb-agreement-intervening-phrase",
+      "learningObjectives": [
+        "verb agreement intervening phrase"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 48,
+      "stimulusId": "act-english-dune-grass",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which choice correctly completes sentence 5? “Signs that explained how repeated footsteps ___ young roots.”",
+        "options": [
+          {
+            "id": "act-eng-040@1:option-1",
+            "text": "breaks"
+          },
+          {
+            "id": "act-eng-040@1:option-2",
+            "text": "break"
+          },
+          {
+            "id": "act-eng-040@1:option-3",
+            "text": "has broken"
+          },
+          {
+            "id": "act-eng-040@1:option-4",
+            "text": "is breaking"
+          }
+        ],
+        "answerOptionId": "act-eng-040@1:option-2",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-040@1:option-1",
+            "rationale": "The plural subject “footsteps” does not take “breaks.”"
+          },
+          {
+            "optionId": "act-eng-040@1:option-3",
+            "rationale": "“Has broken” is singular and changes the sentence’s general statement into an unrelated present-perfect claim."
+          },
+          {
+            "optionId": "act-eng-040@1:option-4",
+            "rationale": "“Is breaking” is singular and does not agree with “footsteps.”"
+          }
+        ]
+      },
+      "solution": "The subject of the clause is plural “footsteps,” so use “break.”",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original passage-based item drafted for Lycium. Not independently solved or editorially approved; review is required before reviewed release."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys, grammar/editing tasks, and passage linkage; repaired questions 028, 038, 044, 046, and 047 were included in the review."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked question-stem alignment, passage context, distractor rationale, and revisions. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-041",
+      "revision": 1,
+      "familyId": "act-eng-041-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "knowledge-of-language",
+      "skillId": "concision",
+      "learningObjectives": [
+        "concision"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 48,
+      "stimulusId": "act-english-dune-grass",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "The writer wants the clearest concise version of sentence 6. Which choice should be used?",
+        "options": [
+          {
+            "id": "act-eng-041@1:option-1",
+            "text": "Over the next season, the grasses spread across the slope, and less sand reached the path."
+          },
+          {
+            "id": "act-eng-041@1:option-2",
+            "text": "Over the next season, a period of time that followed, the grasses spread across the slope, and less sand reached the path."
+          },
+          {
+            "id": "act-eng-041@1:option-3",
+            "text": "Over the next season, the grasses spread across the slope, and a smaller amount of sand reached the path than before."
+          },
+          {
+            "id": "act-eng-041@1:option-4",
+            "text": "Over the next season, the grasses spread across the slope, and sand that was less in amount reached the path."
+          }
+        ],
+        "answerOptionId": "act-eng-041@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-041@1:option-2",
+            "rationale": "“A period of time that followed” redundantly restates “next season.”"
+          },
+          {
+            "optionId": "act-eng-041@1:option-3",
+            "rationale": "This is understandable but wordier than “less sand” and adds no distinction."
+          },
+          {
+            "optionId": "act-eng-041@1:option-4",
+            "rationale": "The phrase “sand that was less in amount” is awkward and unnecessarily wordy."
+          }
+        ]
+      },
+      "solution": "The original wording is the most concise clear version; “less sand” directly states the measured change.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original passage-based item drafted for Lycium. Not independently solved or editorially approved; review is required before reviewed release."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys, grammar/editing tasks, and passage linkage; repaired questions 028, 038, 044, 046, and 047 were included in the review."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked question-stem alignment, passage context, distractor rationale, and revisions. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-042",
+      "revision": 1,
+      "familyId": "act-eng-042-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "production-of-writing",
+      "skillId": "supporting-detail-relevance",
+      "learningObjectives": [
+        "supporting detail relevance"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 48,
+      "stimulusId": "act-english-dune-grass",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "The writer wants to add evidence after sentence 6 showing that the restoration helped the path. Which sentence is most relevant?",
+        "options": [
+          {
+            "id": "act-eng-042@1:option-1",
+            "text": "A maintenance log recorded fewer sand-clearing visits during the same season."
+          },
+          {
+            "id": "act-eng-042@1:option-2",
+            "text": "The park’s entrance sign lists the hours when the gates are open."
+          },
+          {
+            "id": "act-eng-042@1:option-3",
+            "text": "Several nearby towns also have coastal walking paths."
+          },
+          {
+            "id": "act-eng-042@1:option-4",
+            "text": "Some visitors prefer wide paths to narrow paths."
+          }
+        ],
+        "answerOptionId": "act-eng-042@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-042@1:option-2",
+            "rationale": "Gate hours do not address the restoration’s effect on the path."
+          },
+          {
+            "optionId": "act-eng-042@1:option-3",
+            "rationale": "Other towns’ paths do not show whether this project worked."
+          },
+          {
+            "optionId": "act-eng-042@1:option-4",
+            "rationale": "Visitor preferences do not measure sand reaching the path."
+          }
+        ]
+      },
+      "solution": "A maintenance log showing fewer sand-clearing visits is direct evidence connected to the claimed reduction in sand reaching the path.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original passage-based item drafted for Lycium. Not independently solved or editorially approved; review is required before reviewed release."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys, grammar/editing tasks, and passage linkage; repaired questions 028, 038, 044, 046, and 047 were included in the review."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked question-stem alignment, passage context, distractor rationale, and revisions. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-043",
+      "revision": 1,
+      "familyId": "act-eng-043-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "production-of-writing",
+      "skillId": "concluding-qualification",
+      "learningObjectives": [
+        "concluding qualification"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 48,
+      "stimulusId": "act-english-dune-grass",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which choice best preserves the passage’s balanced conclusion in sentence 7?",
+        "options": [
+          {
+            "id": "act-eng-043@1:option-1",
+            "text": "The project has not stopped erosion everywhere, but it has given the park a practical way to protect its busiest stretch of coast."
+          },
+          {
+            "id": "act-eng-043@1:option-2",
+            "text": "The project has stopped erosion everywhere, so the park no longer needs to maintain its coast."
+          },
+          {
+            "id": "act-eng-043@1:option-3",
+            "text": "The project may have changed the path, although there is no reason to think it helped."
+          },
+          {
+            "id": "act-eng-043@1:option-4",
+            "text": "The project proves that planting native grasses always prevents erosion at every beach."
+          }
+        ],
+        "answerOptionId": "act-eng-043@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-043@1:option-2",
+            "rationale": "The passage explicitly says erosion has not stopped everywhere."
+          },
+          {
+            "optionId": "act-eng-043@1:option-3",
+            "rationale": "The passage reports evidence that sand reaches the path less often, so this denies its stated benefit."
+          },
+          {
+            "optionId": "act-eng-043@1:option-4",
+            "rationale": "The passage describes one site and does not support a universal claim about every beach."
+          }
+        ]
+      },
+      "solution": "The passage reports a local benefit while acknowledging the project’s limits. Sentence 7 should preserve both parts of that qualified conclusion.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original passage-based item drafted for Lycium. Not independently solved or editorially approved; review is required before reviewed release."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys, grammar/editing tasks, and passage linkage; repaired questions 028, 038, 044, 046, and 047 were included in the review."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked question-stem alignment, passage context, distractor rationale, and revisions. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-044",
+      "revision": 1,
+      "familyId": "act-eng-044-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "conventions-of-standard-english",
+      "skillId": "comma-between-independent-clauses",
+      "learningObjectives": [
+        "comma between independent clauses"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 48,
+      "stimulusId": "act-english-night-bus",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "The writer wants to combine the two independent clauses in sentence 2 with a semicolon. Which choice is correct?",
+        "options": [
+          {
+            "id": "act-eng-044@1:option-1",
+            "text": "The transit agency tested a later departure on Fridays; a small grant paid for the drivers’ extra hour."
+          },
+          {
+            "id": "act-eng-044@1:option-2",
+            "text": "The transit agency tested a later departure on Fridays, a small grant paid for the drivers’ extra hour."
+          },
+          {
+            "id": "act-eng-044@1:option-3",
+            "text": "The transit agency tested a later departure on Fridays a small grant paid for the drivers’ extra hour."
+          },
+          {
+            "id": "act-eng-044@1:option-4",
+            "text": "The transit agency tested a later departure on Fridays; paying for the drivers’ extra hour with a small grant."
+          }
+        ],
+        "answerOptionId": "act-eng-044@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-044@1:option-2",
+            "rationale": "A comma alone cannot join two independent clauses."
+          },
+          {
+            "optionId": "act-eng-044@1:option-3",
+            "rationale": "Without punctuation or a conjunction, the two clauses form a run-on sentence."
+          },
+          {
+            "optionId": "act-eng-044@1:option-4",
+            "rationale": "The words after the semicolon are a participial fragment rather than an independent clause."
+          }
+        ]
+      },
+      "solution": "Both sides of the semicolon are independent clauses, so the semicolon correctly joins them.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original passage-based item drafted for Lycium. Not independently solved or editorially approved; review is required before reviewed release."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys, grammar/editing tasks, and passage linkage; repaired questions 028, 038, 044, 046, and 047 were included in the review."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked question-stem alignment, passage context, distractor rationale, and revisions. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-045",
+      "revision": 1,
+      "familyId": "act-eng-045-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "production-of-writing",
+      "skillId": "transition-addition",
+      "learningObjectives": [
+        "transition addition"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 48,
+      "stimulusId": "act-english-night-bus",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "The writer wants to introduce rider feedback as another source of trial information in sentence 3. Which transition best fits?",
+        "options": [
+          {
+            "id": "act-eng-045@1:option-1",
+            "text": "In addition,"
+          },
+          {
+            "id": "act-eng-045@1:option-2",
+            "text": "Nevertheless,"
+          },
+          {
+            "id": "act-eng-045@1:option-3",
+            "text": "Instead,"
+          },
+          {
+            "id": "act-eng-045@1:option-4",
+            "text": "Consequently,"
+          }
+        ],
+        "answerOptionId": "act-eng-045@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-045@1:option-2",
+            "rationale": "No contrast with the grant or later departure is present."
+          },
+          {
+            "optionId": "act-eng-045@1:option-3",
+            "rationale": "The feedback did not replace counting riders; both methods were used."
+          },
+          {
+            "optionId": "act-eng-045@1:option-4",
+            "rationale": "The sentence does not describe a result caused by the schedule change; it lists measurement methods."
+          }
+        ]
+      },
+      "solution": "Sentence 3 lists two methods—counting riders and asking questions—so “In addition” clearly signals the second method.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original passage-based item drafted for Lycium. Not independently solved or editorially approved; review is required before reviewed release."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys, grammar/editing tasks, and passage linkage; repaired questions 028, 038, 044, 046, and 047 were included in the review."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked question-stem alignment, passage context, distractor rationale, and revisions. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-046",
+      "revision": 1,
+      "familyId": "act-eng-046-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "conventions-of-standard-english",
+      "skillId": "pronoun-clarity",
+      "learningObjectives": [
+        "pronoun clarity"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 48,
+      "stimulusId": "act-english-night-bus",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Sentence 4 reads: “They had seen notices posted at theaters and restaurants.” Which revision identifies both who saw the notices and who posted them?",
+        "options": [
+          {
+            "id": "act-eng-046@1:option-1",
+            "text": "Most passengers had seen notices that the agency posted at theaters and restaurants."
+          },
+          {
+            "id": "act-eng-046@1:option-2",
+            "text": "They had seen notices posted at theaters and restaurants."
+          },
+          {
+            "id": "act-eng-046@1:option-3",
+            "text": "Most passengers had seen notices, the agency posted them at theaters and restaurants."
+          },
+          {
+            "id": "act-eng-046@1:option-4",
+            "text": "Notices posted by the agency at theaters and restaurants had seen most passengers."
+          }
+        ],
+        "answerOptionId": "act-eng-046@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-046@1:option-2",
+            "rationale": "“They” has an unclear antecedent in a passage mentioning staff, riders, and passengers; the posting agent is also unstated."
+          },
+          {
+            "optionId": "act-eng-046@1:option-3",
+            "rationale": "The comma joins two independent clauses without a conjunction."
+          },
+          {
+            "optionId": "act-eng-046@1:option-4",
+            "rationale": "This incorrectly makes the notices the ones who saw passengers."
+          }
+        ]
+      },
+      "solution": "The revision names the passengers as the people who saw the notices and the agency as the organization that posted them.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original passage-based item drafted for Lycium. Not independently solved or editorially approved; review is required before reviewed release."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys, grammar/editing tasks, and passage linkage; repaired questions 028, 038, 044, 046, and 047 were included in the review."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked question-stem alignment, passage context, distractor rationale, and revisions. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-047",
+      "revision": 1,
+      "familyId": "act-eng-047-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "knowledge-of-language",
+      "skillId": "word-choice-precision",
+      "learningObjectives": [
+        "word choice precision"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 48,
+      "stimulusId": "act-english-night-bus",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "The writer wants sentence 5 to report the agency’s two related actions concisely without repeating the subject. Which revision is best?",
+        "options": [
+          {
+            "id": "act-eng-047@1:option-1",
+            "text": "After the trial, the agency kept the later trip and added a matching notice to its route map."
+          },
+          {
+            "id": "act-eng-047@1:option-2",
+            "text": "After the trial, the agency kept the later trip, it added a matching notice to its route map."
+          },
+          {
+            "id": "act-eng-047@1:option-3",
+            "text": "After the trial, the agency kept the later trip, and then the agency added a matching notice to its route map."
+          },
+          {
+            "id": "act-eng-047@1:option-4",
+            "text": "After the trial, the later trip was kept and a matching notice had been added to the route map by it."
+          }
+        ],
+        "answerOptionId": "act-eng-047@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-047@1:option-2",
+            "rationale": "A comma splice joins two independent clauses."
+          },
+          {
+            "optionId": "act-eng-047@1:option-3",
+            "rationale": "The repeated subject makes this less concise than the compound predicate in option 1."
+          },
+          {
+            "optionId": "act-eng-047@1:option-4",
+            "rationale": "The passive construction ends with an unclear “it” and obscures the agency as the actor."
+          }
+        ]
+      },
+      "solution": "A compound predicate keeps the agency as the subject of both actions and removes the repeated subject.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original passage-based item drafted for Lycium. Not independently solved or editorially approved; review is required before reviewed release."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys, grammar/editing tasks, and passage linkage; repaired questions 028, 038, 044, 046, and 047 were included in the review."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked question-stem alignment, passage context, distractor rationale, and revisions. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-048",
+      "revision": 1,
+      "familyId": "act-eng-048-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "conventions-of-standard-english",
+      "skillId": "colon-before-explanation",
+      "learningObjectives": [
+        "colon before explanation"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 48,
+      "stimulusId": "act-english-night-bus",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Sentence 6 introduces an explanation after “The change is modest.” Which version correctly uses a colon?",
+        "options": [
+          {
+            "id": "act-eng-048@1:option-1",
+            "text": "The change is modest: only one trip runs later each week."
+          },
+          {
+            "id": "act-eng-048@1:option-2",
+            "text": "The change is: modest, only one trip runs later each week."
+          },
+          {
+            "id": "act-eng-048@1:option-3",
+            "text": "The change: is modest only one trip runs later each week."
+          },
+          {
+            "id": "act-eng-048@1:option-4",
+            "text": "The change is modest, only: one trip runs later each week."
+          }
+        ],
+        "answerOptionId": "act-eng-048@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-048@1:option-2",
+            "rationale": "A colon should not separate the linking verb “is” from its complement."
+          },
+          {
+            "optionId": "act-eng-048@1:option-3",
+            "rationale": "The colon splits the subject from its verb, and the rest lacks needed punctuation."
+          },
+          {
+            "optionId": "act-eng-048@1:option-4",
+            "rationale": "The colon is inserted inside a phrase and does not introduce the explanation."
+          }
+        ]
+      },
+      "solution": "The clause before the colon is complete. The information after it explains why the change is modest.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original passage-based item drafted for Lycium. Not independently solved or editorially approved; review is required before reviewed release."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys, grammar/editing tasks, and passage linkage; repaired questions 028, 038, 044, 046, and 047 were included in the review."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked question-stem alignment, passage context, distractor rationale, and revisions. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-049",
+      "revision": 1,
+      "familyId": "act-eng-049-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "production-of-writing",
+      "skillId": "sentence-relevance",
+      "learningObjectives": [
+        "sentence relevance"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 48,
+      "stimulusId": "act-english-night-bus",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "The writer is considering adding: “A separate weekday route connects the district to the airport.” Should this sentence be included?",
+        "options": [
+          {
+            "id": "act-eng-049@1:option-1",
+            "text": "Yes, because it gives another example of the night bus trial’s results."
+          },
+          {
+            "id": "act-eng-049@1:option-2",
+            "text": "Yes, because it explains why the agency chose Friday for the trial."
+          },
+          {
+            "id": "act-eng-049@1:option-3",
+            "text": "No, because the airport route is unrelated to the trial’s later Friday departure and rider information."
+          },
+          {
+            "id": "act-eng-049@1:option-4",
+            "text": "No, because the passage should not mention any other transit routes."
+          }
+        ],
+        "answerOptionId": "act-eng-049@1:option-3",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-049@1:option-1",
+            "rationale": "The proposed sentence concerns a separate route and does not give a result of this trial."
+          },
+          {
+            "optionId": "act-eng-049@1:option-2",
+            "rationale": "It does not explain the choice of Friday."
+          },
+          {
+            "optionId": "act-eng-049@1:option-4",
+            "rationale": "Other routes could be relevant if connected; the reason to omit this detail is its lack of connection here."
+          }
+        ]
+      },
+      "solution": "The airport route does not clarify the Friday trial, the rider counts, or the agency’s decision, so it would distract from the passage’s focus.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original passage-based item drafted for Lycium. Not independently solved or editorially approved; review is required before reviewed release."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys, grammar/editing tasks, and passage linkage; repaired questions 028, 038, 044, 046, and 047 were included in the review."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked question-stem alignment, passage context, distractor rationale, and revisions. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-050",
+      "revision": 1,
+      "familyId": "act-eng-050-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "production-of-writing",
+      "skillId": "purpose-of-evidence",
+      "learningObjectives": [
+        "purpose of evidence"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 48,
+      "stimulusId": "act-english-night-bus",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Why does the writer mention in sentence 4 where most riders saw the notices?",
+        "options": [
+          {
+            "id": "act-eng-050@1:option-1",
+            "text": "To show that the agency’s outreach reached riders at places connected to the evening performances"
+          },
+          {
+            "id": "act-eng-050@1:option-2",
+            "text": "To prove that every rider learned about the schedule from a theater"
+          },
+          {
+            "id": "act-eng-050@1:option-3",
+            "text": "To suggest that the transit agency should stop publishing route maps"
+          },
+          {
+            "id": "act-eng-050@1:option-4",
+            "text": "To explain why the performances were moved to Friday"
+          }
+        ],
+        "answerOptionId": "act-eng-050@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-050@1:option-2",
+            "rationale": "“Most” does not mean every rider, and the sentence does not identify a single source for all riders."
+          },
+          {
+            "optionId": "act-eng-050@1:option-3",
+            "rationale": "The route map is mentioned later as an additional information source, not something to stop using."
+          },
+          {
+            "optionId": "act-eng-050@1:option-4",
+            "rationale": "The passage says nothing about changing performance dates."
+          }
+        ]
+      },
+      "solution": "The notices at theaters and restaurants connect the agency’s outreach to the people likely to need the later bus.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original passage-based item drafted for Lycium. Not independently solved or editorially approved; review is required before reviewed release."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys, grammar/editing tasks, and passage linkage; repaired questions 028, 038, 044, 046, and 047 were included in the review."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked question-stem alignment, passage context, distractor rationale, and revisions. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    }
+  ],
+  "stimuli": [
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "act-english-seed-library",
+      "revision": 1,
+      "framework": "ACT",
+      "kind": "passage",
+      "title": "A Neighborhood Seed Library",
+      "content": "(1) When the East Ridge branch opened a seed library, gardeners could borrow packets of vegetables and herbs. (2) The packets were donated by residents and local farms; each one included planting instructions. (3) Because many first-time gardeners asked the same questions, librarian Mara Chen began hosting short monthly demonstrations. (4) Attendance grew, and participants started bringing photographs of their gardens to compare results. (5) Chen noticed that the photographs revealed which instructions were unclear. (6) She revised the handouts and added a calendar showing the best planting windows for the region. (7) The seed library now serves more than gardeners: it gives neighbors a regular reason to exchange practical knowledge.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "sourceReference": "Original passage authored for Lycium; no external text used."
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "act-english-map-mural",
+      "revision": 1,
+      "framework": "ACT",
+      "kind": "passage",
+      "title": "A Map That Changes With the City",
+      "content": "(1) At the city history museum, a new wall map traces how the riverfront changed over time. (2) A blue thread marks the old shoreline, while removable cards identify former workshops and docks. (3) Visitors can ___ the cards to compare different decades. (4) The design team first planned to print every date directly on the map. (5) During testing, however, visitors struggled to distinguish overlapping labels. (6) The team replaced the printed dates with the cards, which made the display easier to update. (7) School groups now use the map to discuss how transportation and industry shaped the neighborhoods they know today.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "sourceReference": "Original passage authored for Lycium; no external text used."
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "act-english-dune-grass",
+      "revision": 1,
+      "framework": "ACT",
+      "kind": "passage",
+      "title": "Restoring a Coastal Dune",
+      "content": "(1) After several storms damaged the walking path at Pelican Point, park staff began restoring a nearby dune. (2) They planted native grasses whose roots bind loose sand. (3) Volunteers also placed low rope barriers around the new plants, directing foot traffic to a single marked path. (4) At first, some visitors stepped over the ropes to reach the beach more quickly. (5) Staff responded by adding signs that explained how repeated footsteps can break young roots. (6) Over the next season, the grasses spread across the slope, and less sand reached the path. (7) The project has not stopped erosion everywhere, but it has given the park a practical way to protect its busiest stretch of coast.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "sourceReference": "Original passage authored for Lycium; no external text used."
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "act-english-night-bus",
+      "revision": 1,
+      "framework": "ACT",
+      "kind": "passage",
+      "title": "A Better Night Bus Schedule",
+      "content": "(1) For years, the last bus from the arts district left before many evening performances ended. (2) The transit agency tested a later departure on Fridays. A small grant paid for the drivers’ extra hour. (3) During the trial, staff counted riders and asked passengers how they had learned about the new schedule. (4) They had seen notices posted at theaters and restaurants. (5) The agency kept the later trip after the trial, and it added a matching notice to its route map. (6) The change is modest: only one trip runs later each week. (7) Still, the trial shows how a small schedule adjustment, paired with clear information, can make public transportation more useful to people attending local events.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "sourceReference": "Original passage authored for Lycium; no external text used."
+      },
+      "publicationStatus": "draft"
+    }
+  ]
+}

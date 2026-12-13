@@ -1393,17 +1393,17 @@
           "unit": "number"
         }
       },
-      "prompt": "What value of x satisfies {coefficient}x + {constant} = {rightSide}?",
+      "prompt": "What value of x satisfies {coefficient}x + {constant} = {rightSide}? Give your answer to the nearest hundredth.",
       "answer": {
         "target": "result",
         "interaction": "numeric",
-        "decimals": 0
+        "decimals": 2
       },
       "hints": [
         "Identify the mathematical relationship that connects the given quantities.",
         "Substitute the generated values, calculate, and verify that the result answers the question."
       ],
-      "workedSolution": "Substitute the values in the prompt into the relevant relationship and simplify. Check that the result has the requested meaning and units.",
+      "workedSolution": "Subtract {constant} from both sides to get {coefficient}x = {rightSide} − {constant}. Divide by {coefficient}; round the resulting value of x to the nearest hundredth.",
       "assessment": {
         "framework": "ACT",
         "section": "act-math",

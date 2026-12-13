@@ -33,6 +33,7 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Blackboard](blackboard.md) | studio | Creative | Flagship candidate | cataloged; implementation audit pending |
 | [Slideshow](slideshow.md) | studio | Creative | Flagship candidate | cataloged; implementation audit pending |
 | [Practice Studio](practice.md) | studio | Learning | Flagship candidate | cataloged; implementation audit pending |
+| [Assessments](assessments.md) | utility | Study & Teaching | Flagship candidate | nonadaptive SAT and ACT core preview forms available in the public bank; browser acceptance and deployment pending |
 | [Scientific Calculator](scientific-calculator.md) | utility | Mathematics | Standard | cataloged; implementation audit pending |
 | [Unit Converter](unit-converter.md) | utility | Science | Standard | cataloged; implementation audit pending |
 | [Element Lookup](element-lookup.md) | utility | Chemistry | Standard | cataloged; implementation audit pending |

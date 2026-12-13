@@ -80,6 +80,14 @@ async function validateBatch(batch, validator) {
   const questionKeys = new Set();
   const prompts = new Map();
   const stimulusKeys = new Set();
+  const publishedPrompts = new Map();
+  for (const section of await sectionFiles(sourceRoot)) {
+    for (const question of section.document.questions ?? []) {
+      if (question.publicationStatus !== "published") continue;
+      const prompt = question.interaction?.prompt?.toLocaleLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+      if (prompt) publishedPrompts.set(prompt, question.id);
+    }
+  }
   for (const item of batch.stimuli ?? []) {
     const key = `${item.id}@${item.revision}`;
     if (stimulusKeys.has(key)) errors.push(`${key}: duplicate stimulus revision in batch`);
@@ -95,6 +103,8 @@ async function validateBatch(batch, validator) {
     const prompt = question.interaction?.prompt?.toLocaleLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
     const previous = prompts.get(prompt);
     if (previous && previous !== question.id) errors.push(`${key}: normalized prompt duplicates ${previous}`);
+    const publishedPrevious = publishedPrompts.get(prompt);
+    if (publishedPrevious && publishedPrevious !== question.id) errors.push(`${key}: normalized prompt duplicates published question ${publishedPrevious}`);
     prompts.set(prompt, question.id);
     if (question.interaction?.type === "single-choice") {
       const options = question.interaction.options ?? [];
@@ -107,7 +117,7 @@ async function validateBatch(batch, validator) {
       const requiredRationales = ids.filter(id => id !== question.interaction.answerOptionId);
       if (new Set(rationales).size !== rationales.length || rationales.some(id => !requiredRationales.includes(id)) || requiredRationales.some(id => !rationales.includes(id))) errors.push(`${key}: every incorrect option needs exactly one distractor rationale`);
     }
-    if (question.publicationStatus === "published" && !["approved", "legacy-unverified"].includes(question.review.status)) errors.push(`${key}: published questions must be approved or explicitly marked legacy-unverified`);
+    if (question.publicationStatus === "published" && !["approved", "independently-checked", "legacy-unverified"].includes(question.review.status)) errors.push(`${key}: published questions must be approved, independently-checked, or explicitly marked legacy-unverified`);
   }
   return errors;
 }
@@ -127,6 +137,9 @@ function inventory(sections) {
     distinctStimuli: stimuli.size,
     stimulusBasedQuestions: published.filter(question => question.stimulusId).length,
     editorialApprovedQuestions: published.filter(question => question.review.status === "approved").length,
+    independentlyCheckedQuestions: published.filter(question => question.review.status === "independently-checked").length,
+    aiEditorialReviewedQuestions: published.filter(question => question.review.history.some(item => item.action === "editorial-approval" && item.reviewerType === "ai-editorial")).length,
+    automatedValidationQuestions: published.filter(question => question.review.status === "structurally-validated").length,
     legacyUnverifiedQuestions: published.filter(question => question.review.status === "legacy-unverified").length,
     awaitingEditorialReview: questions.filter(question => question.publicationStatus !== "retired" && question.review.status === "editorial-review-required").length,
     draftQuestions: questions.filter(question => question.publicationStatus === "draft").length,
@@ -137,6 +150,8 @@ function inventory(sections) {
         framework, section,
         published: published.filter(question => question.framework === framework && question.section === section).length,
         editorialApproved: sectionQuestions.filter(question => question.publicationStatus === "published" && question.review.status === "approved").length,
+        independentlyChecked: sectionQuestions.filter(question => question.publicationStatus === "published" && question.review.status === "independently-checked").length,
+        aiEditorialReviewed: sectionQuestions.filter(question => question.publicationStatus === "published" && question.review.history.some(item => item.action === "editorial-approval" && item.reviewerType === "ai-editorial")).length,
         awaitingEditorialReview: sectionQuestions.filter(question => question.review.status === "editorial-review-required").length,
         legacyUnverified: sectionQuestions.filter(question => question.publicationStatus === "published" && question.review.status === "legacy-unverified").length,
       };
@@ -190,17 +205,20 @@ async function writeJson(path, value) {
   await writeFile(path, `${JSON.stringify(value, null, 2)}\n`);
 }
 
-async function publish(path, validator, { allowUnverified = false } = {}) {
+async function publish(path, validator, { allowUnverified = false, allowAgentReviewed = false } = {}) {
   const batch = await check(path, validator);
-  if (batch.questions.some(question => question.publicationStatus !== "draft" || (question.review.status !== "approved" && !(allowUnverified && question.review.status === "legacy-unverified")))) {
-    throw new Error("Questions must be drafts with approved review; use --allow-unverified only when explicitly authorized to publish legacy-unverified content.");
+  if (batch.questions.some(question => question.publicationStatus !== "draft" || (question.review.status !== "approved" && !(allowAgentReviewed && question.review.status === "independently-checked") && !(allowUnverified && question.review.status === "legacy-unverified")))) {
+    throw new Error("Questions must be drafts with approved review; explicitly authorized early publication may use --allow-agent-reviewed for independently checked content or --allow-unverified for legacy-unverified content.");
   }
   if (batch.questions.some(question => {
     if (question.review.status === "legacy-unverified") return false;
     const independentSolve = question.review.history.find(item => item.action === "independent-solve");
     const editorialApproval = question.review.history.find(item => item.action === "editorial-approval");
-    return !independentSolve || !editorialApproval || independentSolve.reviewer === editorialApproval.reviewer;
-  })) throw new Error("Publication requires an independent solve and editorial approval by different reviewers for every question.");
+    if (!independentSolve || !editorialApproval || independentSolve.reviewer === editorialApproval.reviewer) return true;
+    if (!["independent-agent", "human-editorial"].includes(independentSolve.reviewerType) || !["ai-editorial", "human-editorial"].includes(editorialApproval.reviewerType)) return true;
+    if (question.review.status === "approved") return editorialApproval.reviewerType !== "human-editorial";
+    return question.review.status === "independently-checked" && independentSolve.reviewerType !== "independent-agent";
+  })) throw new Error("Publication requires a distinct independent solver and editorial reviewer. Approved content requires human-editorial approval; agent-reviewed content must remain independently-checked.");
   if (batch.stimuli.some(stimulus => stimulus.publicationStatus !== "draft")) throw new Error("New stimuli must be draft content before publication.");
   const grouped = new Map();
   for (const question of batch.questions) {
@@ -218,7 +236,11 @@ async function publish(path, validator, { allowUnverified = false } = {}) {
     const questionKeys = new Set(current.questions.map(question => `${question.id}@${question.revision}`));
     const stimulusKeys = new Set(current.stimuli.map(stimulus => `${stimulus.id}@${stimulus.revision}`));
     if (incoming.questions.some(question => questionKeys.has(`${question.id}@${question.revision}`)) || incoming.stimuli.some(stimulus => stimulusKeys.has(`${stimulus.id}@${stimulus.revision}`))) throw new Error(`${key}: a published revision is immutable; add a new revision instead.`);
-    current.questions = [...current.questions, ...incoming.questions].sort((a, b) => a.id.localeCompare(b.id) || a.revision - b.revision);
+    const revisedQuestionIds = new Set(incoming.questions.map(question => question.id));
+    current.questions = [
+      ...current.questions.map(question => revisedQuestionIds.has(question.id) ? { ...question, publicationStatus: "retired" } : question),
+      ...incoming.questions,
+    ].sort((a, b) => a.id.localeCompare(b.id) || a.revision - b.revision);
     current.stimuli = [...current.stimuli, ...incoming.stimuli.filter(item => !stimulusKeys.has(`${item.id}@${item.revision}`))].sort((a, b) => a.id.localeCompare(b.id) || a.revision - b.revision);
     writes.push({ source: destination, document: current });
   }
@@ -232,24 +254,29 @@ async function publish(path, validator, { allowUnverified = false } = {}) {
   }
   await writeJson(join(publicRoot, "manifest.json"), manifest);
   const unverifiedCount = batch.questions.filter(question => question.review.status === "legacy-unverified").length;
-  console.log(`Published ${batch.questions.length} questions from ${batch.batchId}; ${unverifiedCount} explicitly remain unverified.`);
+  const independentlyCheckedCount = batch.questions.filter(question => question.review.status === "independently-checked").length;
+  console.log(`Published ${batch.questions.length} questions from ${batch.batchId}; ${independentlyCheckedCount} independently checked and ${unverifiedCount} explicitly unverified.`);
 }
 
 async function readJsonIfExists(path) {
   try { return await readJson(path); } catch (error) { if (error.code === "ENOENT") return null; throw error; }
 }
 
-async function candidateInventoryReport() {
+async function candidateInventoryReport(sections) {
   const files = await candidateFiles();
   const questions = files.flatMap(item => item.batch.questions ?? []);
   const proceduralFamilies = files.flatMap(item => item.batch.families ?? []);
   const proceduralFamilyBatches = files.filter(item => Array.isArray(item.batch.families));
+  const retainedRevisions = new Map(sections.flatMap(section => (section.document.questions ?? []).map(question => [`${question.id}@${question.revision}`, question.publicationStatus])));
+  const draftCandidates = questions.filter(question => question.publicationStatus === "draft" && !retainedRevisions.has(`${question.id}@${question.revision}`));
   return {
     candidateBatches: files.filter(item => Array.isArray(item.batch.questions)).length,
     candidateQuestions: questions.length,
-    candidateDraftQuestions: questions.filter(question => question.publicationStatus === "draft").length,
+    candidateDraftQuestions: draftCandidates.length,
+    candidateRevisionsInPublishedHistory: questions.filter(question => retainedRevisions.get(`${question.id}@${question.revision}`) === "published").length,
+    candidateRevisionsRetiredAfterReplacement: questions.filter(question => retainedRevisions.get(`${question.id}@${question.revision}`) === "retired").length,
     candidateEditorialApprovedQuestions: questions.filter(question => question.review?.status === "approved").length,
-    candidateAwaitingEditorialReview: questions.filter(question => ["generated", "structurally-validated", "independently-checked", "editorial-review-required"].includes(question.review?.status)).length,
+    candidateAwaitingEditorialReview: draftCandidates.filter(question => ["generated", "structurally-validated", "independently-checked", "editorial-review-required"].includes(question.review?.status)).length,
     candidateActWritingPrompts: questions.filter(question => question.framework === "ACT" && question.section === "writing").length,
     candidateProceduralFamilyBatches: proceduralFamilyBatches.length,
     candidateProceduralFamilies: proceduralFamilies.length,
@@ -263,9 +290,10 @@ async function candidateInventoryReport() {
 async function main() {
   const args = process.argv.slice(2);
   const allowUnverified = args.includes("--allow-unverified");
-  const [command, suppliedPath] = args.filter(argument => argument !== "--" && argument !== "--allow-unverified");
+  const allowAgentReviewed = args.includes("--allow-agent-reviewed");
+  const [command, suppliedPath] = args.filter(argument => !["--", "--allow-unverified", "--allow-agent-reviewed"].includes(argument));
   const path = suppliedPath ?? (command === "check" ? "fixtures/valid-assessment-question-batch.json" : undefined);
-  if (!["check", "check-procedural", "report", "publish"].includes(command)) throw new Error("Usage: assessment-bank.mjs <check|check-procedural|report|publish> [batch.json] [--allow-unverified]");
+  if (!["check", "check-procedural", "report", "publish"].includes(command)) throw new Error("Usage: assessment-bank.mjs <check|check-procedural|report|publish> [batch.json] [--allow-agent-reviewed|--allow-unverified]");
   if (command !== "report" && !path) throw new Error(`${command} requires a candidate batch path.`);
   if (command === "check-procedural") {
     const batch = await readJson(resolve(process.cwd(), path));
@@ -280,9 +308,9 @@ async function main() {
     console.log(`Valid structure: ${batch.batchId} (${batch.questions.length} questions, ${batch.stimuli.length} stimuli).`);
   } else if (command === "report") {
     const sections = await sectionFiles(sourceRoot);
-    console.log(JSON.stringify({ ...inventory(sections), ...await fullLengthFormInventory(sections), ...await candidateInventoryReport() }, null, 2));
+    console.log(JSON.stringify({ ...inventory(sections), ...await fullLengthFormInventory(sections), ...await candidateInventoryReport(sections) }, null, 2));
   }
-  else await publish(path, validator, { allowUnverified });
+  else await publish(path, validator, { allowUnverified, allowAgentReviewed });
 }
 
 main().catch(error => { console.error(error.message); process.exitCode = 1; });

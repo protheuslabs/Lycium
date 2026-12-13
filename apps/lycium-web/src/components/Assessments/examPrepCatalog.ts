@@ -13,9 +13,12 @@ export const examSectionCatalog: Array<{ framework: ExamFramework; section: Exam
 export type ExamPrepManifest = {
   publishedFixedQuestions: number;
   editorialApprovedQuestions?: number;
+  independentlyCheckedQuestions?: number;
+  aiEditorialReviewedQuestions?: number;
+  automatedValidationQuestions?: number;
   legacyUnverifiedQuestions?: number;
   awaitingEditorialReview?: number;
   availableFullLengthForms?: { sat: number; actCore: number };
   reviewedFullLengthForms?: { sat: number; actCore: number };
-  sections: Array<{ framework: string; section: string; published: number; editorialApproved?: number; awaitingEditorialReview?: number; legacyUnverified?: number }>;
+  sections: Array<{ framework: string; section: string; published: number; editorialApproved?: number; independentlyChecked?: number; aiEditorialReviewed?: number; awaitingEditorialReview?: number; legacyUnverified?: number }>;
 };

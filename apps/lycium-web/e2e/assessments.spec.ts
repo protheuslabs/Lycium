@@ -37,19 +37,103 @@ test("the public SAT library grades an original section sampler and shows explan
   await page.locator(".exam-prep-product").first().getByRole("button", { name: /Math.*Original skill sampler/ }).click();
   await expect.poll(() => questionChunkRequests).toBe(1);
   await expect(page.getByRole("heading", { name: "SAT Math practice" })).toBeVisible();
-  const question = (id: string) => page.locator(`[data-question-id="${id}"]`);
-  await question("sat-math-001").getByRole("spinbutton").fill("6");
-  await question("sat-math-002").locator("label").filter({ hasText: "x² - 2x - 15" }).locator("input").check();
-  await question("sat-math-003").getByRole("spinbutton").fill("30");
-  await question("sat-math-004").locator("label").filter({ hasText: /40$/ }).locator("input").check();
+  const attempt = await page.evaluate(() => JSON.parse(localStorage.getItem("lycium-exam-prep-active-v1:anonymous") ?? "null"));
+  expect(attempt?.form?.questions).toHaveLength(4);
+  for (const item of attempt.form.questions) {
+    const question = page.locator(`[data-question-id="${item.id}"]`);
+    if (item.type === "numeric-entry") await question.getByRole("spinbutton").fill(String(item.answer));
+    else await question.locator(`input[value="${item.optionIds[item.answer]}"]`).check();
+  }
   await page.getByRole("button", { name: "Submit sampler" }).click();
   await expect(page.getByRole("heading", { name: "Practice result: 4 of 4" })).toBeVisible();
   await expect(page.getByText("Raw accuracy: 100%.")).toBeVisible();
-  await expect(page.getByText("Set 18 + 12m = 90.")).toBeVisible();
+  await expect(page.getByText(attempt.form.questions[0].explanation)).toBeVisible();
   await page.getByRole("button", { name: "Back to library" }).click();
   await expect(page.getByRole("heading", { name: "Skill review" })).toBeVisible();
   const linearSkillRow = page.locator(".exam-prep-skill-row").filter({ hasText: "linear-equations-in-one-variable" });
   await expect(linearSkillRow).toContainText("1/1 correct");
+});
+
+test("a learner completes the full SAT preview, recovers it, reviews results, and starts targeted practice", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium", "Full-length acceptance runs once in desktop Chromium.");
+  test.setTimeout(120_000);
+  await page.clock.install({ time: new Date("2026-12-13T10:00:00.000Z") });
+  const manifestResponse = page.waitForResponse(response => response.url().includes("/assessment-bank/v1/manifest.json"));
+  await page.goto("/Lycium/assessments", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { name: "SAT and ACT preparation" })).toBeVisible();
+  expect((await manifestResponse).ok()).toBe(true);
+  const launch = page.getByRole("button", { name: "Start full SAT preview" });
+  await expect(launch).toBeEnabled();
+  await launch.click();
+  await expect(page.getByRole("heading", { name: /Reading and Writing · Module 1/ })).toBeVisible();
+
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("lycium-full-length-exam-active-v1:anonymous") ?? "null"));
+  let run = await saved();
+  expect(run?.form?.questionCount).toBe(98);
+  const answerCurrent = async (questionIndex: number) => {
+    const current = run.form.modules[run.moduleIndex].questions[questionIndex];
+    const question = page.locator(`[data-question-id="${current.id}"]`);
+    if (current.type === "numeric-entry") await question.getByRole("spinbutton").fill(String(current.answer));
+    else await question.locator(`input[value="${current.optionIds[current.answer]}"]`).check();
+  };
+  await answerCurrent(0);
+  await page.getByRole("button", { name: "Mark for review" }).click();
+  await page.getByRole("button", { name: /Question 2,/ }).click();
+  run = await saved();
+  await answerCurrent(1);
+  const secondQuestionId = run.form.modules[0].questions[1].id;
+  const secondCorrectOptionId = run.form.modules[0].questions[1].optionIds?.[run.form.modules[0].questions[1].answer];
+
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { name: /Reading and Writing · Module 1/ })).toBeVisible();
+  await expect(page.locator(`[data-question-id="${secondQuestionId}"] input[value="${secondCorrectOptionId}"]`)).toBeChecked();
+  await expect(page.getByRole("button", { name: /Question 1, answered, flagged for review/ })).toBeVisible();
+  await page.getByRole("button", { name: /Question 1, answered, flagged for review/ }).click();
+  await expect(page.getByRole("button", { name: "Remove review flag" })).toBeVisible();
+  await page.getByRole("button", { name: /Question 2, answered/ }).click();
+
+  await page.clock.fastForward(32 * 60 * 1000);
+  await expect(page.getByRole("heading", { name: /Reading and Writing · Module 2/ })).toBeVisible();
+  await page.clock.fastForward(32 * 60 * 1000);
+  await expect(page.getByRole("heading", { name: "You have a break" })).toBeVisible();
+  await page.getByRole("button", { name: /Continue to Math · Module 1/ }).click();
+  await page.clock.fastForward(35 * 60 * 1000);
+  await expect(page.getByRole("heading", { name: /Math · Module 2/ })).toBeVisible();
+  await page.clock.fastForward(35 * 60 * 1000);
+  await expect(page.getByRole("heading", { name: "Practice result: 2 of 98" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Performance by domain" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Missed" })).toBeVisible();
+  await page.getByRole("button", { name: "Unanswered" }).click();
+  await expect(page.getByText("Correct answer:").first()).toBeVisible();
+  await page.getByRole("button", { name: "All questions" }).click();
+  await page.getByRole("button", { name: "Practice this skill" }).first().click();
+  await expect(page.getByRole("heading", { name: /skill practice/ })).toBeVisible();
+});
+
+test("a learner completes the full Enhanced ACT core preview under its section timers", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium", "Full-length acceptance runs once in desktop Chromium.");
+  test.setTimeout(90_000);
+  await page.clock.install({ time: new Date("2026-12-13T10:00:00.000Z") });
+  const manifestResponse = page.waitForResponse(response => response.url().includes("/assessment-bank/v1/manifest.json"));
+  await page.goto("/Lycium/assessments", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { name: "SAT and ACT preparation" })).toBeVisible();
+  expect((await manifestResponse).ok()).toBe(true);
+  await expect(page.getByText(/Optional Science and Writing are not included/)).toBeVisible();
+  const launch = page.getByRole("button", { name: "Start full ACT preview" });
+  await expect(launch).toBeEnabled();
+  await launch.click();
+  await expect(page.getByRole("heading", { name: "English" })).toBeVisible();
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("lycium-full-length-exam-active-v1:anonymous") ?? "null"));
+  expect(saved?.form?.questionCount).toBe(131);
+  expect(saved?.form?.modules.map((module: { questionCount: number }) => module.questionCount)).toEqual([50, 45, 36]);
+  await page.clock.fastForward(35 * 60 * 1000);
+  await expect(page.getByRole("heading", { name: "Mathematics" })).toBeVisible();
+  await page.clock.fastForward(50 * 60 * 1000);
+  await expect(page.getByRole("heading", { name: "Reading" })).toBeVisible();
+  await page.clock.fastForward(40 * 60 * 1000);
+  await expect(page.getByRole("heading", { name: "Practice result: 0 of 131" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Performance by domain" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Skills to practice" })).toBeVisible();
 });
 
 test("an interrupted section sampler restores answers and displayed option order", async ({ page }) => {

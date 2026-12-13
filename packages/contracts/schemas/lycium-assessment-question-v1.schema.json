@@ -91,7 +91,7 @@
       "type": "object", "additionalProperties": false, "required": ["status", "history"],
       "properties": {
         "status": { "enum": ["generated", "structurally-validated", "independently-checked", "editorial-review-required", "approved", "legacy-unverified"] },
-        "history": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["reviewer", "action", "at"], "properties": { "reviewer": { "type": "string", "minLength": 1 }, "action": { "enum": ["independent-solve", "editorial-approval", "rejection", "revision-request"] }, "at": { "type": "string", "format": "date-time" }, "notes": { "type": "string" } } } }
+        "history": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["reviewer", "reviewerType", "action", "at"], "properties": { "reviewer": { "type": "string", "minLength": 1 }, "reviewerType": { "enum": ["automated", "independent-agent", "ai-editorial", "human-editorial", "empirical-psychometric"] }, "action": { "enum": ["independent-solve", "editorial-approval", "rejection", "revision-request"] }, "at": { "type": "string", "format": "date-time" }, "notes": { "type": "string" } } } }
       }
     },
     "publicationStatus": { "enum": ["draft", "published", "retired"] }

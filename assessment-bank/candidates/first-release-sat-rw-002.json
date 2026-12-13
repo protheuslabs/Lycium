@@ -1,0 +1,2212 @@
+{
+  "format": "lycium-assessment-question-batch",
+  "version": 1,
+  "batchId": "first-release-sat-rw-002",
+  "createdAt": "2026-12-13T00:00:00.000Z",
+  "questions": [
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-041",
+      "revision": 1,
+      "familyId": "sat-rw-041-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "information-and-ideas",
+      "skillId": "central-ideas-and-details",
+      "learningObjectives": [
+        "central-ideas-and-details"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "sat-rw-002-stimulus-01",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which choice best states the main purpose of the passage?",
+        "options": [
+          {
+            "id": "sat-rw-041@1:option-1",
+            "text": "To describe how a neighborhood seed-sharing program works and what it can preserve"
+          },
+          {
+            "id": "sat-rw-041@1:option-2",
+            "text": "To argue that container gardening is more productive than gardening in the ground"
+          },
+          {
+            "id": "sat-rw-041@1:option-3",
+            "text": "To explain why cross-pollination makes community gardens impractical"
+          },
+          {
+            "id": "sat-rw-041@1:option-4",
+            "text": "To compare the cost of purchased seeds with the cost of donated seeds"
+          }
+        ],
+        "answerOptionId": "sat-rw-041@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-041@1:option-2",
+            "rationale": "The passage mentions container gardens only as background; it gives no productivity comparison."
+          },
+          {
+            "optionId": "sat-rw-041@1:option-3",
+            "rationale": "The center continues the program despite possible cross-pollination."
+          },
+          {
+            "optionId": "sat-rw-041@1:option-4",
+            "rationale": "No seed prices are discussed."
+          }
+        ]
+      },
+      "solution": "The passage explains how the center stores and lends seeds, then clarifies that it preserves a varied supply rather than exact varieties.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate draft authored for Lycium. Requires independent solution and separate editorial review before publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-rw-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked answer keys against stimuli/data and explanations; sat-rw-051 revised and rechecked for stem/key alignment."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked wording, stimulus linkage, choice alignment, explanations, originality, and corrected sat-rw-051. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-042",
+      "revision": 1,
+      "familyId": "sat-rw-042-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "information-and-ideas",
+      "skillId": "inferences",
+      "learningObjectives": [
+        "inferences"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "sat-rw-002-stimulus-02",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which inference is best supported by the passage?",
+        "options": [
+          {
+            "id": "sat-rw-042@1:option-1",
+            "text": "Releasing desks after a short waiting period likely made them available to more visitors."
+          },
+          {
+            "id": "sat-rw-042@1:option-2",
+            "text": "The online reservation system caused fewer people to visit the library."
+          },
+          {
+            "id": "sat-rw-042@1:option-3",
+            "text": "Most visitors prefer reading in a noisy room."
+          },
+          {
+            "id": "sat-rw-042@1:option-4",
+            "text": "The library increased the number of desks during the month."
+          }
+        ],
+        "answerOptionId": "sat-rw-042@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-042@1:option-2",
+            "rationale": "The passage reports no decrease in visits."
+          },
+          {
+            "optionId": "sat-rw-042@1:option-3",
+            "rationale": "No preference for noisy rooms is described."
+          },
+          {
+            "optionId": "sat-rw-042@1:option-4",
+            "rationale": "The number of desks is not said to have changed."
+          }
+        ]
+      },
+      "solution": "The number of reservations stayed the same while fewer desks were empty after the release rule, supporting the idea that released reservations helped other visitors use them.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate draft authored for Lycium. Requires independent solution and separate editorial review before publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-rw-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked answer keys against stimuli/data and explanations; sat-rw-051 revised and rechecked for stem/key alignment."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked wording, stimulus linkage, choice alignment, explanations, originality, and corrected sat-rw-051. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-043",
+      "revision": 1,
+      "familyId": "sat-rw-043-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "information-and-ideas",
+      "skillId": "command-of-evidence",
+      "learningObjectives": [
+        "command-of-evidence"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "sat-rw-002-stimulus-03",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which statement is best supported by the table?",
+        "options": [
+          {
+            "id": "sat-rw-043@1:option-1",
+            "text": "The Market block had the largest temperature decrease."
+          },
+          {
+            "id": "sat-rw-043@1:option-2",
+            "text": "The Station block had the lowest temperature after trees were planted."
+          },
+          {
+            "id": "sat-rw-043@1:option-3",
+            "text": "Each segment cooled by exactly 3 °C."
+          },
+          {
+            "id": "sat-rw-043@1:option-4",
+            "text": "The North block was hotter than the Market block before planting."
+          }
+        ],
+        "answerOptionId": "sat-rw-043@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-043@1:option-2",
+            "rationale": "The North block is coolest after planting at 30 °C."
+          },
+          {
+            "optionId": "sat-rw-043@1:option-3",
+            "rationale": "The decreases differ: 4, 5, and 2 °C."
+          },
+          {
+            "optionId": "sat-rw-043@1:option-4",
+            "rationale": "Before planting, 34 °C is lower than 36 °C."
+          }
+        ]
+      },
+      "solution": "The decreases are 4 °C on the North block, 5 °C on the Market block, and 2 °C on the Station block. The Market block has the largest decrease.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate draft authored for Lycium. Requires independent solution and separate editorial review before publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-rw-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked answer keys against stimuli/data and explanations; sat-rw-051 revised and rechecked for stem/key alignment."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked wording, stimulus linkage, choice alignment, explanations, originality, and corrected sat-rw-051. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-044",
+      "revision": 1,
+      "familyId": "sat-rw-044-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "craft-and-structure",
+      "skillId": "words-in-context",
+      "learningObjectives": [
+        "words-in-context"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "sat-rw-002-stimulus-04",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "As used in the passage, “conservative” most nearly means",
+        "options": [
+          {
+            "id": "sat-rw-044@1:option-1",
+            "text": "cautious"
+          },
+          {
+            "id": "sat-rw-044@1:option-2",
+            "text": "traditional"
+          },
+          {
+            "id": "sat-rw-044@1:option-3",
+            "text": "political"
+          },
+          {
+            "id": "sat-rw-044@1:option-4",
+            "text": "unimportant"
+          }
+        ],
+        "answerOptionId": "sat-rw-044@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-044@1:option-2",
+            "rationale": "The passage does not describe following a tradition."
+          },
+          {
+            "optionId": "sat-rw-044@1:option-3",
+            "rationale": "Nothing concerns political beliefs."
+          },
+          {
+            "optionId": "sat-rw-044@1:option-4",
+            "rationale": "The forecast is important enough to explain; “conservative” does not mean unimportant here."
+          }
+        ]
+      },
+      "solution": "The ecologist makes a restrained prediction and explains why the result may take time, so “conservative” means cautious.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate draft authored for Lycium. Requires independent solution and separate editorial review before publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-rw-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked answer keys against stimuli/data and explanations; sat-rw-051 revised and rechecked for stem/key alignment."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked wording, stimulus linkage, choice alignment, explanations, originality, and corrected sat-rw-051. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-045",
+      "revision": 1,
+      "familyId": "sat-rw-045-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "craft-and-structure",
+      "skillId": "text-structure-and-purpose",
+      "learningObjectives": [
+        "text-structure-and-purpose"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "sat-rw-002-stimulus-05",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "What is the primary purpose of the passage?",
+        "options": [
+          {
+            "id": "sat-rw-045@1:option-1",
+            "text": "To explain a limitation of an old map and how historians account for it"
+          },
+          {
+            "id": "sat-rw-045@1:option-2",
+            "text": "To show that tax records are less reliable than photographs"
+          },
+          {
+            "id": "sat-rw-045@1:option-3",
+            "text": "To argue that the city should redesign its eastern streets"
+          },
+          {
+            "id": "sat-rw-045@1:option-4",
+            "text": "To describe how the river bend changed after 1890"
+          }
+        ],
+        "answerOptionId": "sat-rw-045@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-045@1:option-2",
+            "rationale": "The passage does not rank tax records and photographs by reliability."
+          },
+          {
+            "optionId": "sat-rw-045@1:option-3",
+            "rationale": "It makes no recommendation about redesigning streets."
+          },
+          {
+            "optionId": "sat-rw-045@1:option-4",
+            "rationale": "It discusses how the mapmaker represented the river bend, not later physical changes to it."
+          }
+        ]
+      },
+      "solution": "The passage explains that the map’s scale varies, then describes how historians supplement it with other evidence.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate draft authored for Lycium. Requires independent solution and separate editorial review before publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-rw-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked answer keys against stimuli/data and explanations; sat-rw-051 revised and rechecked for stem/key alignment."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked wording, stimulus linkage, choice alignment, explanations, originality, and corrected sat-rw-051. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-046",
+      "revision": 1,
+      "familyId": "sat-rw-046-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "craft-and-structure",
+      "skillId": "cross-text-connections",
+      "learningObjectives": [
+        "cross-text-connections"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "challenging"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "sat-rw-002-stimulus-06",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "How would Nwosu most likely respond to Lin’s recommendation to pair hives with diverse flowering plants?",
+        "options": [
+          {
+            "id": "sat-rw-046@1:option-1",
+            "text": "He would likely support it, while emphasizing the community and habitat benefits of the surrounding garden."
+          },
+          {
+            "id": "sat-rw-046@1:option-2",
+            "text": "He would reject it because only honeybees benefit from rooftop gardens."
+          },
+          {
+            "id": "sat-rw-046@1:option-3",
+            "text": "He would argue that hives should replace all other pollinator habitats."
+          },
+          {
+            "id": "sat-rw-046@1:option-4",
+            "text": "He would agree that rooftop hives alone benefit every native bee species."
+          }
+        ],
+        "answerOptionId": "sat-rw-046@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-046@1:option-2",
+            "rationale": "He specifically mentions nesting spaces for solitary bees."
+          },
+          {
+            "optionId": "sat-rw-046@1:option-3",
+            "rationale": "He describes gardens as surrounding the hives, not as replacements for all habitats."
+          },
+          {
+            "optionId": "sat-rw-046@1:option-4",
+            "rationale": "Lin cautions against this claim, and Nwosu does not say hives alone help every species."
+          }
+        ]
+      },
+      "solution": "Nwosu values a shared project and points to gardens that provide habitat for solitary bees, so he would likely favor the paired planting while emphasizing those benefits.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate draft authored for Lycium. Requires independent solution and separate editorial review before publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-rw-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked answer keys against stimuli/data and explanations; sat-rw-051 revised and rechecked for stem/key alignment."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked wording, stimulus linkage, choice alignment, explanations, originality, and corrected sat-rw-051. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-047",
+      "revision": 1,
+      "familyId": "sat-rw-047-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "expression-of-ideas",
+      "skillId": "rhetorical-synthesis",
+      "learningObjectives": [
+        "rhetorical-synthesis"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "sat-rw-002-stimulus-07",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which choice most effectively uses the notes to emphasize the change?",
+        "options": [
+          {
+            "id": "sat-rw-047@1:option-1",
+            "text": "The solar panels supplied 18% of the school’s electricity in 2023 and 26% in 2024, an increase of 8 percentage points."
+          },
+          {
+            "id": "sat-rw-047@1:option-2",
+            "text": "The school installed its solar panels in 2022."
+          },
+          {
+            "id": "sat-rw-047@1:option-3",
+            "text": "In 2024, the solar panels supplied 26% of the school’s electricity."
+          },
+          {
+            "id": "sat-rw-047@1:option-4",
+            "text": "The school has used solar panels for several years."
+          }
+        ],
+        "answerOptionId": "sat-rw-047@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-047@1:option-2",
+            "rationale": "This gives installation timing but does not describe the year-to-year change."
+          },
+          {
+            "optionId": "sat-rw-047@1:option-3",
+            "rationale": "This reports only the 2024 value."
+          },
+          {
+            "optionId": "sat-rw-047@1:option-4",
+            "rationale": "This is vague and omits both percentages."
+          }
+        ]
+      },
+      "solution": "Only choice A compares both years and quantifies the increase, directly meeting the student’s purpose.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate draft authored for Lycium. Requires independent solution and separate editorial review before publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-rw-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked answer keys against stimuli/data and explanations; sat-rw-051 revised and rechecked for stem/key alignment."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked wording, stimulus linkage, choice alignment, explanations, originality, and corrected sat-rw-051. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-048",
+      "revision": 1,
+      "familyId": "sat-rw-048-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "expression-of-ideas",
+      "skillId": "transitions",
+      "learningObjectives": [
+        "transitions"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "sat-rw-002-stimulus-08",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which choice completes the text with the most logical transition?",
+        "options": [
+          {
+            "id": "sat-rw-048@1:option-1",
+            "text": "However"
+          },
+          {
+            "id": "sat-rw-048@1:option-2",
+            "text": "For example"
+          },
+          {
+            "id": "sat-rw-048@1:option-3",
+            "text": "Similarly"
+          },
+          {
+            "id": "sat-rw-048@1:option-4",
+            "text": "As a result"
+          }
+        ],
+        "answerOptionId": "sat-rw-048@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-048@1:option-2",
+            "rationale": "The cracking is not an example of the first sentence."
+          },
+          {
+            "optionId": "sat-rw-048@1:option-3",
+            "rationale": "The second sentence contrasts rather than parallels the first."
+          },
+          {
+            "optionId": "sat-rw-048@1:option-4",
+            "rationale": "The cracking is not stated to result from the coating’s short-term success."
+          }
+        ]
+      },
+      "solution": "The second sentence contrasts short-term protection with failure under repeated freezing and thawing, so “However” is the logical transition.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate draft authored for Lycium. Requires independent solution and separate editorial review before publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-rw-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked answer keys against stimuli/data and explanations; sat-rw-051 revised and rechecked for stem/key alignment."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked wording, stimulus linkage, choice alignment, explanations, originality, and corrected sat-rw-051. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-049",
+      "revision": 1,
+      "familyId": "sat-rw-049-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "standard-english-conventions",
+      "skillId": "form-structure-and-sense",
+      "learningObjectives": [
+        "form-structure-and-sense"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "sat-rw-002-stimulus-09",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which verb agrees with the grammatical subject in the sentence?",
+        "options": [
+          {
+            "id": "sat-rw-049@1:option-1",
+            "text": "was"
+          },
+          {
+            "id": "sat-rw-049@1:option-2",
+            "text": "were"
+          },
+          {
+            "id": "sat-rw-049@1:option-3",
+            "text": "have been"
+          },
+          {
+            "id": "sat-rw-049@1:option-4",
+            "text": "are"
+          }
+        ],
+        "answerOptionId": "sat-rw-049@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-049@1:option-2",
+            "rationale": "This verb is plural and incorrectly agrees with “recordings.”"
+          },
+          {
+            "optionId": "sat-rw-049@1:option-3",
+            "rationale": "This plural verb does not agree with “collection.”"
+          },
+          {
+            "optionId": "sat-rw-049@1:option-4",
+            "rationale": "This plural verb does not agree with “collection.”"
+          }
+        ]
+      },
+      "solution": "The grammatical subject is the singular noun “collection.” The intervening phrase “of field recordings” does not change the subject’s number, so the verb is “was.”",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate draft authored for Lycium. Requires independent solution and separate editorial review before publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-rw-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked answer keys against stimuli/data and explanations; sat-rw-051 revised and rechecked for stem/key alignment."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked wording, stimulus linkage, choice alignment, explanations, originality, and corrected sat-rw-051. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-050",
+      "revision": 1,
+      "familyId": "sat-rw-050-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "standard-english-conventions",
+      "skillId": "boundaries",
+      "learningObjectives": [
+        "boundaries"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "sat-rw-002-stimulus-10",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which word completes the text with the correct time relationship?",
+        "options": [
+          {
+            "id": "sat-rw-050@1:option-1",
+            "text": "when"
+          },
+          {
+            "id": "sat-rw-050@1:option-2",
+            "text": "who"
+          },
+          {
+            "id": "sat-rw-050@1:option-3",
+            "text": "whose"
+          },
+          {
+            "id": "sat-rw-050@1:option-4",
+            "text": "which"
+          }
+        ],
+        "answerOptionId": "sat-rw-050@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-050@1:option-2",
+            "rationale": "“Who” refers to a person and cannot introduce the time clause."
+          },
+          {
+            "optionId": "sat-rw-050@1:option-3",
+            "rationale": "“Whose” is possessive and needs a noun to modify."
+          },
+          {
+            "optionId": "sat-rw-050@1:option-4",
+            "rationale": "“Which” does not introduce this time clause."
+          }
+        ]
+      },
+      "solution": "“When” introduces a clause explaining the time at which the team returned.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate draft authored for Lycium. Requires independent solution and separate editorial review before publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-rw-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked answer keys against stimuli/data and explanations; sat-rw-051 revised and rechecked for stem/key alignment."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked wording, stimulus linkage, choice alignment, explanations, originality, and corrected sat-rw-051. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-051",
+      "revision": 1,
+      "familyId": "sat-rw-051-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "standard-english-conventions",
+      "skillId": "punctuation",
+      "learningObjectives": [
+        "punctuation"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "sat-rw-002-stimulus-11",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which choice best completes the sentence while correctly introducing the list of three themes?",
+        "options": [
+          {
+            "id": "sat-rw-051@1:option-1",
+            "text": ", including"
+          },
+          {
+            "id": "sat-rw-051@1:option-2",
+            "text": "; including,"
+          },
+          {
+            "id": "sat-rw-051@1:option-3",
+            "text": "including:"
+          },
+          {
+            "id": "sat-rw-051@1:option-4",
+            "text": "including;"
+          }
+        ],
+        "answerOptionId": "sat-rw-051@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-051@1:option-2",
+            "rationale": "A semicolon cannot precede a nonindependent phrase in this construction, and the extra comma disrupts the phrase."
+          },
+          {
+            "optionId": "sat-rw-051@1:option-3",
+            "rationale": "A colon should follow a complete clause, not “including.”"
+          },
+          {
+            "optionId": "sat-rw-051@1:option-4",
+            "rationale": "A semicolon cannot separate “including” from its list."
+          }
+        ]
+      },
+      "solution": "The phrase “including migration, family history, and language loss” can follow the main clause after a comma; a colon after “including” would be misplaced, and the semicolon options do not join independent clauses.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate draft authored for Lycium. Requires independent solution and separate editorial review before publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-rw-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked answer keys against stimuli/data and explanations; sat-rw-051 revised and rechecked for stem/key alignment."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked wording, stimulus linkage, choice alignment, explanations, originality, and corrected sat-rw-051. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-052",
+      "revision": 1,
+      "familyId": "sat-rw-052-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "standard-english-conventions",
+      "skillId": "punctuation",
+      "learningObjectives": [
+        "punctuation"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "sat-rw-002-stimulus-12",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which punctuation mark correctly introduces the list of three quantities?",
+        "options": [
+          {
+            "id": "sat-rw-052@1:option-1",
+            "text": ":"
+          },
+          {
+            "id": "sat-rw-052@1:option-2",
+            "text": ";"
+          },
+          {
+            "id": "sat-rw-052@1:option-3",
+            "text": ","
+          },
+          {
+            "id": "sat-rw-052@1:option-4",
+            "text": "."
+          }
+        ],
+        "answerOptionId": "sat-rw-052@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-052@1:option-2",
+            "rationale": "A semicolon joins independent clauses; the words after the blank are a list, not a clause."
+          },
+          {
+            "optionId": "sat-rw-052@1:option-3",
+            "rationale": "A comma does not clearly introduce the list after the complete introductory clause."
+          },
+          {
+            "optionId": "sat-rw-052@1:option-4",
+            "rationale": "A period would end the sentence before the list and leave the list as a fragment."
+          }
+        ]
+      },
+      "solution": "The words before the blank form a complete clause, and the words after it name the three quantities. A colon correctly introduces that list.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate draft authored for Lycium. Requires independent solution and separate editorial review before publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-rw-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked answer keys against stimuli/data and explanations; sat-rw-051 revised and rechecked for stem/key alignment."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked wording, stimulus linkage, choice alignment, explanations, originality, and corrected sat-rw-051. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-053",
+      "revision": 1,
+      "familyId": "sat-rw-053-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "information-and-ideas",
+      "skillId": "command-of-evidence",
+      "learningObjectives": [
+        "command-of-evidence"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "challenging"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "sat-rw-002-stimulus-13",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which finding, if true, would most directly support the claim that the flowering strips helped increase the number of butterfly species in the gardens?",
+        "options": [
+          {
+            "id": "sat-rw-053@1:option-1",
+            "text": "A nearby set of gardens without flowering strips showed no comparable increase in species during the same period."
+          },
+          {
+            "id": "sat-rw-053@1:option-2",
+            "text": "The mild winter affected several kinds of insects in the region."
+          },
+          {
+            "id": "sat-rw-053@1:option-3",
+            "text": "The connected gardens were planted with flowers in colors that residents preferred."
+          },
+          {
+            "id": "sat-rw-053@1:option-4",
+            "text": "Butterflies were counted on different days in each garden."
+          }
+        ],
+        "answerOptionId": "sat-rw-053@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-053@1:option-2",
+            "rationale": "This identifies a possible alternative influence but does not isolate the corridor’s effect."
+          },
+          {
+            "optionId": "sat-rw-053@1:option-3",
+            "rationale": "Resident preferences do not show whether species diversity increased because of the strips."
+          },
+          {
+            "optionId": "sat-rw-053@1:option-4",
+            "rationale": "Different count dates could add uncertainty rather than support the claim."
+          }
+        ]
+      },
+      "solution": "A comparison with unconnected gardens that did not show a similar increase would help distinguish the corridor’s effect from broader changes such as a mild winter.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate draft authored for Lycium. Requires independent solution and separate editorial review before publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-rw-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked answer keys against stimuli/data and explanations; sat-rw-051 revised and rechecked for stem/key alignment."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked wording, stimulus linkage, choice alignment, explanations, originality, and corrected sat-rw-051. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-054",
+      "revision": 1,
+      "familyId": "sat-rw-054-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "information-and-ideas",
+      "skillId": "inferences",
+      "learningObjectives": [
+        "inferences"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "sat-rw-002-stimulus-14",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which inference about the museum staff is best supported by the passage?",
+        "options": [
+          {
+            "id": "sat-rw-054@1:option-1",
+            "text": "They changed the label after finding a plausible functional explanation, while acknowledging uncertainty."
+          },
+          {
+            "id": "sat-rw-054@1:option-2",
+            "text": "They proved that the notch had only one possible use."
+          },
+          {
+            "id": "sat-rw-054@1:option-3",
+            "text": "They removed the instrument because its purpose could not be confirmed."
+          },
+          {
+            "id": "sat-rw-054@1:option-4",
+            "text": "They concluded that the instrument was made for decoration."
+          }
+        ],
+        "answerOptionId": "sat-rw-054@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-054@1:option-2",
+            "rationale": "The label says “may have” and notes that no manual confirms the use."
+          },
+          {
+            "optionId": "sat-rw-054@1:option-3",
+            "rationale": "The instrument remains on display with a revised label."
+          },
+          {
+            "optionId": "sat-rw-054@1:option-4",
+            "rationale": "The original label called it decorative, but staff later revised that account."
+          }
+        ]
+      },
+      "solution": "The staff used comparisons and expert consultation to propose a function, but explicitly noted that direct confirmation is missing.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate draft authored for Lycium. Requires independent solution and separate editorial review before publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-rw-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked answer keys against stimuli/data and explanations; sat-rw-051 revised and rechecked for stem/key alignment."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked wording, stimulus linkage, choice alignment, explanations, originality, and corrected sat-rw-051. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-055",
+      "revision": 1,
+      "familyId": "sat-rw-055-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "craft-and-structure",
+      "skillId": "words-in-context",
+      "learningObjectives": [
+        "words-in-context"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "sat-rw-002-stimulus-15",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "As used in the passage, “novel” most nearly means",
+        "options": [
+          {
+            "id": "sat-rw-055@1:option-1",
+            "text": "unusual or new"
+          },
+          {
+            "id": "sat-rw-055@1:option-2",
+            "text": "fictional"
+          },
+          {
+            "id": "sat-rw-055@1:option-3",
+            "text": "complicated"
+          },
+          {
+            "id": "sat-rw-055@1:option-4",
+            "text": "temporary"
+          }
+        ],
+        "answerOptionId": "sat-rw-055@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-055@1:option-2",
+            "rationale": "Here “novel” describes a technique, not a book-length fictional work."
+          },
+          {
+            "optionId": "sat-rw-055@1:option-3",
+            "rationale": "The passage does not say the technique is difficult."
+          },
+          {
+            "optionId": "sat-rw-055@1:option-4",
+            "rationale": "Nothing suggests the technique will last only a short time."
+          }
+        ]
+      },
+      "solution": "The passage contrasts the technique with the artist’s earlier work, so “novel” means new or original, not a work of fiction.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate draft authored for Lycium. Requires independent solution and separate editorial review before publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-rw-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked answer keys against stimuli/data and explanations; sat-rw-051 revised and rechecked for stem/key alignment."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked wording, stimulus linkage, choice alignment, explanations, originality, and corrected sat-rw-051. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-056",
+      "revision": 1,
+      "familyId": "sat-rw-056-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "expression-of-ideas",
+      "skillId": "transitions",
+      "learningObjectives": [
+        "transitions"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "sat-rw-002-stimulus-16",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "What transition best connects the prototype’s lower noise with its higher energy use?",
+        "options": [
+          {
+            "id": "sat-rw-056@1:option-1",
+            "text": "At the same time"
+          },
+          {
+            "id": "sat-rw-056@1:option-2",
+            "text": "For instance"
+          },
+          {
+            "id": "sat-rw-056@1:option-3",
+            "text": "As a result"
+          },
+          {
+            "id": "sat-rw-056@1:option-4",
+            "text": "In other words"
+          }
+        ],
+        "answerOptionId": "sat-rw-056@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-056@1:option-2",
+            "rationale": "The energy use is a separate property, not an example of the noise reduction."
+          },
+          {
+            "optionId": "sat-rw-056@1:option-3",
+            "rationale": "The passage does not say the noise reduction caused greater energy use."
+          },
+          {
+            "optionId": "sat-rw-056@1:option-4",
+            "rationale": "The second statement does not restate the first."
+          }
+        ]
+      },
+      "solution": "The sentences report two simultaneous properties—lower noise and higher energy use—so “At the same time” is the best transition.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate draft authored for Lycium. Requires independent solution and separate editorial review before publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-rw-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked answer keys against stimuli/data and explanations; sat-rw-051 revised and rechecked for stem/key alignment."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked wording, stimulus linkage, choice alignment, explanations, originality, and corrected sat-rw-051. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-057",
+      "revision": 1,
+      "familyId": "sat-rw-057-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "expression-of-ideas",
+      "skillId": "rhetorical-synthesis",
+      "learningObjectives": [
+        "rhetorical-synthesis"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "sat-rw-002-stimulus-17",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which choice best meets the student’s goal?",
+        "options": [
+          {
+            "id": "sat-rw-057@1:option-1",
+            "text": "During the six-week pilot, average Tuesday attendance was 42 visitors, compared with 35 during the preceding six weeks."
+          },
+          {
+            "id": "sat-rw-057@1:option-2",
+            "text": "The earlier Tuesday opening caused attendance to rise from 35 to 42 visitors."
+          },
+          {
+            "id": "sat-rw-057@1:option-3",
+            "text": "The library opened earlier on Tuesdays for six weeks."
+          },
+          {
+            "id": "sat-rw-057@1:option-4",
+            "text": "The schedule was successful because 42 people visited on Tuesdays."
+          }
+        ],
+        "answerOptionId": "sat-rw-057@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-057@1:option-2",
+            "rationale": "The notes do not establish that the schedule caused the difference."
+          },
+          {
+            "optionId": "sat-rw-057@1:option-3",
+            "rationale": "This omits the attendance data."
+          },
+          {
+            "optionId": "sat-rw-057@1:option-4",
+            "rationale": "“Successful” is an unsupported evaluation and the comparison is absent."
+          }
+        ]
+      },
+      "solution": "Choice A gives the two measured averages without asserting causation, as requested.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate draft authored for Lycium. Requires independent solution and separate editorial review before publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-rw-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked answer keys against stimuli/data and explanations; sat-rw-051 revised and rechecked for stem/key alignment."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked wording, stimulus linkage, choice alignment, explanations, originality, and corrected sat-rw-051. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-058",
+      "revision": 1,
+      "familyId": "sat-rw-058-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "standard-english-conventions",
+      "skillId": "form-structure-and-sense",
+      "learningObjectives": [
+        "form-structure-and-sense"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "sat-rw-002-stimulus-18",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which verb agrees with the nearer subject in the “neither…nor” construction?",
+        "options": [
+          {
+            "id": "sat-rw-058@1:option-1",
+            "text": "was"
+          },
+          {
+            "id": "sat-rw-058@1:option-2",
+            "text": "were"
+          },
+          {
+            "id": "sat-rw-058@1:option-3",
+            "text": "is"
+          },
+          {
+            "id": "sat-rw-058@1:option-4",
+            "text": "has been"
+          }
+        ],
+        "answerOptionId": "sat-rw-058@1:option-2",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-058@1:option-1",
+            "rationale": "The singular subject “pair” takes a singular verb, but the nearer subject after “nor” is plural."
+          },
+          {
+            "optionId": "sat-rw-058@1:option-3",
+            "rationale": "This singular verb does not agree with “two field assistants.”"
+          },
+          {
+            "optionId": "sat-rw-058@1:option-4",
+            "rationale": "This is singular and also mismatched in tense."
+          }
+        ]
+      },
+      "solution": "With “neither…nor,” the verb generally agrees with the nearer subject. The nearer subject, “two field assistants,” is plural, so “were” is correct.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate draft authored for Lycium. Requires independent solution and separate editorial review before publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-rw-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked answer keys against stimuli/data and explanations; sat-rw-051 revised and rechecked for stem/key alignment."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked wording, stimulus linkage, choice alignment, explanations, originality, and corrected sat-rw-051. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-059",
+      "revision": 1,
+      "familyId": "sat-rw-059-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "standard-english-conventions",
+      "skillId": "punctuation",
+      "learningObjectives": [
+        "punctuation"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "sat-rw-002-stimulus-19",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which punctuation mark best signals that the second clause explains what the survey’s clear result was?",
+        "options": [
+          {
+            "id": "sat-rw-059@1:option-1",
+            "text": ":"
+          },
+          {
+            "id": "sat-rw-059@1:option-2",
+            "text": "; because"
+          },
+          {
+            "id": "sat-rw-059@1:option-3",
+            "text": "— although"
+          },
+          {
+            "id": "sat-rw-059@1:option-4",
+            "text": "?"
+          }
+        ],
+        "answerOptionId": "sat-rw-059@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-059@1:option-2",
+            "rationale": "A semicolon followed by “because” would create a fragment unless restructured."
+          },
+          {
+            "optionId": "sat-rw-059@1:option-3",
+            "rationale": "“Although” incorrectly signals concession and leaves a clause-boundary problem."
+          },
+          {
+            "optionId": "sat-rw-059@1:option-4",
+            "rationale": "The sentence is a statement, not a question."
+          }
+        ]
+      },
+      "solution": "The second clause explains the “clear result,” and a colon correctly introduces that explanation after the independent clause.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate draft authored for Lycium. Requires independent solution and separate editorial review before publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-rw-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked answer keys against stimuli/data and explanations; sat-rw-051 revised and rechecked for stem/key alignment."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked wording, stimulus linkage, choice alignment, explanations, originality, and corrected sat-rw-051. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-060",
+      "revision": 1,
+      "familyId": "sat-rw-060-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "information-and-ideas",
+      "skillId": "central-ideas-and-details",
+      "learningObjectives": [
+        "central-ideas-and-details"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "sat-rw-002-stimulus-20",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A town wants to choose a bridge material that lasts longer than pine boards, while keeping average repair time under 7 hours. Which material meets both criteria?",
+        "options": [
+          {
+            "id": "sat-rw-060@1:option-1",
+            "text": "Recycled plastic boards only"
+          },
+          {
+            "id": "sat-rw-060@1:option-2",
+            "text": "Composite boards only"
+          },
+          {
+            "id": "sat-rw-060@1:option-3",
+            "text": "Both recycled plastic and composite boards"
+          },
+          {
+            "id": "sat-rw-060@1:option-4",
+            "text": "Neither recycled plastic nor composite boards"
+          }
+        ],
+        "answerOptionId": "sat-rw-060@1:option-2",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-060@1:option-1",
+            "rationale": "Seven hours is not under seven hours; the strict time limit rules out recycled plastic boards."
+          },
+          {
+            "optionId": "sat-rw-060@1:option-3",
+            "rationale": "Recycled plastic does not satisfy the strict under-7-hour condition."
+          },
+          {
+            "optionId": "sat-rw-060@1:option-4",
+            "rationale": "Composite boards meet both requirements."
+          }
+        ]
+      },
+      "solution": "Composite boards last 14 years, longer than pine’s 8, and average 6 repair hours, below the 7-hour limit. Recycled plastic averages exactly 7 hours, so it does not meet the “under 7” requirement.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate draft authored for Lycium. Requires independent solution and separate editorial review before publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-rw-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked answer keys against stimuli/data and explanations; sat-rw-051 revised and rechecked for stem/key alignment."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked wording, stimulus linkage, choice alignment, explanations, originality, and corrected sat-rw-051. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    }
+  ],
+  "stimuli": [
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "sat-rw-002-stimulus-01",
+      "revision": 1,
+      "framework": "SAT",
+      "kind": "passage",
+      "title": "A rooftop seed library",
+      "content": "For years, the residents of Bell Street grew vegetables in containers on their balconies. When several gardeners moved away, they donated their seeds to a neighborhood center. The center now stores labeled packets in a cabinet and asks borrowers to return seeds from successful harvests when possible. Because some plants cross-pollinate, the center does not promise that every returned seed will produce a plant identical to the one from which it came. Its aim is to keep a varied supply available, not to preserve exact varieties.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "sourceReference": "Original stimulus authored for Lycium."
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "sat-rw-002-stimulus-02",
+      "revision": 1,
+      "framework": "SAT",
+      "kind": "passage",
+      "title": "The quiet reading room",
+      "content": "At first, the library’s new quiet room was open only to readers who reserved a desk online. Staff soon noticed that several desks remained empty each afternoon even when the room was described as fully booked. They learned that some people made reservations in the morning but left before their time began. The library then began releasing a desk after fifteen minutes if its holder had not arrived. By the end of the month, staff reported fewer empty desks, although the number of reservations had not changed.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "sourceReference": "Original stimulus authored for Lycium."
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "sat-rw-002-stimulus-03",
+      "revision": 1,
+      "framework": "SAT",
+      "kind": "table",
+      "title": "Shade along the walking route",
+      "content": [
+        [
+          "Route segment",
+          "Before trees (°C)",
+          "After trees (°C)"
+        ],
+        [
+          "North block",
+          "34",
+          "30"
+        ],
+        [
+          "Market block",
+          "36",
+          "31"
+        ],
+        [
+          "Station block",
+          "33",
+          "31"
+        ]
+      ],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "sourceReference": "Original stimulus authored for Lycium."
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "sat-rw-002-stimulus-04",
+      "revision": 1,
+      "framework": "SAT",
+      "kind": "passage",
+      "title": "A measured forecast",
+      "content": "The ecologist’s forecast was deliberately conservative. She predicted that the restored marsh would attract a small number of herons in its first year, even though several comparable wetlands had drawn many birds. She explained that the marsh’s channels were newly excavated and that nesting areas might take time to develop.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "sourceReference": "Original stimulus authored for Lycium."
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "sat-rw-002-stimulus-05",
+      "revision": 1,
+      "framework": "SAT",
+      "kind": "passage",
+      "title": "Measuring a city’s past",
+      "content": "The city’s oldest street map is often treated as a precise record of where buildings stood in 1890. Yet the map’s maker used a scale that varied across the page, compressing the eastern blocks to fit a river bend. A later survey found that several landmarks were accurately placed, but distances between them were not. The map remains useful, but historians now compare it with tax records and photographs before drawing conclusions about the street grid.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "sourceReference": "Original stimulus authored for Lycium."
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "sat-rw-002-stimulus-06",
+      "revision": 1,
+      "framework": "SAT",
+      "kind": "passage",
+      "title": "Two views of urban beekeeping",
+      "content": "Text 1: City ecologist Mara Lin argues that rooftop hives can help residents learn about pollinators, but she cautions that adding honeybees does not automatically help every native bee species. She recommends pairing hives with diverse flowering plants.\n\nText 2: Garden organizer Paul Nwosu supports rooftop hives mainly because maintaining them gives neighbors a shared project. He notes that the gardens surrounding his group’s hives also provide nesting spaces for solitary bees.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "sourceReference": "Original stimulus authored for Lycium."
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "sat-rw-002-stimulus-07",
+      "revision": 1,
+      "framework": "SAT",
+      "kind": "passage",
+      "title": "Choosing a display for a presentation",
+      "content": "A student is preparing a presentation about a school’s energy use. The student has gathered these notes:\n• The school installed rooftop solar panels in 2022.\n• In 2023, the panels supplied 18% of the school’s electricity.\n• In 2024, they supplied 26%.\n• The student wants to emphasize the change between 2023 and 2024.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "sourceReference": "Original stimulus authored for Lycium."
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "sat-rw-002-stimulus-08",
+      "revision": 1,
+      "framework": "SAT",
+      "kind": "passage",
+      "title": "A more durable coating",
+      "content": "The first coating protected the metal from rain during a short trial. ___, it cracked after repeated cycles of freezing and thawing.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "sourceReference": "Original stimulus authored for Lycium."
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "sat-rw-002-stimulus-09",
+      "revision": 1,
+      "framework": "SAT",
+      "kind": "passage",
+      "title": "The archive’s collection",
+      "content": "The collection of field recordings ___ made available to researchers after the archive completed its catalog.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "sourceReference": "Original stimulus authored for Lycium."
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "sat-rw-002-stimulus-10",
+      "revision": 1,
+      "framework": "SAT",
+      "kind": "passage",
+      "title": "Field notes from the marsh",
+      "content": "The team returned at sunrise, ___ the birds were easiest to observe before visitors arrived.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "sourceReference": "Original stimulus authored for Lycium."
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "sat-rw-002-stimulus-11",
+      "revision": 1,
+      "framework": "SAT",
+      "kind": "passage",
+      "title": "The exhibit’s three themes",
+      "content": "The exhibit examines memory ___ migration, family history, and language loss.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "sourceReference": "Original stimulus authored for Lycium."
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "sat-rw-002-stimulus-12",
+      "revision": 1,
+      "framework": "SAT",
+      "kind": "passage",
+      "title": "A sequence of measurements",
+      "content": "The engineer recorded three quantities before the test ___ pressure, temperature, and flow rate.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "sourceReference": "Original stimulus authored for Lycium."
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "sat-rw-002-stimulus-13",
+      "revision": 1,
+      "framework": "SAT",
+      "kind": "passage",
+      "title": "A pollinator corridor",
+      "content": "After a city connected four small gardens with flowering strips, researchers counted more butterfly species in each garden. During the same period, a mild winter may also have affected the population. The researchers plan to continue counting next year.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "sourceReference": "Original stimulus authored for Lycium."
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "sat-rw-002-stimulus-14",
+      "revision": 1,
+      "framework": "SAT",
+      "kind": "passage",
+      "title": "A revised museum label",
+      "content": "Visitors often asked why a bronze instrument in the maritime museum had a small notch at its edge. The original label described the notch as decorative. After examining two related instruments and consulting a conservator, staff revised the label to say the notch may have helped align the device during measurement. The label adds that no surviving manual confirms how the instrument was used.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "sourceReference": "Original stimulus authored for Lycium."
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "sat-rw-002-stimulus-15",
+      "revision": 1,
+      "framework": "SAT",
+      "kind": "passage",
+      "title": "A novel technique",
+      "content": "The ceramicist’s novel glazing technique did not depend on a new material. Instead, she changed the order in which two familiar mineral washes were applied, producing a pattern that none of her earlier pieces had shown.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "sourceReference": "Original stimulus authored for Lycium."
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "sat-rw-002-stimulus-16",
+      "revision": 1,
+      "framework": "SAT",
+      "kind": "passage",
+      "title": "Testing a quieter fan",
+      "content": "The prototype reduced the machine’s noise by 6 decibels. ___, it used more energy than the original model.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "sourceReference": "Original stimulus authored for Lycium."
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "sat-rw-002-stimulus-17",
+      "revision": 1,
+      "framework": "SAT",
+      "kind": "passage",
+      "title": "Describing a library’s new schedule",
+      "content": "A student is writing about a library’s pilot schedule. Notes:\n• The library opened one hour earlier on Tuesdays for six weeks.\n• Average Tuesday attendance during the pilot was 42 visitors.\n• Average Tuesday attendance during the preceding six weeks was 35 visitors.\n• The student wants to report the change without claiming that the new schedule caused it.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "sourceReference": "Original stimulus authored for Lycium."
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "sat-rw-002-stimulus-18",
+      "revision": 1,
+      "framework": "SAT",
+      "kind": "passage",
+      "title": "A pair of research teams",
+      "content": "Neither the botanist nor the two field assistants ___ certain which trail led to the newly mapped grove.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "sourceReference": "Original stimulus authored for Lycium."
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "sat-rw-002-stimulus-19",
+      "revision": 1,
+      "framework": "SAT",
+      "kind": "passage",
+      "title": "The survey’s conclusion",
+      "content": "The survey produced a clear result ___ most residents favored extending the path to the river.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "sourceReference": "Original stimulus authored for Lycium."
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "sat-rw-002-stimulus-20",
+      "revision": 1,
+      "framework": "SAT",
+      "kind": "table",
+      "title": "Repairing a footbridge",
+      "content": [
+        [
+          "Material",
+          "Average repair time (hours)",
+          "Reported lifespan (years)"
+        ],
+        [
+          "Pine boards",
+          "5",
+          "8"
+        ],
+        [
+          "Recycled plastic boards",
+          "7",
+          "18"
+        ],
+        [
+          "Composite boards",
+          "6",
+          "14"
+        ]
+      ],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "sourceReference": "Original stimulus authored for Lycium."
+      },
+      "publicationStatus": "draft"
+    }
+  ]
+}
