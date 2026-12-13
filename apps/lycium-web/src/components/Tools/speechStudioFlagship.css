@@ -1,0 +1,202 @@
+/* Speech Studio's script-first production surface. Tokens follow the active Lycium theme. */
+.speech-studio-workspace-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  min-height: 3.6rem;
+  padding: 0 clamp(1rem, 2.5vw, 2.2rem);
+  border-bottom: 1px solid var(--tts-border);
+  background: var(--tts-raised);
+  color: var(--tts-text);
+}
+.speech-studio-workspace-header a { display: inline-flex; align-items: center; gap: .5rem; width: fit-content; color: var(--tts-muted); text-decoration: none; }
+.speech-studio-workspace-header a:last-child { justify-self: end; padding: .5rem; border-radius: .6rem; }
+.speech-studio-workspace-header a:hover { color: var(--tts-text); background: color-mix(in srgb, var(--tts-text) 7%, transparent); }
+.speech-studio-workspace-header h1 { margin: 0; font-size: 1rem; font-weight: 700; letter-spacing: -.02em; }
+.speech-studio-workspace #speech-studio-main {
+  width: min(100% - 3rem, 1540px);
+  margin: 0 auto;
+  padding: 1.2rem 0 2rem;
+}
+
+.speech-studio-workspace .speech-studio-header-description { display: none; }
+.speech-studio-workspace #speech-studio-main > div { min-width: 0; }
+.speech-studio-workspace #speech-studio-main > div:has(> #tts-studio-sidebar) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(265px, 305px);
+  align-items: start;
+  column-gap: clamp(1.5rem, 3vw, 3rem);
+  row-gap: .7rem;
+}
+.speech-studio-workspace #speech-studio-main > div:has(> #tts-studio-sidebar) > :is(.tts-waveform-panel, .tts-transport-dock) { grid-column: 1 / -1; }
+.speech-studio-workspace #speech-studio-main :is(.tts-panel, .tts-sections-panel) {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.speech-studio-workspace #speech-studio-main .tts-title-lockup { gap: .35rem; }
+.speech-studio-workspace #speech-studio-main .tts-title-lockup h2 {
+  font-size: clamp(1.25rem, 1.8vw, 1.65rem);
+  letter-spacing: -.035em;
+}
+.speech-studio-workspace #speech-studio-main .tts-local-badge {
+  border: 0;
+  background: color-mix(in srgb, var(--tts-accent) 10%, transparent);
+}
+
+/* The script editor reads as a page, not another bordered settings card. */
+.speech-studio-workspace #speech-studio-main #tts-text {
+  min-height: min(52vh, 680px);
+  padding: clamp(1.5rem, 4vw, 3.25rem) clamp(1.35rem, 7vw, 6rem);
+  border: 1px solid color-mix(in srgb, var(--tts-border) 75%, transparent);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--tts-raised) 92%, var(--tts-text) 8%);
+  box-shadow: 0 16px 40px color-mix(in srgb, var(--tts-text) 8%, transparent);
+  color: var(--tts-text);
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-size: clamp(1.05rem, 1.15vw, 1.2rem);
+  line-height: 1.9;
+  letter-spacing: .005em;
+  resize: vertical;
+}
+.speech-studio-workspace #speech-studio-main #tts-text:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--tts-accent) 65%, transparent);
+  outline-offset: 3px;
+}
+.speech-studio-workspace #speech-studio-main .tts-editor-footer { padding-inline: .1rem; }
+
+/* Voice/model selection stays contextual; generation is the single primary action. */
+.speech-studio-workspace #tts-studio-sidebar {
+  position: sticky;
+  top: 1rem;
+  align-self: start;
+  padding: .35rem 0 .35rem 1.25rem;
+  border-left: 1px solid var(--tts-border);
+}
+.speech-studio-workspace #tts-studio-sidebar > :last-child { display: none !important; }
+.speech-studio-workspace #tts-studio-sidebar .tts-generate-panel { display: none !important; }
+.speech-studio-workspace #tts-studio-sidebar .tts-model-panel { display: grid; gap: .85rem; padding: 0; }
+.speech-studio-workspace #tts-studio-sidebar .tts-panel-heading { align-items: center; }
+.speech-studio-workspace #tts-studio-sidebar .tts-model-note { font-size: .69rem; }
+.speech-studio-workspace #tts-studio-sidebar .tts-voice-details { align-items: center; }
+.speech-studio-workspace #tts-studio-sidebar .tts-range-label small { display: none; }
+.speech-studio-workspace #tts-studio-sidebar .tts-generation-inline { margin: -.35rem 0 0; color: var(--tts-muted); font-size: .76rem; }
+.speech-studio-workspace #tts-studio-sidebar h2,
+.speech-studio-workspace #tts-studio-sidebar h3 {
+  font-size: 1rem;
+  letter-spacing: -.02em;
+}
+.speech-studio-workspace #tts-studio-sidebar :is(select, input:not([type="range"])) {
+  min-height: 2.8rem;
+  border-radius: .7rem;
+}
+.speech-studio-workspace #tts-studio-sidebar button[aria-label="Read aloud"] {
+  width: 100%;
+  min-height: 3rem;
+  border-radius: .7rem;
+  font-weight: 700;
+}
+.speech-studio-workspace #tts-studio-sidebar :is(.tts-panel, section):has(button[aria-label="Generate speech"]) { display: none !important; }
+.speech-studio-workspace #speech-studio-main .tts-reading-aids { display: none !important; }
+.speech-studio-workspace #speech-studio-main .tts-segment-map { display: none; }
+
+/* One clean, conventional player dock with a synchronized live transcript cue. */
+.speech-studio-workspace #speech-studio-main .tts-transport-dock {
+  position: sticky;
+  bottom: .5rem;
+  z-index: 8;
+  gap: .35rem;
+  margin: 1rem auto 0;
+  padding: .5rem .85rem .65rem;
+  border: 1px solid var(--tts-border);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--tts-raised) 94%, transparent);
+  box-shadow: 0 14px 42px color-mix(in srgb, var(--tts-text) 13%, transparent);
+  backdrop-filter: blur(18px);
+}
+.speech-studio-workspace #speech-studio-main .tts-waveform-panel {
+  min-height: 2.8rem;
+  margin: .45rem 0 0;
+  padding: .45rem .7rem;
+  border-radius: .7rem;
+  background: color-mix(in srgb, var(--tts-accent) 5%, transparent);
+}
+.speech-studio-workspace #speech-studio-main .tts-waveform-empty { color: var(--tts-muted); font-size: .75rem; }
+.speech-studio-workspace #speech-studio-main .tts-waveform { height: 2.2rem; gap: 2px; }
+.speech-studio-workspace #speech-studio-main .tts-live-caption {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: .65rem;
+  padding: .65rem .8rem;
+  border-radius: .6rem;
+  background: color-mix(in srgb, var(--tts-accent) 13%, transparent);
+  color: var(--tts-text);
+}
+.speech-studio-workspace #speech-studio-main .tts-live-caption p {
+  margin: 0;
+  font-size: .92rem;
+  line-height: 1.55;
+}
+.speech-studio-workspace #speech-studio-main .tts-transport-main {
+  grid-template-columns: auto minmax(7rem, 1fr) auto;
+  gap: .9rem;
+}
+.speech-studio-workspace #speech-studio-main .tts-player-transport { gap: .55rem; }
+.speech-studio-workspace #speech-studio-main .tts-player-transport > button {
+  min-width: 2.35rem;
+  min-height: 2.35rem;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+.speech-studio-workspace #speech-studio-main .tts-player-transport > .tts-play-button {
+  min-width: 3.15rem;
+  min-height: 3.15rem;
+}
+.speech-studio-workspace #speech-studio-main .tts-transport-secondary { justify-content: flex-end; }
+.speech-studio-workspace #speech-studio-main .tts-transport-secondary > :is(.tts-compact-field, .tts-volume-control) { display: none; }
+.speech-studio-workspace #speech-studio-main .tts-download-button { min-height: 2.45rem; padding-inline: 1rem; border-radius: .7rem; }
+
+.tts-export-dialog {
+  width: min(28rem, calc(100vw - 2rem));
+  max-width: none;
+  padding: 1.35rem;
+  border: 1px solid var(--tts-border);
+  border-radius: 1.1rem;
+  background: var(--tts-raised);
+  color: var(--tts-text);
+  box-shadow: 0 24px 90px #0008;
+}
+.tts-export-dialog::backdrop { background: #080b13a8; backdrop-filter: blur(4px); }
+.tts-export-dialog form { display: grid; gap: 1.1rem; }
+.tts-export-dialog-head, .tts-export-dialog-actions, .tts-export-options { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.tts-export-dialog-head span { color: var(--tts-accent); font-size: .65rem; font-weight: 800; letter-spacing: .14em; }
+.tts-export-dialog-head h2 { margin: .18rem 0 0; font-size: 1.25rem; }
+.tts-export-close, .tts-export-cancel { border: 0; border-radius: .65rem; background: transparent; color: var(--tts-muted); padding: .55rem .7rem; }
+.tts-export-field { display: grid; gap: .4rem; min-width: 0; color: var(--tts-muted); font-size: .78rem; }
+.tts-export-field input, .tts-export-field select { box-sizing: border-box; width: 100%; min-height: 2.8rem; padding: .65rem .75rem; border: 1px solid var(--tts-border); border-radius: .7rem; background: var(--tts-surface); color: var(--tts-text); font: inherit; }
+.tts-export-options > .tts-export-field { flex: 1; }
+.tts-export-note { margin: 0; color: var(--tts-muted); font-size: .78rem; }
+.tts-export-dialog-actions { justify-content: flex-end; padding-top: .4rem; border-top: 1px solid var(--tts-border); }
+
+@media (max-width: 900px) {
+  .speech-studio-workspace #speech-studio-main > div:has(> #tts-studio-sidebar) { grid-template-columns: minmax(0, 1fr); }
+  .speech-studio-workspace #speech-studio-main > div:has(> #tts-studio-sidebar) > #tts-studio-sidebar { grid-column: 1; }
+  .speech-studio-workspace #speech-studio-main > div:has(> #tts-studio-sidebar) > :is(.tts-waveform-panel, .tts-transport-dock) { grid-column: 1; }
+  .speech-studio-workspace #speech-studio-main #tts-text { min-height: 45vh; padding: 1.4rem; }
+  .speech-studio-workspace #tts-studio-sidebar { position: static; padding: 1rem 0 0; border-left: 0; border-top: 1px solid var(--tts-border); }
+  .speech-studio-workspace #speech-studio-main .tts-transport-main { grid-template-columns: auto minmax(0, 1fr); }
+  .speech-studio-workspace #speech-studio-main .tts-transport-secondary { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  .speech-studio-workspace #speech-studio-main { width: min(100% - 1.1rem, 1540px); padding-top: .55rem; }
+  .speech-studio-workspace #speech-studio-main #tts-text { min-height: 42vh; padding: 1.1rem .9rem; font-size: 1rem; }
+  .speech-studio-workspace #speech-studio-main .tts-transport-dock { bottom: .25rem; margin-inline: -.2rem; padding: .4rem .55rem; }
+  .speech-studio-workspace #speech-studio-main .tts-player-transport { gap: .15rem; }
+  .speech-studio-workspace #speech-studio-main .tts-transport-secondary { grid-column: 1 / -1; justify-content: stretch; }
+  .speech-studio-workspace #speech-studio-main .tts-transport-secondary .tts-download-button { width: 100%; justify-content: center; }
+  .tts-export-options { align-items: stretch; flex-direction: column; }
+}

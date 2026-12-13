@@ -97,6 +97,8 @@ export function useLibraryWorkspace({ embedConfig, onProgress, onComplete }: Lib
 
   useEffect(() => {
     if (window.matchMedia("(max-width: 480px)").matches) setContentsOpen(false);
+    const requestedQuery = new URLSearchParams(window.location.search).get("q");
+    if (requestedQuery) setQuery(requestedQuery);
   }, []);
 
   useEffect(() => {

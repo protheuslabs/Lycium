@@ -5,8 +5,8 @@ classification: utility
 subject: "Data & Analysis"
 route: /utilities/sql-scratchpad
 priority: standard
-review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-09
+review_status: reviewed
+last_substantive_review: 2026-12-12
 ---
 
 # SQL on CSV and JSON Scratchpad
@@ -19,14 +19,21 @@ Lets data-science, CS, and business students run analytical SQL (`SELECT`, `GROU
 
 - [DuckDB-WASM Documentation](https://duckdb.org/docs/api/wasm/overview) — Browser-local analytical SQL runtime and jsDelivr bundle loading.
 
-## Verified baseline
+## Current implementation
 
-- Implemented lazy singleton client in `apps/lycium-web/src/runtime/duckdbClient.ts` and table/CSV helpers in `sqlScratchpadModel.ts`.
+- Uses `openDuckDbProject()` from `apps/lycium-web/src/runtime/duckdbClient.ts` and the shared `DatabaseRuntimeSession` contract.
+- Imports CSV, JSON, and Parquet directly into DuckDB-WASM; schema/table/column metadata is read from DuckDB `information_schema` rather than a hardcoded sample schema.
+- Uses the shared CodeMirror SQL editor with SQL syntax highlighting and schema-aware completions, plus CSV result export.
+- DuckDB-WASM database objects are scoped to a tab-specific schema. This is project separation within a local analytical session, not a security sandbox or persistent database.
+- The example student records were removed; new Scratchpad sessions open with `SELECT 1 AS ready;`.
 
-## Existing test coverage
+## References
 
-- `apps/lycium-web/src/components/Utilities/sqlScratchpadModel.test.ts`
+- [DuckDB-WASM Documentation](https://duckdb.org/docs/clients/wasm/overview) — browser-local analytical SQL and lazy public CDN bundle selection.
+- [DuckDB Information Schema](https://duckdb.org/docs/sql/information_schema) — schema introspection.
+- Shared runtime notes: [`docs/architecture/database-runtime.md`](../../architecture/database-runtime.md).
 
-## Next review
+## Verification status
 
-Verify live DuckDB-WASM query execution and static export compatibility on `/Lycium`.
+- Targeted Chromium browser test against the built static export: CSV import and grouped query results passed.
+- DuckDB worker/WASM and query execution loaded successfully under the `/Lycium` base path. First startup uses DuckDB's existing public CDN bundle selection.

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import "../styles/tokens.css";
 import "../index.css";
 import "../App.css";
@@ -22,6 +23,7 @@ import "../components/CourseCard/courseCard.css";
 import "../styles/mainPageControls.css";
 import "../components/Tools/tools.css";
 import "../components/Utilities/quickTools.css";
+import "katex/dist/katex.min.css";
 import { ProductivityAudioHost } from "../components/Utilities/FocusProductivityUtilities";
 
 export const metadata: Metadata = {
@@ -58,10 +60,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" suppressHydrationWarning>
       <head>
         <meta name="lycium-build-sha" content={buildSha} />
-        <script
+        <Script
           id="lycium-theme-bootstrap"
-          dangerouslySetInnerHTML={{ __html: themeBootstrapScript }}
-        />
+          strategy="beforeInteractive"
+        >
+          {themeBootstrapScript}
+        </Script>
       </head>
       <body data-build-sha={buildSha}>
         {children}

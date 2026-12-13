@@ -80,10 +80,19 @@ export function calculatePipeReynolds(densityKgM3: number, velocityMs: number, d
 export function convertIntegerBase(input: string, fromBase: number, toBase: number) {
   if (![2, 8, 10, 16].includes(fromBase) || ![2, 8, 10, 16].includes(toBase)) throw new Error("Choose binary, octal, decimal, or hexadecimal.");
   const normalized = input.trim().replace(/\s+/g, "");
-  if (!normalized || normalized.length > 4096 || !/^[+-]?(?:0[xX])?[0-9a-fA-F]+$/.test(normalized)) throw new Error("Enter a whole number of at most 4096 characters using digits valid for the selected base.");
+  const badInput = "Enter a whole number of at most 4096 characters using digits valid for the selected base.";
+  if (!normalized || normalized.length > 4096) throw new Error(badInput);
   const sign = normalized.startsWith("-") ? -1n : 1n;
   let digits = normalized.replace(/^[+-]/, "");
-  if (/^0x/i.test(digits)) { if (fromBase !== 16) throw new Error("The 0x prefix is only valid for hexadecimal input."); digits = digits.slice(2); }
+  const prefix = digits.slice(0, 2).toLowerCase();
+  if (prefix === "0x") {
+    if (fromBase !== 16) throw new Error("The 0x prefix is only valid for hexadecimal input.");
+    digits = digits.slice(2);
+  } else if ((fromBase === 2 && prefix === "0b") || (fromBase === 8 && prefix === "0o")) {
+    // In hex mode, 0B is valid hex data, not a binary prefix.
+    digits = digits.slice(2);
+  }
+  if (!/^[0-9a-f]+$/i.test(digits)) throw new Error(badInput);
   const radix = BigInt(fromBase);
   let result = 0n;
   for (const char of digits.toLowerCase()) {

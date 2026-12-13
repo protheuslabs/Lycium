@@ -4,6 +4,10 @@ One compact file per registered tool. Registry identity, route, classification, 
 
 Use the [software discovery source registry](../../software-discovery-sources.md) for ongoing product, competitor, library, model, and open-source research. Add actionable, dated references to the relevant tool file under **External references**; label the reference role (competitor, user evidence, technical implementation, standards/data), record what was verified and what remains uncertain, and link to the primary source used to confirm claims or licenses. For a proposed product, maintain the same evidence in its `TOOL-###` spec. Do not treat a directory listing as proof of product claims, free access, or reuse rights.
 
+## Daily rotation record
+
+Use the live Studio and Utility registries for eligibility and each tool's metadata as the persistent record. The latest dated substantive review and successfully merged user-facing improvement are separate rotation signals. Keep previous history; if a date or count cannot be reconstructed from dated metadata or commit history, mark it unknown rather than inventing it. Drafts and pending checks do not reset the successful-improvement date. Keep reprioritization, verification limits, and the next candidate in the tool's own file.
+
 ## Capability review convention
 
 During a substantive per-tool review, list only capabilities that matter to that tool’s agreed user journey and mark each with one of these states: `implemented`, `partial`, `missing`, `improve`, `not applicable`, `research`, or `intentionally excluded`. Link implemented/partial claims to code paths or acceptance evidence; for missing/improve items state the user impact and next action; for research state the unresolved evidence; for intentional exclusions record the boundary and reason. Do not fill matrices by guessing from a route or marketing description. Existing entries without a reviewed matrix remain pending until selected in the prioritized audit.
@@ -21,6 +25,8 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Molecule Studio](molecule.md) | studio | Chemistry | Flagship candidate | cataloged; implementation audit pending |
 | [Periodic Table](periodic-table.md) | studio | Chemistry | Flagship candidate | cataloged; implementation audit pending |
 | [Atom Studio](atom.md) | studio | Chemistry | Flagship candidate | cataloged; implementation audit pending |
+| [3D Studio](3d-studio.md) | utility | General | Flagship candidate | implementation audited; desktop and mobile Chromium verified |
+| [Database Studio](database-studio.md) | utility | Data & Analysis | Expanded | implemented; static browser verification complete |
 | [Reaction Studio](reaction.md) | studio | Chemistry | Flagship candidate | cataloged; implementation audit pending |
 | [Particle Studio](particle.md) | studio | Chemistry | Flagship candidate | cataloged; implementation audit pending |
 | [Blackboard](blackboard.md) | studio | Creative | Flagship candidate | cataloged; implementation audit pending |
@@ -79,6 +85,7 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Mind Map and Concept Map](mind-concept-map.md) | utility | Study & Teaching | High | reviewed |
 | [Academic Planner](academic-planner.md) | utility | Study & Teaching | Medium | implemented |
 | [Notebook](notebook.md) | utility | Study & Teaching | Flagship candidate | reviewed |
+| [Notebook Studio](notebook-studio.md) | utility | Study & Teaching | Flagship candidate | implemented; Chromium runtime and mobile layout verified; Safari/Firefox pending |
 | [Reference Manager](reference-manager.md) | utility | Study & Teaching | Flagship candidate | reviewed |
 | [Speech Studio](text-to-speech-reader.md) | studio | Audio | Flagship candidate | implementation in progress; maturity M2 |
 | [Speech Reader](speech-reader.md) | utility | Study & Teaching | Standard | implementation in progress; compact access to shared Speech Studio service |
@@ -107,6 +114,10 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [QR Code and Card Generator](qr-generator.md) | utility | Study & Teaching | Standard | implementation audited; partial browser review pending |
 | [SQL on CSV and JSON Scratchpad](sql-scratchpad.md) | utility | Data & Analysis | Standard | implementation audited; partial browser review pending |
 | [Transcription Studio](transcription-studio.md) | studio | Audio | Flagship candidate | implementation audited; partial browser review pending |
+| [Checklist Builder](checklist-builder.md) | utility | Study & Teaching | Standard | partial workflow review |
+| [Time Tracker](time-tracker.md) | utility | Study & Teaching | Standard | partial workflow review |
+| [Decision Matrix](decision-matrix.md) | utility | Study & Teaching | Standard | partial workflow review |
+| [Dice & Probability Simulator](dice-simulator.md) | utility | General | Standard | partial workflow review |
 
 ## Reference research notes
 

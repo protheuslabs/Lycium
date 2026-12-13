@@ -27,6 +27,22 @@ test("AI artifact authoring requires sign-in while local document creation stays
   expect(authoringRequests).toBe(0);
 });
 
+test("the public SAT library grades an original section sampler and shows explanations", async ({ page }) => {
+  await page.goto("/Lycium/assessments");
+  await expect(page.getByRole("heading", { name: "SAT and ACT preparation" })).toBeVisible();
+  await page.locator(".exam-prep-product").first().getByRole("button", { name: /Math.*Original skill sampler/ }).click();
+  await expect(page.getByRole("heading", { name: "SAT Math practice" })).toBeVisible();
+  const questions = page.locator(".exam-prep-question");
+  await questions.nth(0).getByRole("spinbutton").fill("6");
+  await questions.nth(1).getByRole("radio").first().check();
+  await questions.nth(2).getByRole("spinbutton").fill("30");
+  await questions.nth(3).getByRole("radio").first().check();
+  await page.getByRole("button", { name: "Submit sampler" }).click();
+  await expect(page.getByRole("heading", { name: "Practice result: 4 of 4" })).toBeVisible();
+  await expect(page.getByText("Raw accuracy: 100%.")).toBeVisible();
+  await expect(page.getByText("Set 18 + 12m = 90.")).toBeVisible();
+});
+
 test("authors, saves, and completes a standalone Atom Studio practical", async ({ page }) => {
   await page.goto("/Lycium/assessments");
   await page.getByRole("button", { name: "New assessment" }).click();

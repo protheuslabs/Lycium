@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
-import { LogIn, LogOut, Settings, SquarePen, UserRound } from "lucide-react";
+import { LogOut, Settings, SquarePen, UserRound } from "lucide-react";
 import Link from "next/link";
 import { DASHBOARD_PATH, SETTINGS_PATH, STUDIO_PATH } from "../../utils/courseRouting";
 import LoginDialog from "../Account/LoginDialog";
@@ -31,7 +31,7 @@ export default function SiteOptions({ onOpenSettings, auth }: {
           popover.current?.showPopover();
           popover.current?.querySelector("a")?.focus();
         }
-      }}><span aria-hidden="true">{initials}</span></button> : <button className="top-bar-sign-in" type="button" onClick={() => setIsAccountOpen(true)}><LogIn size={17} aria-hidden="true"/>Sign in</button>}
+      }}><span aria-hidden="true">{initials}</span></button> : <button className="top-bar-sign-in" type="button" onClick={() => setIsAccountOpen(true)}>Sign In</button>}
       {email &&
       <nav ref={popover} id={id} popover="auto" className="site-options-popover" aria-label="Site options" onToggle={(event) => setIsOpen(event.newState === "open")}>
         <div className="site-options-identity"><span className="top-bar-profile" aria-hidden="true">{initials}</span><span><strong>{email.split("@")[0]}</strong><small>{email}</small></span></div>

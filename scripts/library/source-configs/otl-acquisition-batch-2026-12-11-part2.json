@@ -1,0 +1,1076 @@
+{
+  "schemaVersion": "lycium-library-external-poc-v1",
+  "batchId": "otl-acquisition-batch-2026-12-11-part2",
+  "importedAt": "2026-12-11",
+  "binaryUpload": false,
+  "candidateManifest": "docs/library/acquisition-verified-50-2026-12-10.json",
+  "publicationCount": 6,
+  "licenseClearedCount": 6,
+  "publications": [
+    {
+      "id": "otl-559-learning-statistics-with-r-a-tutorial-for-psychology-students-and-other-beginners",
+      "title": "Learning Statistics with R: A tutorial for psychology students and other beginners",
+      "subtitle": null,
+      "description": "Learning Statistics with R: A tutorial for psychology students and other beginners, an open academic textbook in Mathematics - Applied.",
+      "publication_type": "textbook",
+      "authors": [
+        "Danielle Navarro"
+      ],
+      "editors": [],
+      "publisher": "Danielle Navarro",
+      "published_at": "2018",
+      "subjects": [
+        "Mathematics - Applied",
+        "Mathematics"
+      ],
+      "tags": [
+        "mathematics-applied",
+        "open textbook"
+      ],
+      "language": "en",
+      "academic_level": "Undergraduate",
+      "source_url": "https://open.umn.edu/opentextbooks/textbooks/learning-statistics-with-r-a-tutorial-for-psychology-students-and-other-beginners",
+      "source_record_id": "library-source:publication:otl-559-learning-statistics-with-r-a-tutorial-for-psychology-students-and-other-beginners",
+      "cover_asset_id": null,
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Danielle Navarro. Learning Statistics with R: A tutorial for psychology students and other beginners. Copyright 2018. Licensed under CC BY-SA 4.0, as evidenced in the acquired edition's front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/learning-statistics-with-r-a-tutorial-for-psychology-students-and-other-beginners",
+        "evidenceType": "PDF front matter"
+      },
+      "isbn": null,
+      "external_identifiers": [
+        {
+          "scheme": "open-textbook-library",
+          "value": "559"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "otl-618-object-oriented-reengineering-patterns",
+      "title": "Object-Oriented Reengineering Patterns",
+      "subtitle": null,
+      "description": "Object-Oriented Reengineering Patterns, an open academic textbook in Computer Science.",
+      "publication_type": "textbook",
+      "authors": [
+        "Serge Demeyer",
+        "Stéphane Ducasse",
+        "Oscar Nierstrasz"
+      ],
+      "editors": [],
+      "publisher": "Stéphane Ducasse",
+      "published_at": "2008",
+      "subjects": [
+        "Computer Science"
+      ],
+      "tags": [
+        "computer-science",
+        "open textbook"
+      ],
+      "language": "en",
+      "academic_level": "Undergraduate",
+      "source_url": "https://open.umn.edu/opentextbooks/textbooks/object-oriented-reengineering-patterns",
+      "source_record_id": "library-source:publication:otl-618-object-oriented-reengineering-patterns",
+      "cover_asset_id": null,
+      "license": {
+        "name": "CC BY-SA 3.0",
+        "identifier": "CC-BY-SA-3-0",
+        "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "attribution": "Serge Demeyer, Stéphane Ducasse, Oscar Nierstrasz. Object-Oriented Reengineering Patterns. Copyright 2008. Licensed under CC BY-SA 3.0, as evidenced in the acquired edition's front matter and Open Textbook Library record.",
+        "licenseVersion": "3.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/object-oriented-reengineering-patterns",
+        "evidenceType": "PDF front matter"
+      },
+      "isbn": null,
+      "external_identifiers": [
+        {
+          "scheme": "open-textbook-library",
+          "value": "618"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "otl-691-phylogenetic-comparative-methods",
+      "title": "Phylogenetic Comparative Methods",
+      "subtitle": null,
+      "description": "Phylogenetic Comparative Methods, an open academic textbook in Natural Sciences - Biology.",
+      "publication_type": "textbook",
+      "authors": [
+        "Luke J. Harmon"
+      ],
+      "editors": [],
+      "publisher": "Luke J. Harmon",
+      "published_at": "2019",
+      "subjects": [
+        "Natural Sciences - Biology"
+      ],
+      "tags": [
+        "natural-sciences-biology",
+        "open textbook"
+      ],
+      "language": "en",
+      "academic_level": "Undergraduate",
+      "source_url": "https://open.umn.edu/opentextbooks/textbooks/phylogenetic-comparative-methods",
+      "source_record_id": "library-source:publication:otl-691-phylogenetic-comparative-methods",
+      "cover_asset_id": null,
+      "license": {
+        "name": "CC BY 4.0",
+        "identifier": "CC-BY-4-0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Luke J. Harmon. Phylogenetic Comparative Methods. Copyright 2019. Licensed under CC BY 4.0, as evidenced in the acquired edition's front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/phylogenetic-comparative-methods",
+        "evidenceType": "PDF front matter"
+      },
+      "isbn": "9781719584463",
+      "external_identifiers": [
+        {
+          "scheme": "open-textbook-library",
+          "value": "691"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "otl-802-introduction-to-game-theory-a-discovery-approach-2nd-edition",
+      "title": "Introduction to Game Theory: a Discovery Approach - 2nd Edition",
+      "subtitle": null,
+      "description": "Introduction to Game Theory: a Discovery Approach - 2nd Edition, an open academic textbook in Mathematics - Applied.",
+      "publication_type": "textbook",
+      "authors": [
+        "Jennifer Firkins Nordstrom"
+      ],
+      "editors": [],
+      "publisher": "Jennifer Firkins Nordstrom",
+      "published_at": "2025",
+      "subjects": [
+        "Mathematics - Applied"
+      ],
+      "tags": [
+        "mathematics-applied",
+        "open textbook"
+      ],
+      "language": "en",
+      "academic_level": "Undergraduate",
+      "source_url": "https://open.umn.edu/opentextbooks/textbooks/introduction-to-game-theory-a-discovery-approach",
+      "source_record_id": "library-source:publication:otl-802-introduction-to-game-theory-a-discovery-approach-2nd-edition",
+      "cover_asset_id": null,
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Jennifer Firkins Nordstrom. Introduction to Game Theory: a Discovery Approach - 2nd Edition. Copyright 2025. Licensed under CC BY-SA 4.0, as evidenced in the acquired edition's front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/introduction-to-game-theory-a-discovery-approach",
+        "evidenceType": "PDF front matter"
+      },
+      "isbn": null,
+      "external_identifiers": [
+        {
+          "scheme": "open-textbook-library",
+          "value": "802"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "otl-927-philosophical-ethics",
+      "title": "Philosophical Ethics",
+      "subtitle": null,
+      "description": "Philosophical Ethics, an open academic textbook in Humanities - Philosophy.",
+      "publication_type": "textbook",
+      "authors": [
+        "George W. Matthews"
+      ],
+      "editors": [],
+      "publisher": "George W. Matthews",
+      "published_at": "2020",
+      "subjects": [
+        "Humanities - Philosophy"
+      ],
+      "tags": [
+        "humanities-philosophy",
+        "open textbook"
+      ],
+      "language": "en",
+      "academic_level": "Undergraduate",
+      "source_url": "https://open.umn.edu/opentextbooks/textbooks/philosophical-ethics",
+      "source_record_id": "library-source:publication:otl-927-philosophical-ethics",
+      "cover_asset_id": null,
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "George W. Matthews. Philosophical Ethics. Copyright 2020. Licensed under CC BY-SA 4.0, as evidenced in the acquired edition's front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/philosophical-ethics",
+        "evidenceType": "PDF front matter"
+      },
+      "isbn": null,
+      "external_identifiers": [
+        {
+          "scheme": "open-textbook-library",
+          "value": "927"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "otl-1224-tea-time-linear-algebra-explorations-in-mathematics-2nd-edition",
+      "title": "Tea Time Linear Algebra Explorations in Mathematics - 2nd Edition",
+      "subtitle": null,
+      "description": "Tea Time Linear Algebra Explorations in Mathematics - 2nd Edition, an open academic textbook in Mathematics - Algebra.",
+      "publication_type": "textbook",
+      "authors": [
+        "Leon Q. Brin"
+      ],
+      "editors": [],
+      "publisher": "Leon Q. Brin",
+      "published_at": "2022",
+      "subjects": [
+        "Mathematics - Algebra",
+        "Mathematics - Pure"
+      ],
+      "tags": [
+        "mathematics-algebra",
+        "open textbook"
+      ],
+      "language": "en",
+      "academic_level": "Undergraduate",
+      "source_url": "https://open.umn.edu/opentextbooks/textbooks/tea-time-linear-algebra-explorations-in-mathematics",
+      "source_record_id": "library-source:publication:otl-1224-tea-time-linear-algebra-explorations-in-mathematics-2nd-edition",
+      "cover_asset_id": null,
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Leon Q. Brin. Tea Time Linear Algebra Explorations in Mathematics - 2nd Edition. Copyright 2022. Licensed under CC BY-SA 4.0, as evidenced in the acquired edition's front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/tea-time-linear-algebra-explorations-in-mathematics",
+        "evidenceType": "PDF front matter"
+      },
+      "isbn": null,
+      "external_identifiers": [
+        {
+          "scheme": "open-textbook-library",
+          "value": "1224"
+        }
+      ],
+      "status": "draft"
+    }
+  ],
+  "editions": [
+    {
+      "id": "otl-559-learning-statistics-with-r-a-tutorial-for-psychology-students-and-other-beginners-pdf",
+      "publication_id": "otl-559-learning-statistics-with-r-a-tutorial-for-psychology-students-and-other-beginners",
+      "version": "2018 PDF edition",
+      "published_at": "2018",
+      "imported_at": "2026-12-11T09:27:53.548Z",
+      "source_url": "https://learningstatisticswithr.com/Learning-Statistics-with-R.pdf",
+      "source_record_id": "library-source:edition:otl-559-learning-statistics-with-r-a-tutorial-for-psychology-students-and-other-beginners-pdf",
+      "extraction_revision": 1,
+      "language": "en",
+      "academic_level": "Undergraduate",
+      "page_count": 796,
+      "import_report": {
+        "status": "complete",
+        "source_provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "source_catalog_id": "559",
+        "local_artifact_path": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/learning-statistics-with-r-a-tutorial-for-psychology-students-and-559.pdf",
+        "sha256": "a5314ddd00a2f1db5c02321c9002ae290115cc64575cbccf5d41f7f12faa638b",
+        "file_size_bytes": 3826416,
+        "page_count": 796,
+        "browser_full_get_probe": "CORS-permitted response; full body and PDF.js rendering unverified",
+        "range_probe": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+      },
+      "is_current": true,
+      "status": "draft"
+    },
+    {
+      "id": "otl-618-object-oriented-reengineering-patterns-pdf",
+      "publication_id": "otl-618-object-oriented-reengineering-patterns",
+      "version": "2008 PDF edition",
+      "published_at": "2008",
+      "imported_at": "2026-12-11T09:27:53.553Z",
+      "source_url": "https://www.oscar.nierstrasz.org/files/oorp/OORP-2013-11-27.pdf",
+      "source_record_id": "library-source:edition:otl-618-object-oriented-reengineering-patterns-pdf",
+      "extraction_revision": 1,
+      "language": "en",
+      "academic_level": "Undergraduate",
+      "page_count": 360,
+      "import_report": {
+        "status": "complete",
+        "source_provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "source_catalog_id": "618",
+        "local_artifact_path": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/object-oriented-reengineering-patterns-618.pdf",
+        "sha256": "0eddb6b41e9bd47d32027259dee9f6eba8f060370183ed2dac4c30cb340535fa",
+        "file_size_bytes": 2808177,
+        "page_count": 360,
+        "browser_full_get_probe": "CORS-permitted response; full body and PDF.js rendering unverified",
+        "range_probe": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+      },
+      "is_current": true,
+      "status": "draft"
+    },
+    {
+      "id": "otl-691-phylogenetic-comparative-methods-pdf",
+      "publication_id": "otl-691-phylogenetic-comparative-methods",
+      "version": "2019 PDF edition",
+      "published_at": "2019",
+      "imported_at": "2026-12-11T09:27:53.561Z",
+      "source_url": "https://lukejharmon.github.io/pcm/pdf/phylogeneticComparativeMethods.pdf",
+      "source_record_id": "library-source:edition:otl-691-phylogenetic-comparative-methods-pdf",
+      "extraction_revision": 1,
+      "language": "en",
+      "academic_level": "Undergraduate",
+      "page_count": 234,
+      "import_report": {
+        "status": "complete",
+        "source_provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "source_catalog_id": "691",
+        "local_artifact_path": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/phylogenetic-comparative-methods-691.pdf",
+        "sha256": "39270d259d4e40a73ef3e883346bc4d94d950905badbc4da100eb5fd66e9943b",
+        "file_size_bytes": 12834825,
+        "page_count": 234,
+        "browser_full_get_probe": "CORS-permitted response; full body and PDF.js rendering unverified",
+        "range_probe": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+      },
+      "is_current": true,
+      "status": "draft"
+    },
+    {
+      "id": "otl-802-introduction-to-game-theory-a-discovery-approach-2nd-edition-pdf",
+      "publication_id": "otl-802-introduction-to-game-theory-a-discovery-approach-2nd-edition",
+      "version": "2025 PDF edition",
+      "published_at": "2025",
+      "imported_at": "2026-12-11T09:27:53.562Z",
+      "source_url": "https://nordstrommath.com/IGT2ndEd.pdf",
+      "source_record_id": "library-source:edition:otl-802-introduction-to-game-theory-a-discovery-approach-2nd-edition-pdf",
+      "extraction_revision": 1,
+      "language": "en",
+      "academic_level": "Undergraduate",
+      "page_count": 121,
+      "import_report": {
+        "status": "complete",
+        "source_provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "source_catalog_id": "802",
+        "local_artifact_path": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/introduction-to-game-theory-a-discovery-approach-2nd-edition-802.pdf",
+        "sha256": "400b8bee36797ac484b05ec10582e1d4f6ba962553e16776075658eb63e742d4",
+        "file_size_bytes": 586344,
+        "page_count": 121,
+        "browser_full_get_probe": "CORS-permitted response; full body and PDF.js rendering unverified",
+        "range_probe": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+      },
+      "is_current": true,
+      "status": "draft"
+    },
+    {
+      "id": "otl-927-philosophical-ethics-pdf",
+      "publication_id": "otl-927-philosophical-ethics",
+      "version": "2020 PDF edition",
+      "published_at": "2020",
+      "imported_at": "2026-12-11T09:27:53.564Z",
+      "source_url": "https://gwmatthews.github.io/ethics/ethics-guidebook.pdf",
+      "source_record_id": "library-source:edition:otl-927-philosophical-ethics-pdf",
+      "extraction_revision": 1,
+      "language": "en",
+      "academic_level": "Undergraduate",
+      "page_count": 185,
+      "import_report": {
+        "status": "complete",
+        "source_provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "source_catalog_id": "927",
+        "local_artifact_path": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/philosophical-ethics-927.pdf",
+        "sha256": "2ec1dffaff2c41eeb577225bc3bad7d24894411c4e942f2d3470507017d99386",
+        "file_size_bytes": 3059531,
+        "page_count": 185,
+        "browser_full_get_probe": "CORS-permitted response; full body and PDF.js rendering unverified",
+        "range_probe": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+      },
+      "is_current": true,
+      "status": "draft"
+    },
+    {
+      "id": "otl-1224-tea-time-linear-algebra-explorations-in-mathematics-2nd-edition-pdf",
+      "publication_id": "otl-1224-tea-time-linear-algebra-explorations-in-mathematics-2nd-edition",
+      "version": "2022 PDF edition",
+      "published_at": "2022",
+      "imported_at": "2026-12-11T09:27:53.571Z",
+      "source_url": "https://raw.githubusercontent.com/lqbrin/tea-time-linear/main/TeaTimeLinearAlgebra-edition02.pdf",
+      "source_record_id": "library-source:edition:otl-1224-tea-time-linear-algebra-explorations-in-mathematics-2nd-edition-pdf",
+      "extraction_revision": 1,
+      "language": "en",
+      "academic_level": "Undergraduate",
+      "page_count": 386,
+      "import_report": {
+        "status": "complete",
+        "source_provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "source_catalog_id": "1224",
+        "local_artifact_path": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/tea-time-linear-algebra-explorations-in-mathematics-2nd-edition-1224.pdf",
+        "sha256": "5f3b3605090d78b64b0d3a1f7bfd38082dcb56b90fb492afcf0005a286c8c601",
+        "file_size_bytes": 9945390,
+        "page_count": 386,
+        "browser_full_get_probe": "CORS-permitted response; full body and PDF.js rendering unverified",
+        "range_probe": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+      },
+      "is_current": true,
+      "status": "draft"
+    }
+  ],
+  "assets": [
+    {
+      "id": "original-document:otl-559-learning-statistics-with-r-a-tutorial-for-psychology-students-and-other-beginners-pdf",
+      "edition_id": "otl-559-learning-statistics-with-r-a-tutorial-for-psychology-students-and-other-beginners-pdf",
+      "content_node_id": null,
+      "asset_kind": "original-document",
+      "storage_bucket": null,
+      "storage_path": null,
+      "external_url": "https://learningstatisticswithr.com/Learning-Statistics-with-R.pdf",
+      "media_type": "application/pdf",
+      "content_sha256": null,
+      "file_size_bytes": 3826416,
+      "alt": "Learning Statistics with R: A tutorial for psychology students and other beginners original PDF",
+      "caption": "Original PDF externally hosted by the publisher or author; no binary is stored by Lycium.",
+      "attribution": "Danielle Navarro. Learning Statistics with R: A tutorial for psychology students and other beginners. Copyright 2018. Licensed under CC BY-SA 4.0, as evidenced in the acquired edition's front matter and Open Textbook Library record.",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Danielle Navarro. Learning Statistics with R: A tutorial for psychology students and other beginners. Copyright 2018. Licensed under CC BY-SA 4.0, as evidenced in the acquired edition's front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/learning-statistics-with-r-a-tutorial-for-psychology-students-and-other-beginners",
+        "evidenceType": "PDF front matter"
+      },
+      "access_level": "public",
+      "source_record_id": "library-source:edition:otl-559-learning-statistics-with-r-a-tutorial-for-psychology-students-and-other-beginners-pdf",
+      "provenance": {
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "delivery": "external_http",
+        "deliveryMode": "pdfjs_full",
+        "verified_at": "2026-12-11",
+        "cors": true,
+        "http_status": 200,
+        "content_type": "application/pdf",
+        "total_bytes": 3826416,
+        "range_probe": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/3826416",
+          "returnedBytes": 1024,
+          "acao": "*",
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        },
+        "local_acquisition": {
+          "path": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/learning-statistics-with-r-a-tutorial-for-psychology-students-and-559.pdf",
+          "sha256": "a5314ddd00a2f1db5c02321c9002ae290115cc64575cbccf5d41f7f12faa638b",
+          "page_count": 796,
+          "size_bytes": 3826416
+        },
+        "browser_rendering_verified": false
+      },
+      "status": "draft"
+    },
+    {
+      "id": "original-document:otl-618-object-oriented-reengineering-patterns-pdf",
+      "edition_id": "otl-618-object-oriented-reengineering-patterns-pdf",
+      "content_node_id": null,
+      "asset_kind": "original-document",
+      "storage_bucket": null,
+      "storage_path": null,
+      "external_url": "https://www.oscar.nierstrasz.org/files/oorp/OORP-2013-11-27.pdf",
+      "media_type": "application/pdf",
+      "content_sha256": null,
+      "file_size_bytes": 2808177,
+      "alt": "Object-Oriented Reengineering Patterns original PDF",
+      "caption": "Original PDF externally hosted by the publisher or author; no binary is stored by Lycium.",
+      "attribution": "Serge Demeyer, Stéphane Ducasse, Oscar Nierstrasz. Object-Oriented Reengineering Patterns. Copyright 2008. Licensed under CC BY-SA 3.0, as evidenced in the acquired edition's front matter and Open Textbook Library record.",
+      "license": {
+        "name": "CC BY-SA 3.0",
+        "identifier": "CC-BY-SA-3-0",
+        "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "attribution": "Serge Demeyer, Stéphane Ducasse, Oscar Nierstrasz. Object-Oriented Reengineering Patterns. Copyright 2008. Licensed under CC BY-SA 3.0, as evidenced in the acquired edition's front matter and Open Textbook Library record.",
+        "licenseVersion": "3.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/object-oriented-reengineering-patterns",
+        "evidenceType": "PDF front matter"
+      },
+      "access_level": "public",
+      "source_record_id": "library-source:edition:otl-618-object-oriented-reengineering-patterns-pdf",
+      "provenance": {
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "delivery": "external_http",
+        "deliveryMode": "pdfjs_full",
+        "verified_at": "2026-12-11",
+        "cors": true,
+        "http_status": 200,
+        "content_type": "application/pdf",
+        "total_bytes": 2808177,
+        "range_probe": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/2808177",
+          "returnedBytes": 1024,
+          "acao": "*",
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        },
+        "local_acquisition": {
+          "path": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/object-oriented-reengineering-patterns-618.pdf",
+          "sha256": "0eddb6b41e9bd47d32027259dee9f6eba8f060370183ed2dac4c30cb340535fa",
+          "page_count": 360,
+          "size_bytes": 2808177
+        },
+        "browser_rendering_verified": false
+      },
+      "status": "draft"
+    },
+    {
+      "id": "original-document:otl-691-phylogenetic-comparative-methods-pdf",
+      "edition_id": "otl-691-phylogenetic-comparative-methods-pdf",
+      "content_node_id": null,
+      "asset_kind": "original-document",
+      "storage_bucket": null,
+      "storage_path": null,
+      "external_url": "https://lukejharmon.github.io/pcm/pdf/phylogeneticComparativeMethods.pdf",
+      "media_type": "application/pdf",
+      "content_sha256": null,
+      "file_size_bytes": 12834825,
+      "alt": "Phylogenetic Comparative Methods original PDF",
+      "caption": "Original PDF externally hosted by the publisher or author; no binary is stored by Lycium.",
+      "attribution": "Luke J. Harmon. Phylogenetic Comparative Methods. Copyright 2019. Licensed under CC BY 4.0, as evidenced in the acquired edition's front matter and Open Textbook Library record.",
+      "license": {
+        "name": "CC BY 4.0",
+        "identifier": "CC-BY-4-0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Luke J. Harmon. Phylogenetic Comparative Methods. Copyright 2019. Licensed under CC BY 4.0, as evidenced in the acquired edition's front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/phylogenetic-comparative-methods",
+        "evidenceType": "PDF front matter"
+      },
+      "access_level": "public",
+      "source_record_id": "library-source:edition:otl-691-phylogenetic-comparative-methods-pdf",
+      "provenance": {
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "delivery": "external_http",
+        "deliveryMode": "pdfjs_full",
+        "verified_at": "2026-12-11",
+        "cors": true,
+        "http_status": 200,
+        "content_type": "application/pdf",
+        "total_bytes": 12834825,
+        "range_probe": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/12834825",
+          "returnedBytes": 1024,
+          "acao": "*",
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        },
+        "local_acquisition": {
+          "path": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/phylogenetic-comparative-methods-691.pdf",
+          "sha256": "39270d259d4e40a73ef3e883346bc4d94d950905badbc4da100eb5fd66e9943b",
+          "page_count": 234,
+          "size_bytes": 12834825
+        },
+        "browser_rendering_verified": false
+      },
+      "status": "draft"
+    },
+    {
+      "id": "original-document:otl-802-introduction-to-game-theory-a-discovery-approach-2nd-edition-pdf",
+      "edition_id": "otl-802-introduction-to-game-theory-a-discovery-approach-2nd-edition-pdf",
+      "content_node_id": null,
+      "asset_kind": "original-document",
+      "storage_bucket": null,
+      "storage_path": null,
+      "external_url": "https://nordstrommath.com/IGT2ndEd.pdf",
+      "media_type": "application/pdf",
+      "content_sha256": null,
+      "file_size_bytes": 586344,
+      "alt": "Introduction to Game Theory: a Discovery Approach - 2nd Edition original PDF",
+      "caption": "Original PDF externally hosted by the publisher or author; no binary is stored by Lycium.",
+      "attribution": "Jennifer Firkins Nordstrom. Introduction to Game Theory: a Discovery Approach - 2nd Edition. Copyright 2025. Licensed under CC BY-SA 4.0, as evidenced in the acquired edition's front matter and Open Textbook Library record.",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Jennifer Firkins Nordstrom. Introduction to Game Theory: a Discovery Approach - 2nd Edition. Copyright 2025. Licensed under CC BY-SA 4.0, as evidenced in the acquired edition's front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/introduction-to-game-theory-a-discovery-approach",
+        "evidenceType": "PDF front matter"
+      },
+      "access_level": "public",
+      "source_record_id": "library-source:edition:otl-802-introduction-to-game-theory-a-discovery-approach-2nd-edition-pdf",
+      "provenance": {
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "delivery": "external_http",
+        "deliveryMode": "pdfjs_full",
+        "verified_at": "2026-12-11",
+        "cors": true,
+        "http_status": 200,
+        "content_type": "application/pdf",
+        "total_bytes": 586344,
+        "range_probe": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/586344",
+          "returnedBytes": 1024,
+          "acao": "*",
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        },
+        "local_acquisition": {
+          "path": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/introduction-to-game-theory-a-discovery-approach-2nd-edition-802.pdf",
+          "sha256": "400b8bee36797ac484b05ec10582e1d4f6ba962553e16776075658eb63e742d4",
+          "page_count": 121,
+          "size_bytes": 586344
+        },
+        "browser_rendering_verified": false
+      },
+      "status": "draft"
+    },
+    {
+      "id": "original-document:otl-927-philosophical-ethics-pdf",
+      "edition_id": "otl-927-philosophical-ethics-pdf",
+      "content_node_id": null,
+      "asset_kind": "original-document",
+      "storage_bucket": null,
+      "storage_path": null,
+      "external_url": "https://gwmatthews.github.io/ethics/ethics-guidebook.pdf",
+      "media_type": "application/pdf",
+      "content_sha256": null,
+      "file_size_bytes": 3059531,
+      "alt": "Philosophical Ethics original PDF",
+      "caption": "Original PDF externally hosted by the publisher or author; no binary is stored by Lycium.",
+      "attribution": "George W. Matthews. Philosophical Ethics. Copyright 2020. Licensed under CC BY-SA 4.0, as evidenced in the acquired edition's front matter and Open Textbook Library record.",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "George W. Matthews. Philosophical Ethics. Copyright 2020. Licensed under CC BY-SA 4.0, as evidenced in the acquired edition's front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/philosophical-ethics",
+        "evidenceType": "PDF front matter"
+      },
+      "access_level": "public",
+      "source_record_id": "library-source:edition:otl-927-philosophical-ethics-pdf",
+      "provenance": {
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "delivery": "external_http",
+        "deliveryMode": "pdfjs_full",
+        "verified_at": "2026-12-11",
+        "cors": true,
+        "http_status": 200,
+        "content_type": "application/pdf",
+        "total_bytes": 3059531,
+        "range_probe": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/3059531",
+          "returnedBytes": 1024,
+          "acao": "*",
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        },
+        "local_acquisition": {
+          "path": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/philosophical-ethics-927.pdf",
+          "sha256": "2ec1dffaff2c41eeb577225bc3bad7d24894411c4e942f2d3470507017d99386",
+          "page_count": 185,
+          "size_bytes": 3059531
+        },
+        "browser_rendering_verified": false
+      },
+      "status": "draft"
+    },
+    {
+      "id": "original-document:otl-1224-tea-time-linear-algebra-explorations-in-mathematics-2nd-edition-pdf",
+      "edition_id": "otl-1224-tea-time-linear-algebra-explorations-in-mathematics-2nd-edition-pdf",
+      "content_node_id": null,
+      "asset_kind": "original-document",
+      "storage_bucket": null,
+      "storage_path": null,
+      "external_url": "https://raw.githubusercontent.com/lqbrin/tea-time-linear/main/TeaTimeLinearAlgebra-edition02.pdf",
+      "media_type": "application/pdf",
+      "content_sha256": null,
+      "file_size_bytes": 9945390,
+      "alt": "Tea Time Linear Algebra Explorations in Mathematics - 2nd Edition original PDF",
+      "caption": "Original PDF externally hosted by the publisher or author; no binary is stored by Lycium.",
+      "attribution": "Leon Q. Brin. Tea Time Linear Algebra Explorations in Mathematics - 2nd Edition. Copyright 2022. Licensed under CC BY-SA 4.0, as evidenced in the acquired edition's front matter and Open Textbook Library record.",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Leon Q. Brin. Tea Time Linear Algebra Explorations in Mathematics - 2nd Edition. Copyright 2022. Licensed under CC BY-SA 4.0, as evidenced in the acquired edition's front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/tea-time-linear-algebra-explorations-in-mathematics",
+        "evidenceType": "PDF front matter"
+      },
+      "access_level": "public",
+      "source_record_id": "library-source:edition:otl-1224-tea-time-linear-algebra-explorations-in-mathematics-2nd-edition-pdf",
+      "provenance": {
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "delivery": "external_http",
+        "deliveryMode": "pdfjs_full",
+        "verified_at": "2026-12-11",
+        "cors": true,
+        "http_status": 200,
+        "content_type": "application/octet-stream",
+        "total_bytes": 9945390,
+        "range_probe": {
+          "status": 206,
+          "contentRange": "bytes 0-1023/9945390",
+          "returnedBytes": 1024,
+          "acao": "*",
+          "exposedHeaders": null,
+          "contentRangeExposed": false,
+          "classification": "206 and Content-Range observed; CORS-exposed range rendering not verified"
+        },
+        "local_acquisition": {
+          "path": "/tmp/lycium-library-acquisition-2026-12-10/otl-batch/tea-time-linear-algebra-explorations-in-mathematics-2nd-edition-1224.pdf",
+          "sha256": "5f3b3605090d78b64b0d3a1f7bfd38082dcb56b90fb492afcf0005a286c8c601",
+          "page_count": 386,
+          "size_bytes": 9945390
+        },
+        "browser_rendering_verified": false
+      },
+      "status": "draft"
+    }
+  ],
+  "sources": [
+    {
+      "id": "library-source:publication:otl-559-learning-statistics-with-r-a-tutorial-for-psychology-students-and-other-beginners",
+      "source_kind": "repository",
+      "source_url": "https://open.umn.edu/opentextbooks/textbooks/learning-statistics-with-r-a-tutorial-for-psychology-students-and-other-beginners",
+      "external_identifier": "559",
+      "accessed_at": "2026-12-11T09:27:53.551Z",
+      "source_version": "2018",
+      "content_sha256": "a5314ddd00a2f1db5c02321c9002ae290115cc64575cbccf5d41f7f12faa638b",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Danielle Navarro. Learning Statistics with R: A tutorial for psychology students and other beginners. Copyright 2018. Licensed under CC BY-SA 4.0, as evidenced in the acquired edition's front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/learning-statistics-with-r-a-tutorial-for-psychology-students-and-other-beginners",
+        "evidenceType": "PDF front matter"
+      },
+      "metadata": {
+        "record_type": "publication",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "acquisition_manifest": "docs/library/acquisition-verified-50-2026-12-10.json",
+        "candidate_id": "otl-559"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "library-source:edition:otl-559-learning-statistics-with-r-a-tutorial-for-psychology-students-and-other-beginners-pdf",
+      "source_kind": "repository",
+      "source_url": "https://learningstatisticswithr.com/Learning-Statistics-with-R.pdf",
+      "external_identifier": "559",
+      "accessed_at": "2026-12-11T09:27:53.551Z",
+      "source_version": "2018 PDF",
+      "content_sha256": "a5314ddd00a2f1db5c02321c9002ae290115cc64575cbccf5d41f7f12faa638b",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Danielle Navarro. Learning Statistics with R: A tutorial for psychology students and other beginners. Copyright 2018. Licensed under CC BY-SA 4.0, as evidenced in the acquired edition's front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/learning-statistics-with-r-a-tutorial-for-psychology-students-and-other-beginners",
+        "evidenceType": "PDF front matter"
+      },
+      "metadata": {
+        "record_type": "edition",
+        "publication_id": "otl-559-learning-statistics-with-r-a-tutorial-for-psychology-students-and-other-beginners",
+        "deliveryMode": "pdfjs_full",
+        "browserRenderingVerified": false
+      },
+      "status": "draft"
+    },
+    {
+      "id": "library-source:publication:otl-618-object-oriented-reengineering-patterns",
+      "source_kind": "repository",
+      "source_url": "https://open.umn.edu/opentextbooks/textbooks/object-oriented-reengineering-patterns",
+      "external_identifier": "618",
+      "accessed_at": "2026-12-11T09:27:53.553Z",
+      "source_version": "2008",
+      "content_sha256": "0eddb6b41e9bd47d32027259dee9f6eba8f060370183ed2dac4c30cb340535fa",
+      "license": {
+        "name": "CC BY-SA 3.0",
+        "identifier": "CC-BY-SA-3-0",
+        "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "attribution": "Serge Demeyer, Stéphane Ducasse, Oscar Nierstrasz. Object-Oriented Reengineering Patterns. Copyright 2008. Licensed under CC BY-SA 3.0, as evidenced in the acquired edition's front matter and Open Textbook Library record.",
+        "licenseVersion": "3.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/object-oriented-reengineering-patterns",
+        "evidenceType": "PDF front matter"
+      },
+      "metadata": {
+        "record_type": "publication",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "acquisition_manifest": "docs/library/acquisition-verified-50-2026-12-10.json",
+        "candidate_id": "otl-618"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "library-source:edition:otl-618-object-oriented-reengineering-patterns-pdf",
+      "source_kind": "repository",
+      "source_url": "https://www.oscar.nierstrasz.org/files/oorp/OORP-2013-11-27.pdf",
+      "external_identifier": "618",
+      "accessed_at": "2026-12-11T09:27:53.553Z",
+      "source_version": "2008 PDF",
+      "content_sha256": "0eddb6b41e9bd47d32027259dee9f6eba8f060370183ed2dac4c30cb340535fa",
+      "license": {
+        "name": "CC BY-SA 3.0",
+        "identifier": "CC-BY-SA-3-0",
+        "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "attribution": "Serge Demeyer, Stéphane Ducasse, Oscar Nierstrasz. Object-Oriented Reengineering Patterns. Copyright 2008. Licensed under CC BY-SA 3.0, as evidenced in the acquired edition's front matter and Open Textbook Library record.",
+        "licenseVersion": "3.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/object-oriented-reengineering-patterns",
+        "evidenceType": "PDF front matter"
+      },
+      "metadata": {
+        "record_type": "edition",
+        "publication_id": "otl-618-object-oriented-reengineering-patterns",
+        "deliveryMode": "pdfjs_full",
+        "browserRenderingVerified": false
+      },
+      "status": "draft"
+    },
+    {
+      "id": "library-source:publication:otl-691-phylogenetic-comparative-methods",
+      "source_kind": "repository",
+      "source_url": "https://open.umn.edu/opentextbooks/textbooks/phylogenetic-comparative-methods",
+      "external_identifier": "691",
+      "accessed_at": "2026-12-11T09:27:53.561Z",
+      "source_version": "2019",
+      "content_sha256": "39270d259d4e40a73ef3e883346bc4d94d950905badbc4da100eb5fd66e9943b",
+      "license": {
+        "name": "CC BY 4.0",
+        "identifier": "CC-BY-4-0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Luke J. Harmon. Phylogenetic Comparative Methods. Copyright 2019. Licensed under CC BY 4.0, as evidenced in the acquired edition's front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/phylogenetic-comparative-methods",
+        "evidenceType": "PDF front matter"
+      },
+      "metadata": {
+        "record_type": "publication",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "acquisition_manifest": "docs/library/acquisition-verified-50-2026-12-10.json",
+        "candidate_id": "otl-691"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "library-source:edition:otl-691-phylogenetic-comparative-methods-pdf",
+      "source_kind": "repository",
+      "source_url": "https://lukejharmon.github.io/pcm/pdf/phylogeneticComparativeMethods.pdf",
+      "external_identifier": "691",
+      "accessed_at": "2026-12-11T09:27:53.561Z",
+      "source_version": "2019 PDF",
+      "content_sha256": "39270d259d4e40a73ef3e883346bc4d94d950905badbc4da100eb5fd66e9943b",
+      "license": {
+        "name": "CC BY 4.0",
+        "identifier": "CC-BY-4-0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Luke J. Harmon. Phylogenetic Comparative Methods. Copyright 2019. Licensed under CC BY 4.0, as evidenced in the acquired edition's front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/phylogenetic-comparative-methods",
+        "evidenceType": "PDF front matter"
+      },
+      "metadata": {
+        "record_type": "edition",
+        "publication_id": "otl-691-phylogenetic-comparative-methods",
+        "deliveryMode": "pdfjs_full",
+        "browserRenderingVerified": false
+      },
+      "status": "draft"
+    },
+    {
+      "id": "library-source:publication:otl-802-introduction-to-game-theory-a-discovery-approach-2nd-edition",
+      "source_kind": "repository",
+      "source_url": "https://open.umn.edu/opentextbooks/textbooks/introduction-to-game-theory-a-discovery-approach",
+      "external_identifier": "802",
+      "accessed_at": "2026-12-11T09:27:53.562Z",
+      "source_version": "2025",
+      "content_sha256": "400b8bee36797ac484b05ec10582e1d4f6ba962553e16776075658eb63e742d4",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Jennifer Firkins Nordstrom. Introduction to Game Theory: a Discovery Approach - 2nd Edition. Copyright 2025. Licensed under CC BY-SA 4.0, as evidenced in the acquired edition's front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/introduction-to-game-theory-a-discovery-approach",
+        "evidenceType": "PDF front matter"
+      },
+      "metadata": {
+        "record_type": "publication",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "acquisition_manifest": "docs/library/acquisition-verified-50-2026-12-10.json",
+        "candidate_id": "otl-802"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "library-source:edition:otl-802-introduction-to-game-theory-a-discovery-approach-2nd-edition-pdf",
+      "source_kind": "repository",
+      "source_url": "https://nordstrommath.com/IGT2ndEd.pdf",
+      "external_identifier": "802",
+      "accessed_at": "2026-12-11T09:27:53.562Z",
+      "source_version": "2025 PDF",
+      "content_sha256": "400b8bee36797ac484b05ec10582e1d4f6ba962553e16776075658eb63e742d4",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Jennifer Firkins Nordstrom. Introduction to Game Theory: a Discovery Approach - 2nd Edition. Copyright 2025. Licensed under CC BY-SA 4.0, as evidenced in the acquired edition's front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/introduction-to-game-theory-a-discovery-approach",
+        "evidenceType": "PDF front matter"
+      },
+      "metadata": {
+        "record_type": "edition",
+        "publication_id": "otl-802-introduction-to-game-theory-a-discovery-approach-2nd-edition",
+        "deliveryMode": "pdfjs_full",
+        "browserRenderingVerified": false
+      },
+      "status": "draft"
+    },
+    {
+      "id": "library-source:publication:otl-927-philosophical-ethics",
+      "source_kind": "repository",
+      "source_url": "https://open.umn.edu/opentextbooks/textbooks/philosophical-ethics",
+      "external_identifier": "927",
+      "accessed_at": "2026-12-11T09:27:53.564Z",
+      "source_version": "2020",
+      "content_sha256": "2ec1dffaff2c41eeb577225bc3bad7d24894411c4e942f2d3470507017d99386",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "George W. Matthews. Philosophical Ethics. Copyright 2020. Licensed under CC BY-SA 4.0, as evidenced in the acquired edition's front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/philosophical-ethics",
+        "evidenceType": "PDF front matter"
+      },
+      "metadata": {
+        "record_type": "publication",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "acquisition_manifest": "docs/library/acquisition-verified-50-2026-12-10.json",
+        "candidate_id": "otl-927"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "library-source:edition:otl-927-philosophical-ethics-pdf",
+      "source_kind": "repository",
+      "source_url": "https://gwmatthews.github.io/ethics/ethics-guidebook.pdf",
+      "external_identifier": "927",
+      "accessed_at": "2026-12-11T09:27:53.564Z",
+      "source_version": "2020 PDF",
+      "content_sha256": "2ec1dffaff2c41eeb577225bc3bad7d24894411c4e942f2d3470507017d99386",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "George W. Matthews. Philosophical Ethics. Copyright 2020. Licensed under CC BY-SA 4.0, as evidenced in the acquired edition's front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/philosophical-ethics",
+        "evidenceType": "PDF front matter"
+      },
+      "metadata": {
+        "record_type": "edition",
+        "publication_id": "otl-927-philosophical-ethics",
+        "deliveryMode": "pdfjs_full",
+        "browserRenderingVerified": false
+      },
+      "status": "draft"
+    },
+    {
+      "id": "library-source:publication:otl-1224-tea-time-linear-algebra-explorations-in-mathematics-2nd-edition",
+      "source_kind": "repository",
+      "source_url": "https://open.umn.edu/opentextbooks/textbooks/tea-time-linear-algebra-explorations-in-mathematics",
+      "external_identifier": "1224",
+      "accessed_at": "2026-12-11T09:27:53.571Z",
+      "source_version": "2022",
+      "content_sha256": "5f3b3605090d78b64b0d3a1f7bfd38082dcb56b90fb492afcf0005a286c8c601",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Leon Q. Brin. Tea Time Linear Algebra Explorations in Mathematics - 2nd Edition. Copyright 2022. Licensed under CC BY-SA 4.0, as evidenced in the acquired edition's front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/tea-time-linear-algebra-explorations-in-mathematics",
+        "evidenceType": "PDF front matter"
+      },
+      "metadata": {
+        "record_type": "publication",
+        "provider": "OTL referatory; source file hosted by listed publisher/author/repository",
+        "acquisition_manifest": "docs/library/acquisition-verified-50-2026-12-10.json",
+        "candidate_id": "otl-1224"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "library-source:edition:otl-1224-tea-time-linear-algebra-explorations-in-mathematics-2nd-edition-pdf",
+      "source_kind": "repository",
+      "source_url": "https://raw.githubusercontent.com/lqbrin/tea-time-linear/main/TeaTimeLinearAlgebra-edition02.pdf",
+      "external_identifier": "1224",
+      "accessed_at": "2026-12-11T09:27:53.571Z",
+      "source_version": "2022 PDF",
+      "content_sha256": "5f3b3605090d78b64b0d3a1f7bfd38082dcb56b90fb492afcf0005a286c8c601",
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Leon Q. Brin. Tea Time Linear Algebra Explorations in Mathematics - 2nd Edition. Copyright 2022. Licensed under CC BY-SA 4.0, as evidenced in the acquired edition's front matter and Open Textbook Library record.",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true,
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/tea-time-linear-algebra-explorations-in-mathematics",
+        "evidenceType": "PDF front matter"
+      },
+      "metadata": {
+        "record_type": "edition",
+        "publication_id": "otl-1224-tea-time-linear-algebra-explorations-in-mathematics-2nd-edition",
+        "deliveryMode": "pdfjs_full",
+        "browserRenderingVerified": false
+      },
+      "status": "draft"
+    }
+  ],
+  "verification": {
+    "method": "Existing acquisition manifest exact edition rights plus full-file CORS probe; local artifact SHA-256 and bytes rechecked before import.",
+    "browserRenderingVerified": false,
+    "note": "Do not rely on range support for these records. Delivery is marked full-file mode pending confirmation in the hosted PDF.js reader. No PDF binaries uploaded."
+  }
+}

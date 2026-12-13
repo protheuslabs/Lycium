@@ -52,6 +52,22 @@ describe("documentSourceResolver", () => {
     });
   });
 
+  it("uses full-file PDF.js delivery when range headers are not browser-readable", () => {
+    const edition = {
+      ...makeEdition(),
+      externalSource: { url: "https://example.org/book.pdf", deliveryMode: "pdfjs_full" as const },
+    };
+    expect(resolveEditionDocumentSource(edition)).toMatchObject({ kind: "external_http", disableRange: true });
+  });
+
+  it("keeps non-CORS documents federated and never routes them into PDF.js", () => {
+    const edition = {
+      ...makeEdition(),
+      externalSource: { url: "https://example.org/book.pdf", provider: "Open Textbook Library", deliveryMode: "federated" as const },
+    };
+    expect(resolveEditionDocumentSource(edition)).toMatchObject({ kind: "federated", provider: "Open Textbook Library" });
+  });
+
   it("detects metadata-only editions with no normalized content", () => {
     const metadataOnly = makeEdition({ content: [] });
     expect(hasNormalizedContent(metadataOnly)).toBe(false);
@@ -72,5 +88,31 @@ describe("documentSourceResolver", () => {
       },
     };
     expect(resolveEditionDocumentSource(insecure)).toBeNull();
+  });
+
+  it("allows only the explicitly marked loopback torrent gateway endpoint", () => {
+    const edition = {
+      ...makeEdition(),
+      externalSource: {
+        url: "http://127.0.0.1:8765/v1/documents/intro-stats.pdf",
+        provider: "Local Library Gateway",
+        deliveryMode: "torrent_gateway" as const,
+      },
+    };
+    expect(resolveEditionDocumentSource(edition)).toMatchObject({
+      kind: "torrent_gateway",
+      url: edition.externalSource.url,
+      format: "pdf",
+    });
+  });
+
+  it("does not allow the gateway marker to target arbitrary local or remote services", () => {
+    const makeGatewayEdition = (url: string) => ({
+      ...makeEdition(),
+      externalSource: { url, deliveryMode: "torrent_gateway" as const },
+    });
+    expect(resolveEditionDocumentSource(makeGatewayEdition("http://127.0.0.1:8000/admin"))).toBeNull();
+    expect(resolveEditionDocumentSource(makeGatewayEdition("http://192.168.1.5:8765/v1/documents/book.pdf"))).toBeNull();
+    expect(resolveEditionDocumentSource(makeGatewayEdition("https://example.org/v1/documents/book.pdf"))).toBeNull();
   });
 });

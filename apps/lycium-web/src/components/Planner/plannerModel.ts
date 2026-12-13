@@ -153,6 +153,35 @@ export function upsertSourceManagedEvent(
   return [...events, { ...incoming, id: `ev-${incoming.source.sourceType}-${incoming.source.sourceId}` }];
 }
 
+export type PositionedEvent = {
+  event: PlannerEvent;
+  column: number;
+  totalColumns: number;
+};
+
+/**
+ * Computes side-by-side columns for overlapping events on a single day.
+ */
+export function computeDayEventLayout(dayEvents: PlannerEvent[]): PositionedEvent[] {
+  const sorted = [...dayEvents].sort((a, b) => a.startHour - b.startHour || b.durationHours - a.durationHours);
+  const columnsEnd: number[] = [];
+  const placed: Array<{ event: PlannerEvent; column: number }> = [];
+
+  for (const ev of sorted) {
+    let col = columnsEnd.findIndex((end) => end <= ev.startHour);
+    if (col === -1) {
+      col = columnsEnd.length;
+      columnsEnd.push(ev.startHour + ev.durationHours);
+    } else {
+      columnsEnd[col] = ev.startHour + ev.durationHours;
+    }
+    placed.push({ event: ev, column: col });
+  }
+
+  const totalColumns = Math.max(1, columnsEnd.length);
+  return placed.map((item) => ({ ...item, totalColumns }));
+}
+
 export function removeSourceManagedEvents(
   events: PlannerEvent[],
   sourceType: PlannerSourceType,

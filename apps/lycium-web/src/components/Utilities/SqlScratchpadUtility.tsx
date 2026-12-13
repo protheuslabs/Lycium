@@ -1,211 +1,163 @@
 "use client";
 
-import { useState } from "react";
-import { Database, Download, Play, Table2, Upload } from "lucide-react";
-import { registerDuckDbFile, runDuckDbQuery, type DuckDbQueryResult } from "../../runtime/duckdbClient";
+import dynamic from "next/dynamic";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { AlertCircle, Check, Database, Download, LoaderCircle, Play, Table2, Upload } from "lucide-react";
+import { openDuckDbProject, registerDuckDbProjectFile } from "../../runtime/duckdbClient";
+import type { DatabaseResultSet, DatabaseRuntimeSession, DatabaseSchemaSnapshot } from "../../runtime/databaseRuntime";
 import { buildTableLoadSql, rowsToCsv, sanitizeSqlTableName } from "./sqlScratchpadModel";
+import { buildSqlCompletionSchema, buildTableSelectSql } from "./databaseStudioModel";
 import "./studentUtilities.css";
 
-const SAMPLE_CSV = `id,name,major,gpa,credits
-1,Alex,Computer Science,3.82,64
-2,Jordan,Biology,3.64,58
-3,Sam,Computer Science,3.45,72
-4,Mira,Economics,3.91,48
-5,Devon,Biology,3.78,62`;
+const SqlEditor = dynamic(
+  () => import("./DatabaseStudioSqlEditor").then((module) => module.DatabaseStudioSqlEditor),
+  { ssr: false, loading: () => <div className="utility-ide-editor-wrap">Loading SQL editor…</div> },
+);
 
-const DEFAULT_SQL = `SELECT major, COUNT(*) AS students, ROUND(AVG(gpa), 2) AS avg_gpa
-FROM students
-GROUP BY major
-ORDER BY avg_gpa DESC;`;
+const EMPTY_SCHEMA: DatabaseSchemaSnapshot = { schemas: [], tables: [] };
+const INITIAL_SQL = "SELECT 1 AS ready;";
 
-const SAMPLE_SCHEMA = [
-  { name: "id", type: "INT" },
-  { name: "name", type: "VARCHAR" },
-  { name: "major", type: "VARCHAR" },
-  { name: "gpa", type: "FLOAT" },
-  { name: "credits", type: "INT" },
-];
+function downloadCsv(result: DatabaseResultSet): void {
+  const csv = rowsToCsv(result.columns.map((column) => column.name), result.rows);
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "query-result.csv";
+  link.click();
+  URL.revokeObjectURL(url);
+}
 
 export function SqlScratchpadUtility() {
-  const [tables, setTables] = useState<string[]>(["students"]);
-  const [sql, setSql] = useState(DEFAULT_SQL);
-  const [result, setResult] = useState<DuckDbQueryResult | null>(null);
+  const [projectId, setProjectId] = useState("");
+  const [session, setSession] = useState<DatabaseRuntimeSession | null>(null);
+  const [schema, setSchema] = useState(EMPTY_SCHEMA);
+  const [sql, setSql] = useState(INITIAL_SQL);
+  const [result, setResult] = useState<DatabaseResultSet | null>(null);
   const [busy, setBusy] = useState(false);
+  const [opening, setOpening] = useState(true);
   const [error, setError] = useState("");
-  const [status, setStatus] = useState("DuckDB-WASM loads lazily on first query.");
+  const [status, setStatus] = useState("Starting DuckDB-WASM…");
+  const completionSchema = useMemo(() => buildSqlCompletionSchema(schema), [schema]);
 
-  const ensureSampleLoaded = async () => {
-    if (tables.includes("students")) {
-      await registerDuckDbFile("students.csv", new TextEncoder().encode(SAMPLE_CSV));
-      await runDuckDbQuery(buildTableLoadSql("students.csv", "students"));
+  useEffect(() => {
+    const storageKey = "lycium-sql-scratchpad-session-v1";
+    const existing = sessionStorage.getItem(storageKey);
+    const id = existing || `scratchpad-${crypto.randomUUID()}`;
+    if (!existing) sessionStorage.setItem(storageKey, id);
+    setProjectId(id);
+  }, []);
+
+  useEffect(() => {
+    if (!projectId) return;
+    let cancelled = false;
+    void openDuckDbProject(projectId).then(async (databaseSession) => {
+      const snapshot = await databaseSession.inspectSchema();
+      if (cancelled) return;
+      setSession(databaseSession);
+      setSchema(snapshot);
+      setStatus("DuckDB-WASM is ready. Imported data stays in this tab session.");
+    }).catch((reason: unknown) => {
+      if (!cancelled) {
+        setError(reason instanceof Error ? reason.message : "DuckDB-WASM could not start.");
+        setStatus("The analytical database could not be opened.");
+      }
+    }).finally(() => {
+      if (!cancelled) setOpening(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [projectId]);
+
+  const runQuery = useCallback(async (query = sql) => {
+    if (!session || !query.trim()) return;
+    setBusy(true);
+    setError("");
+    try {
+      const execution = await session.execute(query, { maxRows: 500 });
+      const lastResult = execution.results.at(-1) ?? null;
+      setResult(lastResult);
+      setStatus(`${lastResult?.totalRows ?? 0} row(s) returned in ${execution.durationMs} ms.`);
+      setSchema(await session.inspectSchema());
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "The DuckDB query failed.");
+      setStatus("Query failed. The error came from DuckDB-WASM.");
+    } finally {
+      setBusy(false);
     }
-  };
+  }, [session, sql]);
 
-  const handleFileUpload = async (file: File | undefined) => {
-    if (!file) return;
+  const importFile = async (file: File | undefined) => {
+    if (!file || !session) return;
     setBusy(true);
     setError("");
     try {
       const tableName = sanitizeSqlTableName(file.name);
-      const bytes = new Uint8Array(await file.arrayBuffer());
-      await registerDuckDbFile(file.name, bytes);
-      await runDuckDbQuery(buildTableLoadSql(file.name, tableName));
-      setTables((curr) => (curr.includes(tableName) ? curr : [...curr, tableName]));
-      setSql(`SELECT * FROM ${tableName} LIMIT 50;`);
-      setStatus(`Loaded ${file.name} as table "${tableName}".`);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load dataset into DuckDB.");
+      const registeredName = await registerDuckDbProjectFile(projectId, file.name, new Uint8Array(await file.arrayBuffer()));
+      await session.execute(buildTableLoadSql(registeredName, tableName));
+      const snapshot = await session.inspectSchema();
+      setSchema(snapshot);
+      setSql(buildTableSelectSql(snapshot.tables.find((table) => table.name === tableName)?.schema ?? "main", tableName));
+      const readBack = await session.execute(buildTableSelectSql(snapshot.tables.find((table) => table.name === tableName)?.schema ?? "main", tableName), { maxRows: 500 });
+      setResult(readBack.results.at(-1) ?? null);
+      setStatus(`Imported ${file.name} as ${tableName}; DuckDB inferred and stored the table schema.`);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "The dataset could not be imported.");
     } finally {
       setBusy(false);
     }
   };
-
-  const executeQuery = async () => {
-    if (!sql.trim()) return;
-    setBusy(true);
-    setError("");
-    try {
-      await ensureSampleLoaded();
-      const res = await runDuckDbQuery(sql);
-      setResult(res);
-      setStatus(`Returned ${res.rowCount} row(s) in ${res.elapsedMs} ms.`);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "SQL query failed.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const exportCsv = () => {
-    if (!result) return;
-    const blob = new Blob([rowsToCsv(result.columns, result.rows)], { type: "text/csv;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "query-result.csv";
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
-  const lineCount = Math.max(4, sql.split("\n").length);
 
   return (
     <div className="utility-sql-ide">
       <div className="utility-ide-topbar">
-        <span className="utility-ide-brand">
-          <Database size={15} /> <strong>SQL Scratchpad</strong>
-        </span>
-        <label className="utility-chip" style={{ display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
-          <Upload size={13} /> Import data
-          <input type="file" accept=".csv,.json,.parquet" hidden onChange={(e) => void handleFileUpload(e.target.files?.[0])} />
+        <span className="utility-ide-brand"><Database size={15}/><strong>SQL Scratchpad</strong><small>DuckDB-WASM · analytical SQL</small></span>
+        <label className="utility-chip" style={{ display: "inline-flex", alignItems: "center", gap: 6, cursor: session ? "pointer" : "not-allowed" }}>
+          <Upload size={13}/> Import CSV, JSON or Parquet
+          <input type="file" accept=".csv,.json,.parquet" hidden disabled={!session || busy} onChange={(event) => { void importFile(event.target.files?.[0]); event.currentTarget.value = ""; }}/>
         </label>
       </div>
 
       <div className="utility-ide-body">
-        <aside className="utility-ide-explorer" aria-label="Database explorer">
-          <div className="utility-ide-section-label">EXPLORER</div>
-          {tables.map((tbl) => (
-            <div key={tbl} className="utility-ide-table-group">
-              <button
-                type="button"
-                className="utility-ide-table-btn"
-                onClick={() => setSql(`SELECT * FROM ${tbl} LIMIT 50;`)}
-              >
-                <Table2 size={13} /> <span>{tbl}</span>
-              </button>
-              {tbl === "students" && (
-                <ul className="utility-ide-columns">
-                  {SAMPLE_SCHEMA.map((col) => (
-                    <li key={col.name}>
-                      <span>{col.name}</span>
-                      <small>{col.type}</small>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          ))}
+        <aside className="utility-ide-explorer" aria-label="DuckDB database explorer">
+          <div className="utility-ide-section-label">SESSION TABLES · {schema.tables.length}</div>
+          {opening && <p role="status"><LoaderCircle size={13}/> Opening DuckDB…</p>}
+          {!opening && schema.tables.length === 0 && <p className="utility-ide-explorer-empty">Import a dataset to inspect its inferred columns and query it.</p>}
+          {schema.tables.map((table) => <div key={`${table.schema}.${table.name}`} className="utility-ide-table-group">
+            <button type="button" className="utility-ide-table-btn" onClick={() => { const query = buildTableSelectSql(table.schema, table.name); setSql(query); void runQuery(query); }}>
+              <Table2 size={13}/><span>{table.name}</span>
+            </button>
+            <ul className="utility-ide-columns">{table.columns.map((column) => <li key={column.name}><span>{column.name}</span><small>{column.dataType}</small></li>)}</ul>
+          </div>)}
         </aside>
 
         <div className="utility-ide-main">
           <div className="utility-ide-tabbar">
-            <span>&lt;/&gt; Query 1.sql</span>
-            <button
-              type="button"
-              className="utility-primary-button"
-              style={{ padding: "0.35rem 0.75rem", minHeight: "auto", fontSize: "0.78rem" }}
-              disabled={busy}
-              onClick={() => void executeQuery()}
-            >
-              <Play size={13} /> {busy ? "Running…" : "Run query"}
+            <span>&lt;/&gt; Query.sql</span>
+            <button type="button" className="utility-primary-button" disabled={!session || busy} onClick={() => void runQuery()}>
+              {busy ? <LoaderCircle size={13} className="is-spinning"/> : <Play size={13}/>} {busy ? "Running…" : "Run query"}
             </button>
           </div>
-
-          <div className="utility-ide-editor-wrap">
-            <div className="utility-ide-gutter" aria-hidden="true">
-              {Array.from({ length: lineCount }, (_, i) => (
-                <span key={i}>{i + 1}</span>
-              ))}
-            </div>
-            <textarea
-              aria-label="SQL query editor"
-              className="utility-ide-textarea"
-              rows={lineCount}
-              value={sql}
-              onChange={(e) => setSql(e.target.value)}
-              onKeyDown={(e) => {
-                if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-                  e.preventDefault();
-                  void executeQuery();
-                }
-              }}
-              spellCheck={false}
-            />
+          <div className="utility-ide-editor-wrap utility-ide-codemirror">
+            <SqlEditor value={sql} schema={completionSchema} dialect="duckdb" onChange={setSql} onRun={runQuery}/>
           </div>
-
           <div className="utility-ide-results">
             <div className="utility-ide-results-bar">
               <span>Results</span>
               <div className="utility-row-actions">
-                <small>{result ? `${result.rowCount} rows` : status}</small>
-                {result && (
-                  <button type="button" className="utility-chip" onClick={exportCsv} title="Export CSV">
-                    <Download size={12} /> CSV
-                  </button>
-                )}
+                <small>{result ? `${result.truncated && !result.totalRowsExact ? "500+" : result.totalRows} rows${result.truncated ? " · bounded preview" : ""}` : status}</small>
+                {result && result.columns.length > 0 && <button type="button" className="utility-chip" onClick={() => downloadCsv(result)} title="Export visible results as CSV"><Download size={12}/> CSV</button>}
               </div>
             </div>
-
-            {error && (
-              <p role="alert" style={{ padding: "0.6rem 0.8rem", margin: 0, color: "#ef4444", fontSize: "0.82rem" }}>
-                {error}
-              </p>
-            )}
-
-            {result && (
-              <div className="utility-table-wrap" style={{ margin: 0, border: 0, borderRadius: 0 }}>
-                <table>
-                  <thead>
-                    <tr>
-                      <th>#</th>
-                      {result.columns.map((col) => (
-                        <th key={col}>{col}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {result.rows.map((row, idx) => (
-                      <tr key={idx}>
-                        <td style={{ opacity: 0.6 }}>{idx + 1}</td>
-                        {result.columns.map((col) => (
-                          <td key={col}>{String(row[col] ?? "")}</td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
+            {error && <p className="utility-sql-error" role="alert"><AlertCircle size={14}/>{error}</p>}
+            {!result && !error && <p className="utility-sql-empty">{opening ? "Starting the local analytics engine…" : "Run a query or import a dataset to see results."}</p>}
+            {result && result.columns.length > 0 && <div className="utility-table-wrap" style={{ margin: 0, border: 0, borderRadius: 0 }}>
+              <table>
+                <thead><tr><th>#</th>{result.columns.map((column) => <th key={column.name}>{column.name}<small>{column.type}</small></th>)}</tr></thead>
+                <tbody>{result.rows.map((row, index) => <tr key={index}><td style={{ opacity: .6 }}>{index + 1}</td>{result.columns.map((column) => <td key={column.name}>{row[column.name] === null ? <em>NULL</em> : String(row[column.name] ?? "")}</td>)}</tr>)}</tbody>
+              </table>
+            </div>}
+            {result && result.columns.length === 0 && <p className="utility-sql-empty"><Check size={14}/>{result.command} completed{result.affectedRows ? ` · ${result.affectedRows} row(s) affected` : ""}.</p>}
           </div>
         </div>
       </div>

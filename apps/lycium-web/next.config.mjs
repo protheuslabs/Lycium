@@ -23,12 +23,19 @@ const nextConfig = {
   distDir: process.env.LYCIUM_NEXT_DIST_DIR ?? (process.env.NODE_ENV === "development" ? ".next-dev" : ".next"),
   typedRoutes: false,
   reactStrictMode: true,
+  transpilePackages: ["@electric-sql/pglite"],
   allowedDevOrigins: ["127.0.0.1", "localhost"],
   poweredByHeader: false,
   devIndicators: false,
   outputFileTracingRoot: new URL("../..", import.meta.url).pathname,
-  webpack(config) {
+  webpack(config, { isServer, webpack }) {
     config.module.rules.push({ test: /\.csl$/, resourceQuery: /raw/, type: "asset/source" });
+    // PGlite's generated WASM glue contains a Node-only dynamic import guarded
+    // by a runtime environment check. Webpack still resolves the import in
+    // browser workers, so rewrite it to the package's browser-false mapping.
+    if (!isServer) {
+      config.plugins.push(new webpack.NormalModuleReplacementPlugin(/^node:module$/, "module"));
+    }
     // These packages publish explicit browser entry points alongside Node
     // entries. Force browser variants so Next's worker and server renderer do
     // not traverse native onnxruntime-node binaries.

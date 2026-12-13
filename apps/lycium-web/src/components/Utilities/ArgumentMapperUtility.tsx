@@ -1,0 +1,91 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Download, Plus, Trash2 } from "lucide-react";
+import "./studentUtilities.css";
+
+type ArgNode = { id: string; kind: "support" | "objection" | "rebuttal"; text: string };
+const STORAGE_KEY = "lycium-argument-mapper-v1";
+
+export function ArgumentMapperUtility() {
+  const [claim, setClaim] = useState("Universities should adopt open-access textbooks for introductory courses.");
+  const [nodes, setNodes] = useState<ArgNode[]>([
+    { id: "a1", kind: "support", text: "Reduces textbook costs for students by hundreds of dollars per semester." },
+    { id: "a2", kind: "objection", text: "Some specialized courses lack up-to-date open-access editions." },
+    { id: "a3", kind: "rebuttal", text: "Faculty grants can fund targeted updates for high-enrollment courses." },
+  ]);
+  const [kind, setKind] = useState<ArgNode["kind"]>("support");
+  const [draft, setDraft] = useState("");
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as { claim?: string; nodes?: ArgNode[] };
+        if (parsed.claim) setClaim(parsed.claim);
+        if (parsed.nodes) setNodes(parsed.nodes);
+      }
+    } catch { /* Optional */ }
+  }, []);
+
+  useEffect(() => {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ claim, nodes })); } catch { /* Optional */ }
+  }, [claim, nodes]);
+
+  const exportMd = () => {
+    const md = `# Claim\n${claim}\n\n` + nodes.map((n) => `- **[${n.kind.toUpperCase()}]** ${n.text}`).join("\n");
+    const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "argument-map.md";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="utility-chemistry">
+      <label className="utility-chem-field">
+        <span>Central Claim / Thesis</span>
+        <textarea rows={2} value={claim} onChange={(e) => setClaim(e.target.value)} />
+      </label>
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!draft.trim()) return;
+          setNodes((curr) => [...curr, { id: `arg-${Date.now()}`, kind, text: draft.trim() }]);
+          setDraft("");
+        }}
+        className="utility-row-actions"
+        style={{ flexWrap: "wrap" }}
+      >
+        <select aria-label="Argument node type" value={kind} onChange={(e) => setKind(e.target.value as ArgNode["kind"])}>
+          <option value="support">Supporting Evidence</option>
+          <option value="objection">Objection</option>
+          <option value="rebuttal">Rebuttal</option>
+        </select>
+        <input aria-label="Argument point" placeholder="Add reason, objection, or rebuttal…" value={draft} onChange={(e) => setDraft(e.target.value)} style={{ flex: 1 }} />
+        <button type="submit" className="utility-primary-button"><Plus size={14} /> Add</button>
+      </form>
+
+      <div className="utility-list-card">
+        {nodes.map((n) => (
+          <div key={n.id} className="utility-list-row" style={{ borderLeft: `4px solid ${n.kind === "support" ? "#16a34a" : n.kind === "objection" ? "#dc2626" : "#2563eb"}`, paddingLeft: 8 }}>
+            <span style={{ flex: 1 }}>
+              <strong style={{ fontSize: "0.72rem", textTransform: "uppercase", marginRight: 6 }}>{n.kind}</strong>
+              {n.text}
+            </span>
+            <button type="button" className="utility-chip" aria-label="Remove point" onClick={() => setNodes((curr) => curr.filter((i) => i.id !== n.id))}>
+              <Trash2 size={12} />
+            </button>
+          </div>
+        ))}
+      </div>
+
+      <button type="button" className="utility-chip" onClick={exportMd}>
+        <Download size={13} /> Export Markdown
+      </button>
+    </div>
+  );
+}

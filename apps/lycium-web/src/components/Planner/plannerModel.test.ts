@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildPlannerIcs, expandEventsForDate, formatHourLabel, getMonthGridDates, getWeekDates, removeSourceManagedEvents, toIsoDate, upsertSourceManagedEvent, type PlannerEvent } from "./plannerModel";
+import { buildPlannerIcs, computeDayEventLayout, expandEventsForDate, formatHourLabel, getMonthGridDates, getWeekDates, removeSourceManagedEvents, toIsoDate, upsertSourceManagedEvent, type PlannerEvent } from "./plannerModel";
 
 describe("plannerModel", () => {
   it("computes Monday-start week dates", () => {
@@ -65,5 +65,18 @@ describe("plannerModel", () => {
 
     const dec2026 = getMonthGridDates(2026, 11); // 31 days
     expect(dec2026.filter((c) => c.inMonth)).toHaveLength(31);
+  });
+
+  it("computes side-by-side columns for overlapping events", () => {
+    const layout = computeDayEventLayout([
+      { id: "a", title: "A", dateIso: "2026-12-10", startHour: 9, durationHours: 2, calendarId: "classes" },
+      { id: "b", title: "B", dateIso: "2026-12-10", startHour: 9.5, durationHours: 1, calendarId: "study" },
+      { id: "c", title: "C", dateIso: "2026-12-10", startHour: 11, durationHours: 1, calendarId: "work" },
+    ]);
+    expect(layout).toHaveLength(3);
+    expect(layout[0]?.totalColumns).toBe(2);
+    expect(layout[0]?.column).toBe(0);
+    expect(layout[1]?.column).toBe(1);
+    expect(layout[2]?.column).toBe(0);
   });
 });

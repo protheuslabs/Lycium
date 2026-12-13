@@ -64,6 +64,19 @@ Substantial shared primitives must remain:
 - **Tests:** Utility domain/chart model tests + `blackboardShapeRecognition.test.ts`, `slideshowModel.test.ts`
 - **Known limits:** Image Canvas redaction re-encodes raster output (stripping EXIF metadata intentionally) rather than layered non-destructive vector PDF overlays.
 
+### `SVC-10` — Shared 3D Viewport and Studio Scene Primitives
+- **Location:** `apps/lycium-web/src/components/Utilities/threeDViewportFramework.ts`, `threeDStudioTypes.ts`, `threeDStudioGeometry.ts`, `threeDStudioTransforms.ts`, `threeDStudioModel.ts`, `threeDStudioRuntime.ts`, `threeDStudioStorage.ts`, `threeDStudioInterchange.ts`, and `ThreeDStudioViewport.tsx`
+- **API:** Model-independent `ThreeDViewportFramework` supplies the WebGL renderer/scene lifecycle, perspective and orthographic cameras, OrbitControls, TransformControls, smooth view navigation, framing, generic ray picking, resize, and disposal. Model-independent transform helpers calculate world matrices, select hierarchy roots, preserve transforms across reparenting, and convert world deltas to local transforms. `threeDStudioTypes.ts` defines the versioned `lycium-3d-scene` contract; `threeDStudioGeometry.ts` implements polygon topology; `threeDStudioModel.ts` validates deterministic commands and exposes headless `threeDStudioAgentApi.inspect/select/execute/transaction`. Studio storage uses IndexedDB; interchange supports GLTF/GLB, OBJ, STL, and native scenes.
+- **Dependency direction:** `ThreeDViewportFramework` depends on Three.js only and has no React or Studio-document imports. Studio runtime composes that viewport with the scene contract and topology adapter. Future applications supply their own scene/document and selection/command semantics rather than importing `threeDStudioModel.ts` as their domain model.
+- **Consumers:** 3D Studio and an internal development-only independent viewport consumer. Future CAD, animation, architecture, robotics, and scientific visualization applications may reuse the viewport/transform seams while retaining independent authoritative domain documents.
+- **Dependencies:** `three@0.187.0` and `@types/three@0.187.0`; Three.js core plus official OrbitControls, TransformControls, GLTF/OBJ/STL loaders and exporters (MIT).
+- **Runtime:** Client-only WebGL, dynamically loaded from the static-export-compatible utility route. Serializable scene documents remain authoritative; Three.js objects are disposable runtime projections. Browser project persistence uses IndexedDB.
+- **Coordinate contract:** Right-handed, Y-up coordinates; scene dimensions use meters. Interchange adapters convert or explicitly warn when a source format has no unit metadata.
+- **Tests:** `threeDStudioModel.test.ts`, `threeDStudioInterchange.test.ts`, and `threeDViewportFramework.test.ts`; browser routes in `e2e/three-d-studio.spec.ts` verify Studio and the independent viewport consumer.
+- **Coordinate contract:** 3D Studio stores right-handed Y-up coordinates in meters and XYZ Euler rotations in degrees. The Three.js boundary converts rotations to radians; parent-space operations preserve world matrices when a TRS representation exists and return an explicit error if the move would require shear.
+- **Runtime contract:** the scene document remains authoritative. The viewport reconciles scene objects incrementally and disposes replaced/removed GPU resources. Imported coincident vertices are welded within a fixed 1e-6 model-unit tolerance, degenerate triangles are omitted with warnings, and unsupported root objects are not silently skipped.
+- **Known limits:** This is a creative polygon-mesh foundation, not a CAD kernel. Current topology commands provide bounded face extrusion/subdivision/deletion and vertex movement; robust bevel/inset, boolean operations, UVs, textures, rigging, and animation are deferred. The generic selection/transform seams are established, but reusable box/lasso selection, application-defined snapping providers, and CAD constraints are not. CAD must maintain exact B-rep and parametric feature state separately; a tessellated mesh is only its display/export representation.
+
 ---
 
 ## Approved & Queued Shared Primitives (Implementation Roadmap Order)
@@ -76,7 +89,9 @@ Substantial shared primitives must remain:
 | **2** | `SVC-09` Cross-Tool Artifact Handoff Protocol | Typed artifact envelopes (`schemaVersion`, `type`, `provenance`, `sourceRef`) backed by IndexedDB for large blobs + registry capability metadata | **Approved next** | `Syllabus Extractor`, `Transcription Studio`, `Notebook`, `Flashcards`, `Slideshow`, `Speech Studio`, `Practice` |
 | **3** | `SVC-03` Audio Decode, Normalization & Resample | `src/runtime/audioProcessing.ts` (`decodeAudioBlobToMono16k`, `resampleLinearMono`, `normalizePeak`, `chunkMonoAudio`) | **Implemented** | `Transcription Studio`, future audio tools |
 | **4** | `SVC-02` Speech Recognition (ASR) | `src/runtime/asrService.ts` + `asr.worker.ts` (`@huggingface/transformers` Whisper ONNX, WebGPU/WASM fallback, timestamps) | **Implemented** | `Transcription Studio` |
-| **5** | Browser Analytical SQL Engine | `src/runtime/duckdbClient.ts` (lazy-loaded `@duckdb/duckdb-wasm`, CSV/JSON/Parquet) | **Implemented** | `SQL Scratchpad` (`/utilities/sql-scratchpad`) |
+| **5a** | Browser Relational SQL Engine | `src/runtime/pgliteDatabaseClient.ts` (`@electric-sql/pglite`, PostgreSQL-WASM, IndexedDB VFS, dedicated worker) | **Implemented** | Database Studio, Database Designer |
+| **5b** | Browser Analytical SQL Engine | `src/runtime/duckdbClient.ts` (`@duckdb/duckdb-wasm`, project-scoped schemas, CSV/JSON/Parquet) | **Implemented** | SQL Scratchpad, future data analysis workflows |
+| **5c** | Shared SQL Editor | `DatabaseStudioSqlEditor.tsx` (CodeMirror SQL language, schema-aware completions, run-selection shortcut) | **Implemented** | Database Studio, SQL Scratchpad |
 
 ## Deferred Capabilities (Research Before Committing)
 

@@ -17,3 +17,11 @@ describe("timezone overlap model", () => {
     expect(windows[0]?.durationHours).toBe(6);
   });
 });
+
+it("rejects overflow dates and missing or fractional availability instead of inventing a slot", () => {
+  const a = {id:"a",label:"A",timeZone:"America/Los_Angeles",startHour:0,endHour:23};
+  expect(() => computeTimezoneOverlap([a],"2026-02-30")).toThrow(/valid meeting date/);
+  expect(() => computeTimezoneOverlap([{...a,startHour:NaN}],"2026-12-12")).toThrow(/whole availability/);
+  expect(() => computeTimezoneOverlap([{...a,startHour:1.5}],"2026-12-12")).toThrow(/whole availability/);
+  expect(computeTimezoneOverlap([a],"2026-12-12").windows[0]?.summaryLines[0]).toMatch(/Fri .* – Sat .*America\/Los_Angeles/);
+});

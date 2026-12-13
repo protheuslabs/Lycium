@@ -21,7 +21,8 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 
 ## External references
 
-- [Calculator.net](https://www.calculator.net/) — Study a broad, free calculator directory; compare focused task entry, explanatory assumptions, results, and related-tool navigation. Do not copy its code or descriptive text.
+- [Papa Parse](https://www.papaparse.com/docs) — Technical reference, reviewed 2026-12-09. Exports object arrays with one ordered column list and distinguishes empty lines from delimiter-only records through configurable empty-line handling. Apply stable headers and distinguish blank lines from explicit empty fields in Lycium. No code reused.
+- [Miller](https://miller.readthedocs.io/en/latest/file-formats/) — Workflow reference, reviewed 2026-12-09. Converts name-indexed records across JSON and CSV through input/output format controls and distinguishes field values from record shape. Keep Lycium’s conversion direction explicit and make preservation versus reshaping of records clear. Docs reviewed; CLI not exercised.
 
 ## Verified baseline
 
@@ -48,6 +49,8 @@ Coverage mapping is provisional. A matching path is not proof of complete behavi
 
 2026-12-08 — Added drag-and-drop file import with tabular preview and direct CSV/JSON download for the converted result. TypeScript and Chromium verification pass; file preview and converted output verified by uploading a sample CSV via headless Chromium.
 
+
+2026-12-09 — Preserved explicit empty CSV records and accepted JSON rows with matching keys in a different order, keeping the first row’s headers. Added focused model and browser regressions. Remaining: document how null values and nested objects round-trip; review Quick Tools file preview separately.
 
 ## Next review
 

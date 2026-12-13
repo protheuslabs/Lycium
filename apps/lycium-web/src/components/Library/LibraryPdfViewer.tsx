@@ -10,7 +10,7 @@ type PdfTextLayer = { render(): Promise<void>; cancel(): void };
 type PdfDisplayModule = { TextLayer: new(options: { textContentSource: unknown; container: HTMLDivElement; viewport: unknown }) => PdfTextLayer };
 type FitMode = "width" | "page" | "custom";
 
-export default function LibraryPdfViewer({ source, pageNumber, onPageChange, label, startPage, endPage, preferenceKey }: { source: string; pageNumber: number; onPageChange: (page: number) => void; label: string; startPage?: number; endPage?: number; preferenceKey?: string }) {
+export default function LibraryPdfViewer({ source, pageNumber, onPageChange, label, startPage, endPage, preferenceKey, disableRange = false }: { source: string; pageNumber: number; onPageChange: (page: number) => void; label: string; startPage?: number; endPage?: number; preferenceKey?: string; disableRange?: boolean }) {
   const [document, setDocument] = useState<PdfDocument | null>(null);
   const [pageCount, setPageCount] = useState(0);
   const [scale, setScale] = useState(1);
@@ -68,7 +68,7 @@ export default function LibraryPdfViewer({ source, pageNumber, onPageChange, lab
     void import("pdfjs-dist/build/pdf.mjs").then(pdfjs => {
       if (!live) return;
       pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
-      loadingTask = pdfjs.getDocument({ url: source, rangeChunkSize: 65536, disableAutoFetch: true, disableStream: true });
+      loadingTask = pdfjs.getDocument({ url: source, rangeChunkSize: 65536, disableAutoFetch: true, disableStream: true, disableRange });
       return loadingTask.promise.then(pdf => {
         if (!live) return;
         setDocument(pdf);
@@ -77,7 +77,7 @@ export default function LibraryPdfViewer({ source, pageNumber, onPageChange, lab
       });
     }).catch(reason => { if (live) { setError(reason instanceof Error ? reason.message : "The original PDF could not be opened."); setBusy(false); } });
     return () => { live = false; void loadingTask?.destroy(); };
-  }, [source]);
+  }, [disableRange, source]);
 
   const goToPage = useCallback((requestedPage: number) => {
     const target = Math.max(firstPage, Math.min(lastPage, Math.floor(requestedPage) || firstPage));
