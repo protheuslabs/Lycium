@@ -17,12 +17,42 @@ const selfStudy: LyciumTestingPolicyV1 = {
   breaks: { permitted: true, timerBehavior: "not-applicable" }, integrityResponse: "record-only",
 };
 
+const futureProctored: LyciumTestingPolicyV1 = {
+  ...selfStudy, id: "future-proctored", name: "Institutional example", mode: "proctored",
+  conditions: { timing: "whole-test-timed", navigation: "section-locked", identityVerification: "institutional" },
+  resources: {
+    calculator: "embedded-only", graphingTools: "allowlisted", allowedGraphingTools: ["orvane-graphing"],
+    notes: "scratch-paper-only", scratchpad: "allowed", externalWeb: "allowlisted", allowedExternalDomains: ["reference.example.edu"],
+    externalDocuments: "prohibited", textbooks: "prohibited", searchEngines: "prohibited", aiAssistance: "prohibited",
+    lyciumApplications: "allowlisted", allowedLyciumApplications: ["orvane", "scientific-calculator"],
+    referenceSheets: "allowlisted", allowedReferenceSheets: ["sat-math-reference-v1"], clipboard: "prohibited",
+    fileUploads: "prohibited", fileDownloads: "prohibited", assistiveTechnology: "approved-accommodations-only",
+  },
+  environment: {
+    secureBrowser: "required", fullscreen: "required", network: "online", camera: "required", microphone: "optional",
+    screenSharing: "optional", humanProctor: "required", focusMonitoring: "observe", inactivityMonitoring: "observe",
+    multipleMonitors: "single-display-required", deviceManagement: "managed-required", virtualMachine: "unverified",
+  },
+  recording: { audio: false, video: true, screen: false, retentionDays: 30, noticeBeforeStart: true },
+  integrityEventResponses: { "camera-interrupted": "request-correction", "connection-lost": "notify-proctor", "visibility-hidden": "record-only" },
+  breaks: { permitted: true, timerBehavior: "pause" }, integrityResponse: "pause-and-review",
+};
+
 describe("versioned testing policy and integrity contracts", () => {
   it("keeps self-study unrestricted by default and rejects proctoring conditions on that mode", () => {
     expect(policyValidator(selfStudy), JSON.stringify(policyValidator.errors)).toBe(true);
     expect(policyValidator({ ...selfStudy, conditions: { ...selfStudy.conditions, navigation: "section-locked" } })).toBe(false);
     expect(policyValidator({ ...selfStudy, environment: { ...selfStudy.environment, secureBrowser: "required" } })).toBe(false);
     expect(policyValidator({ ...selfStudy, resources: { ...selfStudy.resources, externalWeb: "prohibited" } })).toBe(false);
+    expect(policyValidator({ ...selfStudy, environment: { ...selfStudy.environment, camera: "required" } })).toBe(false);
+    expect(policyValidator({ ...selfStudy, recording: { audio: false, video: true, screen: false, retentionDays: 14, noticeBeforeStart: true } })).toBe(false);
+  });
+
+  it("models explicit resource allowlists, environment requirements, notices, and per-event responses", () => {
+    expect(policyValidator(futureProctored), JSON.stringify(policyValidator.errors)).toBe(true);
+    expect(policyValidator({ ...futureProctored, resources: { ...futureProctored.resources, allowedExternalDomains: undefined } })).toBe(false);
+    expect(policyValidator({ ...futureProctored, recording: { ...futureProctored.recording!, noticeBeforeStart: false } })).toBe(false);
+    expect(policyValidator({ ...futureProctored, integrityEventResponses: { "unknown-event": "pause-attempt" } })).toBe(false);
   });
 
   it("pins assessment and policy revisions for an administration", () => {

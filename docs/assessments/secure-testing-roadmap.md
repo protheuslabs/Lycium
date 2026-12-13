@@ -8,7 +8,9 @@ This roadmap records the current boundary between learner practice, realistic te
 - Choice options have stable per-revision IDs. Each form records its displayed order, and the attempt stores question revision, selected option ID, and display order. Old attempts without order metadata remain readable as canonical-index responses.
 - Question selection prioritizes every unseen question before repeating seen questions, including when fewer than four unseen items remain.
 - JSON Schema contracts define a versioned testing policy, a pinned assessment administration with optional environment-verification metadata, and an integrity observation record. An integrity event is an observation with a review state, not a misconduct finding.
-- Self-study policy defaults to untimed/free navigation, no identity verification, and record-only integrity response. Policy schema changes do not activate browser telemetry.
+- The versioned policy can express calculator, graphing, notes, external-resource, AI, Lycium application, reference-sheet, clipboard, and file-transfer permissions with explicit resource allowlists. It can also describe camera, microphone, screen-share, human-proctor, browser-observation, device, recording-notice, retention, and per-event response requirements.
+- Self-study policy is constrained to untimed/free navigation, no identity verification, open educational resources, no required secure browser/fullscreen/camera/microphone/screen share/proctor, and no recording. These are schema guarantees; policy data does not activate browser telemetry, capture media, enforce access, or create a secure environment.
+- Event actions distinguish recording, warning, correction request, proctor notification, pause, and human review. The model records observations and policy references; it does not label a student as cheating or invalidate a result automatically.
 
 The current bank contains 24 published fixed questions, 24 question families, 25 retained revisions (one retired), zero validated generated instances, two stimuli, and six items awaiting editorial review. It is a four-question-per-section sampler, not a full-length exam release.
 

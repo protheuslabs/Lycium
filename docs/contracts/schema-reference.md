@@ -554,9 +554,11 @@ corepack pnpm --filter @lycium/contracts docs:schemas:check
 | `environment` | object | required |
 | `format` | unspecified | required |
 | `id` | string | required |
+| `integrityEventResponses` | object | optional |
 | `integrityResponse` | enum(record-only, warn-and-record, pause-and-review, terminate-and-review) | required |
 | `mode` | enum(self-study, practice-simulation, proctored) | required |
 | `name` | string | required |
+| `recording` | object | optional |
 | `resources` | object | required |
 | `revision` | integer | required |
 | `version` | unspecified | required |

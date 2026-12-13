@@ -6,8 +6,47 @@ export type LyciumTestingPolicyV1 = {
   name: string;
   mode: "self-study" | "practice-simulation" | "proctored";
   conditions: { timing: "untimed" | "section-timed" | "whole-test-timed"; navigation: "free" | "forward-only" | "section-locked"; identityVerification: "none" | "local-attestation" | "institutional" };
-  resources: { calculator: "allowed" | "approved-only" | "embedded-only" | "prohibited"; notes: "allowed" | "scratch-paper-only" | "prohibited"; externalWeb: "allowed" | "prohibited"; assistiveTechnology: "allowed" | "approved-accommodations-only" };
-  environment: { secureBrowser: "none" | "recommended" | "required"; fullscreen: "none" | "recommended" | "required"; network: "online" | "offline-capable" };
+  resources: {
+    calculator: "allowed" | "approved-only" | "embedded-only" | "prohibited";
+    graphingTools?: "allowed" | "allowlisted" | "embedded-only" | "prohibited";
+    allowedGraphingTools?: string[];
+    notes: "allowed" | "scratch-paper-only" | "prohibited";
+    scratchpad?: "allowed" | "prohibited";
+    externalWeb: "allowed" | "allowlisted" | "prohibited";
+    externalDocuments?: "allowed" | "allowlisted" | "prohibited";
+    textbooks?: "allowed" | "allowlisted" | "prohibited";
+    searchEngines?: "allowed" | "allowlisted" | "prohibited";
+    aiAssistance?: "allowed" | "allowlisted" | "prohibited";
+    lyciumApplications?: "allowed" | "allowlisted" | "prohibited";
+    referenceSheets?: "allowed" | "allowlisted" | "prohibited";
+    clipboard?: "allowed" | "prohibited";
+    fileUploads?: "allowed" | "prohibited";
+    fileDownloads?: "allowed" | "prohibited";
+    allowedExternalDomains?: string[];
+    allowedExternalDocuments?: string[];
+    allowedTextbooks?: string[];
+    allowedSearchEngines?: string[];
+    allowedAiTools?: string[];
+    allowedLyciumApplications?: string[];
+    allowedReferenceSheets?: string[];
+    assistiveTechnology: "allowed" | "approved-accommodations-only";
+  };
+  environment: {
+    secureBrowser: "none" | "recommended" | "required";
+    fullscreen: "none" | "recommended" | "required";
+    network: "online" | "offline-capable";
+    camera?: "none" | "optional" | "required";
+    microphone?: "none" | "optional" | "required";
+    screenSharing?: "none" | "optional" | "required";
+    humanProctor?: "none" | "available" | "required";
+    focusMonitoring?: "none" | "observe";
+    inactivityMonitoring?: "none" | "observe";
+    multipleMonitors?: "allowed" | "single-display-required";
+    deviceManagement?: "unmanaged" | "managed-recommended" | "managed-required";
+    virtualMachine?: "allowed" | "prohibited" | "unverified";
+  };
+  recording?: { audio: boolean; video: boolean; screen: boolean; retentionDays: number; noticeBeforeStart: boolean };
+  integrityEventResponses?: Partial<Record<LyciumIntegrityPolicyEventType, LyciumIntegrityPolicyAction>>;
   accommodations: string[];
   breaks: { permitted: boolean; timerBehavior: "pause" | "continue" | "not-applicable" };
   integrityResponse: "record-only" | "warn-and-record" | "pause-and-review" | "terminate-and-review";
@@ -29,6 +68,10 @@ export type LyciumAssessmentAdministrationV1 = {
   accommodationOverrides?: string[];
 };
 
+export type LyciumIntegrityEventType = "visibility-hidden" | "visibility-restored" | "fullscreen-exited" | "secure-browser-unavailable" | "connection-lost" | "manual-observation";
+export type LyciumIntegrityPolicyEventType = LyciumIntegrityEventType | "focus-lost" | "navigation-attempt" | "clipboard-used" | "inactivity-detected" | "camera-interrupted" | "microphone-interrupted" | "screen-sharing-interrupted" | "proctor-observation";
+export type LyciumIntegrityPolicyAction = "record-only" | "display-warning" | "request-correction" | "notify-proctor" | "pause-attempt" | "request-human-review";
+
 export type LyciumIntegrityEventV1 = {
   format: "lycium-integrity-event";
   version: 1;
@@ -37,7 +80,7 @@ export type LyciumIntegrityEventV1 = {
   administrationId: string;
   policyId: string;
   policyRevision: number;
-  eventType: "visibility-hidden" | "visibility-restored" | "fullscreen-exited" | "secure-browser-unavailable" | "connection-lost" | "manual-observation";
+  eventType: LyciumIntegrityEventType;
   observedAt: string;
   source: "client-browser" | "secure-browser" | "proctor" | "server";
   clientEventId?: string;
