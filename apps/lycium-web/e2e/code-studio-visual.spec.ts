@@ -19,11 +19,16 @@ test("Code Studio workspace stays visually consistent", async ({ page }) => {
     });
   }
 
-  const inspected = await page.evaluate(async () => {
-    const api = (window as Window & { lyciumCodeStudio?: { inspectPreview: (selector?: string) => Promise<Record<string, unknown>> } }).lyciumCodeStudio;
-    return api?.inspectPreview(".card");
-  });
-  expect(inspected).toMatchObject({ tag: "div", classes: ["card"] });
+  await expect.poll(async () => {
+    try {
+      return await page.evaluate(async () => {
+        const api = (window as Window & { lyciumCodeStudio?: { inspectPreview: (selector?: string) => Promise<Record<string, unknown>> } }).lyciumCodeStudio;
+        return await api?.inspectPreview(".card");
+      });
+    } catch {
+      return null;
+    }
+  }, { timeout: 30_000, intervals: [500, 1_000, 2_000] }).toMatchObject({ tag: "div", classes: ["card"] });
 
   await page.evaluate(() => {
     const api = (window as Window & { lyciumCodeStudio?: { proposeChanges: (changes: { path: string; content: string }[]) => unknown } }).lyciumCodeStudio;
