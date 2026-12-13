@@ -27,6 +27,12 @@ The initial JSON migration preserves the prior public sampler without upgrading 
 
 The candidate batch `assessment-bank/candidates/editorial-corrections-v1.json` contains six unpublished revision drafts for the live items awaiting editorial review. It adds item-specific distractor rationales, clarifies the ACT Science comparison, and corrects the ACT English concision answer so it retains the proposal as the subject of the discussion. The revisions pass structural validation but remain drafts; each still requires an independent solve and a separate editorial approval before it can replace a public revision.
 
+The candidate batch `assessment-bank/candidates/sat-act-coverage-v1.json` adds 14 original draft questions across SAT Math, SAT Reading and Writing, ACT Math, ACT Reading, and ACT Science, supported by two original stimuli. These items remain unpublished and require an independent solve followed by separate editorial approval. Check its structure with:
+
+```sh
+corepack pnpm --filter @lycium/contracts assessment-bank:check -- ../../assessment-bank/candidates/sat-act-coverage-v1.json
+```
+
 ## Content release rules
 
 - Treat original, licensed, and authorized-adaptation rights as explicit per item and stimulus. Do not copy official or commercial questions into public content.
