@@ -116,7 +116,6 @@ export default function FullLengthExamPlayer({ run, onRunChange, onBack }: Props
 
   if (!currentModule || !currentQuestion) return <section className="full-exam-player"><p role="alert">This saved exam module is unavailable.</p><button type="button" onClick={onBack}>Back to Assessment Library</button></section>;
 
-  const questionIds = currentModule.questions.map(question => question.id);
   const currentDisplayedOptions = currentModule.displayedOptionIdsByQuestionId[currentQuestion.id] ?? currentQuestion.optionIds ?? [];
   const eliminated = run.eliminatedOptionIdsByQuestionId[currentQuestion.id] ?? [];
   const moduleAnswered = currentModule.questions.filter(question => Boolean(run.responses[question.id]?.trim())).length;
