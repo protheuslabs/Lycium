@@ -57,4 +57,10 @@ The official PDF was fetched again to a temporary local path and independently c
 - `pdfinfo` reported 744 pages, letter-size pages, PDF 1.6, and 55,198,256 bytes.
 - The existing pypdf index builder completed again with 742 page passages across 391 outline nodes and 99.7% page coverage.
 
-This verifies that the existing extraction command can reproducibly process the exact edition. It does not resolve the review-required warning, certify every page's layout fidelity, or authorize a production write. The rerun output and PDF remain temporary; no database or managed-storage records were changed.
+This verifies that the existing extraction command can reproducibly process the exact edition. It does not by itself certify every page's layout fidelity or authorize a production write. The rerun output and PDF remain temporary; no database or managed-storage records were changed.
+
+## Agent spot-check for text-only retrieval (2026-12-13)
+
+A separate pypdf pass streamed from the official PDF URL found 744 physical pages, 742 nonempty text pages, two empty pages, zero replacement characters, and no exact duplicate nonempty pages. The median nonempty page contained 3,041 characters. Four sparse pages were identified: page 11 is a short contents entry, page 12 is a publisher availability notice, page 20 is the OpenStax availability notice, and page 744 is a short index continuation. Sampled body pages 159-162, 299-301, and 499-501 contained readable prose and page-local text.
+
+This was an agent spot-check, not human editorial review and not a second extraction engine. Tables and figure captions flatten into linear page text; multi-page tables can continue over adjacent page passages. Therefore the candidate is suitable to advance for **page-attributed keyword retrieval with a disclosed layout limitation**, but it must not be represented as structured table/figure extraction. The original PDF remains the source of truth for those structures. Existing extraction review status and production records remain unchanged until the approved import workflow is run and the live search/page-anchor behavior is verified.
