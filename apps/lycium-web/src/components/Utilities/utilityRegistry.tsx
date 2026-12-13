@@ -123,7 +123,7 @@ import { FormBuilderUtility } from "./FormBuilderUtility";
 import { SubtitleEditorUtility } from "./SubtitleEditorUtility";
 import { TerminalTrainerUtility } from "./TerminalTrainerUtility";
 import { DiagramStudioUtility } from "./DiagramStudioUtility";
-import { AudioEditorUtility } from "./AudioEditorUtility";
+import AudioStudioWorkspace from "./AudioStudioEntry";
 import { FinancialModelingUtility } from "./FinancialModelingUtility";
 import { SpreadsheetStudioUtility } from "./SpreadsheetStudioUtility";
 import { VectorStudioUtility } from "./VectorStudioUtility";
@@ -317,7 +317,7 @@ export const UTILITY_REGISTRY: UtilityEntry[] = [
   { id: "subtitle-editor", name: "Subtitle Editor", description: "Create and edit timed subtitle cues and export .SRT files.", subject: "General", route: "/utilities/subtitle-editor", icon: AlignLeft, component: SubtitleEditorUtility, recommendations: ["transcription", "teleprompter"] },
   { id: "terminal-trainer", name: "Terminal Trainer", description: "Practice common shell commands in a safe browser-local sandbox.", subject: "Engineering", route: "/utilities/terminal-trainer", icon: Code2, component: TerminalTrainerUtility, recommendations: ["code-playground"] },
   { id: "diagram-studio", name: "Diagram Studio", description: "Create interactive flowcharts and node diagrams on a draggable canvas.", subject: "General", route: "/utilities/diagram-studio", icon: Network, component: DiagramStudioUtility, recommendations: ["concept-map"] },
-  { id: "audio-editor", name: "Audio Editor", description: "Play, trim, and adjust speed on local audio files in your browser.", subject: "Audio", route: "/utilities/audio-editor", icon: AudioLines, component: AudioEditorUtility, recommendations: ["study-radio", "transcription"] },
+  { id: "audio-editor", name: "Audio Studio", description: "Edit, mix, save, and export local audio projects in a multitrack browser workspace.", subject: "Audio", route: "/utilities/audio-editor", tileSize: "expanded", icon: AudioLines, component: AudioStudioWorkspace, recommendations: ["study-radio", "transcription"] },
   { id: "financial-modeling", name: "Financial Modeling Studio", description: "Project 12-month revenue, OpEx, and cash runway interactively.", subject: "Business & Finance", route: "/utilities/financial-modeling", icon: TrendingUp, component: FinancialModelingUtility, recommendations: ["pricing-simulator", "kpi-dashboard"] },
   { id: "spreadsheet-studio", name: "Spreadsheet Studio", description: "Edit multi-sheet grids with formulas (=SUM, =AVG, =MIN, =MAX) and CSV export.", subject: "Data & Analysis", route: "/utilities/spreadsheet-studio", tileSize: "expanded", icon: FileSpreadsheet, component: SpreadsheetStudioUtility, recommendations: ["csv-json", "chart-builder"] },
   { id: "vector-studio", name: "Vector Studio", description: "Create and edit SVG shapes, colors, and positions with SVG export.", subject: "General", route: "/utilities/vector-studio", tileSize: "expanded", icon: Palette, component: VectorStudioUtility, recommendations: ["diagram-studio", "svg-optimizer"] },
