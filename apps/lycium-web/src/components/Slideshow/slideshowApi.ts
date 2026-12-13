@@ -23,7 +23,7 @@ export type SlideshowCommand =
   | { operation: "unlockObject"; slideId: string; objectId: string }
   | { operation: "deleteObject"; slideId: string; objectId: string }
   | { operation: "insertInstrument"; slideId: string; tool: SnapshotTool; sourceDocument: unknown; x?: number; y?: number }
-  | { operation: "insertApplication"; slideId: string; applicationId: "periodic-table" | "atom-studio" | "molecule-studio" | "reaction-studio" | "blackboard" | "particle-studio"; config: Record<string, unknown>; x?: number; y?: number; width?: number; height?: number; interactionMode?: "interactive" | "readonly"; permissions?: { allowInteraction: boolean; allowAssistance: boolean } }
+  | { operation: "insertApplication"; slideId: string; applicationId: "periodic-table" | "atom-studio" | "molecule-studio" | "reaction-studio" | "blackboard" | "particle-studio" | "code-studio-demo"; config: Record<string, unknown>; x?: number; y?: number; width?: number; height?: number; interactionMode?: "interactive" | "readonly"; permissions?: { allowInteraction: boolean; allowAssistance: boolean } }
   | { operation: "insertVideo"; slideId:string; videoReference:VideoReference & { title:string }; x?:number;y?:number;width?:number;height?:number }
   | { operation: "insertSourceVisual"; slideId: string; sourceTool: "blackboard" | "periodic-table"; title: string; sourceDocument: unknown; svg: string; width: number; height: number; x?: number; y?: number }
   | { operation: "alignObjects"; slideId: string; objectIds: string[]; layout: Parameters<typeof arrange>[2] }
@@ -137,12 +137,16 @@ function validateCommand(value: unknown): asserts value is SlideshowCommand {
   if (command.operation === "setPresentationTheme" && !["scientific-blue", "midnight", "paper"].includes(String(command.theme))) throw new Error("Presentation theme is unsupported.");
   if (command.operation === "setSlideTransition" && !["instant", "fade"].includes(String(command.transition))) throw new Error("Slide transition must be instant or fade.");
   if (command.operation === "insertApplication" && (
-    !(command.applicationId === "periodic-table" || command.applicationId === "atom-studio" || command.applicationId === "molecule-studio" || command.applicationId === "reaction-studio" || command.applicationId === "blackboard" || command.applicationId === "particle-studio")
+    !(command.applicationId === "periodic-table" || command.applicationId === "atom-studio" || command.applicationId === "molecule-studio" || command.applicationId === "reaction-studio" || command.applicationId === "blackboard" || command.applicationId === "particle-studio" || command.applicationId === "code-studio-demo")
     || !command.config || typeof command.config !== "object" || Array.isArray(command.config)
     || ![command.x ?? 70, command.y ?? 7, command.width ?? 1140, command.height ?? 706].every(value => typeof value === "number" && Number.isFinite(value))
     || (command.permissions !== undefined && (!command.permissions || typeof command.permissions !== "object" || Array.isArray(command.permissions) || typeof (command.permissions as Record<string, unknown>).allowInteraction !== "boolean" || typeof (command.permissions as Record<string, unknown>).allowAssistance !== "boolean"))
     || (command.interactionMode !== undefined && !["interactive", "readonly"].includes(String(command.interactionMode)))
   )) throw new Error("Embedded application configuration is invalid.");
+  if (command.operation === "insertApplication" && command.applicationId === "code-studio-demo") {
+    const config = command.config as Record<string, unknown>;
+    if (Object.keys(config).some((key) => !["artifactId", "title", "stageCount", "stageIndex"].includes(key)) || typeof config.artifactId !== "string" || !/^[0-9a-f-]{36}$/i.test(config.artifactId) || typeof config.title !== "string" || !config.title.trim() || config.title.length > 200 || !Number.isInteger(config.stageCount) || (config.stageCount as number) < 1 || (config.stageCount as number) > 12) throw new Error("Code Studio demonstration reference is invalid.");
+  }
   if (command.operation === "insertApplication" && command.applicationId === "reaction-studio") {
     const reactionConfig = command.config as Record<string, unknown>;
     try { if (Object.keys(reactionConfig).length !== 1 || !Object.hasOwn(reactionConfig, "reactionDocument")) throw new Error(); parseReactionDocument(reactionConfig.reactionDocument); }

@@ -46,6 +46,8 @@ export function validateLectureScene(slide: SlideshowSlide): void {
         try { parseReactionDocument(app.config.reactionDocument); } catch { throw new Error("Reaction playback cue requires a valid authored Reaction Document V1."); }
       } else if (app.applicationId === "particle-studio" && cue.operation.type === "particle" && Object.keys(cue.operation).length === 2) {
         try { parseParticleDocument(app.config.particleDocument); parseParticleCommand(cue.operation.command); } catch { throw new Error("Particle cue requires a valid authored Particle Studio document and operation."); }
+      } else if (app.applicationId === "code-studio-demo" && cue.operation.type === "code-demo-step" && Object.keys(cue.operation).length === 2 && Number.isInteger(cue.operation.stageIndex) && cue.operation.stageIndex >= 0 && cue.operation.stageIndex < Number(app.config.stageCount)) {
+        continue;
       } else throw new Error("Lecture cue uses an unsupported operation or target.");
       continue;
     }
@@ -80,6 +82,8 @@ export function resolveLectureApplicationConfig(slide: SlideshowSlide, sentenceI
     if (initial && cue.operation?.type === "particle") {
       const sequence=Array.isArray(initial.particleSequence)?initial.particleSequence as unknown[]:[];
       result.set(cue.targetLineageId,{...initial,particleSequence:[...sequence,cue.operation.command]});
+    } else if (initial && cue.operation?.type === "code-demo-step") {
+      result.set(cue.targetLineageId, { ...initial, stageIndex: cue.operation.stageIndex });
     } else if (initial && cue.state) result.set(cue.targetLineageId, { ...initial, ...cue.state });
   }
   return result;
