@@ -46,7 +46,7 @@ corepack pnpm --filter @lycium/contracts assessment-bank:check -- ../../assessme
 - A publication revision is immutable. Fixes produce a new revision and preserve the previous item for attempt reconstruction.
 - A candidate batch may be structurally valid while remaining unresolved or unpublished. Standard publication requires approved content.
 
-For an explicitly authorized early release, mark each unreviewed item `legacy-unverified` with no fabricated review history, keep its provenance note honest, and pass `--allow-unverified` to the publish command. This exception does not record editorial approval, and these questions do not count toward full-length form readiness. Use it only when the product owner requests an early public release.
+For an explicitly authorized early release, mark each unreviewed item `legacy-unverified` with no fabricated review history, keep its provenance note honest, and pass `--allow-unverified` to the publish command. This exception does not record editorial approval. Such questions may count toward a separately labeled early-preview form when the product owner also authorizes that preview, but never toward reviewed-form capacity. Use it only on the product owner's explicit direction.
 
 The candidate file `assessment-bank/candidates/act-writing-prompts-v1.json` contains 20 original ACT Writing prompt drafts with shared rubric guidance. They remain `draft` with `generated` review status and are not included in the public manifest or learner interface.
 

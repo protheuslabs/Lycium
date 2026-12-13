@@ -20,7 +20,7 @@ The current bank contains 38 published fixed questions across 38 families, 39 re
 
 The first release is one complete, nonadaptive Digital SAT simulation and one complete Enhanced ACT core simulation: 98 SAT questions across four timed modules (27/27 Reading and Writing, 22/22 Math) and 131 ACT questions across English, Mathematics, and Reading. The initial ACT release excludes optional Science and Writing. The first SAT form does not attempt College Board's adaptive routing.
 
-The content target is 229 reviewed questions for these two forms, plus any reviewed procedural math families and validated generated instances used to add deterministic variety. These are initial release criteria, not a commitment to create a large question-bank inventory before launch. The former targets of 500 SAT and 750 ACT fixed questions remain longer-term inventory goals and must not block this first release.
+The reviewed release target is 229 questions for these two forms, plus any reviewed procedural math families and validated generated instances used to add deterministic variety. These are initial release criteria, not a commitment to create a large question-bank inventory before launch. The former targets of 500 SAT and 750 ACT fixed questions remain longer-term inventory goals and must not block this first release.
 
 - Complete independent solution and separate editorial review for every new fixed question, stimulus, and procedural family before publication. Do not copy official questions or claim licensing rights that have not been established.
 - Build one shared learner exam flow configured by the existing SAT and ACT blueprints: section and module timers, question navigation and review flags, answer elimination, passage and question split views, numeric and multiple-choice answers, permitted calculator/reference tools, timeout submission, transitions and breaks, interrupted-attempt recovery, worked solutions, raw results, and skill breakdowns.
@@ -28,7 +28,9 @@ The content target is 229 reviewed questions for these two forms, plus any revie
 - Report raw performance and descriptive skill accuracy only. Do not predict official SAT/ACT scores or present author-estimated difficulty as calibrated psychometrics.
 - Publish one complete SAT and ACT form only when each has the full blueprint count and every published item has the required review disposition. Show the actual inventory and review state while that gate is unmet.
 
-Current blocker: the public bank has 38 fixed items, including a 14-question SAT Reading and Writing batch explicitly released as unverified at the product owner's direction; 32 published items are legacy-unverified, six await editorial review, and none are editorial-approved. The 76 procedural math families and additional authored batches remain candidates. The student-facing library therefore remains samplers until reviewed content and the shared timed player both meet the criteria above.
+An owner-authorized early preview may use explicitly `legacy-unverified` questions before editorial review is complete. The player labels it as a preview, shows the unverified count, and reports raw practice only. The manifest tracks preview form availability separately from reviewed form capacity; a preview does not satisfy the reviewed release target.
+
+Current blocker: the public bank has 38 fixed items, including a 14-question SAT Reading and Writing batch explicitly released as unverified at the product owner's direction; 32 published items are legacy-unverified, six await editorial review, and none are editorial-approved. The 76 procedural math families and additional authored batches remain candidates. The student-facing library remains samplers until the blueprint counts are filled; reviewed release remains gated on separate approval.
 
 ### 2. Expand and improve practice inventory
 

@@ -96,16 +96,14 @@ export function createFullLengthExamForm(
   for (const plan of plans) {
     const bank = banks[plan.section] ?? { questions: [], stimuli: [] };
     if (!formsBySection.has(plan.section)) {
-      const reviewedQuestions = bank.questions.filter(question =>
-        question.publicationStatus === "published" && question.provenance.reviewStatus === "deterministic-checked",
-      );
+      const publishedQuestions = bank.questions.filter(question => question.publicationStatus === "published");
       const sectionQuestionCount = plans.filter(item => item.section === plan.section).reduce((sum, item) => sum + item.questionCount, 0);
       const sectionForm = createSectionForm(
         framework,
         plan.section,
         (seed ^ stableHash(plan.section)) >>> 0,
         [],
-        reviewedQuestions,
+        publishedQuestions,
         bank.stimuli,
         sectionQuestionCount,
         blueprint.id,

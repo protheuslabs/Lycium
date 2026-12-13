@@ -149,27 +149,31 @@ async function fullLengthFormInventory(sections) {
     readJson(join(repoRoot, "docs/assessments/blueprints/sat-digital-current.json")),
     readJson(join(repoRoot, "docs/assessments/blueprints/act-enhanced-current.json")),
   ]);
-  const approvedBySection = new Map(sections.flatMap(section => section.document.questions ?? [])
-    .filter(question => question.publicationStatus === "published" && question.review.status === "approved")
+  const publishedBySection = new Map(sections.flatMap(section => section.document.questions ?? [])
+    .filter(question => question.publicationStatus === "published")
     .map(question => [`${question.framework.toUpperCase()}/${question.section}`, 0]));
+  const approvedBySection = new Map(publishedBySection);
   for (const section of sections) for (const question of section.document.questions ?? []) {
-    if (question.publicationStatus !== "published" || question.review.status !== "approved") continue;
+    if (question.publicationStatus !== "published") continue;
     const key = `${question.framework.toUpperCase()}/${question.section}`;
+    publishedBySection.set(key, (publishedBySection.get(key) ?? 0) + 1);
+    if (question.review.status !== "approved") continue;
     approvedBySection.set(key, (approvedBySection.get(key) ?? 0) + 1);
   }
-  const capacity = (framework, blueprintSections) => Math.min(...blueprintSections.map(section => {
+  const capacity = (inventory, framework, blueprintSections) => Math.min(...blueprintSections.map(section => {
     const bankSection = section.id === "math" ? "sat-math" : section.id === "mathematics" ? "act-math" : section.id;
-    return Math.floor((approvedBySection.get(`${framework}/${bankSection}`) ?? 0) / section.questionCount);
+    return Math.floor((inventory.get(`${framework}/${bankSection}`) ?? 0) / section.questionCount);
   }));
   const actCoreSections = act.sections.filter(section => ["english", "mathematics", "reading"].includes(section.id));
-  const satCapacity = capacity("SAT", sat.sections);
-  const actCoreCapacity = capacity("ACT", actCoreSections);
+  const satCapacity = capacity(publishedBySection, "SAT", sat.sections);
+  const actCoreCapacity = capacity(publishedBySection, "ACT", actCoreSections);
   return {
     availableFullLengthForms: { sat: satCapacity, actCore: actCoreCapacity },
+    reviewedFullLengthForms: { sat: capacity(approvedBySection, "SAT", sat.sections), actCore: capacity(approvedBySection, "ACT", actCoreSections) },
     estimatedFreshFormCapacity: {
       sat: satCapacity,
       actCore: actCoreCapacity,
-      actWithScience: capacity("ACT", act.sections.filter(section => ["english", "mathematics", "reading", "science"].includes(section.id))),
+      actWithScience: capacity(publishedBySection, "ACT", act.sections.filter(section => ["english", "mathematics", "reading", "science"].includes(section.id))),
     },
   };
 }

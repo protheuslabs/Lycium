@@ -247,6 +247,1506 @@
         "history": []
       },
       "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-005",
+      "revision": 1,
+      "familyId": "act-eng-005-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "conventions-of-standard-english",
+      "skillId": "comma-usage",
+      "learningObjectives": [
+        "comma-usage"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 42,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "In a passage about a school greenhouse, the sentence reads: “After the first frost the students moved the seedlings indoors.” Which choice correctly punctuates its opening phrase?",
+        "options": [
+          {
+            "id": "act-eng-005@1:option-1",
+            "text": "After the first frost, the students moved the seedlings indoors."
+          },
+          {
+            "id": "act-eng-005@1:option-2",
+            "text": "After the first frost; the students moved the seedlings indoors."
+          },
+          {
+            "id": "act-eng-005@1:option-3",
+            "text": "After the first frost the students, moved the seedlings indoors."
+          },
+          {
+            "id": "act-eng-005@1:option-4",
+            "text": "After, the first frost the students moved the seedlings indoors."
+          }
+        ],
+        "answerOptionId": "act-eng-005@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-005@1:option-2",
+            "rationale": "A semicolon cannot separate the introductory phrase from the main clause."
+          },
+          {
+            "optionId": "act-eng-005@1:option-3",
+            "rationale": "The comma incorrectly separates the subject from its verb."
+          },
+          {
+            "optionId": "act-eng-005@1:option-4",
+            "rationale": "The comma interrupts the noun phrase."
+          }
+        ]
+      },
+      "solution": "A comma follows the introductory phrase.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original item. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-001"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-006",
+      "revision": 1,
+      "familyId": "act-eng-006-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "conventions-of-standard-english",
+      "skillId": "subject-verb-agreement",
+      "learningObjectives": [
+        "subject-verb-agreement"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 42,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A passage about a museum reads: “The collection of handwritten maps ___ visitors each spring.” Which verb completes the sentence?",
+        "options": [
+          {
+            "id": "act-eng-006@1:option-1",
+            "text": "attracts"
+          },
+          {
+            "id": "act-eng-006@1:option-2",
+            "text": "attract"
+          },
+          {
+            "id": "act-eng-006@1:option-3",
+            "text": "are attracting"
+          },
+          {
+            "id": "act-eng-006@1:option-4",
+            "text": "have attracted"
+          }
+        ],
+        "answerOptionId": "act-eng-006@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-006@1:option-2",
+            "rationale": "Attract does not agree with the singular subject."
+          },
+          {
+            "optionId": "act-eng-006@1:option-3",
+            "rationale": "Are attracting is plural."
+          },
+          {
+            "optionId": "act-eng-006@1:option-4",
+            "rationale": "Have attracted is plural."
+          }
+        ]
+      },
+      "solution": "The singular subject collection takes attracts.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original item. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-001"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-007",
+      "revision": 1,
+      "familyId": "act-eng-007-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "conventions-of-standard-english",
+      "skillId": "sentence-boundaries",
+      "learningObjectives": [
+        "sentence-boundaries"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 42,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A passage states: “The ferry terminal closed in 1988. Residents later proposed turning it into a public archive.” Which choice best combines the sentences?",
+        "options": [
+          {
+            "id": "act-eng-007@1:option-1",
+            "text": "The ferry terminal closed in 1988, and residents later proposed turning it into a public archive."
+          },
+          {
+            "id": "act-eng-007@1:option-2",
+            "text": "The ferry terminal closed in 1988, residents later proposed turning it into a public archive."
+          },
+          {
+            "id": "act-eng-007@1:option-3",
+            "text": "The ferry terminal closed in 1988; because residents later proposed an archive."
+          },
+          {
+            "id": "act-eng-007@1:option-4",
+            "text": "The ferry terminal closed in 1988 residents, later proposed turning it into an archive."
+          }
+        ],
+        "answerOptionId": "act-eng-007@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-007@1:option-2",
+            "rationale": "This creates a comma splice."
+          },
+          {
+            "optionId": "act-eng-007@1:option-3",
+            "rationale": "Because leaves an incomplete dependent clause."
+          },
+          {
+            "optionId": "act-eng-007@1:option-4",
+            "rationale": "The comma interrupts the subject and verb."
+          }
+        ]
+      },
+      "solution": "And joins the two independent clauses clearly.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original item. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-001"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-008",
+      "revision": 1,
+      "familyId": "act-eng-008-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "knowledge-of-language",
+      "skillId": "concision",
+      "learningObjectives": [
+        "concision"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 42,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A passage says the volunteers “worked together with one another to sort the donated books.” Which revision is most concise while preserving the meaning?",
+        "options": [
+          {
+            "id": "act-eng-008@1:option-1",
+            "text": "worked together to sort the donated books"
+          },
+          {
+            "id": "act-eng-008@1:option-2",
+            "text": "worked in a collaborative manner together to sort the donated books"
+          },
+          {
+            "id": "act-eng-008@1:option-3",
+            "text": "worked together with other people to sort the donated books"
+          },
+          {
+            "id": "act-eng-008@1:option-4",
+            "text": "worked together to sort the donated books collectively"
+          }
+        ],
+        "answerOptionId": "act-eng-008@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-008@1:option-2",
+            "rationale": "This adds unnecessary wording."
+          },
+          {
+            "optionId": "act-eng-008@1:option-3",
+            "rationale": "Together already means with other people."
+          },
+          {
+            "optionId": "act-eng-008@1:option-4",
+            "rationale": "Collectively repeats the meaning of together."
+          }
+        ]
+      },
+      "solution": "Together already conveys that the volunteers worked jointly.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original item. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-001"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-009",
+      "revision": 1,
+      "familyId": "act-eng-009-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "conventions-of-standard-english",
+      "skillId": "pronoun-antecedent-agreement",
+      "learningObjectives": [
+        "pronoun-antecedent-agreement"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 42,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A passage about a science fair reads: “Each project must include ___ own data table.” Which pronoun correctly completes the sentence?",
+        "options": [
+          {
+            "id": "act-eng-009@1:option-1",
+            "text": "its"
+          },
+          {
+            "id": "act-eng-009@1:option-2",
+            "text": "their"
+          },
+          {
+            "id": "act-eng-009@1:option-3",
+            "text": "them"
+          },
+          {
+            "id": "act-eng-009@1:option-4",
+            "text": "those"
+          }
+        ],
+        "answerOptionId": "act-eng-009@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-009@1:option-2",
+            "rationale": "Their is plural."
+          },
+          {
+            "optionId": "act-eng-009@1:option-3",
+            "rationale": "Them is an object pronoun."
+          },
+          {
+            "optionId": "act-eng-009@1:option-4",
+            "rationale": "Those is plural and does not fit the possessive construction."
+          }
+        ]
+      },
+      "solution": "Each project is singular, so its agrees with the antecedent.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original item. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-001"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-010",
+      "revision": 1,
+      "familyId": "act-eng-010-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "production-of-writing",
+      "skillId": "transitions",
+      "learningObjectives": [
+        "transitions"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 42,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A passage explains that a town planted trees beside a parking lot. The next sentence says: “___, the shade reduced the pavement’s afternoon temperature.” Which transition best connects the ideas?",
+        "options": [
+          {
+            "id": "act-eng-010@1:option-1",
+            "text": "As a result"
+          },
+          {
+            "id": "act-eng-010@1:option-2",
+            "text": "For example"
+          },
+          {
+            "id": "act-eng-010@1:option-3",
+            "text": "Meanwhile"
+          },
+          {
+            "id": "act-eng-010@1:option-4",
+            "text": "In contrast"
+          }
+        ],
+        "answerOptionId": "act-eng-010@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-010@1:option-2",
+            "rationale": "The sentence gives an outcome, not an example."
+          },
+          {
+            "optionId": "act-eng-010@1:option-3",
+            "rationale": "No simultaneous event is described."
+          },
+          {
+            "optionId": "act-eng-010@1:option-4",
+            "rationale": "The sentences do not contrast."
+          }
+        ]
+      },
+      "solution": "As a result introduces an outcome of planting the trees.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original item. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-001"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-011",
+      "revision": 1,
+      "familyId": "act-eng-011-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "conventions-of-standard-english",
+      "skillId": "parallel-structure",
+      "learningObjectives": [
+        "parallel-structure"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 42,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A passage about a field study reads: “The team recorded rainfall, measured stream depth, and ___ water samples.” Which verb completes the parallel series?",
+        "options": [
+          {
+            "id": "act-eng-011@1:option-1",
+            "text": "collected"
+          },
+          {
+            "id": "act-eng-011@1:option-2",
+            "text": "collecting"
+          },
+          {
+            "id": "act-eng-011@1:option-3",
+            "text": "to collect"
+          },
+          {
+            "id": "act-eng-011@1:option-4",
+            "text": "has collected"
+          }
+        ],
+        "answerOptionId": "act-eng-011@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-011@1:option-2",
+            "rationale": "Collecting breaks the parallel verb form."
+          },
+          {
+            "optionId": "act-eng-011@1:option-3",
+            "rationale": "To collect does not match the series."
+          },
+          {
+            "optionId": "act-eng-011@1:option-4",
+            "rationale": "Has collected shifts the tense and construction."
+          }
+        ]
+      },
+      "solution": "Collected matches the past-tense verbs recorded and measured.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original item. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-001"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-012",
+      "revision": 1,
+      "familyId": "act-eng-012-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "knowledge-of-language",
+      "skillId": "word-choice",
+      "learningObjectives": [
+        "word-choice"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 42,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A passage about a trail says: “The new markers make the route easier to ___.” Which choice best completes the sentence?",
+        "options": [
+          {
+            "id": "act-eng-012@1:option-1",
+            "text": "follow"
+          },
+          {
+            "id": "act-eng-012@1:option-2",
+            "text": "followed"
+          },
+          {
+            "id": "act-eng-012@1:option-3",
+            "text": "following"
+          },
+          {
+            "id": "act-eng-012@1:option-4",
+            "text": "follower"
+          }
+        ],
+        "answerOptionId": "act-eng-012@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-012@1:option-2",
+            "rationale": "Followed is a past-tense or participial form."
+          },
+          {
+            "optionId": "act-eng-012@1:option-3",
+            "rationale": "Following does not fit after to in this construction."
+          },
+          {
+            "optionId": "act-eng-012@1:option-4",
+            "rationale": "Follower is a noun."
+          }
+        ]
+      },
+      "solution": "Follow is the verb required after easier to.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original item. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-001"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-013",
+      "revision": 1,
+      "familyId": "act-eng-013-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "conventions-of-standard-english",
+      "skillId": "punctuation",
+      "learningObjectives": [
+        "punctuation"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 42,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A passage reads: “The archive contains letters, maps, and ___ the original survey journal.” Which punctuation correctly completes the list?",
+        "options": [
+          {
+            "id": "act-eng-013@1:option-1",
+            "text": "the original survey journal,"
+          },
+          {
+            "id": "act-eng-013@1:option-2",
+            "text": "the original survey journal;"
+          },
+          {
+            "id": "act-eng-013@1:option-3",
+            "text": "the original survey journal:"
+          },
+          {
+            "id": "act-eng-013@1:option-4",
+            "text": "the original survey journal?"
+          }
+        ],
+        "answerOptionId": "act-eng-013@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-013@1:option-2",
+            "rationale": "A semicolon is not used to separate an item in this simple list."
+          },
+          {
+            "optionId": "act-eng-013@1:option-3",
+            "rationale": "A colon would interrupt the list."
+          },
+          {
+            "optionId": "act-eng-013@1:option-4",
+            "rationale": "A question mark is not appropriate."
+          }
+        ]
+      },
+      "solution": "A comma separates the final item in the series.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original item. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-001"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-014",
+      "revision": 1,
+      "familyId": "act-eng-014-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "conventions-of-standard-english",
+      "skillId": "verb-tense-consistency",
+      "learningObjectives": [
+        "verb-tense-consistency"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 42,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A passage describes a 1970 expedition in the past tense: “The crew reached the ridge, set up camp, and ___ the night sky.” Which verb completes the sequence?",
+        "options": [
+          {
+            "id": "act-eng-014@1:option-1",
+            "text": "studied"
+          },
+          {
+            "id": "act-eng-014@1:option-2",
+            "text": "studies"
+          },
+          {
+            "id": "act-eng-014@1:option-3",
+            "text": "is studying"
+          },
+          {
+            "id": "act-eng-014@1:option-4",
+            "text": "will study"
+          }
+        ],
+        "answerOptionId": "act-eng-014@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-014@1:option-2",
+            "rationale": "Studies shifts to present tense."
+          },
+          {
+            "optionId": "act-eng-014@1:option-3",
+            "rationale": "Is studying shifts to present progressive."
+          },
+          {
+            "optionId": "act-eng-014@1:option-4",
+            "rationale": "Will study shifts to future tense."
+          }
+        ]
+      },
+      "solution": "Studied keeps the past-tense sequence consistent.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original item. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-001"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-015",
+      "revision": 1,
+      "familyId": "act-eng-015-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "production-of-writing",
+      "skillId": "sentence-placement",
+      "learningObjectives": [
+        "sentence-placement"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "challenging"
+      },
+      "estimatedSeconds": 42,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A passage explains how a public garden was built, then describes the first harvest. The sentence “The design also included a path wide enough for wheelchairs” adds an accessibility detail. Where does it fit best?",
+        "options": [
+          {
+            "id": "act-eng-015@1:option-1",
+            "text": "After the sentence describing the garden’s layout and before the account of planting."
+          },
+          {
+            "id": "act-eng-015@1:option-2",
+            "text": "Before the passage introduces the garden project."
+          },
+          {
+            "id": "act-eng-015@1:option-3",
+            "text": "After the final sentence about the harvest totals."
+          },
+          {
+            "id": "act-eng-015@1:option-4",
+            "text": "In the middle of a sentence about the weather."
+          }
+        ],
+        "answerOptionId": "act-eng-015@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-015@1:option-2",
+            "rationale": "It refers to a design that has not yet been introduced."
+          },
+          {
+            "optionId": "act-eng-015@1:option-3",
+            "rationale": "It interrupts the conclusion and refers back to the design."
+          },
+          {
+            "optionId": "act-eng-015@1:option-4",
+            "rationale": "It does not connect to the weather sentence."
+          }
+        ]
+      },
+      "solution": "The design detail belongs with the description of the garden’s layout.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original item. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-001"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-016",
+      "revision": 1,
+      "familyId": "act-eng-016-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "conventions-of-standard-english",
+      "skillId": "modifier-placement",
+      "learningObjectives": [
+        "modifier-placement"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 42,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A passage reads: “Walking along the boardwalk, the nesting herons came into view.” Which revision makes clear that the observer was walking?",
+        "options": [
+          {
+            "id": "act-eng-016@1:option-1",
+            "text": "As we walked along the boardwalk, the nesting herons came into view."
+          },
+          {
+            "id": "act-eng-016@1:option-2",
+            "text": "Walking along the boardwalk, the nesting herons were seen."
+          },
+          {
+            "id": "act-eng-016@1:option-3",
+            "text": "The nesting herons, walking along the boardwalk, came into view."
+          },
+          {
+            "id": "act-eng-016@1:option-4",
+            "text": "The boardwalk was walked along, and the nesting herons came into view."
+          }
+        ],
+        "answerOptionId": "act-eng-016@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-016@1:option-2",
+            "rationale": "The opening phrase still appears to modify the herons."
+          },
+          {
+            "optionId": "act-eng-016@1:option-3",
+            "rationale": "This incorrectly says the herons were walking."
+          },
+          {
+            "optionId": "act-eng-016@1:option-4",
+            "rationale": "This is awkward and still omits who was walking."
+          }
+        ]
+      },
+      "solution": "The revision supplies the observer as the subject of walking.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original item. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-001"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-017",
+      "revision": 1,
+      "familyId": "act-eng-017-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "conventions-of-standard-english",
+      "skillId": "comma-usage",
+      "learningObjectives": [
+        "comma-usage"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 42,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A passage states: “The report includes measurements from three neighborhoods ___ north, central, and south.” Which punctuation introduces the examples?",
+        "options": [
+          {
+            "id": "act-eng-017@1:option-1",
+            "text": ":"
+          },
+          {
+            "id": "act-eng-017@1:option-2",
+            "text": ","
+          },
+          {
+            "id": "act-eng-017@1:option-3",
+            "text": ";"
+          },
+          {
+            "id": "act-eng-017@1:option-4",
+            "text": "—"
+          }
+        ],
+        "answerOptionId": "act-eng-017@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-017@1:option-2",
+            "rationale": "A comma alone does not clearly introduce the list."
+          },
+          {
+            "optionId": "act-eng-017@1:option-3",
+            "rationale": "A semicolon joins independent clauses."
+          },
+          {
+            "optionId": "act-eng-017@1:option-4",
+            "rationale": "A dash is less appropriate for this formal list."
+          }
+        ]
+      },
+      "solution": "A colon can introduce the list after a complete clause.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original item. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-001"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-018",
+      "revision": 1,
+      "familyId": "act-eng-018-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "knowledge-of-language",
+      "skillId": "concision",
+      "learningObjectives": [
+        "concision"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 42,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A passage says the committee “reached a final decision after considering all of the available options.” Which revision is most concise?",
+        "options": [
+          {
+            "id": "act-eng-018@1:option-1",
+            "text": "decided after considering all available options"
+          },
+          {
+            "id": "act-eng-018@1:option-2",
+            "text": "reached a decision that was final after considering all options that were available"
+          },
+          {
+            "id": "act-eng-018@1:option-3",
+            "text": "made a final decision after considering every option that was available"
+          },
+          {
+            "id": "act-eng-018@1:option-4",
+            "text": "reached its final decision after taking time to consider all the options"
+          }
+        ],
+        "answerOptionId": "act-eng-018@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-018@1:option-2",
+            "rationale": "This repeats final and available."
+          },
+          {
+            "optionId": "act-eng-018@1:option-3",
+            "rationale": "This is longer without adding meaning."
+          },
+          {
+            "optionId": "act-eng-018@1:option-4",
+            "rationale": "This adds unnecessary wording."
+          }
+        ]
+      },
+      "solution": "Decided conveys reached a final decision with fewer words.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original item. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-001"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-019",
+      "revision": 1,
+      "familyId": "act-eng-019-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "conventions-of-standard-english",
+      "skillId": "subject-verb-agreement",
+      "learningObjectives": [
+        "subject-verb-agreement"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 42,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A passage about a theater reads: “The set of painted panels ___ stored backstage.” Which verb completes the sentence?",
+        "options": [
+          {
+            "id": "act-eng-019@1:option-1",
+            "text": "is"
+          },
+          {
+            "id": "act-eng-019@1:option-2",
+            "text": "are"
+          },
+          {
+            "id": "act-eng-019@1:option-3",
+            "text": "have been"
+          },
+          {
+            "id": "act-eng-019@1:option-4",
+            "text": "were"
+          }
+        ],
+        "answerOptionId": "act-eng-019@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-019@1:option-2",
+            "rationale": "Are incorrectly agrees with panels."
+          },
+          {
+            "optionId": "act-eng-019@1:option-3",
+            "rationale": "Have been is plural."
+          },
+          {
+            "optionId": "act-eng-019@1:option-4",
+            "rationale": "Were is plural and shifts to past tense."
+          }
+        ]
+      },
+      "solution": "The singular subject set takes is.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original item. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-001"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-020",
+      "revision": 1,
+      "familyId": "act-eng-020-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "production-of-writing",
+      "skillId": "transitions",
+      "learningObjectives": [
+        "transitions"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 42,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A passage describes an early map with incomplete trail data. The next sentence explains that volunteers later verified every route. Which transition best introduces that contrast?",
+        "options": [
+          {
+            "id": "act-eng-020@1:option-1",
+            "text": "However"
+          },
+          {
+            "id": "act-eng-020@1:option-2",
+            "text": "For example"
+          },
+          {
+            "id": "act-eng-020@1:option-3",
+            "text": "Likewise"
+          },
+          {
+            "id": "act-eng-020@1:option-4",
+            "text": "Consequently"
+          }
+        ],
+        "answerOptionId": "act-eng-020@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-020@1:option-2",
+            "rationale": "The second sentence is not an example of the first."
+          },
+          {
+            "optionId": "act-eng-020@1:option-3",
+            "rationale": "The ideas contrast rather than match."
+          },
+          {
+            "optionId": "act-eng-020@1:option-4",
+            "rationale": "The sentence describes a later change, not a consequence."
+          }
+        ]
+      },
+      "solution": "However signals a contrast between incomplete early data and later verification.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original item. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-001"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-021",
+      "revision": 1,
+      "familyId": "act-eng-021-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "conventions-of-standard-english",
+      "skillId": "pronoun-case",
+      "learningObjectives": [
+        "pronoun-case"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "challenging"
+      },
+      "estimatedSeconds": 42,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A passage reads: “The curator invited the student and ___ to review the labels.” Which pronoun follows standard English usage?",
+        "options": [
+          {
+            "id": "act-eng-021@1:option-1",
+            "text": "me"
+          },
+          {
+            "id": "act-eng-021@1:option-2",
+            "text": "I"
+          },
+          {
+            "id": "act-eng-021@1:option-3",
+            "text": "myself"
+          },
+          {
+            "id": "act-eng-021@1:option-4",
+            "text": "mine"
+          }
+        ],
+        "answerOptionId": "act-eng-021@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-021@1:option-2",
+            "rationale": "I is a subject pronoun."
+          },
+          {
+            "optionId": "act-eng-021@1:option-3",
+            "rationale": "Myself is not the appropriate object here."
+          },
+          {
+            "optionId": "act-eng-021@1:option-4",
+            "rationale": "Mine is a possessive pronoun."
+          }
+        ]
+      },
+      "solution": "Me is the object of invited.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original item. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-001"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-022",
+      "revision": 1,
+      "familyId": "act-eng-022-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "knowledge-of-language",
+      "skillId": "idiom",
+      "learningObjectives": [
+        "idiom"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 42,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A passage says: “The new design differs ___ the original in one important way.” Which preposition completes the idiom?",
+        "options": [
+          {
+            "id": "act-eng-022@1:option-1",
+            "text": "from"
+          },
+          {
+            "id": "act-eng-022@1:option-2",
+            "text": "than"
+          },
+          {
+            "id": "act-eng-022@1:option-3",
+            "text": "to"
+          },
+          {
+            "id": "act-eng-022@1:option-4",
+            "text": "with"
+          }
+        ],
+        "answerOptionId": "act-eng-022@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-022@1:option-2",
+            "rationale": "Than follows comparative adjectives, not differs."
+          },
+          {
+            "optionId": "act-eng-022@1:option-3",
+            "rationale": "Differs to is not standard in this context."
+          },
+          {
+            "optionId": "act-eng-022@1:option-4",
+            "rationale": "Differs with is not the intended idiom."
+          }
+        ]
+      },
+      "solution": "Differs from is the standard idiom.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original item. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-001"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-023",
+      "revision": 1,
+      "familyId": "act-eng-023-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "conventions-of-standard-english",
+      "skillId": "punctuation",
+      "learningObjectives": [
+        "punctuation"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "challenging"
+      },
+      "estimatedSeconds": 42,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A passage reads: “The interviews were transcribed ___ then the speakers checked the transcripts.” Which punctuation correctly joins the clauses?",
+        "options": [
+          {
+            "id": "act-eng-023@1:option-1",
+            "text": ";"
+          },
+          {
+            "id": "act-eng-023@1:option-2",
+            "text": ","
+          },
+          {
+            "id": "act-eng-023@1:option-3",
+            "text": ":"
+          },
+          {
+            "id": "act-eng-023@1:option-4",
+            "text": "—"
+          }
+        ],
+        "answerOptionId": "act-eng-023@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-023@1:option-2",
+            "rationale": "A comma alone creates a comma splice."
+          },
+          {
+            "optionId": "act-eng-023@1:option-3",
+            "rationale": "The second clause is not a list or explanation."
+          },
+          {
+            "optionId": "act-eng-023@1:option-4",
+            "rationale": "A dash is not the best punctuation for these equally weighted clauses."
+          }
+        ]
+      },
+      "solution": "A semicolon joins two independent clauses.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original item. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-001"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-024",
+      "revision": 1,
+      "familyId": "act-eng-024-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "production-of-writing",
+      "skillId": "purpose-and-relevance",
+      "learningObjectives": [
+        "purpose-and-relevance"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 42,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A student wants to add a sentence showing why a town chose native plants for a rain garden. Which sentence best supports that purpose?",
+        "options": [
+          {
+            "id": "act-eng-024@1:option-1",
+            "text": "Native plants can tolerate the site’s brief periods of flooding."
+          },
+          {
+            "id": "act-eng-024@1:option-2",
+            "text": "The garden opened to visitors in May."
+          },
+          {
+            "id": "act-eng-024@1:option-3",
+            "text": "The town’s nursery sells several kinds of pots."
+          },
+          {
+            "id": "act-eng-024@1:option-4",
+            "text": "A nearby road was resurfaced last year."
+          }
+        ],
+        "answerOptionId": "act-eng-024@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-024@1:option-2",
+            "rationale": "The opening date does not explain plant selection."
+          },
+          {
+            "optionId": "act-eng-024@1:option-3",
+            "rationale": "The pots are unrelated to the reason for choosing plants."
+          },
+          {
+            "optionId": "act-eng-024@1:option-4",
+            "rationale": "The road work is irrelevant to the design decision."
+          }
+        ]
+      },
+      "solution": "The plants’ tolerance directly explains the design choice.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original item. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-english-001"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
     }
   ],
   "stimuli": []
