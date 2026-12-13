@@ -16,16 +16,29 @@ The current bank contains 24 published fixed questions, 24 question families, 25
 
 ## Release stages
 
-### 1. Content and scoring stabilization
+### 1. First complete learner release: one SAT and one ACT
 
-- Complete independent editorial and answer-key review for all fixed items; track disposition by item and revision.
-- Expand SAT and ACT inventories to the requested 500 SAT and 750 ACT reviewed fixed items, with at least 75 reviewed procedural families and 10,000 validated generated instances.
-- Establish question difficulty and blueprint tags from review evidence. Do not infer calibrated difficulty or official score conversion from raw practice accuracy.
-- Create and review three distinct SAT and three distinct ACT forms. Keep optional ACT Science and Writing conditions explicit.
-- Build 20 original ACT Writing prompts with rubric guidance and an explicit unscored/self-review boundary unless a separately validated scorer is introduced.
+The first release is one complete, nonadaptive Digital SAT simulation and one complete Enhanced ACT core simulation: 98 SAT questions across four timed modules (27/27 Reading and Writing, 22/22 Math) and 131 ACT questions across English, Mathematics, and Reading. The initial ACT release excludes optional Science and Writing. The first SAT form does not attempt College Board's adaptive routing.
+
+The content target is 229 reviewed questions for these two forms, plus any reviewed procedural math families and validated generated instances used to add deterministic variety. These are initial release criteria, not a commitment to create a large question-bank inventory before launch. The former targets of 500 SAT and 750 ACT fixed questions remain longer-term inventory goals and must not block this first release.
+
+- Complete independent solution and separate editorial review for every new fixed question, stimulus, and procedural family before publication. Do not copy official questions or claim licensing rights that have not been established.
+- Build one shared learner exam flow configured by the existing SAT and ACT blueprints: section and module timers, question navigation and review flags, answer elimination, passage and question split views, numeric and multiple-choice answers, permitted calculator/reference tools, timeout submission, transitions and breaks, interrupted-attempt recovery, worked solutions, raw results, and skill breakdowns.
+- Store the blueprint, form and question revisions, response state, stable option IDs/order, elapsed time, and review flags with each attempt. Retain access to historical revisions needed to review completed attempts.
+- Report raw performance and descriptive skill accuracy only. Do not predict official SAT/ACT scores or present author-estimated difficulty as calibrated psychometrics.
+- Publish one complete SAT and ACT form only when each has the full blueprint count and every published item has the required review disposition. Show the actual inventory and review state while that gate is unmet.
+
+Current blocker: the public bank has 24 fixed items (four per section), six awaiting editorial review, and no independently editorial-approved questions. The 76 procedural math families and additional authored batches are still candidates. The student-facing library therefore remains a sampler until reviewed content and the shared timed player both meet the criteria above.
+
+### 2. Expand and improve practice inventory
+
+- After the first complete forms are usable, expand fixed-question inventory, procedural variety, stimuli, skill-targeted practice, and distinct exam forms. The longer-term 500 SAT / 750 ACT inventory goals belong here, not in the first-release gate.
+- Add optional Enhanced ACT Science and Writing forms as separately labeled sections with their own content and review gates.
+- Build additional full-length forms and evaluate transparent, deterministic SAT module-routing simulations. Label any routing as Lycium's approximation; do not reproduce or imply access to proprietary routing or scoring.
+- Collect evidence before considering item-response models, calibrated difficulty, or official-score estimates.
 - Add a release report showing published items, retired revisions, duplicate and rejection dispositions, review status, section coverage, family count, and generated-instance validation evidence.
 
-### 2. Practice-player acceptance
+### 3. Practice-player reliability
 
 - Keep ordinary practice unrestricted and separate from timed simulation.
 - Preserve question revision, stable option IDs, displayed order, stimulus revision, form blueprint, timer state, and response state with each attempt.
@@ -108,4 +121,4 @@ Before storing identity, media, or integrity evidence, define notice/consent, pu
 
 ## Exit criteria for a future first release
 
-A release candidate should demonstrate a complete learner journey across weeks of preparation: distinct full-length forms, sufficient reviewed inventory, skill-level diagnosis grounded in adequate evidence, and genuinely targeted practice with controlled repetition. Timed simulation, official score estimates, and secure/proctored testing are separate claims with separate acceptance evidence. Publish actual counts and review dispositions in the release report; never represent a roadmap target as shipped functionality.
+A first release candidate should let a learner start and finish one complete timed Digital SAT simulation and one complete timed Enhanced ACT core simulation, recover an interrupted attempt, and review worked solutions and raw skill results. It needs 229 reviewed questions for those forms, not the later 500/750 inventory targets. Timed simulation, official score estimates, adaptive-routing claims, and secure/proctored testing are separate claims with separate acceptance evidence. Publish actual counts and review dispositions in the release report; never represent a roadmap target as shipped functionality.

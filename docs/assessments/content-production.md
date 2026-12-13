@@ -2,6 +2,10 @@
 
 Assessment content is maintained as versioned JSON in `assessment-bank/v1`, grouped by framework and section. `apps/lycium-web/src/components/Assessments/examPrepBank.ts` is a test fixture adapter only; it is not the authoring surface. The public runtime loads a small manifest on the Assessment Library landing page and fetches a section chunk only when a learner opens that section.
 
+## First complete learner release
+
+Prioritize one complete nonadaptive Digital SAT and one Enhanced ACT core form: 54 SAT Reading and Writing questions, 44 SAT Math questions, 50 ACT English questions, 45 ACT Math questions, and 36 ACT Reading questions (229 total). Optional ACT Science and Writing are later additions. Do not wait for the longer-term 500 SAT / 750 ACT fixed-question inventory targets before shipping these first forms. A full-form count alone does not make a publishable release: each item and stimulus still needs an independent solution and separate editorial approval. Candidate math families may supply deterministic variation only after family review and generated-instance validation. Never copy official test content or imply that an approximate Lycium form reproduces proprietary adaptive routing or score conversion.
+
 ## Author a bounded batch
 
 Create a batch JSON conforming to `lycium-assessment-question-batch-v1.schema.json`. Each question records its framework version, stable skill and concept IDs, author-estimated difficulty, estimated time, interaction, answer identity or grading rule, solution, provenance, review history, and publication state. Stimuli are revisioned separately and referenced by both ID and revision.
@@ -38,6 +42,7 @@ corepack pnpm --filter @lycium/contracts assessment-bank:check -- ../../assessme
 - Treat original, licensed, and authorized-adaptation rights as explicit per item and stimulus. Do not copy official or commercial questions into public content.
 - Keep author difficulty distinct from empirical item statistics. Add empirical statistics only with sample size, method, and model/version metadata.
 - Do not count procedural instances as fixed items. Report fixed revisions, families, approved content, generated instances, stimuli, review backlog, full-length forms, and fresh-form capacity separately.
+- The public manifest records editorial-approved counts by section and estimates complete-form availability from approved items only. Legacy-unverified questions and drafts do not count toward a full SAT or ACT form. A student launch requires every section in the form to meet its blueprint count.
 - A publication revision is immutable. Fixes produce a new revision and preserve the previous item for attempt reconstruction.
 - A candidate batch may be structurally valid while remaining unresolved or unpublished. Only approved content belongs in the learner bank.
 

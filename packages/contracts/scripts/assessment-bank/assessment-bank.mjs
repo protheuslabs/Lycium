@@ -132,7 +132,14 @@ function inventory(sections) {
     draftQuestions: questions.filter(question => question.publicationStatus === "draft").length,
     sections: [...new Set(published.map(question => `${question.framework}/${question.section}`))].sort().map(key => {
       const [framework, section] = key.split("/");
-      return { framework, section, published: published.filter(question => question.framework === framework && question.section === section).length };
+      const sectionQuestions = questions.filter(question => question.framework === framework && question.section === section && question.publicationStatus !== "retired");
+      return {
+        framework, section,
+        published: published.filter(question => question.framework === framework && question.section === section).length,
+        editorialApproved: sectionQuestions.filter(question => question.publicationStatus === "published" && question.review.status === "approved").length,
+        awaitingEditorialReview: sectionQuestions.filter(question => question.review.status === "editorial-review-required").length,
+        legacyUnverified: sectionQuestions.filter(question => question.publicationStatus === "published" && question.review.status === "legacy-unverified").length,
+      };
     }),
   };
 }
@@ -142,24 +149,26 @@ async function fullLengthFormInventory(sections) {
     readJson(join(repoRoot, "docs/assessments/blueprints/sat-digital-current.json")),
     readJson(join(repoRoot, "docs/assessments/blueprints/act-enhanced-current.json")),
   ]);
-  const publishedBySection = new Map(sections.flatMap(section => section.document.questions ?? [])
-    .filter(question => question.publicationStatus === "published")
+  const approvedBySection = new Map(sections.flatMap(section => section.document.questions ?? [])
+    .filter(question => question.publicationStatus === "published" && question.review.status === "approved")
     .map(question => [`${question.framework.toUpperCase()}/${question.section}`, 0]));
   for (const section of sections) for (const question of section.document.questions ?? []) {
-    if (question.publicationStatus !== "published") continue;
+    if (question.publicationStatus !== "published" || question.review.status !== "approved") continue;
     const key = `${question.framework.toUpperCase()}/${question.section}`;
-    publishedBySection.set(key, (publishedBySection.get(key) ?? 0) + 1);
+    approvedBySection.set(key, (approvedBySection.get(key) ?? 0) + 1);
   }
   const capacity = (framework, blueprintSections) => Math.min(...blueprintSections.map(section => {
     const bankSection = section.id === "math" ? "sat-math" : section.id === "mathematics" ? "act-math" : section.id;
-    return Math.floor((publishedBySection.get(`${framework}/${bankSection}`) ?? 0) / section.questionCount);
+    return Math.floor((approvedBySection.get(`${framework}/${bankSection}`) ?? 0) / section.questionCount);
   }));
   const actCoreSections = act.sections.filter(section => ["english", "mathematics", "reading"].includes(section.id));
+  const satCapacity = capacity("SAT", sat.sections);
+  const actCoreCapacity = capacity("ACT", actCoreSections);
   return {
-    availableFullLengthForms: { sat: 0, actCore: 0 },
+    availableFullLengthForms: { sat: satCapacity, actCore: actCoreCapacity },
     estimatedFreshFormCapacity: {
-      sat: capacity("SAT", sat.sections),
-      actCore: capacity("ACT", actCoreSections),
+      sat: satCapacity,
+      actCore: actCoreCapacity,
       actWithScience: capacity("ACT", act.sections.filter(section => ["english", "mathematics", "reading", "science"].includes(section.id))),
     },
   };

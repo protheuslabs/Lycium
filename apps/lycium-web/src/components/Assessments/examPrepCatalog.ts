@@ -12,5 +12,7 @@ export const examSectionCatalog: Array<{ framework: ExamFramework; section: Exam
 
 export type ExamPrepManifest = {
   publishedFixedQuestions: number;
-  sections: Array<{ framework: string; section: string; published: number }>;
+  editorialApprovedQuestions?: number;
+  availableFullLengthForms?: { sat: number; actCore: number };
+  sections: Array<{ framework: string; section: string; published: number; editorialApproved?: number; awaitingEditorialReview?: number; legacyUnverified?: number }>;
 };

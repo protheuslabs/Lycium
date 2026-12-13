@@ -18,32 +18,50 @@
     {
       "framework": "ACT",
       "section": "act-math",
-      "published": 4
+      "published": 4,
+      "editorialApproved": 0,
+      "awaitingEditorialReview": 0,
+      "legacyUnverified": 4
     },
     {
       "framework": "ACT",
       "section": "english",
-      "published": 4
+      "published": 4,
+      "editorialApproved": 0,
+      "awaitingEditorialReview": 2,
+      "legacyUnverified": 2
     },
     {
       "framework": "ACT",
       "section": "reading",
-      "published": 4
+      "published": 4,
+      "editorialApproved": 0,
+      "awaitingEditorialReview": 0,
+      "legacyUnverified": 4
     },
     {
       "framework": "ACT",
       "section": "science",
-      "published": 4
+      "published": 4,
+      "editorialApproved": 0,
+      "awaitingEditorialReview": 1,
+      "legacyUnverified": 3
     },
     {
       "framework": "SAT",
       "section": "reading-writing",
-      "published": 4
+      "published": 4,
+      "editorialApproved": 0,
+      "awaitingEditorialReview": 3,
+      "legacyUnverified": 1
     },
     {
       "framework": "SAT",
       "section": "sat-math",
-      "published": 4
+      "published": 4,
+      "editorialApproved": 0,
+      "awaitingEditorialReview": 0,
+      "legacyUnverified": 4
     }
   ],
   "availableFullLengthForms": {
