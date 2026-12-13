@@ -56,6 +56,72 @@
   box-shadow: 0 0 0 1px rgb(189 134 0 / 24%);
 }
 
+:global(.library-pdf-viewer) { position: relative; }
+
+.outlinePanel {
+  position: absolute;
+  z-index: 8;
+  top: 5.4rem;
+  bottom: .5rem;
+  left: .5rem;
+  width: min(19rem, calc(100% - 1rem));
+  overflow: auto;
+  border: 1px solid var(--lycium-color-border);
+  border-radius: .55rem;
+  background: var(--lycium-color-surface-raised);
+  box-shadow: 0 8px 28px rgb(15 23 42 / 18%);
+}
+
+.outlineHeader {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .65rem .75rem;
+  border-bottom: 1px solid var(--lycium-color-border);
+  background: var(--lycium-color-surface-raised);
+  font-size: .84rem;
+}
+
+.outlineHeader button {
+  display: grid;
+  width: 1.8rem;
+  height: 1.8rem;
+  place-items: center;
+  border: 0;
+  border-radius: .35rem;
+  color: var(--lycium-color-text-secondary);
+  background: transparent;
+  cursor: pointer;
+}
+
+.outlineList { margin: 0; padding: .35rem; list-style: none; }
+.outlineList .outlineList { padding: 0 0 0 .55rem; }
+.outlineList button {
+  display: flex;
+  width: 100%;
+  min-height: 2rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: .35rem .5rem;
+  padding-inline-start: calc(.5rem + var(--outline-depth, 0) * .45rem);
+  border: 0;
+  border-radius: .3rem;
+  color: var(--lycium-color-text);
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  font-size: .78rem;
+  cursor: pointer;
+}
+.outlineList button:hover:not(:disabled), .outlineList button:focus-visible { background: var(--lycium-color-accent-soft); }
+.outlineList button:disabled { color: var(--lycium-color-text-muted); cursor: default; }
+.outlineList button span { min-width: 0; overflow-wrap: anywhere; }
+.outlineList button small { flex: 0 0 auto; color: var(--lycium-color-text-muted); font-variant-numeric: tabular-nums; }
+
 @media (max-width: 600px) {
   .searchRow {
     padding-inline: 0.5rem;

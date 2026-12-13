@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Minus, Plus, Search } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, ListTree, Minus, Plus, Search, X } from "lucide-react";
 import { searchPdfDocument } from "./libraryPdfSearch";
+import { resolveLibraryPdfOutline, type LibraryPdfOutlineEntry } from "./libraryPdfOutline";
 import searchStyles from "./libraryPdfSearch.module.css";
 
 type PdfDocument = import("pdfjs-dist").PDFDocumentProxy;
@@ -15,6 +16,8 @@ type FitMode = "width" | "page" | "custom";
 export default function LibraryPdfViewer({ source, pageNumber, onPageChange, label, startPage, endPage, preferenceKey, disableRange = false }: { source: string; pageNumber: number; onPageChange: (page: number) => void; label: string; startPage?: number; endPage?: number; preferenceKey?: string; disableRange?: boolean }) {
   const [document, setDocument] = useState<PdfDocument | null>(null);
   const [pageCount, setPageCount] = useState(0);
+  const [outline, setOutline] = useState<LibraryPdfOutlineEntry[]>([]);
+  const [outlineOpen, setOutlineOpen] = useState(false);
   const [scale, setScale] = useState(1);
   const [fitMode, setFitMode] = useState<FitMode>("width");
   const [searchQuery, setSearchQuery] = useState("");
@@ -86,6 +89,17 @@ export default function LibraryPdfViewer({ source, pageNumber, onPageChange, lab
     }).catch(reason => { if (live) { setError(reason instanceof Error ? reason.message : "The original PDF could not be opened."); setBusy(false); } });
     return () => { live = false; void loadingTask?.destroy(); };
   }, [disableRange, source]);
+
+  useEffect(() => {
+    if (!document) { setOutline([]); setOutlineOpen(false); return; }
+    let live = true;
+    void resolveLibraryPdfOutline(document, pageCount).then(items => {
+      if (live) setOutline(items);
+    }).catch(() => {
+      if (live) setOutline([]);
+    });
+    return () => { live = false; };
+  }, [document, pageCount]);
 
   const goToPage = useCallback((requestedPage: number) => {
     const target = Math.max(firstPage, Math.min(lastPage, Math.floor(requestedPage) || firstPage));
@@ -206,6 +220,7 @@ export default function LibraryPdfViewer({ source, pageNumber, onPageChange, lab
     <div className="library-pdf-toolbar">
       <span>{label}</span>
       <div className="library-pdf-controls">
+        {outline.length > 0 && <button aria-label="Toggle PDF table of contents" aria-expanded={outlineOpen} onClick={() => setOutlineOpen(value => !value)}><ListTree size={16}/></button>}
         <button aria-label="Previous PDF page" disabled={pageNumber <= firstPage} onClick={() => goToPage(pageNumber - 1)}><ArrowLeft size={16}/></button>
         <label><span className="visually-hidden">PDF page number</span><input aria-label="PDF page number" type="number" min={firstPage} max={lastPage === Number.MAX_SAFE_INTEGER ? pageCount || undefined : lastPage} value={pageNumber} onChange={event => goToPage(Number(event.target.value) || firstPage)}/><span> / {pageCount || "…"}</span></label>
         <button aria-label="Next PDF page" disabled={pageNumber >= lastPage} onClick={() => goToPage(pageNumber + 1)}><ArrowRight size={16}/></button>
@@ -239,6 +254,10 @@ export default function LibraryPdfViewer({ source, pageNumber, onPageChange, lab
         {searchProgress ? `Searching ${searchProgress.completed} of ${searchProgress.total} pages…` : searchMatches.length ? `${searchMatchIndex + 1} of ${searchMatches.length} matching pages` : searchStatus}
       </span>
     </form>
+    {outlineOpen && <aside className={searchStyles.outlinePanel} aria-label="PDF table of contents">
+      <div className={searchStyles.outlineHeader}><strong>Contents</strong><button type="button" aria-label="Close table of contents" onClick={() => setOutlineOpen(false)}><X size={15}/></button></div>
+      {outline.length ? <nav aria-label="Document sections"><PdfOutlineList entries={outline} onSelect={page => { goToPage(page); setOutlineOpen(false); }}/></nav> : <p>No document outline is available.</p>}
+    </aside>}
     {error ? (
       <div className="library-pdf-error" role="alert">
         <p>{error}</p>
@@ -257,6 +276,17 @@ export default function LibraryPdfViewer({ source, pageNumber, onPageChange, lab
       </div>}
     </div>
   </section>;
+}
+
+function PdfOutlineList({ entries, depth = 0, onSelect }: { entries: LibraryPdfOutlineEntry[]; depth?: number; onSelect: (page: number) => void }) {
+  return <ul className={searchStyles.outlineList}>
+    {entries.map((entry, index) => <li key={`${entry.title}:${entry.page ?? "unlinked"}:${index}`}>
+      <button type="button" disabled={entry.page == null} style={{ "--outline-depth": depth } as React.CSSProperties} onClick={() => entry.page != null && onSelect(entry.page)}>
+        <span>{entry.title}</span>{entry.page != null && <small>{entry.page}</small>}
+      </button>
+      {entry.children.length > 0 && <PdfOutlineList entries={entry.children} depth={depth + 1} onSelect={onSelect}/>}
+    </li>)}
+  </ul>;
 }
 
 function PdfPageView({ document, pageNumber, containerWidth, containerHeight, fitMode, scale, searchQuery, onError }: { document: PdfDocument; pageNumber: number; containerWidth: number; containerHeight: number; fitMode: FitMode; scale: number; searchQuery: string; onError: (message: string) => void }) {
