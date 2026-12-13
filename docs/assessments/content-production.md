@@ -9,7 +9,7 @@ Create a batch JSON conforming to `lycium-assessment-question-batch-v1.schema.js
 Example checks:
 
 ```sh
-corepack pnpm --filter @lycium/contracts assessment-bank:check ../../assessment-bank/candidates/sat-math-batch-001.json
+corepack pnpm --filter @lycium/contracts assessment-bank:check -- ../../assessment-bank/candidates/sat-math-batch-001.json
 corepack pnpm --filter @lycium/contracts assessment-bank:report
 ```
 
@@ -32,3 +32,9 @@ The initial JSON migration preserves the prior public sampler without upgrading 
 - Do not count procedural instances as fixed items. Report fixed revisions, families, approved content, generated instances, stimuli, review backlog, full-length forms, and fresh-form capacity separately.
 - A publication revision is immutable. Fixes produce a new revision and preserve the previous item for attempt reconstruction.
 - A candidate batch may be structurally valid while remaining unresolved or unpublished. Only approved content belongs in the learner bank.
+
+The candidate file `assessment-bank/candidates/act-writing-prompts-v1.json` contains 20 original ACT Writing prompt drafts with shared rubric guidance. They remain `draft` with `generated` review status and are not included in the public manifest or learner interface. Validate it with:
+
+```sh
+corepack pnpm --filter @lycium/contracts assessment-bank:check -- ../../assessment-bank/candidates/act-writing-prompts-v1.json
+```

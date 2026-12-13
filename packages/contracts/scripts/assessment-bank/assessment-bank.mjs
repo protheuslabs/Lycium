@@ -165,7 +165,8 @@ async function readJsonIfExists(path) {
 }
 
 async function main() {
-  const [command, path] = process.argv.slice(2);
+  const [command, suppliedPath] = process.argv.slice(2).filter(argument => argument !== "--");
+  const path = suppliedPath ?? (command === "check" ? "fixtures/valid-assessment-question-batch.json" : undefined);
   if (!["check", "report", "publish"].includes(command)) throw new Error("Usage: assessment-bank.mjs <check|report|publish> [batch.json]");
   if (command !== "report" && !path) throw new Error(`${command} requires a candidate batch path.`);
   const validator = await makeValidator();
