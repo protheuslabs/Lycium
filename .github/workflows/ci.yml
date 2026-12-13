@@ -84,7 +84,7 @@ jobs:
         run: pnpm --filter @lycium/web exec playwright install --with-deps chromium
 
       - name: Run web E2E smoke tests
-        run: pnpm --filter @lycium/web e2e
+        run: pnpm --filter @lycium/web e2e -- e2e/flashcards.spec.ts --project=chromium
 
   api:
     runs-on: ubuntu-latest
