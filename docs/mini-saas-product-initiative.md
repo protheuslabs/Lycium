@@ -38,7 +38,7 @@ The point of overlap review is to compose capabilities without making every prod
 | PDF Editor, OCR, converter, translator, document chat | Library uses PDF.js; Slideshow imports PDF; backend source extraction handles document text | Reuse extraction/rendering; preserve originals and scope each format. Editing existing PDF text is distinct from overlays. |
 | Presentation Generator | Slideshow and provider-backed presentation authoring already exist | Expand Slideshow authoring; do not register a competing presentation generator. |
 | AI Meeting and Lecture Notes | Notebook links to lesson notes; Lecture Player has authored narration/captions | Extend Notebook after ASR; do not duplicate lesson-note storage. |
-| Job Application Manager | Task Manager has tasks, dates, priorities, and Kanban | Prototype as a job-focused workflow that reuses task behavior if semantics fit. |
+| Job Application Manager | Task Manager has tasks, dates, priorities, and Kanban; job applications and employer/contact relationships have different record semantics. | Implemented as an expanded, local-first utility on the existing route with an IndexedDB CRM repository and typed operations; defer browser capture and account sync until user need is demonstrated. |
 | Personal Finance Dashboard / Freelancer Business Manager | Finance calculators and Task Manager exist | Reuse calculation models; require separate review for financial aggregation, bank access, invoicing, and legal claims. |
 | Digital Planner Designer | Academic Planner, Timeboxing Planner, Task Manager, Habit Tracker | Improve/export from those apps first; validate the distinct print/PDF layout workflow before a new product. |
 
