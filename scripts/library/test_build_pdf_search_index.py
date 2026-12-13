@@ -73,6 +73,47 @@ def test_front_matter_does_not_corrupt_outline_assignment(tmp_path: Path, monkey
     assert result["sourceDocument"]["title"] == "Sample PDF"
 
 
+def test_pdfjs_extraction_uses_reader_text_layer_and_reports_its_provenance(tmp_path: Path, monkeypatch):
+    pdf = tmp_path / "sample.pdf"
+    pdf.write_bytes(b"stable-pdf-bytes")
+    set_fake_reader(monkeypatch, ["pypdf text with a replacement character �", "second page"])
+    monkeypatch.setattr(indexer, "_extract_pdfjs_pages", lambda _path: [
+        {"text": "Faithful first-page text extracted by the PDF.js reader layer.", "textItemCount": 1, "imageObjectCount": 0, "operatorCount": 2},
+        {"text": "Faithful second-page text extracted by the PDF.js reader layer.", "textItemCount": 1, "imageObjectCount": 0, "operatorCount": 2},
+    ])
+    result = build_pdf_index(pdf, **index_options(pdf, expected_page_count=2, extractor="pdfjs"))
+    assert result["qualityReport"]["extractor"] == "pdfjs+library-ingest-text-cleanup"
+    assert result["passages"][0]["text"] == "Faithful first-page text extracted by the PDF.js reader layer."
+    assert result["passages"][1]["text"] == "Faithful second-page text extracted by the PDF.js reader layer."
+
+
+def test_pdfjs_page_count_must_match_source_document(tmp_path: Path, monkeypatch):
+    pdf = tmp_path / "sample.pdf"
+    pdf.write_bytes(b"stable-pdf-bytes")
+    set_fake_reader(monkeypatch, ["A sufficiently long first page for extraction.", "A sufficiently long second page for extraction."])
+    monkeypatch.setattr(indexer, "_extract_pdfjs_pages", lambda _path: ["Only one extracted page."])
+    with pytest.raises(ValueError, match="PDF.js page count mismatch"):
+        build_pdf_index(pdf, **index_options(pdf, expected_page_count=2, extractor="pdfjs"))
+
+
+def test_pdfjs_quality_report_classifies_blank_and_image_only_pages(tmp_path: Path, monkeypatch):
+    pdf = tmp_path / "sample.pdf"
+    pdf.write_bytes(b"stable-pdf-bytes")
+    set_fake_reader(monkeypatch, ["", "", "Short label", "A substantive paragraph with enough words for the page index."])
+    monkeypatch.setattr(indexer, "_extract_pdfjs_pages", lambda _path: [
+        {"text": "", "textItemCount": 0, "imageObjectCount": 0, "operatorCount": 0},
+        {"text": "", "textItemCount": 0, "imageObjectCount": 1, "operatorCount": 12},
+        {"text": "Short label", "textItemCount": 1, "imageObjectCount": 0, "operatorCount": 2},
+        {"text": "A substantive paragraph with enough words for the page index.", "textItemCount": 1, "imageObjectCount": 0, "operatorCount": 2},
+    ])
+    result = build_pdf_index(pdf, **index_options(pdf, expected_page_count=4, extractor="pdfjs", minimum_page_coverage=0.2))
+    assert result["qualityReport"]["skippedPageDetails"] == [
+        {"page": 1, "reason": "blank-page", "textCharacters": 0, "imageObjectCount": 0},
+        {"page": 2, "reason": "image-only-page", "textCharacters": 0, "imageObjectCount": 1},
+        {"page": 3, "reason": "low-text-page", "textCharacters": 11, "imageObjectCount": 0},
+    ]
+
+
 def index_options(pdf: Path, **overrides):
     options = {
         "publication_id": "sample-publication",

@@ -65,6 +65,15 @@ Substantial shared primitives must remain:
 - **Tests:** `apps/lycium-web/src/runtime/pdfMutation.test.ts`
 - **Known limits:** Always produces **derivative** PDFs and never alters Library originals. Explicitly rejects encrypted PDFs (`isEncrypted`), corrupted headers, and warns/blocks silent invalidation of signed PDFs or uncopyable streams rather than silently stripping protections.
 
+### `SVC-06C` — Rights-Attributed Passage Indexing
+- **Location:** `scripts/library/build_pdf_search_index.py`, `apps/lycium-web/scripts/library/extractPdfPageText.mjs`
+- **API:** Build page-level passages and outline content for an exact edition, with stable physical-page anchors, source URL, edition fingerprint, license, and attribution on every passage. `--extractor pdfjs` opts into the existing Reader text layer and reports blank/image-only skipped pages; pypdf remains the default.
+- **Consumers:** Library full-text search and source-grounded retrieval, after content review and import.
+- **Dependencies:** pypdf; optional existing `pdfjs-dist@6.2.108` (Apache-2.0).
+- **Tests:** `scripts/library/test_build_pdf_search_index.py`
+- **Status:** Candidate generation only. Current outputs remain `review-required`; a local index artifact is not production indexing.
+- **Known limits:** Page coverage is not a content-quality score. Image-only pages, layout artifacts, mathematical notation, replacement characters, and reading order require review. Original PDFs remain authoritative and are not replaced by extracted text.
+
 ### `SVC-08` — Shared Visualizations & Canvas Primitives
 - **Location:** `apps/lycium-web/src/components/Utilities/UtilityLineChart.tsx`, `MathAnalysisUtilities.tsx` (`DistributionGraph`), `Blackboard/`, `Slideshow/`
 - **Consumers:** Finance, Kinematics, Probability Distributions, Hypothesis Testing, Image Crop & Redactor, Slideshow, Blackboard
