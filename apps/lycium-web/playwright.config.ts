@@ -6,7 +6,7 @@ const e2eReadyPath = process.env.LYCIUM_E2E_READY_PATH ?? "/Lycium/catalog";
 export default defineConfig({
   testDir: "./e2e",
   timeout: 30_000,
-  workers: process.env.CI ? 2 : 1,
+  workers: 1,
   expect: {
     timeout: 8_000,
   },

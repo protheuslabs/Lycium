@@ -22,7 +22,7 @@ jobs:
       - name: Check code file size limits
         run: node scripts/check-loc.mjs
 
-  web-and-contracts:
+  web-build:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
@@ -80,11 +80,45 @@ jobs:
       - name: Verify GitHub Pages export
         run: pnpm verify:pages-export
 
-      - name: Install browser for E2E smoke tests
+  web-e2e:
+    needs: web-build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install browser for E2E tests
         run: pnpm --filter @lycium/web exec playwright install --with-deps chromium
 
-      - name: Run web E2E smoke tests
-        run: pnpm --filter @lycium/web e2e
+      - name: Run web E2E shard ${{ matrix.shard }}/8
+        run: pnpm --filter @lycium/web exec playwright test --shard=${{ matrix.shard }}/8
+
+  web-and-contracts:
+    if: ${{ always() }}
+    needs: [web-build, web-e2e]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require build and all browser shards
+        run: |
+          test "${{ needs.web-build.result }}" = "success"
+          test "${{ needs.web-e2e.result }}" = "success"
 
   api:
     runs-on: ubuntu-latest
