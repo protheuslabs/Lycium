@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("Code Studio preserves a live preview across workspace changes and runs real project-file commands", async ({ page }) => {
   test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.addInitScript(() => {
     if (sessionStorage.getItem("lycium-code-studio-test-clean") === "1") return;
     localStorage.clear();
@@ -11,7 +12,12 @@ test("Code Studio preserves a live preview across workspace changes and runs rea
   await page.goto("/Lycium/utilities/code-playground");
   expect((await workerResponse).status()).toBe(200);
   const buildOutput = page.locator(".cp-build-output");
-  await page.getByRole("button", { name: /Interactive Counter/ }).click();
+  const starter = page.getByRole("button", { name: /Interactive Counter/ });
+  await expect.poll(() => starter.evaluate((button) => {
+    const bounds = button.getBoundingClientRect();
+    return button.contains(document.elementFromPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2));
+  })).toBe(true);
+  await starter.click();
   await expect(buildOutput).toContainText("Building Untitled Project");
   await expect(buildOutput).toContainText("Build completed");
 

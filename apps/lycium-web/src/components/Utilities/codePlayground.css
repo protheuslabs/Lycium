@@ -287,7 +287,7 @@
 .cp-readonly-preview header { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border-bottom: 1px solid #303030; color: #ddd; font-size: 12px; }
 .cp-readonly-preview iframe { flex: 1; width: 100%; border: 0; background: #fff; }
 .cp-undo-action { border: 0; background: transparent; color: #93c5fd; font: inherit; cursor: pointer; text-decoration: underline; }
-.cp-start-screen { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 20px; background: rgba(0, 0, 0, .78); }
+.cp-start-screen { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; padding: 20px; background: rgba(0, 0, 0, .78); }
 .cp-start-screen > section { width: min(680px, 100%); padding: 28px; border: 1px solid #333; border-radius: 12px; background: #151515; color: #eee; box-shadow: 0 24px 80px #0009; }
 .cp-start-eyebrow { color: #60a5fa; font-size: 10px; font-weight: 700; letter-spacing: .14em; }
 .cp-start-screen h2 { margin: 8px 0; font-size: 23px; }
