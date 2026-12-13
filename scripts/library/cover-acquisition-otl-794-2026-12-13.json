@@ -18,5 +18,8 @@
     "catalogEvidence": "https://researchrepository.wvu.edu/dpi-textbooks/1/"
   },
   "attribution": "Cheryl E. Ball and Drew M. Loewe, eds., Bad Ideas About Writing (2017), West Virginia University Libraries. Cover photograph is public domain.",
+  "productionAssetId": "cover-otl-794-bad-ideas-r1",
+  "productionCoverUrl": "https://raw.githubusercontent.com/protheuslabs/Lycium/11997a31f4bd57e78d7845fab468b6d16e761838/apps/lycium-web/public/library-covers/otl-794-bad-ideas-r1.jpg",
+  "status": "registered-production",
   "delivery": "Repository-hosted static image; no document binary uploaded to Library managed storage."
 }

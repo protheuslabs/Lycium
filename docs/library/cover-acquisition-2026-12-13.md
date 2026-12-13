@@ -1,28 +1,33 @@
 # Library Cover Acquisition Check — 2026-12-13
 
-## Production baseline
+## Verified production baseline
 
-Read-only audit of the current Supabase Library project found 63 published publications, 68 published editions, and 81 registered assets. None of the 63 publications currently has a `cover_asset_id`. The 61 current editions with original-document assets use `original-document`; the other five current-edition assets are figures. The current catalog therefore has zero registered authentic covers.
+Read-only production counts now show 63 published publications, 68 published editions, and 83 published assets. Two publications have linked, published cover assets. Their static image files total 132,903 bytes; they are served from immutable GitHub revision URLs, not Supabase Storage. No PDF binaries were uploaded for this cover work.
 
-The production asset table records original PDFs totaling about 1.19 GB by source file size; this is not the same as managed storage consumption. Prior storage audit measured approximately 41.8 MiB of managed storage. Federated `external_url` PDFs are not managed storage objects.
+## Registered authentic covers
 
-## Prepared authentic cover
+### Yet Another Introductory Number Theory Textbook (Cryptology Emphasis Version)
 
-One cover was acquired from the exact published source PDF for *Yet Another Introductory Number Theory Textbook (Cryptology Emphasis Version)*, edition `otl-673-yet-another-introductory-number-theory-textbook-cryptology-emphasis-version-pdf`.
+- Edition: `otl-673-yet-another-introductory-number-theory-textbook-cryptology-emphasis-version-pdf`.
+- Cover: `apps/lycium-web/public/library-covers/otl-673-yaintt-r1.png` (773 × 1000, 52,918 bytes); SHA-256 `6a43e7a72f93ab61eca87f2f696e2f083d45ec85df9ecc44fcd9c0a1a1893749`.
+- Source: [author-hosted PDF](https://www.poritz.net/jonathan/share/yaintt.pdf), page 1. A fresh download measured 881,013 bytes and SHA-256 `44ae6b2b3dd3c44ee4a6c59c57b623861cabae2a33d1d057df99a1e5c6dcb09f`, matching the published original-document asset record.
+- Rights: PDF preface states CC BY-SA 4.0; no separate rights notice was found on the cover page. The source PDF is authoritative for the edition. Attribution is recorded in the production asset and `scripts/library/cover-acquisition-manifest-2026-12-13.json`.
+- Production asset: `cover-otl-673-yaintt-r1`; linked to the publication. The direct cover URL rendered successfully in the deployed catalog during the earlier browser check.
 
-- Source: [author-hosted PDF](https://www.poritz.net/jonathan/share/yaintt.pdf), rendered page 1.
-- Source PDF SHA-256: `44ae6b2b3dd3c44ee4a6c59c57b623861cabae2a33d1d057df99a1e5c6dcb09f`, matching the current production edition asset record.
-- Cover file: `apps/lycium-web/public/library-covers/otl-673-yaintt-r1.png` (773 × 1000, 52,918 bytes).
-- Cover SHA-256: `6a43e7a72f93ab61eca87f2f696e2f083d45ec85df9ecc44fcd9c0a1a1893749`.
-- Rights: the PDF preface explicitly states CC BY-SA 4.0. The title page has no separate rights notice. Attribution and evidence are recorded in `scripts/library/cover-acquisition-manifest-2026-12-13.json`.
-- State: prepared locally, not yet registered as a production `library_assets` row or linked to `library_publications.cover_asset_id`. No production object was uploaded and production asset counts/storage remain unchanged.
+### Bad Ideas About Writing
+
+- Edition: `otl-794-bad-ideas-about-writing-pdf`.
+- Cover: `apps/lycium-web/public/library-covers/otl-794-bad-ideas-r1.jpg` (450 × 675, 79,985 bytes); SHA-256 `f46b75015236c0b59cdff73722c7b0eb16f80119f2d52607cedb72de92286cad`.
+- Source: [WVU Libraries PDF](https://textbooks.lib.wvu.edu/badideas/badideasaboutwriting-book.pdf), page 1. Downloaded PDF SHA-256 `dd825e5e8975ff148908a5d4b6c04e8ef9425bc60e5e3a49a25b9d4a6bfd7a89` and size 2,425,678 bytes match the current production edition asset exactly.
+- Rights: the exact PDF front matter identifies the original cover photograph as public domain and states the book is CC BY 4.0. The [WVU repository record](https://researchrepository.wvu.edu/dpi-textbooks/1/) corroborates the edition and license. Cover provenance is in `scripts/library/cover-acquisition-otl-794-2026-12-13.json` and the production asset row.
+- Production asset: `cover-otl-794-bad-ideas-r1`; linked to the publication. The immutable cover URL rendered successfully in Chrome. The catalog route itself remained on a loading skeleton during that same check, so a second card-level visual verification remains outstanding.
 
 ## Rights rejection
 
-The first apparent cover candidate, *A Cool Brisk Walk Through Discrete Mathematics*, was not accepted. While the book is CC BY-SA 4.0, its exact PDF explicitly identifies the cover art as separately copyrighted to Elizabeth M. Davies. The book license alone does not clear that artwork. The cover remains excluded pending independent permission or a separately licensed cover source. See the [authoritative university repository record](https://scholar.umw.edu/computer_science/1/) and [PDF rights page](https://math4cs.university/textbooks/davies.pdf#page=2).
+*A Cool Brisk Walk Through Discrete Mathematics* remains excluded as a cover source. Although the book is CC BY-SA 4.0, its exact PDF separately identifies the cover art as copyrighted to Elizabeth M. Davies. The book license does not clear that artwork. See the [University of Mary Washington record](https://scholar.umw.edu/computer_science/1/) and [PDF rights page](https://math4cs.university/textbooks/davies.pdf#page=2).
 
-## Integration blocker
+## Storage and remaining cover work
 
-The checked-out workspace has no Supabase service credential available to the existing importer, and a read-only SQL connector cannot upload a Storage object. The cover must not be linked to a public production record until the static asset is deployed or uploaded through the approved Library importer, and the resulting asset row and publication reference can be verified. This avoids a public cover URL that would currently return 404.
+The two covers use 132,903 bytes of static repository assets and zero additional managed storage. This is separate from the 43,875,614 bytes of published managed-asset metadata recorded in the production audit; that metadata total is not a live Storage API measurement. Continue to check cover-image rights independently of book-text licenses, verify every image against the exact edition, and prefer lightweight source-page renders only when the page artwork is cleared.
 
-The existing importer remains the preferred production path; no separate uploader or new storage service was introduced in this pass.
+The previous version of this report incorrectly said that no cover assets were registered, that the first cover was not linked, and gave a conflicting source PDF hash. Those statements are superseded by the production `library_assets` and `library_publications.cover_asset_id` records cited above.

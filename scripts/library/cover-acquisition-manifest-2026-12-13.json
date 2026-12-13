@@ -25,7 +25,9 @@
         "evidenceUrl": "https://www.poritz.net/jonathan/share/yaintt.pdf",
         "evidence": "The edition PDF identifies this work as CC BY-SA 4.0 in its preface. The cover page has no separate rights notice; source PDF fingerprint matches the published edition record."
       },
-      "status": "prepared-pending-production-registration"
+    "productionAssetId": "cover-otl-673-yaintt-r1",
+    "productionCoverUrl": "https://raw.githubusercontent.com/protheuslabs/Lycium/b44ca768e957ae3c5845196254686d7c0e1a810a/apps/lycium-web/public/library-covers/otl-673-yaintt-r1.png",
+    "status": "registered-production"
     }
   ]
 }

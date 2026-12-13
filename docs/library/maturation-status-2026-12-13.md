@@ -8,8 +8,10 @@ Read-only counts from the Lycium production Supabase project:
 | --- | ---: |
 | Published publications | 63 |
 | Published editions | 68 |
-| Published assets | 81 |
-| Registered cover assets | 0 |
+| Published assets | 83 |
+| Registered cover assets | 2 |
+| Publications with linked covers | 2 of 63 |
+| Static cover image bytes | 132,903 |
 | Publications with published indexed passages | 3 |
 | Published passages | 18,722 |
 | Published managed-asset metadata size | 43,875,614 bytes (about 41.8 MiB) |
@@ -21,11 +23,13 @@ These are separate measures: catalog publication does not imply managed hosting,
 - GitHub Pages is configured to deploy from the `main` workflow.
 - The latest observed Pages run succeeded for `f08938cf`.
 - The deployed `/Lycium/library/` route rendered the 63-title catalog and local Continue Reading history.
-- The current catalog uses generated typographic fallback covers throughout because no publication cover assets are registered.
+- Two publications now have authentic, edition-linked covers; the other 61 still need verified artwork or use the existing typographic fallback.
+- The *Bad Ideas About Writing* cover is verified against the exact production PDF checksum and its public-domain cover notice. Its immutable URL rendered in Chrome; the Library route stayed on its loading skeleton in that same check, so tile rendering still needs verification.
 - Subject navigation exposes dozens of flat chips; this checkpoint changes that control to grouped academic subject options while preserving the original publication subjects.
 - Search previously showed query results alongside the unfiltered catalog grid. The lower grid is now hidden while a query is active.
 - Continue Reading now uses the registered edition cover asset when present, with its existing icon fallback otherwise.
 - Copy now distinguishes Lycium reading from source-hosted reading and no longer claims all books are locally stored.
+- Production `search_library` returned HTTP 500 / SQLSTATE `57014` (statement timeout) for the deployed search query. A forward candidate-branch migration splits the cross-table search candidates; it has not been applied to production.
 
 ## Validation
 
@@ -41,20 +45,25 @@ These are separate measures: catalog publication does not imply managed hosting,
 - **Readium Web** is a potential EPUB implementation candidate under BSD-3-Clause, but its upstream README describes the web repository as work in progress. Keep it in evaluation; do not block catalog/PDF improvements on adopting it.
 - No new rendering or document-processing dependency was added in this pass.
 
-## Acquisition branch reconciliation
+## Acquisition branch reconciliation and import readiness
 
 - Current `main` at audit time: `f08938cf`.
-- PR #14 (`codex/library-acquisition-resolution`) remains draft. Its checks fail `code-size` and `web-and-contracts`; API, source-index, workers, and prefix checks pass.
-- The acquisition branch contains substantial queue reports and scripts. This checkpoint does not reapply or merge that branch and does not count candidates or local files as new production publications.
-- Production remains at 63 publications; no import was executed in this pass.
+- PR #14 (`codex/library-acquisition-resolution`, head `26effd4b`) remains draft. Its checks fail `code-size` and `web-and-contracts`; the latter reports nullable `active` errors in `ExamPrepLibrary.tsx`. It contains the main-only Rebus import workflow and acquisition batches; do not bypass it or duplicate its importer.
+- PR #24 (`codex/library-maturation`, head `11997a31`) remains draft. It carries the catalog work, search migration candidate, tests, and authentic covers. Latest required checks were still pending at checkpoint time; no Pages deployment or migration application has been claimed.
+- The existing Rebus Logic prepared manifest passes the importer dry-run: 1 publication, 1 edition, 1 content node, 0 passages, 1 asset, and 1 warning that no extracted page text/bookmark enrichment is included. No import has run; the production workflow remains gated on merge to `main`.
+- OAPEN *Service Design Capabilities* is not ready for import: its own record says third-party-content exclusions have not been reviewed, and browser rendering is unverified. Keep it held rather than treating a CC BY metadata URI as complete clearance.
+- A local OpenStax prototype manifest associates *Chemistry (OpenStax)* with the Rebus PDF SHA-256. It is invalid and must not be imported. Its discovery indicates the existing local “three prepared” set is not three verified, import-ready publications.
+- Production remains at 63 publications and 68 editions. No book import was executed in this pass; actual collection growth is zero.
 
 ## Remaining product work
 
-1. Acquire edition-correct authentic covers from authorized publisher artwork or appropriate source-document cover pages, validate image rights separately, and register lightweight edition-specific assets.
+1. Expand verified authentic cover coverage without confusing book-text permissions with artwork rights; verify the second cover on its actual catalog tile after the page data loads.
 2. Complete a Discover experience with useful nonempty shelves, an explicit All Publications destination, and compact desktop/mobile navigation; do not fabricate recommendations or popularity.
 3. Improve publication detail pages, list view metadata, and real availability actions.
-4. Resolve the local dev JSON-loading error and complete desktop, tablet, and mobile browser acceptance after that fix.
-5. Reconcile the three prepared acquisitions against current exact-edition evidence and execute only through the established authorized, idempotent import workflow.
-6. Increase full-text coverage beyond 3 indexed publications, retaining extraction quality and source-page provenance.
-7. Continue Reader navigation/search/annotation improvements and evaluate EPUB only after the PDF experience and P0 catalog work are stable.
-8. Complete the requested open-source implementation review and register adopted cross-tool primitives only where there are real consumers.
+4. Resolve the local dev JSON-loading issue, the live catalog loading behavior, and complete desktop/tablet/mobile browser acceptance.
+5. Reconcile PR #14 with current main and clear its actual gates; execute the approved Rebus workflow only after it is available on main, then verify storage delta and reader behavior.
+6. Repair and independently test the Library search migration before applying it via the normal deployment path; current production search remains timed out.
+7. Reconcile all other acquisitions to exact edition, rights, document fingerprint, duplicate, delivery, and approved storage evidence; import only candidates passing all gates.
+8. Increase full-text coverage beyond 3 indexed publications, retaining extraction quality and source-page provenance.
+9. Continue Reader navigation/search/annotation improvements and evaluate EPUB only after PDF and P0 catalog work are stable.
+10. Complete the requested open-source implementation review and register adopted cross-tool primitives only where there are real consumers.
