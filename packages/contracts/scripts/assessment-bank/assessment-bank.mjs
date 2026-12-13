@@ -19,6 +19,21 @@ async function makeValidator() {
   return ajv.compile(await readJson(join(schemaRoot, "lycium-assessment-question-batch-v1.schema.json")));
 }
 
+async function makeProceduralValidator() {
+  return ajv.compile(await readJson(join(schemaRoot, "lycium-assessment-procedural-family-batch-v1.schema.json")));
+}
+
+function validateProceduralBatch(batch, validator) {
+  if (!validator(batch)) return (validator.errors ?? []).map(error => `schema ${error.instancePath || "/"}: ${error.message}`);
+  const ids = new Set();
+  const errors = [];
+  for (const family of batch.families) {
+    if (ids.has(family.id)) errors.push(`${family.id}: duplicate procedural family ID`);
+    ids.add(family.id);
+  }
+  return errors;
+}
+
 async function sectionFiles(root) {
   const files = [];
   async function walk(folder) {
@@ -203,8 +218,15 @@ async function candidateInventoryReport() {
 async function main() {
   const [command, suppliedPath] = process.argv.slice(2).filter(argument => argument !== "--");
   const path = suppliedPath ?? (command === "check" ? "fixtures/valid-assessment-question-batch.json" : undefined);
-  if (!["check", "report", "publish"].includes(command)) throw new Error("Usage: assessment-bank.mjs <check|report|publish> [batch.json]");
+  if (!["check", "check-procedural", "report", "publish"].includes(command)) throw new Error("Usage: assessment-bank.mjs <check|check-procedural|report|publish> [batch.json]");
   if (command !== "report" && !path) throw new Error(`${command} requires a candidate batch path.`);
+  if (command === "check-procedural") {
+    const batch = await readJson(resolve(process.cwd(), path));
+    const errors = validateProceduralBatch(batch, await makeProceduralValidator());
+    if (errors.length) throw new Error(`Procedural assessment batch is invalid:\n${errors.map(error => `  ${error}`).join("\n")}`);
+    console.log(`Valid structure: ${batch.batchId} (${batch.families.length} procedural families; ${batch.qaInstancesPerFamily} QA instances per family).`);
+    return;
+  }
   const validator = await makeValidator();
   if (command === "check") {
     const batch = await check(path, validator);

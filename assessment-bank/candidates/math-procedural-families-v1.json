@@ -2635,6 +2635,885 @@
       },
       "qaReference": "Math.sqrt((x2-x1)**2+(y2-y1)**2)",
       "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "sat-quadratic-vertex-x",
+      "subject": "Mathematics",
+      "topic": "quadratic functions",
+      "title": "Find the x-coordinate of a quadratic vertex",
+      "description": "For the quadratic function y = {a}x² + {b}x + {c}, what is the x-coordinate of its vertex?",
+      "difficulty": 3,
+      "skills": [
+        "features-of-quadratic-functions"
+      ],
+      "variables": {
+        "a": {
+          "type": "integer",
+          "range": [
+            1,
+            8
+          ]
+        },
+        "h": {
+          "type": "integer",
+          "range": [
+            -8,
+            8
+          ]
+        },
+        "c": {
+          "type": "integer",
+          "range": [
+            -20,
+            20
+          ]
+        }
+      },
+      "derived": {
+        "b": {
+          "expression": {
+            "operation": "multiply",
+            "operands": [
+              {
+                "operation": "multiply",
+                "operands": [
+                  -2,
+                  "a"
+                ]
+              },
+              "h"
+            ]
+          },
+          "unit": "coefficient"
+        },
+        "vertexX": {
+          "expression": {
+            "operation": "divide",
+            "operands": [
+              {
+                "operation": "multiply",
+                "operands": [
+                  -1,
+                  "b"
+                ]
+              },
+              {
+                "operation": "multiply",
+                "operands": [
+                  2,
+                  "a"
+                ]
+              }
+            ]
+          },
+          "unit": "x-coordinate"
+        }
+      },
+      "prompt": "For the quadratic function y = {a}x² + {b}x + {c}, what is the x-coordinate of its vertex?",
+      "answer": {
+        "target": "vertexX",
+        "interaction": "numeric",
+        "decimals": 0
+      },
+      "hints": [
+        "Identify the relationship that connects the given quantities to the requested value.",
+        "Substitute the generated values, calculate, and check the result in context."
+      ],
+      "workedSolution": "Use the stated mathematical relationship with the displayed values. The independently checked reference is -b/(2*a).",
+      "assessment": {
+        "framework": "SAT",
+        "section": "sat-math",
+        "domain": "advanced-math",
+        "skillId": "features-of-quadratic-functions",
+        "frameworkVersion": "digital-2024"
+      },
+      "qaReference": "-b/(2*a)",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "sat-circle-circumference-diameter",
+      "subject": "Mathematics",
+      "topic": "circles",
+      "title": "Find a circle circumference from its diameter",
+      "description": "A circle has a diameter of {diameter} centimeters. What is its circumference in centimeters, using π in the calculation?",
+      "difficulty": 2,
+      "skills": [
+        "circle-circumference"
+      ],
+      "variables": {
+        "diameter": {
+          "type": "integer",
+          "range": [
+            2,
+            40
+          ]
+        },
+        "pi": {
+          "type": "constant",
+          "value": 3.141592653589793
+        }
+      },
+      "derived": {
+        "circumference": {
+          "expression": {
+            "operation": "multiply",
+            "operands": [
+              "pi",
+              "diameter"
+            ]
+          },
+          "unit": "centimeters"
+        }
+      },
+      "prompt": "A circle has a diameter of {diameter} centimeters. What is its circumference in centimeters, using π in the calculation?",
+      "answer": {
+        "target": "circumference",
+        "interaction": "numeric",
+        "decimals": 2
+      },
+      "hints": [
+        "Identify the relationship that connects the given quantities to the requested value.",
+        "Substitute the generated values, calculate, and check the result in context."
+      ],
+      "workedSolution": "Use the stated mathematical relationship with the displayed values. The independently checked reference is Math.PI*diameter.",
+      "assessment": {
+        "framework": "SAT",
+        "section": "sat-math",
+        "domain": "geometry-and-trigonometry",
+        "skillId": "circle-circumference",
+        "frameworkVersion": "digital-2024"
+      },
+      "qaReference": "Math.PI*diameter",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "sat-linear-system-x-coordinate",
+      "subject": "Mathematics",
+      "topic": "systems of equations",
+      "title": "Solve a two-equation linear system",
+      "description": "The system is x + y = {sumOne} and {multiple}x + y = {sumTwo}. What is the value of x?",
+      "difficulty": 3,
+      "skills": [
+        "systems-of-linear-equations"
+      ],
+      "variables": {
+        "xValue": {
+          "type": "integer",
+          "range": [
+            -20,
+            20
+          ]
+        },
+        "yValue": {
+          "type": "integer",
+          "range": [
+            -20,
+            20
+          ]
+        },
+        "multiple": {
+          "type": "integer",
+          "range": [
+            2,
+            8
+          ]
+        }
+      },
+      "derived": {
+        "sumOne": {
+          "expression": {
+            "operation": "add",
+            "operands": [
+              "xValue",
+              "yValue"
+            ]
+          },
+          "unit": "sum"
+        },
+        "sumTwo": {
+          "expression": {
+            "operation": "add",
+            "operands": [
+              {
+                "operation": "multiply",
+                "operands": [
+                  "multiple",
+                  "xValue"
+                ]
+              },
+              "yValue"
+            ]
+          },
+          "unit": "sum"
+        },
+        "solution": {
+          "expression": {
+            "operation": "divide",
+            "operands": [
+              {
+                "operation": "subtract",
+                "operands": [
+                  "sumTwo",
+                  "sumOne"
+                ]
+              },
+              {
+                "operation": "subtract",
+                "operands": [
+                  "multiple",
+                  1
+                ]
+              }
+            ]
+          },
+          "unit": "x-coordinate"
+        }
+      },
+      "prompt": "The system is x + y = {sumOne} and {multiple}x + y = {sumTwo}. What is the value of x?",
+      "answer": {
+        "target": "solution",
+        "interaction": "numeric",
+        "decimals": 0
+      },
+      "hints": [
+        "Identify the relationship that connects the given quantities to the requested value.",
+        "Substitute the generated values, calculate, and check the result in context."
+      ],
+      "workedSolution": "Use the stated mathematical relationship with the displayed values. The independently checked reference is (sumTwo-sumOne)/(multiple-1).",
+      "assessment": {
+        "framework": "SAT",
+        "section": "sat-math",
+        "domain": "algebra",
+        "skillId": "systems-of-linear-equations",
+        "frameworkVersion": "digital-2024"
+      },
+      "qaReference": "(sumTwo-sumOne)/(multiple-1)",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "sat-interquartile-range",
+      "subject": "Mathematics",
+      "topic": "data distributions",
+      "title": "Find the interquartile range",
+      "description": "For a data set, the first quartile is {q1} and the third quartile is {q3}. What is the interquartile range?",
+      "difficulty": 2,
+      "skills": [
+        "interquartile-range"
+      ],
+      "variables": {
+        "q1": {
+          "type": "integer",
+          "range": [
+            5,
+            80
+          ]
+        },
+        "quartileGap": {
+          "type": "integer",
+          "range": [
+            2,
+            40
+          ]
+        }
+      },
+      "derived": {
+        "q3": {
+          "expression": {
+            "operation": "add",
+            "operands": [
+              "q1",
+              "quartileGap"
+            ]
+          },
+          "unit": "data value"
+        },
+        "interquartileRange": {
+          "expression": {
+            "operation": "subtract",
+            "operands": [
+              "q3",
+              "q1"
+            ]
+          },
+          "unit": "data value"
+        }
+      },
+      "prompt": "For a data set, the first quartile is {q1} and the third quartile is {q3}. What is the interquartile range?",
+      "answer": {
+        "target": "interquartileRange",
+        "interaction": "numeric",
+        "decimals": 0
+      },
+      "hints": [
+        "Identify the relationship that connects the given quantities to the requested value.",
+        "Substitute the generated values, calculate, and check the result in context."
+      ],
+      "workedSolution": "Use the stated mathematical relationship with the displayed values. The independently checked reference is q3-q1.",
+      "assessment": {
+        "framework": "SAT",
+        "section": "sat-math",
+        "domain": "problem-solving-and-data-analysis",
+        "skillId": "interquartile-range",
+        "frameworkVersion": "digital-2024"
+      },
+      "qaReference": "q3-q1",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "sat-percent-change-between-values",
+      "subject": "Mathematics",
+      "topic": "percentages",
+      "title": "Calculate percent change between two values",
+      "description": "A quantity changes from {original} to {newValue}. What is the percent change relative to the original value?",
+      "difficulty": 3,
+      "skills": [
+        "percent-change"
+      ],
+      "variables": {
+        "original": {
+          "type": "integer",
+          "range": [
+            40,
+            400
+          ]
+        },
+        "increase": {
+          "type": "integer",
+          "range": [
+            5,
+            120
+          ]
+        }
+      },
+      "derived": {
+        "newValue": {
+          "expression": {
+            "operation": "add",
+            "operands": [
+              "original",
+              "increase"
+            ]
+          },
+          "unit": "units"
+        },
+        "percentChange": {
+          "expression": {
+            "operation": "multiply",
+            "operands": [
+              {
+                "operation": "divide",
+                "operands": [
+                  "increase",
+                  "original"
+                ]
+              },
+              100
+            ]
+          },
+          "unit": "percent"
+        }
+      },
+      "prompt": "A quantity changes from {original} to {newValue}. What is the percent change relative to the original value?",
+      "answer": {
+        "target": "percentChange",
+        "interaction": "numeric",
+        "decimals": 2
+      },
+      "hints": [
+        "Identify the relationship that connects the given quantities to the requested value.",
+        "Substitute the generated values, calculate, and check the result in context."
+      ],
+      "workedSolution": "Use the stated mathematical relationship with the displayed values. The independently checked reference is 100*(newValue-original)/original.",
+      "assessment": {
+        "framework": "SAT",
+        "section": "sat-math",
+        "domain": "problem-solving-and-data-analysis",
+        "skillId": "percent-change",
+        "frameworkVersion": "digital-2024"
+      },
+      "qaReference": "100*(newValue-original)/original",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "act-trapezoid-area",
+      "subject": "Mathematics",
+      "topic": "plane geometry",
+      "title": "Find the area of a trapezoid",
+      "description": "A trapezoid has parallel sides measuring {baseOne} and {baseTwo} units and a height of {height} units. What is its area in square units?",
+      "difficulty": 2,
+      "skills": [
+        "area-of-a-trapezoid"
+      ],
+      "variables": {
+        "baseOne": {
+          "type": "integer",
+          "range": [
+            3,
+            30
+          ]
+        },
+        "baseDifference": {
+          "type": "integer",
+          "range": [
+            1,
+            20
+          ]
+        },
+        "height": {
+          "type": "integer",
+          "range": [
+            2,
+            20
+          ]
+        }
+      },
+      "derived": {
+        "baseTwo": {
+          "expression": {
+            "operation": "add",
+            "operands": [
+              "baseOne",
+              "baseDifference"
+            ]
+          },
+          "unit": "units"
+        },
+        "area": {
+          "expression": {
+            "operation": "multiply",
+            "operands": [
+              {
+                "operation": "divide",
+                "operands": [
+                  {
+                    "operation": "add",
+                    "operands": [
+                      "baseOne",
+                      "baseTwo"
+                    ]
+                  },
+                  2
+                ]
+              },
+              "height"
+            ]
+          },
+          "unit": "square units"
+        }
+      },
+      "prompt": "A trapezoid has parallel sides measuring {baseOne} and {baseTwo} units and a height of {height} units. What is its area in square units?",
+      "answer": {
+        "target": "area",
+        "interaction": "numeric",
+        "decimals": 2
+      },
+      "hints": [
+        "Identify the relationship that connects the given quantities to the requested value.",
+        "Substitute the generated values, calculate, and check the result in context."
+      ],
+      "workedSolution": "Use the stated mathematical relationship with the displayed values. The independently checked reference is ((baseOne+baseTwo)/2)*height.",
+      "assessment": {
+        "framework": "ACT",
+        "section": "act-math",
+        "domain": "geometry",
+        "skillId": "area-of-a-trapezoid",
+        "frameworkVersion": "enhanced-2025"
+      },
+      "qaReference": "((baseOne+baseTwo)/2)*height",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "act-triangle-third-interior-angle",
+      "subject": "Mathematics",
+      "topic": "plane geometry",
+      "title": "Find a triangle’s third interior angle",
+      "description": "Two interior angles of a triangle measure {angleOne}° and {angleTwo}°. What is the measure of the third angle?",
+      "difficulty": 2,
+      "skills": [
+        "triangle-angle-sum"
+      ],
+      "variables": {
+        "angleOne": {
+          "type": "integer",
+          "range": [
+            30,
+            80
+          ]
+        },
+        "angleTwo": {
+          "type": "integer",
+          "range": [
+            30,
+            80
+          ]
+        }
+      },
+      "derived": {
+        "thirdAngle": {
+          "expression": {
+            "operation": "subtract",
+            "operands": [
+              {
+                "operation": "subtract",
+                "operands": [
+                  180,
+                  "angleOne"
+                ]
+              },
+              "angleTwo"
+            ]
+          },
+          "unit": "degrees"
+        }
+      },
+      "prompt": "Two interior angles of a triangle measure {angleOne}° and {angleTwo}°. What is the measure of the third angle?",
+      "answer": {
+        "target": "thirdAngle",
+        "interaction": "numeric",
+        "decimals": 0
+      },
+      "hints": [
+        "Identify the relationship that connects the given quantities to the requested value.",
+        "Substitute the generated values, calculate, and check the result in context."
+      ],
+      "workedSolution": "Use the stated mathematical relationship with the displayed values. The independently checked reference is 180-angleOne-angleTwo.",
+      "assessment": {
+        "framework": "ACT",
+        "section": "act-math",
+        "domain": "geometry",
+        "skillId": "triangle-angle-sum",
+        "frameworkVersion": "enhanced-2025"
+      },
+      "qaReference": "180-angleOne-angleTwo",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "act-simple-interest-earned",
+      "subject": "Mathematics",
+      "topic": "financial mathematics",
+      "title": "Calculate simple interest earned",
+      "description": "A principal of ${principal} earns simple interest at {annualRate}% per year for {years} years. How much interest is earned, before tax?",
+      "difficulty": 3,
+      "skills": [
+        "simple-interest"
+      ],
+      "variables": {
+        "principal": {
+          "type": "integer",
+          "range": [
+            100,
+            10000
+          ]
+        },
+        "annualRate": {
+          "type": "integer",
+          "range": [
+            2,
+            12
+          ]
+        },
+        "years": {
+          "type": "integer",
+          "range": [
+            1,
+            8
+          ]
+        }
+      },
+      "derived": {
+        "interest": {
+          "expression": {
+            "operation": "divide",
+            "operands": [
+              {
+                "operation": "multiply",
+                "operands": [
+                  {
+                    "operation": "multiply",
+                    "operands": [
+                      "principal",
+                      "annualRate"
+                    ]
+                  },
+                  "years"
+                ]
+              },
+              100
+            ]
+          },
+          "unit": "dollars"
+        }
+      },
+      "prompt": "A principal of ${principal} earns simple interest at {annualRate}% per year for {years} years. How much interest is earned, before tax?",
+      "answer": {
+        "target": "interest",
+        "interaction": "numeric",
+        "decimals": 2
+      },
+      "hints": [
+        "Identify the relationship that connects the given quantities to the requested value.",
+        "Substitute the generated values, calculate, and check the result in context."
+      ],
+      "workedSolution": "Use the stated mathematical relationship with the displayed values. The independently checked reference is principal*annualRate*years/100.",
+      "assessment": {
+        "framework": "ACT",
+        "section": "act-math",
+        "domain": "integrating-essential-skills",
+        "skillId": "simple-interest",
+        "frameworkVersion": "enhanced-2025"
+      },
+      "qaReference": "principal*annualRate*years/100",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "act-median-five-ordered-values",
+      "subject": "Mathematics",
+      "topic": "statistics",
+      "title": "Find the median of five ordered values",
+      "description": "Five students record practice times in minutes: {first}, {second}, {third}, {fourth}, and {fifth}. What is the median time?",
+      "difficulty": 2,
+      "skills": [
+        "median-of-odd-sized-data-set"
+      ],
+      "variables": {
+        "first": {
+          "type": "integer",
+          "range": [
+            5,
+            40
+          ]
+        },
+        "gapOne": {
+          "type": "integer",
+          "range": [
+            1,
+            12
+          ]
+        },
+        "gapTwo": {
+          "type": "integer",
+          "range": [
+            1,
+            12
+          ]
+        },
+        "gapThree": {
+          "type": "integer",
+          "range": [
+            1,
+            12
+          ]
+        },
+        "gapFour": {
+          "type": "integer",
+          "range": [
+            1,
+            12
+          ]
+        }
+      },
+      "derived": {
+        "second": {
+          "expression": {
+            "operation": "add",
+            "operands": [
+              "first",
+              "gapOne"
+            ]
+          },
+          "unit": "minutes"
+        },
+        "third": {
+          "expression": {
+            "operation": "add",
+            "operands": [
+              {
+                "operation": "add",
+                "operands": [
+                  "first",
+                  "gapOne"
+                ]
+              },
+              "gapTwo"
+            ]
+          },
+          "unit": "minutes"
+        },
+        "fourth": {
+          "expression": {
+            "operation": "add",
+            "operands": [
+              {
+                "operation": "add",
+                "operands": [
+                  {
+                    "operation": "add",
+                    "operands": [
+                      "first",
+                      "gapOne"
+                    ]
+                  },
+                  "gapTwo"
+                ]
+              },
+              "gapThree"
+            ]
+          },
+          "unit": "minutes"
+        },
+        "fifth": {
+          "expression": {
+            "operation": "add",
+            "operands": [
+              {
+                "operation": "add",
+                "operands": [
+                  {
+                    "operation": "add",
+                    "operands": [
+                      {
+                        "operation": "add",
+                        "operands": [
+                          "first",
+                          "gapOne"
+                        ]
+                      },
+                      "gapTwo"
+                    ]
+                  },
+                  "gapThree"
+                ]
+              },
+              "gapFour"
+            ]
+          },
+          "unit": "minutes"
+        },
+        "median": {
+          "expression": {
+            "operation": "add",
+            "operands": [
+              {
+                "operation": "add",
+                "operands": [
+                  "first",
+                  "gapOne"
+                ]
+              },
+              "gapTwo"
+            ]
+          },
+          "unit": "minutes"
+        }
+      },
+      "prompt": "Five students record practice times in minutes: {first}, {second}, {third}, {fourth}, and {fifth}. What is the median time?",
+      "answer": {
+        "target": "median",
+        "interaction": "numeric",
+        "decimals": 0
+      },
+      "hints": [
+        "Identify the relationship that connects the given quantities to the requested value.",
+        "Substitute the generated values, calculate, and check the result in context."
+      ],
+      "workedSolution": "Use the stated mathematical relationship with the displayed values. The independently checked reference is first+gapOne+gapTwo.",
+      "assessment": {
+        "framework": "ACT",
+        "section": "act-math",
+        "domain": "statistics-and-probability",
+        "skillId": "median-of-odd-sized-data-set",
+        "frameworkVersion": "enhanced-2025"
+      },
+      "qaReference": "first+gapOne+gapTwo",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "act-arithmetic-sequence-term",
+      "subject": "Mathematics",
+      "topic": "sequences",
+      "title": "Find a term in an arithmetic sequence",
+      "description": "An arithmetic sequence begins with {firstTerm} and has a common difference of {difference}. What is its {termNumber}th term?",
+      "difficulty": 3,
+      "skills": [
+        "arithmetic-sequences"
+      ],
+      "variables": {
+        "firstTerm": {
+          "type": "integer",
+          "range": [
+            -20,
+            30
+          ]
+        },
+        "difference": {
+          "type": "integer",
+          "range": [
+            2,
+            12
+          ]
+        },
+        "termNumber": {
+          "type": "integer",
+          "range": [
+            3,
+            20
+          ]
+        }
+      },
+      "derived": {
+        "term": {
+          "expression": {
+            "operation": "add",
+            "operands": [
+              "firstTerm",
+              {
+                "operation": "multiply",
+                "operands": [
+                  {
+                    "operation": "subtract",
+                    "operands": [
+                      "termNumber",
+                      1
+                    ]
+                  },
+                  "difference"
+                ]
+              }
+            ]
+          },
+          "unit": "term value"
+        }
+      },
+      "prompt": "An arithmetic sequence begins with {firstTerm} and has a common difference of {difference}. What is its {termNumber}th term?",
+      "answer": {
+        "target": "term",
+        "interaction": "numeric",
+        "decimals": 0
+      },
+      "hints": [
+        "Identify the relationship that connects the given quantities to the requested value.",
+        "Substitute the generated values, calculate, and check the result in context."
+      ],
+      "workedSolution": "Use the stated mathematical relationship with the displayed values. The independently checked reference is firstTerm+(termNumber-1)*difference.",
+      "assessment": {
+        "framework": "ACT",
+        "section": "act-math",
+        "domain": "integrating-essential-skills",
+        "skillId": "arithmetic-sequences",
+        "frameworkVersion": "enhanced-2025"
+      },
+      "qaReference": "firstTerm+(termNumber-1)*difference",
+      "reviewStatus": "generated"
     }
   ],
   "batchId": "math-procedural-families-v1",

@@ -39,6 +39,16 @@ const independentlySolve: Record<string, (values: Values) => number> = {
   "act-weighted-test-average": values => (n(values, "quizAverage") * n(values, "quizCount") + n(values, "examScore") * n(values, "examWeight")) / (n(values, "quizCount") + n(values, "examWeight")),
   "act-supplementary-angle": values => 180 - n(values, "angle"),
   "act-coordinate-distance": values => Math.sqrt((n(values, "x2") - n(values, "x1")) ** 2 + (n(values, "y2") - n(values, "y1")) ** 2),
+  "sat-quadratic-vertex-x": values => -n(values, "b") / (2 * n(values, "a")),
+  "sat-circle-circumference-diameter": values => Math.PI * n(values, "diameter"),
+  "sat-linear-system-x-coordinate": values => (n(values, "sumTwo") - n(values, "sumOne")) / (n(values, "multiple") - 1),
+  "sat-interquartile-range": values => n(values, "q3") - n(values, "q1"),
+  "sat-percent-change-between-values": values => 100 * (n(values, "newValue") - n(values, "original")) / n(values, "original"),
+  "act-trapezoid-area": values => (n(values, "baseOne") + n(values, "baseTwo")) * n(values, "height") / 2,
+  "act-triangle-third-interior-angle": values => 180 - n(values, "angleOne") - n(values, "angleTwo"),
+  "act-simple-interest-earned": values => n(values, "principal") * n(values, "annualRate") * n(values, "years") / 100,
+  "act-median-five-ordered-values": values => n(values, "first") + n(values, "gapOne") + n(values, "gapTwo"),
+  "act-arithmetic-sequence-term": values => n(values, "firstTerm") + (n(values, "termNumber") - 1) * n(values, "difference"),
 };
 function n(values: Values, key: string) { return Number(values[key]); }
 
