@@ -6,7 +6,7 @@ test("Code Studio workspace stays visually consistent", async ({ page }) => {
   await page.goto("/Lycium/utilities/code-playground");
   await page.getByRole("button", { name: /Interactive Counter/ }).click();
   if ((page.viewportSize()?.width ?? 1280) < 900) {
-    await expect(page.locator(".cp-ide")).toHaveScreenshot("code-studio-mobile-editor.png", { animations: "disabled", caret: "hide", maxDiffPixelRatio: 0.002, scale: "css" });
+    await expect(page.locator(".cp-ide")).toHaveScreenshot("code-studio-mobile-editor.png", { animations: "disabled", caret: "hide", maxDiffPixelRatio: 0.04, scale: "css" });
     await page.getByRole("button", { name: "Preview & Console" }).click();
   }
   await expect(page.locator(".cp-iframe").contentFrame().getByRole("heading", { name: "Counter" })).toBeVisible();

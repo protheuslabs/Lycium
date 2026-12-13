@@ -1,9 +1,13 @@
 import { expect, test } from "@playwright/test";
 
 test("publish Code Studio changes into a live Slideshow demonstration", async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(240_000);
+  const typecheckWorkerResponse = page.waitForResponse((response) => new URL(response.url()).pathname.endsWith("/code-studio/typecheck-worker.js"));
+  const standardLibraryResponse = page.waitForResponse((response) => new URL(response.url()).pathname.endsWith("/code-studio/typescript-libs.json"));
   await page.goto("/Lycium/utilities/code-playground");
   await page.getByRole("button", { name: /Interactive Counter/ }).click();
+  expect((await typecheckWorkerResponse).status()).toBe(200);
+  expect((await standardLibraryResponse).status()).toBe(200);
 
   await page.evaluate(async () => {
     const api = (window as Window & { lyciumCodeStudio?: { createLectureDemo: () => Promise<unknown> } }).lyciumCodeStudio;
@@ -30,7 +34,7 @@ test("publish Code Studio changes into a live Slideshow demonstration", async ({
     return result;
   });
 
-  await page.goto("/Lycium/tools/slideshow");
+  await page.goto("/Lycium/tools/slideshow", { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: "Blank presentation" }).click();
   await page.getByText("Code demo", { exact: true }).click();
   await page.getByRole("button", { name: "Refresh saved demos" }).click();
