@@ -1679,6 +1679,962 @@
       "id": "act-consecutive-integers-sum",
       "topic": "algebra",
       "title": "Find consecutive integers from their sum"
+    },
+    {
+      "version": 4,
+      "id": "sat-absolute-value-distance",
+      "subject": "Mathematics",
+      "topic": "algebra",
+      "title": "Solve an absolute-value distance equation",
+      "description": "The equation |x − {center}| = {radius} has two solutions. What is the larger solution?",
+      "difficulty": 2,
+      "skills": [
+        "absolute-value-equations"
+      ],
+      "variables": {
+        "center": {
+          "type": "integer",
+          "range": [
+            -30,
+            30
+          ]
+        },
+        "radius": {
+          "type": "integer",
+          "range": [
+            2,
+            24
+          ]
+        }
+      },
+      "derived": {
+        "largerSolution": {
+          "expression": {
+            "operation": "add",
+            "operands": [
+              "center",
+              "radius"
+            ]
+          },
+          "unit": "number"
+        }
+      },
+      "prompt": "The equation |x − {center}| = {radius} has two solutions. What is the larger solution?",
+      "answer": {
+        "target": "largerSolution",
+        "interaction": "numeric",
+        "decimals": 0
+      },
+      "hints": [
+        "Identify the quantities and the relationship that matches the question.",
+        "Substitute the generated values, solve, and check the result in context."
+      ],
+      "workedSolution": "Substitute the generated values into the stated relationship and evaluate. The answer key is generated from the versioned family and seed.",
+      "assessment": {
+        "framework": "SAT",
+        "section": "sat-math",
+        "domain": "algebra",
+        "skillId": "absolute-value-equations",
+        "frameworkVersion": "digital-2024"
+      },
+      "qaReference": "center+radius",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "sat-travel-time-from-rate",
+      "subject": "Mathematics",
+      "topic": "rates and ratios",
+      "title": "Calculate travel time",
+      "description": "A vehicle travels {distance} miles at a constant speed of {speed} miles per hour. How many hours does the trip take?",
+      "difficulty": 2,
+      "skills": [
+        "rates-and-ratios"
+      ],
+      "variables": {
+        "distance": {
+          "type": "integer",
+          "range": [
+            90,
+            600
+          ]
+        },
+        "speed": {
+          "type": "integer",
+          "range": [
+            30,
+            100
+          ]
+        }
+      },
+      "derived": {
+        "time": {
+          "expression": {
+            "operation": "divide",
+            "operands": [
+              "distance",
+              "speed"
+            ]
+          },
+          "unit": "hours"
+        }
+      },
+      "prompt": "A vehicle travels {distance} miles at a constant speed of {speed} miles per hour. How many hours does the trip take?",
+      "answer": {
+        "target": "time",
+        "interaction": "numeric",
+        "decimals": 3
+      },
+      "hints": [
+        "Identify the quantities and the relationship that matches the question.",
+        "Substitute the generated values, solve, and check the result in context."
+      ],
+      "workedSolution": "Substitute the generated values into the stated relationship and evaluate. The answer key is generated from the versioned family and seed.",
+      "assessment": {
+        "framework": "SAT",
+        "section": "sat-math",
+        "domain": "problem-solving-and-data-analysis",
+        "skillId": "rates-and-ratios",
+        "frameworkVersion": "digital-2024"
+      },
+      "qaReference": "distance/speed",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "sat-compound-interest-balance",
+      "subject": "Mathematics",
+      "topic": "exponential functions",
+      "title": "Calculate a compounded balance",
+      "description": "An account starts with ${principal} and earns {annualRatePercent}% interest compounded annually. What is its balance after {years} years, before rounding?",
+      "difficulty": 2,
+      "skills": [
+        "exponential-growth"
+      ],
+      "variables": {
+        "principal": {
+          "type": "integer",
+          "range": [
+            100,
+            2000
+          ]
+        },
+        "annualRatePercent": {
+          "type": "integer",
+          "range": [
+            1,
+            10
+          ]
+        },
+        "years": {
+          "type": "integer",
+          "range": [
+            2,
+            5
+          ]
+        },
+        "one": {
+          "type": "constant",
+          "value": 1
+        }
+      },
+      "derived": {
+        "balance": {
+          "expression": {
+            "operation": "multiply",
+            "operands": [
+              "principal",
+              {
+                "function": "math.pow",
+                "arguments": [
+                  {
+                    "operation": "add",
+                    "operands": [
+                      "one",
+                      {
+                        "operation": "divide",
+                        "operands": [
+                          "annualRatePercent",
+                          100
+                        ]
+                      }
+                    ]
+                  },
+                  "years"
+                ]
+              }
+            ]
+          },
+          "unit": "dollars"
+        }
+      },
+      "prompt": "An account starts with ${principal} and earns {annualRatePercent}% interest compounded annually. What is its balance after {years} years, before rounding?",
+      "answer": {
+        "target": "balance",
+        "interaction": "numeric",
+        "decimals": 2
+      },
+      "hints": [
+        "Identify the quantities and the relationship that matches the question.",
+        "Substitute the generated values, solve, and check the result in context."
+      ],
+      "workedSolution": "Substitute the generated values into the stated relationship and evaluate. The answer key is generated from the versioned family and seed.",
+      "assessment": {
+        "framework": "SAT",
+        "section": "sat-math",
+        "domain": "advanced-math",
+        "skillId": "exponential-growth",
+        "frameworkVersion": "digital-2024"
+      },
+      "qaReference": "principal*(1+annualRatePercent/100)**years",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "sat-rectangular-prism-surface-area",
+      "subject": "Mathematics",
+      "topic": "geometry",
+      "title": "Find a prism surface area",
+      "description": "A rectangular prism has dimensions {length}, {width}, and {height} units. What is its surface area?",
+      "difficulty": 2,
+      "skills": [
+        "surface-area-of-prisms"
+      ],
+      "variables": {
+        "length": {
+          "type": "integer",
+          "range": [
+            2,
+            20
+          ]
+        },
+        "width": {
+          "type": "integer",
+          "range": [
+            2,
+            16
+          ]
+        },
+        "height": {
+          "type": "integer",
+          "range": [
+            2,
+            18
+          ]
+        }
+      },
+      "derived": {
+        "surfaceArea": {
+          "expression": {
+            "operation": "multiply",
+            "operands": [
+              2,
+              {
+                "operation": "add",
+                "operands": [
+                  {
+                    "operation": "add",
+                    "operands": [
+                      {
+                        "operation": "multiply",
+                        "operands": [
+                          "length",
+                          "width"
+                        ]
+                      },
+                      {
+                        "operation": "multiply",
+                        "operands": [
+                          "length",
+                          "height"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "operation": "multiply",
+                    "operands": [
+                      "width",
+                      "height"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "unit": "square units"
+        }
+      },
+      "prompt": "A rectangular prism has dimensions {length}, {width}, and {height} units. What is its surface area?",
+      "answer": {
+        "target": "surfaceArea",
+        "interaction": "numeric",
+        "decimals": 0
+      },
+      "hints": [
+        "Identify the quantities and the relationship that matches the question.",
+        "Substitute the generated values, solve, and check the result in context."
+      ],
+      "workedSolution": "Substitute the generated values into the stated relationship and evaluate. The answer key is generated from the versioned family and seed.",
+      "assessment": {
+        "framework": "SAT",
+        "section": "sat-math",
+        "domain": "geometry-and-trigonometry",
+        "skillId": "surface-area-of-prisms",
+        "frameworkVersion": "digital-2024"
+      },
+      "qaReference": "2*(length*width+length*height+width*height)",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "sat-cone-volume",
+      "subject": "Mathematics",
+      "topic": "geometry",
+      "title": "Calculate a cone volume",
+      "description": "A cone has radius {radius} units and height {height} units. What is its volume, using π in the calculation?",
+      "difficulty": 2,
+      "skills": [
+        "volume-of-a-cone"
+      ],
+      "variables": {
+        "radius": {
+          "type": "integer",
+          "range": [
+            2,
+            12
+          ]
+        },
+        "height": {
+          "type": "integer",
+          "range": [
+            3,
+            24
+          ]
+        },
+        "pi": {
+          "type": "constant",
+          "value": 3.141592653589793
+        },
+        "three": {
+          "type": "constant",
+          "value": 3
+        }
+      },
+      "derived": {
+        "volume": {
+          "expression": {
+            "operation": "divide",
+            "operands": [
+              {
+                "operation": "multiply",
+                "operands": [
+                  {
+                    "operation": "multiply",
+                    "operands": [
+                      "pi",
+                      {
+                        "function": "math.pow",
+                        "arguments": [
+                          "radius",
+                          2
+                        ]
+                      }
+                    ]
+                  },
+                  "height"
+                ]
+              },
+              "three"
+            ]
+          },
+          "unit": "cubic units"
+        }
+      },
+      "prompt": "A cone has radius {radius} units and height {height} units. What is its volume, using π in the calculation?",
+      "answer": {
+        "target": "volume",
+        "interaction": "numeric",
+        "decimals": 2
+      },
+      "hints": [
+        "Identify the quantities and the relationship that matches the question.",
+        "Substitute the generated values, solve, and check the result in context."
+      ],
+      "workedSolution": "Substitute the generated values into the stated relationship and evaluate. The answer key is generated from the versioned family and seed.",
+      "assessment": {
+        "framework": "SAT",
+        "section": "sat-math",
+        "domain": "geometry-and-trigonometry",
+        "skillId": "volume-of-a-cone",
+        "frameworkVersion": "digital-2024"
+      },
+      "qaReference": "Math.PI*radius**2*height/3",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "sat-weighted-course-average",
+      "subject": "Mathematics",
+      "topic": "statistics",
+      "title": "Calculate a weighted course average",
+      "description": "A student earns {firstScore} points in a {firstCredits}-credit course and {secondScore} points in a {secondCredits}-credit course. What is the credit-weighted average?",
+      "difficulty": 2,
+      "skills": [
+        "weighted-averages"
+      ],
+      "variables": {
+        "firstScore": {
+          "type": "integer",
+          "range": [
+            60,
+            100
+          ]
+        },
+        "firstCredits": {
+          "type": "integer",
+          "range": [
+            1,
+            5
+          ]
+        },
+        "secondScore": {
+          "type": "integer",
+          "range": [
+            60,
+            100
+          ]
+        },
+        "secondCredits": {
+          "type": "integer",
+          "range": [
+            1,
+            5
+          ]
+        }
+      },
+      "derived": {
+        "average": {
+          "expression": {
+            "operation": "divide",
+            "operands": [
+              {
+                "operation": "add",
+                "operands": [
+                  {
+                    "operation": "multiply",
+                    "operands": [
+                      "firstScore",
+                      "firstCredits"
+                    ]
+                  },
+                  {
+                    "operation": "multiply",
+                    "operands": [
+                      "secondScore",
+                      "secondCredits"
+                    ]
+                  }
+                ]
+              },
+              {
+                "operation": "add",
+                "operands": [
+                  "firstCredits",
+                  "secondCredits"
+                ]
+              }
+            ]
+          },
+          "unit": "points"
+        }
+      },
+      "prompt": "A student earns {firstScore} points in a {firstCredits}-credit course and {secondScore} points in a {secondCredits}-credit course. What is the credit-weighted average?",
+      "answer": {
+        "target": "average",
+        "interaction": "numeric",
+        "decimals": 2
+      },
+      "hints": [
+        "Identify the quantities and the relationship that matches the question.",
+        "Substitute the generated values, solve, and check the result in context."
+      ],
+      "workedSolution": "Substitute the generated values into the stated relationship and evaluate. The answer key is generated from the versioned family and seed.",
+      "assessment": {
+        "framework": "SAT",
+        "section": "sat-math",
+        "domain": "problem-solving-and-data-analysis",
+        "skillId": "weighted-averages",
+        "frameworkVersion": "digital-2024"
+      },
+      "qaReference": "(firstScore*firstCredits+secondScore*secondCredits)/(firstCredits+secondCredits)",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "act-complement-probability",
+      "subject": "Mathematics",
+      "topic": "probability",
+      "title": "Calculate a complementary probability",
+      "description": "A box contains {targetCount} red tiles and {otherCount} blue tiles. If one tile is chosen at random, what is the probability that it is not red?",
+      "difficulty": 2,
+      "skills": [
+        "complementary-probability"
+      ],
+      "variables": {
+        "targetCount": {
+          "type": "integer",
+          "range": [
+            1,
+            12
+          ]
+        },
+        "otherCount": {
+          "type": "integer",
+          "range": [
+            1,
+            20
+          ]
+        }
+      },
+      "derived": {
+        "total": {
+          "expression": {
+            "operation": "add",
+            "operands": [
+              "targetCount",
+              "otherCount"
+            ]
+          },
+          "unit": "outcomes"
+        },
+        "probability": {
+          "expression": {
+            "operation": "subtract",
+            "operands": [
+              1,
+              {
+                "operation": "divide",
+                "operands": [
+                  "targetCount",
+                  "total"
+                ]
+              }
+            ]
+          },
+          "unit": "probability"
+        }
+      },
+      "prompt": "A box contains {targetCount} red tiles and {otherCount} blue tiles. If one tile is chosen at random, what is the probability that it is not red?",
+      "answer": {
+        "target": "probability",
+        "interaction": "numeric",
+        "decimals": 3
+      },
+      "hints": [
+        "Identify the quantities and the relationship that matches the question.",
+        "Substitute the generated values, solve, and check the result in context."
+      ],
+      "workedSolution": "Substitute the generated values into the stated relationship and evaluate. The answer key is generated from the versioned family and seed.",
+      "assessment": {
+        "framework": "ACT",
+        "section": "act-math",
+        "domain": "statistics-and-probability",
+        "skillId": "complementary-probability",
+        "frameworkVersion": "enhanced-2025"
+      },
+      "qaReference": "otherCount/(targetCount+otherCount)",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "act-combined-work-rate",
+      "subject": "Mathematics",
+      "topic": "algebra and modeling",
+      "title": "Find time for two workers together",
+      "description": "One pump can drain a tank in {firstHours} hours, and a second pump can drain the same tank in {secondHours} hours. If both run at constant rates together, how many hours will they take?",
+      "difficulty": 2,
+      "skills": [
+        "combined-work-rates"
+      ],
+      "variables": {
+        "firstHours": {
+          "type": "integer",
+          "range": [
+            2,
+            12
+          ]
+        },
+        "secondHours": {
+          "type": "integer",
+          "range": [
+            2,
+            15
+          ]
+        },
+        "one": {
+          "type": "constant",
+          "value": 1
+        }
+      },
+      "derived": {
+        "combinedTime": {
+          "expression": {
+            "operation": "divide",
+            "operands": [
+              "one",
+              {
+                "operation": "add",
+                "operands": [
+                  {
+                    "operation": "divide",
+                    "operands": [
+                      "one",
+                      "firstHours"
+                    ]
+                  },
+                  {
+                    "operation": "divide",
+                    "operands": [
+                      "one",
+                      "secondHours"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "unit": "hours"
+        }
+      },
+      "prompt": "One pump can drain a tank in {firstHours} hours, and a second pump can drain the same tank in {secondHours} hours. If both run at constant rates together, how many hours will they take?",
+      "answer": {
+        "target": "combinedTime",
+        "interaction": "numeric",
+        "decimals": 3
+      },
+      "hints": [
+        "Identify the quantities and the relationship that matches the question.",
+        "Substitute the generated values, solve, and check the result in context."
+      ],
+      "workedSolution": "Substitute the generated values into the stated relationship and evaluate. The answer key is generated from the versioned family and seed.",
+      "assessment": {
+        "framework": "ACT",
+        "section": "act-math",
+        "domain": "integrating-essential-skills",
+        "skillId": "combined-work-rates",
+        "frameworkVersion": "enhanced-2025"
+      },
+      "qaReference": "1/(1/firstHours+1/secondHours)",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "act-smaller-quadratic-root",
+      "subject": "Mathematics",
+      "topic": "algebra",
+      "title": "Identify a quadratic equation root",
+      "description": "The equation (x − {smallerRoot})(x − {largerRoot}) = 0 has two real solutions. What is the smaller solution?",
+      "difficulty": 2,
+      "skills": [
+        "factored-quadratic-equations"
+      ],
+      "variables": {
+        "smallerRoot": {
+          "type": "integer",
+          "range": [
+            -12,
+            12
+          ]
+        },
+        "largerRoot": {
+          "type": "integer",
+          "range": [
+            13,
+            30
+          ]
+        }
+      },
+      "derived": {
+        "root": {
+          "expression": "smallerRoot",
+          "unit": "number"
+        }
+      },
+      "prompt": "The equation (x − {smallerRoot})(x − {largerRoot}) = 0 has two real solutions. What is the smaller solution?",
+      "answer": {
+        "target": "root",
+        "interaction": "numeric",
+        "decimals": 0
+      },
+      "hints": [
+        "Identify the quantities and the relationship that matches the question.",
+        "Substitute the generated values, solve, and check the result in context."
+      ],
+      "workedSolution": "Substitute the generated values into the stated relationship and evaluate. The answer key is generated from the versioned family and seed.",
+      "assessment": {
+        "framework": "ACT",
+        "section": "act-math",
+        "domain": "algebra",
+        "skillId": "factored-quadratic-equations",
+        "frameworkVersion": "enhanced-2025"
+      },
+      "qaReference": "Math.min(smallerRoot,largerRoot)",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "act-weighted-test-average",
+      "subject": "Mathematics",
+      "topic": "statistics",
+      "title": "Calculate a weighted test average",
+      "description": "A grade is based on {quizCount} equally weighted quizzes averaging {quizAverage} points and an exam weighted as {examWeight} quizzes with a score of {examScore}. What is the weighted average?",
+      "difficulty": 2,
+      "skills": [
+        "weighted-mean"
+      ],
+      "variables": {
+        "quizAverage": {
+          "type": "integer",
+          "range": [
+            60,
+            100
+          ]
+        },
+        "quizCount": {
+          "type": "integer",
+          "range": [
+            2,
+            8
+          ]
+        },
+        "examScore": {
+          "type": "integer",
+          "range": [
+            60,
+            100
+          ]
+        },
+        "examWeight": {
+          "type": "integer",
+          "range": [
+            1,
+            4
+          ]
+        }
+      },
+      "derived": {
+        "average": {
+          "expression": {
+            "operation": "divide",
+            "operands": [
+              {
+                "operation": "add",
+                "operands": [
+                  {
+                    "operation": "multiply",
+                    "operands": [
+                      "quizAverage",
+                      "quizCount"
+                    ]
+                  },
+                  {
+                    "operation": "multiply",
+                    "operands": [
+                      "examScore",
+                      "examWeight"
+                    ]
+                  }
+                ]
+              },
+              {
+                "operation": "add",
+                "operands": [
+                  "quizCount",
+                  "examWeight"
+                ]
+              }
+            ]
+          },
+          "unit": "points"
+        }
+      },
+      "prompt": "A grade is based on {quizCount} equally weighted quizzes averaging {quizAverage} points and an exam weighted as {examWeight} quizzes with a score of {examScore}. What is the weighted average?",
+      "answer": {
+        "target": "average",
+        "interaction": "numeric",
+        "decimals": 2
+      },
+      "hints": [
+        "Identify the quantities and the relationship that matches the question.",
+        "Substitute the generated values, solve, and check the result in context."
+      ],
+      "workedSolution": "Substitute the generated values into the stated relationship and evaluate. The answer key is generated from the versioned family and seed.",
+      "assessment": {
+        "framework": "ACT",
+        "section": "act-math",
+        "domain": "statistics-and-probability",
+        "skillId": "weighted-mean",
+        "frameworkVersion": "enhanced-2025"
+      },
+      "qaReference": "(quizAverage*quizCount+examScore*examWeight)/(quizCount+examWeight)",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "act-supplementary-angle",
+      "subject": "Mathematics",
+      "topic": "geometry",
+      "title": "Find a supplementary angle",
+      "description": "Two angles are supplementary. If one angle measures {angle} degrees, how many degrees does the other angle measure?",
+      "difficulty": 2,
+      "skills": [
+        "supplementary-angles"
+      ],
+      "variables": {
+        "angle": {
+          "type": "integer",
+          "range": [
+            10,
+            170
+          ]
+        }
+      },
+      "derived": {
+        "supplement": {
+          "expression": {
+            "operation": "subtract",
+            "operands": [
+              180,
+              "angle"
+            ]
+          },
+          "unit": "degrees"
+        }
+      },
+      "prompt": "Two angles are supplementary. If one angle measures {angle} degrees, how many degrees does the other angle measure?",
+      "answer": {
+        "target": "supplement",
+        "interaction": "numeric",
+        "decimals": 0
+      },
+      "hints": [
+        "Identify the quantities and the relationship that matches the question.",
+        "Substitute the generated values, solve, and check the result in context."
+      ],
+      "workedSolution": "Substitute the generated values into the stated relationship and evaluate. The answer key is generated from the versioned family and seed.",
+      "assessment": {
+        "framework": "ACT",
+        "section": "act-math",
+        "domain": "geometry",
+        "skillId": "supplementary-angles",
+        "frameworkVersion": "enhanced-2025"
+      },
+      "qaReference": "180-angle",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "act-coordinate-distance",
+      "subject": "Mathematics",
+      "topic": "coordinate geometry",
+      "title": "Find distance between two points",
+      "description": "What is the distance between the points ({x1}, {y1}) and ({x2}, {y2}) in the coordinate plane?",
+      "difficulty": 2,
+      "skills": [
+        "distance-between-coordinate-points"
+      ],
+      "variables": {
+        "x1": {
+          "type": "integer",
+          "range": [
+            -12,
+            12
+          ]
+        },
+        "y1": {
+          "type": "integer",
+          "range": [
+            -12,
+            12
+          ]
+        },
+        "x2": {
+          "type": "integer",
+          "range": [
+            -12,
+            12
+          ]
+        },
+        "y2": {
+          "type": "integer",
+          "range": [
+            -12,
+            12
+          ]
+        }
+      },
+      "derived": {
+        "distance": {
+          "expression": {
+            "function": "math.sqrt",
+            "arguments": [
+              {
+                "operation": "add",
+                "operands": [
+                  {
+                    "function": "math.pow",
+                    "arguments": [
+                      {
+                        "operation": "subtract",
+                        "operands": [
+                          "x2",
+                          "x1"
+                        ]
+                      },
+                      2
+                    ]
+                  },
+                  {
+                    "function": "math.pow",
+                    "arguments": [
+                      {
+                        "operation": "subtract",
+                        "operands": [
+                          "y2",
+                          "y1"
+                        ]
+                      },
+                      2
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "unit": "units"
+        }
+      },
+      "prompt": "What is the distance between the points ({x1}, {y1}) and ({x2}, {y2}) in the coordinate plane?",
+      "answer": {
+        "target": "distance",
+        "interaction": "numeric",
+        "decimals": 3
+      },
+      "hints": [
+        "Identify the quantities and the relationship that matches the question.",
+        "Substitute the generated values, solve, and check the result in context."
+      ],
+      "workedSolution": "Substitute the generated values into the stated relationship and evaluate. The answer key is generated from the versioned family and seed.",
+      "assessment": {
+        "framework": "ACT",
+        "section": "act-math",
+        "domain": "geometry",
+        "skillId": "distance-between-coordinate-points",
+        "frameworkVersion": "enhanced-2025"
+      },
+      "qaReference": "Math.sqrt((x2-x1)**2+(y2-y1)**2)",
+      "reviewStatus": "generated"
     }
   ],
   "batchId": "math-procedural-families-v1",

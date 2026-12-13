@@ -14,7 +14,7 @@ describe("assessment bank batch pipeline", () => {
     const validate = new Ajv2020({ allErrors: true, strict: false, validateFormats: false }).compile(proceduralFamilySchema);
     const batch = JSON.parse(readFileSync(new URL("../../../assessment-bank/candidates/math-procedural-families-v1.json", import.meta.url), "utf8"));
     expect(validate(batch), JSON.stringify(validate.errors)).toBe(true);
-    expect(batch.families).toHaveLength(22);
+    expect(batch.families).toHaveLength(34);
     expect(batch.families.every(family => family.reviewStatus === "generated")).toBe(true);
   });
 
@@ -47,6 +47,6 @@ describe("assessment bank batch pipeline", () => {
 
   it("reports candidate drafts separately from the public inventory", () => {
     const result = JSON.parse(execFileSync(process.execPath, [script.pathname, "report"], { encoding: "utf8" }));
-    expect(result).toMatchObject({ publishedFixedQuestions: 24, candidateBatches: 1, candidateDraftQuestions: 20, candidateActWritingPrompts: 20, candidateProceduralFamilyBatches: 1, candidateProceduralFamilies: 22, candidateUnreviewedProceduralFamilies: 22, candidateProceduralInstancesUnderTest: 22000 });
+    expect(result).toMatchObject({ publishedFixedQuestions: 24, candidateBatches: 1, candidateDraftQuestions: 20, candidateActWritingPrompts: 20, candidateProceduralFamilyBatches: 1, candidateProceduralFamilies: 34, candidateUnreviewedProceduralFamilies: 34, candidateProceduralInstancesUnderTest: 34000 });
   });
 });

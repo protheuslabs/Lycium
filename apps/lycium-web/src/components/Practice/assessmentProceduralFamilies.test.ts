@@ -27,6 +27,18 @@ const independentlySolve: Record<string, (values: Values) => number> = {
   "act-cylinder-volume": values => Math.PI * n(values, "radius") ** 2 * n(values, "height"),
   "act-missing-pythagorean-leg": values => Math.sqrt(n(values, "hypotenuse") ** 2 - n(values, "leg") ** 2),
   "act-consecutive-integers-sum": values => n(values, "sum") / 3,
+  "sat-absolute-value-distance": values => n(values, "center") + n(values, "radius"),
+  "sat-travel-time-from-rate": values => n(values, "distance") / n(values, "speed"),
+  "sat-compound-interest-balance": values => n(values, "principal") * (1 + n(values, "annualRatePercent") / 100) ** n(values, "years"),
+  "sat-rectangular-prism-surface-area": values => 2 * (n(values, "length") * n(values, "width") + n(values, "length") * n(values, "height") + n(values, "width") * n(values, "height")),
+  "sat-cone-volume": values => Math.PI * n(values, "radius") ** 2 * n(values, "height") / 3,
+  "sat-weighted-course-average": values => (n(values, "firstScore") * n(values, "firstCredits") + n(values, "secondScore") * n(values, "secondCredits")) / (n(values, "firstCredits") + n(values, "secondCredits")),
+  "act-complement-probability": values => n(values, "otherCount") / (n(values, "targetCount") + n(values, "otherCount")),
+  "act-combined-work-rate": values => 1 / (1 / n(values, "firstHours") + 1 / n(values, "secondHours")),
+  "act-smaller-quadratic-root": values => Math.min(n(values, "smallerRoot"), n(values, "largerRoot")),
+  "act-weighted-test-average": values => (n(values, "quizAverage") * n(values, "quizCount") + n(values, "examScore") * n(values, "examWeight")) / (n(values, "quizCount") + n(values, "examWeight")),
+  "act-supplementary-angle": values => 180 - n(values, "angle"),
+  "act-coordinate-distance": values => Math.sqrt((n(values, "x2") - n(values, "x1")) ** 2 + (n(values, "y2") - n(values, "y1")) ** 2),
 };
 function n(values: Values, key: string) { return Number(values[key]); }
 

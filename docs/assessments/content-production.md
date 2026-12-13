@@ -35,7 +35,7 @@ The initial JSON migration preserves the prior public sampler without upgrading 
 
 The candidate file `assessment-bank/candidates/act-writing-prompts-v1.json` contains 20 original ACT Writing prompt drafts with shared rubric guidance. They remain `draft` with `generated` review status and are not included in the public manifest or learner interface.
 
-The candidate file `assessment-bank/candidates/math-procedural-families-v1.json` contains 22 SAT/ACT aligned numeric families adapted to Lycium's existing version 4 Practice Engine definitions and seeded conversion generator. The assessment test independently solves 1,000 deterministic seeds per family (22,000 total) and checks stable generation, rendered prompts, numeric grading keys, and framework metadata. These are candidate-generator checks, not published or independently editorial-approved families; the public manifest continues to count zero validated assessment instances. Run the focused test with:
+The candidate file `assessment-bank/candidates/math-procedural-families-v1.json` contains 34 SAT/ACT aligned numeric families adapted to Lycium's existing version 4 Practice Engine definitions and seeded conversion generator. The assessment test independently solves 1,000 deterministic seeds per family (34,000 total) and checks stable generation, rendered prompts, numeric grading keys, and framework metadata. These are candidate-generator checks, not published or independently editorial-approved families; the public manifest continues to count zero validated assessment instances. Run the focused test with:
 
 ```sh
 corepack pnpm --filter @lycium/web exec vitest run src/components/Practice/assessmentProceduralFamilies.test.ts
