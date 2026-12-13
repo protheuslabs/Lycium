@@ -3,28 +3,162 @@
   "$id": "https://protheuslabs.github.io/Lycium/schemas/lycium-integrity-event-v1.schema.json",
   "title": "Lycium Integrity Event V1",
   "description": "An observation record with provenance and review state; an event is not a misconduct finding.",
-  "type": "object", "additionalProperties": false,
-  "required": ["format", "version", "id", "attemptId", "administrationId", "policyId", "policyRevision", "eventType", "observedAt", "source", "assessmentImpact", "reviewStatus"],
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "version",
+    "id",
+    "attemptId",
+    "administrationId",
+    "policyId",
+    "policyRevision",
+    "eventType",
+    "observedAt",
+    "source",
+    "assessmentImpact",
+    "reviewStatus"
+  ],
   "properties": {
-    "format": { "const": "lycium-integrity-event" },
-    "version": { "const": 1 },
-    "id": { "type": "string", "minLength": 1 },
-    "attemptId": { "type": "string", "minLength": 1 },
-    "administrationId": { "type": "string", "minLength": 1 },
-    "policyId": { "type": "string", "minLength": 1 },
-    "policyRevision": { "type": "integer", "minimum": 1 },
-    "eventType": { "enum": ["visibility-hidden", "visibility-restored", "fullscreen-exited", "secure-browser-unavailable", "connection-lost", "manual-observation"] },
-    "observedAt": { "type": "string", "format": "date-time" },
-    "source": { "enum": ["client-browser", "secure-browser", "proctor", "server"] },
-    "clientEventId": { "type": "string", "minLength": 1 },
-    "sequence": { "type": "integer", "minimum": 0 },
-    "details": { "type": "object", "additionalProperties": { "type": ["string", "number", "boolean", "null"] } },
-    "assessmentImpact": { "enum": ["none", "warning-shown", "attempt-paused", "attempt-terminated"] },
-    "reviewStatus": { "enum": ["unreviewed", "dismissed", "confirmed", "needs-follow-up"] },
-    "reviewerId": { "type": "string", "minLength": 1 },
-    "reviewedAt": { "type": "string", "format": "date-time" }
+    "format": {
+      "const": "lycium-integrity-event"
+    },
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "attemptId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "administrationId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "policyId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "policyRevision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "eventType": {
+      "enum": [
+        "visibility-hidden",
+        "visibility-restored",
+        "focus-lost",
+        "focus-restored",
+        "fullscreen-exited",
+        "page-reloaded",
+        "navigation-attempt",
+        "clipboard-used",
+        "connection-lost",
+        "connection-restored",
+        "inactivity-detected",
+        "inactivity-ended",
+        "camera-interrupted",
+        "camera-restored",
+        "microphone-interrupted",
+        "microphone-restored",
+        "screen-sharing-interrupted",
+        "screen-sharing-restored",
+        "secure-browser-unavailable",
+        "manual-observation",
+        "proctor-observation"
+      ]
+    },
+    "observedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source": {
+      "enum": [
+        "client-browser",
+        "secure-browser",
+        "proctor",
+        "server"
+      ]
+    },
+    "clientEventId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "details": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    },
+    "assessmentImpact": {
+      "enum": [
+        "none",
+        "warning-shown",
+        "attempt-paused",
+        "attempt-terminated"
+      ]
+    },
+    "reviewStatus": {
+      "enum": [
+        "unreviewed",
+        "dismissed",
+        "confirmed",
+        "needs-follow-up"
+      ]
+    },
+    "reviewerId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reviewedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "durationMilliseconds": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "studentNotified": {
+      "type": "boolean"
+    },
+    "humanReviewRequired": {
+      "type": "boolean"
+    }
   },
   "allOf": [
-    { "if": { "properties": { "reviewStatus": { "enum": ["dismissed", "confirmed", "needs-follow-up"] } }, "required": ["reviewStatus"] }, "then": { "required": ["reviewerId", "reviewedAt"] } }
+    {
+      "if": {
+        "properties": {
+          "reviewStatus": {
+            "enum": [
+              "dismissed",
+              "confirmed",
+              "needs-follow-up"
+            ]
+          }
+        },
+        "required": [
+          "reviewStatus"
+        ]
+      },
+      "then": {
+        "required": [
+          "reviewerId",
+          "reviewedAt"
+        ]
+      }
+    }
   ]
 }

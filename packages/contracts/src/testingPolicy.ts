@@ -68,8 +68,8 @@ export type LyciumAssessmentAdministrationV1 = {
   accommodationOverrides?: string[];
 };
 
-export type LyciumIntegrityEventType = "visibility-hidden" | "visibility-restored" | "fullscreen-exited" | "secure-browser-unavailable" | "connection-lost" | "manual-observation";
-export type LyciumIntegrityPolicyEventType = LyciumIntegrityEventType | "focus-lost" | "navigation-attempt" | "clipboard-used" | "inactivity-detected" | "camera-interrupted" | "microphone-interrupted" | "screen-sharing-interrupted" | "proctor-observation";
+export type LyciumIntegrityEventType = "visibility-hidden" | "visibility-restored" | "focus-lost" | "focus-restored" | "fullscreen-exited" | "page-reloaded" | "navigation-attempt" | "clipboard-used" | "connection-lost" | "connection-restored" | "inactivity-detected" | "inactivity-ended" | "camera-interrupted" | "camera-restored" | "microphone-interrupted" | "microphone-restored" | "screen-sharing-interrupted" | "screen-sharing-restored" | "secure-browser-unavailable" | "manual-observation" | "proctor-observation";
+export type LyciumIntegrityPolicyEventType = LyciumIntegrityEventType;
 export type LyciumIntegrityPolicyAction = "record-only" | "display-warning" | "request-correction" | "notify-proctor" | "pause-attempt" | "request-human-review";
 
 export type LyciumIntegrityEventV1 = {
@@ -82,7 +82,10 @@ export type LyciumIntegrityEventV1 = {
   policyRevision: number;
   eventType: LyciumIntegrityEventType;
   observedAt: string;
+  durationMilliseconds?: number;
   source: "client-browser" | "secure-browser" | "proctor" | "server";
+  studentNotified?: boolean;
+  humanReviewRequired?: boolean;
   clientEventId?: string;
   sequence?: number;
   details?: Record<string, string | number | boolean | null>;

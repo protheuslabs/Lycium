@@ -369,8 +369,10 @@ corepack pnpm --filter @lycium/contracts docs:schemas:check
 | `attemptId` | string | required |
 | `clientEventId` | string | optional |
 | `details` | object | optional |
-| `eventType` | enum(visibility-hidden, visibility-restored, fullscreen-exited, secure-browser-unavailable, connection-lost, manual-observation) | required |
+| `durationMilliseconds` | integer | optional |
+| `eventType` | enum(visibility-hidden, visibility-restored, focus-lost, focus-restored, fullscreen-exited, page-reloaded, navigation-attempt, clipboard-used, connection-lost, connection-restored, inactivity-detected, inactivity-ended, camera-interrupted, camera-restored, microphone-interrupted, microphone-restored, screen-sharing-interrupted, screen-sharing-restored, secure-browser-unavailable, manual-observation, proctor-observation) | required |
 | `format` | unspecified | required |
+| `humanReviewRequired` | boolean | optional |
 | `id` | string | required |
 | `observedAt` | string | required |
 | `policyId` | string | required |
@@ -380,6 +382,7 @@ corepack pnpm --filter @lycium/contracts docs:schemas:check
 | `reviewStatus` | enum(unreviewed, dismissed, confirmed, needs-follow-up) | required |
 | `sequence` | integer | optional |
 | `source` | enum(client-browser, secure-browser, proctor, server) | required |
+| `studentNotified` | boolean | optional |
 | `version` | unspecified | required |
 
 ## Lycium Program

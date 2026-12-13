@@ -61,8 +61,9 @@ describe("versioned testing policy and integrity contracts", () => {
   });
 
   it("models observation and human review separately from misconduct findings", () => {
-    const event: LyciumIntegrityEventV1 = { format: "lycium-integrity-event", version: 1, id: "event-1", attemptId: "attempt-1", administrationId: "admin-1", policyId: "simulation", policyRevision: 3, eventType: "visibility-hidden", observedAt: "2026-12-12T12:05:00Z", source: "client-browser", assessmentImpact: "none", reviewStatus: "unreviewed" };
+    const event: LyciumIntegrityEventV1 = { format: "lycium-integrity-event", version: 1, id: "event-1", attemptId: "attempt-1", administrationId: "admin-1", policyId: "simulation", policyRevision: 3, eventType: "camera-interrupted", observedAt: "2026-12-12T12:05:00Z", durationMilliseconds: 2500, source: "client-browser", studentNotified: true, humanReviewRequired: false, assessmentImpact: "none", reviewStatus: "unreviewed" };
     expect(eventValidator(event), JSON.stringify(eventValidator.errors)).toBe(true);
     expect(eventValidator({ ...event, reviewStatus: "confirmed" })).toBe(false);
+    expect(eventValidator({ ...event, durationMilliseconds: -1 })).toBe(false);
   });
 });
