@@ -4,6 +4,8 @@ Updated: 2026-12-09
 
 **Before implementing any new tool capability, check this catalog and [the Mini-SaaS shared capability registry](mini-saas-product-initiative.md#shared-capability-registry) so tools compose existing browser-native primitives rather than duplicating audio, PDF, ASR, data, or handoff stacks.**
 
+Follow the [open-source-first policy](open-source-first-development.md) when adopting or developing shared infrastructure. Register each adoption or justified extraction here so later agents can discover and verify it.
+
 Substantial shared primitives must remain:
 - **UI-independent** (no React imports; reusable by multiple utilities, Studios, and agents).
 - **Independently tested** (deterministic unit tests under `apps/lycium-web/src/`).
