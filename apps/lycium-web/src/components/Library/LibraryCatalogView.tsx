@@ -1,6 +1,7 @@
 "use client";
 
 import { LibraryCatalogNavigation } from "./LibraryCatalogNavigation";
+import { LibraryCoverArtwork } from "./LibraryCoverArtwork";
 
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Bookmark, BookOpen, ExternalLink, Heart, Info, LayoutGrid, List, Search, Trash2 } from "lucide-react";
@@ -257,16 +258,13 @@ export function LibraryCatalogView({
                   <article className="library-reading-progress-card" key={`${book.id}:${bookEdition.id}`}>
                     <div className="library-reading-progress-top">
                       <button type="button" className="library-reading-progress-open" aria-label={`Continue reading ${book.title}`} onClick={() => onOpenPublication(book, bookEdition)}>
-                        {cover ? (
-                          <img
-                            src={libraryAssetUrl(cover.path)}
-                            alt=""
-                            loading="lazy"
-                            style={{ width: 42, aspectRatio: "2 / 3", objectFit: "cover", flex: "0 0 auto", borderRadius: 3 }}
-                          />
-                        ) : (
-                          <BookOpen size={18} />
-                        )}
+                        <LibraryCoverArtwork
+                          className="library-reading-progress-cover"
+                          assetPath={cover?.path}
+                          title={book.title}
+                          author={authorLine || book.publisher}
+                          subject={book.subjects[0]}
+                        />
                         <span><strong>{book.title}</strong><small>{authorLine || book.subjects[0] || "Open textbook"}</small></span>
                         <ArrowRight size={16} />
                       </button>

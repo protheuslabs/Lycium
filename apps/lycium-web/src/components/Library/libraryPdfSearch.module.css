@@ -56,8 +56,6 @@
   box-shadow: 0 0 0 1px rgb(189 134 0 / 24%);
 }
 
-:global(.library-pdf-viewer) { position: relative; }
-
 .outlinePanel {
   position: absolute;
   z-index: 8;

@@ -1,8 +1,8 @@
 import { ArrowRight } from "lucide-react";
 import type { LibraryContentNode } from "@lycium/contracts";
 import { resolveEditionDocumentSource } from "./documentSourceResolver";
-import { libraryAssetUrl } from "./libraryRepository";
 import { buildLibraryDiscoverShelves } from "./libraryCatalogShelves";
+import { LibraryCoverArtwork } from "./LibraryCoverArtwork";
 
 type Props = {
   publications: Parameters<typeof buildLibraryDiscoverShelves>[0];
@@ -31,13 +31,6 @@ export function LibraryDiscoverShelves({ publications, editionsByPublication, on
                 ? edition.assets.find((asset) => asset.id === publication.coverAssetId)
                 : undefined;
               const subject = publication.subjects[0] ?? "Lycium Library";
-              const tone = /chemistry/i.test(subject)
-                ? "tone-chemistry"
-                : /education|library science/i.test(subject)
-                  ? "tone-education"
-                  : /mathematics/i.test(subject)
-                    ? "tone-mathematics"
-                    : "tone-reference";
               const authors = publication.authors.length > 2
                 ? `${publication.authors.slice(0, 2).join(", ")} et al.`
                 : publication.authors.join(", ");
@@ -52,15 +45,13 @@ export function LibraryDiscoverShelves({ publications, editionsByPublication, on
                     onClick={() => onOpenPublication(publication, edition)}
                     aria-label={`Open ${publication.title}${authors ? `, by ${authors}` : ""}`}
                   >
-                    <div className={`library-book-cover library-discover-cover ${cover ? "has-cover-image" : `is-fallback ${tone}`}`}>
-                      {cover ? <img src={libraryAssetUrl(cover.path)} alt="" loading="lazy" /> : (
-                        <>
-                          <span className="library-cover-subject">{subject}</span>
-                          <strong className="library-cover-title">{publication.title}</strong>
-                          <small>{authors || publication.publisher}</small>
-                        </>
-                      )}
-                    </div>
+                    <LibraryCoverArtwork
+                      className="library-discover-cover"
+                      assetPath={cover?.path}
+                      title={publication.title}
+                      author={authors || publication.publisher}
+                      subject={subject}
+                    />
                     <strong className="library-discover-book-title">{publication.title}</strong>
                     <span className="library-discover-book-author">{authors || publication.publisher}</span>
                     <span className="library-discover-availability">{availability}</span>
