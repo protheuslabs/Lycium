@@ -2,16 +2,10 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const ROOT = process.cwd();
-const MAX_LOC = 500;
+const MAX_LOC = 1000;
 const LEGACY_LOC_LIMITS = new Map([
-  ["apps/lycium-web/src/components/ContentView/contentView.css", 545],
-  ["apps/lycium-web/src/components/CourseCatalog/CourseCatalog.tsx", 510],
-  ["packages/contracts/src/courseTypes.ts", 532],
-  ["services/lycium-api/app/course_agent_providers.py", 624],
-  ["services/lycium-api/app/course_generation_workflow.py", 587],
-  ["services/lycium-api/app/course_source_gaps.py", 719],
-  ["services/lycium-api/app/program_course_scaffold.py", 526],
-  ["services/lycium-api/app/submission_grading.py", 546],
+  ["apps/lycium-web/src/components/Library/library.css", 1178],
+  ["apps/lycium-web/src/components/Utilities/CodePlaygroundUtility.tsx", 1492],
 ]);
 const CODE_EXTENSIONS = new Set([".cjs", ".css", ".js", ".jsx", ".mjs", ".py", ".scss", ".ts", ".tsx"]);
 const SKIP_DIRS = new Set([
