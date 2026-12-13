@@ -4,6 +4,25 @@ One compact file per registered tool. Registry identity, route, classification, 
 
 Use the [software discovery source registry](../../software-discovery-sources.md) for ongoing product, competitor, library, model, and open-source research. Add actionable, dated references to the relevant tool file under **External references**; label the reference role (competitor, user evidence, technical implementation, standards/data), record what was verified and what remains uncertain, and link to the primary source used to confirm claims or licenses. For a proposed product, maintain the same evidence in its `TOOL-###` spec. Do not treat a directory listing as proof of product claims, free access, or reuse rights.
 
+## Open-Source Implementations
+
+Add this dedicated section to the existing tool metadata or `TOOL-###` spec **before choosing an implementation for every new tool or substantive improvement**. Search maintained open-source applications and libraries for the exact capability; do not limit the search to packages or to projects already known as competitors. Keep UX and competitive references under **External references**. An open-source entry should inform a decision, not merely increase a reference count.
+
+Use one compact entry per credible candidate:
+
+| Field | What to record |
+|---|---|
+| Scope and review | Capability or gap, review date, upstream repository URL, and reviewed release/tag **and/or** exact commit. |
+| Reusable source | Revision-pinned links to the relevant source files, modules/components, algorithms, and tests; describe what can be reused and what is still missing. |
+| License and obligations | Link the actual repository license at that revision and any relevant dependency or file-specific licenses. Note commercial use, modification, redistribution, notices, attribution, and source-disclosure obligations as applicable. Mark unresolved rights `UNVERIFIED`; do not copy, vendor, depend on, or fork the code until resolved. |
+| Fit and opportunity | Maintenance and security evidence, coverage by upstream tests, browser/runtime and deployment compatibility, integration path, constraints, and likely Lycium benefit. |
+| Reuse mode and decision | Label `direct dependency integration`, `selective source-code reuse`, `application fork`, or `reference only`. State whether it is proposed, adopted, rejected, or deferred; why it won or lost against existing Lycium code and other candidates; and the next verification or implementation step. |
+| Adoption and upkeep | For adopted code, link the Lycium destination, integration tests, and any shared primitive entry. For copied or forked code, pin the upstream revision, record the imported paths and local modifications, link retained notices and licenses, and name who tracks upstream releases, patches, and security advisories and how updates are applied. |
+
+Prefer mature, legally reusable, tested code over equivalent new code. If a licensed, self-contained slice is a better fit than importing the entire dependency, copy and adapt only that slice. Preserve required copyright notices, license files, attribution, and upstream provenance in the distribution and alongside the adopted code as applicable. Register adopted infrastructure in the [shared primitive catalog](../../shared-primitives.md) when it has plausible use beyond the originating tool.
+
+Apply this retroactively during the normal tool rotation. Backfill a tool's record as it comes up; revisit inadequate or unnecessarily limited implementations for evidence-backed replacements, but do not rebuild working tools just to fill the section. Reuse recent evidence when the scope and upstream version still match. If no credible candidate fits, record what you checked, the disqualifying constraint, and why keeping or building the local implementation is preferable. See the [repository-wide open-source-first policy](../../open-source-first-development.md).
+
 ## Daily rotation record
 
 Use the live Studio and Utility registries for eligibility and each tool's metadata as the persistent record. The latest dated substantive review and successfully merged user-facing improvement are separate rotation signals. Keep previous history; if a date or count cannot be reconstructed from dated metadata or commit history, mark it unknown rather than inventing it. Drafts and pending checks do not reset the successful-improvement date. Keep reprioritization, verification limits, and the next candidate in the tool's own file.
