@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, LayoutGrid, Search } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, LayoutGrid, Search } from "lucide-react";
 import Link from "next/link";
 import CatalogFooter from "../CatalogFooter/CatalogFooter";
 import { TOOL_REGISTRY, type ToolClassification } from "./toolRegistry";
@@ -11,13 +11,14 @@ import ToolPreview from "./ToolPreview";
 
 type CategoryFilter = "all" | ToolCategoryId;
 type ListingFilter = "all" | ToolClassification;
-const FEATURED_STUDIO_IDS = ["orvane", "molecule", "periodic-table"];
+const FEATURED_APPLICATION_IDS = ["orvane", "molecule", "periodic-table", "code-playground", "text-to-speech-reader"];
 
 export default function ToolsPage() {
   const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>("all");
   const [classification, setClassification] = useState<ListingFilter>("all");
   const [query, setQuery] = useState("");
   const [catalogView, setCatalogView] = useState<"public" | "experimental" | "development">("public");
+  const featuredCarouselRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -46,7 +47,7 @@ export default function ToolsPage() {
     return matchesCategory && matchesType && matchesQuery;
   }), [catalogEntries, classification, normalizedQuery, searchEntries, selectedCategory]);
 
-  const visibleFeatured = FEATURED_STUDIO_IDS
+  const visibleFeatured = FEATURED_APPLICATION_IDS
     .map(id => catalogEntries.find(item => item.id === id))
     .filter((item): item is (typeof TOOL_REGISTRY)[number] => Boolean(item && matches.some(match => match.id === item.id)));
 
@@ -55,6 +56,12 @@ export default function ToolsPage() {
     name: group.label,
     tools: matches.filter(item => resolveToolCategory(item.id, item.subject, item.name, item.description) === group.id),
   })).filter(group => group.tools.length > 0);
+
+  const scrollFeatured = (direction: -1 | 1) => {
+    const carousel = featuredCarouselRef.current;
+    if (!carousel) return;
+    carousel.scrollBy({ left: direction * carousel.clientWidth * 0.8, behavior: "smooth" });
+  };
 
   return (
     <div className="learner-page-shell">
@@ -124,10 +131,16 @@ export default function ToolsPage() {
 
               {visibleFeatured.length > 0 && classification !== "utility" && selectedCategory === "all" && !normalizedQuery && (
                 <section className="tools-featured-section" aria-labelledby="tools-featured-title">
-                  <div className="tools-section-heading"><h2 id="tools-featured-title">Featured applications</h2></div>
-                  <div className="tools-featured-grid">
-                    {visibleFeatured.map(item => (
-                      <Link href={item.route} className={`tools-featured-card${item.id === "orvane" ? " is-spotlight" : ""}`} key={item.id}>
+                  <div className="tools-section-heading tools-featured-heading">
+                    <h2 id="tools-featured-title">Featured applications</h2>
+                    <div className="tools-carousel-controls" role="group" aria-label="Featured application controls">
+                      <button type="button" aria-label="Previous featured applications" onClick={() => scrollFeatured(-1)}><ArrowLeft size={16} aria-hidden="true" /></button>
+                      <button type="button" aria-label="Next featured applications" onClick={() => scrollFeatured(1)}><ArrowRight size={16} aria-hidden="true" /></button>
+                    </div>
+                  </div>
+                  <div className="tools-featured-track" role="region" aria-roledescription="carousel" aria-label="Featured applications" ref={featuredCarouselRef} tabIndex={0}>
+                    {visibleFeatured.map((item, index) => (
+                      <Link href={item.route} className={`tools-featured-card${item.id === "orvane" ? " is-spotlight" : ""}`} key={item.id} aria-roledescription="slide" aria-label={`${index + 1} of ${visibleFeatured.length}: ${item.name}`}>
                         <ToolPreview id={item.id} />
                         <div className="tools-featured-copy">
                           <h3>{item.name}</h3>
