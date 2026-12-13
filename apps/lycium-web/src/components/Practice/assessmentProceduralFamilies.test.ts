@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import candidateBatch from "../../../../../assessment-bank/candidates/math-procedural-families-v1.json";
 import candidateBatchV2 from "../../../../../assessment-bank/candidates/math-procedural-families-v2.json";
+import candidateBatchV3 from "../../../../../assessment-bank/candidates/math-procedural-families-v3.json";
 import { compileProblemType } from "./problemAuthoring";
 import { generateConversionProblem } from "./conversionRuntime";
 
@@ -62,6 +63,26 @@ const independentlySolve: Record<string, (values: Values) => number> = {
   "act-circle-sector-arc-length": values => n(values, "angle") * 2 * Math.PI * n(values, "radius") / 360,
   "act-probability-two-favorable-draws": values => n(values, "favorable") * (n(values, "favorable") - 1) / ((n(values, "favorable") + n(values, "other")) * (n(values, "favorable") + n(values, "other") - 1)),
   "act-average-speed-two-leg-journey": values => 60 * (n(values, "firstMiles") + n(values, "secondMiles")) / (n(values, "firstMinutes") + n(values, "secondMinutes")),
+  "sat-area-parallelogram": values => n(values, "base") * n(values, "height"),
+  "sat-mean-after-added-score": values => (n(values, "count") * n(values, "mean") + n(values, "newScore")) / (n(values, "count") + 1),
+  "sat-kilometers-to-meters": values => n(values, "kilometers") * 1000,
+  "sat-sequential-discount-and-tax": values => n(values, "price") * (100 - n(values, "discount")) * (100 + n(values, "taxRate")) / 10000,
+  "sat-survey-response-percent": values => n(values, "positiveResponses") * 100 / n(values, "validResponses"),
+  "sat-independent-event-probability": values => n(values, "eventAFavorable") / n(values, "eventATotal") * n(values, "eventBFavorable") / n(values, "eventBTotal"),
+  "sat-two-line-system-y-coordinate": values => n(values, "slopeOne") * (n(values, "interceptTwo") - n(values, "interceptOne")) / (n(values, "slopeOne") - n(values, "slopeTwo")) + n(values, "interceptOne"),
+  "sat-distribute-and-evaluate-linear-terms": values => n(values, "coefficientOne") * n(values, "input") + n(values, "coefficientTwo") * n(values, "input") + n(values, "constant"),
+  "act-regular-polygon-interior-angle": values => (n(values, "sideCount") - 2) * 180 / n(values, "sideCount"),
+  "act-median-four-ordered-values": values => n(values, "first") + n(values, "gapOne") + n(values, "gapTwo") / 2,
+  "act-sum-consecutive-integers": values => n(values, "termCount") * (2 * n(values, "firstInteger") + n(values, "termCount") - 1) / 2,
+  "act-sector-area": values => n(values, "angle") * Math.PI * n(values, "radius") ** 2 / 360,
+  "act-density-from-mass-and-volume": values => n(values, "mass") / n(values, "volume"),
+  "act-average-of-consecutive-data": values => (n(values, "count") * n(values, "mean") - n(values, "oldValue") + n(values, "newValue")) / n(values, "count"),
+  "act-markup-price": values => n(values, "cost") * (100 + n(values, "markup")) / 100,
+  "act-concentration-change-rate": values => n(values, "change") / n(values, "minutes"),
+  "act-area-after-scale-factor": values => n(values, "originalArea") * n(values, "scaleFactor") ** 2,
+  "act-solve-linear-equation-from-sum": values => (n(values, "rightSide") - n(values, "constant")) / n(values, "coefficient"),
+  "act-two-stage-unit-price": values => n(values, "totalCost") / n(values, "itemCount"),
+  "act-mean-after-adding-group": values => (n(values, "countA") * n(values, "meanA") + n(values, "countB") * n(values, "meanB")) / (n(values, "countA") + n(values, "countB")),
 };
 function n(values: Values, key: string) { return Number(values[key]); }
 
@@ -69,7 +90,7 @@ describe("assessment procedural family candidates", () => {
   it("generates and independently checks 10,000+ deterministic SAT/ACT instances", () => {
     const ids = new Set<string>();
     let validatedInstances = 0;
-    for (const definition of [...candidateBatch.families, ...candidateBatchV2.families]) {
+    for (const definition of [...candidateBatch.families, ...candidateBatchV2.families, ...candidateBatchV3.families]) {
       expect(ids.has(definition.id)).toBe(false);
       ids.add(definition.id);
       expect(definition.assessment.framework).toMatch(/^(SAT|ACT)$/);
@@ -93,8 +114,8 @@ describe("assessment procedural family candidates", () => {
         validatedInstances += 1;
       }
     }
-    expect(ids.size).toBe(candidateBatch.families.length + candidateBatchV2.families.length);
-    expect(validatedInstances).toBe(candidateBatch.families.length * candidateBatch.qaInstancesPerFamily + candidateBatchV2.families.length * candidateBatchV2.qaInstancesPerFamily);
+    expect(ids.size).toBe(candidateBatch.families.length + candidateBatchV2.families.length + candidateBatchV3.families.length);
+    expect(validatedInstances).toBe(candidateBatch.families.length * candidateBatch.qaInstancesPerFamily + candidateBatchV2.families.length * candidateBatchV2.qaInstancesPerFamily + candidateBatchV3.families.length * candidateBatchV3.qaInstancesPerFamily);
     expect(validatedInstances).toBeGreaterThanOrEqual(10_000);
   }, 30_000);
 });
