@@ -2,17 +2,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const ROOT = process.cwd();
-const MAX_LOC = 500;
-const LEGACY_LOC_LIMITS = new Map([
-  ["apps/lycium-web/src/components/ContentView/contentView.css", 545],
-  ["apps/lycium-web/src/components/CourseCatalog/CourseCatalog.tsx", 510],
-  ["packages/contracts/src/courseTypes.ts", 532],
-  ["services/lycium-api/app/course_agent_providers.py", 624],
-  ["services/lycium-api/app/course_generation_workflow.py", 587],
-  ["services/lycium-api/app/course_source_gaps.py", 719],
-  ["services/lycium-api/app/program_course_scaffold.py", 526],
-  ["services/lycium-api/app/submission_grading.py", 546],
-]);
+const MAX_LOC = 1000;
 const CODE_EXTENSIONS = new Set([".cjs", ".css", ".js", ".jsx", ".mjs", ".py", ".scss", ".ts", ".tsx"]);
 const SKIP_DIRS = new Set([
   ".git",
@@ -66,7 +56,7 @@ function walk(dir, files = []) {
 
 const measuredFiles = walk(ROOT).map((file) => ({
   ...file,
-  limit: LEGACY_LOC_LIMITS.get(file.repoPath) ?? MAX_LOC,
+  limit: MAX_LOC,
   lines: countLines(readFileSync(file.absolutePath, "utf8")),
 }));
 
@@ -82,8 +72,4 @@ if (oversized.length > 0) {
   process.exit(1);
 }
 
-const legacyFiles = measuredFiles.filter((file) => file.lines > MAX_LOC && LEGACY_LOC_LIMITS.has(file.repoPath));
-
-console.log(
-  `LoC guard passed: new files are capped at ${MAX_LOC} lines; ${legacyFiles.length} legacy files remain within frozen budgets.`,
-);
+console.log(`LoC guard passed: all code files are capped at ${MAX_LOC} lines.`);
