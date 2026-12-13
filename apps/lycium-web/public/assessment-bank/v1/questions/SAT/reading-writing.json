@@ -312,6 +312,156 @@
     {
       "format": "lycium-assessment-question",
       "version": 1,
+      "id": "sat-rw-005",
+      "revision": 1,
+      "familyId": "sat-rw-005-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "expression-of-ideas",
+      "skillId": "transitions-additive-relationships",
+      "learningObjectives": [
+        "transitions additive relationships"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Researchers used the same sound meter at each station. ___ they repeated every measurement at the same time of day.",
+        "options": [
+          {
+            "id": "sat-rw-005@1:option-1",
+            "text": "In addition,"
+          },
+          {
+            "id": "sat-rw-005@1:option-2",
+            "text": "Consequently,"
+          },
+          {
+            "id": "sat-rw-005@1:option-3",
+            "text": "Meanwhile,"
+          },
+          {
+            "id": "sat-rw-005@1:option-4",
+            "text": "Instead,"
+          }
+        ],
+        "answerOptionId": "sat-rw-005@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-005@1:option-2",
+            "rationale": "The second procedure is another independent method, not a result caused by using the same meter."
+          },
+          {
+            "optionId": "sat-rw-005@1:option-3",
+            "rationale": "The sentences describe methods in the same study, not simultaneous independent events."
+          },
+          {
+            "optionId": "sat-rw-005@1:option-4",
+            "rationale": "The second procedure supplements rather than replaces using the same meter."
+          }
+        ]
+      },
+      "solution": "“In addition” signals that repeating measurements at the same time of day is another procedure used alongside the same sound meter.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original candidate. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "sat-act-coverage-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-006",
+      "revision": 1,
+      "familyId": "sat-rw-006-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "standard-english-conventions",
+      "skillId": "subject-verb-agreement-with-neither-nor",
+      "learningObjectives": [
+        "subject verb agreement with neither nor"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Neither the printed maps nor the online guide ___ the temporary trail closure.",
+        "options": [
+          {
+            "id": "sat-rw-006@1:option-1",
+            "text": "mention"
+          },
+          {
+            "id": "sat-rw-006@1:option-2",
+            "text": "mentions"
+          },
+          {
+            "id": "sat-rw-006@1:option-3",
+            "text": "mentioning"
+          },
+          {
+            "id": "sat-rw-006@1:option-4",
+            "text": "have mentioned"
+          }
+        ],
+        "answerOptionId": "sat-rw-006@1:option-2",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-006@1:option-1",
+            "rationale": "The verb form does not agree with the nearer singular subject “guide.”"
+          },
+          {
+            "optionId": "sat-rw-006@1:option-3",
+            "rationale": "A participle cannot serve as the sentence’s finite verb here."
+          },
+          {
+            "optionId": "sat-rw-006@1:option-4",
+            "rationale": "This plural present-perfect form does not agree with the nearer singular subject."
+          }
+        ]
+      },
+      "solution": "With “neither … nor,” the verb agrees with the nearer subject. “Guide” is singular, so the verb is “mentions.”",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original candidate. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "sat-act-coverage-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
       "id": "sat-rw-027",
       "revision": 1,
       "familyId": "sat-rw-027-family",

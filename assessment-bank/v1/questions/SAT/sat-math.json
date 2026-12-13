@@ -211,6 +211,306 @@
         "history": []
       },
       "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-005",
+      "revision": 1,
+      "familyId": "sat-math-005-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "algebra",
+      "skillId": "systems-of-linear-equations",
+      "learningObjectives": [
+        "systems of linear equations"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "The system 2x + 3y = 19 and x − y = 2 has solution (x, y). What is the value of x?",
+        "options": [
+          {
+            "id": "sat-math-005@1:option-1",
+            "text": "5"
+          },
+          {
+            "id": "sat-math-005@1:option-2",
+            "text": "3"
+          },
+          {
+            "id": "sat-math-005@1:option-3",
+            "text": "2"
+          },
+          {
+            "id": "sat-math-005@1:option-4",
+            "text": "7"
+          }
+        ],
+        "answerOptionId": "sat-math-005@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-005@1:option-2",
+            "rationale": "This is the value of y, not x."
+          },
+          {
+            "optionId": "sat-math-005@1:option-3",
+            "rationale": "This treats the difference x − y as the value of x."
+          },
+          {
+            "optionId": "sat-math-005@1:option-4",
+            "rationale": "This substitutes x = 2 instead of using the relationship x − y = 2."
+          }
+        ]
+      },
+      "solution": "From x − y = 2, x = y + 2. Substitute into the first equation: 2(y + 2) + 3y = 19, so 5y = 15 and y = 3. Therefore x = 5.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original candidate. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "sat-act-coverage-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-006",
+      "revision": 1,
+      "familyId": "sat-math-006-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "advanced-math",
+      "skillId": "quadratic-functions-axis-of-symmetry",
+      "learningObjectives": [
+        "quadratic functions axis of symmetry"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "For f(x) = x² − 8x + 11, what is the x-coordinate of the graph’s axis of symmetry?",
+        "options": [
+          {
+            "id": "sat-math-006@1:option-1",
+            "text": "4"
+          },
+          {
+            "id": "sat-math-006@1:option-2",
+            "text": "−4"
+          },
+          {
+            "id": "sat-math-006@1:option-3",
+            "text": "8"
+          },
+          {
+            "id": "sat-math-006@1:option-4",
+            "text": "11"
+          }
+        ],
+        "answerOptionId": "sat-math-006@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-006@1:option-2",
+            "rationale": "This uses b/2 rather than −b/(2a)."
+          },
+          {
+            "optionId": "sat-math-006@1:option-3",
+            "rationale": "This is the coefficient of x with its sign changed, but it must be divided by 2a."
+          },
+          {
+            "optionId": "sat-math-006@1:option-4",
+            "rationale": "This is the constant term and does not determine the axis by itself."
+          }
+        ]
+      },
+      "solution": "For ax² + bx + c, the axis of symmetry is x = −b/(2a). Here a = 1 and b = −8, so x = 8/2 = 4.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original candidate. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "sat-act-coverage-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-007",
+      "revision": 1,
+      "familyId": "sat-math-007-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "problem-solving-and-data-analysis",
+      "skillId": "sequential-percent-change",
+      "learningObjectives": [
+        "sequential percent change"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A jacket costs $80. Its price is reduced by 25%, and then 10% sales tax is applied to the reduced price. What is the total cost?",
+        "options": [
+          {
+            "id": "sat-math-007@1:option-1",
+            "text": "$66"
+          },
+          {
+            "id": "sat-math-007@1:option-2",
+            "text": "$60"
+          },
+          {
+            "id": "sat-math-007@1:option-3",
+            "text": "$70"
+          },
+          {
+            "id": "sat-math-007@1:option-4",
+            "text": "$68"
+          }
+        ],
+        "answerOptionId": "sat-math-007@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-007@1:option-2",
+            "rationale": "This is the discounted price before sales tax."
+          },
+          {
+            "optionId": "sat-math-007@1:option-3",
+            "rationale": "This adds $10 rather than calculating 10% of the reduced $60 price."
+          },
+          {
+            "optionId": "sat-math-007@1:option-4",
+            "rationale": "This calculates 10% of the original $80 and adds it to the discounted price."
+          }
+        ]
+      },
+      "solution": "A 25% reduction leaves 75% of $80: $60. Ten percent of $60 is $6, so the total is $66.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original candidate. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "sat-act-coverage-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-008",
+      "revision": 1,
+      "familyId": "sat-math-008-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "geometry-and-trigonometry",
+      "skillId": "right-triangle-side-lengths",
+      "learningObjectives": [
+        "right triangle side lengths"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A right triangle has legs of length 9 and 12. What is the length of its hypotenuse?",
+        "options": [
+          {
+            "id": "sat-math-008@1:option-1",
+            "text": "15"
+          },
+          {
+            "id": "sat-math-008@1:option-2",
+            "text": "21"
+          },
+          {
+            "id": "sat-math-008@1:option-3",
+            "text": "√63"
+          },
+          {
+            "id": "sat-math-008@1:option-4",
+            "text": "12"
+          }
+        ],
+        "answerOptionId": "sat-math-008@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-008@1:option-2",
+            "rationale": "Adding the leg lengths does not give the hypotenuse."
+          },
+          {
+            "optionId": "sat-math-008@1:option-3",
+            "rationale": "This subtracts the squared leg lengths instead of adding them."
+          },
+          {
+            "optionId": "sat-math-008@1:option-4",
+            "rationale": "This repeats the length of one leg."
+          }
+        ]
+      },
+      "solution": "By the Pythagorean theorem, c² = 9² + 12² = 81 + 144 = 225, so c = 15.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original candidate. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "sat-act-coverage-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
     }
   ],
   "stimuli": []

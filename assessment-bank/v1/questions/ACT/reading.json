@@ -255,6 +255,237 @@
       },
       "publicationStatus": "published",
       "stimulusRevision": 1
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-read-005",
+      "revision": 1,
+      "familyId": "act-read-005-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "reading",
+      "section": "reading",
+      "domain": "key-ideas-and-details",
+      "skillId": "main-idea",
+      "learningObjectives": [
+        "main idea"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which statement best expresses the main idea of the passage?",
+        "options": [
+          {
+            "id": "act-read-005@1:option-1",
+            "text": "The library changed parts of a repair program in response to project requests and continued tracking whether it met residents’ needs."
+          },
+          {
+            "id": "act-read-005@1:option-2",
+            "text": "The library replaced volunteers with professional repair technicians after the first sessions."
+          },
+          {
+            "id": "act-read-005@1:option-3",
+            "text": "The library judged the program successful because attendance increased at evening sessions."
+          },
+          {
+            "id": "act-read-005@1:option-4",
+            "text": "The library stopped holding repair sessions because participants brought unrelated projects."
+          }
+        ],
+        "answerOptionId": "act-read-005@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-read-005@1:option-2",
+            "rationale": "The passage says volunteers continued to work with participants and does not mention hiring technicians."
+          },
+          {
+            "optionId": "act-read-005@1:option-3",
+            "rationale": "Attendance remained about the same; the coordinator also considered attendance inconclusive."
+          },
+          {
+            "optionId": "act-read-005@1:option-4",
+            "rationale": "The library adapted registration and volunteer preparation rather than stopping the sessions."
+          }
+        ]
+      },
+      "solution": "The passage describes adjustments to registration, tool preparation, and scheduling, followed by continued evaluation of the program.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original candidate. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "sat-act-coverage-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published",
+      "stimulusId": "act-reading-repair-workshop",
+      "stimulusRevision": 1
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-read-006",
+      "revision": 1,
+      "familyId": "act-read-006-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "reading",
+      "section": "reading",
+      "domain": "key-ideas-and-details",
+      "skillId": "supporting-details",
+      "learningObjectives": [
+        "supporting details"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "What did the library ask participants to provide when registering for a session?",
+        "options": [
+          {
+            "id": "act-read-006@1:option-1",
+            "text": "A description of the repair project they planned to bring"
+          },
+          {
+            "id": "act-read-006@1:option-2",
+            "text": "Proof that the item had already been repaired once"
+          },
+          {
+            "id": "act-read-006@1:option-3",
+            "text": "A list of tools they owned at home"
+          },
+          {
+            "id": "act-read-006@1:option-4",
+            "text": "A report measuring how long a previous repair lasted"
+          }
+        ],
+        "answerOptionId": "act-read-006@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-read-006@1:option-2",
+            "rationale": "The passage says participants described their projects; it does not say the library requested proof of prior repairs."
+          },
+          {
+            "optionId": "act-read-006@1:option-3",
+            "rationale": "The library planned to bring relevant tools; it did not ask participants to list their own tools."
+          },
+          {
+            "optionId": "act-read-006@1:option-4",
+            "rationale": "The staff planned future tracking but did not request repair-duration reports at registration."
+          }
+        ]
+      },
+      "solution": "The passage states that the library asked participants to describe their projects during registration so volunteers could bring relevant hand tools.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original candidate. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "sat-act-coverage-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published",
+      "stimulusId": "act-reading-repair-workshop",
+      "stimulusRevision": 1
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-read-007",
+      "revision": 1,
+      "familyId": "act-read-007-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "reading",
+      "section": "reading",
+      "domain": "integration-of-knowledge-and-ideas",
+      "skillId": "inference-from-evidence",
+      "learningObjectives": [
+        "inference from evidence"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Why does the coordinator consider attendance alone inconclusive evidence about the program?",
+        "options": [
+          {
+            "id": "act-read-007@1:option-1",
+            "text": "Attendance does not show whether repairs lasted or whether unreported needs were being met."
+          },
+          {
+            "id": "act-read-007@1:option-2",
+            "text": "Attendance records cannot show how many volunteers worked at each table."
+          },
+          {
+            "id": "act-read-007@1:option-3",
+            "text": "Attendance remained the same only because the library stopped accepting registrations."
+          },
+          {
+            "id": "act-read-007@1:option-4",
+            "text": "Attendance proves that every participant repaired an item successfully."
+          }
+        ],
+        "answerOptionId": "act-read-007@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-read-007@1:option-2",
+            "rationale": "Volunteer counts are not given as the reason for the coordinator’s caution."
+          },
+          {
+            "optionId": "act-read-007@1:option-3",
+            "rationale": "The passage says attendance remained about the same and does not say registration stopped."
+          },
+          {
+            "optionId": "act-read-007@1:option-4",
+            "rationale": "The passage explicitly says attendance does not show whether repairs lasted."
+          }
+        ]
+      },
+      "solution": "The coordinator says attendance alone cannot establish lasting repairs or whether the program meets needs that have not been reported.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original candidate. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "sat-act-coverage-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published",
+      "stimulusId": "act-reading-repair-workshop",
+      "stimulusRevision": 1
     }
   ],
   "stimuli": [
@@ -271,6 +502,65 @@
         "kind": "original",
         "rights": "lycium-original",
         "notes": "Migrated from the prior public sampler; editorial verification remains separate."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "act-reading-repair-workshop",
+      "revision": 1,
+      "framework": "ACT",
+      "kind": "passage",
+      "title": "A Library Repair Workshop",
+      "content": "In March, the Riverton Library began monthly repair sessions after residents said they had small items they did not know how to fix. Rather than lecture from the front of the room, volunteers worked beside participants at shared tables. The first three sessions filled all twelve seats, but a sign-up sheet showed that people brought very different projects: sewing repairs, bicycle adjustments, and small electronics. Before the next session, the library asked participants to describe their projects when registering so volunteers could bring relevant hand tools. The library also began holding one session each month in the evening, after many residents finished work. Attendance remained about the same. The coordinator considered that result useful, but not conclusive: attendance did not show whether repairs lasted or whether the program met needs that had gone unreported. The staff plans to compare repeat visits and project requests over the next several months before changing the schedule again.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "sourceReference": "Original passage authored for Lycium."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "act-science-cup-insulation",
+      "revision": 1,
+      "framework": "ACT",
+      "kind": "table",
+      "title": "Water Temperature After 30 Minutes",
+      "content": {
+        "description": "A lab placed 200 mL of water at 40°C in identical cups. The cups were kept in a 20°C room for 30 minutes. Each covering was tested once under the same stated conditions.",
+        "rows": [
+          [
+            "Cup condition",
+            "Water temperature after 30 minutes (°C)"
+          ],
+          [
+            "No covering",
+            "26"
+          ],
+          [
+            "Cotton layer",
+            "30"
+          ],
+          [
+            "Felt layer",
+            "32"
+          ],
+          [
+            "Foil layer",
+            "25"
+          ]
+        ]
+      },
+      "accessibility": {
+        "description": "A table compares final water temperatures for four cup conditions. Felt ends at 32°C, cotton at 30°C, no covering at 26°C, and foil at 25°C."
+      },
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "sourceReference": "Original table and experiment authored for Lycium."
       },
       "publicationStatus": "published"
     }

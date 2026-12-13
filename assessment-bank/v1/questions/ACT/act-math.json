@@ -211,7 +211,217 @@
         "history": []
       },
       "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-005",
+      "revision": 1,
+      "familyId": "act-math-005-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "statistics-and-probability",
+      "skillId": "probability-without-replacement",
+      "learningObjectives": [
+        "probability without replacement"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A bag contains 4 amber counters and 3 green counters. Two counters are drawn at random without replacement. What is the probability that both are green?",
+        "options": [
+          {
+            "id": "act-math-005@1:option-1",
+            "text": "1/7"
+          },
+          {
+            "id": "act-math-005@1:option-2",
+            "text": "9/49"
+          },
+          {
+            "id": "act-math-005@1:option-3",
+            "text": "1/2"
+          },
+          {
+            "id": "act-math-005@1:option-4",
+            "text": "1/3"
+          }
+        ],
+        "answerOptionId": "act-math-005@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-005@1:option-2",
+            "rationale": "This treats the two draws as independent, as if the first green counter were replaced: (3/7) × (3/7) = 9/49."
+          },
+          {
+            "optionId": "act-math-005@1:option-3",
+            "rationale": "This assumes the six remaining counters are evenly split after a green draw; actually, only 2 of the 6 remaining counters are green."
+          },
+          {
+            "optionId": "act-math-005@1:option-4",
+            "rationale": "This is the probability of drawing a green counter on the first draw only."
+          }
+        ]
+      },
+      "solution": "The probability is (3/7) × (2/6) = 6/42 = 1/7.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original candidate. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "sat-act-coverage-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-006",
+      "revision": 1,
+      "familyId": "act-math-006-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "coordinate-geometry",
+      "skillId": "slope-from-two-points",
+      "learningObjectives": [
+        "slope from two points"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "What is the slope of the line through (2, 5) and (6, 13)?",
+        "options": [
+          {
+            "id": "act-math-006@1:option-1",
+            "text": "2"
+          },
+          {
+            "id": "act-math-006@1:option-2",
+            "text": "1/2"
+          },
+          {
+            "id": "act-math-006@1:option-3",
+            "text": "4"
+          },
+          {
+            "id": "act-math-006@1:option-4",
+            "text": "8"
+          }
+        ],
+        "answerOptionId": "act-math-006@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-006@1:option-2",
+            "rationale": "This reverses the rise and run."
+          },
+          {
+            "optionId": "act-math-006@1:option-3",
+            "rationale": "This is the change in x, not the ratio of vertical change to horizontal change."
+          },
+          {
+            "optionId": "act-math-006@1:option-4",
+            "rationale": "This is the change in y, not the slope."
+          }
+        ]
+      },
+      "solution": "The slope is (13 − 5)/(6 − 2) = 8/4 = 2.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original candidate. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "sat-act-coverage-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
     }
   ],
-  "stimuli": []
+  "stimuli": [
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "act-reading-repair-workshop",
+      "revision": 1,
+      "framework": "ACT",
+      "kind": "passage",
+      "title": "A Library Repair Workshop",
+      "content": "In March, the Riverton Library began monthly repair sessions after residents said they had small items they did not know how to fix. Rather than lecture from the front of the room, volunteers worked beside participants at shared tables. The first three sessions filled all twelve seats, but a sign-up sheet showed that people brought very different projects: sewing repairs, bicycle adjustments, and small electronics. Before the next session, the library asked participants to describe their projects when registering so volunteers could bring relevant hand tools. The library also began holding one session each month in the evening, after many residents finished work. Attendance remained about the same. The coordinator considered that result useful, but not conclusive: attendance did not show whether repairs lasted or whether the program met needs that had gone unreported. The staff plans to compare repeat visits and project requests over the next several months before changing the schedule again.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "sourceReference": "Original passage authored for Lycium."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "act-science-cup-insulation",
+      "revision": 1,
+      "framework": "ACT",
+      "kind": "table",
+      "title": "Water Temperature After 30 Minutes",
+      "content": {
+        "description": "A lab placed 200 mL of water at 40°C in identical cups. The cups were kept in a 20°C room for 30 minutes. Each covering was tested once under the same stated conditions.",
+        "rows": [
+          [
+            "Cup condition",
+            "Water temperature after 30 minutes (°C)"
+          ],
+          [
+            "No covering",
+            "26"
+          ],
+          [
+            "Cotton layer",
+            "30"
+          ],
+          [
+            "Felt layer",
+            "32"
+          ],
+          [
+            "Foil layer",
+            "25"
+          ]
+        ]
+      },
+      "accessibility": {
+        "description": "A table compares final water temperatures for four cup conditions. Felt ends at 32°C, cotton at 30°C, no covering at 26°C, and foil at 25°C."
+      },
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "sourceReference": "Original table and experiment authored for Lycium."
+      },
+      "publicationStatus": "published"
+    }
+  ]
 }

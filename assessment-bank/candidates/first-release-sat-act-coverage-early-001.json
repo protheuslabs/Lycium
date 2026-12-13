@@ -1,0 +1,1131 @@
+{
+  "format": "lycium-assessment-question-batch",
+  "version": 1,
+  "batchId": "first-release-sat-act-coverage-early-001",
+  "createdAt": "2026-12-13T09:08:15.219Z",
+  "questions": [
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-005",
+      "revision": 1,
+      "familyId": "sat-math-005-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "algebra",
+      "skillId": "systems-of-linear-equations",
+      "learningObjectives": [
+        "systems of linear equations"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "The system 2x + 3y = 19 and x − y = 2 has solution (x, y). What is the value of x?",
+        "options": [
+          {
+            "id": "sat-math-005@1:option-1",
+            "text": "5"
+          },
+          {
+            "id": "sat-math-005@1:option-2",
+            "text": "3"
+          },
+          {
+            "id": "sat-math-005@1:option-3",
+            "text": "2"
+          },
+          {
+            "id": "sat-math-005@1:option-4",
+            "text": "7"
+          }
+        ],
+        "answerOptionId": "sat-math-005@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-005@1:option-2",
+            "rationale": "This is the value of y, not x."
+          },
+          {
+            "optionId": "sat-math-005@1:option-3",
+            "rationale": "This treats the difference x − y as the value of x."
+          },
+          {
+            "optionId": "sat-math-005@1:option-4",
+            "rationale": "This substitutes x = 2 instead of using the relationship x − y = 2."
+          }
+        ]
+      },
+      "solution": "From x − y = 2, x = y + 2. Substitute into the first equation: 2(y + 2) + 3y = 19, so 5y = 15 and y = 3. Therefore x = 5.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original candidate. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "sat-act-coverage-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-006",
+      "revision": 1,
+      "familyId": "sat-math-006-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "advanced-math",
+      "skillId": "quadratic-functions-axis-of-symmetry",
+      "learningObjectives": [
+        "quadratic functions axis of symmetry"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "For f(x) = x² − 8x + 11, what is the x-coordinate of the graph’s axis of symmetry?",
+        "options": [
+          {
+            "id": "sat-math-006@1:option-1",
+            "text": "4"
+          },
+          {
+            "id": "sat-math-006@1:option-2",
+            "text": "−4"
+          },
+          {
+            "id": "sat-math-006@1:option-3",
+            "text": "8"
+          },
+          {
+            "id": "sat-math-006@1:option-4",
+            "text": "11"
+          }
+        ],
+        "answerOptionId": "sat-math-006@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-006@1:option-2",
+            "rationale": "This uses b/2 rather than −b/(2a)."
+          },
+          {
+            "optionId": "sat-math-006@1:option-3",
+            "rationale": "This is the coefficient of x with its sign changed, but it must be divided by 2a."
+          },
+          {
+            "optionId": "sat-math-006@1:option-4",
+            "rationale": "This is the constant term and does not determine the axis by itself."
+          }
+        ]
+      },
+      "solution": "For ax² + bx + c, the axis of symmetry is x = −b/(2a). Here a = 1 and b = −8, so x = 8/2 = 4.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original candidate. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "sat-act-coverage-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-007",
+      "revision": 1,
+      "familyId": "sat-math-007-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "problem-solving-and-data-analysis",
+      "skillId": "sequential-percent-change",
+      "learningObjectives": [
+        "sequential percent change"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A jacket costs $80. Its price is reduced by 25%, and then 10% sales tax is applied to the reduced price. What is the total cost?",
+        "options": [
+          {
+            "id": "sat-math-007@1:option-1",
+            "text": "$66"
+          },
+          {
+            "id": "sat-math-007@1:option-2",
+            "text": "$60"
+          },
+          {
+            "id": "sat-math-007@1:option-3",
+            "text": "$70"
+          },
+          {
+            "id": "sat-math-007@1:option-4",
+            "text": "$68"
+          }
+        ],
+        "answerOptionId": "sat-math-007@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-007@1:option-2",
+            "rationale": "This is the discounted price before sales tax."
+          },
+          {
+            "optionId": "sat-math-007@1:option-3",
+            "rationale": "This adds $10 rather than calculating 10% of the reduced $60 price."
+          },
+          {
+            "optionId": "sat-math-007@1:option-4",
+            "rationale": "This calculates 10% of the original $80 and adds it to the discounted price."
+          }
+        ]
+      },
+      "solution": "A 25% reduction leaves 75% of $80: $60. Ten percent of $60 is $6, so the total is $66.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original candidate. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "sat-act-coverage-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-008",
+      "revision": 1,
+      "familyId": "sat-math-008-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "geometry-and-trigonometry",
+      "skillId": "right-triangle-side-lengths",
+      "learningObjectives": [
+        "right triangle side lengths"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A right triangle has legs of length 9 and 12. What is the length of its hypotenuse?",
+        "options": [
+          {
+            "id": "sat-math-008@1:option-1",
+            "text": "15"
+          },
+          {
+            "id": "sat-math-008@1:option-2",
+            "text": "21"
+          },
+          {
+            "id": "sat-math-008@1:option-3",
+            "text": "√63"
+          },
+          {
+            "id": "sat-math-008@1:option-4",
+            "text": "12"
+          }
+        ],
+        "answerOptionId": "sat-math-008@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-008@1:option-2",
+            "rationale": "Adding the leg lengths does not give the hypotenuse."
+          },
+          {
+            "optionId": "sat-math-008@1:option-3",
+            "rationale": "This subtracts the squared leg lengths instead of adding them."
+          },
+          {
+            "optionId": "sat-math-008@1:option-4",
+            "rationale": "This repeats the length of one leg."
+          }
+        ]
+      },
+      "solution": "By the Pythagorean theorem, c² = 9² + 12² = 81 + 144 = 225, so c = 15.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original candidate. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "sat-act-coverage-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-005",
+      "revision": 1,
+      "familyId": "act-math-005-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "statistics-and-probability",
+      "skillId": "probability-without-replacement",
+      "learningObjectives": [
+        "probability without replacement"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A bag contains 4 amber counters and 3 green counters. Two counters are drawn at random without replacement. What is the probability that both are green?",
+        "options": [
+          {
+            "id": "act-math-005@1:option-1",
+            "text": "1/7"
+          },
+          {
+            "id": "act-math-005@1:option-2",
+            "text": "9/49"
+          },
+          {
+            "id": "act-math-005@1:option-3",
+            "text": "1/2"
+          },
+          {
+            "id": "act-math-005@1:option-4",
+            "text": "1/3"
+          }
+        ],
+        "answerOptionId": "act-math-005@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-005@1:option-2",
+            "rationale": "This treats the two draws as independent, as if the first green counter were replaced: (3/7) × (3/7) = 9/49."
+          },
+          {
+            "optionId": "act-math-005@1:option-3",
+            "rationale": "This assumes the six remaining counters are evenly split after a green draw; actually, only 2 of the 6 remaining counters are green."
+          },
+          {
+            "optionId": "act-math-005@1:option-4",
+            "rationale": "This is the probability of drawing a green counter on the first draw only."
+          }
+        ]
+      },
+      "solution": "The probability is (3/7) × (2/6) = 6/42 = 1/7.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original candidate. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "sat-act-coverage-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-006",
+      "revision": 1,
+      "familyId": "act-math-006-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "coordinate-geometry",
+      "skillId": "slope-from-two-points",
+      "learningObjectives": [
+        "slope from two points"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "What is the slope of the line through (2, 5) and (6, 13)?",
+        "options": [
+          {
+            "id": "act-math-006@1:option-1",
+            "text": "2"
+          },
+          {
+            "id": "act-math-006@1:option-2",
+            "text": "1/2"
+          },
+          {
+            "id": "act-math-006@1:option-3",
+            "text": "4"
+          },
+          {
+            "id": "act-math-006@1:option-4",
+            "text": "8"
+          }
+        ],
+        "answerOptionId": "act-math-006@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-006@1:option-2",
+            "rationale": "This reverses the rise and run."
+          },
+          {
+            "optionId": "act-math-006@1:option-3",
+            "rationale": "This is the change in x, not the ratio of vertical change to horizontal change."
+          },
+          {
+            "optionId": "act-math-006@1:option-4",
+            "rationale": "This is the change in y, not the slope."
+          }
+        ]
+      },
+      "solution": "The slope is (13 − 5)/(6 − 2) = 8/4 = 2.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original candidate. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "sat-act-coverage-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-005",
+      "revision": 1,
+      "familyId": "sat-rw-005-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "expression-of-ideas",
+      "skillId": "transitions-additive-relationships",
+      "learningObjectives": [
+        "transitions additive relationships"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Researchers used the same sound meter at each station. ___ they repeated every measurement at the same time of day.",
+        "options": [
+          {
+            "id": "sat-rw-005@1:option-1",
+            "text": "In addition,"
+          },
+          {
+            "id": "sat-rw-005@1:option-2",
+            "text": "Consequently,"
+          },
+          {
+            "id": "sat-rw-005@1:option-3",
+            "text": "Meanwhile,"
+          },
+          {
+            "id": "sat-rw-005@1:option-4",
+            "text": "Instead,"
+          }
+        ],
+        "answerOptionId": "sat-rw-005@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-005@1:option-2",
+            "rationale": "The second procedure is another independent method, not a result caused by using the same meter."
+          },
+          {
+            "optionId": "sat-rw-005@1:option-3",
+            "rationale": "The sentences describe methods in the same study, not simultaneous independent events."
+          },
+          {
+            "optionId": "sat-rw-005@1:option-4",
+            "rationale": "The second procedure supplements rather than replaces using the same meter."
+          }
+        ]
+      },
+      "solution": "“In addition” signals that repeating measurements at the same time of day is another procedure used alongside the same sound meter.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original candidate. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "sat-act-coverage-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-006",
+      "revision": 1,
+      "familyId": "sat-rw-006-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "standard-english-conventions",
+      "skillId": "subject-verb-agreement-with-neither-nor",
+      "learningObjectives": [
+        "subject verb agreement with neither nor"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Neither the printed maps nor the online guide ___ the temporary trail closure.",
+        "options": [
+          {
+            "id": "sat-rw-006@1:option-1",
+            "text": "mention"
+          },
+          {
+            "id": "sat-rw-006@1:option-2",
+            "text": "mentions"
+          },
+          {
+            "id": "sat-rw-006@1:option-3",
+            "text": "mentioning"
+          },
+          {
+            "id": "sat-rw-006@1:option-4",
+            "text": "have mentioned"
+          }
+        ],
+        "answerOptionId": "sat-rw-006@1:option-2",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-006@1:option-1",
+            "rationale": "The verb form does not agree with the nearer singular subject “guide.”"
+          },
+          {
+            "optionId": "sat-rw-006@1:option-3",
+            "rationale": "A participle cannot serve as the sentence’s finite verb here."
+          },
+          {
+            "optionId": "sat-rw-006@1:option-4",
+            "rationale": "This plural present-perfect form does not agree with the nearer singular subject."
+          }
+        ]
+      },
+      "solution": "With “neither … nor,” the verb agrees with the nearer subject. “Guide” is singular, so the verb is “mentions.”",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original candidate. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "sat-act-coverage-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-read-005",
+      "revision": 1,
+      "familyId": "act-read-005-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "reading",
+      "section": "reading",
+      "domain": "key-ideas-and-details",
+      "skillId": "main-idea",
+      "learningObjectives": [
+        "main idea"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which statement best expresses the main idea of the passage?",
+        "options": [
+          {
+            "id": "act-read-005@1:option-1",
+            "text": "The library changed parts of a repair program in response to project requests and continued tracking whether it met residents’ needs."
+          },
+          {
+            "id": "act-read-005@1:option-2",
+            "text": "The library replaced volunteers with professional repair technicians after the first sessions."
+          },
+          {
+            "id": "act-read-005@1:option-3",
+            "text": "The library judged the program successful because attendance increased at evening sessions."
+          },
+          {
+            "id": "act-read-005@1:option-4",
+            "text": "The library stopped holding repair sessions because participants brought unrelated projects."
+          }
+        ],
+        "answerOptionId": "act-read-005@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-read-005@1:option-2",
+            "rationale": "The passage says volunteers continued to work with participants and does not mention hiring technicians."
+          },
+          {
+            "optionId": "act-read-005@1:option-3",
+            "rationale": "Attendance remained about the same; the coordinator also considered attendance inconclusive."
+          },
+          {
+            "optionId": "act-read-005@1:option-4",
+            "rationale": "The library adapted registration and volunteer preparation rather than stopping the sessions."
+          }
+        ]
+      },
+      "solution": "The passage describes adjustments to registration, tool preparation, and scheduling, followed by continued evaluation of the program.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original candidate. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "sat-act-coverage-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "draft",
+      "stimulusId": "act-reading-repair-workshop",
+      "stimulusRevision": 1
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-read-006",
+      "revision": 1,
+      "familyId": "act-read-006-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "reading",
+      "section": "reading",
+      "domain": "key-ideas-and-details",
+      "skillId": "supporting-details",
+      "learningObjectives": [
+        "supporting details"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "What did the library ask participants to provide when registering for a session?",
+        "options": [
+          {
+            "id": "act-read-006@1:option-1",
+            "text": "A description of the repair project they planned to bring"
+          },
+          {
+            "id": "act-read-006@1:option-2",
+            "text": "Proof that the item had already been repaired once"
+          },
+          {
+            "id": "act-read-006@1:option-3",
+            "text": "A list of tools they owned at home"
+          },
+          {
+            "id": "act-read-006@1:option-4",
+            "text": "A report measuring how long a previous repair lasted"
+          }
+        ],
+        "answerOptionId": "act-read-006@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-read-006@1:option-2",
+            "rationale": "The passage says participants described their projects; it does not say the library requested proof of prior repairs."
+          },
+          {
+            "optionId": "act-read-006@1:option-3",
+            "rationale": "The library planned to bring relevant tools; it did not ask participants to list their own tools."
+          },
+          {
+            "optionId": "act-read-006@1:option-4",
+            "rationale": "The staff planned future tracking but did not request repair-duration reports at registration."
+          }
+        ]
+      },
+      "solution": "The passage states that the library asked participants to describe their projects during registration so volunteers could bring relevant hand tools.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original candidate. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "sat-act-coverage-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "draft",
+      "stimulusId": "act-reading-repair-workshop",
+      "stimulusRevision": 1
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-read-007",
+      "revision": 1,
+      "familyId": "act-read-007-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "reading",
+      "section": "reading",
+      "domain": "integration-of-knowledge-and-ideas",
+      "skillId": "inference-from-evidence",
+      "learningObjectives": [
+        "inference from evidence"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Why does the coordinator consider attendance alone inconclusive evidence about the program?",
+        "options": [
+          {
+            "id": "act-read-007@1:option-1",
+            "text": "Attendance does not show whether repairs lasted or whether unreported needs were being met."
+          },
+          {
+            "id": "act-read-007@1:option-2",
+            "text": "Attendance records cannot show how many volunteers worked at each table."
+          },
+          {
+            "id": "act-read-007@1:option-3",
+            "text": "Attendance remained the same only because the library stopped accepting registrations."
+          },
+          {
+            "id": "act-read-007@1:option-4",
+            "text": "Attendance proves that every participant repaired an item successfully."
+          }
+        ],
+        "answerOptionId": "act-read-007@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-read-007@1:option-2",
+            "rationale": "Volunteer counts are not given as the reason for the coordinator’s caution."
+          },
+          {
+            "optionId": "act-read-007@1:option-3",
+            "rationale": "The passage says attendance remained about the same and does not say registration stopped."
+          },
+          {
+            "optionId": "act-read-007@1:option-4",
+            "rationale": "The passage explicitly says attendance does not show whether repairs lasted."
+          }
+        ]
+      },
+      "solution": "The coordinator says attendance alone cannot establish lasting repairs or whether the program meets needs that have not been reported.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original candidate. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "sat-act-coverage-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "draft",
+      "stimulusId": "act-reading-repair-workshop",
+      "stimulusRevision": 1
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-005",
+      "revision": 1,
+      "familyId": "act-sci-005-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "interpretation-of-data",
+      "skillId": "compare-values-in-a-data-table",
+      "learningObjectives": [
+        "compare values in a data table"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 45,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which cup condition had the highest water temperature after 30 minutes?",
+        "options": [
+          {
+            "id": "act-sci-005@1:option-1",
+            "text": "Felt layer"
+          },
+          {
+            "id": "act-sci-005@1:option-2",
+            "text": "Cotton layer"
+          },
+          {
+            "id": "act-sci-005@1:option-3",
+            "text": "No covering"
+          },
+          {
+            "id": "act-sci-005@1:option-4",
+            "text": "Foil layer"
+          }
+        ],
+        "answerOptionId": "act-sci-005@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-005@1:option-2",
+            "rationale": "The cotton sample ended at 30°C, below the felt sample at 32°C."
+          },
+          {
+            "optionId": "act-sci-005@1:option-3",
+            "rationale": "The uncovered sample ended at 26°C."
+          },
+          {
+            "optionId": "act-sci-005@1:option-4",
+            "rationale": "The foil sample ended at 25°C."
+          }
+        ]
+      },
+      "solution": "The table lists 32°C for the felt layer, the highest of the four final temperatures.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original candidate. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "sat-act-coverage-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "draft",
+      "stimulusId": "act-science-cup-insulation",
+      "stimulusRevision": 1
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-006",
+      "revision": 1,
+      "familyId": "act-sci-006-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "interpretation-of-data",
+      "skillId": "calculate-difference-between-measurements",
+      "learningObjectives": [
+        "calculate difference between measurements"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "How many degrees Celsius warmer was the water in the felt-covered cup than in the uncovered cup after 30 minutes?",
+        "options": [
+          {
+            "id": "act-sci-006@1:option-1",
+            "text": "6°C"
+          },
+          {
+            "id": "act-sci-006@1:option-2",
+            "text": "4°C"
+          },
+          {
+            "id": "act-sci-006@1:option-3",
+            "text": "7°C"
+          },
+          {
+            "id": "act-sci-006@1:option-4",
+            "text": "12°C"
+          }
+        ],
+        "answerOptionId": "act-sci-006@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-006@1:option-2",
+            "rationale": "This subtracts the cotton result (30°C) from the felt result (32°C)."
+          },
+          {
+            "optionId": "act-sci-006@1:option-3",
+            "rationale": "This subtracts the foil result (25°C) from the felt result (32°C)."
+          },
+          {
+            "optionId": "act-sci-006@1:option-4",
+            "rationale": "This adds the two final temperatures rather than finding their difference."
+          }
+        ]
+      },
+      "solution": "Subtract the uncovered result from the felt result: 32 − 26 = 6°C.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original candidate. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "sat-act-coverage-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "draft",
+      "stimulusId": "act-science-cup-insulation",
+      "stimulusRevision": 1
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-007",
+      "revision": 1,
+      "familyId": "act-sci-007-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "evaluating-scientific-arguments-and-models-with-evidence",
+      "skillId": "limit-a-conclusion-to-the-evidence",
+      "learningObjectives": [
+        "limit a conclusion to the evidence"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which conclusion is best supported by the table?",
+        "options": [
+          {
+            "id": "act-sci-007@1:option-1",
+            "text": "Under the stated conditions, the felt-covered cup had the highest measured temperature after 30 minutes."
+          },
+          {
+            "id": "act-sci-007@1:option-2",
+            "text": "Felt will always keep any amount of water warmer than every other covering."
+          },
+          {
+            "id": "act-sci-007@1:option-3",
+            "text": "The foil sample cooled the water less than the uncovered cup."
+          },
+          {
+            "id": "act-sci-007@1:option-4",
+            "text": "The experiment proves that the felt material caused the temperature difference in every trial."
+          }
+        ],
+        "answerOptionId": "act-sci-007@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-007@1:option-2",
+            "rationale": "The table reports one amount of water and one 30-minute measurement; it cannot establish the result for every amount or setting."
+          },
+          {
+            "optionId": "act-sci-007@1:option-3",
+            "rationale": "The foil result was 25°C, below the uncovered result of 26°C."
+          },
+          {
+            "optionId": "act-sci-007@1:option-4",
+            "rationale": "Each condition was tested once, so the result is limited to this trial and does not establish repeated causal reliability."
+          }
+        ]
+      },
+      "solution": "The measurements show the felt sample ended at 32°C, the highest observed value in this single comparison. The table does not support a universal claim.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original candidate. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "sat-act-coverage-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "draft",
+      "stimulusId": "act-science-cup-insulation",
+      "stimulusRevision": 1
+    }
+  ],
+  "stimuli": [
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "act-reading-repair-workshop",
+      "revision": 1,
+      "framework": "ACT",
+      "kind": "passage",
+      "title": "A Library Repair Workshop",
+      "content": "In March, the Riverton Library began monthly repair sessions after residents said they had small items they did not know how to fix. Rather than lecture from the front of the room, volunteers worked beside participants at shared tables. The first three sessions filled all twelve seats, but a sign-up sheet showed that people brought very different projects: sewing repairs, bicycle adjustments, and small electronics. Before the next session, the library asked participants to describe their projects when registering so volunteers could bring relevant hand tools. The library also began holding one session each month in the evening, after many residents finished work. Attendance remained about the same. The coordinator considered that result useful, but not conclusive: attendance did not show whether repairs lasted or whether the program met needs that had gone unreported. The staff plans to compare repeat visits and project requests over the next several months before changing the schedule again.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "sourceReference": "Original passage authored for Lycium."
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "act-science-cup-insulation",
+      "revision": 1,
+      "framework": "ACT",
+      "kind": "table",
+      "title": "Water Temperature After 30 Minutes",
+      "content": {
+        "description": "A lab placed 200 mL of water at 40°C in identical cups. The cups were kept in a 20°C room for 30 minutes. Each covering was tested once under the same stated conditions.",
+        "rows": [
+          [
+            "Cup condition",
+            "Water temperature after 30 minutes (°C)"
+          ],
+          [
+            "No covering",
+            "26"
+          ],
+          [
+            "Cotton layer",
+            "30"
+          ],
+          [
+            "Felt layer",
+            "32"
+          ],
+          [
+            "Foil layer",
+            "25"
+          ]
+        ]
+      },
+      "accessibility": {
+        "description": "A table compares final water temperatures for four cup conditions. Felt ends at 32°C, cotton at 30°C, no covering at 26°C, and foil at 25°C."
+      },
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "sourceReference": "Original table and experiment authored for Lycium."
+      },
+      "publicationStatus": "draft"
+    }
+  ]
+}
