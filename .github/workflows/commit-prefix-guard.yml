@@ -41,6 +41,13 @@ jobs:
                   return True
               return bool(prefix_re.match(subject))
 
+          def has_release_tag(sha: str) -> bool:
+              tags = subprocess.check_output(
+                  ["git", "tag", "--points-at", sha],
+                  text=True,
+              ).splitlines()
+              return any(re.fullmatch(r"v\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?", tag) for tag in tags)
+
           with open(event_path, "r", encoding="utf-8") as f:
               event = json.load(f)
 
@@ -48,7 +55,7 @@ jobs:
 
           if event_name == "push":
               for commit in event.get("commits", []):
-                  sha = commit.get("id", "")[:7]
+                  sha = commit.get("id", "")
                   subject = (commit.get("message", "") or "").splitlines()[0].strip()
                   commits.append((sha, subject))
           elif event_name == "pull_request":
@@ -60,7 +67,7 @@ jobs:
               )
               for line in output.splitlines():
                   sha, subject = line.split("\t", 1)
-                  commits.append((sha[:7], subject.strip()))
+                  commits.append((sha, subject.strip()))
           else:
               print(f"Unsupported event: {event_name}")
               sys.exit(0)
@@ -71,8 +78,8 @@ jobs:
 
           invalid: list[tuple[str, str]] = []
           for sha, subject in commits:
-              if not allowed_message(subject):
-                  invalid.append((sha, subject))
+              if not allowed_message(subject) and not has_release_tag(sha):
+                  invalid.append((sha[:7], subject))
 
           if invalid:
               print("Commit message prefix check failed.")
