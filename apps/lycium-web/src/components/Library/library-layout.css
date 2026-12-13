@@ -3,8 +3,8 @@
 .library-subject-skeletons { display:flex; gap:.5rem; margin:0 0 1.25rem; }
 .library-heading-description-skeleton { margin-top:.6rem; }
 .library-catalog-heading { display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:1.25rem; }
-.library-eyebrow { color:var(--lycium-color-accent); font-size:.7rem; font-weight:800; letter-spacing:.12em; }
-.library-catalog-heading h1 { margin:.2rem 0 .3rem; color:var(--lycium-color-text); font-family:var(--lycium-font-body); font-size:clamp(1.9rem,3vw,2.35rem); font-weight:750; letter-spacing:-.035em; line-height:1.1; }
+.library-eyebrow { color:var(--lycium-color-accent); font-size:.7rem; font-weight:650; letter-spacing:.1em; }
+.library-catalog-heading h1 { margin:.2rem 0 .3rem; color:var(--lycium-color-text); font-family:var(--lycium-font-body); font-size:clamp(1.9rem,3vw,2.35rem); font-weight:620; letter-spacing:-.025em; line-height:1.12; }
 .library-catalog-heading p { margin:0; color:var(--lycium-color-text-muted); font-size:.95rem; }
 .library-search { display:flex; align-items:center; gap:.7rem; width:100%; min-height:52px; margin:1.5rem 0 1rem; padding:0 1rem; border:1px solid var(--lycium-color-border); border-radius:9px; color:var(--lycium-color-text-muted); background:var(--lycium-color-surface-raised); }
 .library-search input { flex:1; min-width:0; height:50px; border:0; outline:0; color:var(--lycium-color-text); background:transparent; font:inherit; font-size:.92rem; }
@@ -14,7 +14,7 @@
 .library-subject-filters button:hover { border-color:var(--lycium-color-accent); }
 .library-subject-filters button[aria-pressed=true] { border-color:var(--lycium-color-accent); color:var(--lycium-color-accent); background:var(--lycium-color-accent-soft); font-weight:700; }
 .library-section-heading { display:flex; align-items:baseline; justify-content:space-between; gap:1rem; margin-bottom:.9rem; }
-.library-section-heading h2 { margin:0; font-size:1.12rem; font-weight:750; letter-spacing:-.015em; }
+.library-section-heading h2 { margin:0; font-size:1.12rem; font-weight:620; letter-spacing:-.01em; }
 .library-section-heading span { color:var(--lycium-color-text-muted); font-size:.76rem; }
 .library-book-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; }
 .library-book-grid.is-double { grid-template-columns:repeat(2,minmax(0,360px)); justify-content:center; }
