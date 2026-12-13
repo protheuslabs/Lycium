@@ -38,6 +38,19 @@ export default function ExamPrepLibrary() {
   const inventoryCountFor = (framework: ExamFramework, section: ExamSectionId) => bankManifest?.sections.find(item => item.framework.toLowerCase() === framework && item.section === section)?.published ?? "loading";
   const result = useMemo(() => active?.submittedAt ? active.form.questions.map(question => ({ question, response: active.responses[question.id] ?? "", correct: gradeExamResponse(question, active.responses[question.id] ?? "", active.form.displayedOptionIdsByQuestionId?.[question.id]) })) : [], [active]);
   const correctCount = result.filter(item => item.correct).length;
+  const skillProgress = useMemo(() => {
+    const progress = new Map<string, { framework: ExamFramework; section: ExamSectionId; skill: string; correct: number; attempted: number }>();
+    for (const attempt of history) {
+      for (const question of attempt.form.questions) {
+        const key = `${attempt.form.framework}:${attempt.form.section}:${question.skill}`;
+        const item = progress.get(key) ?? { framework: attempt.form.framework, section: attempt.form.section, skill: question.skill, correct: 0, attempted: 0 };
+        item.attempted += 1;
+        if (gradeExamResponse(question, attempt.responses[question.id] ?? "", attempt.form.displayedOptionIdsByQuestionId?.[question.id])) item.correct += 1;
+        progress.set(key, item);
+      }
+    }
+    return [...progress.values()].sort((left, right) => left.correct / left.attempted - right.correct / right.attempted || right.attempted - left.attempted || left.skill.localeCompare(right.skill));
+  }, [history]);
 
   useEffect(() => {
     let mounted = true;
@@ -167,6 +180,7 @@ export default function ExamPrepLibrary() {
       </div>
       {message && <p className="exam-prep-feedback" role="status">{message}</p>}
       {history.length > 0 && <section className="exam-prep-history" aria-labelledby="exam-prep-history-title"><h3 id="exam-prep-history-title">Recent practice</h3>{history.slice(0, 5).map((item, index) => { const correct = item.score ?? item.form.questions.filter(question => gradeExamResponse(question, item.responses[question.id] ?? "", item.form.displayedOptionIdsByQuestionId?.[question.id])).length; const maximum = item.maxScore ?? item.form.questions.length; return <button type="button" key={`${item.form.id}:${item.submittedAt}:${index}`} disabled={loadingSection} onClick={() => void openHistory(item)}><span><strong>{item.form.title}</strong><small>{new Date(item.submittedAt).toLocaleString()}</small></span><b>{correct}/{maximum}</b><ArrowRight size={16}/></button>; })}</section>}
+      {skillProgress.length > 0 && <section className="exam-prep-history" aria-labelledby="exam-prep-skill-review-title"><h3 id="exam-prep-skill-review-title">Skill review</h3><p className="exam-prep-feedback">Accuracy from your saved sampler answers. Small samples are descriptive, not an ability estimate.</p>{skillProgress.slice(0, 8).map(item => { const sectionTitle = examSectionCatalog.find(section => section.framework === item.framework && section.section === item.section)?.title ?? item.section; return <div className="exam-prep-skill-row" key={`${item.framework}:${item.section}:${item.skill}`}><span><strong>{item.skill}</strong><small>{item.framework.toUpperCase()} {sectionTitle} · {item.correct}/{item.attempted} correct</small></span><button type="button" disabled={loadingSection} onClick={() => void start(item.framework, item.section, item.skill)}>Practice skill</button></div>; })}</section>}
       <p className="exam-prep-limit"><BookOpenCheck size={16}/> This is an early content release: {questionCount ?? "a limited number of"} fixed questions across six section samplers. It does not yet contain enough inventory for full-length exams, official score estimates, or Lycium adaptive routing. Some language items still need editorial review. {historyCount ? `${historyCount} result${historyCount === 1 ? "" : "s"} saved on this device.` : "Results remain private."}</p>
     </> : writingMode ? <div className="exam-prep-session">
       <div className="exam-prep-session-toolbar"><button type="button" onClick={() => { setWritingMode(false); setWritingSaved(false); }}><ArrowLeft size={16}/> Assessment Library</button><span>ACT Writing · Optional · Untimed</span></div>
