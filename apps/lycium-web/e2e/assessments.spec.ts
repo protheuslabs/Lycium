@@ -52,6 +52,28 @@ test("the public SAT library grades an original section sampler and shows explan
   await expect(linearSkillRow).toContainText("1/1 correct");
 });
 
+test("an interrupted section sampler restores answers and displayed option order", async ({ page }) => {
+  await page.goto("/Lycium/assessments", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { name: "SAT and ACT preparation" })).toBeVisible();
+  await page.locator(".exam-prep-product").first().getByRole("button", { name: /Math.*Original skill sampler/ }).click();
+  await expect(page.getByRole("heading", { name: "SAT Math practice" })).toBeVisible();
+
+  const firstQuestion = page.locator(".exam-prep-question").first();
+  const questionId = await firstQuestion.getAttribute("data-question-id");
+  const displayedOptions = await firstQuestion.locator("fieldset label span").allTextContents();
+  const chosenOption = firstQuestion.locator("fieldset input[type=radio]").nth(1);
+  const chosenOptionId = await chosenOption.getAttribute("value");
+  if (!questionId || !chosenOptionId) throw new Error("The first practice question must expose stable question and option IDs.");
+  await chosenOption.check();
+
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { name: "SAT Math practice" })).toBeVisible();
+  const restoredQuestion = page.locator(`.exam-prep-question[data-question-id="${questionId}"]`);
+  await expect(restoredQuestion.locator("fieldset label span")).toHaveText(displayedOptions);
+  await expect(restoredQuestion.locator(`input[value="${chosenOptionId}"]`)).toBeChecked();
+  await expect(page.getByRole("button", { name: "Submit sampler" })).toBeVisible();
+});
+
 test("a missed item starts practice focused on that question's skill", async ({ page }) => {
   await page.goto("/Lycium/assessments", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { name: "SAT and ACT preparation" })).toBeVisible();
