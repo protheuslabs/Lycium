@@ -55,6 +55,22 @@ These are separate measures: catalog publication does not imply managed hosting,
 - A local OpenStax prototype manifest associates *Chemistry (OpenStax)* with the Rebus PDF SHA-256. It is invalid and must not be imported. Its discovery indicates the existing local “three prepared” set is not three verified, import-ready publications.
 - Production remains at 63 publications and 68 editions. No book import was executed in this pass; actual collection growth is zero.
 
+## Follow-up checkpoint — 2026-12-13
+
+### Production and branch evidence
+
+- Requeried production Supabase: 63 published publications, 68 published editions (63 current), 83 published assets, 2 published cover assets linked to 2 publications, 18,722 published passages, and 6,231 passages on current published editions.
+- Inspected the deployed Library at `https://protheuslabs.github.io/Lycium/library/`. The initial skeleton resolved into the catalog; the desktop page still uses a flat, horizontally overflowing subject-chip row and has no persistent academic navigation sidebar. This is the observed production state, not the unmerged branch design.
+- PR #24 now includes in-browser PDF text search, shareable publication detail pages, and APA citation copying via the existing CSL engine. These changes are branch-only and have not been deployed. The local Playwright run was blocked by the workspace install guard rejecting unapproved native dependency build scripts; no scripts were approved or bypassed.
+- After the latest push, PR #24 checks were pending. PR #14's web build, API, source-index, code-size, worker, and visual checks had passed; its eight browser E2E shards and a secondary set of checks remained pending. The authorized import remains gated on the normal main-branch workflow.
+- No production migration, publication import, cover upload, or storage change was performed in this follow-up.
+
+### Newly completed branch work
+
+- Publication detail uses a static-compatible `?publication={id}` URL, displays only stored publication/edition fields, offers the correct internal or federated reading action, and shows an outline only when structural content exists.
+- Citation copying dynamically loads the existing CSL-based Citation Formatter and is disabled when author/year evidence is insufficient. Clipboard errors are announced accessibly.
+- Original-PDF search remains local/transient and does not persist extracted text. Its existing reader text-layer highlights and bounded cache remain the selected implementation.
+
 ## Remaining product work
 
 1. Expand verified authentic cover coverage without confusing book-text permissions with artwork rights; verify the second cover on its actual catalog tile after the page data loads.
