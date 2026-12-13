@@ -55,6 +55,49 @@ Before a secure institutional mode is scheduled, design and threat-model a prote
 
 Evaluate third-party secure browsers or institutional testing platforms against supported devices, licensing, accommodations, maintenance, offline behavior, configuration validation, server verification, and recovery experience. Safe Exam Browser's integration model expects server-side validation for a secure session; installing a client alone is not proof that the server accepted a trusted environment. Keep the adapter behind an explicit integration decision and do not create a custom kiosk/browser stack for theoretical uniformity.
 
+## Future implementation backlog (not shipped)
+
+The policy and event contracts above are preparation only. Each stage below needs separate implementation, privacy/security review, and acceptance evidence before Lycium may describe it as enforced.
+
+### Stage 2 — Limited browser observations
+
+- Add policy-scoped page visibility, focus, fullscreen, reload/navigation, inactivity, and connection observations only for a future simulation or institution mode that explicitly enables them.
+- Run a capability check before launch. Explain browser limits and student correction steps. Record duration, source, sequence, policy, student notice, and human-review requirement.
+- Treat events as technical context. Do not infer intent, automatically flag cheating, or promise prevention of tab switching or operating-system app use.
+
+### Stage 3 — Protected examination delivery and institutional administration
+
+- Build server-authoritative attempts with eligibility and enrollment checks, short-lived launches, pinned forms and policy revisions, authoritative timing and grading, protected answer keys, controlled result release, idempotent submission, replay protection, interruption recovery, and audit history.
+- Keep protected item data out of static public assets and client bundles. Define controlled deletion, export, and operational recovery.
+- Add organization ownership, instructor/author/proctor/reviewer roles, student groups, scheduling, access windows, attempt limits, accommodation management, policy templates, result-release rules, reports, and grade exports. Separate public discoverability from authorization.
+
+### Stage 4 — Human-supervised remote sessions
+
+- Implement explicit camera setup and preview, optional microphone and screen sharing, identity checks only when required, connection checks, proctor communication, permitted breaks, and recovery workflows.
+- Build a role-restricted proctor workspace for assigned sessions, progress and time remaining, monitoring availability, event timelines, relevant accommodation information, messages, interventions, notes, incident documentation, and post-exam review.
+- Audit significant proctor actions; require informed notice before recording, limit access, define retention/deletion, and provide human review and appeal. Webcam access remains off outside policies that require it.
+
+### Stage 5 — Secure-browser integration
+
+- Complete integration and licensing research for Safe Exam Browser and institutional testing platforms before choosing an adapter.
+- Validate configured client state with a server-side session check. Document OS support, URL/application controls, clipboard and multi-monitor behavior, virtual-machine limits, offline behavior, accessibility, recovery, and institutional setup.
+- Do not treat a desktop client installation or browser signal as proof of a trusted device.
+
+### Stage 6 — AI-assisted administration and review
+
+- Limit AI assistance to event-timeline summaries, organizing technical interruptions, identifying missing required monitoring intervals, human-review prioritization, and incident documentation.
+- Exclude facial expression, gaze, body movement, emotion inference, and opaque suspicion scores as cheating evidence. AI cannot invalidate attempts or make adverse decisions; authorized human review and a student appeal path are required.
+
+### Stage 7 — Verified results and competency evidence
+
+- Distinguish guided practice, independent self-study, timed simulation, monitored browser, secure-browser, remote-proctored, in-person, and independently reviewed practical evidence.
+- Record assessment and blueprint revisions, results, conditions, verifier, issuer, timestamp, renewal/expiry where relevant, signature, and revocation state. Research Open Badges and W3C Verifiable Credentials for portability.
+- Integrate evidence with competency profiles while preserving coverage, difficulty, recency, repetition, independence, and verification method. Keep external sharing under learner control; do not imply accreditation or licensure without recognition.
+
+### Cross-cutting privacy, security, and accessibility gate
+
+Before storing identity, media, or integrity evidence, define notice/consent, purpose limitation, data minimization, encryption, role-based access, audit logs, retention, deletion, student access, incident response, accommodations, accessible alternatives, human review, appeals, and legal review for minors, educational records, biometrics, recordings, and international processing. Do not collect biometric data or continuous audio/video by default.
+
 ## External references for future design
 
 - Current Digital SAT structure and tool rules: [Bluebook tools](https://bluebook.collegeboard.org/students/tools), [approved devices](https://bluebook.collegeboard.org/students/prepare-your-device/approved-devices), and [device requirements](https://bluebook.collegeboard.org/technology/devices/requirements/overview).
