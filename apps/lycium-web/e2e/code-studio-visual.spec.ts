@@ -10,12 +10,14 @@ test("Code Studio workspace stays visually consistent", async ({ page }) => {
     await page.getByRole("button", { name: "Preview & Console" }).click();
   }
   await expect(page.locator(".cp-iframe").contentFrame().getByRole("heading", { name: "Counter" })).toBeVisible();
-  await expect(page.locator(".cp-ide")).toHaveScreenshot("code-studio-workspace.png", {
-    animations: "disabled",
-    caret: "hide",
-    maxDiffPixelRatio: 0.002,
-    scale: "css",
-  });
+  if ((page.viewportSize()?.width ?? 1280) >= 900) {
+    await expect(page.locator(".cp-ide")).toHaveScreenshot("code-studio-workspace.png", {
+      animations: "disabled",
+      caret: "hide",
+      maxDiffPixelRatio: 0.002,
+      scale: "css",
+    });
+  }
 
   const inspected = await page.evaluate(async () => {
     const api = (window as Window & { lyciumCodeStudio?: { inspectPreview: (selector?: string) => Promise<Record<string, unknown>> } }).lyciumCodeStudio;

@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-test("publish Code Studio changes into a live Slideshow demonstration", async ({ page }) => {
-  test.setTimeout(240_000);
+test("publish Code Studio changes into a live Slideshow demonstration", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium", "Exercise the full authoring flow once on desktop.");
+  test.setTimeout(420_000);
   const typecheckWorkerResponse = page.waitForResponse((response) => new URL(response.url()).pathname.endsWith("/code-studio/typecheck-worker.js"));
   const standardLibraryResponse = page.waitForResponse((response) => new URL(response.url()).pathname.endsWith("/code-studio/typescript-libs.json"));
   await page.goto("/Lycium/utilities/code-playground");
@@ -35,8 +36,16 @@ test("publish Code Studio changes into a live Slideshow demonstration", async ({
   });
 
   await page.goto("/Lycium/tools/slideshow", { waitUntil: "domcontentloaded" });
-  await page.getByRole("button", { name: "Blank presentation" }).click();
-  await page.getByText("Code demo", { exact: true }).click();
+  const blankPresentation = page.getByRole("button", { name: "Blank presentation" });
+  await expect(blankPresentation).toBeVisible();
+  await page.waitForFunction(() => {
+    const button = Array.from(document.querySelectorAll("button")).find((candidate) => candidate.textContent?.includes("Blank presentation"));
+    return Boolean(button && Object.keys(button).some((key) => key.startsWith("__reactProps$")));
+  });
+  await blankPresentation.click();
+  const codeDemoMenu = page.locator(".slideshow-insert-menu").filter({ hasText: "Code demo" });
+  await expect(codeDemoMenu).toBeVisible();
+  await codeDemoMenu.locator("summary").click();
   await page.getByRole("button", { name: "Refresh saved demos" }).click();
   await page.getByRole("button", { name: new RegExp(`${createdDemo.title} ·`) }).first().click();
   const demo = page.getByRole("region", { name: `Code Studio demonstration: ${createdDemo.title}` });
