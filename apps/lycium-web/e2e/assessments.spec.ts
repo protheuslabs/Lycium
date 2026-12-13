@@ -14,7 +14,7 @@ const atomAssessment = {
 test("AI artifact authoring requires sign-in while local document creation stays available", async ({ page }) => {
   let authoringRequests = 0;
   page.on("request", request => { if (request.url().includes("/v1/authoring/")) authoringRequests += 1; });
-  await page.goto("/Lycium/assessments");
+  await page.goto("/Lycium/assessments", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Assessments" })).toHaveAttribute("aria-current", "page");
   await expect(page.locator(".app-root.assessment-workspace > .top-bar")).toBeVisible();
   await expect(page.getByRole("button", { name: "Generate assessment with AI" })).toBeDisabled();
@@ -28,15 +28,20 @@ test("AI artifact authoring requires sign-in while local document creation stays
 });
 
 test("the public SAT library grades an original section sampler and shows explanations", async ({ page }) => {
-  await page.goto("/Lycium/assessments");
+  test.setTimeout(60_000);
+  let questionChunkRequests = 0;
+  page.on("request", request => { if (request.url().includes("/assessment-bank/v1/questions/")) questionChunkRequests += 1; });
+  await page.goto("/Lycium/assessments", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { name: "SAT and ACT preparation" })).toBeVisible();
+  await expect.poll(() => questionChunkRequests).toBe(0);
   await page.locator(".exam-prep-product").first().getByRole("button", { name: /Math.*Original skill sampler/ }).click();
+  await expect.poll(() => questionChunkRequests).toBe(1);
   await expect(page.getByRole("heading", { name: "SAT Math practice" })).toBeVisible();
   const question = (id: string) => page.locator(`[data-question-id="${id}"]`);
   await question("sat-math-001").getByRole("spinbutton").fill("6");
   await question("sat-math-002").locator("label").filter({ hasText: "x² - 2x - 15" }).locator("input").check();
   await question("sat-math-003").getByRole("spinbutton").fill("30");
-  await question("sat-math-004").locator("label").filter({ hasText: /^\s*[A-D]\. 40\s*$/ }).locator("input").check();
+  await question("sat-math-004").locator("label").filter({ hasText: /40$/ }).locator("input").check();
   await page.getByRole("button", { name: "Submit sampler" }).click();
   await expect(page.getByRole("heading", { name: "Practice result: 4 of 4" })).toBeVisible();
   await expect(page.getByText("Raw accuracy: 100%.")).toBeVisible();

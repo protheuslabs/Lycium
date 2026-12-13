@@ -1,17 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { examQuestionBank, examQuestionRevisions, getExamQuestionRevision } from "./examPrepBank";
+import { examQuestionBank, examQuestionRevisions, examStimuli, getExamQuestionRevision } from "./examPrepBank";
 import { createSectionForm, examPrepInventoryReport, getCorrectExamOptionId, getDisplayedOptionIds, gradeExamResponse, sectionQuestions, validateExamQuestionBank } from "./examPrepEngine";
 
 describe("exam prep inventory", () => {
   it("validates the original question bank and its stimulus references", () => {
-    expect(validateExamQuestionBank()).toEqual({ valid: true, errors: [] });
+    expect(validateExamQuestionBank(examQuestionBank, examStimuli)).toEqual({ valid: true, errors: [] });
   });
 
   it("rejects duplicate choices, missing stimuli, and invalid answer indexes", () => {
     const broken = examQuestionBank.map(question => ({ ...question }));
-    broken[0] = { ...broken[0]!, options: ["same", "same"], answer: 3 };
+    const choiceIndex = broken.findIndex(question => question.id === "sat-rw-001");
+    broken[choiceIndex] = { ...broken[choiceIndex]!, options: ["same", "same"], answer: 3 };
     broken[1] = { ...broken[1]!, stimulusId: "missing-stimulus" };
-    const validation = validateExamQuestionBank(broken);
+    const validation = validateExamQuestionBank(broken, examStimuli);
     expect(validation.valid).toBe(false);
     expect(validation.errors.some(error => error.includes("options must be distinct"))).toBe(true);
     expect(validation.errors.some(error => error.includes("available option"))).toBe(true);
@@ -19,21 +20,21 @@ describe("exam prep inventory", () => {
   });
 
   it("generates reproducible forms and reports when available questions repeat", () => {
-    const first = createSectionForm("sat", "reading-writing", 123);
-    expect(createSectionForm("sat", "reading-writing", 123).questions.map(question => question.id)).toEqual(first.questions.map(question => question.id));
+    const first = createSectionForm("sat", "reading-writing", 123, [], examQuestionBank, examStimuli);
+    expect(createSectionForm("sat", "reading-writing", 123, [], examQuestionBank, examStimuli).questions.map(question => question.id)).toEqual(first.questions.map(question => question.id));
     expect(first.questions).toHaveLength(4);
-    expect(createSectionForm("sat", "reading-writing", 456, sectionQuestions("sat", "reading-writing").map(question => question.id)).repeatedQuestionCount).toBe(4);
-    expect(createSectionForm("sat", "reading-writing", 456, sectionQuestions("sat", "reading-writing").map(question => question.id)).notice).toContain("too small");
-    const available = sectionQuestions("sat", "reading-writing");
+    expect(createSectionForm("sat", "reading-writing", 456, sectionQuestions(examQuestionBank, "sat", "reading-writing").map(question => question.id), examQuestionBank, examStimuli).repeatedQuestionCount).toBe(4);
+    expect(createSectionForm("sat", "reading-writing", 456, sectionQuestions(examQuestionBank, "sat", "reading-writing").map(question => question.id), examQuestionBank, examStimuli).notice).toContain("too small");
+    const available = sectionQuestions(examQuestionBank, "sat", "reading-writing");
     const onlyUnseen = available[0]!;
-    const mostlySeen = createSectionForm("sat", "reading-writing", 77, available.slice(1).map(question => question.id));
+    const mostlySeen = createSectionForm("sat", "reading-writing", 77, available.slice(1).map(question => question.id), examQuestionBank, examStimuli);
     expect(mostlySeen.questions.map(question => question.id)).toContain(onlyUnseen.id);
     expect(mostlySeen.repeatedQuestionCount).toBe(3);
   });
 
   it("stores a reproducible answer order and grades by stable option ID", () => {
-    const first = createSectionForm("sat", "reading-writing", 31);
-    const repeat = createSectionForm("sat", "reading-writing", 31);
+    const first = createSectionForm("sat", "reading-writing", 31, [], examQuestionBank, examStimuli);
+    const repeat = createSectionForm("sat", "reading-writing", 31, [], examQuestionBank, examStimuli);
     expect(first.displayedOptionIdsByQuestionId).toEqual(repeat.displayedOptionIdsByQuestionId);
     for (const question of first.questions.filter(item => item.type === "single-choice")) {
       const order = first.displayedOptionIdsByQuestionId[question.id]!;
@@ -56,7 +57,7 @@ describe("exam prep inventory", () => {
 
   it("retains retired revisions while exposing only the current published revision", () => {
     expect(getExamQuestionRevision("sat-rw-004", 1)?.publicationStatus).toBe("retired");
-    expect(getExamQuestionRevision("sat-rw-004", 2)?.publicationStatus).toBeUndefined();
+    expect(getExamQuestionRevision("sat-rw-004", 2)?.publicationStatus).toBe("published");
     expect(examQuestionBank.find(question => question.id === "sat-rw-004")?.revision).toBe(2);
     expect(examQuestionRevisions).toHaveLength(25);
   });
@@ -72,6 +73,6 @@ describe("exam prep inventory", () => {
   });
 
   it("reports fixed items, reusable stimuli, and review backlog separately", () => {
-    expect(examPrepInventoryReport()).toMatchObject({ publishedFixedQuestions: 24, retainedQuestionRevisions: 25, retiredQuestionRevisions: 1, uniqueQuestionFamilies: 24, validatedGeneratedInstances: 0, uniqueStimuli: 2, stimulusBasedQuestions: 8, awaitingEditorialReview: 6 });
+    expect(examPrepInventoryReport(examQuestionBank, examQuestionRevisions, examStimuli)).toMatchObject({ publishedFixedQuestions: 24, retainedQuestionRevisions: 25, retiredQuestionRevisions: 1, uniqueQuestionFamilies: 24, validatedGeneratedInstances: 0, uniqueStimuli: 2, stimulusBasedQuestions: 8, awaitingEditorialReview: 6 });
   });
 });

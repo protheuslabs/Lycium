@@ -1,0 +1,285 @@
+{
+  "format": "lycium-assessment-section-bank",
+  "version": 1,
+  "framework": "ACT",
+  "section": "science",
+  "questions": [
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-001",
+      "revision": 1,
+      "familyId": "act-science-trend",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "interpretation-of-data",
+      "skillId": "read-a-data-table",
+      "learningObjectives": [
+        "Read a data table"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 60,
+      "stimulusId": "act-science-seedling-study",
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which light group had the greatest average height after 14 days?",
+        "options": [
+          {
+            "id": "act-sci-001@1:option-1",
+            "text": "2 hours/day"
+          },
+          {
+            "id": "act-sci-001@1:option-2",
+            "text": "6 hours/day"
+          },
+          {
+            "id": "act-sci-001@1:option-3",
+            "text": "10 hours/day"
+          },
+          {
+            "id": "act-sci-001@1:option-4",
+            "text": "The groups were equal"
+          }
+        ],
+        "answerOptionId": "act-sci-001@1:option-3",
+        "distractorRationales": []
+      },
+      "solution": "The table reports 9.0 cm for 10 hours/day, greater than 8.7 cm and 5.4 cm.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Migrated from the prior public sampler; preserve current release state and complete independent review as a separate content task."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "batchId": "legacy-public-bank-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published",
+      "stimulusRevision": 1
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-002",
+      "revision": 1,
+      "familyId": "act-science-change",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "interpretation-of-data",
+      "skillId": "calculate-change",
+      "learningObjectives": [
+        "Calculate change"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 75,
+      "stimulusId": "act-science-seedling-study",
+      "interaction": {
+        "type": "numeric-entry",
+        "prompt": "How many centimeters did the 6-hours/day group grow during the study?",
+        "expectedValue": 5.6,
+        "tolerance": 0.01,
+        "grading": "tolerance"
+      },
+      "solution": "Subtract the starting height from the final height: 8.7 − 3.1 = 5.6 cm.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Migrated from the prior public sampler; preserve current release state and complete independent review as a separate content task."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "batchId": "legacy-public-bank-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published",
+      "stimulusRevision": 1
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-003",
+      "revision": 1,
+      "familyId": "act-science-variables",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "scientific-investigation",
+      "skillId": "identify-controlled-variables",
+      "learningObjectives": [
+        "Identify controlled variables"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 60,
+      "stimulusId": "act-science-seedling-study",
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which condition did the researchers state they kept the same across groups?",
+        "options": [
+          {
+            "id": "act-sci-003@1:option-1",
+            "text": "Water and soil"
+          },
+          {
+            "id": "act-sci-003@1:option-2",
+            "text": "Daily light exposure"
+          },
+          {
+            "id": "act-sci-003@1:option-3",
+            "text": "Final seedling height"
+          },
+          {
+            "id": "act-sci-003@1:option-4",
+            "text": "Study duration only"
+          }
+        ],
+        "answerOptionId": "act-sci-003@1:option-1",
+        "distractorRationales": []
+      },
+      "solution": "The description says each group received the same water and soil; light exposure varied by group.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Migrated from the prior public sampler; preserve current release state and complete independent review as a separate content task."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "batchId": "legacy-public-bank-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published",
+      "stimulusRevision": 1
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-004",
+      "revision": 1,
+      "familyId": "act-science-conclusion",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "evaluating-scientific-arguments-and-models-with-evidence",
+      "skillId": "evaluate-a-conclusion",
+      "learningObjectives": [
+        "Evaluate a conclusion"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 60,
+      "stimulusId": "act-science-seedling-study",
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which conclusion is most consistent with the table?",
+        "options": [
+          {
+            "id": "act-sci-004@1:option-1",
+            "text": "In this study, both longer-light groups grew more than the 2-hours/day group."
+          },
+          {
+            "id": "act-sci-004@1:option-2",
+            "text": "Increasing light from 6 to 10 hours caused a large increase in growth."
+          },
+          {
+            "id": "act-sci-004@1:option-3",
+            "text": "All plant species grow best with 10 hours of light."
+          },
+          {
+            "id": "act-sci-004@1:option-4",
+            "text": "Water had no effect on seedling growth."
+          }
+        ],
+        "answerOptionId": "act-sci-004@1:option-1",
+        "distractorRationales": []
+      },
+      "solution": "The 6- and 10-hour groups reached 8.7 and 9.0 cm, each above 5.4 cm. The small difference from 6 to 10 hours does not establish a large increase, and this study cannot generalize to all species or isolate the effect of water.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Migrated from the prior public sampler; preserve current release state and complete independent review as a separate content task."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "batchId": "legacy-public-bank-v1"
+      },
+      "review": {
+        "status": "editorial-review-required",
+        "history": []
+      },
+      "publicationStatus": "published",
+      "stimulusRevision": 1
+    }
+  ],
+  "stimuli": [
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "act-science-seedling-study",
+      "revision": 1,
+      "framework": "ACT",
+      "kind": "table",
+      "title": "Data: Seedling growth under three light levels",
+      "content": {
+        "description": "Researchers grew identical seedlings for 14 days. Each group received the same water and soil. Average height was measured at the start and end of the study.",
+        "rows": [
+          [
+            "Light exposure",
+            "Starting height (cm)",
+            "Height after 14 days (cm)"
+          ],
+          [
+            "2 hours/day",
+            "3.0",
+            "5.4"
+          ],
+          [
+            "6 hours/day",
+            "3.1",
+            "8.7"
+          ],
+          [
+            "10 hours/day",
+            "3.0",
+            "9.0"
+          ]
+        ]
+      },
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Migrated from the prior public sampler; editorial verification remains separate."
+      },
+      "publicationStatus": "published"
+    }
+  ]
+}

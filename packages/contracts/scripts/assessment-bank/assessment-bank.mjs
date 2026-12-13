@@ -1,0 +1,179 @@
+#!/usr/bin/env node
+import { readFile, readdir, mkdir, writeFile } from "node:fs/promises";
+import { join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import Ajv2020 from "ajv/dist/2020.js";
+
+const repoRoot = fileURLToPath(new URL("../../../../", import.meta.url));
+const schemaRoot = join(repoRoot, "packages/contracts/schemas");
+const sourceRoot = join(repoRoot, "assessment-bank/v1");
+const publicRoot = join(repoRoot, "apps/lycium-web/public/assessment-bank/v1");
+const readJson = async path => JSON.parse(await readFile(path, "utf8"));
+const ajv = new Ajv2020({ allErrors: true, strict: false, validateFormats: false });
+
+async function makeValidator() {
+  for (const name of ["lycium-assessment-question-v1.schema.json", "lycium-assessment-stimulus-v1.schema.json"]) {
+    const schema = await readJson(join(schemaRoot, name));
+    ajv.addSchema(schema, schema.$id);
+  }
+  return ajv.compile(await readJson(join(schemaRoot, "lycium-assessment-question-batch-v1.schema.json")));
+}
+
+async function sectionFiles(root) {
+  const files = [];
+  async function walk(folder) {
+    let entries;
+    try { entries = await readdir(folder, { withFileTypes: true }); } catch { return; }
+    for (const entry of entries) {
+      const path = join(folder, entry.name);
+      if (entry.isDirectory()) await walk(path);
+      else if (entry.name.endsWith(".json") && entry.name !== "manifest.json") files.push({ path, document: await readJson(path) });
+    }
+  }
+  await walk(join(root, "questions"));
+  return files;
+}
+
+async function validateBatch(batch, validator) {
+  const errors = [];
+  if (!validator(batch)) return (validator.errors ?? []).map(error => `schema ${error.instancePath || "/"}: ${error.message}`);
+  const stimuli = new Set((batch.stimuli ?? []).map(item => `${item.id}@${item.revision}`));
+  const latestQuestionRevision = new Map();
+  const latestStimulusRevision = new Map();
+  for (const section of await sectionFiles(sourceRoot)) {
+    for (const question of section.document.questions ?? []) latestQuestionRevision.set(question.id, Math.max(latestQuestionRevision.get(question.id) ?? 0, question.revision));
+    for (const item of section.document.stimuli ?? []) {
+      stimuli.add(`${item.id}@${item.revision}`);
+      latestStimulusRevision.set(item.id, Math.max(latestStimulusRevision.get(item.id) ?? 0, item.revision));
+    }
+  }
+  const questionKeys = new Set();
+  const prompts = new Map();
+  const stimulusKeys = new Set();
+  for (const item of batch.stimuli ?? []) {
+    const key = `${item.id}@${item.revision}`;
+    if (stimulusKeys.has(key)) errors.push(`${key}: duplicate stimulus revision in batch`);
+    stimulusKeys.add(key);
+    if (item.revision <= (latestStimulusRevision.get(item.id) ?? 0)) errors.push(`${key}: revision must advance beyond the published history`);
+  }
+  for (const question of batch.questions ?? []) {
+    const key = `${question.id}@${question.revision}`;
+    if (questionKeys.has(key)) errors.push(`${key}: duplicate question revision`);
+    questionKeys.add(key);
+    if (question.revision <= (latestQuestionRevision.get(question.id) ?? 0)) errors.push(`${key}: revision must advance beyond the published history`);
+    if (question.stimulusId && !stimuli.has(`${question.stimulusId}@${question.stimulusRevision}`)) errors.push(`${key}: unknown stimulus ${question.stimulusId}@${question.stimulusRevision}`);
+    const prompt = question.interaction?.prompt?.toLocaleLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    const previous = prompts.get(prompt);
+    if (previous && previous !== question.id) errors.push(`${key}: normalized prompt duplicates ${previous}`);
+    prompts.set(prompt, question.id);
+    if (question.interaction?.type === "single-choice") {
+      const options = question.interaction.options ?? [];
+      const ids = options.map(option => option.id);
+      const texts = options.map(option => option.text.trim().toLocaleLowerCase());
+      const rationales = question.interaction.distractorRationales.map(item => item.optionId);
+      if (new Set(ids).size !== ids.length) errors.push(`${key}: option IDs must be unique`);
+      if (new Set(texts).size !== texts.length) errors.push(`${key}: option text must be distinct`);
+      if (!ids.includes(question.interaction.answerOptionId)) errors.push(`${key}: answerOptionId must identify an available option`);
+      const requiredRationales = ids.filter(id => id !== question.interaction.answerOptionId);
+      if (new Set(rationales).size !== rationales.length || rationales.some(id => !requiredRationales.includes(id)) || requiredRationales.some(id => !rationales.includes(id))) errors.push(`${key}: every incorrect option needs exactly one distractor rationale`);
+    }
+    if (question.publicationStatus === "published" && !["approved", "legacy-unverified"].includes(question.review.status)) errors.push(`${key}: published questions must be approved or explicitly marked legacy-unverified`);
+  }
+  return errors;
+}
+
+function inventory(sections) {
+  const questions = sections.flatMap(section => section.document.questions ?? []);
+  const stimuli = new Map(sections.flatMap(section => (section.document.stimuli ?? []).map(item => [`${item.id}@${item.revision}`, item])));
+  const published = questions.filter(question => question.publicationStatus === "published");
+  return {
+    generatedAt: new Date().toISOString(),
+    publishedFixedQuestions: published.length,
+    retainedQuestionRevisions: questions.length,
+    retiredQuestions: questions.filter(question => question.publicationStatus === "retired").length,
+    distinctQuestionFamilies: new Set(published.map(question => question.familyId)).size,
+    proceduralFamilies: 0,
+    validatedGeneratedInstances: 0,
+    distinctStimuli: stimuli.size,
+    stimulusBasedQuestions: published.filter(question => question.stimulusId).length,
+    editorialApprovedQuestions: published.filter(question => question.review.status === "approved").length,
+    legacyUnverifiedQuestions: published.filter(question => question.review.status === "legacy-unverified").length,
+    awaitingEditorialReview: questions.filter(question => question.publicationStatus !== "retired" && question.review.status === "editorial-review-required").length,
+    draftQuestions: questions.filter(question => question.publicationStatus === "draft").length,
+    sections: [...new Set(published.map(question => `${question.framework}/${question.section}`))].sort().map(key => {
+      const [framework, section] = key.split("/");
+      return { framework, section, published: published.filter(question => question.framework === framework && question.section === section).length };
+    }),
+  };
+}
+
+async function check(path, validator) {
+  const batch = await readJson(resolve(process.cwd(), path));
+  const errors = await validateBatch(batch, validator);
+  if (errors.length) throw new Error(`Assessment batch is invalid:\n${errors.map(error => `  ${error}`).join("\n")}`);
+  return batch;
+}
+
+async function writeJson(path, value) {
+  await mkdir(resolve(path, ".."), { recursive: true });
+  await writeFile(path, `${JSON.stringify(value, null, 2)}\n`);
+}
+
+async function publish(path, validator) {
+  const batch = await check(path, validator);
+  if (batch.questions.some(question => question.review.status !== "approved" || question.publicationStatus !== "draft")) throw new Error("Every new question must be draft content with an approved review before publication.");
+  if (batch.questions.some(question => {
+    const independentSolve = question.review.history.find(item => item.action === "independent-solve");
+    const editorialApproval = question.review.history.find(item => item.action === "editorial-approval");
+    return !independentSolve || !editorialApproval || independentSolve.reviewer === editorialApproval.reviewer;
+  })) throw new Error("Publication requires an independent solve and editorial approval by different reviewers for every question.");
+  if (batch.stimuli.some(stimulus => stimulus.publicationStatus !== "draft")) throw new Error("New stimuli must be draft content before publication.");
+  const grouped = new Map();
+  for (const question of batch.questions) {
+    const key = `${question.framework}/${question.section}`;
+    if (!grouped.has(key)) grouped.set(key, { questions: [], stimuli: [] });
+    grouped.get(key).questions.push({ ...question, publicationStatus: "published" });
+  }
+  for (const stimulus of batch.stimuli) for (const key of grouped.keys()) {
+    if (key.startsWith(`${stimulus.framework}/`)) grouped.get(key).stimuli.push({ ...stimulus, publicationStatus: "published" });
+  }
+  const writes = [];
+  for (const [key, incoming] of grouped) {
+    const destination = join(sourceRoot, "questions", `${key}.json`);
+    const current = await readJsonIfExists(destination) ?? { format: "lycium-assessment-section-bank", version: 1, framework: key.split("/")[0], section: key.split("/")[1], questions: [], stimuli: [] };
+    const questionKeys = new Set(current.questions.map(question => `${question.id}@${question.revision}`));
+    const stimulusKeys = new Set(current.stimuli.map(stimulus => `${stimulus.id}@${stimulus.revision}`));
+    if (incoming.questions.some(question => questionKeys.has(`${question.id}@${question.revision}`)) || incoming.stimuli.some(stimulus => stimulusKeys.has(`${stimulus.id}@${stimulus.revision}`))) throw new Error(`${key}: a published revision is immutable; add a new revision instead.`);
+    current.questions = [...current.questions, ...incoming.questions].sort((a, b) => a.id.localeCompare(b.id) || a.revision - b.revision);
+    current.stimuli = [...current.stimuli, ...incoming.stimuli.filter(item => !stimulusKeys.has(`${item.id}@${item.revision}`))].sort((a, b) => a.id.localeCompare(b.id) || a.revision - b.revision);
+    writes.push({ source: destination, document: current });
+  }
+  for (const item of writes) await writeJson(item.source, item.document);
+  const sections = await sectionFiles(sourceRoot);
+  const manifest = { format: "lycium-assessment-bank-manifest", version: 1, ...inventory(sections) };
+  await writeJson(join(sourceRoot, "manifests/public-v1.json"), manifest);
+  for (const item of sections) {
+    const target = join(publicRoot, "questions", relative(join(sourceRoot, "questions"), item.path));
+    await writeJson(target, item.document);
+  }
+  await writeJson(join(publicRoot, "manifest.json"), manifest);
+  console.log(`Published ${batch.questions.length} questions from ${batch.batchId}.`);
+}
+
+async function readJsonIfExists(path) {
+  try { return await readJson(path); } catch (error) { if (error.code === "ENOENT") return null; throw error; }
+}
+
+async function main() {
+  const [command, path] = process.argv.slice(2);
+  if (!["check", "report", "publish"].includes(command)) throw new Error("Usage: assessment-bank.mjs <check|report|publish> [batch.json]");
+  if (command !== "report" && !path) throw new Error(`${command} requires a candidate batch path.`);
+  const validator = await makeValidator();
+  if (command === "check") {
+    const batch = await check(path, validator);
+    console.log(`Valid structure: ${batch.batchId} (${batch.questions.length} questions, ${batch.stimuli.length} stimuli).`);
+  } else if (command === "report") console.log(JSON.stringify(inventory(await sectionFiles(sourceRoot)), null, 2));
+  else await publish(path, validator);
+}
+
+main().catch(error => { console.error(error.message); process.exitCode = 1; });

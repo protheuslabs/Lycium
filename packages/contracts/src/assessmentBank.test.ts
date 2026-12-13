@@ -1,0 +1,37 @@
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+const script = new URL("../scripts/assessment-bank/assessment-bank.mjs", import.meta.url);
+const fixture = new URL("../fixtures/valid-assessment-question-batch.json", import.meta.url);
+
+describe("assessment bank batch pipeline", () => {
+  it("validates a structured candidate batch without publishing it", () => {
+    const result = execFileSync(process.execPath, [script.pathname, "check", fixture.pathname], { encoding: "utf8" });
+    expect(result).toContain("Valid structure: contract-fixture-v1 (1 questions, 1 stimuli)");
+  });
+
+  it("rejects repeated option IDs before candidates can progress", () => {
+    const root = mkdtempSync(join(tmpdir(), "lycium-assessment-bank-"));
+    const batch = JSON.parse(readFileSync(fixture, "utf8"));
+    batch.questions[0].interaction.options[1].id = "option-a";
+    const path = join(root, "invalid-batch.json");
+    writeFileSync(path, JSON.stringify(batch));
+    expect(() => execFileSync(process.execPath, [script.pathname, "check", path], { encoding: "utf8", stdio: "pipe" })).toThrow(/option IDs must be unique/);
+  });
+
+  it("rejects a candidate revision that would overwrite published history", () => {
+    const root = mkdtempSync(join(tmpdir(), "lycium-assessment-bank-"));
+    const batch = JSON.parse(readFileSync(fixture, "utf8"));
+    batch.questions[0].id = "sat-math-001";
+    const path = join(root, "reused-revision.json");
+    writeFileSync(path, JSON.stringify(batch));
+    expect(() => execFileSync(process.execPath, [script.pathname, "check", path], { encoding: "utf8", stdio: "pipe" })).toThrow(/revision must advance beyond the published history/);
+  });
+
+  it("requires editorial approval before a candidate batch can be published", () => {
+    expect(() => execFileSync(process.execPath, [script.pathname, "publish", fixture.pathname], { encoding: "utf8", stdio: "pipe" })).toThrow(/approved review/);
+  });
+});

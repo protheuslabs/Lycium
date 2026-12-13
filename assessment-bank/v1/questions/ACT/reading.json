@@ -1,0 +1,278 @@
+{
+  "format": "lycium-assessment-section-bank",
+  "version": 1,
+  "framework": "ACT",
+  "section": "reading",
+  "questions": [
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-read-001",
+      "revision": 1,
+      "familyId": "act-reading-detail",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "reading",
+      "section": "reading",
+      "domain": "key-ideas-and-details",
+      "skillId": "supporting-details",
+      "learningObjectives": [
+        "Supporting details"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 60,
+      "stimulusId": "act-reading-city-gardens",
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "According to the passage, what did neighbors first notice after the vacant lots became gardens?",
+        "options": [
+          {
+            "id": "act-read-001@1:option-1",
+            "text": "The new paths"
+          },
+          {
+            "id": "act-read-001@1:option-2",
+            "text": "A larger harvest"
+          },
+          {
+            "id": "act-read-001@1:option-3",
+            "text": "A repaired fence"
+          },
+          {
+            "id": "act-read-001@1:option-4",
+            "text": "A water schedule"
+          }
+        ],
+        "answerOptionId": "act-read-001@1:option-1",
+        "distractorRationales": []
+      },
+      "solution": "The passage says neighbors first noticed the new paths; the harvest became more productive by the second summer.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Migrated from the prior public sampler; preserve current release state and complete independent review as a separate content task."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "batchId": "legacy-public-bank-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published",
+      "stimulusRevision": 1
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-read-002",
+      "revision": 1,
+      "familyId": "act-reading-main-idea",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "reading",
+      "section": "reading",
+      "domain": "key-ideas-and-details",
+      "skillId": "main-idea",
+      "learningObjectives": [
+        "Main idea"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 60,
+      "stimulusId": "act-reading-city-gardens",
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which statement best expresses the passage's central idea?",
+        "options": [
+          {
+            "id": "act-read-002@1:option-1",
+            "text": "The gardens produced food and also gave neighbors ways to cooperate."
+          },
+          {
+            "id": "act-read-002@1:option-2",
+            "text": "The city built paths because volunteers refused to share tools."
+          },
+          {
+            "id": "act-read-002@1:option-3",
+            "text": "The garden project succeeded because it required no maintenance."
+          },
+          {
+            "id": "act-read-002@1:option-4",
+            "text": "Residents preferred walking paths to growing vegetables."
+          }
+        ],
+        "answerOptionId": "act-read-002@1:option-1",
+        "distractorRationales": []
+      },
+      "solution": "The passage presents both harvests and cooperation, emphasizing that the social habit may have been the most durable result.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Migrated from the prior public sampler; preserve current release state and complete independent review as a separate content task."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "batchId": "legacy-public-bank-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published",
+      "stimulusRevision": 1
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-read-003",
+      "revision": 1,
+      "familyId": "act-reading-author-purpose",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "reading",
+      "section": "reading",
+      "domain": "craft-and-structure",
+      "skillId": "author-s-purpose",
+      "learningObjectives": [
+        "Author's purpose"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 60,
+      "stimulusId": "act-reading-city-gardens",
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Why does the author mention volunteers repairing a fence after a storm?",
+        "options": [
+          {
+            "id": "act-read-003@1:option-1",
+            "text": "To show that maintaining the gardens involved practical work"
+          },
+          {
+            "id": "act-read-003@1:option-2",
+            "text": "To argue that storms were caused by the gardens"
+          },
+          {
+            "id": "act-read-003@1:option-3",
+            "text": "To explain why the paths were removed"
+          },
+          {
+            "id": "act-read-003@1:option-4",
+            "text": "To suggest that neighbors stopped cooperating"
+          }
+        ],
+        "answerOptionId": "act-read-003@1:option-1",
+        "distractorRationales": []
+      },
+      "solution": "The repair is an example of the ordinary tasks required to keep the shared garden operating.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Migrated from the prior public sampler; preserve current release state and complete independent review as a separate content task."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "batchId": "legacy-public-bank-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published",
+      "stimulusRevision": 1
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-read-004",
+      "revision": 1,
+      "familyId": "act-reading-inference",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "reading",
+      "section": "reading",
+      "domain": "integration-of-knowledge-and-ideas",
+      "skillId": "inference",
+      "learningObjectives": [
+        "Inference"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 60,
+      "stimulusId": "act-reading-city-gardens",
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which inference is best supported about the garden project?",
+        "options": [
+          {
+            "id": "act-read-004@1:option-1",
+            "text": "Shared responsibilities created recurring opportunities for neighbors to interact."
+          },
+          {
+            "id": "act-read-004@1:option-2",
+            "text": "Every resident volunteered in both summers."
+          },
+          {
+            "id": "act-read-004@1:option-3",
+            "text": "The organizers measured cooperation with a survey."
+          },
+          {
+            "id": "act-read-004@1:option-4",
+            "text": "The garden eliminated disagreements about resources."
+          }
+        ],
+        "answerOptionId": "act-read-004@1:option-1",
+        "distractorRationales": []
+      },
+      "solution": "The passage links shared tasks such as tool exchange and water scheduling to repeated interaction, without claiming universal participation or no disagreement.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Migrated from the prior public sampler; preserve current release state and complete independent review as a separate content task."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "batchId": "legacy-public-bank-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published",
+      "stimulusRevision": 1
+    }
+  ],
+  "stimuli": [
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "act-reading-city-gardens",
+      "revision": 1,
+      "framework": "ACT",
+      "kind": "passage",
+      "title": "Passage: Shared ground",
+      "content": "When the city converted two vacant lots into gardens, organizers expected the harvest to be the main attraction. Instead, neighbors first noticed the new paths. People who had rarely spoken began trading tools and advice while walking between the beds. By the second summer, the gardens produced more vegetables, but their most durable crop may have been a habit of cooperation. The plots still required work: volunteers negotiated water schedules and repaired a fence after a storm. Yet those ordinary tasks gave residents repeated reasons to plan together.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Migrated from the prior public sampler; editorial verification remains separate."
+      },
+      "publicationStatus": "published"
+    }
+  ]
+}

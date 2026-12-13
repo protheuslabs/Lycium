@@ -19,6 +19,9 @@ corepack pnpm --filter @lycium/contracts docs:schemas:check
 ## Public schema exports
 
 - `@lycium/contracts/schemas/lycium-assessment-administration-v1.schema.json`
+- `@lycium/contracts/schemas/lycium-assessment-question-batch-v1.schema.json`
+- `@lycium/contracts/schemas/lycium-assessment-question-v1.schema.json`
+- `@lycium/contracts/schemas/lycium-assessment-stimulus-v1.schema.json`
 - `@lycium/contracts/schemas/lycium-assessment-v1.schema.json`
 - `@lycium/contracts/schemas/lycium-course-lifecycle.schema.json`
 - `@lycium/contracts/schemas/lycium-course-quality-report.schema.json`
@@ -60,6 +63,90 @@ corepack pnpm --filter @lycium/contracts docs:schemas:check
 | `opensAt` | string | optional |
 | `policyId` | string | required |
 | `policyRevision` | integer | required |
+| `version` | unspecified | required |
+
+## Lycium Assessment Question Batch V1
+
+- Schema file: `packages/contracts/schemas/lycium-assessment-question-batch-v1.schema.json`
+- Public export: Yes
+- JSON Schema ID: `https://protheuslabs.github.io/Lycium/schemas/lycium-assessment-question-batch-v1.schema.json`
+- Root type: `object`
+- Required root fields: `format`, `version`, `batchId`, `createdAt`, `questions`, `stimuli`
+- Example fixture: _None yet_
+
+### Top-level properties
+
+| Property | Type | Required |
+| --- | --- | --- |
+| `batchId` | string | required |
+| `createdAt` | string | required |
+| `format` | unspecified | required |
+| `questions` | array | required |
+| `stimuli` | array | required |
+| `version` | unspecified | required |
+
+## Lycium Assessment Question V1
+
+- Schema file: `packages/contracts/schemas/lycium-assessment-question-v1.schema.json`
+- Public export: Yes
+- JSON Schema ID: `https://protheuslabs.github.io/Lycium/schemas/lycium-assessment-question-v1.schema.json`
+- Root type: `object`
+- Required root fields: `format`, `version`, `id`, `revision`, `familyId`, `framework`, `frameworkVersion`, `subject`, `section`, `domain`, `skillId`, `learningObjectives`, `knowledgeConceptIds`, `difficulty`, `estimatedSeconds`, `interaction`, `solution`, `provenance`, `authoring`, `review`, `publicationStatus`
+- Example fixture: _None yet_
+
+### Top-level properties
+
+| Property | Type | Required |
+| --- | --- | --- |
+| `accessibility` | object | optional |
+| `authoring` | object | required |
+| `commonMisconceptions` | array | optional |
+| `difficulty` | object | required |
+| `domain` | string | required |
+| `estimatedSeconds` | integer | required |
+| `familyId` | string | required |
+| `format` | unspecified | required |
+| `framework` | string | required |
+| `frameworkVersion` | string | required |
+| `id` | string | required |
+| `interaction` | oneOf | required |
+| `knowledgeConceptIds` | array | required |
+| `learningObjectives` | array | required |
+| `provenance` | object | required |
+| `publicationStatus` | enum(draft, published, retired) | required |
+| `review` | object | required |
+| `revision` | integer | required |
+| `section` | string | required |
+| `skillId` | string | required |
+| `solution` | string | required |
+| `stimulusId` | string | optional |
+| `stimulusRevision` | integer | optional |
+| `subject` | string | required |
+| `version` | unspecified | required |
+
+## Lycium Assessment Stimulus V1
+
+- Schema file: `packages/contracts/schemas/lycium-assessment-stimulus-v1.schema.json`
+- Public export: Yes
+- JSON Schema ID: `https://protheuslabs.github.io/Lycium/schemas/lycium-assessment-stimulus-v1.schema.json`
+- Root type: `object`
+- Required root fields: `format`, `version`, `id`, `revision`, `framework`, `kind`, `title`, `content`, `provenance`, `publicationStatus`
+- Example fixture: _None yet_
+
+### Top-level properties
+
+| Property | Type | Required |
+| --- | --- | --- |
+| `accessibility` | object | optional |
+| `content` | oneOf | required |
+| `format` | unspecified | required |
+| `framework` | string | required |
+| `id` | string | required |
+| `kind` | enum(passage, table, chart, graph, diagram, audio, video) | required |
+| `provenance` | object | required |
+| `publicationStatus` | enum(draft, published, retired) | required |
+| `revision` | integer | required |
+| `title` | string | required |
 | `version` | unspecified | required |
 
 ## Lycium Assessment Document V1

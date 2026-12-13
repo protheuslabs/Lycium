@@ -1,0 +1,217 @@
+{
+  "format": "lycium-assessment-section-bank",
+  "version": 1,
+  "framework": "SAT",
+  "section": "sat-math",
+  "questions": [
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-001",
+      "revision": 1,
+      "familyId": "sat-linear-equation",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "algebra",
+      "skillId": "linear-equations-in-one-variable",
+      "learningObjectives": [
+        "Linear equations in one variable"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "numeric-entry",
+        "prompt": "A gym charges a one-time registration fee of $18 plus $12 per month. If a member paid $90 total, how many months did the member pay for?",
+        "expectedValue": 6,
+        "grading": "exact"
+      },
+      "solution": "Set 18 + 12m = 90. Subtract 18 to get 12m = 72, then divide by 12: m = 6.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Migrated from the prior public sampler; preserve current release state and complete independent review as a separate content task."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "batchId": "legacy-public-bank-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-002",
+      "revision": 1,
+      "familyId": "sat-quadratic-roots",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "advanced-math",
+      "skillId": "equivalent-expressions",
+      "learningObjectives": [
+        "Equivalent expressions"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which expression is equivalent to (x + 3)(x - 5)?",
+        "options": [
+          {
+            "id": "sat-math-002@1:option-1",
+            "text": "x² - 2x - 15"
+          },
+          {
+            "id": "sat-math-002@1:option-2",
+            "text": "x² + 2x - 15"
+          },
+          {
+            "id": "sat-math-002@1:option-3",
+            "text": "x² - 8x + 15"
+          },
+          {
+            "id": "sat-math-002@1:option-4",
+            "text": "x² + 8x - 15"
+          }
+        ],
+        "answerOptionId": "sat-math-002@1:option-1",
+        "distractorRationales": []
+      },
+      "solution": "Expanding gives x² - 5x + 3x - 15, which simplifies to x² - 2x - 15.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Migrated from the prior public sampler; preserve current release state and complete independent review as a separate content task."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "batchId": "legacy-public-bank-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-003",
+      "revision": 1,
+      "familyId": "sat-data-ratio",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "problem-solving-and-data-analysis",
+      "skillId": "rates-and-ratios",
+      "learningObjectives": [
+        "Rates and ratios"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "numeric-entry",
+        "prompt": "A map uses a scale of 1 centimeter to 4 kilometers. Two locations are 7.5 centimeters apart on the map. How many kilometers apart are they?",
+        "expectedValue": 30,
+        "grading": "exact"
+      },
+      "solution": "Multiply the map distance by the scale: 7.5 × 4 = 30 kilometers.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Migrated from the prior public sampler; preserve current release state and complete independent review as a separate content task."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "batchId": "legacy-public-bank-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-004",
+      "revision": 1,
+      "familyId": "sat-geometry-area",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "geometry-and-trigonometry",
+      "skillId": "area",
+      "learningObjectives": [
+        "Area"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A rectangle has a width of 5 units and a length of 3 units greater than its width. What is its area, in square units?",
+        "options": [
+          {
+            "id": "sat-math-004@1:option-1",
+            "text": "40"
+          },
+          {
+            "id": "sat-math-004@1:option-2",
+            "text": "25"
+          },
+          {
+            "id": "sat-math-004@1:option-3",
+            "text": "15"
+          },
+          {
+            "id": "sat-math-004@1:option-4",
+            "text": "13"
+          }
+        ],
+        "answerOptionId": "sat-math-004@1:option-1",
+        "distractorRationales": []
+      },
+      "solution": "The length is 5 + 3 = 8, so the area is 5 × 8 = 40 square units.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Migrated from the prior public sampler; preserve current release state and complete independent review as a separate content task."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "batchId": "legacy-public-bank-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    }
+  ],
+  "stimuli": []
+}

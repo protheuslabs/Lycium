@@ -1,0 +1,314 @@
+{
+  "format": "lycium-assessment-section-bank",
+  "version": 1,
+  "framework": "SAT",
+  "section": "reading-writing",
+  "questions": [
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-001",
+      "revision": 1,
+      "familyId": "sat-rw-inference",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "information-and-ideas",
+      "skillId": "inferences",
+      "learningObjectives": [
+        "Inferences"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A researcher found that a town's busiest bus route had the fewest service delays after a dedicated bus lane was added. Which conclusion is best supported?",
+        "options": [
+          {
+            "id": "sat-rw-001@1:option-1",
+            "text": "The lane may have helped buses avoid traffic delays."
+          },
+          {
+            "id": "sat-rw-001@1:option-2",
+            "text": "Every bus route in the region now runs on time."
+          },
+          {
+            "id": "sat-rw-001@1:option-3",
+            "text": "The town should replace all roads with bus lanes."
+          },
+          {
+            "id": "sat-rw-001@1:option-4",
+            "text": "Passenger demand caused the lane to be added."
+          }
+        ],
+        "answerOptionId": "sat-rw-001@1:option-1",
+        "distractorRationales": []
+      },
+      "solution": "The comparison supports a possible link between the dedicated lane and fewer delays on that route. It does not establish effects on other routes or explain why the lane was added.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Migrated from the prior public sampler; preserve current release state and complete independent review as a separate content task."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "batchId": "legacy-public-bank-v1"
+      },
+      "review": {
+        "status": "editorial-review-required",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-002",
+      "revision": 1,
+      "familyId": "sat-rw-vocabulary",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "craft-and-structure",
+      "skillId": "words-in-context",
+      "learningObjectives": [
+        "Words in Context"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "In describing the archivist's catalog, a historian calls it a 'sparse' record: it lists dates and titles but rarely describes the events. As used here, 'sparse' most nearly means",
+        "options": [
+          {
+            "id": "sat-rw-002@1:option-1",
+            "text": "incomplete in detail"
+          },
+          {
+            "id": "sat-rw-002@1:option-2",
+            "text": "widely distributed"
+          },
+          {
+            "id": "sat-rw-002@1:option-3",
+            "text": "difficult to read"
+          },
+          {
+            "id": "sat-rw-002@1:option-4",
+            "text": "carefully organized"
+          }
+        ],
+        "answerOptionId": "sat-rw-002@1:option-1",
+        "distractorRationales": []
+      },
+      "solution": "The contrast between listed dates and titles and the absence of descriptions shows that the catalog contains little detail.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Migrated from the prior public sampler; preserve current release state and complete independent review as a separate content task."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "batchId": "legacy-public-bank-v1"
+      },
+      "review": {
+        "status": "editorial-review-required",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-003",
+      "revision": 1,
+      "familyId": "sat-rw-evidence",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "information-and-ideas",
+      "skillId": "command-of-evidence",
+      "learningObjectives": [
+        "Command of Evidence"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A student claims that a museum's audio guide increased visitors' attention to small details in paintings. Which finding would most directly support the claim?",
+        "options": [
+          {
+            "id": "sat-rw-003@1:option-1",
+            "text": "Visitors using the guide identified more small painted features than visitors who did not use it."
+          },
+          {
+            "id": "sat-rw-003@1:option-2",
+            "text": "The museum's audio guide was recorded by a local actor."
+          },
+          {
+            "id": "sat-rw-003@1:option-3",
+            "text": "Most visitors spent more time in the museum gift shop than in the café."
+          },
+          {
+            "id": "sat-rw-003@1:option-4",
+            "text": "The paintings were made in several different centuries."
+          }
+        ],
+        "answerOptionId": "sat-rw-003@1:option-1",
+        "distractorRationales": []
+      },
+      "solution": "This directly compares noticing details for visitors with and without the guide, matching the claim being tested.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Migrated from the prior public sampler; preserve current release state and complete independent review as a separate content task."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "batchId": "legacy-public-bank-v1"
+      },
+      "review": {
+        "status": "editorial-review-required",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-004",
+      "revision": 1,
+      "familyId": "sat-rw-conventions",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "standard-english-conventions",
+      "skillId": "punctuation",
+      "learningObjectives": [
+        "Punctuation"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "The field team collected soil samples from three sites ___ the laboratory analyzed each sample for moisture content.",
+        "options": [
+          {
+            "id": "sat-rw-004@1:option-1",
+            "text": ";"
+          },
+          {
+            "id": "sat-rw-004@1:option-2",
+            "text": ","
+          },
+          {
+            "id": "sat-rw-004@1:option-3",
+            "text": "because"
+          },
+          {
+            "id": "sat-rw-004@1:option-4",
+            "text": "although"
+          }
+        ],
+        "answerOptionId": "sat-rw-004@1:option-1",
+        "distractorRationales": []
+      },
+      "solution": "The clauses can be joined with a semicolon, but the original wording does not rule out subordinate-clause readings with because or although.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Migrated from the prior public sampler; preserve current release state and complete independent review as a separate content task."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "batchId": "legacy-public-bank-v1"
+      },
+      "review": {
+        "status": "editorial-review-required",
+        "history": []
+      },
+      "publicationStatus": "retired"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-004",
+      "revision": 2,
+      "familyId": "sat-rw-conventions",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "standard-english-conventions",
+      "skillId": "punctuation",
+      "learningObjectives": [
+        "Punctuation"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Using the comma-before-a-coordinating-conjunction rule, complete the sentence: The field team collected soil samples from three sites ___ and the laboratory analyzed each sample for moisture content.",
+        "options": [
+          {
+            "id": "sat-rw-004@2:option-1",
+            "text": ","
+          },
+          {
+            "id": "sat-rw-004@2:option-2",
+            "text": ";"
+          },
+          {
+            "id": "sat-rw-004@2:option-3",
+            "text": ":"
+          },
+          {
+            "id": "sat-rw-004@2:option-4",
+            "text": "—"
+          }
+        ],
+        "answerOptionId": "sat-rw-004@2:option-1",
+        "distractorRationales": []
+      },
+      "solution": "A comma before the coordinating conjunction and correctly separates the two independent clauses. A semicolon, colon, or dash before and does not follow the specified convention.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Migrated from the prior public sampler; preserve current release state and complete independent review as a separate content task."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "batchId": "legacy-public-bank-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    }
+  ],
+  "stimuli": []
+}

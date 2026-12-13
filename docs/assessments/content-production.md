@@ -1,0 +1,34 @@
+# Assessment content production workflow
+
+Assessment content is maintained as versioned JSON in `assessment-bank/v1`, grouped by framework and section. `apps/lycium-web/src/components/Assessments/examPrepBank.ts` is a test fixture adapter only; it is not the authoring surface. The public runtime loads a small manifest on the Assessment Library landing page and fetches a section chunk only when a learner opens that section.
+
+## Author a bounded batch
+
+Create a batch JSON conforming to `lycium-assessment-question-batch-v1.schema.json`. Each question records its framework version, stable skill and concept IDs, author-estimated difficulty, estimated time, interaction, answer identity or grading rule, solution, provenance, review history, and publication state. Stimuli are revisioned separately and referenced by both ID and revision.
+
+Example checks:
+
+```sh
+corepack pnpm --filter @lycium/contracts assessment-bank:check ../../assessment-bank/candidates/sat-math-batch-001.json
+corepack pnpm --filter @lycium/contracts assessment-bank:report
+```
+
+The checker validates JSON structure, question and stimulus references, duplicate revisions/prompts, option identity, answer membership, distinct choice text, and a rationale for every distractor. Structural validation does not prove semantic correctness. Numeric and expression answers must be independently solved; reading and reasoning answers must be checked against their stimulus. Record an `independent-solve` and a separate `editorial-approval` in the review history, with different reviewer identities, before publishing. New items need `review.status: approved` and `publicationStatus: draft` to enter the publish command.
+
+```sh
+corepack pnpm --filter @lycium/contracts assessment-bank:publish ../../assessment-bank/candidates/sat-math-batch-001.json
+```
+
+Publishing preserves existing question and stimulus revisions, rejects a repeated revision instead of overwriting it, merges approved records into framework/section chunks, regenerates the inventory manifest, and copies the public chunks into the static site's asset directory. Public static items are not suitable for protected answer keys.
+
+## Current migrated inventory
+
+The initial JSON migration preserves the prior public sampler without upgrading its review claims: 24 published fixed questions, 25 retained revisions (one retired), 24 distinct families, two stimuli, eight stimulus-based questions, zero approved editorial questions, 18 legacy-unverified questions, six items still requiring editorial review, zero procedural families, and zero validated generated instances. The report lives at `assessment-bank/v1/manifests/public-v1.json` and is reproduced by the report command.
+
+## Content release rules
+
+- Treat original, licensed, and authorized-adaptation rights as explicit per item and stimulus. Do not copy official or commercial questions into public content.
+- Keep author difficulty distinct from empirical item statistics. Add empirical statistics only with sample size, method, and model/version metadata.
+- Do not count procedural instances as fixed items. Report fixed revisions, families, approved content, generated instances, stimuli, review backlog, full-length forms, and fresh-form capacity separately.
+- A publication revision is immutable. Fixes produce a new revision and preserve the previous item for attempt reconstruction.
+- A candidate batch may be structurally valid while remaining unresolved or unpublished. Only approved content belongs in the learner bank.

@@ -1,0 +1,217 @@
+{
+  "format": "lycium-assessment-section-bank",
+  "version": 1,
+  "framework": "ACT",
+  "section": "act-math",
+  "questions": [
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-001",
+      "revision": 1,
+      "familyId": "act-linear-model",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "algebra",
+      "skillId": "linear-equations",
+      "learningObjectives": [
+        "Linear equations"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "numeric-entry",
+        "prompt": "A taxi ride costs $4 plus $2.50 per mile. What is the cost, in dollars, of a 6-mile ride?",
+        "expectedValue": 19,
+        "grading": "exact"
+      },
+      "solution": "The cost is 4 + 2.50(6) = 4 + 15 = $19.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Migrated from the prior public sampler; preserve current release state and complete independent review as a separate content task."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "batchId": "legacy-public-bank-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-002",
+      "revision": 1,
+      "familyId": "act-proportion",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "number-and-quantity",
+      "skillId": "proportions",
+      "learningObjectives": [
+        "Proportions"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "If 5 notebooks cost $8, how much do 15 notebooks cost at the same price per notebook?",
+        "options": [
+          {
+            "id": "act-math-002@1:option-1",
+            "text": "$24"
+          },
+          {
+            "id": "act-math-002@1:option-2",
+            "text": "$18"
+          },
+          {
+            "id": "act-math-002@1:option-3",
+            "text": "$30"
+          },
+          {
+            "id": "act-math-002@1:option-4",
+            "text": "$40"
+          }
+        ],
+        "answerOptionId": "act-math-002@1:option-1",
+        "distractorRationales": []
+      },
+      "solution": "Fifteen notebooks are three times as many as five, so the cost is 3 × $8 = $24.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Migrated from the prior public sampler; preserve current release state and complete independent review as a separate content task."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "batchId": "legacy-public-bank-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-003",
+      "revision": 1,
+      "familyId": "act-function-value",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "functions",
+      "skillId": "evaluate-a-function",
+      "learningObjectives": [
+        "Evaluate a function"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "If f(x) = 3x - 4, what is f(5)?",
+        "options": [
+          {
+            "id": "act-math-003@1:option-1",
+            "text": "11"
+          },
+          {
+            "id": "act-math-003@1:option-2",
+            "text": "7"
+          },
+          {
+            "id": "act-math-003@1:option-3",
+            "text": "15"
+          },
+          {
+            "id": "act-math-003@1:option-4",
+            "text": "19"
+          }
+        ],
+        "answerOptionId": "act-math-003@1:option-1",
+        "distractorRationales": []
+      },
+      "solution": "Substitute 5 for x: f(5) = 3(5) - 4 = 11.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Migrated from the prior public sampler; preserve current release state and complete independent review as a separate content task."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "batchId": "legacy-public-bank-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-004",
+      "revision": 1,
+      "familyId": "act-percent-change",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "statistics-and-probability",
+      "skillId": "percentages",
+      "learningObjectives": [
+        "Percentages"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "numeric-entry",
+        "prompt": "A $40 jacket is discounted by 25%. What is the sale price in dollars?",
+        "expectedValue": 30,
+        "grading": "exact"
+      },
+      "solution": "The discount is 0.25 × $40 = $10. Subtracting gives a sale price of $30.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Migrated from the prior public sampler; preserve current release state and complete independent review as a separate content task."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "batchId": "legacy-public-bank-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    }
+  ],
+  "stimuli": []
+}

@@ -1,0 +1,49 @@
+{
+  "format": "lycium-assessment-bank-manifest",
+  "version": 1,
+  "generatedAt": "2026-12-12T00:00:00.000Z",
+  "publishedFixedQuestions": 24,
+  "retainedQuestionRevisions": 25,
+  "retiredQuestions": 1,
+  "distinctQuestionFamilies": 24,
+  "proceduralFamilies": 0,
+  "validatedGeneratedInstances": 0,
+  "distinctStimuli": 2,
+  "stimulusBasedQuestions": 8,
+  "editorialApprovedQuestions": 0,
+  "legacyUnverifiedQuestions": 18,
+  "awaitingEditorialReview": 6,
+  "draftQuestions": 0,
+  "sections": [
+    {
+      "framework": "ACT",
+      "section": "act-math",
+      "published": 4
+    },
+    {
+      "framework": "ACT",
+      "section": "english",
+      "published": 4
+    },
+    {
+      "framework": "ACT",
+      "section": "reading",
+      "published": 4
+    },
+    {
+      "framework": "ACT",
+      "section": "science",
+      "published": 4
+    },
+    {
+      "framework": "SAT",
+      "section": "reading-writing",
+      "published": 4
+    },
+    {
+      "framework": "SAT",
+      "section": "sat-math",
+      "published": 4
+    }
+  ]
+}

@@ -1,9 +1,10 @@
-import { examQuestionBank, examQuestionRevisions, examSectionCatalog, examStimuli, type ExamFramework, type ExamQuestion, type ExamSectionId } from "./examPrepBank";
+import type { ExamFramework, ExamQuestion, ExamSectionId, ExamStimulus } from "./examPrepBank";
+import { examSectionCatalog } from "./examPrepCatalog";
 
-export function validateExamQuestionBank(questions = examQuestionBank) {
+export function validateExamQuestionBank(questions: ExamQuestion[], stimuli: ExamStimulus[]) {
   const errors: string[] = [];
   const ids = new Set<string>();
-  const stimuli = new Set(examStimuli.map(item => item.id));
+  const stimulusIds = new Set(stimuli.map(item => item.id));
   const prompts = new Set<string>();
   for (const question of questions) {
     const fail = (message: string) => errors.push(`${question.id}: ${message}`);
@@ -12,7 +13,7 @@ export function validateExamQuestionBank(questions = examQuestionBank) {
     if (!Number.isInteger(question.revision) || question.revision < 1) fail("revision must be a positive integer");
     if (!question.familyId.trim() || !question.domain.trim() || !question.skill.trim()) fail("family, domain, and skill are required");
     if (!question.prompt.trim()) fail("prompt is required");
-    if (question.stimulusId && !stimuli.has(question.stimulusId)) fail("stimulus reference is missing");
+    if (question.stimulusId && !stimulusIds.has(question.stimulusId)) fail("stimulus reference is missing");
     if (question.type === "single-choice") {
       if (!question.options || question.options.length < 2) fail("single-choice items need at least two options");
       else {
@@ -37,26 +38,38 @@ export function validateExamQuestionBank(questions = examQuestionBank) {
   return { valid: errors.length === 0, errors };
 }
 
-export function sectionQuestions(framework: ExamFramework, section: ExamSectionId) {
-  return examQuestionBank.filter(question => question.framework === framework && question.section === section);
+export function sectionQuestions(questions: ExamQuestion[], framework: ExamFramework, section: ExamSectionId) {
+  return questions.filter(question => question.framework === framework && question.section === section && question.publicationStatus !== "retired");
 }
 
-export function examPrepInventoryReport() {
+export function examPrepInventoryReport(questions: ExamQuestion[], revisions: ExamQuestion[], stimuli: ExamStimulus[]) {
   return {
-    publishedFixedQuestions: new Set(examQuestionBank.map(question => `${question.id}@${question.revision}`)).size,
-    retainedQuestionRevisions: new Set(examQuestionRevisions.map(question => `${question.id}@${question.revision}`)).size,
-    retiredQuestionRevisions: examQuestionRevisions.filter(question => question.publicationStatus === "retired").length,
-    uniqueQuestionFamilies: new Set(examQuestionBank.map(question => question.familyId)).size,
+    publishedFixedQuestions: new Set(questions.filter(question => question.publicationStatus !== "retired").map(question => `${question.id}@${question.revision}`)).size,
+    retainedQuestionRevisions: new Set(revisions.map(question => `${question.id}@${question.revision}`)).size,
+    retiredQuestionRevisions: revisions.filter(question => question.publicationStatus === "retired").length,
+    uniqueQuestionFamilies: new Set(questions.filter(question => question.publicationStatus !== "retired").map(question => question.familyId)).size,
     validatedGeneratedInstances: 0,
-    uniqueStimuli: new Set(examQuestionBank.map(question => question.stimulusId).filter(Boolean)).size,
-    stimulusBasedQuestions: examQuestionBank.filter(question => question.stimulusId).length,
-    awaitingEditorialReview: examQuestionBank.filter(question => question.provenance.reviewStatus === "editorial-review-needed").length,
-    sectionCoverage: examSectionCatalog.map(section => ({ framework: section.framework, section: section.section, questions: sectionQuestions(section.framework, section.section).length })),
+    uniqueStimuli: new Set(stimuli.map(item => item.id)).size,
+    stimulusBasedQuestions: questions.filter(question => question.publicationStatus !== "retired" && question.stimulusId).length,
+    awaitingEditorialReview: questions.filter(question => question.publicationStatus !== "retired" && question.provenance.reviewStatus === "editorial-review-needed").length,
+    sectionCoverage: examSectionCatalog.map(section => ({ framework: section.framework, section: section.section, questions: sectionQuestions(questions, section.framework, section.section).length })),
   };
 }
 
-export function createSectionForm(framework: ExamFramework, section: ExamSectionId, seed: number, seenQuestionIds: string[] = []) {
-  const available = sectionQuestions(framework, section);
+export class FormInventoryError extends Error {
+  readonly code = "insufficient-inventory";
+  readonly requiredQuestions: number;
+  readonly availableQuestions: number;
+  constructor(section: ExamSectionId, requiredQuestions: number, availableQuestions: number) {
+    super(`${section} needs ${requiredQuestions} published questions, but only ${availableQuestions} are available. The form was not generated because it would violate the requested blueprint.`);
+    this.name = "FormInventoryError";
+    this.requiredQuestions = requiredQuestions;
+    this.availableQuestions = availableQuestions;
+  }
+}
+
+export function createSectionForm(framework: ExamFramework, section: ExamSectionId, seed: number, seenQuestionIds: string[] = [], bank: ExamQuestion[] = [], stimuli: ExamStimulus[] = []) {
+  const available = sectionQuestions(bank, framework, section);
   const state = seed >>> 0;
   const sorted = [...available].sort((left, right) => stableHash(`${state}:${left.id}`) - stableHash(`${state}:${right.id}`));
   const seen = new Set(seenQuestionIds);
@@ -68,11 +81,12 @@ export function createSectionForm(framework: ExamFramework, section: ExamSection
     .map(question => [question.id, getDisplayedOptionIds(question, state)]));
   const repeatedQuestions = questions.filter(question => seenQuestionIds.includes(question.id));
   const sectionInfo = examSectionCatalog.find(item => item.framework === framework && item.section === section);
-  if (questions.length !== 4) throw new Error(`Not enough published ${sectionInfo?.title ?? section} questions to generate the supported four-question sampler.`);
+  if (questions.length !== 4) throw new FormInventoryError(section, 4, available.length);
   return {
     id: `${framework}-${section}-sampler-v1`, revision: 1, framework, section,
     blueprintId: framework === "sat" ? "sat-digital-current" : "act-enhanced-current",
     title: `${framework.toUpperCase()} ${sectionInfo?.title ?? section} practice`, questions,
+    stimuli: stimuli.filter(stimulus => questions.some(question => question.stimulusId === stimulus.id)),
     displayedOptionIdsByQuestionId,
     repeatedQuestionCount: repeatedQuestions.length,
     notice: repeatedQuestions.length ? `This bank has ${available.length} questions for this sampler. ${repeatedQuestions.length} question${repeatedQuestions.length === 1 ? " was" : "s were"} previously seen; the available bank is too small to make a wholly fresh form.` : "All four questions in this form are new to this device.",
@@ -131,6 +145,6 @@ export function gradeExamResponse(question: ExamQuestion, response: string, disp
   return Number.isFinite(value) && Math.abs(value - question.answer) <= tolerance + roundingAllowance;
 }
 
-export function getStimulus(question: ExamQuestion) {
-  return examStimuli.find(stimulus => stimulus.id === question.stimulusId);
+export function getStimulus(question: ExamQuestion, stimuli: ExamStimulus[] = []) {
+  return stimuli.find(stimulus => stimulus.id === question.stimulusId && (question.stimulusRevision === undefined || stimulus.revision === question.stimulusRevision));
 }

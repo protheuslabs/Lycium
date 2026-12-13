@@ -1,0 +1,253 @@
+{
+  "format": "lycium-assessment-section-bank",
+  "version": 1,
+  "framework": "ACT",
+  "section": "english",
+  "questions": [
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-001",
+      "revision": 1,
+      "familyId": "act-comma-introductory",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "conventions-of-standard-english",
+      "skillId": "punctuation",
+      "learningObjectives": [
+        "Punctuation"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "After the storm passed ___ the volunteers reopened the trail.",
+        "options": [
+          {
+            "id": "act-eng-001@1:option-1",
+            "text": ","
+          },
+          {
+            "id": "act-eng-001@1:option-2",
+            "text": ";"
+          },
+          {
+            "id": "act-eng-001@1:option-3",
+            "text": ":"
+          },
+          {
+            "id": "act-eng-001@1:option-4",
+            "text": "No punctuation"
+          }
+        ],
+        "answerOptionId": "act-eng-001@1:option-1",
+        "distractorRationales": []
+      },
+      "solution": "A comma follows the introductory dependent clause 'After the storm passed.'",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Migrated from the prior public sampler; preserve current release state and complete independent review as a separate content task."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "batchId": "legacy-public-bank-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-002",
+      "revision": 1,
+      "familyId": "act-subject-verb",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "conventions-of-standard-english",
+      "skillId": "subject-verb-agreement",
+      "learningObjectives": [
+        "Subject-verb agreement"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "The collection of letters ___ in a climate-controlled room.",
+        "options": [
+          {
+            "id": "act-eng-002@1:option-1",
+            "text": "is stored"
+          },
+          {
+            "id": "act-eng-002@1:option-2",
+            "text": "are stored"
+          },
+          {
+            "id": "act-eng-002@1:option-3",
+            "text": "were storing"
+          },
+          {
+            "id": "act-eng-002@1:option-4",
+            "text": "have stored"
+          }
+        ],
+        "answerOptionId": "act-eng-002@1:option-1",
+        "distractorRationales": []
+      },
+      "solution": "The subject is singular 'collection'; the intervening plural noun 'letters' does not control the verb.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Migrated from the prior public sampler; preserve current release state and complete independent review as a separate content task."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "batchId": "legacy-public-bank-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-003",
+      "revision": 1,
+      "familyId": "act-transition",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "production-of-writing",
+      "skillId": "organization-and-transitions",
+      "learningObjectives": [
+        "Organization and transitions"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A paragraph explains how a town repaired a footbridge. Which sentence best signals a shift from the damage to the repair plan?",
+        "options": [
+          {
+            "id": "act-eng-003@1:option-1",
+            "text": "To address the damage, engineers first mapped the weakened supports."
+          },
+          {
+            "id": "act-eng-003@1:option-2",
+            "text": "The bridge crosses a stream near the library."
+          },
+          {
+            "id": "act-eng-003@1:option-3",
+            "text": "Many residents walk in the area each day."
+          },
+          {
+            "id": "act-eng-003@1:option-4",
+            "text": "The storm arrived shortly before midnight."
+          }
+        ],
+        "answerOptionId": "act-eng-003@1:option-1",
+        "distractorRationales": []
+      },
+      "solution": "The phrase 'To address the damage' clearly marks the move from describing the problem to explaining the response.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Migrated from the prior public sampler; preserve current release state and complete independent review as a separate content task."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "batchId": "legacy-public-bank-v1"
+      },
+      "review": {
+        "status": "editorial-review-required",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-004",
+      "revision": 1,
+      "familyId": "act-concise",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "knowledge-of-language",
+      "skillId": "concision",
+      "learningObjectives": [
+        "Concision"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which revision is the most concise while preserving the meaning of 'The committee reached a decision after discussing the proposal for two hours'?",
+        "options": [
+          {
+            "id": "act-eng-004@1:option-1",
+            "text": "After two hours of discussion, the committee decided."
+          },
+          {
+            "id": "act-eng-004@1:option-2",
+            "text": "The committee, after discussion, made a decision about the proposal."
+          },
+          {
+            "id": "act-eng-004@1:option-3",
+            "text": "The proposal was discussed by the committee for two hours before a decision was reached."
+          },
+          {
+            "id": "act-eng-004@1:option-4",
+            "text": "The committee discussed and talked about the proposal, then decided."
+          }
+        ],
+        "answerOptionId": "act-eng-004@1:option-1",
+        "distractorRationales": []
+      },
+      "solution": "The first choice keeps the duration, discussion, and decision while removing redundant wording.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Migrated from the prior public sampler; preserve current release state and complete independent review as a separate content task."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "batchId": "legacy-public-bank-v1"
+      },
+      "review": {
+        "status": "editorial-review-required",
+        "history": []
+      },
+      "publicationStatus": "published"
+    }
+  ],
+  "stimuli": []
+}
