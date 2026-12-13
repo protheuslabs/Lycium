@@ -10,6 +10,7 @@ const args = process.argv.slice(2);
 const valueAfter = name => { const index = args.indexOf(name); return index < 0 ? undefined : args[index + 1]; };
 const argValue = name => args.find(value => value.startsWith(`${name}=`))?.slice(name.length + 1) ?? valueAfter(name);
 const apply = args.includes("--apply");
+const contentOnly = args.includes("--content-only");
 const publicationFilter = argValue("--publication");
 const manifestPath = path.resolve(argValue("--manifest") ?? path.join(defaultDataRoot, "manifest.json"));
 const dataRoot = path.resolve(argValue("--data-root") ?? path.dirname(manifestPath));
@@ -71,6 +72,7 @@ async function validateAndBuild() {
   if (manifest.contractVersion !== "library-v1") fail(`Unsupported Library contract version: ${manifest.contractVersion ?? "missing"}.`);
   if (!Array.isArray(manifest.publications) || !Array.isArray(manifest.editions)) fail("Manifest must contain publication and edition arrays.");
   const selected = publicationFilter ? manifest.publications.filter(item => item.id === publicationFilter) : manifest.publications;
+  if (contentOnly && !publicationFilter) fail("--content-only requires --publication so the content update is explicitly scoped.");
   if (!selected.length) fail(publicationFilter ? `Publication not found: ${publicationFilter}` : "No publications are present in the manifest.");
   const selectedIds = new Set(selected.map(item => item.id));
 
@@ -447,6 +449,21 @@ async function updatePublicationCovers(manifest) {
   }
 }
 
+async function requirePublishedContentParents() {
+  for (const publication of publications) {
+    const rows = await apiRequest(`/rest/v1/library_publications?id=eq.${encodeURIComponent(publication.id)}&select=id,status`);
+    if (!Array.isArray(rows) || !rows.some(row => row.id === publication.id && row.status === "published")) {
+      throw new Error(`Content-only import requires existing published publication ${publication.id}.`);
+    }
+  }
+  for (const edition of editions) {
+    const rows = await apiRequest(`/rest/v1/library_editions?id=eq.${encodeURIComponent(edition.id)}&publication_id=eq.${encodeURIComponent(edition.publication_id)}&select=id,status`);
+    if (!Array.isArray(rows) || !rows.some(row => row.id === edition.id && row.status === "published")) {
+      throw new Error(`Content-only import requires existing published edition ${edition.id}.`);
+    }
+  }
+}
+
 try {
   const manifest = await validateAndBuild();
   if (errors.length) {
@@ -457,23 +474,34 @@ try {
     console.log(`\nValidation passed: ${publications.length} publication(s), ${editions.length} edition(s), ${nodes.length} node(s), ${passages.length} searchable passage(s), ${assets.length} asset record(s).`);
     if (warnings.length) console.log(`Import report: ${warnings.length} warning(s); first: ${warnings[0]}`);
     if (!apply) {
-      console.log("Dry run only. Pass --apply to upsert records and assets.");
+      console.log(contentOnly
+        ? "Dry run only. Pass --apply to upsert content nodes and passages only."
+        : "Dry run only. Pass --apply to upsert records and assets.");
     } else {
       if (!apiRoot || !/^https?:\/\//i.test(apiRoot)) throw new Error("Set SUPABASE_URL to an authorized Supabase project URL before applying.");
       if (!adminKey) throw new Error("Set SUPABASE_SECRET_KEY (or legacy SUPABASE_SERVICE_ROLE_KEY) before applying. Never use this key in frontend configuration.");
-      await rememberExistingPublicAssets(manifest);
-      await upsert("source_records", sources);
-      await upsert("library_publications", publications);
-      await upsert("library_editions", editions);
-      await upsert("library_content_nodes", nodes);
-      await upsert("library_passages", passages);
-      await uploadAssets();
-      await upsert("library_assets", assets);
-      await updatePublicationCovers(manifest);
-      for (const [table, rows] of [["source_records", sources], ["library_publications", publications], ["library_editions", editions], ["library_content_nodes", nodes], ["library_passages", passages], ["library_assets", assets]]) await verifyRows(table, rows);
-      await promoteCurrentEditions(manifest);
-      await removeOrphanedPublicAssets();
-      console.log("Import complete. Re-running with the same manifest is safe; each table and storage path is upserted by stable ID.");
+      if (contentOnly) {
+        await requirePublishedContentParents();
+        await upsert("library_content_nodes", nodes);
+        await upsert("library_passages", passages);
+        await verifyRows("library_content_nodes", nodes);
+        await verifyRows("library_passages", passages);
+        console.log("Content-only import complete. Publication metadata, editions, assets, and storage were not changed.");
+      } else {
+        await rememberExistingPublicAssets(manifest);
+        await upsert("source_records", sources);
+        await upsert("library_publications", publications);
+        await upsert("library_editions", editions);
+        await upsert("library_content_nodes", nodes);
+        await upsert("library_passages", passages);
+        await uploadAssets();
+        await upsert("library_assets", assets);
+        await updatePublicationCovers(manifest);
+        for (const [table, rows] of [["source_records", sources], ["library_publications", publications], ["library_editions", editions], ["library_content_nodes", nodes], ["library_passages", passages], ["library_assets", assets]]) await verifyRows(table, rows);
+        await promoteCurrentEditions(manifest);
+        await removeOrphanedPublicAssets();
+        console.log("Import complete. Re-running with the same manifest is safe; each table and storage path is upserted by stable ID.");
+      }
     }
   }
 } catch (error) {
