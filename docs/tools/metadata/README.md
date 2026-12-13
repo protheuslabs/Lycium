@@ -26,6 +26,7 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Periodic Table](periodic-table.md) | studio | Chemistry | Flagship candidate | cataloged; implementation audit pending |
 | [Atom Studio](atom.md) | studio | Chemistry | Flagship candidate | cataloged; implementation audit pending |
 | [3D Studio](3d-studio.md) | utility | General | Flagship candidate | implementation audited; desktop and mobile Chromium verified |
+| [Database Studio](database-studio.md) | utility | Data & Analysis | Expanded | implemented; static browser verification complete |
 | [Reaction Studio](reaction.md) | studio | Chemistry | Flagship candidate | cataloged; implementation audit pending |
 | [Particle Studio](particle.md) | studio | Chemistry | Flagship candidate | cataloged; implementation audit pending |
 | [Blackboard](blackboard.md) | studio | Creative | Flagship candidate | cataloged; implementation audit pending |
