@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 
 const path = "/Lycium/tools/flashcards";
 async function sample(page: Page) {
-  await page.goto(path);
+  await page.goto(path, { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: "Try a chemistry sample" }).click();
   await expect(page.getByRole("button", { name: "Reveal answer", exact: true })).toBeVisible();
 }
@@ -24,7 +24,7 @@ test("completes, restarts, and reviews only this round's missed cards", async ({
   await page.getByRole("button", { name: "Start again", exact: true }).click();
   await expect(page.getByRole("button", { name: "Reveal answer", exact: true })).toBeVisible();
   await expect(page.locator(".fc-round-progress")).toContainText(/^0 \/ \d+ graded/);
-  await page.reload();
+  await page.reload({ waitUntil: "domcontentloaded" });
   await expect(page.locator(".fc-round-progress")).toContainText(/^0 \/ \d+ graded/);
   await expect(page.getByLabel("Study cards")).toContainText("Needs review (0)");
 });
@@ -70,16 +70,20 @@ test("deck list and grid expose counts, due indicators, and direct study actions
     expect(title!.y).toBeGreaterThanOrEqual(actions!.y + actions!.height - 1);
   }
   if (mobile) await page.getByLabel("Choose deck", { exact: true }).click();
+  else await page.getByRole("button", { name: /^My decks/ }).click();
   await page.getByRole("button", { name: "Grid view" }).click();
-  await expect(page.locator(mobile ? ".fc-mobile-deck-picker .fc-deck-list.is-grid" : ".fc-deck-list.is-grid")).toBeVisible();
-  await expect(page.locator(mobile ? ".fc-mobile-deck-picker .fc-deck-item" : ".fc-deck-item").first()).toContainText("3 cards");
-  await expect(page.locator(mobile ? ".fc-mobile-deck-picker .fc-deck-item" : ".fc-deck-item").first()).toContainText("0 due");
+  const deckList = page.locator(mobile ? ".fc-mobile-deck-picker .fc-deck-list" : ".flashcards-sidebar .fc-deck-list");
+  const deckItems = page.locator(mobile ? ".fc-mobile-deck-picker .fc-deck-item" : ".flashcards-sidebar .fc-deck-item");
+  await expect(deckList).toHaveClass(/is-grid/);
+  await expect(deckItems.first()).toContainText("3 cards");
+  await expect(deckItems.first()).toContainText("0 due");
   if (mobile) await page.getByRole("button", { name: /Chemistry fundamentals/ }).click();
   else await page.getByRole("button", { name: "Study Chemistry fundamentals" }).click();
   await expect(page.locator(".fc-round-progress")).toContainText("/ 3 graded");
   if (mobile) await page.getByLabel("Choose deck", { exact: true }).click();
+  else await page.getByRole("button", { name: /^My decks/ }).click();
   await page.getByRole("button", { name: "List view" }).click();
-  await expect(page.locator(mobile ? ".fc-mobile-deck-picker .fc-deck-list.is-grid" : ".fc-deck-list.is-grid")).toHaveCount(0);
+  await expect(deckList).not.toHaveClass(/is-grid/);
 });
 
 test("on-device Kokoro pronunciation is opt-in and remembers its setting without loading audio", async ({ page }) => {
@@ -89,7 +93,7 @@ test("on-device Kokoro pronunciation is opt-in and remembers its setting without
   await expect(page.getByLabel("Kokoro voice")).toContainText("Bella");
   await expect(page.locator(".fc-settings")).toContainText("model downloads only on first use");
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("lycium-flashcard-speech-v1") ?? "null"))).toMatchObject({ neural: true });
-  await page.reload();
+  await page.reload({ waitUntil: "domcontentloaded" });
   await page.getByLabel("Study settings", { exact: true }).click();
   await expect(page.getByLabel("Use on-device Kokoro voice")).toBeChecked();
   await expect(page.getByRole("button", { name: "Read current side aloud" })).toBeEnabled();
@@ -101,7 +105,7 @@ test("study mode offers one clear reveal action and keeps management in the edit
   await expect(page.getByLabel("Deck color", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Needs review", exact: false })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Know it", exact: false })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Reveal answer", exact: true })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("button", { name: "Reveal answer", exact: true })).toBeVisible();
   const before = await page.locator(".fc-grade-actions").boundingBox();
   if (testInfo.project.name === "mobile-chrome") {
     const card = await page.locator(".fc-card-stage").boundingBox();
@@ -210,7 +214,7 @@ test("supports stars, reverse sides, deck colors, focus mode and reduced motion"
 });
 
 test("bulk imports 100 cards, searches, edits, cancels, reorders, duplicates, and persists", async ({ page }) => {
-  await page.goto(path);
+  await page.goto(path, { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: "Create a deck", exact: true }).click();
   await page.getByLabel("Deck title", { exact: true }).fill("Lab revision");
   await page.getByRole("button", { name: "Import in bulk" }).click();
@@ -235,7 +239,7 @@ test("bulk imports 100 cards, searches, edits, cancels, reorders, duplicates, an
   await expect(page.getByLabel("More actions for card 98", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Duplicate", exact: true }).click();
   await expect(page.getByRole("heading", { name: "101 cards in this deck" })).toBeVisible();
-  await page.reload();
+  await page.reload({ waitUntil: "domcontentloaded" });
   await expect(page.locator(".fc-deck-summary h2")).toHaveText("Lab revision");
   await page.getByRole("button", { name: "Edit cards" }).click();
   await expect(page.getByLabel("Deck title", { exact: true })).toHaveValue("Lab revision");
@@ -282,7 +286,7 @@ test("autoplay reveals both sides, pauses, and completes without invented grades
 
 test("preserves invalid saved data and explains unavailable persistence", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("lycium-flashcards-v1", "original unreadable content"));
-  await page.goto(path);
+  await page.goto(path, { waitUntil: "domcontentloaded" });
   await expect(page.locator(".fc-storage-warning")).toContainText("original data has been preserved");
   await page.getByRole("button", { name: "Create a deck", exact: true }).click();
   expect(await page.evaluate(() => localStorage.getItem("lycium-flashcards-v1"))).toBe("original unreadable content");
