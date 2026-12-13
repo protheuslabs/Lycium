@@ -12,10 +12,11 @@ const fixture = new URL("../fixtures/valid-assessment-question-batch.json", impo
 describe("assessment bank batch pipeline", () => {
   it("validates assessment-aligned procedural family candidates", () => {
     const validate = new Ajv2020({ allErrors: true, strict: false, validateFormats: false }).compile(proceduralFamilySchema);
-    const batch = JSON.parse(readFileSync(new URL("../../../assessment-bank/candidates/math-procedural-families-v1.json", import.meta.url), "utf8"));
-    expect(validate(batch), JSON.stringify(validate.errors)).toBe(true);
-    expect(batch.families).toHaveLength(34);
-    expect(batch.families.every(family => family.reviewStatus === "generated")).toBe(true);
+    const batches = ["v1", "v2", "v3"].map(version => JSON.parse(readFileSync(new URL(`../../../assessment-bank/candidates/math-procedural-families-${version}.json`, import.meta.url), "utf8")));
+    for (const batch of batches) expect(validate(batch), JSON.stringify(validate.errors)).toBe(true);
+    const families = batches.flatMap(batch => batch.families);
+    expect(families).toHaveLength(76);
+    expect(families.every(family => family.reviewStatus === "generated")).toBe(true);
   });
 
   it("validates a structured candidate batch without publishing it", () => {
@@ -47,6 +48,17 @@ describe("assessment bank batch pipeline", () => {
 
   it("reports candidate drafts separately from the public inventory", () => {
     const result = JSON.parse(execFileSync(process.execPath, [script.pathname, "report"], { encoding: "utf8" }));
-    expect(result).toMatchObject({ publishedFixedQuestions: 24, candidateBatches: 1, candidateDraftQuestions: 20, candidateActWritingPrompts: 20, candidateProceduralFamilyBatches: 1, candidateProceduralFamilies: 34, candidateUnreviewedProceduralFamilies: 34, candidateProceduralInstancesUnderTest: 34000 });
+    expect(result).toMatchObject({
+      publishedFixedQuestions: 24,
+      availableFullLengthForms: { sat: 0, actCore: 0 },
+      estimatedFreshFormCapacity: { sat: 0, actCore: 0, actWithScience: 0 },
+      candidateBatches: 1,
+      candidateDraftQuestions: 20,
+      candidateActWritingPrompts: 20,
+      candidateProceduralFamilyBatches: 3,
+      candidateProceduralFamilies: 76,
+      candidateUnreviewedProceduralFamilies: 76,
+      candidateProceduralInstancesUnderTest: 76000,
+    });
   });
 });

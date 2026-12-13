@@ -137,6 +137,34 @@ function inventory(sections) {
   };
 }
 
+async function fullLengthFormInventory(sections) {
+  const [sat, act] = await Promise.all([
+    readJson(join(repoRoot, "docs/assessments/blueprints/sat-digital-current.json")),
+    readJson(join(repoRoot, "docs/assessments/blueprints/act-enhanced-current.json")),
+  ]);
+  const publishedBySection = new Map(sections.flatMap(section => section.document.questions ?? [])
+    .filter(question => question.publicationStatus === "published")
+    .map(question => [`${question.framework.toUpperCase()}/${question.section}`, 0]));
+  for (const section of sections) for (const question of section.document.questions ?? []) {
+    if (question.publicationStatus !== "published") continue;
+    const key = `${question.framework.toUpperCase()}/${question.section}`;
+    publishedBySection.set(key, (publishedBySection.get(key) ?? 0) + 1);
+  }
+  const capacity = (framework, blueprintSections) => Math.min(...blueprintSections.map(section => {
+    const bankSection = section.id === "math" ? "sat-math" : section.id === "mathematics" ? "act-math" : section.id;
+    return Math.floor((publishedBySection.get(`${framework}/${bankSection}`) ?? 0) / section.questionCount);
+  }));
+  const actCoreSections = act.sections.filter(section => ["english", "mathematics", "reading"].includes(section.id));
+  return {
+    availableFullLengthForms: { sat: 0, actCore: 0 },
+    estimatedFreshFormCapacity: {
+      sat: capacity("SAT", sat.sections),
+      actCore: capacity("ACT", actCoreSections),
+      actWithScience: capacity("ACT", act.sections.filter(section => ["english", "mathematics", "reading", "science"].includes(section.id))),
+    },
+  };
+}
+
 async function check(path, validator) {
   const batch = await readJson(resolve(process.cwd(), path));
   const errors = await validateBatch(batch, validator);
@@ -180,7 +208,7 @@ async function publish(path, validator) {
   }
   for (const item of writes) await writeJson(item.source, item.document);
   const sections = await sectionFiles(sourceRoot);
-  const manifest = { format: "lycium-assessment-bank-manifest", version: 1, ...inventory(sections) };
+  const manifest = { format: "lycium-assessment-bank-manifest", version: 1, ...inventory(sections), ...await fullLengthFormInventory(sections) };
   await writeJson(join(sourceRoot, "manifests/public-v1.json"), manifest);
   for (const item of sections) {
     const target = join(publicRoot, "questions", relative(join(sourceRoot, "questions"), item.path));
@@ -231,7 +259,10 @@ async function main() {
   if (command === "check") {
     const batch = await check(path, validator);
     console.log(`Valid structure: ${batch.batchId} (${batch.questions.length} questions, ${batch.stimuli.length} stimuli).`);
-  } else if (command === "report") console.log(JSON.stringify({ ...inventory(await sectionFiles(sourceRoot)), ...await candidateInventoryReport() }, null, 2));
+  } else if (command === "report") {
+    const sections = await sectionFiles(sourceRoot);
+    console.log(JSON.stringify({ ...inventory(sections), ...await fullLengthFormInventory(sections), ...await candidateInventoryReport() }, null, 2));
+  }
   else await publish(path, validator);
 }
 

@@ -45,5 +45,14 @@
       "section": "sat-math",
       "published": 4
     }
-  ]
+  ],
+  "availableFullLengthForms": {
+    "sat": 0,
+    "actCore": 0
+  },
+  "estimatedFreshFormCapacity": {
+    "sat": 0,
+    "actCore": 0,
+    "actWithScience": 0
+  }
 }
