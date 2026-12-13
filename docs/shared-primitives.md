@@ -1,6 +1,6 @@
 # Lycium Shared Primitive Catalog
 
-Updated: 2026-12-09
+Updated: 2026-12-13
 
 **Before implementing any new tool capability, check this catalog and [the Mini-SaaS shared capability registry](mini-saas-product-initiative.md#shared-capability-registry) so tools compose existing browser-native primitives rather than duplicating audio, PDF, ASR, data, or handoff stacks.**
 
@@ -86,6 +86,24 @@ Substantial shared primitives must remain:
 - **Runtime contract:** the scene document remains authoritative. The viewport reconciles scene objects incrementally and disposes replaced/removed GPU resources. Imported coincident vertices are welded within a fixed 1e-6 model-unit tolerance, degenerate triangles are omitted with warnings, and unsupported root objects are not silently skipped.
 - **Known limits:** This is a creative polygon-mesh foundation, not a CAD kernel. Current topology commands provide bounded face extrusion/subdivision/deletion and vertex movement; robust bevel/inset, boolean operations, UVs, textures, rigging, and animation are deferred. The generic selection/transform seams are established, but reusable box/lasso selection, application-defined snapping providers, and CAD constraints are not. CAD must maintain exact B-rep and parametric feature state separately; a tessellated mesh is only its display/export representation.
 
+### `SVC-11` — Dockable Workbench Layout Contract
+- **Location:** `apps/lycium-web/src/runtime/workbenchModel.ts`; React host in `apps/lycium-web/src/components/Workbench/DockableWorkbench.tsx`
+- **API:** Framework-independent panel, placement, preset, and saved-layout contracts plus validation and stable panel identity helpers. Dockview is the current UI adapter for tabs, splits, drag/drop, resize, collapse, maximize, and popout.
+- **Consumers:** Code Studio; available to other Lycium Studios when they need a docked workspace, while retaining each tool's own panels and document state.
+- **Dependencies:** `dockview-react@8.11.1` (MIT core) only in the host adapter; the layout model has no React dependency.
+- **Runtime:** Browser client with versioned local layout storage; static-export compatible.
+- **Tests:** `apps/lycium-web/src/runtime/workbenchModel.test.ts`, `e2e/code-studio-workbench.spec.ts`.
+- **Known limits:** This is workspace composition, not a full application/extension host. It does not own domain documents or panel persistence beyond layout state.
+
+### `SVC-12` — Browser-Local Terminal Session Contract
+- **Location:** `apps/lycium-web/src/runtime/terminalSessionService.ts`; Code Studio virtual filesystem adapter in `browserFilesystemTerminal.ts`
+- **API:** Generic typed session lifecycle, command history, cancellation, output, working-directory context, and backend interface. The Code Studio adapter mutates its existing project VFS; xterm.js is the current terminal presentation.
+- **Consumers:** Code Studio. Other browser-local tools may reuse the session model with their own explicit command backend.
+- **Dependencies:** UI-independent TypeScript contract; `@xterm/xterm@6.0.0` plus fit/search/web-links addons in the Code Studio UI.
+- **Runtime:** Browser-only and local. No OS process, shell, package installation, or server terminal is claimed.
+- **Tests:** `terminalSessionService.test.ts`, `browserFilesystemTerminal.test.ts`, and `e2e/code-studio-workbench.spec.ts`.
+- **Known limits:** Commands are constrained to the configured backend; Code Studio supports project file operations only.
+
 ---
 
 ## Approved & Queued Shared Primitives (Implementation Roadmap Order)
@@ -101,10 +119,12 @@ Substantial shared primitives must remain:
 | **5a** | Browser Relational SQL Engine | `src/runtime/pgliteDatabaseClient.ts` (`@electric-sql/pglite`, PostgreSQL-WASM, IndexedDB VFS, dedicated worker) | **Implemented** | Database Studio, Database Designer |
 | **5b** | Browser Analytical SQL Engine | `src/runtime/duckdbClient.ts` (`@duckdb/duckdb-wasm`, project-scoped schemas, CSV/JSON/Parquet) | **Implemented** | SQL Scratchpad, future data analysis workflows |
 | **5c** | Shared SQL Editor | `DatabaseStudioSqlEditor.tsx` (CodeMirror SQL language, schema-aware completions, run-selection shortcut) | **Implemented** | Database Studio, SQL Scratchpad |
+| **6** | `SVC-11` Dockable Workbench Layout Contract | Generic panel/preset model, validation, and Dockview host adapter | **Implemented** (Code Studio) | Code Studio; future professional Studios |
+| **7** | `SVC-12` Browser-Local Terminal Session Contract | Generic session lifecycle and explicit backend interface; xterm.js presentation | **Implemented** (Code Studio VFS adapter) | Code Studio; future local runtimes |
 
 ## Deferred Capabilities (Research Before Committing)
 
 | ID & Primitive | Decision | Research Gate |
 | --- | --- | --- |
-| `SVC-07` Local LLM Inference | **Deferred** | Benchmark quantized WebGPU model footprint, latency, browser support, and prompt reliability before adding a runtime. |
+| `SVC-07` Local LLM Inference | **Deferred after candidate evaluation** | Candidate evidence is recorded in [Code Studio's model evaluation](architecture/code-studio-local-completion-evaluation.md). Current ~100M FIM candidates fail usefulness, artifact, or license gates; do not add a model runtime until a candidate passes reproducible browser completion tests. |
 | `SVC-04` AI Image Processing | **Deferred** | Benchmark ONNX model sizes, weights/licenses, tiled memory, and browser runtime speed (non-AI 2D Canvas utilities use `SVC-08`). |

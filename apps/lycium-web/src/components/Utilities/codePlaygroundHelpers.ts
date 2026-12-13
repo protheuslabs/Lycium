@@ -146,14 +146,18 @@ export function buildSandboxedSrcDoc(project: SandboxProject, sessionToken: stri
   }
 
   const entryFile = jsFiles.find((file) => file.name === project.entryFile) ?? jsFiles[0];
-  const entryScript = entryFile?.name ? `import "./${entryFile.name}";` : "";
+  const sourceLabel = entryFile?.name ? `lycium-sandbox/${encodeURIComponent(entryFile.name)}` : "";
+  const entryUsesModules = Boolean(entryFile && /^\s*(?:import|export)\b/m.test(entryFile.content));
+  const entryScript = !entryFile?.name ? "" : entryUsesModules
+    ? `<script type="module">import "./${entryFile.name}";\n//# sourceURL=${sourceLabel}</script>`
+    : `<script>${entryFile.content.replace(/<\/script/gi, "<\\/script")}\n//# sourceURL=${sourceLabel}</script>`;
   const tailwindTag = project.tailwind ? `<script src="https://cdn.tailwindcss.com"><\/script>` : "";
   const consoleBridge = `<script>
     (function(){
       const token = ${JSON.stringify(sessionToken)};
       const lyciumOrigin = ${JSON.stringify(lyciumOrigin)};
       const previewBaseUrl = ${JSON.stringify(previewBaseUrl)};
-      const fmt = a => typeof a === "object" ? JSON.stringify(a, null, 2) : String(a);
+      const fmt = a => { if (a instanceof Error) return a.stack || a.message; if (typeof a === "string") return a; const seen = new WeakSet(); try { return JSON.stringify(a, (_key, value) => { if (typeof value === "bigint") return value.toString() + "n"; if (value && typeof value === "object") { if (seen.has(value)) return "[Circular]"; seen.add(value); } return value; }, 2) ?? String(a); } catch { return String(a); } };
       const send = (level, args, line, fileName) => parent.postMessage({ source: "lycium-playground", token, level, text: args.map(fmt).join(" "), line, fileName }, "*");
       const sendNetwork = entry => parent.postMessage({ source: "lycium-playground", token, type: "network", ...entry }, "*");
       const safeUrl = input => { try { const value = new URL(typeof input === "string" ? input : input.url, previewBaseUrl); value.search = value.search ? "?…" : ""; value.hash = ""; return value.href; } catch { return String(input).slice(0, 500); } };
@@ -188,6 +192,6 @@ export function buildSandboxedSrcDoc(project: SandboxProject, sessionToken: stri
     })();
   <\/script>`;
 
-  const srcDoc = `<!doctype html><html><head>${tailwindTag}<style>${cssAll}</style>${consoleBridge}<script type="importmap">${JSON.stringify({ imports })}<\/script></head><body>${htmlAll}<script type="module">${entryScript}<\/script></body></html>`;
+  const srcDoc = `<!doctype html><html><head>${tailwindTag}<style>${cssAll}</style>${consoleBridge}<script type="importmap">${JSON.stringify({ imports })}<\/script></head><body>${htmlAll}${entryScript}</body></html>`;
   return { srcDoc, blobUrls };
 }

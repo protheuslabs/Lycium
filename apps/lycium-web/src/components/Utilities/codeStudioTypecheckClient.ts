@@ -8,8 +8,9 @@ const pending = new Map<number, Pending>();
 
 function getWorker() {
   if (worker) return worker;
-  const basePath = (process.env.NEXT_PUBLIC_LYCIUM_BASE_PATH ?? "").replace(/\/$/, "");
-  worker = new Worker(new URL(`${basePath}/code-studio/typecheck-worker.js`, window.location.origin), { name: "lycium-code-studio-typescript" });
+  const basePath = (process.env.NEXT_PUBLIC_LYCIUM_BASE_PATH ?? "/Lycium").replace(/\/$/, "");
+  const workerUrl = `${basePath}/code-studio/typecheck-worker.js`;
+  worker = new Worker(new URL(workerUrl, window.location.origin), { name: "lycium-code-studio-typescript" });
   worker.addEventListener("message", (event: MessageEvent<Response>) => {
     const request = pending.get(event.data.id);
     if (!request) return;
