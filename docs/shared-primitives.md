@@ -49,11 +49,11 @@ Substantial shared primitives must remain:
 
 ### `SVC-06A` — PDF Rendering & Text Extraction (Read-Only)
 - **Location:** `apps/lycium-web/src/components/Library/LibraryPdfViewer.tsx`, `apps/lycium-web/src/components/Slideshow/presentationImport.ts`
-- **API:** Dynamic `import("pdfjs-dist")` configured worker & page canvas/text rendering
+- **API:** Dynamic `import("pdfjs-dist")` configured worker, virtualized page canvas/text rendering, and local page-text search over the opened PDF. Search uses a bounded per-document page-text cache and never persists extracted text.
 - **Consumers:** `Library Reader`, `Slideshow` PDF slide import
 - **Dependencies:** `pdfjs-dist@6.2.108` (Apache-2.0)
 - **Runtime:** Browser + Web Worker; read-only parsing and canvas rasterization
-- **Tests:** `apps/lycium-web/e2e/library-workspace.spec.ts`
+- **Tests:** `apps/lycium-web/src/components/Library/libraryPdfSearch.test.ts`, `apps/lycium-web/e2e/library-workspace.spec.ts`
 - **Known limits:** Does not modify, merge, split, or save PDFs. Preserve original Library PDFs as immutable reference artifacts.
 
 ### `SVC-06B` — Client-Side PDF Mutation Primitive (`pdf-lib`)

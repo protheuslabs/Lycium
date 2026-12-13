@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Minus, Plus } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Minus, Plus, Search } from "lucide-react";
+import { searchPdfDocument } from "./libraryPdfSearch";
+import searchStyles from "./libraryPdfSearch.module.css";
 
 type PdfDocument = import("pdfjs-dist").PDFDocumentProxy;
 type PdfLoadingTask = import("pdfjs-dist").PDFDocumentLoadingTask;
@@ -15,6 +17,11 @@ export default function LibraryPdfViewer({ source, pageNumber, onPageChange, lab
   const [pageCount, setPageCount] = useState(0);
   const [scale, setScale] = useState(1);
   const [fitMode, setFitMode] = useState<FitMode>("width");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchMatches, setSearchMatches] = useState<number[]>([]);
+  const [searchMatchIndex, setSearchMatchIndex] = useState(-1);
+  const [searchStatus, setSearchStatus] = useState("");
+  const [searchProgress, setSearchProgress] = useState<{ completed: number; total: number } | null>(null);
   const [containerWidth, setContainerWidth] = useState(0);
   const [containerHeight, setContainerHeight] = useState(0);
   const [error, setError] = useState("");
@@ -27,6 +34,7 @@ export default function LibraryPdfViewer({ source, pageNumber, onPageChange, lab
   const activePageRef = useRef(0);
   const lastRequestedPageRef = useRef(0);
   const loadedPreferenceKey = useRef("");
+  const searchRequestIdRef = useRef(0);
   const handlePageError = useCallback((message: string) => setError(message), []);
 
   useEffect(() => {
@@ -150,6 +158,50 @@ export default function LibraryPdfViewer({ source, pageNumber, onPageChange, lab
   };
   const zoom = (factor: number) => { const wasFit = fitMode !== "custom"; setFitMode("custom"); setScale(value => Math.max(.2, Math.min(4, Number(((wasFit ? fitScaleRef.current : value) * factor).toFixed(2))))); };
 
+  const runPdfSearch = async () => {
+    if (!document || !searchQuery.trim()) return;
+    const requestId = ++searchRequestIdRef.current;
+    setSearchMatches([]);
+    setSearchMatchIndex(-1);
+    setSearchProgress({ completed: 0, total: Math.max(0, lastPage - firstPage + 1) });
+    setSearchStatus("Searching this document…");
+    try {
+      const matches = await searchPdfDocument(document, searchQuery, {
+        firstPage,
+        lastPage,
+        isCancelled: () => requestId !== searchRequestIdRef.current,
+        onProgress: (completed, total) => {
+          if (completed === total || completed % 20 === 0) setSearchProgress({ completed, total });
+        },
+      });
+      if (matches === null || requestId !== searchRequestIdRef.current) return;
+      setSearchMatches(matches);
+      setSearchMatchIndex(matches.length ? 0 : -1);
+      setSearchStatus(matches.length ? "" : "No matches in this document.");
+      if (matches.length) goToPage(matches[0]!);
+    } catch (reason) {
+      if (requestId !== searchRequestIdRef.current) return;
+      setSearchStatus(reason instanceof Error ? `Search failed: ${reason.message}` : "Search failed while reading this document.");
+    } finally {
+      if (requestId === searchRequestIdRef.current) setSearchProgress(null);
+    }
+  };
+
+  const stepSearchMatch = (delta: number) => {
+    if (!searchMatches.length) return;
+    const nextIndex = (searchMatchIndex + delta + searchMatches.length) % searchMatches.length;
+    setSearchMatchIndex(nextIndex);
+    goToPage(searchMatches[nextIndex]!);
+  };
+
+  useEffect(() => {
+    searchRequestIdRef.current += 1;
+    setSearchMatches([]);
+    setSearchMatchIndex(-1);
+    setSearchStatus("");
+    setSearchProgress(null);
+  }, [source]);
+
   return <section className="library-pdf-viewer" aria-label={"Original PDF: " + label}>
     <div className="library-pdf-toolbar">
       <span>{label}</span>
@@ -164,6 +216,29 @@ export default function LibraryPdfViewer({ source, pageNumber, onPageChange, lab
         <button aria-label="Zoom in original PDF" onClick={() => zoom(1.15)}><Plus size={15}/></button>
       </div>
     </div>
+    <form className={searchStyles.searchRow} role="search" aria-label="Search within original PDF" onSubmit={event => { event.preventDefault(); void runPdfSearch(); }}>
+      <Search size={16} aria-hidden="true" />
+      <input
+        className={searchStyles.searchInput}
+        type="search"
+        aria-label="Find in this PDF"
+        placeholder="Find in this PDF"
+        value={searchQuery}
+        onChange={event => {
+          searchRequestIdRef.current += 1;
+          setSearchQuery(event.target.value);
+          setSearchMatches([]);
+          setSearchMatchIndex(-1);
+          setSearchStatus("");
+        }}
+      />
+      <button className={searchStyles.searchButton} type="submit" disabled={!document || busy || !searchQuery.trim()}>Find</button>
+      <button className={searchStyles.stepButton} type="button" aria-label="Previous matching page" disabled={!searchMatches.length} onClick={() => stepSearchMatch(-1)}><ChevronLeft size={16} /></button>
+      <button className={searchStyles.stepButton} type="button" aria-label="Next matching page" disabled={!searchMatches.length} onClick={() => stepSearchMatch(1)}><ChevronRight size={16} /></button>
+      <span className={searchStyles.searchStatus} role="status">
+        {searchProgress ? `Searching ${searchProgress.completed} of ${searchProgress.total} pages…` : searchMatches.length ? `${searchMatchIndex + 1} of ${searchMatches.length} matching pages` : searchStatus}
+      </span>
+    </form>
     {error ? (
       <div className="library-pdf-error" role="alert">
         <p>{error}</p>
@@ -178,15 +253,16 @@ export default function LibraryPdfViewer({ source, pageNumber, onPageChange, lab
     ) : null}
     <div className="library-pdf-frame" ref={frameRef} aria-label="Scrollable original document pages">
       {document && !busy && <div className="library-pdf-page-list" style={{ "--pdf-page-ratio": estimatedRatio } as React.CSSProperties}>
-        {Array.from({ length: Math.max(0, lastPage - firstPage + 1) }, (_, index) => firstPage + index).map(number => <PdfPageView key={`${source}:${number}`} document={document} pageNumber={number} containerWidth={containerWidth} containerHeight={containerHeight} fitMode={fitMode} scale={scale} onError={handlePageError}/>) }
+        {Array.from({ length: Math.max(0, lastPage - firstPage + 1) }, (_, index) => firstPage + index).map(number => <PdfPageView key={`${source}:${number}`} document={document} pageNumber={number} containerWidth={containerWidth} containerHeight={containerHeight} fitMode={fitMode} scale={scale} searchQuery={searchQuery} onError={handlePageError}/>) }
       </div>}
     </div>
   </section>;
 }
 
-function PdfPageView({ document, pageNumber, containerWidth, containerHeight, fitMode, scale, onError }: { document: PdfDocument; pageNumber: number; containerWidth: number; containerHeight: number; fitMode: FitMode; scale: number; onError: (message: string) => void }) {
+function PdfPageView({ document, pageNumber, containerWidth, containerHeight, fitMode, scale, searchQuery, onError }: { document: PdfDocument; pageNumber: number; containerWidth: number; containerHeight: number; fitMode: FitMode; scale: number; searchQuery: string; onError: (message: string) => void }) {
   const [nearViewport, setNearViewport] = useState(false);
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
+  const [textReady, setTextReady] = useState(false);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const textLayerRef = useRef<HTMLDivElement | null>(null);
@@ -222,6 +298,7 @@ function PdfPageView({ document, pageNumber, containerWidth, containerHeight, fi
       canvas.style.height = `${viewport.height}px`;
       context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
       textContainer.replaceChildren();
+      setTextReady(false);
       textContainer.style.width = `${viewport.width}px`;
       textContainer.style.height = `${viewport.height}px`;
       renderTask = page.render({ canvas, canvasContext: context, viewport, background: "#ffffff" });
@@ -234,12 +311,22 @@ function PdfPageView({ document, pageNumber, containerWidth, containerHeight, fi
       const pdfjs = await import("pdfjs-dist/build/pdf.mjs") as unknown as PdfDisplayModule;
       textLayer = new pdfjs.TextLayer({ textContentSource: content, container: textContainer, viewport });
       await Promise.all([renderPromise, textLayer.render()]);
+      if (live) setTextReady(true);
     }).catch(reason => { if (live && (reason as { name?: string })?.name !== "RenderingCancelledException") onError(reason instanceof Error ? reason.message : `PDF page ${pageNumber} could not be rendered.`); });
     return () => { live = false; renderTask?.cancel(); textLayer?.cancel(); };
   }, [containerHeight, containerWidth, document, fitMode, nearViewport, onError, pageNumber, scale]);
 
+  useEffect(() => {
+    const textContainer = textLayerRef.current;
+    if (!textReady || !textContainer) return;
+    const needle = searchQuery.trim().toLocaleLowerCase();
+    textContainer.querySelectorAll<HTMLElement>("span").forEach(span => {
+      span.classList.toggle("library-pdf-search-hit", Boolean(needle && span.textContent?.toLocaleLowerCase().includes(needle)));
+    });
+  }, [searchQuery, textReady]);
+
   const style = size ? { width: size.width, height: size.height } : { aspectRatio: "var(--pdf-page-ratio)", width: "min(100%, 850px)" };
   return <div ref={wrapperRef} className="library-pdf-page" data-pdf-page={pageNumber} style={style} aria-label={`PDF page ${pageNumber}`}>
-    {nearViewport && <><canvas ref={canvasRef} aria-hidden="true"/><div ref={textLayerRef} className="library-pdf-text-layer textLayer" aria-label={`Text on page ${pageNumber}`}/></>}
+    {nearViewport && <><canvas ref={canvasRef} aria-hidden="true"/><div ref={textLayerRef} className={`${searchStyles.highlightLayer} library-pdf-text-layer textLayer`} aria-label={`Text on page ${pageNumber}`}/></>}
   </div>;
 }

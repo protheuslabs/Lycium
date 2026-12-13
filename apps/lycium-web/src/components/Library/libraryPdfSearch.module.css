@@ -1,0 +1,73 @@
+.searchRow {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.45rem 0.75rem;
+  border-bottom: 1px solid var(--lycium-color-border);
+}
+
+.searchInput {
+  width: min(20rem, 42vw);
+  min-width: 10rem;
+  min-height: 2rem;
+  border: 1px solid var(--lycium-color-border);
+  border-radius: 0.4rem;
+  padding: 0.35rem 0.55rem;
+  background: var(--lycium-color-surface);
+  color: var(--lycium-color-text);
+  font: inherit;
+}
+
+.searchButton,
+.stepButton {
+  display: inline-grid;
+  min-width: 2rem;
+  min-height: 2rem;
+  place-items: center;
+  border: 1px solid var(--lycium-color-border);
+  border-radius: 0.4rem;
+  background: var(--lycium-color-surface);
+  color: var(--lycium-color-text);
+  cursor: pointer;
+}
+
+.searchButton {
+  padding: 0 0.65rem;
+  font: inherit;
+  font-size: 0.82rem;
+}
+
+.searchButton:disabled,
+.stepButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.searchStatus {
+  color: var(--lycium-color-text-secondary);
+  font-size: 0.78rem;
+}
+
+.highlightLayer :global(.library-pdf-search-hit) {
+  border-radius: 2px;
+  background: rgb(255 213 79 / 62%);
+  box-shadow: 0 0 0 1px rgb(189 134 0 / 24%);
+}
+
+@media (max-width: 600px) {
+  .searchRow {
+    padding-inline: 0.5rem;
+  }
+
+  .searchInput {
+    flex: 1 1 9rem;
+    width: auto;
+    min-width: 0;
+  }
+
+  .searchStatus {
+    flex-basis: 100%;
+  }
+}

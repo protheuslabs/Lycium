@@ -56,9 +56,8 @@ export function LibraryDiscoverShelves({ publications, editionsByPublication, on
                       {cover ? <img src={libraryAssetUrl(cover.path)} alt="" loading="lazy" /> : (
                         <>
                           <span className="library-cover-subject">{subject}</span>
-                          <span className="library-cover-rings" aria-hidden="true"><i /><i /><i /></span>
                           <strong className="library-cover-title">{publication.title}</strong>
-                          <small>{publication.publisher}</small>
+                          <small>{authors || publication.publisher}</small>
                         </>
                       )}
                     </div>
