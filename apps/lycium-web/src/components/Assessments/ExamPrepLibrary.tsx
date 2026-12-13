@@ -52,7 +52,7 @@ export default function ExamPrepLibrary() {
       if (!mounted) return;
       try {
         const pending = JSON.parse(localStorage.getItem(currentActiveKey) ?? "null") as SavedPractice | null;
-        setActive(pending?.form?.questions?.length === 4 ? pending : null);
+        setActive((pending?.form?.questions?.length ?? 0) > 0 ? pending : null);
         const savedHistory = JSON.parse(localStorage.getItem(currentHistoryKey) ?? "[]") as PracticeHistoryRecord[];
         setHistory(savedHistory);
         setHistoryCount(savedHistory.length);
@@ -71,12 +71,12 @@ export default function ExamPrepLibrary() {
       const assessmentId = `lycium-${section.framework}-${section.section}-sampler`;
       const attempts = await hostedSupabaseLearnerRecordsRepository!.listStandaloneAssessmentAttempts(assessmentId, 1, "practice", accessToken);
       return attempts.flatMap(attempt => {
-        const response = attempt.response as { answers?: Array<{ questionId?: string; questionRevision?: number; response?: string | number; displayedOptionIds?: string[] }>; blueprintId?: string; formRevision?: number; formId?: string; startedAt?: string; submittedAt?: string };
+        const response = attempt.response as { answers?: Array<{ questionId?: string; questionRevision?: number; response?: string | number; displayedOptionIds?: string[] }>; blueprintId?: string; formRevision?: number; formId?: string; formTitle?: string; startedAt?: string; submittedAt?: string };
         const sectionInfo = examSectionCatalog.find(item => item.framework === section.framework && item.section === section.section);
         const historyAnswers = (response.answers ?? []).filter(answer => answer.questionId).map(answer => ({ questionId: answer.questionId!, questionRevision: answer.questionRevision ?? 1, response: String(answer.response ?? ""), displayedOptionIds: answer.displayedOptionIds }));
-        if (historyAnswers.length !== 4) return [];
+        if (historyAnswers.length < 1 || historyAnswers.length > 4) return [];
         return [{
-          form: { id: response.formId ?? assessmentId, revision: response.formRevision ?? 1, blueprintId: response.blueprintId ?? (section.framework === "sat" ? "sat-digital-current" : "act-enhanced-current"), framework: section.framework, section: section.section, title: `${section.framework.toUpperCase()} ${sectionInfo?.title ?? section.section} practice`, questions: [], stimuli: [], displayedOptionIdsByQuestionId: Object.fromEntries(historyAnswers.filter(answer => answer.displayedOptionIds).map(answer => [answer.questionId, answer.displayedOptionIds!])), repeatedQuestionCount: 0, notice: "Private account attempt restored." } as FormState,
+          form: { id: response.formId ?? assessmentId, revision: response.formRevision ?? 1, blueprintId: response.blueprintId ?? (section.framework === "sat" ? "sat-digital-current" : "act-enhanced-current"), framework: section.framework, section: section.section, title: response.formTitle ?? `${section.framework.toUpperCase()} ${sectionInfo?.title ?? section.section} practice`, questions: [], stimuli: [], displayedOptionIdsByQuestionId: Object.fromEntries(historyAnswers.filter(answer => answer.displayedOptionIds).map(answer => [answer.questionId, answer.displayedOptionIds!])), repeatedQuestionCount: 0, notice: "Private account attempt restored." } as FormState,
           responses: Object.fromEntries(historyAnswers.map(answer => [answer.questionId, answer.response])), historyAnswers, score: attempt.score, maxScore: attempt.max_score,
           startedAt: response.startedAt ?? attempt.submitted_at, submittedAt: response.submittedAt ?? attempt.submitted_at,
         } satisfies PracticeHistoryRecord];
@@ -92,13 +92,13 @@ export default function ExamPrepLibrary() {
     return () => { current = false; };
   }, [auth.session?.accessToken, currentHistoryKey]);
 
-  const start = async (framework: ExamFramework, section: ExamSectionId) => {
+  const start = async (framework: ExamFramework, section: ExamSectionId, targetedSkillId?: string) => {
     setLoadingSection(true);
     try {
       const exposureKey = seenKey(userId, framework, section);
       const seen = JSON.parse(localStorage.getItem(exposureKey) ?? "[]") as string[];
       const bank = await loadExamSection(framework, section);
-      const form = createSectionForm(framework, section, crypto.getRandomValues(new Uint32Array(1))[0]!, seen, bank.questions, bank.stimuli);
+      const form = createSectionForm(framework, section, crypto.getRandomValues(new Uint32Array(1))[0]!, seen, bank.questions, bank.stimuli, 4, undefined, targetedSkillId);
       const next: SavedPractice = { form, responses: {}, startedAt: new Date().toISOString() };
       localStorage.setItem(exposureKey, JSON.stringify([...new Set([...seen, ...form.questions.map(question => question.id)])]));
       localStorage.setItem(currentActiveKey, JSON.stringify(next));
@@ -134,7 +134,7 @@ export default function ExamPrepLibrary() {
     const completed = { ...active, submittedAt };
     const answers = completed.form.questions.map(question => ({ questionId: question.id, questionRevision: question.revision, response: completed.responses[question.id] ?? "", displayedOptionIds: completed.form.displayedOptionIdsByQuestionId?.[question.id], correct: gradeExamResponse(question, completed.responses[question.id] ?? "", completed.form.displayedOptionIdsByQuestionId?.[question.id]) }));
     const score = answers.filter(item => item.correct).length;
-    const record = { framework: completed.form.framework, section: completed.form.section, blueprintId: completed.form.blueprintId, formRevision: completed.form.revision, formId: completed.form.id, score, maxScore: answers.length, scorePercent: score / answers.length * 100, startedAt: completed.startedAt, submittedAt, answers };
+    const record = { framework: completed.form.framework, section: completed.form.section, blueprintId: completed.form.blueprintId, formRevision: completed.form.revision, formId: completed.form.id, formTitle: completed.form.title, score, maxScore: answers.length, scorePercent: score / answers.length * 100, startedAt: completed.startedAt, submittedAt, answers };
     try {
       const previous = JSON.parse(localStorage.getItem(currentHistoryKey) ?? "[]") as PracticeHistoryRecord[];
       const savedHistory = [{ form: completed.form, responses: completed.responses, startedAt: completed.startedAt, submittedAt, score, maxScore: answers.length }, ...previous].slice(0, 100);
@@ -174,7 +174,7 @@ export default function ExamPrepLibrary() {
       <article className="exam-prep-question"><strong>Prompt</strong><p className="exam-prep-prompt">{writingPrompt}</p><label className="exam-prep-numeric"><span>Your essay</span><textarea rows={14} disabled={writingSaved} value={writing} onChange={event => setWriting(event.target.value)} placeholder="Develop your position with reasons and examples…"/></label>{!writingSaved ? <button className="exam-prep-submit" type="button" disabled={!writing.trim()} onClick={() => { localStorage.setItem(currentWritingKey, JSON.stringify({ response: writing, submitted: true, submittedAt: new Date().toISOString() })); setWritingSaved(true); }}>Save essay and review rubric</button> : <div className="exam-prep-explanation"><strong>Self-review rubric</strong><ul>{writingRubric.map(item => <li key={item}>{item}</li>)}</ul><p>This rubric is for practice reflection; it is not an ACT score or a validated prediction.</p></div>}</article>
     </div> : active ? <div className="exam-prep-session">
       <div className="exam-prep-session-toolbar"><button type="button" onClick={close}><ArrowLeft size={16}/> Assessment Library</button><span>{active.form.title} · Untimed sampler</span></div>
-      <h3>{active.form.title}</h3><p className="exam-prep-session-description">Four original questions · Save and return on this device · No official score conversion</p>
+      <h3>{active.form.title}</h3><p className="exam-prep-session-description">{active.form.questions.length} original question{active.form.questions.length === 1 ? "" : "s"} · Save and return on this device · No official score conversion</p>
       {active.form.questions.map((question, index) => {
         const stimulus = getStimulus(question, active.form.stimuli);
         return <article className="exam-prep-question" key={question.id} data-question-id={question.id}>
@@ -182,7 +182,7 @@ export default function ExamPrepLibrary() {
           {stimulus && <aside className="exam-prep-stimulus"><strong>{stimulus.title}</strong><p>{stimulus.body}</p>{stimulus.rows && <table><tbody>{stimulus.rows.map((row, rowIndex) => <tr key={rowIndex}>{row.map((cell, cellIndex) => rowIndex === 0 ? <th key={cellIndex}>{cell}</th> : <td key={cellIndex}>{cell}</td>)}</tr>)}</tbody></table>}</aside>}
           <p className="exam-prep-prompt">{question.prompt}</p>
           {question.type === "single-choice" ? <fieldset disabled={Boolean(active.submittedAt)}><legend>Choose one answer</legend>{(active.form.displayedOptionIdsByQuestionId?.[question.id] ?? question.optionIds!).map((optionId, optionIndex) => { const sourceIndex = question.optionIds!.indexOf(optionId); const option = question.options![sourceIndex]!; return <label key={optionId} className={active.submittedAt && getCorrectExamOptionId(question) === optionId ? "is-correct-answer" : ""}><input type="radio" name={question.id} value={optionId} checked={active.responses[question.id] === optionId || (!active.form.displayedOptionIdsByQuestionId?.[question.id] && active.responses[question.id] === String(sourceIndex))} onChange={event => answer(question.id, event.target.value)}/><span>{String.fromCharCode(65 + optionIndex)}. {option}</span></label>; })}</fieldset> : <label className="exam-prep-numeric"><span>Your answer</span><input type="number" step="any" inputMode="decimal" disabled={Boolean(active.submittedAt)} value={active.responses[question.id] ?? ""} onChange={event => answer(question.id, event.target.value)}/></label>}
-          {active.submittedAt && <div className={result[index]?.correct ? "exam-prep-explanation correct" : "exam-prep-explanation incorrect"}><strong>{result[index]?.correct ? "Correct" : "Review this answer"}</strong>{!result[index]?.correct && <p>Correct answer: {question.type === "single-choice" ? question.options![question.optionIds!.indexOf(getCorrectExamOptionId(question)!)] : question.answer}</p>}<p>{question.explanation}</p></div>}
+          {active.submittedAt && <div className={result[index]?.correct ? "exam-prep-explanation correct" : "exam-prep-explanation incorrect"}><strong>{result[index]?.correct ? "Correct" : "Review this answer"}</strong>{!result[index]?.correct && <><p>Correct answer: {question.type === "single-choice" ? question.options![question.optionIds!.indexOf(getCorrectExamOptionId(question)!)] : question.answer}</p><button type="button" onClick={() => void start(active.form.framework, active.form.section, question.skill)}>Practice {question.skill}</button></>}<p>{question.explanation}</p></div>}
         </article>;
       })}
       {!active.submittedAt ? <button className="exam-prep-submit" type="button" disabled={saving} onClick={() => void submit()}>{saving ? "Saving result…" : "Submit sampler"}</button> : <div className="exam-prep-summary"><h4>Practice result: {correctCount} of {result.length}</h4><p>Raw accuracy: {Math.round(correctCount / result.length * 100)}%. This is not an official or calibrated exam score.</p><p role="status">{active.form.notice}</p><div><button type="button" onClick={() => start(active.form.framework, active.form.section)}><RotateCcw size={16}/> Try this section again</button><button type="button" onClick={close}>Back to library <ArrowRight size={16}/></button></div></div>}

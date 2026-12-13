@@ -37,6 +37,15 @@ describe("exam prep inventory", () => {
       .toThrow(/sat-math needs 44 published questions, but only 4 are available/);
   });
 
+  it("builds a practice session only from the selected skill", () => {
+    const question = examQuestionBank.find(item => item.framework === "sat" && item.section === "reading-writing")!;
+    const targeted = createSectionForm("sat", "reading-writing", 19, [], examQuestionBank, examStimuli, 4, undefined, question.skill);
+    expect(targeted.questions.length).toBeGreaterThan(0);
+    expect(targeted.questions.length).toBeLessThanOrEqual(4);
+    expect(targeted.questions.every(item => item.skill === question.skill)).toBe(true);
+    expect(targeted.title).toContain(`${question.skill} skill practice`);
+  });
+
   it("stores a reproducible answer order and grades by stable option ID", () => {
     const first = createSectionForm("sat", "reading-writing", 31, [], examQuestionBank, examStimuli);
     const repeat = createSectionForm("sat", "reading-writing", 31, [], examQuestionBank, examStimuli);

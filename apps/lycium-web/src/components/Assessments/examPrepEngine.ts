@@ -68,29 +68,32 @@ export class FormInventoryError extends Error {
   }
 }
 
-export function createSectionForm(framework: ExamFramework, section: ExamSectionId, seed: number, seenQuestionIds: string[] = [], bank: ExamQuestion[] = [], stimuli: ExamStimulus[] = [], requiredQuestionCount = 4, blueprintId?: string) {
-  const available = sectionQuestions(bank, framework, section);
+export function createSectionForm(framework: ExamFramework, section: ExamSectionId, seed: number, seenQuestionIds: string[] = [], bank: ExamQuestion[] = [], stimuli: ExamStimulus[] = [], requiredQuestionCount = 4, blueprintId?: string, targetedSkillId?: string) {
+  const sectionInventory = sectionQuestions(bank, framework, section);
+  const available = targetedSkillId ? sectionInventory.filter(question => question.skill === targetedSkillId) : sectionInventory;
+  if (targetedSkillId && available.length === 0) throw new FormInventoryError(section, 1, 0);
   const state = seed >>> 0;
   const sorted = [...available].sort((left, right) => stableHash(`${state}:${left.id}`) - stableHash(`${state}:${right.id}`));
   const seen = new Set(seenQuestionIds);
   const unseen = sorted.filter(question => !seen.has(question.id));
   const previouslySeen = sorted.filter(question => seen.has(question.id));
-  const questions = [...unseen, ...previouslySeen].slice(0, requiredQuestionCount);
+  const requestedCount = targetedSkillId ? Math.min(requiredQuestionCount, available.length) : requiredQuestionCount;
+  const questions = [...unseen, ...previouslySeen].slice(0, requestedCount);
   const displayedOptionIdsByQuestionId = Object.fromEntries(questions
     .filter(question => question.type === "single-choice")
     .map(question => [question.id, getDisplayedOptionIds(question, state)]));
   const repeatedQuestions = questions.filter(question => seenQuestionIds.includes(question.id));
   const sectionInfo = examSectionCatalog.find(item => item.framework === framework && item.section === section);
   if (!Number.isInteger(requiredQuestionCount) || requiredQuestionCount < 1) throw new Error("A form must request a positive integer number of questions.");
-  if (questions.length !== requiredQuestionCount) throw new FormInventoryError(section, requiredQuestionCount, available.length);
+  if (questions.length !== requestedCount) throw new FormInventoryError(section, requestedCount, available.length);
   return {
     id: `${framework}-${section}-sampler-v1`, revision: 1, framework, section,
     blueprintId: blueprintId ?? (framework === "sat" ? "sat-digital-current" : "act-enhanced-current"),
-    title: `${framework.toUpperCase()} ${sectionInfo?.title ?? section} practice`, questions,
+    title: `${framework.toUpperCase()} ${sectionInfo?.title ?? section}${targetedSkillId ? ` · ${targetedSkillId} skill practice` : " practice"}`, questions,
     stimuli: stimuli.filter(stimulus => questions.some(question => question.stimulusId === stimulus.id)),
     displayedOptionIdsByQuestionId,
     repeatedQuestionCount: repeatedQuestions.length,
-    notice: repeatedQuestions.length ? `This bank has ${available.length} questions for this sampler. ${repeatedQuestions.length} question${repeatedQuestions.length === 1 ? " was" : "s were"} previously seen; the available bank is too small to make a wholly fresh form.` : "All four questions in this form are new to this device.",
+    notice: repeatedQuestions.length ? `This bank has ${available.length} ${targetedSkillId ? "questions for this skill" : "questions for this sampler"}. ${repeatedQuestions.length} question${repeatedQuestions.length === 1 ? " was" : "s were"} previously seen; the available bank is too small to make a wholly fresh form.` : targetedSkillId ? `${questions.length} available question${questions.length === 1 ? "" : "s"} target ${targetedSkillId}.` : "All four questions in this form are new to this device.",
   };
 }
 
