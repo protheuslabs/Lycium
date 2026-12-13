@@ -89,6 +89,7 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Reference Manager](reference-manager.md) | utility | Study & Teaching | Flagship candidate | reviewed |
 | [Speech Studio](text-to-speech-reader.md) | studio | Audio | Flagship candidate | implementation in progress; maturity M2 |
 | [Speech Reader](speech-reader.md) | utility | Study & Teaching | Standard | implementation in progress; compact access to shared Speech Studio service |
+| [Audio Studio](audio-editor.md) | utility | Audio | Expanded | implemented; desktop/mobile browser verification in progress |
 | [Random Picker](random-picker.md) | utility | Study & Teaching | High | cataloged; implementation audit pending |
 | [Compound Interest Calculator](compound-interest.md) | utility | Business & Finance | Standard | cataloged; implementation audit pending |
 | [Loan Calculator](loan-calculator.md) | utility | Business & Finance | Standard | cataloged; implementation audit pending |
