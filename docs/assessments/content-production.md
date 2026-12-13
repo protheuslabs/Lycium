@@ -23,7 +23,7 @@ Publishing preserves existing question and stimulus revisions, rejects a repeate
 
 ## Current migrated inventory
 
-The initial JSON migration preserves the prior public sampler without upgrading its review claims: 24 published fixed questions, 25 retained revisions (one retired), 24 distinct families, two stimuli, eight stimulus-based questions, zero approved editorial questions, 18 legacy-unverified questions, six items still requiring editorial review, zero procedural families, and zero validated generated instances. The report lives at `assessment-bank/v1/manifests/public-v1.json` and is reproduced by the report command.
+The initial JSON migration preserves the prior public sampler without upgrading its review claims: 24 published fixed questions, 25 retained revisions (one retired), 24 distinct families, two stimuli, eight stimulus-based questions, zero approved editorial questions, 18 legacy-unverified questions, six items still requiring editorial review, zero procedural families, and zero validated generated instances. The public manifest lives at `assessment-bank/v1/manifests/public-v1.json`. The report command also lists candidate batches and review counts separately from published inventory.
 
 ## Content release rules
 

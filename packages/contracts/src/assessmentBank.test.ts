@@ -34,4 +34,9 @@ describe("assessment bank batch pipeline", () => {
   it("requires editorial approval before a candidate batch can be published", () => {
     expect(() => execFileSync(process.execPath, [script.pathname, "publish", fixture.pathname], { encoding: "utf8", stdio: "pipe" })).toThrow(/approved review/);
   });
+
+  it("reports candidate drafts separately from the public inventory", () => {
+    const result = JSON.parse(execFileSync(process.execPath, [script.pathname, "report"], { encoding: "utf8" }));
+    expect(result).toMatchObject({ publishedFixedQuestions: 24, candidateBatches: 1, candidateDraftQuestions: 20, candidateActWritingPrompts: 20 });
+  });
 });

@@ -34,6 +34,21 @@ async function sectionFiles(root) {
   return files;
 }
 
+async function candidateFiles() {
+  const files = [];
+  async function walk(folder) {
+    let entries;
+    try { entries = await readdir(folder, { withFileTypes: true }); } catch { return; }
+    for (const entry of entries) {
+      const path = join(folder, entry.name);
+      if (entry.isDirectory()) await walk(path);
+      else if (entry.name.endsWith(".json")) files.push({ path, batch: await readJson(path) });
+    }
+  }
+  await walk(join(repoRoot, "assessment-bank/candidates"));
+  return files;
+}
+
 async function validateBatch(batch, validator) {
   const errors = [];
   if (!validator(batch)) return (validator.errors ?? []).map(error => `schema ${error.instancePath || "/"}: ${error.message}`);
@@ -164,6 +179,19 @@ async function readJsonIfExists(path) {
   try { return await readJson(path); } catch (error) { if (error.code === "ENOENT") return null; throw error; }
 }
 
+async function candidateInventoryReport() {
+  const files = await candidateFiles();
+  const questions = files.flatMap(item => item.batch.questions ?? []);
+  return {
+    candidateBatches: files.length,
+    candidateQuestions: questions.length,
+    candidateDraftQuestions: questions.filter(question => question.publicationStatus === "draft").length,
+    candidateEditorialApprovedQuestions: questions.filter(question => question.review?.status === "approved").length,
+    candidateAwaitingEditorialReview: questions.filter(question => ["generated", "structurally-validated", "independently-checked", "editorial-review-required"].includes(question.review?.status)).length,
+    candidateActWritingPrompts: questions.filter(question => question.framework === "ACT" && question.section === "writing").length,
+  };
+}
+
 async function main() {
   const [command, suppliedPath] = process.argv.slice(2).filter(argument => argument !== "--");
   const path = suppliedPath ?? (command === "check" ? "fixtures/valid-assessment-question-batch.json" : undefined);
@@ -173,7 +201,7 @@ async function main() {
   if (command === "check") {
     const batch = await check(path, validator);
     console.log(`Valid structure: ${batch.batchId} (${batch.questions.length} questions, ${batch.stimuli.length} stimuli).`);
-  } else if (command === "report") console.log(JSON.stringify(inventory(await sectionFiles(sourceRoot)), null, 2));
+  } else if (command === "report") console.log(JSON.stringify({ ...inventory(await sectionFiles(sourceRoot)), ...await candidateInventoryReport() }, null, 2));
   else await publish(path, validator);
 }
 
