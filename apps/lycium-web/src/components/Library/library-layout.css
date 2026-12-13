@@ -160,8 +160,8 @@
 
 @media(max-width:700px) {
   .library-catalog-inner { width:calc(100% - 1.5rem); padding-top:1.5rem; }
-  .library-subject-filters { flex-wrap:nowrap; overflow-x:auto; padding-bottom:.25rem; }
-  .library-subject-filters button { flex:0 0 auto; min-width:auto; }
+  .library-subject-filters { flex-wrap:wrap; overflow:visible; padding-bottom:0; }
+  .library-subject-filters button { flex:0 1 auto; min-width:auto; }
   .library-book-grid,.library-book-grid.is-double { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem; }
   .library-reader-bar { gap:.45rem; padding-inline:.55rem; }
   .library-reader-bar>strong { font-size:.77rem; }

@@ -26,19 +26,14 @@
 }
 
 .library-subject-filters {
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  scrollbar-width: none;
-  margin: 0;
-  padding-bottom: 0.15rem;
-}
-
-.library-subject-filters::-webkit-scrollbar {
-  display: none;
+  flex-wrap: wrap;
+  overflow: visible;
+  margin: 0 0 0.85rem;
+  padding: 0;
 }
 
 .library-subject-filters button {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
 }
 
 .library-sort-select select {
