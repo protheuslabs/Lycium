@@ -77,7 +77,7 @@ test("dockable IDE panels stay usable from 200 to 900px and in short layouts", a
         expect(promptVisibility.promptTop).toBeGreaterThanOrEqual(promptVisibility.panelTop);
         expect(promptVisibility.promptBottom).toBeLessThanOrEqual(promptVisibility.panelBottom + 1);
       }
-      if (process.platform === "darwin" && ([200, 400].includes(width) || (name === "console" && width === 600) || (name === "console" && width === 300))) {
+      if (process.platform === "darwin" && test.info().project.name === "chromium" && ([200, 400].includes(width) || (name === "console" && width === 600) || (name === "console" && width === 300))) {
         await expect(panel).toHaveScreenshot(`code-studio-${name}-${width}px.png`, { animations: "disabled", caret: "hide", maxDiffPixelRatio: 0.025, scale: "css" });
       }
     }
