@@ -8,6 +8,7 @@ import type { TextStyleRun } from "../Blackboard/blackboardModel";
 import PeriodicTable from "../PeriodicTable/PeriodicTable";
 import NativeApplicationEmbed from "../Embedding/NativeApplicationEmbed";
 import { constrainEmbedPermissions, type EmbedApplicationId, type EmbedPermissions, type HostToEmbedMessage } from "../Embedding/embedProtocol";
+import { CodeStudioDemoSlide } from "./CodeStudioDemoSlide";
 
 type Props = {
   object: SlideshowObject;
@@ -41,11 +42,17 @@ export default function SlideObjectView({ object, asset, selected = false, prima
   if (object.type === "slide-application") {
     if (thumbnail) return <g data-object-id={object.id} transform={transform}>
       <rect width={object.width} height={object.height} rx="18" fill="#eff4fa" stroke="#9aaec4" strokeWidth="3"/>
-      <text x={object.width / 2} y={object.height / 2 - 10} textAnchor="middle" fill="#18345a" fontSize="30" fontWeight="700">{object.applicationId === "periodic-table" ? "Periodic Table" : object.applicationId === "molecule-studio" ? "Molecule Studio" : object.applicationId === "blackboard" ? "Blackboard" : object.applicationId === "reaction-studio" ? "Reaction Studio" : object.applicationId === "particle-studio" ? "Particle Studio" : "Atom Studio"}</text>
-      <text x={object.width / 2} y={object.height / 2 + 34} textAnchor="middle" fill="#536174" fontSize="19">Interactive Lycium application</text>
+      <text x={object.width / 2} y={object.height / 2 - 10} textAnchor="middle" fill="#18345a" fontSize="30" fontWeight="700">{object.applicationId === "periodic-table" ? "Periodic Table" : object.applicationId === "molecule-studio" ? "Molecule Studio" : object.applicationId === "blackboard" ? "Blackboard" : object.applicationId === "reaction-studio" ? "Reaction Studio" : object.applicationId === "particle-studio" ? "Particle Studio" : object.applicationId === "code-studio-demo" ? "Code Studio Demo" : "Atom Studio"}</text>
+      <text x={object.width / 2} y={object.height / 2 + 34} textAnchor="middle" fill="#536174" fontSize="19">{object.applicationId === "code-studio-demo" ? "Versioned code changes" : "Interactive Lycium application"}</text>
     </g>;
     const parentPermissions = parentApplicationPermissions ?? { allowInteraction: allowEmbeddedInteraction, allowAssistance: allowEmbeddedInteraction };
     const permissions = constrainEmbedPermissions(passivePresentation ? { allowInteraction: false, allowAssistance: false } : parentPermissions, { allowInteraction: object.interactionMode === "interactive" && object.permissions.allowInteraction, allowAssistance: object.permissions.allowAssistance });
+    if (object.applicationId === "code-studio-demo") return <g data-object-id={object.id} transform={transform} onPointerDown={allowEmbeddedInteraction || passivePresentation ? undefined : onPointerDown} data-passive-presentation={passivePresentation || undefined} style={{ cursor: allowEmbeddedInteraction || passivePresentation ? "default" : "move" }}>
+      <foreignObject width={object.width} height={object.height} style={{ overflow: "hidden" }}>
+        <CodeStudioDemoSlide artifactId={String(object.config.artifactId)} title={String(object.config.title)} stageCount={Number(object.config.stageCount)} stageIndex={Number(object.config.stageIndex ?? 0)} passivePresentation={passivePresentation} allowInteraction={permissions.allowInteraction} allowPreviewExecution={allowEmbeddedInteraction && !passivePresentation}/>
+      </foreignObject>
+      {selected && <CanvasSelectionOverlay width={object.width} height={object.height} locked={object.locked} primary={primary} fullResizeHandles onResize={onResize} onRotate={onRotate}/>}
+    </g>;
     return <g data-object-id={object.id} transform={transform} onPointerDown={allowEmbeddedInteraction || passivePresentation ? undefined : onPointerDown} data-passive-presentation={passivePresentation || undefined} style={{ cursor: allowEmbeddedInteraction || passivePresentation ? "default" : "move" }}>
       <foreignObject width={object.width} height={object.height} style={{ overflow: "hidden" }}>
         <div className="slideshow-native-application-frame" style={{ width: "100%", height: "100%" }}>

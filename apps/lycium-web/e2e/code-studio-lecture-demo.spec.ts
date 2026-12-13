@@ -1,0 +1,77 @@
+import { expect, test } from "@playwright/test";
+
+test("publish Code Studio changes into a live Slideshow demonstration", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium", "Exercise the full authoring flow once on desktop.");
+  test.setTimeout(420_000);
+  const typecheckWorkerResponse = page.waitForResponse((response) => new URL(response.url()).pathname.endsWith("/code-studio/typecheck-worker.js"));
+  const standardLibraryResponse = page.waitForResponse((response) => new URL(response.url()).pathname.endsWith("/code-studio/typescript-libs.json"));
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: /Interactive Counter/ }).click();
+  expect((await typecheckWorkerResponse).status()).toBe(200);
+  expect((await standardLibraryResponse).status()).toBe(200);
+
+  await page.evaluate(async () => {
+    const api = (window as Window & { lyciumCodeStudio?: { createLectureDemo: () => Promise<unknown> } }).lyciumCodeStudio;
+    await api?.createLectureDemo();
+  });
+  await page.evaluate(() => {
+    const api = (window as Window & { lyciumCodeStudio?: { getProject: () => { files: { name: string }[] } | null; proposeChanges: (changes: { path: string; content: string }[]) => unknown } }).lyciumCodeStudio;
+    const file = api?.getProject()?.files.find((candidate) => candidate.name.endsWith(".html"));
+    if (!file) throw new Error("The starter project has no HTML file.");
+    api?.proposeChanges([
+      { path: file.name, content: "<main><h1>Second demo state</h1><p>Changes are authored as versioned steps.</p></main>" },
+      { path: "lecture-notes.md", content: `# Supporting notes\n${"Cross-tool artifact payload. ".repeat(2500)}` },
+    ]);
+  });
+  await page.getByRole("button", { name: "Accept file" }).click();
+  await page.getByRole("region", { name: "Review agent changes" }).getByRole("button", { name: "lecture-notes.md", exact: true }).click();
+  await page.getByRole("button", { name: "Accept file" }).click();
+  await page.getByRole("button", { name: "Project Options" }).click();
+  await page.getByRole("button", { name: "Save Snapshot" }).click();
+  const createdDemo = await page.evaluate(async () => {
+    const api = (window as Window & { lyciumCodeStudio?: { createLectureDemo: (projectId?: string, title?: string) => Promise<{ title: string; stages: number }> } }).lyciumCodeStudio;
+    const result = await api?.createLectureDemo(undefined, "Code Studio lecture demo");
+    if (!result || result.stages < 2) throw new Error("Expected at least two versioned code steps.");
+    return result;
+  });
+
+  await page.goto("/Lycium/tools/slideshow", { waitUntil: "domcontentloaded" });
+  const blankPresentation = page.getByRole("button", { name: "Blank presentation" });
+  await expect(blankPresentation).toBeVisible();
+  await page.waitForFunction(() => {
+    const button = Array.from(document.querySelectorAll("button")).find((candidate) => candidate.textContent?.includes("Blank presentation"));
+    return Boolean(button && Object.keys(button).some((key) => key.startsWith("__reactProps$")));
+  });
+  await blankPresentation.click();
+  const codeDemoMenu = page.locator(".slideshow-insert-menu").filter({ hasText: "Code demo" });
+  await expect(codeDemoMenu).toBeVisible();
+  await codeDemoMenu.locator("summary").click();
+  await page.getByRole("button", { name: "Refresh saved demos" }).click();
+  await page.getByRole("button", { name: new RegExp(`${createdDemo.title} ·`) }).first().click();
+  const demo = page.getByRole("region", { name: `Code Studio demonstration: ${createdDemo.title}` });
+  await expect(demo).toBeVisible();
+  await expect(demo.locator(".code-demo-source pre")).not.toContainText("Second demo state");
+  await expect(demo.locator(".code-demo-preview iframe").contentFrame().getByRole("heading", { name: "Counter" })).toBeVisible();
+  await page.getByText("Code demo", { exact: true }).click();
+  await page.locator(".slideshow-slide").click({ position: { x: 20, y: 20 } });
+
+  if (process.platform === "darwin" && (page.viewportSize()?.width ?? 1280) >= 900) {
+    await expect(demo).toHaveScreenshot("code-studio-lecture-demo.png", { animations: "disabled", caret: "hide", maxDiffPixelRatio: 0.002, scale: "css" });
+  }
+
+  await page.getByRole("button", { name: "Instructional script" }).click();
+  await page.getByRole("button", { name: "Enable sentence cues" }).click();
+  await page.getByRole("button", { name: "Add narration sentence" }).click();
+  await page.getByRole("button", { name: "Add narration sentence" }).click();
+  const cueRows = page.locator(".slideshow-code-demo-cues");
+  await cueRows.nth(0).getByRole("button", { name: "Step 1" }).click();
+  await cueRows.nth(1).getByRole("button", { name: "Step 2" }).click();
+  await page.getByRole("button", { name: "Present", exact: true }).click();
+  const playback = page.getByRole("region", { name: "Presentation playback" });
+  await expect(playback).toBeVisible();
+  await expect(playback.getByRole("button", { name: "Next sentence" })).toBeEnabled();
+  await playback.getByRole("button", { name: "Next sentence" }).click();
+  await expect(playback.locator(".code-demo-source pre")).toContainText("Second demo state");
+  await expect(playback.locator(".code-demo-preview iframe")).toHaveAttribute("sandbox", "allow-scripts");
+  await playback.locator(".slideshow-present-close").click({ force: true });
+});
