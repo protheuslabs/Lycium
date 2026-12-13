@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "audio-editor",
+  "tier": "advanced-utility",
+  "referenceDoc": "docs/tools/metadata/audio-editor.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [
+    {
+      "id": "audio-studio-input-monitoring",
+      "severity": "medium",
+      "effort": "m",
+      "affectedDimensions": ["functionality", "usability"],
+      "status": "open"
+    },
+    {
+      "id": "audio-studio-large-session-waveforms",
+      "severity": "low",
+      "effort": "l",
+      "affectedDimensions": ["performance"],
+      "status": "deferred"
+    }
+  ],
+  "history": []
+}

@@ -24,8 +24,8 @@ export function UtilityStandalonePage({ utilityId }: { utilityId: string }) {
   if (!utility) return <div className="utility-page"><TopBar currentPage="tools" auth={auth}/><main className="utility-page-main" id="main-content"><h1>Utility not found</h1><Link href="/tools">Browse tools</Link></main></div>;
   const related = UTILITY_REGISTRY.filter(item => item.id !== utility.id && item.subject === utility.subject).slice(0, 4);
 
-  const isFullWorkspace = utility.id === "notebook-studio" || utility.id === "3d-studio" || utility.id === "database-studio";
-  const pageClass = utility.id === "notebook-studio" ? "utility-page utility-page-notebook" : utility.id === "3d-studio" ? "utility-page utility-page-3d-studio" : utility.id === "database-studio" ? "utility-page utility-page-database-studio" : "utility-page";
+  const isFullWorkspace = utility.id === "notebook-studio" || utility.id === "3d-studio" || utility.id === "database-studio" || utility.id === "audio-editor";
+  const pageClass = utility.id === "notebook-studio" ? "utility-page utility-page-notebook" : utility.id === "3d-studio" ? "utility-page utility-page-3d-studio" : utility.id === "database-studio" ? "utility-page utility-page-database-studio" : utility.id === "audio-editor" ? "utility-page utility-page-audio-studio" : "utility-page";
 
   return <div className={pageClass}>
     <TopBar currentPage="tools" auth={auth} />

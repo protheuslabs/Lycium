@@ -1,7 +1,7 @@
 # Lycium Application Ecosystem — Expansion Backlog
 
 ## Implemented in Recent Passes
-- **Studios:** Planner Studio (`/tools/planner`), Flashcards (redesign + Match), Pomodoro (redesign + Web Audio), Study Radio (redesign).
+- **Studios:** Planner Studio (`/tools/planner`), Flashcards (redesign + Match), Pomodoro (redesign + Web Audio), Study Radio (redesign), Audio Studio (non-destructive multitrack editing, browser-local playback/persistence, microphone capture path, and rendered WAV export).
 - **3D Studio foundation:** Real Three.js viewport, hierarchical scene documents, object/material/light/camera editing, basic mesh Edit Mode, local scene library, agent command API, and GLTF/GLB/OBJ/STL/native interchange. Advanced modeling remains in the roadmap below.
 - **Utilities:** Password Generator, Decision Matrix, Priority Matrix, Time Tracker, Checklist Builder, Teleprompter, JSON Studio, Business Model Canvas, Screen Recorder, Markdown Editor, Signature Maker, Job Application Tracker, Reading Tracker, Routine Builder, Meal & Grocery Planner, Invoice Studio, Text Diff Checker, Aspect Ratio & CSS Shadow Studio, File Checksum Calculator, UUID/Base64/Timestamp Suite, Image Compressor/Resizer/Converter, Cron Expression Builder, CSV ↔ JSON Converter, Text Case/Sort/Deduplicator, Dice & Probability Simulator.
 
@@ -16,10 +16,10 @@
 - Barcode Generator, QR Code Scanner, SVG Optimizer, Favicon Generator, Image Metadata Viewer/Remover, Duplicate File Finder, Batch File Renamer, Markdown Table Generator, JSON Schema Validator, Responsive Design Previewer
 
 ### Studios & Composable Applications
-- **Creative & Media:** Video Editor, Audio Editor, Screenshot Studio, Subtitle Editor, Storyboard Studio, Thumbnail Designer, Animation Studio, Infographic Builder
+- **Creative & Media:** Video Editor, Screenshot Studio, Subtitle Editor, Storyboard Studio, Thumbnail Designer, Animation Studio, Infographic Builder
 - **Knowledge & Thinking:** Knowledge Graph, Argument Mapper, Research Studio, Annotation Studio, Idea Incubator, Personal Wiki, Second Brain, Concept Mapper, Memory Palace Builder, Scenario Planner
 - **Business & Dev:** CRM Studio, Financial Modeling Studio, Market Research Workspace, Pricing Simulator, Proposal Builder, Process Mapper, KPI Dashboard Builder, SOP Builder, API Studio, Database Designer, Code Playground, Architecture Designer, Algorithm Visualizer, Network Designer, Terminal Trainer, Automation Studio
-- **Creation & Composable:** Website Builder (Visual editing combined with Code Sandbox), Form Builder, Diagram Studio, UI Designer (Lightweight Figma alternative), Vector Studio (SVG editing, layers, paths, transformations), Font Studio, Document Studio, Interactive Chart Builder, Floor Plan Designer, CAD Studio, Spreadsheet Studio (Formulas, cell editing, charts, multiple sheets), Database Studio (Local SQL databases using WebAssembly), Audio Studio (Waveform editing, effects, multitrack composition), 3D Studio (Scene editing, geometry, materials, lighting using Three.js), Notebook Studio (Jupyter + Observable: executable code, text, interactive visualizations), Workspace Builder, Tool Workflow Builder, Simulation Studio, Objective Studio, Context Studio
+- **Creation & Composable:** Website Builder (Visual editing combined with Code Sandbox), Form Builder, Diagram Studio, UI Designer (Lightweight Figma alternative), Vector Studio (SVG editing, layers, paths, transformations), Font Studio, Document Studio, Interactive Chart Builder, Floor Plan Designer, CAD Studio, Spreadsheet Studio (Formulas, cell editing, charts, multiple sheets), Database Studio (Local SQL databases using WebAssembly), 3D Studio (Scene editing, geometry, materials, lighting using Three.js), Notebook Studio (Jupyter + Observable: executable code, text, interactive visualizations), Workspace Builder, Tool Workflow Builder, Simulation Studio, Objective Studio, Context Studio
 
 ### 3D Studio — Creative Modeling Follow-up
 - **Start here:** complete the ordered shared-framework and Studio backlog in [3D framework architecture](../architecture/3d-framework.md). The shared viewport, generic transforms, and independent consumer are now real code; do not reimplement them.
