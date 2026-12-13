@@ -7,9 +7,9 @@ export const CODE_STUDIO_CAPABILITIES = {
   },
   frameworks: ["React starter (package modules load from esm.sh)"],
   compilation: "esbuild WebAssembly transforms TS/JSX files; packages resolve from esm.sh",
-  projectIntelligence: "Cross-file relative import and named-export diagnostics; full semantic TypeScript checking is not included",
+  projectIntelligence: "TypeScript language service checks types and resolves symbols across project files; external package types are represented as any because npm packages are not installed in this browser runtime",
   browserApis: ["DOM", "Canvas", "Fetch (subject to browser CORS)", "local preview storage is isolated"],
-  agentInterface: "window.lyciumCodeStudio exposes projects/files, reviewed change proposals, preview execution, DOM inspection, console logs, and network records",
+  agentInterface: "window.lyciumCodeStudio exposes projects/files, reviewed change proposals, preview execution, DOM inspection, console logs, network records, and versioned lecture-demo publication",
   limitations: ["No Node.js runtime or npm scripts", "No npm install or project graph bundling", "No same-origin access to Lycium pages or storage", "Preview source is capped at 2 MiB and sessions stop after two minutes"],
   security: "Opaque-origin sandboxed iframe with scripts enabled; no top navigation, forms, popups, downloads, or same-origin privileges",
 } as const;

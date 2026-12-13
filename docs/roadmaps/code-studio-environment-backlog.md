@@ -12,8 +12,10 @@
 - `window.lyciumCodeStudio` agent API for project/file access, staged change proposals, preview execution, DOM inspection, console logs, and network records. File edits remain pending until a person accepts them in the side-by-side diff reviewer.
 - Preview DOM inspection by click or selector, including element structure, attributes, geometry, and computed CSS. Network panel records Fetch and XHR status/failure, duration, content type, and redacted URL (query values are hidden).
 - Runtime capability manifest and execution guardrails: an opaque-origin `sandbox="allow-scripts"` iframe, blocked requests to the Lycium app origin, a 2 MiB aggregate source limit, a two-minute preview lifetime, and bounded console/network records.
-- Project-wide relative-import resolution and named-export checks in the Problems panel. These are static checks, not full TypeScript type analysis.
+- Full project semantic type diagnostics through a lazily loaded TypeScript Language Service in a Web Worker, with cross-file definition navigation. Local project modules are type checked against TypeScript's standard libraries; packages not installed in the browser sandbox are represented as `any`.
 - Playwright screenshot regression coverage for desktop and mobile Code Studio workspaces (`e2e/code-studio-visual.spec.ts`). Review intentional changes by updating the checked-in baseline images.
+- Typed `SVC-09` artifact handoff from Code Studio to Slideshow. Code Studio publishes up to 12 saved source snapshots; Slideshow inserts them as a code demonstration, supports live presenter stepping and sentence cues, and reconstructs the selected step on seek. Payloads above 64 KiB use the IndexedDB blob store; artifacts are limited to 2 MiB.
+- Lecture playback renders the authored HTML/CSS step in a sandbox with scripts disabled. Live presenter mode can execute the demo in the existing isolated preview sandbox, with the same source-size and two-minute runtime limits as Code Studio.
 
 ## Environment and integration backlog
 
@@ -27,13 +29,14 @@
 
 ### Type and source-map intelligence
 
-- Add semantic TypeScript checking and cross-file symbol navigation. Current project analysis catches unresolved local modules and named imports without loading full type declarations or a TypeScript language service into the browser.
+- Load type definitions for package modules when a browser package installation/runtime is added. Current browser checks intentionally report external packages as `any` because the static sandbox does not install npm dependencies.
 - Map runtime stack locations through inline TS/JSX source maps so diagnostics reliably select original source lines.
 
 ### Lecture demonstrations and browser test coverage
 
-- Add instructor/agent demonstrations through the existing Lecture Player and its single timeline after the shared artifact handoff protocol (`SVC-09`) is implemented. Follow the passive learner playback, deterministic seek, and authoring/live/playback boundaries in [the unified lecture contract](../architecture/unified-lecture-playback.md); do not embed the standalone Code Studio controls in learner playback.
-- Extend visual baselines to the agent review panel, DOM inspector, network inspector, and themes as those interfaces stabilize. The current desktop/mobile workspace baseline runs on `macos-15` in `.github/workflows/code-studio-visual.yml` to keep font rendering consistent.
+- Extend SVC-09 beyond the Code Studio → Slideshow consumer as additional tools adopt the shared envelope and blob store.
+- The Code Studio → Slideshow demo uses authored snapshot steps and the existing sentence cue timeline. Learner playback remains passive and deterministic; only the live presenter can run code. Cross-device sharing of local artifact records still requires an explicit artifact transfer or hosted storage path.
+- Extend visual baselines to the agent review panel, DOM inspector, network inspector, and themes as those interfaces stabilize. The desktop/mobile workspace and desktop lecture-demo baselines run on `macos-15` in `.github/workflows/code-studio-visual.yml` to keep font rendering consistent.
 
 ### Server-backed services
 

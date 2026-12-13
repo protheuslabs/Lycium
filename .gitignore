@@ -27,6 +27,7 @@ playwright-report
 .data/
 .lycium-local/
 apps/lycium-web/public/schemas/
+apps/lycium-web/public/code-studio/typescript-libs.json
 
 # Editor directories and files
 .vscode/*

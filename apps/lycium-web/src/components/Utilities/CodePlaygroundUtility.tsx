@@ -9,6 +9,11 @@ import { CodeStudioEditor } from "./CodeStudioEditor";
 import { CodeStudioDiffReview } from "./CodeStudioDiffReview";
 import { CODE_STUDIO_CAPABILITIES, MAX_PREVIEW_RUNTIME_MS, MAX_PREVIEW_SOURCE_BYTES } from "./codeStudioCapabilities";
 import { analyzeProjectImports, type ProjectLanguageDiagnostic } from "./codeStudioLanguageIntelligence";
+import { analyzeCodeStudioProject, findCodeStudioDefinition } from "./codeStudioTypecheckClient";
+import type { TypeScriptDiagnostic } from "./codeStudioTypeScriptService";
+import { browserPathForRoute } from "../../utils/courseRouting";
+import { publishArtifact } from "../../runtime/artifactHandoff";
+import { buildCodeStudioLectureDemo } from "../../runtime/codeStudioLectureDemo";
 import { compileSandboxProject } from "./codePlaygroundCompiler";
 import {
   buildSandboxedSrcDoc,
@@ -31,6 +36,7 @@ declare global {
       inspectPreview: (selector?: string) => Promise<Record<string, unknown>>;
       getConsole: () => ConsoleEntry[];
       getNetworkRequests: () => { method: string; url: string; status?: number; durationMs: number; contentType?: string; error?: string; time: string }[];
+      createLectureDemo: (projectId?: string, title?: string) => Promise<{ artifactId: string; title: string; stages: number }>;
     };
   }
 }
@@ -127,10 +133,13 @@ export function CodePlaygroundUtility() {
   const [inspectionMode, setInspectionMode] = useState(false);
   const [inspectionResult, setInspectionResult] = useState<Record<string, unknown> | null>(null);
   const [showCapabilities, setShowCapabilities] = useState(false);
+  const [lectureDemoStatus, setLectureDemoStatus] = useState("");
   const [pendingReview, setPendingReview] = useState<{ projectId: string; changes: { path: string; before: string; after: string }[] } | null>(null);
   const [reviewIndex, setReviewIndex] = useState(0);
   const [syntaxDiagnostics, setSyntaxDiagnostics] = useState<{ fileId: string; fileName: string; line: number; message: string }[]>([]);
   const [projectDiagnostics, setProjectDiagnostics] = useState<ProjectLanguageDiagnostic[]>([]);
+  const [typeDiagnostics, setTypeDiagnostics] = useState<TypeScriptDiagnostic[]>([]);
+  const [languageServiceError, setLanguageServiceError] = useState("");
   const [logFilter, setLogFilter] = useState<"all" | "error" | "log">("all");
   const [replInput, setReplInput] = useState("");
   const [replHistory, setReplHistory] = useState<string[]>([]);
@@ -203,6 +212,23 @@ export function CodePlaygroundUtility() {
       }),
       getConsole: () => [...agentRuntimeRef.current.logs],
       getNetworkRequests: () => [...agentRuntimeRef.current.networkEntries],
+      createLectureDemo: async (projectId?: string, title?: string) => {
+        const project = projectsRef.current.find((candidate) => candidate.id === (projectId ?? agentRuntimeRef.current.activeProjectId));
+        if (!project) throw new Error("Project not found.");
+        await saveProjectSnapshot(project);
+        const snapshots = await loadProjectSnapshots(project.id);
+        const payload = buildCodeStudioLectureDemo(project, snapshots);
+        const artifact = await publishArtifact({
+          type: "code-studio-demo",
+          title: title?.trim() || project.name,
+          description: `Versioned code changes for ${project.name}. Insert this artifact into a Slideshow and attach steps to lecture sentences.`,
+          payload,
+          provenance: { applicationId: "code-playground", operation: "publish-lecture-demo" },
+          sourceRef: { applicationId: "code-playground", artifactId: project.id, revision: String(snapshots[0]?.createdAt ?? Date.now()) },
+        });
+        setLectureDemoStatus(`Saved ${artifact.title} · ${payload.stages.length} steps · ${artifact.id.slice(0, 8)}`);
+        return { artifactId: artifact.id, title: artifact.title, stages: payload.stages.length };
+      },
     };
     window.lyciumCodeStudio = api;
     return () => { if (window.lyciumCodeStudio === api) delete window.lyciumCodeStudio; };
@@ -351,7 +377,19 @@ export function CodePlaygroundUtility() {
   const activeFile = files.find((f) => f.id === activeFileId) ?? files[0];
   const splitEditorFile = splitEditorFileId ? files.find((file) => file.id === splitEditorFileId) : undefined;
 
-  useEffect(() => { setProjectDiagnostics(analyzeProjectImports(activeProject.files)); }, [activeProject.files]);
+  useEffect(() => {
+    const projectFiles = activeProject.files;
+    setProjectDiagnostics(analyzeProjectImports(projectFiles));
+    const hasCode = projectFiles.some((file) => /\.[cm]?[jt]sx?$/.test(file.name) && !file.content.startsWith("data:"));
+    if (!hasCode) { setTypeDiagnostics([]); setLanguageServiceError(""); return; }
+    let cancelled = false;
+    const timeout = window.setTimeout(() => {
+      void analyzeCodeStudioProject(projectFiles, browserPathForRoute("/code-studio/typescript-libs.json"))
+        .then((diagnostics) => { if (!cancelled) { setTypeDiagnostics(diagnostics); setLanguageServiceError(""); } })
+        .catch((error: unknown) => { if (!cancelled) setLanguageServiceError(error instanceof Error ? error.message : "Type checking could not start."); });
+    }, 500);
+    return () => { cancelled = true; window.clearTimeout(timeout); };
+  }, [activeProject.files]);
 
   const updateProject = (updater: (p: SandboxProject) => SandboxProject) => {
     setProjects((prev) => prev.map((p) => (p.id === activeProject.id ? updater(p) : p)));
@@ -747,6 +785,19 @@ export function CodePlaygroundUtility() {
     setSearchSelection({ from, to: from + (lines[diagnostic.line - 1]?.length ?? 0), id: Date.now() });
     setMobilePane("editor");
   };
+  const openTypeScriptSymbol = (fileName: string, offset: number) => {
+    void findCodeStudioDefinition(activeProject.files, fileName, offset, browserPathForRoute("/code-studio/typescript-libs.json"))
+      .then((definition) => {
+        if (!definition) return;
+        const target = activeProject.files.find((file) => file.id === definition.fileId);
+        if (!target) return;
+        const from = target.content.split("\n").slice(0, definition.line - 1).reduce((sum, line) => sum + line.length + 1, 0) + definition.column - 1;
+        openFile(target.id);
+        setSearchSelection({ from, to: Math.min(target.content.length, from + 1), id: Date.now() });
+        setMobilePane("editor");
+      })
+      .catch((error: unknown) => setLanguageServiceError(error instanceof Error ? error.message : "Symbol navigation could not start."));
+  };
 
   const replaceAllSearchResults = () => {
     if (!searchQuery.trim() || !searchResults.length) return;
@@ -990,6 +1041,7 @@ export function CodePlaygroundUtility() {
     onFormatStatus={pane === "primary" ? (message) => { setFormatStatus(message); if (!message.startsWith("Formatting")) setFormatRequestFileId(null); } : () => undefined}
     onDiagnostics={pane === "primary" ? (items) => setSyntaxDiagnostics(items.map((item) => ({ ...item, fileId: file.id, fileName: file.name }))) : () => undefined}
     onOpenFile={(path) => { const target = files.find((candidate) => candidate.name === path); if (!target) return false; openFile(target.id); return true; }}
+    onOpenSymbol={(position) => openTypeScriptSymbol(file.name, position)}
   />;
 
   return (
@@ -1067,6 +1119,7 @@ export function CodePlaygroundUtility() {
             <Settings size={15} />
           </button>
           <button type="button" onClick={() => setShowProblems((visible) => !visible)} className={`cp-icon-btn ${showProblems ? "is-active" : ""}`} title="Problems" aria-label="Toggle Problems panel"><Bug size={15} /></button>
+          <button type="button" onClick={() => { void window.lyciumCodeStudio?.createLectureDemo().catch((error: unknown) => setLectureDemoStatus(error instanceof Error ? error.message : "Could not create a lecture demo.")); }} className="cp-btn" title="Save project versions as a Slideshow-ready interactive code demonstration">Lecture demo</button>
           <button type="button" onClick={() => setShowCapabilities((visible) => !visible)} className={`cp-btn ${showCapabilities ? "cp-btn-active" : ""}`} title="Show the supported language, runtime, and security manifest">Runtime</button>
           <button type="button" onClick={requestFormat} className="cp-icon-btn" title={formatStatus || "Format current file (Ctrl/Cmd+Shift+F)"} aria-label="Format current file" disabled={!activeFile || activeFile.content.startsWith("data:")}>
             <AlignLeft size={15} />
@@ -1128,6 +1181,8 @@ export function CodePlaygroundUtility() {
         <div><p><b>Runtime</b><span>{CODE_STUDIO_CAPABILITIES.runtime}</span></p><p><b>Browser runtime</b><span>{CODE_STUDIO_CAPABILITIES.languages.browserRuntime.join(" · ")}</span></p><p><b>Transformed</b><span>{CODE_STUDIO_CAPABILITIES.languages.transformed.join(" · ")}</span></p><p><b>Editor only</b><span>{CODE_STUDIO_CAPABILITIES.languages.editorOnly.join(" · ")}</span></p><p><b>Frameworks</b><span>{CODE_STUDIO_CAPABILITIES.frameworks.join(" · ")}</span></p><p><b>Compilation</b><span>{CODE_STUDIO_CAPABILITIES.compilation}</span></p><p><b>Project intelligence</b><span>{CODE_STUDIO_CAPABILITIES.projectIntelligence}</span></p><p><b>Agent interface</b><span>{CODE_STUDIO_CAPABILITIES.agentInterface}</span></p><p><b>Browser APIs</b><span>{CODE_STUDIO_CAPABILITIES.browserApis.join(" · ")}</span></p><p><b>Security</b><span>{CODE_STUDIO_CAPABILITIES.security}</span></p><p><b>Limits</b><span>{CODE_STUDIO_CAPABILITIES.limitations.join(" · ")}</span></p></div>
       </section>}
 
+      {lectureDemoStatus && <div className="cp-status-toast" role="status"><span>{lectureDemoStatus}</span><button type="button" onClick={() => setLectureDemoStatus("")} aria-label="Dismiss status">×</button></div>}
+
       {pendingReview && <section className="cp-agent-review" aria-label="Review agent changes">
         <header><strong>Review proposed changes ({pendingReview.changes.length})</strong><button type="button" className="cp-btn" onClick={() => setPendingReview(null)}>Reject all</button></header>
         <nav>{pendingReview.changes.map((change, index) => <button type="button" key={change.path} className={`cp-btn ${reviewIndex === index ? "cp-btn-active" : ""}`} onClick={() => setReviewIndex(index)}>{change.path}</button>)}</nav>
@@ -1144,11 +1199,13 @@ export function CodePlaygroundUtility() {
       </section>}
 
       {showProblems && <section className="cp-problems-panel" aria-label="Problems">
-        <header><strong>Problems</strong><span>{syntaxDiagnostics.length + projectDiagnostics.length + logs.filter((entry) => entry.level === "error").length} issue(s)</span><button type="button" className="cp-btn" onClick={() => setShowProblems(false)}>Close</button></header>
+        <header><strong>Problems</strong><span>{syntaxDiagnostics.length + projectDiagnostics.length + typeDiagnostics.length + logs.filter((entry) => entry.level === "error").length} issue(s)</span><button type="button" className="cp-btn" onClick={() => setShowProblems(false)}>Close</button></header>
         <div>{syntaxDiagnostics.map((diagnostic, index) => <button type="button" key={`syntax-${diagnostic.fileId}-${diagnostic.line}-${index}`} onClick={() => openSyntaxLocation(diagnostic)}><span>Syntax</span><code>{diagnostic.fileName}:{diagnostic.line}</code><small>{diagnostic.message}</small></button>)}
           {projectDiagnostics.map((diagnostic, index) => <button type="button" key={`project-${diagnostic.fileId}-${diagnostic.line}-${index}`} onClick={() => openSyntaxLocation(diagnostic)}><span>Module</span><code>{diagnostic.fileName}:{diagnostic.line}</code><small>{diagnostic.message}</small></button>)}
+          {typeDiagnostics.map((diagnostic, index) => <button type="button" key={`type-${diagnostic.fileId}-${diagnostic.code}-${diagnostic.line}-${index}`} onClick={() => openSyntaxLocation(diagnostic)}><span>TypeScript {diagnostic.code}</span><code>{diagnostic.fileName}:{diagnostic.line}:{diagnostic.column}</code><small>{diagnostic.message}</small></button>)}
           {logs.filter((entry) => entry.level === "error").map((entry, index) => <button type="button" key={`runtime-${entry.time}-${index}`} onClick={() => openConsoleLocation(entry)}><span>Runtime</span><code>{entry.fileName ? `${entry.fileName}:${entry.line ?? "?"}` : "Preview"}</code><small>{entry.text}</small></button>)}
-          {!syntaxDiagnostics.length && !projectDiagnostics.length && !logs.some((entry) => entry.level === "error") && <small>No problems found.</small>}
+          {languageServiceError && <small role="status">TypeScript service: {languageServiceError}</small>}
+          {!syntaxDiagnostics.length && !projectDiagnostics.length && !typeDiagnostics.length && !logs.some((entry) => entry.level === "error") && !languageServiceError && <small>No problems found.</small>}
         </div>
       </section>}
 

@@ -29,6 +29,7 @@ type Props = {
   onFormatStatus: (message: string) => void;
   onDiagnostics: (items: { line: number; message: string }[]) => void;
   onOpenFile: (name: string) => boolean;
+  onOpenSymbol: (position: number) => void;
 };
 
 const editorStates = new Map<string, EditorState>();
@@ -55,13 +56,13 @@ const lightTheme = EditorView.theme({
   ".cm-scroller": { overflow: "auto", lineHeight: "1.55" },
 }, { dark: false });
 
-export function CodeStudioEditor({ fileId, name, value, fontSize, wordWrap, editorTheme, selection, formatRequest, onChange, onCursor, onRun, onFormatRequest, onFormatStatus, onDiagnostics, onOpenFile }: Props) {
+export function CodeStudioEditor({ fileId, name, value, fontSize, wordWrap, editorTheme, selection, formatRequest, onChange, onCursor, onRun, onFormatRequest, onFormatStatus, onDiagnostics, onOpenFile, onOpenSymbol }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
-  const callbacks = useRef({ onChange, onCursor, onRun, onFormatRequest, onFormatStatus, onDiagnostics, onOpenFile });
+  const callbacks = useRef({ onChange, onCursor, onRun, onFormatRequest, onFormatStatus, onDiagnostics, onOpenFile, onOpenSymbol });
   const wrapCompartment = useMemo(() => new Compartment(), []);
   const themeCompartment = useMemo(() => new Compartment(), []);
-  callbacks.current = { onChange, onCursor, onRun, onFormatRequest, onFormatStatus, onDiagnostics, onOpenFile };
+  callbacks.current = { onChange, onCursor, onRun, onFormatRequest, onFormatStatus, onDiagnostics, onOpenFile, onOpenSymbol };
   const language = useMemo(() => {
     const lowerName = name.toLowerCase();
     return lowerName.endsWith(".html") || lowerName.endsWith(".htm") ? html() : lowerName.endsWith(".css") ? css() : javascript({ jsx: /\.[jt]sx$/.test(lowerName), typescript: /\.[cm]?tsx?$/.test(lowerName) });
@@ -104,7 +105,8 @@ export function CodeStudioEditor({ fileId, name, value, fontSize, wordWrap, edit
             const candidates = [path, ...[".js", ".jsx", ".ts", ".tsx", ".json"].map((extension) => `${path}${extension}`), ...["index.js", "index.jsx", "index.ts", "index.tsx"].map((file) => `${path}/${file}`)];
             return candidates.some((candidate) => callbacks.current.onOpenFile(candidate));
           }
-          return false;
+          callbacks.current.onOpenSymbol(position);
+          return true;
         } }),
         keymap.of([{ key: "Mod-Enter", run: () => { callbacks.current.onRun(); return true; } }, { key: "Mod-Shift-f", run: () => { callbacks.current.onFormatRequest(); return true; } }, { key: "Tab", run: (view) => {
           if (!emmetSyntax) return (indentWithTab.run?.(view) ?? false);
