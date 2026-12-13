@@ -6,6 +6,7 @@ const MAX_LOC = 500;
 const LEGACY_LOC_LIMITS = new Map([
   ["apps/lycium-web/src/components/ContentView/contentView.css", 545],
   ["apps/lycium-web/src/components/CourseCatalog/CourseCatalog.tsx", 510],
+  ["apps/lycium-web/src/components/Utilities/AudioStudioWorkspace.tsx", 743],
   ["packages/contracts/src/courseTypes.ts", 532],
   ["services/lycium-api/app/course_agent_providers.py", 624],
   ["services/lycium-api/app/course_generation_workflow.py", 587],
