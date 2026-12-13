@@ -10,7 +10,6 @@ import {
   loadSpeechModel,
   subscribeSpeechDiagnostics,
   type SpeechDiagnostics,
-  type SpeechPrecision,
   type SpeechProgress,
 } from "../../runtime/speechService";
 import { assembleMp3, assembleWav } from "./textToSpeechAudio";
@@ -32,10 +31,8 @@ import {
   reconcileSpeechSections,
   type SpeechSection,
 } from "./textToSpeechSections";
-
-const PREVIEW_TEXT = "A clear voice can make a long passage easier to follow. This is a short sample of the selected speaker.";
-const PRECISIONS: SpeechPrecision[] = ["fp32", "fp16", "q8", "q4", "q4f16"];
-export type SpeechPlaybackState = "idle" | "playing" | "paused" | "speed-reading" | "speed-paused";
+import { getSpeechTimeline } from "./speechStudioTimeline";
+import { SPEECH_PREVIEW_TEXT, SPEECH_PRECISIONS, type SpeechPlaybackState } from "./speechStudioSessionConfig";
 
 export function useSpeechStudioSession() {
   const [settings, setSettings] = useState<SpeechStudioSettings>(DEFAULT_SETTINGS);
@@ -76,28 +73,16 @@ export function useSpeechStudioSession() {
   const selectedIdSet = useMemo(() => new Set(sections.filter(s => selectedSectionIds.includes(s.id)).map(s => s.id)), [sections, selectedSectionIds]);
   const estimatedSeconds = estimateGeneratedAudioSeconds(settings.text, settings.synthesisSpeed);
 
-  const readyDuration = useMemo(() => {
-    let seconds = 0;
-    for (const segment of segments) {
-      if (segment.status !== "ready" || !segment.durationSeconds) break;
-      seconds += segment.durationSeconds;
-    }
-    return seconds;
-  }, [segments]);
-
-  const elapsedDuration = useMemo(() => {
-    let total = 0;
-    for (let index = 0; index < Math.min(currentIndex, segments.length); index += 1) {
-      total += segments[index]!.durationSeconds ?? 0;
-    }
-    return total + currentTime;
-  }, [currentIndex, currentTime, segments]);
+  const { readyDuration, elapsedDuration } = useMemo(
+    () => getSpeechTimeline(segments, currentIndex, currentTime),
+    [currentIndex, currentTime, segments],
+  );
 
   const readyCount = segments.filter(segment => segment.status === "ready").length;
   const failedCount = segments.filter(segment => segment.status === "error").length;
   const allReady = segments.length > 0 && readyCount === segments.length;
   const currentSegment = segments[currentIndex];
-  const supportedPrecisions = PRECISIONS.filter(precision => checkSpeechCompatibility(model.id, settings.backend, precision).compatible);
+  const supportedPrecisions = SPEECH_PRECISIONS.filter(precision => checkSpeechCompatibility(model.id, settings.backend, precision).compatible);
   const compatibility = checkSpeechCompatibility(model.id, settings.backend, settings.precision);
 
   useEffect(() => {
@@ -362,7 +347,7 @@ export function useSpeechStudioSession() {
     setPreviewBusy(true);
     setStatus(`Preparing ${selectedVoice?.name ?? "voice"} preview…`);
     try {
-      const segment = await generateSpeech(PREVIEW_TEXT, {
+      const segment = await generateSpeech(SPEECH_PREVIEW_TEXT, {
         modelId: model.id,
         voiceId: settings.voiceId,
         backend: settings.backend,
