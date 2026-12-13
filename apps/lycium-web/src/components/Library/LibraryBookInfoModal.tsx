@@ -5,6 +5,7 @@ import { BookOpen, ExternalLink, Heart, X } from "lucide-react";
 import type { LibraryEdition, LibraryPublication } from "@lycium/contracts";
 import { libraryAssetUrl } from "./libraryRepository";
 import { hasNormalizedContent, resolveEditionDocumentSource } from "./documentSourceResolver";
+import { browserPathForRoute } from "../../utils/courseRouting";
 
 export function LibraryBookInfoModal({
   publication,
@@ -148,6 +149,9 @@ export function LibraryBookInfoModal({
                 <Heart size={15} fill={isFavorite ? "currentColor" : "none"} />
                 {isFavorite ? "Saved in My Library" : "Save to My Library"}
               </button>
+              <a className="library-secondary-btn" href={`${browserPathForRoute("/library")}?publication=${encodeURIComponent(publication.id)}`}>
+                Publication details <ExternalLink size={14} />
+              </a>
             </div>
           </div>
         </div>
