@@ -48,3 +48,13 @@ This is a verified candidate, not a published index. Do not promote it until the
 2. Confirm outline hierarchy and stable page anchors against the source PDF.
 3. Resolve whether `review-required` remains the correct status or record a scoped agent review without implying human approval.
 4. Use the authorized main-branch Library import path to publish nodes and passages together, then verify search results and exact page navigation in the hosted Reader.
+
+## Reproducibility check (2026-12-13)
+
+The official PDF was fetched again to a temporary local path and independently checked before extraction:
+
+- SHA-256 remained `46e718b187bad53055f60c74cc919acc411840c8531ef6033d6f21a7f1ba56b5`.
+- `pdfinfo` reported 744 pages, letter-size pages, PDF 1.6, and 55,198,256 bytes.
+- The existing pypdf index builder completed again with 742 page passages across 391 outline nodes and 99.7% page coverage.
+
+This verifies that the existing extraction command can reproducibly process the exact edition. It does not resolve the review-required warning, certify every page's layout fidelity, or authorize a production write. The rerun output and PDF remain temporary; no database or managed-storage records were changed.
