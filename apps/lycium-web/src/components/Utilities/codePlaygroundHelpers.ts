@@ -2,6 +2,7 @@ export interface ConsoleEntry {
   level: "log" | "warn" | "error";
   text: string;
   line?: number;
+  fileName?: string;
   time: string;
 }
 
@@ -19,9 +20,10 @@ export interface SandboxProject {
   folders?: string[];
   packages: string[];
   tailwind?: boolean;
+  entryFile?: string;
 }
 
-export const PRESETS: Record<string, { label: string; html: string; css: string; js: string; packages?: string[] }> = {
+export const PRESETS: Record<string, { label: string; description?: string; html: string; css: string; js: string; packages?: string[]; files?: IdeFile[]; entryFile?: string }> = {
   counter: {
     label: "Interactive Counter",
     html: `<div class="card">\n  <h2>Counter</h2>\n  <p id="count">0</p>\n  <div class="row">\n    <button id="dec">-</button>\n    <button id="inc">+</button>\n  </div>\n</div>`,
@@ -46,6 +48,20 @@ export const PRESETS: Record<string, { label: string; html: string; css: string;
     css: `body { font-family: system-ui, sans-serif; padding: 24px; background: #101010; color: #f5f5f5; }\n.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }\n.tile { background: #181818; border: 1px solid #303030; border-radius: 8px; padding: 28px; text-align: center; font-weight: 700; }`,
     js: `console.log("Grid rendered");`,
   },
+  reactTypescript: {
+    label: "React + TypeScript",
+    description: "React, JSX, hooks, and TypeScript compiled in-browser",
+    html: `<div id="root"></div>`,
+    css: "",
+    js: "",
+    packages: ["react", "react-dom"],
+    entryFile: "App.tsx",
+    files: [
+      { id: "html", name: "index.html", lang: "html", content: `<div id="root"></div>` },
+      { id: "css", name: "styles.css", lang: "css", content: `body { margin: 0; font-family: system-ui, sans-serif; background: #f7f8fb; color: #18212f; }\nmain { max-width: 560px; margin: 15vh auto; padding: 28px; background: white; border: 1px solid #dbe1ea; border-radius: 12px; box-shadow: 0 12px 35px #16203912; }\nbutton { padding: 8px 12px; border: 0; border-radius: 6px; background: #2563eb; color: white; cursor: pointer; }` },
+      { id: "app", name: "App.tsx", lang: "js", content: `import { useState } from "react";\nimport { createRoot } from "react-dom/client";\n\nfunction App() {\n  const [count, setCount] = useState(0);\n  return (\n    <main>\n      <h1>React + TypeScript</h1>\n      <p>React is running in the isolated browser preview.</p>\n      <button onClick={() => setCount((value) => value + 1)}>Count: {count}</button>\n    </main>\n  );\n}\n\ncreateRoot(document.getElementById("root")!).render(<App />);` },
+    ],
+  },
 };
 
 export function makeProject(name: string, presetKey = "counter"): SandboxProject {
@@ -55,7 +71,8 @@ export function makeProject(name: string, presetKey = "counter"): SandboxProject
     name,
     packages: p.packages ?? [],
     tailwind: false,
-    files: [
+    entryFile: p.entryFile,
+    files: p.files ? p.files.map((file) => ({ ...file, id: file.id === "html" ? file.id : crypto.randomUUID() })) : [
       { id: "html", name: "index.html", lang: "html", content: p.html },
       { id: "css", name: "styles.css", lang: "css", content: p.css },
       { id: "js", name: "script.js", lang: "js", content: p.js },
@@ -103,31 +120,67 @@ export function highlightCode(code: string, lang: "html" | "css" | "js"): string
 }
 
 export function buildSandboxedSrcDoc(project: SandboxProject, sessionToken: string): { srcDoc: string; blobUrls: string[] } {
-  const htmlAll = project.files.filter((f) => f.lang === "html").map((f) => f.content).join("\n");
-  const cssAll = project.files.filter((f) => f.lang === "css").map((f) => f.content).join("\n");
-  const jsFiles = project.files.filter((f) => f.lang === "js");
+  const lyciumOrigin = typeof window === "undefined" ? "" : window.location.origin;
+  const previewBaseUrl = typeof window === "undefined" ? "" : window.location.href;
+  const assets = project.files.filter((file) => file.content.startsWith("data:"));
+  const resolveAssets = (content: string) => assets.reduce((result, asset) => result
+    .split(`/${asset.name}`).join(asset.content)
+    .split(asset.name).join(asset.content), content);
+  const htmlAll = resolveAssets(project.files.filter((f) => f.lang === "html" && !f.content.startsWith("data:")).map((f) => f.content).join("\n"));
+  const cssAll = resolveAssets(project.files.filter((f) => f.lang === "css" && !f.content.startsWith("data:")).map((f) => f.content).join("\n"));
+  const jsFiles = project.files.filter((f) => f.lang === "js" && !f.content.startsWith("data:"));
 
   const imports: Record<string, string> = {};
   const blobUrls: string[] = [];
   for (const pkg of project.packages) {
-    imports[pkg] = `https://esm.sh/${pkg}`;
+    const packageName = pkg.startsWith("@") ? pkg.replace(/^(@[^/]+\/[^@]+)@.*$/, "$1") : pkg.split("@")[0];
+    const packageUrl = `https://esm.sh/${pkg}`;
+    imports[packageName] = packageUrl;
+    imports[`${packageName}/`] = `https://esm.sh/${packageName}/`;
   }
   for (const jf of jsFiles) {
-    const blobUrl = URL.createObjectURL(new Blob([jf.content], { type: "application/javascript" }));
+    const sourceLabel = `lycium-sandbox/${encodeURIComponent(jf.name)}`;
+    const blobUrl = URL.createObjectURL(new Blob([jf.content, `\n//# sourceURL=${sourceLabel}`], { type: "application/javascript" }));
     blobUrls.push(blobUrl);
     imports[`./${jf.name}`] = blobUrl;
   }
 
-  const entryScript = jsFiles[0]?.name ? `import "./${jsFiles[0].name}";` : "";
+  const entryFile = jsFiles.find((file) => file.name === project.entryFile) ?? jsFiles[0];
+  const entryScript = entryFile?.name ? `import "./${entryFile.name}";` : "";
   const tailwindTag = project.tailwind ? `<script src="https://cdn.tailwindcss.com"><\/script>` : "";
   const consoleBridge = `<script>
     (function(){
       const token = ${JSON.stringify(sessionToken)};
+      const lyciumOrigin = ${JSON.stringify(lyciumOrigin)};
+      const previewBaseUrl = ${JSON.stringify(previewBaseUrl)};
       const fmt = a => typeof a === "object" ? JSON.stringify(a, null, 2) : String(a);
-      const send = (level, args, line) => parent.postMessage({ source: "lycium-playground", token, level, text: args.map(fmt).join(" "), line }, "*");
+      const send = (level, args, line, fileName) => parent.postMessage({ source: "lycium-playground", token, level, text: args.map(fmt).join(" "), line, fileName }, "*");
+      const sendNetwork = entry => parent.postMessage({ source: "lycium-playground", token, type: "network", ...entry }, "*");
+      const safeUrl = input => { try { const value = new URL(typeof input === "string" ? input : input.url, previewBaseUrl); value.search = value.search ? "?…" : ""; value.hash = ""; return value.href; } catch { return String(input).slice(0, 500); } };
+      const isLyciumAppUrl = input => { try { return Boolean(lyciumOrigin) && new URL(typeof input === "string" ? input : input.url, previewBaseUrl).origin === lyciumOrigin; } catch { return false; } };
+      const reportNetwork = (method, url, started, status, contentType, error) => sendNetwork({ method, url: safeUrl(url), status, contentType, error: error ? String(error).slice(0, 240) : undefined, durationMs: Math.round(performance.now() - started) });
+      const originalFetch = window.fetch.bind(window);
+      window.fetch = async (input, init) => { const started = performance.now(); const method = (init && init.method) || (input && input.method) || "GET"; if (isLyciumAppUrl(input)) { reportNetwork(method.toUpperCase(), input, started, undefined, undefined, "Blocked access to Lycium application data"); throw new TypeError("Access to Lycium application data is blocked in the code preview."); } try { const response = await originalFetch(input, init); reportNetwork(method.toUpperCase(), input, started, response.status, response.headers.get("content-type")); return response; } catch (error) { reportNetwork(method.toUpperCase(), input, started, undefined, undefined, error && error.message || error); throw error; } };
+      const originalXhrOpen = XMLHttpRequest.prototype.open;
+      XMLHttpRequest.prototype.open = function(method, url, ...rest) { this.__lyciumRequest = { method: String(method).toUpperCase(), url, started: performance.now(), blocked: isLyciumAppUrl(url) }; return originalXhrOpen.call(this, method, url, ...rest); };
+      const originalXhrSend = XMLHttpRequest.prototype.send;
+      XMLHttpRequest.prototype.send = function(...args) { const request = this.__lyciumRequest; if (request && request.blocked) { reportNetwork(request.method, request.url, request.started, undefined, undefined, "Blocked access to Lycium application data"); queueMicrotask(() => { this.dispatchEvent(new ProgressEvent("error")); this.dispatchEvent(new ProgressEvent("loadend")); }); return; } if (request) this.addEventListener("loadend", () => reportNetwork(request.method, request.url, request.started, this.status || undefined, this.getResponseHeader("content-type") || undefined, this.status ? undefined : "Network request failed"), { once: true }); return originalXhrSend.apply(this, args); };
+      const summarizeElement = element => { if (!(element instanceof Element)) return { error: "No element selected" }; const style = getComputedStyle(element); const rect = element.getBoundingClientRect(); const describe = node => ({ tag: node.tagName.toLowerCase(), id: node.id || undefined, classes: [...node.classList] }); return { tag: element.tagName.toLowerCase(), id: element.id || undefined, classes: [...element.classList], text: (element.textContent || "").trim().slice(0, 240), attributes: Object.fromEntries([...element.attributes].slice(0, 20).map(attribute => [attribute.name, attribute.value.slice(0, 240)])), parent: element.parentElement ? describe(element.parentElement) : null, children: [...element.children].slice(0, 30).map(describe), rect: { x: Math.round(rect.x), y: Math.round(rect.y), width: Math.round(rect.width), height: Math.round(rect.height) }, computed: { display: style.display, position: style.position, color: style.color, backgroundColor: style.backgroundColor, font: style.font, padding: style.padding, margin: style.margin, border: style.border, width: style.width, height: style.height } }; };
+      let inspectMode = false;
+      document.addEventListener("click", event => { if (!inspectMode) return; event.preventDefault(); event.stopImmediatePropagation(); parent.postMessage({ source: "lycium-playground", token, type: "inspection", result: summarizeElement(event.target) }, "*"); inspectMode = false; document.documentElement.style.cursor = ""; }, true);
+      const reportLocation = () => parent.postMessage({ source: "lycium-playground", token, type: "navigation", path: location.pathname + location.search + location.hash }, "*");
+      addEventListener("popstate", reportLocation);
+      addEventListener("hashchange", reportLocation);
+      reportLocation();
       ["log","warn","error"].forEach(l => { const orig = console[l]; console[l] = (...a) => { send(l, a); orig.apply(console, a); }; });
-      window.onerror = (msg, _src, line) => send("error", [msg], line);
+      window.onerror = (msg, src, line) => send("error", [msg], line, src);
+      window.addEventListener("unhandledrejection", ev => { const stack = String(ev.reason && ev.reason.stack || ""); const location = stack.match(/lycium-sandbox\\/([^:]+):(\\d+):/); send("error", [stack || ev.reason || "Unhandled promise rejection"], location ? Number(location[2]) : undefined, location ? decodeURIComponent(location[1]) : undefined); });
       window.addEventListener("message", (ev) => {
+        if (ev.data && ev.data.token === token && ev.data.type === "lycium-inspect-mode") { inspectMode = Boolean(ev.data.enabled); document.documentElement.style.cursor = inspectMode ? "crosshair" : ""; }
+        if (ev.data && ev.data.token === token && ev.data.type === "lycium-preview-inspect") { let element = null; try { element = ev.data.selector ? document.querySelector(ev.data.selector) : document.activeElement; } catch (error) { element = null; } parent.postMessage({ source: "lycium-playground", token, type: "inspection", requestId: ev.data.requestId, result: element ? summarizeElement(element) : { error: ev.data.selector ? "Selector did not match an element or was invalid." : "No active preview element. Use Inspect and click an element." } }, "*"); }
+        if (ev.data && ev.data.type === "lycium-preview-navigate" && ev.data.token === token) {
+          try { history.pushState({}, "", ev.data.path); reportLocation(); } catch (err) { send("error", [err.message]); }
+        }
         if (ev.data && ev.data.type === "lycium-repl" && ev.data.token === token) {
           try { send("log", [eval(ev.data.code)]); } catch (err) { send("error", [err.message]); }
         }
