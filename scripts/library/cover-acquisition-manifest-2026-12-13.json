@@ -1,0 +1,31 @@
+{
+  "manifestVersion": "library-cover-acquisition-v1",
+  "assets": [
+    {
+      "id": "cover-otl-673-yaintt-r1",
+      "publicationId": "otl-673-yet-another-introductory-number-theory-textbook-cryptology-emphasis-version",
+      "editionId": "otl-673-yet-another-introductory-number-theory-textbook-cryptology-emphasis-version-pdf",
+      "path": "apps/lycium-web/public/library-covers/otl-673-yaintt-r1.png",
+      "mediaType": "image/png",
+      "width": 773,
+      "height": 1000,
+      "fileSizeBytes": 52918,
+      "sha256": "6a43e7a72f93ab61eca87f2f696e2f083d45ec85df9ecc44fcd9c0a1a1893749",
+      "sourceDocument": {
+        "url": "https://www.poritz.net/jonathan/share/yaintt.pdf",
+        "sha256": "44ae6b2b3dd3c44ee4a6c59c57b623861cabae2a33d1d057df99a1e5c6dcb09f",
+        "page": 1,
+        "renderedAt": "2026-12-13"
+      },
+      "license": {
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Jonathan A. Poritz, Yet Another Introductory Number Theory Textbook (Cryptology Emphasis Version), CC BY-SA 4.0. Cover image is a page-1 rendering of the original PDF.",
+        "evidenceUrl": "https://www.poritz.net/jonathan/share/yaintt.pdf",
+        "evidence": "The edition PDF identifies this work as CC BY-SA 4.0 in its preface. The cover page has no separate rights notice; source PDF fingerprint matches the published edition record."
+      },
+      "status": "prepared-pending-production-registration"
+    }
+  ]
+}

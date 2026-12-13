@@ -71,6 +71,106 @@
   gap: 1.75rem 1.35rem;
 }
 
+.library-catalog .library-book-grid,
+.library-catalog .library-book-grid.is-single,
+.library-catalog .library-book-grid.is-double {
+  justify-content: start;
+}
+
+.library-catalog-heading h1 {
+  font-size: clamp(2rem, 3vw, 2.5rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+
+.library-discover-shelves {
+  display: grid;
+  gap: clamp(1.75rem, 3vw, 2.5rem);
+  margin: 1.5rem 0 2rem;
+}
+
+.library-discover-shelf {
+  min-width: 0;
+}
+
+.library-discover-shelf .library-section-heading button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 0;
+  padding: 0.35rem 0;
+  background: transparent;
+  color: var(--lycium-color-accent);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.library-discover-books {
+  display: grid;
+  grid-auto-columns: minmax(148px, 184px);
+  grid-auto-flow: column;
+  gap: 1.15rem;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  padding: 0.35rem 0.15rem 0.85rem;
+  scrollbar-width: thin;
+}
+
+.library-discover-book {
+  min-width: 0;
+}
+
+.library-discover-book-open {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.35rem;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.library-discover-cover {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+}
+
+.library-discover-book-title {
+  display: -webkit-box;
+  overflow: hidden;
+  min-height: 2.5em;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 0.94rem;
+  line-height: 1.25;
+}
+
+.library-discover-book-author,
+.library-discover-availability {
+  overflow: hidden;
+  color: var(--lycium-color-text-secondary);
+  font-size: 0.8rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.library-discover-availability {
+  color: var(--lycium-color-accent);
+  font-size: 0.75rem;
+}
+
+@media (max-width: 520px) {
+  .library-discover-books {
+    grid-auto-columns: minmax(132px, 42vw);
+    gap: 0.85rem;
+  }
+}
+
 @media (max-width: 520px) {
   .library-book-grid,
   .library-book-grid.is-single,

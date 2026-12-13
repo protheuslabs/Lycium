@@ -5,6 +5,7 @@ import { ArrowRight, Bookmark, BookOpen, ExternalLink, Heart, Info, LayoutGrid, 
 import type { LibraryContentNode, LibraryEdition, LibraryPublication } from "@lycium/contracts";
 import type { LibrarySearchHit } from "@lycium/data-access";
 import { libraryAssetUrl } from "./libraryRepository";
+import { LibraryDiscoverShelves } from "./LibraryDiscoverShelves";
 import { SearchSnippet } from "./LibraryWorkspaceContent";
 import type { SavedLibraryPosition } from "./libraryReadingProgress";
 import { listEditionBookmarks, type LibraryBookmark } from "./libraryBookmarks";
@@ -74,10 +75,26 @@ export function LibraryCatalogView({
   const [activeTab, setActiveTab] = useState<CatalogTab>("discover");
   const [viewMode, setViewMode] = useState<CatalogViewMode>("grid");
   const [sortBy, setSortBy] = useState<CatalogSort>("title");
+  const [showAllPublications, setShowAllPublications] = useState(false);
   const [infoPublication, setInfoPublication] = useState<LibraryPublication | null>(null);
 
   const normalizedQuery = query.trim().toLowerCase();
   const subjects = ["All subjects", ...new Set(publications.flatMap((item) => item.subjects))];
+  const subjectCategories = [
+    { label: "Mathematics & statistics", match: /mathematics|statistics/i },
+    { label: "Natural sciences", match: /biology|chemistry|physics|earth science|environment|ecology|conservation/i },
+    { label: "Engineering & technology", match: /engineering|technology/i },
+    { label: "Computer science", match: /computer science|programming|software|cryptography/i },
+    { label: "Business & economics", match: /business|accounting|economics|finance|management/i },
+    { label: "Health sciences", match: /medicine|health|public health/i },
+    { label: "Humanities & literature", match: /humanities|literature|language|history|philosophy|arts|classics|religious/i },
+    { label: "Social sciences", match: /social science|psychology|political science|international relations|law/i },
+  ];
+  const groupedSubjects = subjectCategories
+    .map(({ label, match }) => ({ label, subjects: subjects.slice(1).filter((subject) => match.test(subject)) }))
+    .filter((group) => group.subjects.length > 0);
+  const categorizedSubjects = new Set(groupedSubjects.flatMap((group) => group.subjects));
+  const otherSubjects = subjects.slice(1).filter((subject) => !categorizedSubjects.has(subject));
   const searchPublicationIds = new Set(searchHits.map((hit) => hit.publication.id));
 
   const recentOrder = useMemo(() => {
@@ -130,16 +147,19 @@ export function LibraryCatalogView({
           <div>
             <span className="library-eyebrow">LYCIUM LIBRARY</span>
             <h1>Library</h1>
-            <p>Read trusted, locally stored textbooks and learning resources.</p>
+            <p>Discover open textbooks and academic resources. Read in Lycium or at the source.</p>
           </div>
           <nav className="library-catalog-tabs" aria-label="Library sections">
-            <button type="button" aria-pressed={activeTab === "discover"} onClick={() => setActiveTab("discover")}>
+            <button type="button" aria-pressed={activeTab === "discover" && !showAllPublications} onClick={() => { setActiveTab("discover"); setShowAllPublications(false); onSelectSubject("All subjects"); }}>
               Discover
             </button>
-            <button type="button" aria-pressed={activeTab === "my-library"} onClick={() => setActiveTab("my-library")}>
+            <button type="button" aria-pressed={activeTab === "discover" && showAllPublications} onClick={() => { setActiveTab("discover"); setShowAllPublications(true); onSelectSubject("All subjects"); }}>
+              All publications
+            </button>
+            <button type="button" aria-pressed={activeTab === "my-library"} onClick={() => { setActiveTab("my-library"); setShowAllPublications(false); }}>
               My Library ({favoriteIds.length})
             </button>
-            <button type="button" aria-pressed={activeTab === "bookmarks"} onClick={() => setActiveTab("bookmarks")}>
+            <button type="button" aria-pressed={activeTab === "bookmarks"} onClick={() => { setActiveTab("bookmarks"); setShowAllPublications(false); }}>
               Bookmarks
             </button>
           </nav>
@@ -158,17 +178,22 @@ export function LibraryCatalogView({
 
         {activeTab !== "bookmarks" && (
           <div className="library-catalog-controls">
-            <div className="library-subject-filters" aria-label="Filter by subject">
-              {subjects.map((subject) => (
-                <button
-                  key={subject}
-                  aria-pressed={selectedSubject === subject}
-                  onClick={() => onSelectSubject(subject)}
-                >
-                  {subject}
-                </button>
-              ))}
-            </div>
+            <label className="library-sort-select">
+              <span className="sr-only">Filter by academic subject</span>
+              <select aria-label="Filter by academic subject" value={selectedSubject} onChange={(event) => onSelectSubject(event.target.value)}>
+                <option value="All subjects">All subjects</option>
+                {groupedSubjects.map((group) => (
+                  <optgroup label={group.label} key={group.label}>
+                    {group.subjects.map((subject) => <option value={subject} key={subject}>{subject}</option>)}
+                  </optgroup>
+                ))}
+                {otherSubjects.length > 0 && (
+                  <optgroup label="Other subjects">
+                    {otherSubjects.map((subject) => <option value={subject} key={subject}>{subject}</option>)}
+                  </optgroup>
+                )}
+              </select>
+            </label>
             <div className="library-view-controls">
               <label className="library-sort-select">
                 <span className="sr-only">Sort books</span>
@@ -200,6 +225,7 @@ export function LibraryCatalogView({
             <div className="library-reading-progress-grid">
               {readingHistory.map(({ publication: book, edition: bookEdition, position, progress }) => {
                 const authorLine = book.authors.length > 2 ? `${book.authors.slice(0, 2).join(", ")} et al.` : book.authors.join(", ");
+                const cover = book.coverAssetId ? bookEdition.assets.find((asset) => asset.id === book.coverAssetId) : undefined;
                 const lastRead = position.updatedAt
                   ? `Last read ${new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(position.updatedAt))}`
                   : "Saved reading position";
@@ -207,7 +233,16 @@ export function LibraryCatalogView({
                   <article className="library-reading-progress-card" key={`${book.id}:${bookEdition.id}`}>
                     <div className="library-reading-progress-top">
                       <button type="button" className="library-reading-progress-open" aria-label={`Continue reading ${book.title}`} onClick={() => onOpenPublication(book, bookEdition)}>
-                        <BookOpen size={18} />
+                        {cover ? (
+                          <img
+                            src={libraryAssetUrl(cover.path)}
+                            alt=""
+                            loading="lazy"
+                            style={{ width: 42, aspectRatio: "2 / 3", objectFit: "cover", flex: "0 0 auto", borderRadius: 3 }}
+                          />
+                        ) : (
+                          <BookOpen size={18} />
+                        )}
                         <span><strong>{book.title}</strong><small>{authorLine || book.subjects[0] || "Open textbook"}</small></span>
                         <ArrowRight size={16} />
                       </button>
@@ -227,6 +262,18 @@ export function LibraryCatalogView({
               })}
             </div>
           </section>
+        )}
+
+        {activeTab === "discover" && !showAllPublications && !normalizedQuery && (
+          <LibraryDiscoverShelves
+            publications={publications}
+            editionsByPublication={catalogEditions}
+            onOpenPublication={onOpenPublication}
+            onViewAll={(subject) => {
+              setShowAllPublications(true);
+              onSelectSubject(subject ?? "All subjects");
+            }}
+          />
         )}
 
         {normalizedQuery && (
@@ -354,13 +401,13 @@ export function LibraryCatalogView({
             )}
           </section>
         ) : (
-          <section aria-labelledby="library-results-heading">
+          <section aria-labelledby="library-results-heading" hidden={Boolean(normalizedQuery) || (activeTab === "discover" && !showAllPublications)}>
             <div className="library-section-heading">
               <h2 id="library-results-heading">
                 {activeTab === "my-library"
                   ? "My Library"
                   : selectedSubject === "All subjects"
-                    ? "Open textbooks and resources"
+                    ? showAllPublications ? "All publications" : "Open textbooks and resources"
                     : `${selectedSubject} books`}
               </h2>
               <span>
@@ -467,7 +514,7 @@ export function LibraryCatalogView({
         )}
 
         <footer className="library-catalog-footer">
-          <span>Text and search indexes are stored and served by Lycium. Source links are retained for attribution and provenance.</span>
+          <span>Publication records retain source, edition, and license details. Reading availability varies by edition.</span>
           <a href="https://creativecommons.org/licenses/" target="_blank" rel="noreferrer">
             About open licenses <ExternalLink size={13} />
           </a>
