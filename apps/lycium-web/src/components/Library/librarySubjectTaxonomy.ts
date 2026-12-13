@@ -2,7 +2,7 @@ export type LibrarySubjectGroup = { label: string; subjects: string[] };
 
 const TAXONOMY: Array<{ label: string; terms: string[] }> = [
   { label: "Mathematics & statistics", terms: ["algebra", "calculus", "mathematics", "statistics", "geometry", "discrete math", "linear algebra"] },
-  { label: "Natural sciences", terms: ["biology", "biochemistry", "chemistry", "earth science", "physics", "science"] },
+  { label: "Natural sciences", terms: ["biology", "biochemistry", "chemistry", "earth science", "physics", "zoology", "botany"] },
   { label: "Engineering", terms: ["engineering", "circuits", "mechanical", "civil engineering", "electrical engineering"] },
   { label: "Computer science", terms: ["computer science", "programming", "software", "database", "algorithm", "computing"] },
   { label: "Business & economics", terms: ["business", "economics", "accounting", "finance", "management"] },
