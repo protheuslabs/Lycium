@@ -38,6 +38,15 @@ Substantial shared primitives must remain:
 - **Tests:** `apps/lycium-web/src/components/Utilities/textToSpeechAudio.test.ts`
 - **Known limits:** Expects matching sample rate/channel format across joined segments; no sample-rate resampling inside `assembleWav` yet (see `SVC-03`).
 
+### `SVC-01D` — Local Audio Editing, Playback, Waveform & WAV Rendering
+- **Location:** `apps/lycium-web/src/runtime/audioWaveform.ts`, `audioStudioModel.ts`, `audioStudioAudioEngine.ts`, `audioStudioRender.ts`, `audioStudioStorage.ts`
+- **API:** UI-independent waveform-envelope computation; versioned serializable project and deterministic editing commands (`audioStudioAgentApi.inspect/execute`); browser decode/import, synchronized `AudioContext` playback, seek/pause, mute/solo/gain/pan/filter, stereo peak metering; bounded PCM WAV render; IndexedDB project/archive persistence.
+- **Consumers:** Audio Studio (`/utilities/audio-editor`); waveform envelope shared with Speech Studio's `SpeechWaveform.tsx`. Future consumers must preserve their own document types and compose these runtime operations directly.
+- **Dependencies:** Existing browser Web Audio/MediaRecorder APIs and existing `fflate@0.8.3` for portable archives; no new package. WAV encoding is deterministic TypeScript PCM16; imported compressed formats are limited to codecs supported by the current browser's `decodeAudioData`.
+- **Runtime:** Browser-local, no server or paid service; core model, envelope, audio render, and storage modules have no React imports. Playback schedules against `AudioContext.currentTime`; source assets remain immutable while clips refer to offsets.
+- **Tests:** `audioWaveform.test.ts`, `audioStudioModel.test.ts`, `audioStudioRender.test.ts`, `audioStudioStorage.test.ts`, and browser acceptance `e2e/audio-studio.spec.ts`.
+- **Known limits:** The current project cap is 128 MiB per imported file / 512 MiB decoded audio per workspace. Export is PCM16 WAV only. No spectrum/spectrogram, pitch-preserving stretch, noise reduction, broad codec export, advanced routing, or full generic timeline API. Browser codec, IndexedDB quota, microphone permission, and device behavior vary.
+
 ### `SVC-06A` — PDF Rendering & Text Extraction (Read-Only)
 - **Location:** `apps/lycium-web/src/components/Library/LibraryPdfViewer.tsx`, `apps/lycium-web/src/components/Slideshow/presentationImport.ts`
 - **API:** Dynamic `import("pdfjs-dist")` configured worker & page canvas/text rendering
@@ -89,7 +98,9 @@ Substantial shared primitives must remain:
 | **2** | `SVC-09` Cross-Tool Artifact Handoff Protocol | Typed artifact envelopes (`schemaVersion`, `type`, `provenance`, `sourceRef`) backed by IndexedDB for large blobs + registry capability metadata | **Approved next** | `Syllabus Extractor`, `Transcription Studio`, `Notebook`, `Flashcards`, `Slideshow`, `Speech Studio`, `Practice` |
 | **3** | `SVC-03` Audio Decode, Normalization & Resample | `src/runtime/audioProcessing.ts` (`decodeAudioBlobToMono16k`, `resampleLinearMono`, `normalizePeak`, `chunkMonoAudio`) | **Implemented** | `Transcription Studio`, future audio tools |
 | **4** | `SVC-02` Speech Recognition (ASR) | `src/runtime/asrService.ts` + `asr.worker.ts` (`@huggingface/transformers` Whisper ONNX, WebGPU/WASM fallback, timestamps) | **Implemented** | `Transcription Studio` |
-| **5** | Browser Analytical SQL Engine | `src/runtime/duckdbClient.ts` (lazy-loaded `@duckdb/duckdb-wasm`, CSV/JSON/Parquet) | **Implemented** | `SQL Scratchpad` (`/utilities/sql-scratchpad`) |
+| **5a** | Browser Relational SQL Engine | `src/runtime/pgliteDatabaseClient.ts` (`@electric-sql/pglite`, PostgreSQL-WASM, IndexedDB VFS, dedicated worker) | **Implemented** | Database Studio, Database Designer |
+| **5b** | Browser Analytical SQL Engine | `src/runtime/duckdbClient.ts` (`@duckdb/duckdb-wasm`, project-scoped schemas, CSV/JSON/Parquet) | **Implemented** | SQL Scratchpad, future data analysis workflows |
+| **5c** | Shared SQL Editor | `DatabaseStudioSqlEditor.tsx` (CodeMirror SQL language, schema-aware completions, run-selection shortcut) | **Implemented** | Database Studio, SQL Scratchpad |
 
 ## Deferred Capabilities (Research Before Committing)
 
