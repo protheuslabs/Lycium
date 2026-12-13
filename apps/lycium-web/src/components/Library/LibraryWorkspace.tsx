@@ -10,6 +10,7 @@ import { BookCardSkeleton, Skeleton, SkeletonImage, SkeletonText } from "../Load
 import { columnWidthMaxCh } from "./libraryPreferences";
 import { LibraryBookmarksPanel } from "./LibraryBookmarksPanel";
 import { LibraryCatalogView } from "./LibraryCatalogView";
+import { LibraryPublicationDetail } from "./LibraryPublicationDetail";
 import { removeFromReadingHistory, toggleFavoritePublication } from "./libraryPersonalStore";
 import { LibraryReaderSidebar } from "./LibraryReaderSidebar";
 import { LibraryAudioPlayer } from "./LibraryAudioPlayer";
@@ -40,6 +41,17 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
   if (loadError) return <main id="main-content" className="library-catalog"><div className="library-catalog-inner"><header className="library-catalog-heading"><div><span className="library-eyebrow">LYCIUM LIBRARY</span><h1>Library</h1><p>Discover open textbooks and academic resources. Read in Lycium or at the source.</p></div></header><div className="library-empty" role="alert"><BookOpen size={24}/><strong>Library data could not be loaded</strong><span>{loadError}</span><button onClick={() => window.location.reload()}>Retry</button></div></div></main>;
   if (publicationId && !catalogEditions[publicationId]) return <main id="main-content" className="library-catalog"><div className="library-empty"><BookOpen size={24}/><strong>Loading publication</strong><span>Opening the selected edition…</span></div></main>;
   if (!publication || !edition) return <main id="main-content" className="library-catalog"><div className="library-empty"><BookOpen size={24}/><strong>No books are available yet</strong><span>Lycium has no imported publications in the local catalog.</span></div></main>;
+
+  const detailPublicationId = new URLSearchParams(window.location.search).get("publication");
+  const isPublicationDetail = detailPublicationId === publication.id && !new URLSearchParams(window.location.search).has("book");
+  if (isPublicationDetail) return <LibraryPublicationDetail
+    publication={publication}
+    editions={catalogEditions[publication.id] ?? []}
+    isFavorite={favoriteIds.includes(publication.id)}
+    hasReadingProgress={readingHistory.some(item => item.publication.id === publication.id)}
+    onToggleFavorite={id => setFavoriteIds(toggleFavoritePublication(id))}
+    onRead={openPublication}
+  />;
 
   if (readerOpen) {
     const currentIndex = boundedReadingNodes.findIndex(node => node.id === sectionId);
