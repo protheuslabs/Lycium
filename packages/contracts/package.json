@@ -33,7 +33,8 @@
     "./schemas/lycium-assessment-question-v1.schema.json": "./schemas/lycium-assessment-question-v1.schema.json",
     "./schemas/lycium-assessment-stimulus-v1.schema.json": "./schemas/lycium-assessment-stimulus-v1.schema.json",
     "./schemas/lycium-assessment-question-batch-v1.schema.json": "./schemas/lycium-assessment-question-batch-v1.schema.json",
-    "./schemas/lycium-assessment-blueprint-v1.schema.json": "./schemas/lycium-assessment-blueprint-v1.schema.json"
+    "./schemas/lycium-assessment-blueprint-v1.schema.json": "./schemas/lycium-assessment-blueprint-v1.schema.json",
+    "./schemas/lycium-assessment-procedural-family-batch-v1.schema.json": "./schemas/lycium-assessment-procedural-family-batch-v1.schema.json"
   },
   "devDependencies": {
     "@types/node": "^24.10.0",

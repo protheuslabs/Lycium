@@ -1,0 +1,841 @@
+{
+  "format": "lycium-assessment-procedural-family-batch",
+  "version": 1,
+  "families": [
+    {
+      "version": 4,
+      "id": "sat-linear-model-evaluate",
+      "subject": "Mathematics",
+      "topic": "linear functions",
+      "title": "Evaluate a linear cost model",
+      "description": "A repair service charges a base fee of ${base} plus ${rate} per hour. What is the total charge for {hours} hours?",
+      "difficulty": 2,
+      "skills": [
+        "linear-functions"
+      ],
+      "variables": {
+        "rate": {
+          "type": "integer",
+          "range": [
+            3,
+            18
+          ]
+        },
+        "hours": {
+          "type": "integer",
+          "range": [
+            2,
+            12
+          ]
+        },
+        "base": {
+          "type": "integer",
+          "range": [
+            5,
+            60
+          ]
+        }
+      },
+      "derived": {
+        "total": {
+          "expression": {
+            "operation": "add",
+            "operands": [
+              {
+                "operation": "multiply",
+                "operands": [
+                  "rate",
+                  "hours"
+                ]
+              },
+              "base"
+            ]
+          },
+          "unit": "dollars"
+        }
+      },
+      "prompt": "A repair service charges a base fee of ${base} plus ${rate} per hour. What is the total charge for {hours} hours?",
+      "answer": {
+        "target": "total",
+        "interaction": "numeric",
+        "decimals": 2
+      },
+      "hints": [
+        "Identify the quantities in the prompt and write the relationship that connects them.",
+        "Substitute the given values, solve, and check that the answer fits the question."
+      ],
+      "workedSolution": "Substitute the generated values into the stated relationship and evaluate. The answer key is generated from the same versioned family and seed.",
+      "assessment": {
+        "framework": "SAT",
+        "section": "sat-math",
+        "domain": "algebra",
+        "skillId": "linear-functions",
+        "frameworkVersion": "digital-2024"
+      },
+      "qaReference": "rate*hours+base",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "sat-solve-linear-equation",
+      "subject": "Mathematics",
+      "topic": "linear equations",
+      "title": "Solve a one-variable linear equation",
+      "description": "What value of x satisfies {coefficient}x + {constant} = {rightSide}?",
+      "difficulty": 2,
+      "skills": [
+        "linear-equations-in-one-variable"
+      ],
+      "variables": {
+        "coefficient": {
+          "type": "integer",
+          "range": [
+            2,
+            12
+          ]
+        },
+        "constant": {
+          "type": "integer",
+          "range": [
+            1,
+            30
+          ]
+        },
+        "chosenX": {
+          "type": "integer",
+          "range": [
+            2,
+            20
+          ]
+        }
+      },
+      "derived": {
+        "rightSide": {
+          "expression": {
+            "operation": "add",
+            "operands": [
+              {
+                "operation": "multiply",
+                "operands": [
+                  "coefficient",
+                  "chosenX"
+                ]
+              },
+              "constant"
+            ]
+          },
+          "unit": "number"
+        },
+        "solution": {
+          "expression": {
+            "operation": "divide",
+            "operands": [
+              {
+                "operation": "subtract",
+                "operands": [
+                  "rightSide",
+                  "constant"
+                ]
+              },
+              "coefficient"
+            ]
+          },
+          "unit": "number"
+        }
+      },
+      "prompt": "What value of x satisfies {coefficient}x + {constant} = {rightSide}?",
+      "answer": {
+        "target": "solution",
+        "interaction": "numeric",
+        "decimals": 0
+      },
+      "hints": [
+        "Identify the quantities in the prompt and write the relationship that connects them.",
+        "Substitute the given values, solve, and check that the answer fits the question."
+      ],
+      "workedSolution": "Substitute the generated values into the stated relationship and evaluate. The answer key is generated from the same versioned family and seed.",
+      "assessment": {
+        "framework": "SAT",
+        "section": "sat-math",
+        "domain": "algebra",
+        "skillId": "linear-equations-in-one-variable",
+        "frameworkVersion": "digital-2024"
+      },
+      "qaReference": "solution",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "sat-percent-discount",
+      "subject": "Mathematics",
+      "topic": "percentages",
+      "title": "Find a discounted price",
+      "description": "An item priced at ${price} is discounted by {discount}%. What is its price after the discount, before tax?",
+      "difficulty": 2,
+      "skills": [
+        "percentages"
+      ],
+      "variables": {
+        "price": {
+          "type": "integer",
+          "range": [
+            20,
+            300
+          ]
+        },
+        "discount": {
+          "type": "integer",
+          "range": [
+            5,
+            60
+          ]
+        }
+      },
+      "derived": {
+        "salePrice": {
+          "expression": {
+            "operation": "multiply",
+            "operands": [
+              "price",
+              {
+                "operation": "divide",
+                "operands": [
+                  {
+                    "operation": "subtract",
+                    "operands": [
+                      100,
+                      "discount"
+                    ]
+                  },
+                  100
+                ]
+              }
+            ]
+          },
+          "unit": "dollars"
+        }
+      },
+      "prompt": "An item priced at ${price} is discounted by {discount}%. What is its price after the discount, before tax?",
+      "answer": {
+        "target": "salePrice",
+        "interaction": "numeric",
+        "decimals": 2
+      },
+      "hints": [
+        "Identify the quantities in the prompt and write the relationship that connects them.",
+        "Substitute the given values, solve, and check that the answer fits the question."
+      ],
+      "workedSolution": "Substitute the generated values into the stated relationship and evaluate. The answer key is generated from the same versioned family and seed.",
+      "assessment": {
+        "framework": "SAT",
+        "section": "sat-math",
+        "domain": "problem-solving-and-data-analysis",
+        "skillId": "percentages",
+        "frameworkVersion": "digital-2024"
+      },
+      "qaReference": "price*(100-discount)/100",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "sat-unit-rate-distance",
+      "subject": "Mathematics",
+      "topic": "rates and ratios",
+      "title": "Calculate a unit rate",
+      "description": "A vehicle travels {distance} miles in {hours} hours at a constant rate. What is its average speed in miles per hour?",
+      "difficulty": 2,
+      "skills": [
+        "rates-and-ratios"
+      ],
+      "variables": {
+        "distance": {
+          "type": "integer",
+          "range": [
+            48,
+            420
+          ]
+        },
+        "hours": {
+          "type": "integer",
+          "range": [
+            2,
+            12
+          ]
+        }
+      },
+      "derived": {
+        "speed": {
+          "expression": {
+            "operation": "divide",
+            "operands": [
+              "distance",
+              "hours"
+            ]
+          },
+          "unit": "miles per hour"
+        }
+      },
+      "prompt": "A vehicle travels {distance} miles in {hours} hours at a constant rate. What is its average speed in miles per hour?",
+      "answer": {
+        "target": "speed",
+        "interaction": "numeric",
+        "decimals": 2
+      },
+      "hints": [
+        "Identify the quantities in the prompt and write the relationship that connects them.",
+        "Substitute the given values, solve, and check that the answer fits the question."
+      ],
+      "workedSolution": "Substitute the generated values into the stated relationship and evaluate. The answer key is generated from the same versioned family and seed.",
+      "assessment": {
+        "framework": "SAT",
+        "section": "sat-math",
+        "domain": "problem-solving-and-data-analysis",
+        "skillId": "rates-and-ratios",
+        "frameworkVersion": "digital-2024"
+      },
+      "qaReference": "distance/hours",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "sat-arithmetic-mean",
+      "subject": "Mathematics",
+      "topic": "statistics",
+      "title": "Find an arithmetic mean",
+      "description": "A data set contains the values {a}, {b}, {c}, and {d}. What is the arithmetic mean?",
+      "difficulty": 2,
+      "skills": [
+        "data-distributions"
+      ],
+      "variables": {
+        "a": {
+          "type": "integer",
+          "range": [
+            2,
+            30
+          ]
+        },
+        "b": {
+          "type": "integer",
+          "range": [
+            2,
+            30
+          ]
+        },
+        "c": {
+          "type": "integer",
+          "range": [
+            2,
+            30
+          ]
+        },
+        "d": {
+          "type": "integer",
+          "range": [
+            2,
+            30
+          ]
+        }
+      },
+      "derived": {
+        "mean": {
+          "expression": {
+            "operation": "divide",
+            "operands": [
+              {
+                "operation": "add",
+                "operands": [
+                  {
+                    "operation": "add",
+                    "operands": [
+                      {
+                        "operation": "add",
+                        "operands": [
+                          "a",
+                          "b"
+                        ]
+                      },
+                      "c"
+                    ]
+                  },
+                  "d"
+                ]
+              },
+              4
+            ]
+          },
+          "unit": "number"
+        }
+      },
+      "prompt": "A data set contains the values {a}, {b}, {c}, and {d}. What is the arithmetic mean?",
+      "answer": {
+        "target": "mean",
+        "interaction": "numeric",
+        "decimals": 2
+      },
+      "hints": [
+        "Identify the quantities in the prompt and write the relationship that connects them.",
+        "Substitute the given values, solve, and check that the answer fits the question."
+      ],
+      "workedSolution": "Substitute the generated values into the stated relationship and evaluate. The answer key is generated from the same versioned family and seed.",
+      "assessment": {
+        "framework": "SAT",
+        "section": "sat-math",
+        "domain": "problem-solving-and-data-analysis",
+        "skillId": "data-distributions",
+        "frameworkVersion": "digital-2024"
+      },
+      "qaReference": "(a+b+c+d)/4",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "sat-rectangle-area",
+      "subject": "Mathematics",
+      "topic": "geometry",
+      "title": "Calculate a rectangle area",
+      "description": "A rectangular region is {width} units wide and {height} units long. What is its area in square units?",
+      "difficulty": 2,
+      "skills": [
+        "area-of-rectangles"
+      ],
+      "variables": {
+        "width": {
+          "type": "integer",
+          "range": [
+            3,
+            24
+          ]
+        },
+        "height": {
+          "type": "integer",
+          "range": [
+            4,
+            30
+          ]
+        }
+      },
+      "derived": {
+        "area": {
+          "expression": {
+            "operation": "multiply",
+            "operands": [
+              "width",
+              "height"
+            ]
+          },
+          "unit": "square units"
+        }
+      },
+      "prompt": "A rectangular region is {width} units wide and {height} units long. What is its area in square units?",
+      "answer": {
+        "target": "area",
+        "interaction": "numeric",
+        "decimals": 0
+      },
+      "hints": [
+        "Identify the quantities in the prompt and write the relationship that connects them.",
+        "Substitute the given values, solve, and check that the answer fits the question."
+      ],
+      "workedSolution": "Substitute the generated values into the stated relationship and evaluate. The answer key is generated from the same versioned family and seed.",
+      "assessment": {
+        "framework": "SAT",
+        "section": "sat-math",
+        "domain": "geometry-and-trigonometry",
+        "skillId": "area-of-rectangles",
+        "frameworkVersion": "digital-2024"
+      },
+      "qaReference": "width*height",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "sat-slope-from-points",
+      "subject": "Mathematics",
+      "topic": "linear functions",
+      "title": "Find the slope from two points",
+      "description": "A line passes through ({x1}, {y1}) and ({x1} + {run}, {y1} + {rise}). What is the slope of the line?",
+      "difficulty": 2,
+      "skills": [
+        "slope-of-a-line"
+      ],
+      "variables": {
+        "x1": {
+          "type": "integer",
+          "range": [
+            -12,
+            12
+          ]
+        },
+        "y1": {
+          "type": "integer",
+          "range": [
+            -12,
+            12
+          ]
+        },
+        "run": {
+          "type": "integer",
+          "range": [
+            1,
+            12
+          ]
+        },
+        "rise": {
+          "type": "integer",
+          "range": [
+            -12,
+            12
+          ]
+        }
+      },
+      "derived": {
+        "slope": {
+          "expression": {
+            "operation": "divide",
+            "operands": [
+              "rise",
+              "run"
+            ]
+          },
+          "unit": "number"
+        }
+      },
+      "prompt": "A line passes through ({x1}, {y1}) and ({x1} + {run}, {y1} + {rise}). What is the slope of the line?",
+      "answer": {
+        "target": "slope",
+        "interaction": "numeric",
+        "decimals": 3
+      },
+      "hints": [
+        "Identify the quantities in the prompt and write the relationship that connects them.",
+        "Substitute the given values, solve, and check that the answer fits the question."
+      ],
+      "workedSolution": "Substitute the generated values into the stated relationship and evaluate. The answer key is generated from the same versioned family and seed.",
+      "assessment": {
+        "framework": "SAT",
+        "section": "sat-math",
+        "domain": "advanced-math",
+        "skillId": "slope-of-a-line",
+        "frameworkVersion": "digital-2024"
+      },
+      "qaReference": "rise/run",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "act-system-cost-model",
+      "subject": "Mathematics",
+      "topic": "algebra and modeling",
+      "title": "Solve a linear cost model",
+      "description": "A venue charges a fixed ${fixedFee} fee plus ${unitCost} for each ticket. If the total is ${total}, how many tickets were purchased?",
+      "difficulty": 2,
+      "skills": [
+        "systems-and-linear-models"
+      ],
+      "variables": {
+        "unitCost": {
+          "type": "integer",
+          "range": [
+            4,
+            24
+          ]
+        },
+        "fixedFee": {
+          "type": "integer",
+          "range": [
+            5,
+            80
+          ]
+        },
+        "tickets": {
+          "type": "integer",
+          "range": [
+            3,
+            25
+          ]
+        }
+      },
+      "derived": {
+        "total": {
+          "expression": {
+            "operation": "add",
+            "operands": [
+              {
+                "operation": "multiply",
+                "operands": [
+                  "unitCost",
+                  "tickets"
+                ]
+              },
+              "fixedFee"
+            ]
+          },
+          "unit": "dollars"
+        },
+        "quantity": {
+          "expression": {
+            "operation": "divide",
+            "operands": [
+              {
+                "operation": "subtract",
+                "operands": [
+                  "total",
+                  "fixedFee"
+                ]
+              },
+              "unitCost"
+            ]
+          },
+          "unit": "tickets"
+        }
+      },
+      "prompt": "A venue charges a fixed ${fixedFee} fee plus ${unitCost} for each ticket. If the total is ${total}, how many tickets were purchased?",
+      "answer": {
+        "target": "quantity",
+        "interaction": "numeric",
+        "decimals": 0
+      },
+      "hints": [
+        "Identify the quantities in the prompt and write the relationship that connects them.",
+        "Substitute the given values, solve, and check that the answer fits the question."
+      ],
+      "workedSolution": "Substitute the generated values into the stated relationship and evaluate. The answer key is generated from the same versioned family and seed.",
+      "assessment": {
+        "framework": "ACT",
+        "section": "act-math",
+        "domain": "algebra",
+        "skillId": "systems-and-linear-models",
+        "frameworkVersion": "enhanced-2025"
+      },
+      "qaReference": "quantity",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "act-right-triangle-hypotenuse",
+      "subject": "Mathematics",
+      "topic": "geometry",
+      "title": "Find a right-triangle hypotenuse",
+      "description": "A right triangle has legs of length {legA} and {legB} units. What is the length of its hypotenuse?",
+      "difficulty": 2,
+      "skills": [
+        "pythagorean-theorem"
+      ],
+      "variables": {
+        "legA": {
+          "type": "integer",
+          "range": [
+            3,
+            18
+          ]
+        },
+        "legB": {
+          "type": "integer",
+          "range": [
+            3,
+            18
+          ]
+        }
+      },
+      "derived": {
+        "hypotenuse": {
+          "expression": {
+            "function": "math.sqrt",
+            "arguments": [
+              {
+                "operation": "add",
+                "operands": [
+                  {
+                    "operation": "multiply",
+                    "operands": [
+                      "legA",
+                      "legA"
+                    ]
+                  },
+                  {
+                    "operation": "multiply",
+                    "operands": [
+                      "legB",
+                      "legB"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "unit": "units"
+        }
+      },
+      "prompt": "A right triangle has legs of length {legA} and {legB} units. What is the length of its hypotenuse?",
+      "answer": {
+        "target": "hypotenuse",
+        "interaction": "numeric",
+        "decimals": 2
+      },
+      "hints": [
+        "Identify the quantities in the prompt and write the relationship that connects them.",
+        "Substitute the given values, solve, and check that the answer fits the question."
+      ],
+      "workedSolution": "Substitute the generated values into the stated relationship and evaluate. The answer key is generated from the same versioned family and seed.",
+      "assessment": {
+        "framework": "ACT",
+        "section": "act-math",
+        "domain": "geometry",
+        "skillId": "pythagorean-theorem",
+        "frameworkVersion": "enhanced-2025"
+      },
+      "qaReference": "sqrt(legA*legA+legB*legB)",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "act-range-of-data",
+      "subject": "Mathematics",
+      "topic": "statistics and probability",
+      "title": "Find the range of a data set",
+      "description": "A data set has a minimum value of {minimum} and a maximum value of {maximum}. What is the range?",
+      "difficulty": 2,
+      "skills": [
+        "range-of-a-data-set"
+      ],
+      "variables": {
+        "minimum": {
+          "type": "integer",
+          "range": [
+            -30,
+            10
+          ]
+        },
+        "spread": {
+          "type": "integer",
+          "range": [
+            2,
+            60
+          ]
+        }
+      },
+      "derived": {
+        "maximum": {
+          "expression": {
+            "operation": "add",
+            "operands": [
+              "minimum",
+              "spread"
+            ]
+          },
+          "unit": "number"
+        },
+        "range": {
+          "expression": {
+            "operation": "subtract",
+            "operands": [
+              {
+                "operation": "add",
+                "operands": [
+                  "minimum",
+                  "spread"
+                ]
+              },
+              "minimum"
+            ]
+          },
+          "unit": "number"
+        }
+      },
+      "prompt": "A data set has a minimum value of {minimum} and a maximum value of {maximum}. What is the range?",
+      "answer": {
+        "target": "range",
+        "interaction": "numeric",
+        "decimals": 0
+      },
+      "hints": [
+        "Identify the quantities in the prompt and write the relationship that connects them.",
+        "Substitute the given values, solve, and check that the answer fits the question."
+      ],
+      "workedSolution": "Substitute the generated values into the stated relationship and evaluate. The answer key is generated from the same versioned family and seed.",
+      "assessment": {
+        "framework": "ACT",
+        "section": "act-math",
+        "domain": "statistics-and-probability",
+        "skillId": "range-of-a-data-set",
+        "frameworkVersion": "enhanced-2025"
+      },
+      "qaReference": "spread",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "act-probability-single-draw",
+      "subject": "Mathematics",
+      "topic": "probability",
+      "title": "Calculate a single-event probability",
+      "description": "A container has {favorable} winning tokens and {unfavorable} nonwinning tokens. If one token is selected at random, what is the probability of selecting a winning token?",
+      "difficulty": 2,
+      "skills": [
+        "simple-probability"
+      ],
+      "variables": {
+        "favorable": {
+          "type": "integer",
+          "range": [
+            1,
+            12
+          ]
+        },
+        "unfavorable": {
+          "type": "integer",
+          "range": [
+            1,
+            18
+          ]
+        }
+      },
+      "derived": {
+        "total": {
+          "expression": {
+            "operation": "add",
+            "operands": [
+              "favorable",
+              "unfavorable"
+            ]
+          },
+          "unit": "outcomes"
+        },
+        "probability": {
+          "expression": {
+            "operation": "divide",
+            "operands": [
+              "favorable",
+              "total"
+            ]
+          },
+          "unit": "probability"
+        }
+      },
+      "prompt": "A container has {favorable} winning tokens and {unfavorable} nonwinning tokens. If one token is selected at random, what is the probability of selecting a winning token?",
+      "answer": {
+        "target": "probability",
+        "interaction": "numeric",
+        "decimals": 3
+      },
+      "hints": [
+        "Identify the quantities in the prompt and write the relationship that connects them.",
+        "Substitute the given values, solve, and check that the answer fits the question."
+      ],
+      "workedSolution": "Substitute the generated values into the stated relationship and evaluate. The answer key is generated from the same versioned family and seed.",
+      "assessment": {
+        "framework": "ACT",
+        "section": "act-math",
+        "domain": "statistics-and-probability",
+        "skillId": "simple-probability",
+        "frameworkVersion": "enhanced-2025"
+      },
+      "qaReference": "favorable/(favorable+unfavorable)",
+      "reviewStatus": "generated"
+    }
+  ],
+  "batchId": "math-procedural-families-v1",
+  "createdAt": "2026-12-12T00:00:00.000Z",
+  "qaInstancesPerFamily": 1000
+}

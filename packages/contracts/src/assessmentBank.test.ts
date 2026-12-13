@@ -3,11 +3,21 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import Ajv2020 from "ajv/dist/2020.js";
+import proceduralFamilySchema from "../schemas/lycium-assessment-procedural-family-batch-v1.schema.json";
 
 const script = new URL("../scripts/assessment-bank/assessment-bank.mjs", import.meta.url);
 const fixture = new URL("../fixtures/valid-assessment-question-batch.json", import.meta.url);
 
 describe("assessment bank batch pipeline", () => {
+  it("validates assessment-aligned procedural family candidates", () => {
+    const validate = new Ajv2020({ allErrors: true, strict: false, validateFormats: false }).compile(proceduralFamilySchema);
+    const batch = JSON.parse(readFileSync(new URL("../../../assessment-bank/candidates/math-procedural-families-v1.json", import.meta.url), "utf8"));
+    expect(validate(batch), JSON.stringify(validate.errors)).toBe(true);
+    expect(batch.families).toHaveLength(11);
+    expect(batch.families.every(family => family.reviewStatus === "generated")).toBe(true);
+  });
+
   it("validates a structured candidate batch without publishing it", () => {
     const result = execFileSync(process.execPath, [script.pathname, "check", fixture.pathname], { encoding: "utf8" });
     expect(result).toContain("Valid structure: contract-fixture-v1 (1 questions, 1 stimuli)");
@@ -37,6 +47,6 @@ describe("assessment bank batch pipeline", () => {
 
   it("reports candidate drafts separately from the public inventory", () => {
     const result = JSON.parse(execFileSync(process.execPath, [script.pathname, "report"], { encoding: "utf8" }));
-    expect(result).toMatchObject({ publishedFixedQuestions: 24, candidateBatches: 1, candidateDraftQuestions: 20, candidateActWritingPrompts: 20 });
+    expect(result).toMatchObject({ publishedFixedQuestions: 24, candidateBatches: 1, candidateDraftQuestions: 20, candidateActWritingPrompts: 20, candidateProceduralFamilyBatches: 1, candidateProceduralFamilies: 11, candidateUnreviewedProceduralFamilies: 11, candidateProceduralInstancesUnderTest: 11000 });
   });
 });

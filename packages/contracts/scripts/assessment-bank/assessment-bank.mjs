@@ -182,13 +182,21 @@ async function readJsonIfExists(path) {
 async function candidateInventoryReport() {
   const files = await candidateFiles();
   const questions = files.flatMap(item => item.batch.questions ?? []);
+  const proceduralFamilies = files.flatMap(item => item.batch.families ?? []);
+  const proceduralFamilyBatches = files.filter(item => Array.isArray(item.batch.families));
   return {
-    candidateBatches: files.length,
+    candidateBatches: files.filter(item => Array.isArray(item.batch.questions)).length,
     candidateQuestions: questions.length,
     candidateDraftQuestions: questions.filter(question => question.publicationStatus === "draft").length,
     candidateEditorialApprovedQuestions: questions.filter(question => question.review?.status === "approved").length,
     candidateAwaitingEditorialReview: questions.filter(question => ["generated", "structurally-validated", "independently-checked", "editorial-review-required"].includes(question.review?.status)).length,
     candidateActWritingPrompts: questions.filter(question => question.framework === "ACT" && question.section === "writing").length,
+    candidateProceduralFamilyBatches: proceduralFamilyBatches.length,
+    candidateProceduralFamilies: proceduralFamilies.length,
+    candidateUnreviewedProceduralFamilies: proceduralFamilies.filter(family => family.reviewStatus !== "approved").length,
+    candidateApprovedProceduralFamilies: proceduralFamilies.filter(family => family.reviewStatus === "approved").length,
+    candidateProceduralInstancesPerFamilyTestRun: proceduralFamilyBatches.reduce((total, item) => total + (item.batch.qaInstancesPerFamily ?? 0), 0),
+    candidateProceduralInstancesUnderTest: proceduralFamilyBatches.reduce((total, item) => total + (item.batch.qaInstancesPerFamily ?? 0) * item.batch.families.length, 0),
   };
 }
 

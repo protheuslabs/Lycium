@@ -20,6 +20,7 @@ corepack pnpm --filter @lycium/contracts docs:schemas:check
 
 - `@lycium/contracts/schemas/lycium-assessment-administration-v1.schema.json`
 - `@lycium/contracts/schemas/lycium-assessment-blueprint-v1.schema.json`
+- `@lycium/contracts/schemas/lycium-assessment-procedural-family-batch-v1.schema.json`
 - `@lycium/contracts/schemas/lycium-assessment-question-batch-v1.schema.json`
 - `@lycium/contracts/schemas/lycium-assessment-question-v1.schema.json`
 - `@lycium/contracts/schemas/lycium-assessment-stimulus-v1.schema.json`
@@ -91,6 +92,26 @@ corepack pnpm --filter @lycium/contracts docs:schemas:check
 | `source` | string | required |
 | `verifiedAt` | string | required |
 | `version` | integer | required |
+
+## Lycium Assessment Procedural Family Batch V1
+
+- Schema file: `packages/contracts/schemas/lycium-assessment-procedural-family-batch-v1.schema.json`
+- Public export: Yes
+- JSON Schema ID: `https://protheuslabs.github.io/Lycium/schemas/lycium-assessment-procedural-family-batch-v1.schema.json`
+- Root type: `object`
+- Required root fields: `format`, `version`, `batchId`, `createdAt`, `qaInstancesPerFamily`, `families`
+- Example fixture: _None yet_
+
+### Top-level properties
+
+| Property | Type | Required |
+| --- | --- | --- |
+| `batchId` | string | required |
+| `createdAt` | string | required |
+| `families` | array | required |
+| `format` | unspecified | required |
+| `qaInstancesPerFamily` | integer | required |
+| `version` | unspecified | required |
 
 ## Lycium Assessment Question Batch V1
 
