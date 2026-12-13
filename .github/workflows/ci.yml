@@ -23,7 +23,7 @@ jobs:
         run: node scripts/check-loc.mjs
 
       - name: Test source size policy
-        run: pnpm test:loc-policy
+        run: node --test scripts/check-loc.test.mjs
 
   web-and-contracts:
     runs-on: ubuntu-24.04
