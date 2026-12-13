@@ -29,3 +29,7 @@ Pilot the existing PDF extraction path against the exact published edition of *A
 The candidate remains `review-required`. A sample review found line-wrap artifacts and split words, so page coverage alone is not a quality signal. Before attaching this index to the published edition, review representative pages across chapters, assess mathematical notation and reading order, and confirm passage search quality. The normal Library importer must then validate the enrichment as an idempotent update to the existing edition. Do not change the edition's federated delivery classification or import a document binary.
 
 No production passages, catalog records, cover assets, or storage objects were changed by this pilot. Production counts therefore remain unchanged.
+
+## Extraction-mode comparison
+
+Compared pypdf's default text extraction with its built-in layout mode on representative front-matter and chapter pages. Layout mode repaired a few split tokens (for example, a street name and state abbreviation on page 2), but merged adjacent words on other chapter pages (for example, `Sets are` and `If the`). Neither mode is consistently superior, so the builder retains the default extraction plus the repository's existing cleanup helpers. PyMuPDF was not available in this runtime; no dependency was added solely for this pilot. This reinforces the manual quality gate rather than justifying a page-wide automatic mode switch.
