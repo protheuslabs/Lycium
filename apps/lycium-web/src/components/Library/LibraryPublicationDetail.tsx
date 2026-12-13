@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowLeft, BookOpen, Check, ExternalLink, Heart, Share2 } from "lucide-react";
+import { ArrowLeft, BookOpen, Check, Clipboard, ExternalLink, Heart, Share2 } from "lucide-react";
 import type { LibraryContentNode, LibraryEdition, LibraryPublication } from "@lycium/contracts";
 import { browserPathForRoute } from "../../utils/courseRouting";
 import { hasNormalizedContent, resolveEditionDocumentSource } from "./documentSourceResolver";
@@ -29,6 +29,8 @@ export function LibraryPublicationDetail({
 }) {
   const [selectedEditionId, setSelectedEditionId] = useState(editions[0]?.id ?? "");
   const [linkCopied, setLinkCopied] = useState(false);
+  const [citationCopied, setCitationCopied] = useState(false);
+  const [citationMessage, setCitationMessage] = useState("");
   const edition = editions.find(item => item.id === selectedEditionId) ?? editions[0];
   const documentSource = edition ? resolveEditionDocumentSource(edition) : null;
   const cover = edition && publication?.coverAssetId
@@ -53,6 +55,8 @@ export function LibraryPublicationDetail({
   }
 
   const pageCount = edition?.importReport.sourcePageCount;
+  const citationYear = publication.publishedAt?.match(/^\d{4}/)?.[0] ?? edition?.publishedAt?.match(/^\d{4}/)?.[0] ?? "";
+  const canCopyCitation = publication.authors.length > 0 && Boolean(citationYear);
   const formatLabels = [
     ...(edition && hasNormalizedContent(edition) ? ["Digital text"] : []),
     ...(documentSource ? [documentSource.format.toUpperCase()] : []),
@@ -111,6 +115,40 @@ export function LibraryPublicationDetail({
             >
               {linkCopied ? <Check size={16} /> : <Share2 size={16} />}
             </button>
+            <button
+              className={styles.secondaryAction}
+              type="button"
+              disabled={!canCopyCitation}
+              title={canCopyCitation ? "Copy an APA-style book citation" : "Author and publication year are required to format a citation"}
+              onClick={async () => {
+                if (!canCopyCitation) return;
+                try {
+                  const { formatCslCitation } = await import("../Utilities/citationJsEngine");
+                  const doi = publication.externalIdentifiers?.find(identifier => identifier.scheme.toLowerCase() === "doi")?.value;
+                  const citation = formatCslCitation({
+                    id: publication.id,
+                    type: "book",
+                    authors: publication.authors.join("; "),
+                    title: publication.subtitle ? `${publication.title}: ${publication.subtitle}` : publication.title,
+                    year: citationYear,
+                    publisher: publication.publisher,
+                    url: publication.sourceUrl,
+                    doi,
+                    isbn: publication.isbn,
+                  }, "APA");
+                  await navigator.clipboard.writeText(citation);
+                  setCitationCopied(true);
+                  setCitationMessage("APA citation copied.");
+                } catch {
+                  setCitationCopied(false);
+                  setCitationMessage("Could not access the clipboard. Check browser permissions and try again.");
+                }
+              }}
+            >
+              {citationCopied ? <Check size={16} /> : <Clipboard size={16} />}
+              {citationCopied ? "Citation copied" : "Copy citation"}
+            </button>
+            <span className={styles.srOnly} role="status" aria-live="polite">{citationMessage}</span>
           </div>
 
           {publication.description && <section className={styles.overview}><h2>Overview</h2><p>{publication.description}</p></section>}
