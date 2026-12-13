@@ -31,7 +31,14 @@ export function calculateWeightedGrade(scoresInput: string, weightsInput: string
 
 export function requiredFinalExamScore(targetPercent: number, currentPercent: number, completedWeightPercent: number, finalWeightPercent: number) {
   if (![targetPercent, currentPercent, completedWeightPercent, finalWeightPercent].every(Number.isFinite) || targetPercent < 0 || targetPercent > 100 || currentPercent < 0 || currentPercent > 100 || completedWeightPercent < 0 || finalWeightPercent <= 0 || Math.abs(completedWeightPercent + finalWeightPercent - 100) > 1e-8) throw new Error("Enter valid percentages; completed and final weights must total 100%.");
-  return (targetPercent - currentPercent * completedWeightPercent / 100) / (finalWeightPercent / 100);
+  const completed = currentPercent * completedWeightPercent / 100;
+  const score = (targetPercent - completed) / (finalWeightPercent / 100);
+  if (!Number.isFinite(score)) throw new Error("The required score is outside the supported numeric range.");
+  // Stabilize exact eligibility boundaries without rounding ordinary scores.
+  const boundaryTolerance = Number.EPSILON * 4 * 100;
+  if (Math.abs(score) <= boundaryTolerance) return 0;
+  if (Math.abs(score - 100) <= boundaryTolerance) return 100;
+  return score;
 }
 
 export function countText(text: string) {
