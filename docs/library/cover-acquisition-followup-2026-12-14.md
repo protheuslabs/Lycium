@@ -25,3 +25,19 @@ The exact PDF for *Introduction to College Research* (7,096,556 bytes) is rights
 - Register and verify this cover through the authorized production workflow; do not count it in production totals beforehand.
 - Continue cover research using edition-matched publisher or source-PDF artwork, while checking cover-specific restrictions and recording provenance.
 - Production's current cover count remains two until a live database read confirms the import.
+
+## Second verified cover candidate
+
+Prepared a cover-only manifest for the existing current edition `otl-1240-principles-of-managerial-accounting-pdf` (*Principles of Managerial Accounting*, Christine Jonick, 2017).
+
+- The exact publisher PDF is 3,817,028 bytes and SHA-256 `2da84c761a604accb2e89a8b895f6ba66370dcd7ca27cb96d3dd3f400d68c1ca`, matching the production edition fingerprint.
+- Page 4 of that exact PDF states the book is CC BY-SA 4.0, credits the cover design/layout to Corey Parson, and specifically credits the cover image to Scott Rodgerson, CC0. The book's broader license is kept on the cover composite; the photograph's CC0 credit is retained separately.
+- The cover asset is a 600 x 776 JPEG, 125,037 bytes, SHA-256 `aff6159e7b7d6232b6165ec012e6fefd3b5b7f8c9f8b6449517b934e4a35d340`. It is rendered from page 1 with its full page aspect ratio preserved; no crop or artwork edits.
+- The immutable image URL points to commit `eb06f641bd130c4bcf634a8db74397e3728e0546`.
+
+The second manifest is prepared but not production-imported. It must be validated and applied only through the approved main-branch cover workflow after PR #24 merges.
+
+## Cover candidates deliberately not used
+
+- *British Literature I Anthology* has a publisher cover, but its exact PDF says the book-wide CC BY-SA license excludes incorporated content and only says its images are believed to be public domain or compatibly licensed. The cover painting is not individually identified or rights-cleared in the inspected front matter, so no cover asset was created.
+- OpenStax cover images were not adopted. The current official OpenStax site explicitly excludes OpenStax book covers and marks/logo from the textbook Creative Commons license, so the book's text license is insufficient cover permission.
