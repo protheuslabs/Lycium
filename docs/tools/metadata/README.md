@@ -27,6 +27,8 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Atom Studio](atom.md) | studio | Chemistry | Flagship candidate | cataloged; implementation audit pending |
 | [3D Studio](3d-studio.md) | utility | General | Flagship candidate | implementation audited; desktop and mobile Chromium verified |
 | [Vector Studio](vector-studio.md) | utility | General | Expanded | implementation and desktop/mobile browser workflow reviewed |
+| [Diagram Studio](diagram-studio.md) | utility | General | High | structured diagram editing, local documents, JSON interchange reviewed |
+| [Architecture Designer](architecture-designer.md) | utility | Engineering | High | typed architecture components, local documents, JSON interchange reviewed |
 | [Database Studio](database-studio.md) | utility | Data & Analysis | Expanded | implemented; static browser verification complete |
 | [Code Studio](code-playground.md) | utility | General | Flagship candidate | dockable workbench and compact panels; responsive browser verification in progress |
 | [Reaction Studio](reaction.md) | studio | Chemistry | Flagship candidate | cataloged; implementation audit pending |

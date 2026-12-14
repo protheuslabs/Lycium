@@ -67,7 +67,7 @@ Substantial shared primitives must remain:
 
 ### `SVC-08` — Shared Visualizations & Canvas Primitives
 - **Location:** `apps/lycium-web/src/components/Utilities/UtilityLineChart.tsx`, `MathAnalysisUtilities.tsx` (`DistributionGraph`), `Blackboard/`, `Slideshow/`
-- **Consumers:** Finance, Kinematics, Probability Distributions, Hypothesis Testing, Image Crop & Redactor, Slideshow, Blackboard
+- **Consumers:** Finance, Kinematics, Probability Distributions, Hypothesis Testing, Image Crop & Redactor, Slideshow, Blackboard, Mind and Concept Map, Diagram Studio, Architecture Designer, Database Designer
 - **Dependencies:** SVG/HTML5 2D Canvas, `function-plot`, `@xyflow/react`
 - **Runtime:** Pure client-side SVG/Canvas; static-export safe
 - **Tests:** Utility domain/chart model tests + `blackboardShapeRecognition.test.ts`, `slideshowModel.test.ts`

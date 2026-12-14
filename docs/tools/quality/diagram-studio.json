@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "diagram-studio",
+  "tier": "advanced-utility",
+  "referenceDoc": "docs/tools/metadata/diagram-studio.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [
+    {
+      "id": "diagram-canvas-placeholder",
+      "title": "Replace the mouse-only demo canvas with a saved, validated diagram workflow",
+      "severity": "high",
+      "effort": "l",
+      "affectedDimensions": ["functionality", "reliability", "interoperability", "accessibility"],
+      "status": "resolved",
+      "evidence": ["docs/tools/metadata/diagram-studio.md#capability-audit", "apps/lycium-web/e2e/diagram-studio.spec.ts"],
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14",
+      "resolvedInCommit": null
+    },
+    {
+      "id": "diagram-visual-export-and-accessibility",
+      "title": "Evaluate diagram rendering export and accessible graph traversal",
+      "severity": "medium",
+      "effort": "m",
+      "affectedDimensions": ["interoperability", "accessibility", "usability"],
+      "status": "open",
+      "evidence": ["docs/tools/metadata/diagram-studio.md#remaining-limitations"],
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14",
+      "resolvedInCommit": null
+    }
+  ],
+  "history": []
+}
