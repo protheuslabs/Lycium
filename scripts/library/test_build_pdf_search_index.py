@@ -87,6 +87,14 @@ def test_pdfjs_extraction_uses_reader_text_layer_and_reports_its_provenance(tmp_
     assert result["passages"][1]["text"] == "Faithful second-page text extracted by the PDF.js reader layer."
 
 
+def test_pdfjs_extractor_runs_against_the_reader_pdf_fixture():
+    pdf = Path(__file__).parent / "fixtures" / "library-reader-fixture.pdf"
+    pages = indexer._extract_pdfjs_pages(pdf)
+    assert len(pages) == 2
+    assert all(isinstance(page["text"], str) for page in pages)
+    assert all(page["operatorCount"] >= 0 for page in pages)
+
+
 def test_pdfjs_page_count_must_match_source_document(tmp_path: Path, monkeypatch):
     pdf = tmp_path / "sample.pdf"
     pdf.write_bytes(b"stable-pdf-bytes")
