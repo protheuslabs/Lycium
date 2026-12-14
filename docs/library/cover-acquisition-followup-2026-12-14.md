@@ -37,6 +37,15 @@ Prepared a cover-only manifest for the existing current edition `otl-1240-princi
 
 The second manifest is prepared but not production-imported. It must be validated and applied only through the approved main-branch cover workflow after PR #24 merges.
 
+Prepared a third cover-only manifest for *Principles of Financial Accounting* (Christine Jonick, 2017), the current `otl-640-principles-of-financial-accounting-pdf` edition:
+
+- The exact publisher PDF is 5,296,257 bytes with SHA-256 `ddc74629d85972a05bc362c0e3f3a23e678b4869c8b97a512aba00bf1a220174`, matching the production edition fingerprint.
+- Page 4 records CC BY-SA 4.0 for the book, separately credits the cover image to Scott Rodgerson under CC0, and credits cover design/layout to Corey Parson.
+- Its 600 x 776 JPEG is 120,334 bytes, SHA-256 `58d4a4a7468bab2ccd3a5e0a3454008431aaa9cd2a5978169987b2d0de99c777`; it preserves the full page aspect ratio without cropping.
+- The immutable image URL points to commit `e6157772f6076b50be2aa672372ab2c09aed07ec`.
+
+This third manifest is also prepared only. It has not changed production counts or storage.
+
 ## Cover candidates deliberately not used
 
 - *British Literature I Anthology* has a publisher cover, but its exact PDF says the book-wide CC BY-SA license excludes incorporated content and only says its images are believed to be public domain or compatibly licensed. The cover painting is not individually identified or rights-cleared in the inspected front matter, so no cover asset was created.
