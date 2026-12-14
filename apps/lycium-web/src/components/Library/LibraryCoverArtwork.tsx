@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { libraryAssetUrl } from "./libraryRepository";
 
 type Props = {
@@ -9,6 +10,8 @@ type Props = {
 };
 
 export function LibraryCoverArtwork({ title, author, subject = "Lycium Library", assetPath, className = "" }: Props) {
+  const [failedAssetPath, setFailedAssetPath] = useState<string | null>(null);
+  const showImage = Boolean(assetPath) && failedAssetPath !== assetPath;
   const tone = /chemistry/i.test(subject)
     ? "tone-chemistry"
     : /education|library science/i.test(subject)
@@ -18,13 +21,14 @@ export function LibraryCoverArtwork({ title, author, subject = "Lycium Library",
         : "tone-reference";
 
   return (
-    <div className={`library-book-cover ${className} ${assetPath ? "has-cover-image" : `is-fallback ${tone}`}`} aria-hidden="true">
-      {assetPath ? (
+    <div className={`library-book-cover ${className} ${showImage ? "has-cover-image" : `is-fallback ${tone}`}`} aria-hidden="true">
+      {showImage && assetPath ? (
         <img
           src={libraryAssetUrl(assetPath)}
           alt=""
           loading="lazy"
           style={{ objectFit: "contain", objectPosition: "center" }}
+          onError={() => setFailedAssetPath(assetPath)}
         />
       ) : (
         <>
