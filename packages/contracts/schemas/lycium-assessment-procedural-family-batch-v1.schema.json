@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://protheuslabs.github.io/Lycium/schemas/lycium-assessment-procedural-family-batch-v1.schema.json",
+  "title": "Lycium Assessment Procedural Family Batch V1",
+  "description": "Unpublished references to deterministic Practice Engine generators aligned to assessment frameworks.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "version", "batchId", "createdAt", "qaInstancesPerFamily", "families"],
+  "properties": {
+    "format": { "const": "lycium-assessment-procedural-family-batch" },
+    "version": { "const": 1 },
+    "batchId": { "type": "string", "minLength": 1 },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "qaInstancesPerFamily": { "type": "integer", "minimum": 1 },
+    "families": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/family" } }
+  },
+  "$defs": {
+    "family": {
+      "type": "object", "additionalProperties": false,
+      "required": ["version", "id", "subject", "topic", "title", "description", "difficulty", "skills", "variables", "derived", "prompt", "answer", "assessment", "hints", "workedSolution", "qaReference", "reviewStatus"],
+      "properties": {
+        "version": { "const": 4 }, "id": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$" },
+        "subject": { "type": "string", "minLength": 1 }, "topic": { "type": "string", "minLength": 1 },
+        "title": { "type": "string", "minLength": 1 }, "description": { "type": "string", "minLength": 1 },
+        "difficulty": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "skills": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "variables": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "object" } },
+        "derived": { "type": "object", "minProperties": 1, "additionalProperties": true },
+        "constraints": { "type": "array", "maxItems": 30, "items": { "type": "object", "additionalProperties": false, "required": ["left", "relation", "right"], "properties": { "left": { "type": ["string", "number", "object"] }, "relation": { "enum": ["==", "!=", "<", "<=", ">", ">="] }, "right": { "type": ["string", "number", "object"] } } } },
+        "prompt": { "type": "string", "minLength": 1 }, "answer": { "type": "object", "additionalProperties": false, "required": ["target", "interaction"], "properties": { "target": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$" }, "interaction": { "const": "numeric" }, "decimals": { "type": "integer", "minimum": 0, "maximum": 8 }, "significantFigures": { "type": "integer", "minimum": 1, "maximum": 10 } }, "oneOf": [{ "required": ["decimals"], "not": { "required": ["significantFigures"] } }, { "required": ["significantFigures"], "not": { "required": ["decimals"] } }] },
+        "hints": { "type": "array", "items": { "type": "string", "minLength": 1 } }, "workedSolution": { "type": "string", "minLength": 1 },
+        "assessment": { "type": "object", "additionalProperties": false, "required": ["framework", "section", "domain", "skillId", "frameworkVersion"], "properties": { "framework": { "enum": ["SAT", "ACT"] }, "section": { "type": "string", "minLength": 1 }, "domain": { "type": "string", "minLength": 1 }, "skillId": { "type": "string", "minLength": 1 }, "frameworkVersion": { "type": "string", "minLength": 1 } } },
+        "qaReference": { "type": "string", "minLength": 1 }, "reviewStatus": { "enum": ["generated", "independently-checked", "editorial-review-required", "approved", "rejected"] }
+      }
+    }
+  }
+}

@@ -104,6 +104,15 @@ Substantial shared primitives must remain:
 - **Tests:** `terminalSessionService.test.ts`, `browserFilesystemTerminal.test.ts`, and `e2e/code-studio-workbench.spec.ts`.
 - **Known limits:** Commands are constrained to the configured backend; Code Studio supports project file operations only.
 
+### `SVC-13` — Timed Assessment Attempt and Results Model
+- **Location:** `apps/lycium-web/src/components/Assessments/fullLengthExam.ts`; blueprint inputs in `docs/assessments/blueprints/`; grading and inventory in `examPrepEngine.ts`
+- **API:** Deterministic blueprint module assembly, seeded question and answer ordering, serializable attempt state, timestamp-based section deadlines, interruption-safe transitions, per-question/module time accounting, and raw skill/domain results in the shared player.
+- **Consumers:** Assessment Library SAT and Enhanced ACT full-length preview forms; the model can support later blueprint-backed formal assessments without tying the state transitions to React.
+- **Dependencies:** Existing Assessment question bank, blueprint contracts, and math/grading engine; no new runtime dependency.
+- **Runtime:** Browser-local attempt snapshot in `localStorage`; timers derive from absolute deadlines so refresh and background throttling do not extend a section.
+- **Tests:** `fullLengthExam.test.ts` covers blueprint counts, deterministic non-duplicate assembly, module timing, breaks, question time accounting, and overdue background transitions.
+- **Known limits:** Current forms are nonadaptive, raw-score only, and not empirically calibrated. Attempts recover on the same browser/device; cross-device sync and protected answer keys are not provided. Full browser acceptance and production deployment remain pending.
+
 ---
 
 ## Approved & Queued Shared Primitives (Implementation Roadmap Order)
@@ -121,6 +130,7 @@ Substantial shared primitives must remain:
 | **5c** | Shared SQL Editor | `DatabaseStudioSqlEditor.tsx` (CodeMirror SQL language, schema-aware completions, run-selection shortcut) | **Implemented** | Database Studio, SQL Scratchpad |
 | **6** | `SVC-11` Dockable Workbench Layout Contract | Generic panel/preset model, validation, and Dockview host adapter | **Implemented** (Code Studio) | Code Studio; future professional Studios |
 | **7** | `SVC-12` Browser-Local Terminal Session Contract | Generic session lifecycle and explicit backend interface; xterm.js presentation | **Implemented** (Code Studio VFS adapter) | Code Studio; future local runtimes |
+| **8** | `SVC-13` Timed Assessment Attempt and Results Model | Blueprint-driven deterministic forms, timestamp timers, persisted attempt state, raw domain/skill reporting | **Implemented for nonadaptive SAT and ACT core previews**; browser acceptance and deployment pending | Assessment Library; future blueprint-backed exams |
 
 ## Deferred Capabilities (Research Before Committing)
 

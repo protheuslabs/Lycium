@@ -1,0 +1,954 @@
+{
+  "format": "lycium-assessment-procedural-family-batch",
+  "version": 1,
+  "batchId": "math-procedural-families-v2",
+  "createdAt": "2026-12-13T00:00:00.000Z",
+  "qaInstancesPerFamily": 1000,
+  "families": [
+    {
+      "version": 4,
+      "id": "sat-evaluate-linear-function",
+      "subject": "Mathematics",
+      "topic": "linear functions",
+      "title": "Evaluate a linear function",
+      "description": "A linear function is f(x) = {slope}x + {intercept}. What is f({input})?",
+      "difficulty": 2,
+      "skills": [
+        "linear-functions"
+      ],
+      "variables": {
+        "slope": {
+          "type": "integer",
+          "range": [
+            2,
+            8
+          ]
+        },
+        "intercept": {
+          "type": "integer",
+          "range": [
+            1,
+            20
+          ]
+        },
+        "input": {
+          "type": "integer",
+          "range": [
+            2,
+            12
+          ]
+        }
+      },
+      "derived": {
+        "result": {
+          "expression": {
+            "operation": "add",
+            "operands": [
+              {
+                "operation": "multiply",
+                "operands": [
+                  "slope",
+                  "input"
+                ]
+              },
+              "intercept"
+            ]
+          },
+          "unit": "number"
+        }
+      },
+      "prompt": "A linear function is f(x) = {slope}x + {intercept}. What is f({input})?",
+      "answer": {
+        "target": "result",
+        "interaction": "numeric",
+        "decimals": 0
+      },
+      "hints": [
+        "Write the relationship represented by the quantities in the prompt.",
+        "Substitute the generated values, calculate, and check the units."
+      ],
+      "workedSolution": "Substitute the values shown in the prompt into the corresponding relationship, then simplify to obtain the numeric answer.",
+      "assessment": {
+        "framework": "SAT",
+        "section": "sat-math",
+        "domain": "algebra",
+        "skillId": "linear-functions",
+        "frameworkVersion": "digital-2024"
+      },
+      "qaReference": "sat-evaluate-linear-function",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "sat-percent-tax-total",
+      "subject": "Mathematics",
+      "topic": "percentages",
+      "title": "Calculate a price after tax",
+      "description": "An item costs ${price} before tax. If sales tax is {taxRate}%, what is the total cost?",
+      "difficulty": 2,
+      "skills": [
+        "percentages"
+      ],
+      "variables": {
+        "price": {
+          "type": "integer",
+          "range": [
+            20,
+            240
+          ]
+        },
+        "taxRate": {
+          "type": "integer",
+          "range": [
+            3,
+            15
+          ]
+        }
+      },
+      "derived": {
+        "result": {
+          "expression": {
+            "operation": "divide",
+            "operands": [
+              {
+                "operation": "multiply",
+                "operands": [
+                  "price",
+                  {
+                    "operation": "add",
+                    "operands": [
+                      100,
+                      "taxRate"
+                    ]
+                  }
+                ]
+              },
+              100
+            ]
+          },
+          "unit": "number"
+        }
+      },
+      "prompt": "An item costs ${price} before tax. If sales tax is {taxRate}%, what is the total cost?",
+      "answer": {
+        "target": "result",
+        "interaction": "numeric",
+        "decimals": 2
+      },
+      "hints": [
+        "Write the relationship represented by the quantities in the prompt.",
+        "Substitute the generated values, calculate, and check the units."
+      ],
+      "workedSolution": "Substitute the values shown in the prompt into the corresponding relationship, then simplify to obtain the numeric answer.",
+      "assessment": {
+        "framework": "SAT",
+        "section": "sat-math",
+        "domain": "problem-solving-and-data-analysis",
+        "skillId": "percentages",
+        "frameworkVersion": "digital-2024"
+      },
+      "qaReference": "sat-percent-tax-total",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "sat-proportion-fourth-term",
+      "subject": "Mathematics",
+      "topic": "proportional relationships",
+      "title": "Find a missing term in a proportion",
+      "description": "If {first}/{second} = {third}/x, what is the value of x?",
+      "difficulty": 2,
+      "skills": [
+        "ratios-and-proportions"
+      ],
+      "variables": {
+        "first": {
+          "type": "integer",
+          "range": [
+            2,
+            12
+          ]
+        },
+        "second": {
+          "type": "integer",
+          "range": [
+            2,
+            15
+          ]
+        },
+        "third": {
+          "type": "integer",
+          "range": [
+            2,
+            12
+          ]
+        }
+      },
+      "derived": {
+        "result": {
+          "expression": {
+            "operation": "divide",
+            "operands": [
+              {
+                "operation": "multiply",
+                "operands": [
+                  "second",
+                  "third"
+                ]
+              },
+              "first"
+            ]
+          },
+          "unit": "number"
+        }
+      },
+      "prompt": "If {first}/{second} = {third}/x, what is the value of x?",
+      "answer": {
+        "target": "result",
+        "interaction": "numeric",
+        "decimals": 2
+      },
+      "hints": [
+        "Write the relationship represented by the quantities in the prompt.",
+        "Substitute the generated values, calculate, and check the units."
+      ],
+      "workedSolution": "Substitute the values shown in the prompt into the corresponding relationship, then simplify to obtain the numeric answer.",
+      "assessment": {
+        "framework": "SAT",
+        "section": "sat-math",
+        "domain": "algebra",
+        "skillId": "ratios-and-proportions",
+        "frameworkVersion": "digital-2024"
+      },
+      "qaReference": "sat-proportion-fourth-term",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "sat-rectangle-perimeter",
+      "subject": "Mathematics",
+      "topic": "perimeter",
+      "title": "Calculate a rectangle perimeter",
+      "description": "A rectangle has length {length} units and width {width} units. What is its perimeter?",
+      "difficulty": 2,
+      "skills": [
+        "perimeter-of-rectangles"
+      ],
+      "variables": {
+        "length": {
+          "type": "integer",
+          "range": [
+            4,
+            30
+          ]
+        },
+        "width": {
+          "type": "integer",
+          "range": [
+            3,
+            20
+          ]
+        }
+      },
+      "derived": {
+        "result": {
+          "expression": {
+            "operation": "multiply",
+            "operands": [
+              2,
+              {
+                "operation": "add",
+                "operands": [
+                  "length",
+                  "width"
+                ]
+              }
+            ]
+          },
+          "unit": "number"
+        }
+      },
+      "prompt": "A rectangle has length {length} units and width {width} units. What is its perimeter?",
+      "answer": {
+        "target": "result",
+        "interaction": "numeric",
+        "decimals": 0
+      },
+      "hints": [
+        "Write the relationship represented by the quantities in the prompt.",
+        "Substitute the generated values, calculate, and check the units."
+      ],
+      "workedSolution": "Substitute the values shown in the prompt into the corresponding relationship, then simplify to obtain the numeric answer.",
+      "assessment": {
+        "framework": "SAT",
+        "section": "sat-math",
+        "domain": "geometry-and-trigonometry",
+        "skillId": "perimeter-of-rectangles",
+        "frameworkVersion": "digital-2024"
+      },
+      "qaReference": "sat-rectangle-perimeter",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "sat-combined-trip-average-speed",
+      "subject": "Mathematics",
+      "topic": "rates",
+      "title": "Calculate average speed over two legs",
+      "description": "A driver travels {firstDistance} miles in {firstHours} hours, then {secondDistance} miles in {secondHours} hours. What is the average speed for the entire trip, in miles per hour?",
+      "difficulty": 2,
+      "skills": [
+        "rates-and-ratios"
+      ],
+      "variables": {
+        "firstDistance": {
+          "type": "integer",
+          "range": [
+            30,
+            180
+          ]
+        },
+        "firstHours": {
+          "type": "integer",
+          "range": [
+            1,
+            5
+          ]
+        },
+        "secondDistance": {
+          "type": "integer",
+          "range": [
+            25,
+            160
+          ]
+        },
+        "secondHours": {
+          "type": "integer",
+          "range": [
+            1,
+            5
+          ]
+        }
+      },
+      "derived": {
+        "result": {
+          "expression": {
+            "operation": "divide",
+            "operands": [
+              {
+                "operation": "add",
+                "operands": [
+                  "firstDistance",
+                  "secondDistance"
+                ]
+              },
+              {
+                "operation": "add",
+                "operands": [
+                  "firstHours",
+                  "secondHours"
+                ]
+              }
+            ]
+          },
+          "unit": "number"
+        }
+      },
+      "prompt": "A driver travels {firstDistance} miles in {firstHours} hours, then {secondDistance} miles in {secondHours} hours. What is the average speed for the entire trip, in miles per hour?",
+      "answer": {
+        "target": "result",
+        "interaction": "numeric",
+        "decimals": 2
+      },
+      "hints": [
+        "Write the relationship represented by the quantities in the prompt.",
+        "Substitute the generated values, calculate, and check the units."
+      ],
+      "workedSolution": "Substitute the values shown in the prompt into the corresponding relationship, then simplify to obtain the numeric answer.",
+      "assessment": {
+        "framework": "SAT",
+        "section": "sat-math",
+        "domain": "problem-solving-and-data-analysis",
+        "skillId": "rates-and-ratios",
+        "frameworkVersion": "digital-2024"
+      },
+      "qaReference": "sat-combined-trip-average-speed",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "sat-arithmetic-sequence-partial-sum",
+      "subject": "Mathematics",
+      "topic": "arithmetic sequences",
+      "title": "Find a finite arithmetic sequence sum",
+      "description": "An arithmetic sequence begins with {firstTerm} and increases by {commonDifference} each term. What is the sum of its first {termCount} terms?",
+      "difficulty": 2,
+      "skills": [
+        "arithmetic-sequences"
+      ],
+      "variables": {
+        "firstTerm": {
+          "type": "integer",
+          "range": [
+            1,
+            12
+          ]
+        },
+        "commonDifference": {
+          "type": "integer",
+          "range": [
+            1,
+            8
+          ]
+        },
+        "termCount": {
+          "type": "integer",
+          "range": [
+            3,
+            12
+          ]
+        }
+      },
+      "derived": {
+        "result": {
+          "expression": {
+            "operation": "divide",
+            "operands": [
+              {
+                "operation": "multiply",
+                "operands": [
+                  "termCount",
+                  {
+                    "operation": "add",
+                    "operands": [
+                      "firstTerm",
+                      {
+                        "operation": "add",
+                        "operands": [
+                          "firstTerm",
+                          {
+                            "operation": "multiply",
+                            "operands": [
+                              {
+                                "operation": "subtract",
+                                "operands": [
+                                  "termCount",
+                                  1
+                                ]
+                              },
+                              "commonDifference"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              2
+            ]
+          },
+          "unit": "number"
+        }
+      },
+      "prompt": "An arithmetic sequence begins with {firstTerm} and increases by {commonDifference} each term. What is the sum of its first {termCount} terms?",
+      "answer": {
+        "target": "result",
+        "interaction": "numeric",
+        "decimals": 0
+      },
+      "hints": [
+        "Write the relationship represented by the quantities in the prompt.",
+        "Substitute the generated values, calculate, and check the units."
+      ],
+      "workedSolution": "Substitute the values shown in the prompt into the corresponding relationship, then simplify to obtain the numeric answer.",
+      "assessment": {
+        "framework": "SAT",
+        "section": "sat-math",
+        "domain": "advanced-math",
+        "skillId": "arithmetic-sequences",
+        "frameworkVersion": "digital-2024"
+      },
+      "qaReference": "sat-arithmetic-sequence-partial-sum",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "act-midpoint-x-coordinate",
+      "subject": "Mathematics",
+      "topic": "coordinate geometry",
+      "title": "Find a segment midpoint x-coordinate",
+      "description": "A segment has endpoints ({xOne}, {yOne}) and ({xTwo}, {yTwo}). What is the x-coordinate of its midpoint?",
+      "difficulty": 2,
+      "skills": [
+        "midpoint-of-a-segment"
+      ],
+      "variables": {
+        "xOne": {
+          "type": "integer",
+          "range": [
+            -20,
+            20
+          ]
+        },
+        "yOne": {
+          "type": "integer",
+          "range": [
+            -10,
+            10
+          ]
+        },
+        "xTwo": {
+          "type": "integer",
+          "range": [
+            -20,
+            20
+          ]
+        },
+        "yTwo": {
+          "type": "integer",
+          "range": [
+            -10,
+            10
+          ]
+        }
+      },
+      "derived": {
+        "result": {
+          "expression": {
+            "operation": "divide",
+            "operands": [
+              {
+                "operation": "add",
+                "operands": [
+                  "xOne",
+                  "xTwo"
+                ]
+              },
+              2
+            ]
+          },
+          "unit": "number"
+        }
+      },
+      "prompt": "A segment has endpoints ({xOne}, {yOne}) and ({xTwo}, {yTwo}). What is the x-coordinate of its midpoint?",
+      "answer": {
+        "target": "result",
+        "interaction": "numeric",
+        "decimals": 1
+      },
+      "hints": [
+        "Write the relationship represented by the quantities in the prompt.",
+        "Substitute the generated values, calculate, and check the units."
+      ],
+      "workedSolution": "Substitute the values shown in the prompt into the corresponding relationship, then simplify to obtain the numeric answer.",
+      "assessment": {
+        "framework": "ACT",
+        "section": "act-math",
+        "domain": "coordinate-geometry",
+        "skillId": "midpoint-of-a-segment",
+        "frameworkVersion": "enhanced-2025"
+      },
+      "qaReference": "act-midpoint-x-coordinate",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "act-rhombus-area",
+      "subject": "Mathematics",
+      "topic": "area",
+      "title": "Calculate a rhombus area from its diagonals",
+      "description": "A rhombus has diagonals of lengths {diagonalOne} and {diagonalTwo} units. What is its area in square units?",
+      "difficulty": 2,
+      "skills": [
+        "area-of-a-rhombus"
+      ],
+      "variables": {
+        "diagonalOne": {
+          "type": "integer",
+          "range": [
+            4,
+            24
+          ]
+        },
+        "diagonalTwo": {
+          "type": "integer",
+          "range": [
+            4,
+            24
+          ]
+        }
+      },
+      "derived": {
+        "result": {
+          "expression": {
+            "operation": "divide",
+            "operands": [
+              {
+                "operation": "multiply",
+                "operands": [
+                  "diagonalOne",
+                  "diagonalTwo"
+                ]
+              },
+              2
+            ]
+          },
+          "unit": "number"
+        }
+      },
+      "prompt": "A rhombus has diagonals of lengths {diagonalOne} and {diagonalTwo} units. What is its area in square units?",
+      "answer": {
+        "target": "result",
+        "interaction": "numeric",
+        "decimals": 0
+      },
+      "hints": [
+        "Write the relationship represented by the quantities in the prompt.",
+        "Substitute the generated values, calculate, and check the units."
+      ],
+      "workedSolution": "Substitute the values shown in the prompt into the corresponding relationship, then simplify to obtain the numeric answer.",
+      "assessment": {
+        "framework": "ACT",
+        "section": "act-math",
+        "domain": "geometry",
+        "skillId": "area-of-a-rhombus",
+        "frameworkVersion": "enhanced-2025"
+      },
+      "qaReference": "act-rhombus-area",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "act-parallelogram-perimeter",
+      "subject": "Mathematics",
+      "topic": "perimeter",
+      "title": "Calculate a parallelogram perimeter",
+      "description": "A parallelogram has adjacent side lengths {sideOne} and {sideTwo} centimeters. What is its perimeter?",
+      "difficulty": 2,
+      "skills": [
+        "perimeter-of-parallelograms"
+      ],
+      "variables": {
+        "sideOne": {
+          "type": "integer",
+          "range": [
+            3,
+            25
+          ]
+        },
+        "sideTwo": {
+          "type": "integer",
+          "range": [
+            3,
+            20
+          ]
+        }
+      },
+      "derived": {
+        "result": {
+          "expression": {
+            "operation": "multiply",
+            "operands": [
+              2,
+              {
+                "operation": "add",
+                "operands": [
+                  "sideOne",
+                  "sideTwo"
+                ]
+              }
+            ]
+          },
+          "unit": "number"
+        }
+      },
+      "prompt": "A parallelogram has adjacent side lengths {sideOne} and {sideTwo} centimeters. What is its perimeter?",
+      "answer": {
+        "target": "result",
+        "interaction": "numeric",
+        "decimals": 0
+      },
+      "hints": [
+        "Write the relationship represented by the quantities in the prompt.",
+        "Substitute the generated values, calculate, and check the units."
+      ],
+      "workedSolution": "Substitute the values shown in the prompt into the corresponding relationship, then simplify to obtain the numeric answer.",
+      "assessment": {
+        "framework": "ACT",
+        "section": "act-math",
+        "domain": "geometry",
+        "skillId": "perimeter-of-parallelograms",
+        "frameworkVersion": "enhanced-2025"
+      },
+      "qaReference": "act-parallelogram-perimeter",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "act-circle-sector-arc-length",
+      "subject": "Mathematics",
+      "topic": "circles",
+      "title": "Calculate a circular arc length",
+      "description": "A circle has radius {radius} centimeters. What is the length of the arc subtended by a {angle}° central angle? Use 3.141592653589793 for pi.",
+      "difficulty": 2,
+      "skills": [
+        "arc-length"
+      ],
+      "variables": {
+        "radius": {
+          "type": "integer",
+          "range": [
+            2,
+            20
+          ]
+        },
+        "angle": {
+          "type": "integer",
+          "range": [
+            30,
+            300
+          ]
+        }
+      },
+      "derived": {
+        "result": {
+          "expression": {
+            "operation": "divide",
+            "operands": [
+              {
+                "operation": "multiply",
+                "operands": [
+                  {
+                    "operation": "multiply",
+                    "operands": [
+                      "angle",
+                      2
+                    ]
+                  },
+                  {
+                    "operation": "multiply",
+                    "operands": [
+                      3.141592653589793,
+                      "radius"
+                    ]
+                  }
+                ]
+              },
+              360
+            ]
+          },
+          "unit": "number"
+        }
+      },
+      "prompt": "A circle has radius {radius} centimeters. What is the length of the arc subtended by a {angle}° central angle? Use 3.141592653589793 for pi.",
+      "answer": {
+        "target": "result",
+        "interaction": "numeric",
+        "decimals": 2
+      },
+      "hints": [
+        "Write the relationship represented by the quantities in the prompt.",
+        "Substitute the generated values, calculate, and check the units."
+      ],
+      "workedSolution": "Substitute the values shown in the prompt into the corresponding relationship, then simplify to obtain the numeric answer.",
+      "assessment": {
+        "framework": "ACT",
+        "section": "act-math",
+        "domain": "geometry",
+        "skillId": "arc-length",
+        "frameworkVersion": "enhanced-2025"
+      },
+      "qaReference": "act-circle-sector-arc-length",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "act-probability-two-favorable-draws",
+      "subject": "Mathematics",
+      "topic": "probability",
+      "title": "Find a probability without replacement",
+      "description": "A bag contains {favorable} red and {other} blue tokens. Two tokens are drawn one after the other without replacement. What is the probability that both are red?",
+      "difficulty": 2,
+      "skills": [
+        "probability-without-replacement"
+      ],
+      "variables": {
+        "favorable": {
+          "type": "integer",
+          "range": [
+            2,
+            10
+          ]
+        },
+        "other": {
+          "type": "integer",
+          "range": [
+            2,
+            10
+          ]
+        }
+      },
+      "derived": {
+        "result": {
+          "expression": {
+            "operation": "divide",
+            "operands": [
+              {
+                "operation": "multiply",
+                "operands": [
+                  "favorable",
+                  {
+                    "operation": "subtract",
+                    "operands": [
+                      "favorable",
+                      1
+                    ]
+                  }
+                ]
+              },
+              {
+                "operation": "multiply",
+                "operands": [
+                  {
+                    "operation": "add",
+                    "operands": [
+                      "favorable",
+                      "other"
+                    ]
+                  },
+                  {
+                    "operation": "subtract",
+                    "operands": [
+                      {
+                        "operation": "add",
+                        "operands": [
+                          "favorable",
+                          "other"
+                        ]
+                      },
+                      1
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "unit": "number"
+        }
+      },
+      "prompt": "A bag contains {favorable} red and {other} blue tokens. Two tokens are drawn one after the other without replacement. What is the probability that both are red?",
+      "answer": {
+        "target": "result",
+        "interaction": "numeric",
+        "decimals": 4
+      },
+      "hints": [
+        "Write the relationship represented by the quantities in the prompt.",
+        "Substitute the generated values, calculate, and check the units."
+      ],
+      "workedSolution": "Substitute the values shown in the prompt into the corresponding relationship, then simplify to obtain the numeric answer.",
+      "assessment": {
+        "framework": "ACT",
+        "section": "act-math",
+        "domain": "statistics-and-probability",
+        "skillId": "probability-without-replacement",
+        "frameworkVersion": "enhanced-2025"
+      },
+      "qaReference": "act-probability-two-favorable-draws",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "act-average-speed-two-leg-journey",
+      "subject": "Mathematics",
+      "topic": "rates",
+      "title": "Calculate a two-leg average speed",
+      "description": "A cyclist rides {firstMiles} miles in {firstMinutes} minutes and {secondMiles} miles in {secondMinutes} minutes. What is the average speed for the whole ride, in miles per hour?",
+      "difficulty": 2,
+      "skills": [
+        "average-speed"
+      ],
+      "variables": {
+        "firstMiles": {
+          "type": "integer",
+          "range": [
+            2,
+            30
+          ]
+        },
+        "firstMinutes": {
+          "type": "integer",
+          "range": [
+            10,
+            90
+          ]
+        },
+        "secondMiles": {
+          "type": "integer",
+          "range": [
+            2,
+            30
+          ]
+        },
+        "secondMinutes": {
+          "type": "integer",
+          "range": [
+            10,
+            90
+          ]
+        }
+      },
+      "derived": {
+        "result": {
+          "expression": {
+            "operation": "divide",
+            "operands": [
+              {
+                "operation": "multiply",
+                "operands": [
+                  60,
+                  {
+                    "operation": "add",
+                    "operands": [
+                      "firstMiles",
+                      "secondMiles"
+                    ]
+                  }
+                ]
+              },
+              {
+                "operation": "add",
+                "operands": [
+                  "firstMinutes",
+                  "secondMinutes"
+                ]
+              }
+            ]
+          },
+          "unit": "number"
+        }
+      },
+      "prompt": "A cyclist rides {firstMiles} miles in {firstMinutes} minutes and {secondMiles} miles in {secondMinutes} minutes. What is the average speed for the whole ride, in miles per hour?",
+      "answer": {
+        "target": "result",
+        "interaction": "numeric",
+        "decimals": 2
+      },
+      "hints": [
+        "Write the relationship represented by the quantities in the prompt.",
+        "Substitute the generated values, calculate, and check the units."
+      ],
+      "workedSolution": "Substitute the values shown in the prompt into the corresponding relationship, then simplify to obtain the numeric answer.",
+      "assessment": {
+        "framework": "ACT",
+        "section": "act-math",
+        "domain": "pre-algebra-and-algebra",
+        "skillId": "average-speed",
+        "frameworkVersion": "enhanced-2025"
+      },
+      "qaReference": "act-average-speed-two-leg-journey",
+      "reviewStatus": "generated"
+    }
+  ]
+}

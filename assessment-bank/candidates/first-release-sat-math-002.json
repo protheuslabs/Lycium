@@ -1,0 +1,549 @@
+{
+  "format": "lycium-assessment-question-batch",
+  "version": 1,
+  "batchId": "first-release-sat-math-002",
+  "createdAt": "2026-12-13T00:00:00.000Z",
+  "questions": [
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-039",
+      "revision": 1,
+      "familyId": "sat-math-039-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "advanced-math",
+      "skillId": "solving-exponential-equations-with-equivalent-bases",
+      "learningObjectives": [
+        "solving-exponential-equations-with-equivalent-bases"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 90,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "If 5^(2x − 1) = 125^(x − 2), what is the value of x?",
+        "options": [
+          {
+            "id": "sat-math-039@1:option-1",
+            "text": "5"
+          },
+          {
+            "id": "sat-math-039@1:option-2",
+            "text": "−7"
+          },
+          {
+            "id": "sat-math-039@1:option-3",
+            "text": "7"
+          },
+          {
+            "id": "sat-math-039@1:option-4",
+            "text": "1"
+          }
+        ],
+        "answerOptionId": "sat-math-039@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-039@1:option-2",
+            "rationale": "Subtracting 6 instead of adding 6 when moving −6 across gives 2x−1−6=3x, hence x=−7; the sign changes when a term crosses the equality."
+          },
+          {
+            "optionId": "sat-math-039@1:option-3",
+            "rationale": "Changing −1 to +1 when rearranging gives 2x + 1 = 3x − 6, which leads to x = 7."
+          },
+          {
+            "optionId": "sat-math-039@1:option-4",
+            "rationale": "Failing to distribute 3 to the −2 gives 3(x − 2) = 3x − 2; then 2x − 1 = 3x − 2 leads to x = 1."
+          }
+        ]
+      },
+      "solution": "Rewrite 125 as 5³. Since the bases are equal and greater than 1, set the exponents equal: 2x − 1 = 3(x − 2) = 3x − 6. Solving gives x = 5.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Independent solution and distractor review of all six items; corrected the exponential-equation and conditional-probability rationales, removed equivalent choices, and rechecked the residual distractor. Final pass found no remaining issue."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Second editorial review checked wording, coverage, numerical correctness, distractors, explanations, and originality. This is AI review only; no human editorial or empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-040",
+      "revision": 1,
+      "familyId": "sat-math-040-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "problem-solving-and-data-analysis",
+      "skillId": "conditional-probability-from-two-way-tables",
+      "learningObjectives": [
+        "conditional-probability-from-two-way-tables"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A survey of 80 students found that 30 participate in band, 26 participate in the science club, and 12 participate in both. If a student who participates in band is selected at random, what is the probability that the student also participates in the science club?",
+        "options": [
+          {
+            "id": "sat-math-040@1:option-1",
+            "text": "2/5"
+          },
+          {
+            "id": "sat-math-040@1:option-2",
+            "text": "3/20"
+          },
+          {
+            "id": "sat-math-040@1:option-3",
+            "text": "2/3"
+          },
+          {
+            "id": "sat-math-040@1:option-4",
+            "text": "6/13"
+          }
+        ],
+        "answerOptionId": "sat-math-040@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-040@1:option-2",
+            "rationale": "This divides the 12 students in both groups by all 80 surveyed students instead of conditioning on the 30 band participants."
+          },
+          {
+            "optionId": "sat-math-040@1:option-3",
+            "rationale": "This divides the 12 students in both groups by only the 18 band-only students (30−12), rather than all 30 band participants."
+          },
+          {
+            "optionId": "sat-math-040@1:option-4",
+            "rationale": "This divides the overlap by all 26 science-club participants, conditioning on science-club membership rather than on the selected student being in band."
+          }
+        ]
+      },
+      "solution": "Among the 30 students who participate in band, 12 also participate in the science club. The conditional probability is 12/30 = 2/5.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Independent solution and distractor review of all six items; corrected the exponential-equation and conditional-probability rationales, removed equivalent choices, and rechecked the residual distractor. Final pass found no remaining issue."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Second editorial review checked wording, coverage, numerical correctness, distractors, explanations, and originality. This is AI review only; no human editorial or empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-041",
+      "revision": 1,
+      "familyId": "sat-math-041-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "geometry-and-trigonometry",
+      "skillId": "arc-length-from-central-angle",
+      "learningObjectives": [
+        "arc-length-from-central-angle"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A circle has radius 10 centimeters. What is the length, in centimeters, of the minor arc intercepted by a central angle of 72°?",
+        "options": [
+          {
+            "id": "sat-math-041@1:option-1",
+            "text": "4π"
+          },
+          {
+            "id": "sat-math-041@1:option-2",
+            "text": "2π"
+          },
+          {
+            "id": "sat-math-041@1:option-3",
+            "text": "8π"
+          },
+          {
+            "id": "sat-math-041@1:option-4",
+            "text": "20π"
+          }
+        ],
+        "answerOptionId": "sat-math-041@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-041@1:option-2",
+            "rationale": "This is half the correct arc length; the angle 72° is 1/5, not 1/10, of a full circle."
+          },
+          {
+            "optionId": "sat-math-041@1:option-3",
+            "rationale": "This uses 2/5 of the circumference; 72° is 1/5 of 360°."
+          },
+          {
+            "optionId": "sat-math-041@1:option-4",
+            "rationale": "This is the full circumference and ignores that the arc covers only 72° of 360°."
+          }
+        ]
+      },
+      "solution": "The fraction of the circle is 72/360 = 1/5. The circumference is 2π(10) = 20π centimeters, so the arc length is (1/5)(20π) = 4π centimeters.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Independent solution and distractor review of all six items; corrected the exponential-equation and conditional-probability rationales, removed equivalent choices, and rechecked the residual distractor. Final pass found no remaining issue."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Second editorial review checked wording, coverage, numerical correctness, distractors, explanations, and originality. This is AI review only; no human editorial or empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-042",
+      "revision": 1,
+      "familyId": "sat-math-042-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "geometry-and-trigonometry",
+      "skillId": "trigonometric-ratios-in-right-triangles",
+      "learningObjectives": [
+        "trigonometric-ratios-in-right-triangles"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 70,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "In right triangle ABC, angle C is the right angle, AC = 12, BC = 5, and AB = 13. What is cos(A)?",
+        "options": [
+          {
+            "id": "sat-math-042@1:option-1",
+            "text": "12/13"
+          },
+          {
+            "id": "sat-math-042@1:option-2",
+            "text": "5/13"
+          },
+          {
+            "id": "sat-math-042@1:option-3",
+            "text": "5/12"
+          },
+          {
+            "id": "sat-math-042@1:option-4",
+            "text": "12/5"
+          }
+        ],
+        "answerOptionId": "sat-math-042@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-042@1:option-2",
+            "rationale": "This is sin(A), using the opposite leg BC over hypotenuse AB."
+          },
+          {
+            "optionId": "sat-math-042@1:option-3",
+            "rationale": "This divides the opposite leg by the adjacent leg, which is tan(A), not cos(A)."
+          },
+          {
+            "optionId": "sat-math-042@1:option-4",
+            "rationale": "This reverses the adjacent-leg-to-hypotenuse ratio; cosine is AC/AB, not AB/AC."
+          }
+        ]
+      },
+      "solution": "For angle A, the adjacent leg is AC = 12 and the hypotenuse is AB = 13. Therefore cos(A) = 12/13.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Independent solution and distractor review of all six items; corrected the exponential-equation and conditional-probability rationales, removed equivalent choices, and rechecked the residual distractor. Final pass found no remaining issue."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Second editorial review checked wording, coverage, numerical correctness, distractors, explanations, and originality. This is AI review only; no human editorial or empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-043",
+      "revision": 1,
+      "familyId": "sat-math-043-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "problem-solving-and-data-analysis",
+      "skillId": "interpreting-residuals-in-linear-models",
+      "learningObjectives": [
+        "interpreting-residuals-in-linear-models"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 65,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A linear model predicts that a plant will be 1.8t + 12 centimeters tall after t weeks. At 10 weeks, the plant is actually 34 centimeters tall. What is the residual, defined as actual value minus predicted value?",
+        "options": [
+          {
+            "id": "sat-math-043@1:option-1",
+            "text": "4 centimeters"
+          },
+          {
+            "id": "sat-math-043@1:option-2",
+            "text": "−4 centimeters"
+          },
+          {
+            "id": "sat-math-043@1:option-3",
+            "text": "22 centimeters"
+          },
+          {
+            "id": "sat-math-043@1:option-4",
+            "text": "34 centimeters"
+          }
+        ],
+        "answerOptionId": "sat-math-043@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-043@1:option-2",
+            "rationale": "This subtracts actual from predicted; residual is defined here as actual minus predicted."
+          },
+          {
+            "optionId": "sat-math-043@1:option-3",
+            "rationale": "This subtracts the model intercept from the actual height (34−12=22) but does not subtract the full predicted height of 30 cm."
+          },
+          {
+            "optionId": "sat-math-043@1:option-4",
+            "rationale": "This reports the observed height without subtracting the model's prediction."
+          }
+        ]
+      },
+      "solution": "At t = 10, the model predicts 1.8(10) + 12 = 30 centimeters. The residual is actual minus predicted, 34 − 30 = 4 centimeters.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Independent solution and distractor review of all six items; corrected the exponential-equation and conditional-probability rationales, removed equivalent choices, and rechecked the residual distractor. Final pass found no remaining issue."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Second editorial review checked wording, coverage, numerical correctness, distractors, explanations, and originality. This is AI review only; no human editorial or empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-044",
+      "revision": 1,
+      "familyId": "sat-math-044-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "advanced-math",
+      "skillId": "maximum-value-of-a-quadratic-function",
+      "learningObjectives": [
+        "maximum-value-of-a-quadratic-function"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "challenging"
+      },
+      "estimatedSeconds": 90,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "The height h, in meters, of a model rocket t seconds after launch is given by h(t) = −5t² + 30t + 2. What is the maximum height predicted by the model?",
+        "options": [
+          {
+            "id": "sat-math-044@1:option-1",
+            "text": "47 meters"
+          },
+          {
+            "id": "sat-math-044@1:option-2",
+            "text": "45 meters"
+          },
+          {
+            "id": "sat-math-044@1:option-3",
+            "text": "92 meters"
+          },
+          {
+            "id": "sat-math-044@1:option-4",
+            "text": "2 meters"
+          }
+        ],
+        "answerOptionId": "sat-math-044@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-044@1:option-2",
+            "rationale": "This is the maximum value of −5t² + 30t, omitting the model's initial-height term of 2 meters."
+          },
+          {
+            "optionId": "sat-math-044@1:option-3",
+            "rationale": "This adds the magnitude of the quadratic term at the vertex instead of subtracting it: 2 + 90, rather than 2 + 45."
+          },
+          {
+            "optionId": "sat-math-044@1:option-4",
+            "rationale": "This is the initial height h(0), not the maximum height reached later."
+          }
+        ]
+      },
+      "solution": "The vertex occurs at t = −b/(2a) = −30/(2·−5) = 3 seconds. Then h(3) = −5(9) + 30(3) + 2 = −45 + 90 + 2 = 47 meters, the maximum because the parabola opens downward.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Independent solution and distractor review of all six items; corrected the exponential-equation and conditional-probability rationales, removed equivalent choices, and rechecked the residual distractor. Final pass found no remaining issue."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Second editorial review checked wording, coverage, numerical correctness, distractors, explanations, and originality. This is AI review only; no human editorial or empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    }
+  ],
+  "stimuli": []
+}

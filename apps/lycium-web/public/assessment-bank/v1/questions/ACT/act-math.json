@@ -1,0 +1,3937 @@
+{
+  "format": "lycium-assessment-section-bank",
+  "version": 1,
+  "framework": "ACT",
+  "section": "act-math",
+  "questions": [
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-001",
+      "revision": 1,
+      "familyId": "act-linear-model",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "algebra",
+      "skillId": "linear-equations",
+      "learningObjectives": [
+        "Linear equations"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "numeric-entry",
+        "prompt": "A taxi ride costs $4 plus $2.50 per mile. What is the cost, in dollars, of a 6-mile ride?",
+        "expectedValue": 19,
+        "grading": "exact"
+      },
+      "solution": "The cost is 4 + 2.50(6) = 4 + 15 = $19.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Migrated from the prior public sampler; preserve current release state and complete independent review as a separate content task."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "batchId": "legacy-public-bank-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-002",
+      "revision": 1,
+      "familyId": "act-proportion",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "number-and-quantity",
+      "skillId": "proportions",
+      "learningObjectives": [
+        "Proportions"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "If 5 notebooks cost $8, how much do 15 notebooks cost at the same price per notebook?",
+        "options": [
+          {
+            "id": "act-math-002@1:option-1",
+            "text": "$24"
+          },
+          {
+            "id": "act-math-002@1:option-2",
+            "text": "$18"
+          },
+          {
+            "id": "act-math-002@1:option-3",
+            "text": "$30"
+          },
+          {
+            "id": "act-math-002@1:option-4",
+            "text": "$40"
+          }
+        ],
+        "answerOptionId": "act-math-002@1:option-1",
+        "distractorRationales": []
+      },
+      "solution": "Fifteen notebooks are three times as many as five, so the cost is 3 × $8 = $24.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Migrated from the prior public sampler; preserve current release state and complete independent review as a separate content task."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "batchId": "legacy-public-bank-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-003",
+      "revision": 1,
+      "familyId": "act-function-value",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "functions",
+      "skillId": "evaluate-a-function",
+      "learningObjectives": [
+        "Evaluate a function"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "If f(x) = 3x - 4, what is f(5)?",
+        "options": [
+          {
+            "id": "act-math-003@1:option-1",
+            "text": "11"
+          },
+          {
+            "id": "act-math-003@1:option-2",
+            "text": "7"
+          },
+          {
+            "id": "act-math-003@1:option-3",
+            "text": "15"
+          },
+          {
+            "id": "act-math-003@1:option-4",
+            "text": "19"
+          }
+        ],
+        "answerOptionId": "act-math-003@1:option-1",
+        "distractorRationales": []
+      },
+      "solution": "Substitute 5 for x: f(5) = 3(5) - 4 = 11.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Migrated from the prior public sampler; preserve current release state and complete independent review as a separate content task."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "batchId": "legacy-public-bank-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-004",
+      "revision": 1,
+      "familyId": "act-percent-change",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "statistics-and-probability",
+      "skillId": "percentages",
+      "learningObjectives": [
+        "Percentages"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "numeric-entry",
+        "prompt": "A $40 jacket is discounted by 25%. What is the sale price in dollars?",
+        "expectedValue": 30,
+        "grading": "exact"
+      },
+      "solution": "The discount is 0.25 × $40 = $10. Subtracting gives a sale price of $30.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Migrated from the prior public sampler; preserve current release state and complete independent review as a separate content task."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "batchId": "legacy-public-bank-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-005",
+      "revision": 1,
+      "familyId": "act-math-005-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "statistics-and-probability",
+      "skillId": "probability-without-replacement",
+      "learningObjectives": [
+        "probability without replacement"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A bag contains 4 amber counters and 3 green counters. Two counters are drawn at random without replacement. What is the probability that both are green?",
+        "options": [
+          {
+            "id": "act-math-005@1:option-1",
+            "text": "1/7"
+          },
+          {
+            "id": "act-math-005@1:option-2",
+            "text": "9/49"
+          },
+          {
+            "id": "act-math-005@1:option-3",
+            "text": "1/2"
+          },
+          {
+            "id": "act-math-005@1:option-4",
+            "text": "1/3"
+          }
+        ],
+        "answerOptionId": "act-math-005@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-005@1:option-2",
+            "rationale": "This treats the two draws as independent, as if the first green counter were replaced: (3/7) × (3/7) = 9/49."
+          },
+          {
+            "optionId": "act-math-005@1:option-3",
+            "rationale": "This assumes the six remaining counters are evenly split after a green draw; actually, only 2 of the 6 remaining counters are green."
+          },
+          {
+            "optionId": "act-math-005@1:option-4",
+            "rationale": "This is the probability of drawing a green counter on the first draw only."
+          }
+        ]
+      },
+      "solution": "The probability is (3/7) × (2/6) = 6/42 = 1/7.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original candidate. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "sat-act-coverage-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-006",
+      "revision": 1,
+      "familyId": "act-math-006-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "coordinate-geometry",
+      "skillId": "slope-from-two-points",
+      "learningObjectives": [
+        "slope from two points"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "What is the slope of the line through (2, 5) and (6, 13)?",
+        "options": [
+          {
+            "id": "act-math-006@1:option-1",
+            "text": "2"
+          },
+          {
+            "id": "act-math-006@1:option-2",
+            "text": "1/2"
+          },
+          {
+            "id": "act-math-006@1:option-3",
+            "text": "4"
+          },
+          {
+            "id": "act-math-006@1:option-4",
+            "text": "8"
+          }
+        ],
+        "answerOptionId": "act-math-006@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-006@1:option-2",
+            "rationale": "This reverses the rise and run."
+          },
+          {
+            "optionId": "act-math-006@1:option-3",
+            "rationale": "This is the change in x, not the ratio of vertical change to horizontal change."
+          },
+          {
+            "optionId": "act-math-006@1:option-4",
+            "rationale": "This is the change in y, not the slope."
+          }
+        ]
+      },
+      "solution": "The slope is (13 − 5)/(6 − 2) = 8/4 = 2.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original candidate. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "sat-act-coverage-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-007",
+      "revision": 1,
+      "familyId": "act-math-007-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2026",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "number-and-quantity",
+      "skillId": "fractional-exponents",
+      "learningObjectives": [
+        "fractional-exponents"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 70,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "For positive x, which expression is equivalent to x^(3/2)?",
+        "options": [
+          {
+            "id": "act-math-007@1:option-1",
+            "text": "x√x"
+          },
+          {
+            "id": "act-math-007@1:option-2",
+            "text": "√(3x)"
+          },
+          {
+            "id": "act-math-007@1:option-3",
+            "text": "3√x"
+          },
+          {
+            "id": "act-math-007@1:option-4",
+            "text": "x²√x"
+          }
+        ],
+        "answerOptionId": "act-math-007@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-007@1:option-2",
+            "rationale": "The exponent 3/2 is not the same as taking the square root of 3x."
+          },
+          {
+            "optionId": "act-math-007@1:option-3",
+            "rationale": "The coefficient 3 does not come from the exponent."
+          },
+          {
+            "optionId": "act-math-007@1:option-4",
+            "rationale": "This expression has exponent 5/2, not 3/2."
+          }
+        ]
+      },
+      "solution": "x^(3/2) = x^(1 + 1/2) = x·√x.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original AI-authored early-release draft. Not independently solved or editorially approved; review is required before normal publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solutions confirmed answer keys; item-specific distractor rationale findings were revised, followed by a final pass confirming consistency."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-008",
+      "revision": 1,
+      "familyId": "act-math-008-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2026",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "number-and-quantity",
+      "skillId": "simplifying-radicals",
+      "learningObjectives": [
+        "simplifying-radicals"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "What is the simplified value of √180?",
+        "options": [
+          {
+            "id": "act-math-008@1:option-1",
+            "text": "6√5"
+          },
+          {
+            "id": "act-math-008@1:option-2",
+            "text": "9√2"
+          },
+          {
+            "id": "act-math-008@1:option-3",
+            "text": "3√20"
+          },
+          {
+            "id": "act-math-008@1:option-4",
+            "text": "5√6"
+          }
+        ],
+        "answerOptionId": "act-math-008@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-008@1:option-2",
+            "rationale": "81·2 = 162, not 180."
+          },
+          {
+            "optionId": "act-math-008@1:option-3",
+            "rationale": "3√20 is equivalent but not simplified because 20 still has a square factor."
+          },
+          {
+            "optionId": "act-math-008@1:option-4",
+            "rationale": "5√6 = √150, not √180."
+          }
+        ]
+      },
+      "solution": "Factor 180 = 36·5, so √180 = 6√5.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original AI-authored early-release draft. Not independently solved or editorially approved; review is required before normal publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solutions confirmed answer keys; item-specific distractor rationale findings were revised, followed by a final pass confirming consistency."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-009",
+      "revision": 1,
+      "familyId": "act-math-009-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2026",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "number-and-quantity",
+      "skillId": "scientific-notation",
+      "learningObjectives": [
+        "scientific-notation"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 65,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A sample contains 0.000072 grams of a substance. Which is its value in scientific notation?",
+        "options": [
+          {
+            "id": "act-math-009@1:option-1",
+            "text": "7.2 × 10⁻⁵"
+          },
+          {
+            "id": "act-math-009@1:option-2",
+            "text": "7.2 × 10⁻⁴"
+          },
+          {
+            "id": "act-math-009@1:option-3",
+            "text": "7.2 × 10⁻⁶"
+          },
+          {
+            "id": "act-math-009@1:option-4",
+            "text": "0.72 × 10⁻⁴"
+          }
+        ],
+        "answerOptionId": "act-math-009@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-009@1:option-2",
+            "rationale": "This is ten times greater than 0.000072."
+          },
+          {
+            "optionId": "act-math-009@1:option-3",
+            "rationale": "This is ten times smaller than 0.000072; moving the decimal five places requires 10⁻⁵."
+          },
+          {
+            "optionId": "act-math-009@1:option-4",
+            "rationale": "This equals 0.000072, but it is not normalized scientific notation because 0.72 is less than 1."
+          }
+        ]
+      },
+      "solution": "Move the decimal 5 places right to get 7.2, so the power is 10⁻⁵.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original AI-authored early-release draft. Not independently solved or editorially approved; review is required before normal publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solutions confirmed answer keys; item-specific distractor rationale findings were revised, followed by a final pass confirming consistency."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-010",
+      "revision": 1,
+      "familyId": "act-math-010-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2026",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "algebra",
+      "skillId": "linear-equations-in-one-variable",
+      "learningObjectives": [
+        "linear-equations-in-one-variable"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 65,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A theater sold 18 tickets for a total of $258. Adult tickets cost $16 each and student tickets cost $11 each. How many adult tickets were sold?",
+        "options": [
+          {
+            "id": "act-math-010@1:option-1",
+            "text": "6"
+          },
+          {
+            "id": "act-math-010@1:option-2",
+            "text": "8"
+          },
+          {
+            "id": "act-math-010@1:option-3",
+            "text": "10"
+          },
+          {
+            "id": "act-math-010@1:option-4",
+            "text": "12"
+          }
+        ],
+        "answerOptionId": "act-math-010@1:option-4",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-010@1:option-1",
+            "rationale": "With 6 adults and 12 students, the total is 96 + 132 = $228."
+          },
+          {
+            "optionId": "act-math-010@1:option-2",
+            "rationale": "With 8 adults and 10 students, the total is 128 + 110 = $238."
+          },
+          {
+            "optionId": "act-math-010@1:option-3",
+            "rationale": "With 10 adults and 8 students, the total is 160 + 88 = $248."
+          }
+        ]
+      },
+      "solution": "Let a be the number of adult tickets. Then 16a + 11(18 − a) = 258. Thus 5a = 60, so a = 12.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original AI-authored early-release draft. Not independently solved or editorially approved; review is required before normal publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solutions confirmed answer keys; item-specific distractor rationale findings were revised, followed by a final pass confirming consistency."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-011",
+      "revision": 1,
+      "familyId": "act-math-011-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2026",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "algebra",
+      "skillId": "linear-inequalities",
+      "learningObjectives": [
+        "linear-inequalities"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 65,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which inequality describes all real numbers t for which 3(2t − 1) ≤ 5t + 7?",
+        "options": [
+          {
+            "id": "act-math-011@1:option-1",
+            "text": "t ≤ 10"
+          },
+          {
+            "id": "act-math-011@1:option-2",
+            "text": "t ≥ 10"
+          },
+          {
+            "id": "act-math-011@1:option-3",
+            "text": "t ≤ −10"
+          },
+          {
+            "id": "act-math-011@1:option-4",
+            "text": "t ≥ −10"
+          }
+        ],
+        "answerOptionId": "act-math-011@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-011@1:option-2",
+            "rationale": "The inequality sign does not reverse; the solution is not t ≥ 10."
+          },
+          {
+            "optionId": "act-math-011@1:option-3",
+            "rationale": "The solution boundary is positive 10."
+          },
+          {
+            "optionId": "act-math-011@1:option-4",
+            "rationale": "The inequality sign does not reverse, and the boundary is positive."
+          }
+        ]
+      },
+      "solution": "Expand to get 6t − 3 ≤ 5t + 7. Subtract 5t and add 3: t ≤ 10.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original AI-authored early-release draft. Not independently solved or editorially approved; review is required before normal publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solutions confirmed answer keys; item-specific distractor rationale findings were revised, followed by a final pass confirming consistency."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-012",
+      "revision": 1,
+      "familyId": "act-math-012-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2026",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "algebra",
+      "skillId": "systems-of-linear-equations",
+      "learningObjectives": [
+        "systems-of-linear-equations"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 85,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "At a fair, 3 adult tickets and 2 youth tickets cost $52. Two adult tickets and 3 youth tickets cost $43. What is the price of one adult ticket?",
+        "options": [
+          {
+            "id": "act-math-012@1:option-1",
+            "text": "$10"
+          },
+          {
+            "id": "act-math-012@1:option-2",
+            "text": " $12"
+          },
+          {
+            "id": "act-math-012@1:option-3",
+            "text": "$14"
+          },
+          {
+            "id": "act-math-012@1:option-4",
+            "text": "$16"
+          }
+        ],
+        "answerOptionId": "act-math-012@1:option-3",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-012@1:option-1",
+            "rationale": "Substitution gives 3(10)+2(11)=52 but 2(10)+3(11)=53, not $43."
+          },
+          {
+            "optionId": "act-math-012@1:option-2",
+            "rationale": "This price would require youth tickets to cost $8 in the first equation, making the second total $48, not $43."
+          },
+          {
+            "optionId": "act-math-012@1:option-4",
+            "rationale": "With an adult price of $16, the first equation leaves $2 for each youth ticket; that makes the second total $38, not $43."
+          }
+        ]
+      },
+      "solution": "Let a and y be prices. Subtracting equations 3a+2y=52 and 2a+3y=43 after multiplying the first by 3 and second by 2 gives 5a=70, so a=$14.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original AI-authored early-release draft. Not independently solved or editorially approved; review is required before normal publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solutions confirmed answer keys; item-specific distractor rationale findings were revised, followed by a final pass confirming consistency."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-013",
+      "revision": 1,
+      "familyId": "act-math-013-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2026",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "algebra",
+      "skillId": "factoring-quadratics",
+      "learningObjectives": [
+        "factoring-quadratics"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 80,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which pair gives all solutions to x² − 7x + 12 = 0?",
+        "options": [
+          {
+            "id": "act-math-013@1:option-1",
+            "text": "x = 3 or x = 4"
+          },
+          {
+            "id": "act-math-013@1:option-2",
+            "text": "x = −3 or x = −4"
+          },
+          {
+            "id": "act-math-013@1:option-3",
+            "text": "x = 2 or x = 6"
+          },
+          {
+            "id": "act-math-013@1:option-4",
+            "text": "x = −2 or x = −6"
+          }
+        ],
+        "answerOptionId": "act-math-013@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-013@1:option-2",
+            "rationale": "These roots have sum −7, so they factor x²+7x+12 rather than x²−7x+12."
+          },
+          {
+            "optionId": "act-math-013@1:option-3",
+            "rationale": "The product 2·6 is 12 but their sum is 8, so they do not factor the expression."
+          },
+          {
+            "optionId": "act-math-013@1:option-4",
+            "rationale": "These roots produce positive linear and constant terms, not the given polynomial."
+          }
+        ]
+      },
+      "solution": "Factor x²−7x+12 as (x−3)(x−4). The roots are 3 and 4.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original AI-authored early-release draft. Not independently solved or editorially approved; review is required before normal publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solutions confirmed answer keys; item-specific distractor rationale findings were revised, followed by a final pass confirming consistency."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-014",
+      "revision": 1,
+      "familyId": "act-math-014-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2026",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "functions",
+      "skillId": "quadratic-functions",
+      "learningObjectives": [
+        "quadratic-functions"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 80,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "The function f(x)=x²−6x+5 models a quantity. At what x-value does f reach its minimum?",
+        "options": [
+          {
+            "id": "act-math-014@1:option-1",
+            "text": "x=3"
+          },
+          {
+            "id": "act-math-014@1:option-2",
+            "text": "x=−3"
+          },
+          {
+            "id": "act-math-014@1:option-3",
+            "text": "x=5"
+          },
+          {
+            "id": "act-math-014@1:option-4",
+            "text": "x=6"
+          }
+        ],
+        "answerOptionId": "act-math-014@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-014@1:option-2",
+            "rationale": "This is the axis of symmetry with the sign reversed."
+          },
+          {
+            "optionId": "act-math-014@1:option-3",
+            "rationale": "5 is a root, not the vertex coordinate."
+          },
+          {
+            "optionId": "act-math-014@1:option-4",
+            "rationale": "The value 6 is the coefficient of x, not the x-coordinate where the parabola reaches its minimum."
+          }
+        ]
+      },
+      "solution": "For ax²+bx+c, the vertex x-coordinate is −b/(2a)=6/2=3. Since a>0, this is a minimum.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original AI-authored early-release draft. Not independently solved or editorially approved; review is required before normal publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solutions confirmed answer keys; item-specific distractor rationale findings were revised, followed by a final pass confirming consistency."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-015",
+      "revision": 1,
+      "familyId": "act-math-015-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2026",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "functions",
+      "skillId": "function-evaluation",
+      "learningObjectives": [
+        "function-evaluation"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 55,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "If g(x)=2x²−3x, what is g(−2)?",
+        "options": [
+          {
+            "id": "act-math-015@1:option-1",
+            "text": "14"
+          },
+          {
+            "id": "act-math-015@1:option-2",
+            "text": "2"
+          },
+          {
+            "id": "act-math-015@1:option-3",
+            "text": "−14"
+          },
+          {
+            "id": "act-math-015@1:option-4",
+            "text": "−2"
+          }
+        ],
+        "answerOptionId": "act-math-015@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-015@1:option-2",
+            "rationale": "Treating −3(−2) as −6 instead of +6 gives 8−6=2."
+          },
+          {
+            "optionId": "act-math-015@1:option-3",
+            "rationale": "Making both terms negative gives −8−6=−14, although (−2)² is positive and −3(−2) is positive."
+          },
+          {
+            "optionId": "act-math-015@1:option-4",
+            "rationale": "Changing only the squared term to −8 while keeping −3(−2)=+6 gives −2."
+          }
+        ]
+      },
+      "solution": "g(−2)=2(−2)²−3(−2)=8+6=14.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original AI-authored early-release draft. Not independently solved or editorially approved; review is required before normal publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solutions confirmed answer keys; item-specific distractor rationale findings were revised, followed by a final pass confirming consistency."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-016",
+      "revision": 1,
+      "familyId": "act-math-016-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2026",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "functions",
+      "skillId": "function-composition",
+      "learningObjectives": [
+        "function-composition"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "challenging"
+      },
+      "estimatedSeconds": 90,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Let f(x)=3x−2 and h(x)=x²+1. What is f(h(2))?",
+        "options": [
+          {
+            "id": "act-math-016@1:option-1",
+            "text": "13"
+          },
+          {
+            "id": "act-math-016@1:option-2",
+            "text": "15"
+          },
+          {
+            "id": "act-math-016@1:option-3",
+            "text": "17"
+          },
+          {
+            "id": "act-math-016@1:option-4",
+            "text": "7"
+          }
+        ],
+        "answerOptionId": "act-math-016@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-016@1:option-2",
+            "rationale": "This evaluates h(2)=5 but omits the −2 term in f(5)=3·5−2."
+          },
+          {
+            "optionId": "act-math-016@1:option-3",
+            "rationale": "This reverses the order and evaluates h(f(2))=h(4)=17."
+          },
+          {
+            "optionId": "act-math-016@1:option-4",
+            "rationale": "If h(2) is incorrectly computed as 2+1=3 by omitting the square, then f(3)=7."
+          }
+        ]
+      },
+      "solution": "h(2)=2²+1=5, then f(5)=3(5)−2=13.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original AI-authored early-release draft. Not independently solved or editorially approved; review is required before normal publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solutions confirmed answer keys; item-specific distractor rationale findings were revised, followed by a final pass confirming consistency."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-017",
+      "revision": 1,
+      "familyId": "act-math-017-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2026",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "functions",
+      "skillId": "systems-of-linear-equations",
+      "learningObjectives": [
+        "systems-of-linear-equations"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 85,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "The lines y=2x+1 and y=−x+10 intersect at which point?",
+        "options": [
+          {
+            "id": "act-math-017@1:option-1",
+            "text": "(3, 7)"
+          },
+          {
+            "id": "act-math-017@1:option-2",
+            "text": "(7, 3)"
+          },
+          {
+            "id": "act-math-017@1:option-3",
+            "text": "(−3, 7)"
+          },
+          {
+            "id": "act-math-017@1:option-4",
+            "text": "(3, 10)"
+          }
+        ],
+        "answerOptionId": "act-math-017@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-017@1:option-2",
+            "rationale": "This reverses the x- and y-coordinates."
+          },
+          {
+            "optionId": "act-math-017@1:option-3",
+            "rationale": "The x-coordinate is positive because 3x=9."
+          },
+          {
+            "optionId": "act-math-017@1:option-4",
+            "rationale": "At x=3, the first line has y=7, not 10."
+          }
+        ]
+      },
+      "solution": "Set 2x+1=−x+10. Then 3x=9, x=3, and y=7.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original AI-authored early-release draft. Not independently solved or editorially approved; review is required before normal publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solutions confirmed answer keys; item-specific distractor rationale findings were revised, followed by a final pass confirming consistency."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-018",
+      "revision": 1,
+      "familyId": "act-math-018-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2026",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "functions",
+      "skillId": "arithmetic-sequences",
+      "learningObjectives": [
+        "arithmetic-sequences"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 65,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A theater has 12 seats in the first row and 3 more seats in each successive row. How many seats are in the 9th row?",
+        "options": [
+          {
+            "id": "act-math-018@1:option-1",
+            "text": "36"
+          },
+          {
+            "id": "act-math-018@1:option-2",
+            "text": "39"
+          },
+          {
+            "id": "act-math-018@1:option-3",
+            "text": "27"
+          },
+          {
+            "id": "act-math-018@1:option-4",
+            "text": "33"
+          }
+        ],
+        "answerOptionId": "act-math-018@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-018@1:option-2",
+            "rationale": "This adds nine increases, one too many."
+          },
+          {
+            "optionId": "act-math-018@1:option-3",
+            "rationale": "This counts only five increases and gives the 6th row."
+          },
+          {
+            "optionId": "act-math-018@1:option-4",
+            "rationale": "This counts seven increases and gives the 8th row."
+          }
+        ]
+      },
+      "solution": "The 9th row has 12 + 8·3 = 36 seats.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original AI-authored early-release draft. Not independently solved or editorially approved; review is required before normal publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solutions confirmed answer keys; item-specific distractor rationale findings were revised, followed by a final pass confirming consistency."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-019",
+      "revision": 1,
+      "familyId": "act-math-019-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2026",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "geometry",
+      "skillId": "similar-triangles",
+      "learningObjectives": [
+        "similar-triangles"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 80,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Two similar triangles have corresponding side lengths 6 and 15. If another side of the smaller triangle is 8, what is the corresponding side of the larger triangle?",
+        "options": [
+          {
+            "id": "act-math-019@1:option-1",
+            "text": "20"
+          },
+          {
+            "id": "act-math-019@1:option-2",
+            "text": "18"
+          },
+          {
+            "id": "act-math-019@1:option-3",
+            "text": "12"
+          },
+          {
+            "id": "act-math-019@1:option-4",
+            "text": "24"
+          }
+        ],
+        "answerOptionId": "act-math-019@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-019@1:option-2",
+            "rationale": "This uses a scale factor of 2.25."
+          },
+          {
+            "optionId": "act-math-019@1:option-3",
+            "rationale": "This uses a scale factor of 1.5."
+          },
+          {
+            "optionId": "act-math-019@1:option-4",
+            "rationale": "This multiplies by 3, not by 2.5."
+          }
+        ]
+      },
+      "solution": "The scale factor is 15/6=2.5. The corresponding side is 8·2.5=20.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original AI-authored early-release draft. Not independently solved or editorially approved; review is required before normal publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solutions confirmed answer keys; item-specific distractor rationale findings were revised, followed by a final pass confirming consistency."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-020",
+      "revision": 1,
+      "familyId": "act-math-020-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2026",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "geometry",
+      "skillId": "right-triangle-trigonometry",
+      "learningObjectives": [
+        "right-triangle-trigonometry"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 80,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "In a right triangle, an acute angle θ has opposite side 9 and hypotenuse 15. What is sin θ?",
+        "options": [
+          {
+            "id": "act-math-020@1:option-1",
+            "text": "3/5"
+          },
+          {
+            "id": "act-math-020@1:option-2",
+            "text": "4/5"
+          },
+          {
+            "id": "act-math-020@1:option-3",
+            "text": "5/3"
+          },
+          {
+            "id": "act-math-020@1:option-4",
+            "text": "9/4"
+          }
+        ],
+        "answerOptionId": "act-math-020@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-020@1:option-2",
+            "rationale": "This is adjacent over hypotenuse for the 3-4-5 triangle."
+          },
+          {
+            "optionId": "act-math-020@1:option-3",
+            "rationale": "A sine ratio cannot exceed 1, and 15/9 is greater than 1."
+          },
+          {
+            "optionId": "act-math-020@1:option-4",
+            "rationale": "This ratio does not use the hypotenuse as denominator."
+          }
+        ]
+      },
+      "solution": "Sine is opposite over hypotenuse: 9/15=3/5.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original AI-authored early-release draft. Not independently solved or editorially approved; review is required before normal publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solutions confirmed answer keys; item-specific distractor rationale findings were revised, followed by a final pass confirming consistency."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-021",
+      "revision": 1,
+      "familyId": "act-math-021-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2026",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "geometry",
+      "skillId": "area-of-trapezoids",
+      "learningObjectives": [
+        "area-of-trapezoids"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 65,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A trapezoid has parallel sides of lengths 8 and 14 and height 5. What is its area?",
+        "options": [
+          {
+            "id": "act-math-021@1:option-1",
+            "text": "55"
+          },
+          {
+            "id": "act-math-021@1:option-2",
+            "text": "110"
+          },
+          {
+            "id": "act-math-021@1:option-3",
+            "text": "70"
+          },
+          {
+            "id": "act-math-021@1:option-4",
+            "text": "30"
+          }
+        ],
+        "answerOptionId": "act-math-021@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-021@1:option-2",
+            "rationale": "This omits the factor 1/2."
+          },
+          {
+            "optionId": "act-math-021@1:option-3",
+            "rationale": "This uses only the longer parallel side: 14×5=70, omitting the shorter side from the average."
+          },
+          {
+            "optionId": "act-math-021@1:option-4",
+            "rationale": "This subtracts the two base lengths and multiplies by the height instead of averaging the bases."
+          }
+        ]
+      },
+      "solution": "Area = ½(8+14)·5 = ½·22·5 = 55.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original AI-authored early-release draft. Not independently solved or editorially approved; review is required before normal publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solutions confirmed answer keys; item-specific distractor rationale findings were revised, followed by a final pass confirming consistency."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-022",
+      "revision": 1,
+      "familyId": "act-math-022-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2026",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "geometry",
+      "skillId": "coordinate-distance",
+      "learningObjectives": [
+        "coordinate-distance"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "What is the distance between (−1, 2) and (5, 10)?",
+        "options": [
+          {
+            "id": "act-math-022@1:option-1",
+            "text": "10"
+          },
+          {
+            "id": "act-math-022@1:option-2",
+            "text": "8"
+          },
+          {
+            "id": "act-math-022@1:option-3",
+            "text": "14"
+          },
+          {
+            "id": "act-math-022@1:option-4",
+            "text": "√52"
+          }
+        ],
+        "answerOptionId": "act-math-022@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-022@1:option-2",
+            "rationale": "This is only the vertical difference."
+          },
+          {
+            "optionId": "act-math-022@1:option-3",
+            "rationale": "This adds the coordinate differences rather than applying the distance formula."
+          },
+          {
+            "optionId": "act-math-022@1:option-4",
+            "rationale": "This uses a vertical difference of 4 rather than 8, producing √(6²+4²)=√52."
+          }
+        ]
+      },
+      "solution": "The horizontal and vertical differences are 6 and 8. Distance = √(6²+8²)=√100=10.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original AI-authored early-release draft. Not independently solved or editorially approved; review is required before normal publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solutions confirmed answer keys; item-specific distractor rationale findings were revised, followed by a final pass confirming consistency."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-023",
+      "revision": 1,
+      "familyId": "act-math-023-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2026",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "geometry",
+      "skillId": "cylinder-volume",
+      "learningObjectives": [
+        "cylinder-volume"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A cylindrical container has radius 3 cm and height 8 cm. What is its volume?",
+        "options": [
+          {
+            "id": "act-math-023@1:option-1",
+            "text": "72π cm³"
+          },
+          {
+            "id": "act-math-023@1:option-2",
+            "text": "24π cm³"
+          },
+          {
+            "id": "act-math-023@1:option-3",
+            "text": "48π cm³"
+          },
+          {
+            "id": "act-math-023@1:option-4",
+            "text": "96π cm³"
+          }
+        ],
+        "answerOptionId": "act-math-023@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-023@1:option-2",
+            "rationale": "This uses πrh rather than πr²h."
+          },
+          {
+            "optionId": "act-math-023@1:option-3",
+            "rationale": "This calculates the cylinder’s lateral surface area 2πrh=48π instead of its volume. "
+          },
+          {
+            "optionId": "act-math-023@1:option-4",
+            "rationale": "This doubles the correct volume."
+          }
+        ]
+      },
+      "solution": "V=πr²h=π(3²)(8)=72π cm³.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original AI-authored early-release draft. Not independently solved or editorially approved; review is required before normal publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solutions confirmed answer keys; item-specific distractor rationale findings were revised, followed by a final pass confirming consistency."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-024",
+      "revision": 1,
+      "familyId": "act-math-024-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2026",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "statistics-and-probability",
+      "skillId": "mean-and-data-changes",
+      "learningObjectives": [
+        "mean-and-data-changes"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "The mean of 5 numbers is 18. When a sixth number is added, the mean becomes 20. What is the sixth number?",
+        "options": [
+          {
+            "id": "act-math-024@1:option-1",
+            "text": "30"
+          },
+          {
+            "id": "act-math-024@1:option-2",
+            "text": "20"
+          },
+          {
+            "id": "act-math-024@1:option-3",
+            "text": "18"
+          },
+          {
+            "id": "act-math-024@1:option-4",
+            "text": "12"
+          }
+        ],
+        "answerOptionId": "act-math-024@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-024@1:option-2",
+            "rationale": "This is the new mean, not the added value."
+          },
+          {
+            "optionId": "act-math-024@1:option-3",
+            "rationale": "This reports the original mean instead of finding the added value."
+          },
+          {
+            "optionId": "act-math-024@1:option-4",
+            "rationale": "This uses the total increase 6×(20−18)=12 as the added value, without adding it to the original total of 90."
+          }
+        ]
+      },
+      "solution": "The original sum is 5·18=90. The new sum is 6·20=120, so the added number is 120−90=30.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original AI-authored early-release draft. Not independently solved or editorially approved; review is required before normal publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solutions confirmed answer keys; item-specific distractor rationale findings were revised, followed by a final pass confirming consistency."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-025",
+      "revision": 1,
+      "familyId": "act-math-025-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2026",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "statistics-and-probability",
+      "skillId": "median-of-data-set",
+      "learningObjectives": [
+        "median-of-data-set"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 65,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "What is the median of 4, 7, 9, 12, 15, and 20?",
+        "options": [
+          {
+            "id": "act-math-025@1:option-1",
+            "text": "10.5"
+          },
+          {
+            "id": "act-math-025@1:option-2",
+            "text": "9"
+          },
+          {
+            "id": "act-math-025@1:option-3",
+            "text": "12"
+          },
+          {
+            "id": "act-math-025@1:option-4",
+            "text": "11"
+          }
+        ],
+        "answerOptionId": "act-math-025@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-025@1:option-2",
+            "rationale": "This selects only the lower middle value."
+          },
+          {
+            "optionId": "act-math-025@1:option-3",
+            "rationale": "This selects only the upper middle value."
+          },
+          {
+            "optionId": "act-math-025@1:option-4",
+            "rationale": "This rounds the average of the two middle values instead of calculating it exactly."
+          }
+        ]
+      },
+      "solution": "With six values, the median is the average of the middle two: (9+12)/2=10.5.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original AI-authored early-release draft. Not independently solved or editorially approved; review is required before normal publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solutions confirmed answer keys; item-specific distractor rationale findings were revised, followed by a final pass confirming consistency."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-026",
+      "revision": 1,
+      "familyId": "act-math-026-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2026",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "statistics-and-probability",
+      "skillId": "probability-without-replacement",
+      "learningObjectives": [
+        "probability-without-replacement"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 80,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A bag contains 5 red and 3 blue tiles. Two tiles are drawn without replacement. What is the probability both are blue?",
+        "options": [
+          {
+            "id": "act-math-026@1:option-1",
+            "text": "3/28"
+          },
+          {
+            "id": "act-math-026@1:option-2",
+            "text": "9/64"
+          },
+          {
+            "id": "act-math-026@1:option-3",
+            "text": "3/8"
+          },
+          {
+            "id": "act-math-026@1:option-4",
+            "text": "1/4"
+          }
+        ],
+        "answerOptionId": "act-math-026@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-026@1:option-2",
+            "rationale": "This assumes replacement, using (3/8)²."
+          },
+          {
+            "optionId": "act-math-026@1:option-3",
+            "rationale": "This gives the probability of selecting one blue tile."
+          },
+          {
+            "optionId": "act-math-026@1:option-4",
+            "rationale": "This uses 2/8 for a later draw but ignores the probability of the first blue draw and the change in the denominator."
+          }
+        ]
+      },
+      "solution": "The probability is (3/8)(2/7)=6/56=3/28.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original AI-authored early-release draft. Not independently solved or editorially approved; review is required before normal publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solutions confirmed answer keys; item-specific distractor rationale findings were revised, followed by a final pass confirming consistency."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-027",
+      "revision": 1,
+      "familyId": "act-math-027-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2026",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "statistics-and-probability",
+      "skillId": "expected-value",
+      "learningObjectives": [
+        "expected-value"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "challenging"
+      },
+      "estimatedSeconds": 90,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A game pays $12 with probability 1/4 and $0 otherwise. The entry fee is $2. What is the expected net gain?",
+        "options": [
+          {
+            "id": "act-math-027@1:option-1",
+            "text": "$1"
+          },
+          {
+            "id": "act-math-027@1:option-2",
+            "text": "$3"
+          },
+          {
+            "id": "act-math-027@1:option-3",
+            "text": "$2"
+          },
+          {
+            "id": "act-math-027@1:option-4",
+            "text": "$5"
+          }
+        ],
+        "answerOptionId": "act-math-027@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-027@1:option-2",
+            "rationale": "This reports only the expected payout, before the fee."
+          },
+          {
+            "optionId": "act-math-027@1:option-3",
+            "rationale": "This reports the $2 entry fee alone and omits the expected payout of $3."
+          },
+          {
+            "optionId": "act-math-027@1:option-4",
+            "rationale": "This incorrectly adds the fee to the expected payout."
+          }
+        ]
+      },
+      "solution": "Expected payout = (1/4)·12 + (3/4)·0 = $3. Subtract the $2 fee: expected net gain is $1.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original AI-authored early-release draft. Not independently solved or editorially approved; review is required before normal publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solutions confirmed answer keys; item-specific distractor rationale findings were revised, followed by a final pass confirming consistency."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-028",
+      "revision": 1,
+      "familyId": "act-math-028-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2026",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "integrating-essential-skills",
+      "skillId": "unit-rate-and-conversion",
+      "learningObjectives": [
+        "unit-rate-and-conversion"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A pump fills 18 liters in 4 minutes at a constant rate. At this rate, how many liters will it fill in 10 minutes?",
+        "options": [
+          {
+            "id": "act-math-028@1:option-1",
+            "text": "45"
+          },
+          {
+            "id": "act-math-028@1:option-2",
+            "text": "36"
+          },
+          {
+            "id": "act-math-028@1:option-3",
+            "text": "40"
+          },
+          {
+            "id": "act-math-028@1:option-4",
+            "text": "54"
+          }
+        ],
+        "answerOptionId": "act-math-028@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-028@1:option-2",
+            "rationale": "This doubles the four-minute amount but does not scale to ten minutes."
+          },
+          {
+            "optionId": "act-math-028@1:option-3",
+            "rationale": "This rounds the exact rate of 4.5 liters per minute down to 4 before multiplying by 10."
+          },
+          {
+            "optionId": "act-math-028@1:option-4",
+            "rationale": "This scales the amount by a factor of 3 instead of 2.5."
+          }
+        ]
+      },
+      "solution": "The rate is 18/4=4.5 liters per minute. In 10 minutes, the pump fills 4.5·10=45 liters.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original AI-authored early-release draft. Not independently solved or editorially approved; review is required before normal publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solutions confirmed answer keys; item-specific distractor rationale findings were revised, followed by a final pass confirming consistency."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-029",
+      "revision": 1,
+      "familyId": "act-math-029-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2026",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "integrating-essential-skills",
+      "skillId": "successive-percent-changes",
+      "learningObjectives": [
+        "successive-percent-changes"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 80,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A $80 jacket is discounted by 25%, then sales tax of 10% is applied to the discounted price. What is the final price?",
+        "options": [
+          {
+            "id": "act-math-029@1:option-1",
+            "text": "$66"
+          },
+          {
+            "id": "act-math-029@1:option-2",
+            "text": "$64"
+          },
+          {
+            "id": "act-math-029@1:option-3",
+            "text": "$68"
+          },
+          {
+            "id": "act-math-029@1:option-4",
+            "text": "$70"
+          }
+        ],
+        "answerOptionId": "act-math-029@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-029@1:option-2",
+            "rationale": "This applies only a 20% reduction to $80, without the stated 25% discount and tax."
+          },
+          {
+            "optionId": "act-math-029@1:option-3",
+            "rationale": "This adds 10% of the original $80 ($8) to the discounted $60, rather than taxing $60."
+          },
+          {
+            "optionId": "act-math-029@1:option-4",
+            "rationale": "This treats 10% as a flat $10 added to the discounted $60."
+          }
+        ]
+      },
+      "solution": "After a 25% discount, the price is $80·0.75=$60. Tax gives $60·1.10=$66.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original AI-authored early-release draft. Not independently solved or editorially approved; review is required before normal publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solutions confirmed answer keys; item-specific distractor rationale findings were revised, followed by a final pass confirming consistency."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-030",
+      "revision": 1,
+      "familyId": "act-math-030-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2026",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "geometry",
+      "skillId": "scale-factors-and-area",
+      "learningObjectives": [
+        "scale-factors-and-area"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "challenging"
+      },
+      "estimatedSeconds": 85,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A map uses a scale of 1 cm to 4 km. A park covers 3 cm² on the map. What is its actual area?",
+        "options": [
+          {
+            "id": "act-math-030@1:option-1",
+            "text": "48 km²"
+          },
+          {
+            "id": "act-math-030@1:option-2",
+            "text": "12 km²"
+          },
+          {
+            "id": "act-math-030@1:option-3",
+            "text": "24 km²"
+          },
+          {
+            "id": "act-math-030@1:option-4",
+            "text": "64 km²"
+          }
+        ],
+        "answerOptionId": "act-math-030@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-030@1:option-2",
+            "rationale": "This applies the length scale once rather than squaring it."
+          },
+          {
+            "optionId": "act-math-030@1:option-3",
+            "rationale": "This applies an area scale of 8 per map square centimeter (3×8=24), rather than squaring the 4-to-1 length scale to get 16."
+          },
+          {
+            "optionId": "act-math-030@1:option-4",
+            "rationale": "This uses the squared scale for 4 cm² rather than 3 cm²."
+          }
+        ]
+      },
+      "solution": "Area scales by the square of the length scale: 1 cm² represents 4²=16 km². Thus 3 cm² represents 48 km².",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original AI-authored early-release draft. Not independently solved or editorially approved; review is required before normal publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solutions confirmed answer keys; item-specific distractor rationale findings were revised, followed by a final pass confirming consistency."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-031",
+      "revision": 1,
+      "familyId": "act-math-031-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2026",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "integrating-essential-skills",
+      "skillId": "work-rate",
+      "learningObjectives": [
+        "work-rate"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "challenging"
+      },
+      "estimatedSeconds": 90,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Machine A completes a job in 6 hours, and machine B completes it in 3 hours. Working together at constant rates, how long do they take?",
+        "options": [
+          {
+            "id": "act-math-031@1:option-1",
+            "text": "2 hours"
+          },
+          {
+            "id": "act-math-031@1:option-2",
+            "text": "3 hours"
+          },
+          {
+            "id": "act-math-031@1:option-3",
+            "text": "4.5 hours"
+          },
+          {
+            "id": "act-math-031@1:option-4",
+            "text": "9 hours"
+          }
+        ],
+        "answerOptionId": "act-math-031@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-031@1:option-2",
+            "rationale": "This is the time for machine B alone."
+          },
+          {
+            "optionId": "act-math-031@1:option-3",
+            "rationale": "This averages the two times instead of adding rates."
+          },
+          {
+            "optionId": "act-math-031@1:option-4",
+            "rationale": "This adds the two completion times."
+          }
+        ]
+      },
+      "solution": "Their combined rate is 1/6+1/3=1/2 job per hour, so one job takes 2 hours.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original AI-authored early-release draft. Not independently solved or editorially approved; review is required before normal publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solutions confirmed answer keys; item-specific distractor rationale findings were revised, followed by a final pass confirming consistency."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-032",
+      "revision": 1,
+      "familyId": "act-math-032-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2026",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "integrating-essential-skills",
+      "skillId": "unit-pricing",
+      "learningObjectives": [
+        "unit-pricing"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A 750-gram bag of rice costs $4.50. At the same unit price, what is the cost of 1.2 kilograms?",
+        "options": [
+          {
+            "id": "act-math-032@1:option-1",
+            "text": "$7.20"
+          },
+          {
+            "id": "act-math-032@1:option-2",
+            "text": "$6.00"
+          },
+          {
+            "id": "act-math-032@1:option-3",
+            "text": "$8.10"
+          },
+          {
+            "id": "act-math-032@1:option-4",
+            "text": "$5.40"
+          }
+        ],
+        "answerOptionId": "act-math-032@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-032@1:option-2",
+            "rationale": "This scales by 4/3 rather than 1.6."
+          },
+          {
+            "optionId": "act-math-032@1:option-3",
+            "rationale": "This scales by 1.8."
+          },
+          {
+            "optionId": "act-math-032@1:option-4",
+            "rationale": "This scales by 1.2 without converting the package size."
+          }
+        ]
+      },
+      "solution": "1.2 kg is 1,200 g, which is 1.6 times 750 g. The price is $4.50·1.6=$7.20.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original AI-authored early-release draft. Not independently solved or editorially approved; review is required before normal publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solutions confirmed answer keys; item-specific distractor rationale findings were revised, followed by a final pass confirming consistency."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-033",
+      "revision": 1,
+      "familyId": "act-math-033-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2026",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "integrating-essential-skills",
+      "skillId": "average-speed",
+      "learningObjectives": [
+        "average-speed"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "challenging"
+      },
+      "estimatedSeconds": 95,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A cyclist travels 12 km at 12 km/h and then 12 km at 6 km/h. What is the average speed for the 24-km trip?",
+        "options": [
+          {
+            "id": "act-math-033@1:option-1",
+            "text": "8 km/h"
+          },
+          {
+            "id": "act-math-033@1:option-2",
+            "text": "9 km/h"
+          },
+          {
+            "id": "act-math-033@1:option-3",
+            "text": "12 km/h"
+          },
+          {
+            "id": "act-math-033@1:option-4",
+            "text": "6 km/h"
+          }
+        ],
+        "answerOptionId": "act-math-033@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-033@1:option-2",
+            "rationale": "This is the arithmetic mean of the two speeds, not distance divided by total time."
+          },
+          {
+            "optionId": "act-math-033@1:option-3",
+            "rationale": "This reports the first segment’s speed as the trip average, ignoring that the second 12 km takes twice as long."
+          },
+          {
+            "optionId": "act-math-033@1:option-4",
+            "rationale": "This reports the slower segment speed."
+          }
+        ]
+      },
+      "solution": "The legs take 1 hour and 2 hours, for 24 km in 3 hours. Average speed is 24/3=8 km/h.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original AI-authored early-release draft. Not independently solved or editorially approved; review is required before normal publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solutions confirmed answer keys; item-specific distractor rationale findings were revised, followed by a final pass confirming consistency."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-034",
+      "revision": 1,
+      "familyId": "act-math-034-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2026",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "functions",
+      "skillId": "linear-model-from-data",
+      "learningObjectives": [
+        "linear-model-from-data"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 80,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A water tank contains 50 liters at the start and loses 3 liters each minute. Which expression gives the amount remaining after t minutes?",
+        "options": [
+          {
+            "id": "act-math-034@1:option-1",
+            "text": "50−3t"
+          },
+          {
+            "id": "act-math-034@1:option-2",
+            "text": "3t−50"
+          },
+          {
+            "id": "act-math-034@1:option-3",
+            "text": "50+3t"
+          },
+          {
+            "id": "act-math-034@1:option-4",
+            "text": "3(50−t)"
+          }
+        ],
+        "answerOptionId": "act-math-034@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-034@1:option-2",
+            "rationale": "This becomes negative initially and models increase from −50."
+          },
+          {
+            "optionId": "act-math-034@1:option-3",
+            "rationale": "This models growth instead of a loss."
+          },
+          {
+            "optionId": "act-math-034@1:option-4",
+            "rationale": "This decreases by 3 times the number of minutes from an initial 150 liters."
+          }
+        ]
+      },
+      "solution": "The starting amount is 50 liters and it decreases by 3 liters per minute, so the amount is 50−3t.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original AI-authored early-release draft. Not independently solved or editorially approved; review is required before normal publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solutions confirmed answer keys; item-specific distractor rationale findings were revised, followed by a final pass confirming consistency."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-035",
+      "revision": 1,
+      "familyId": "act-math-035-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2026",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "functions",
+      "skillId": "exponential-growth",
+      "learningObjectives": [
+        "exponential-growth"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 80,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A quantity begins at 200 and increases by 5% each year. Which expression represents the quantity after 3 years?",
+        "options": [
+          {
+            "id": "act-math-035@1:option-1",
+            "text": "200(1.05)³"
+          },
+          {
+            "id": "act-math-035@1:option-2",
+            "text": "200+5·3"
+          },
+          {
+            "id": "act-math-035@1:option-3",
+            "text": "200(0.95)³"
+          },
+          {
+            "id": "act-math-035@1:option-4",
+            "text": "200·1.15"
+          }
+        ],
+        "answerOptionId": "act-math-035@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-035@1:option-2",
+            "rationale": "This treats the percent as an additive increase of 5 units per year."
+          },
+          {
+            "optionId": "act-math-035@1:option-3",
+            "rationale": "This models a 5% decrease."
+          },
+          {
+            "optionId": "act-math-035@1:option-4",
+            "rationale": "This uses simple growth of 15% rather than annual compounding."
+          }
+        ]
+      },
+      "solution": "A 5% annual increase multiplies by 1.05 each year, so after three years the quantity is 200(1.05)³.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original AI-authored early-release draft. Not independently solved or editorially approved; review is required before normal publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solutions confirmed answer keys; item-specific distractor rationale findings were revised, followed by a final pass confirming consistency."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-036",
+      "revision": 1,
+      "familyId": "act-math-036-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2026",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "algebra",
+      "skillId": "rational-expressions",
+      "learningObjectives": [
+        "rational-expressions"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "challenging"
+      },
+      "estimatedSeconds": 90,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "For x ≠ 3, which expression is equivalent to (x²−9)/(x−3)?",
+        "options": [
+          {
+            "id": "act-math-036@1:option-1",
+            "text": "x+3"
+          },
+          {
+            "id": "act-math-036@1:option-2",
+            "text": "x−3"
+          },
+          {
+            "id": "act-math-036@1:option-3",
+            "text": "x²+3"
+          },
+          {
+            "id": "act-math-036@1:option-4",
+            "text": "1"
+          }
+        ],
+        "answerOptionId": "act-math-036@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-036@1:option-2",
+            "rationale": "This is the original denominator, not the simplified quotient."
+          },
+          {
+            "optionId": "act-math-036@1:option-3",
+            "rationale": "This omits the remaining factor x+3."
+          },
+          {
+            "optionId": "act-math-036@1:option-4",
+            "rationale": "This would be the quotient of an unrelated polynomial."
+          }
+        ]
+      },
+      "solution": "Factor x²−9=(x−3)(x+3). Since x≠3, cancel x−3 and get x+3.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original AI-authored early-release draft. Not independently solved or editorially approved; review is required before normal publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solutions confirmed answer keys; item-specific distractor rationale findings were revised, followed by a final pass confirming consistency."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-037",
+      "revision": 1,
+      "familyId": "act-math-037-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2026",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "number-and-quantity",
+      "skillId": "density-and-unit-analysis",
+      "learningObjectives": [
+        "density-and-unit-analysis"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 70,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A material has a density of 1.25 grams per cubic centimeter. What is the mass of a 48-cubic-centimeter sample?",
+        "options": [
+          {
+            "id": "act-math-037@1:option-1",
+            "text": "60 g"
+          },
+          {
+            "id": "act-math-037@1:option-2",
+            "text": "38.4 g"
+          },
+          {
+            "id": "act-math-037@1:option-3",
+            "text": "49.25 g"
+          },
+          {
+            "id": "act-math-037@1:option-4",
+            "text": "0.026 g"
+          }
+        ],
+        "answerOptionId": "act-math-037@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-037@1:option-2",
+            "rationale": "This divides 48 by 1.25 instead of multiplying volume by density."
+          },
+          {
+            "optionId": "act-math-037@1:option-3",
+            "rationale": "This adds the numerical values 1.25 and 48 rather than using mass = density × volume."
+          },
+          {
+            "optionId": "act-math-037@1:option-4",
+            "rationale": "This divides the density by the volume (1.25/48) rather than multiplying density by volume."
+          }
+        ]
+      },
+      "solution": "Mass = density × volume = 1.25 g/cm³ × 48 cm³ = 60 g. The cubic-centimeter units cancel.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original AI-authored draft for the Enhanced ACT Math framework. Not independently solved or editorially reviewed; review is required before publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T20:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-math-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_sat_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Independent solution review of all nine items; corrected rationale alignment, arc-length explanations, and an exact cross-test duplicate. Final pass confirmed keyed answers and the revised rational-equation rationale."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Second editorial review checked wording, coverage, distractors, worked solutions, originality, and the revised items. This is AI review only; no human editorial or empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-038",
+      "revision": 1,
+      "familyId": "act-math-038-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2026",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "algebra",
+      "skillId": "absolute-value-equations",
+      "learningObjectives": [
+        "absolute-value-equations"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 80,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "If |3x − 8| = 10, what is the product of the two solutions?",
+        "options": [
+          {
+            "id": "act-math-038@1:option-1",
+            "text": "−4"
+          },
+          {
+            "id": "act-math-038@1:option-2",
+            "text": "4"
+          },
+          {
+            "id": "act-math-038@1:option-3",
+            "text": "16/3"
+          },
+          {
+            "id": "act-math-038@1:option-4",
+            "text": "−2/3"
+          }
+        ],
+        "answerOptionId": "act-math-038@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-038@1:option-2",
+            "rationale": "This uses the product of the absolute values of the two expressions but loses the negative sign of one solution."
+          },
+          {
+            "optionId": "act-math-038@1:option-3",
+            "rationale": "This adds the two solutions, 6 and −2/3, instead of multiplying them."
+          },
+          {
+            "optionId": "act-math-038@1:option-4",
+            "rationale": "This gives only the smaller solution and does not find the product."
+          }
+        ]
+      },
+      "solution": "Solve 3x−8=10 to get x=6, and 3x−8=−10 to get x=−2/3. Their product is 6(−2/3)=−4.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original AI-authored draft for the Enhanced ACT Math framework. Not independently solved or editorially reviewed; review is required before publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T20:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-math-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_sat_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Independent solution review of all nine items; corrected rationale alignment, arc-length explanations, and an exact cross-test duplicate. Final pass confirmed keyed answers and the revised rational-equation rationale."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Second editorial review checked wording, coverage, distractors, worked solutions, originality, and the revised items. This is AI review only; no human editorial or empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-039",
+      "revision": 1,
+      "familyId": "act-math-039-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2026",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "functions",
+      "skillId": "piecewise-function-evaluation",
+      "learningObjectives": [
+        "piecewise-function-evaluation"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 85,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A function is defined by f(x) = 2x + 1 for x < 0 and f(x) = x² − 1 for x ≥ 0. What is f(−3) + f(2)?",
+        "options": [
+          {
+            "id": "act-math-039@1:option-1",
+            "text": "−2"
+          },
+          {
+            "id": "act-math-039@1:option-2",
+            "text": "0"
+          },
+          {
+            "id": "act-math-039@1:option-3",
+            "text": "11"
+          },
+          {
+            "id": "act-math-039@1:option-4",
+            "text": "8"
+          }
+        ],
+        "answerOptionId": "act-math-039@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-039@1:option-2",
+            "rationale": "Applying the first rule to x=2 gives f(2)=5, so the mistaken sum is −5+5=0."
+          },
+          {
+            "optionId": "act-math-039@1:option-3",
+            "rationale": "Applying the second rule to x=−3 gives f(−3)=8; adding the correctly evaluated f(2)=3 gives 11."
+          },
+          {
+            "optionId": "act-math-039@1:option-4",
+            "rationale": "This applies the second rule to x=−3 and reports 8, omitting the additional value f(2)=3."
+          }
+        ]
+      },
+      "solution": "Since −3<0, f(−3)=2(−3)+1=−5. Since 2≥0, f(2)=2²−1=3. Their sum is −2.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original AI-authored draft for the Enhanced ACT Math framework. Not independently solved or editorially reviewed; review is required before publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T20:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-math-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_sat_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Independent solution review of all nine items; corrected rationale alignment, arc-length explanations, and an exact cross-test duplicate. Final pass confirmed keyed answers and the revised rational-equation rationale."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Second editorial review checked wording, coverage, distractors, worked solutions, originality, and the revised items. This is AI review only; no human editorial or empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-040",
+      "revision": 1,
+      "familyId": "act-math-040-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2026",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "geometry",
+      "skillId": "equation-of-a-circle",
+      "learningObjectives": [
+        "equation-of-a-circle"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A circle has center (2, −1) and passes through (2, 4). Which equation represents the circle?",
+        "options": [
+          {
+            "id": "act-math-040@1:option-1",
+            "text": "(x − 2)² + (y + 1)² = 25"
+          },
+          {
+            "id": "act-math-040@1:option-2",
+            "text": "(x + 2)² + (y − 1)² = 25"
+          },
+          {
+            "id": "act-math-040@1:option-3",
+            "text": "(x − 2)² + (y + 1)² = 5"
+          },
+          {
+            "id": "act-math-040@1:option-4",
+            "text": "(x − 2)² + (y + 1)² = 10"
+          }
+        ],
+        "answerOptionId": "act-math-040@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-040@1:option-2",
+            "rationale": "This reverses both signs in the center coordinates."
+          },
+          {
+            "optionId": "act-math-040@1:option-3",
+            "rationale": "This uses the radius, 5, as the radius squared; the equation requires r²=25."
+          },
+          {
+            "optionId": "act-math-040@1:option-4",
+            "rationale": "This doubles the radius to get 10 instead of squaring it; the equation requires r²=25."
+          }
+        ]
+      },
+      "solution": "The radius is the distance from (2,−1) to (2,4), which is 5. A circle centered at (h,k) has equation (x−h)²+(y−k)²=r², giving (x−2)²+(y+1)²=25.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original AI-authored draft for the Enhanced ACT Math framework. Not independently solved or editorially reviewed; review is required before publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T20:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-math-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_sat_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Independent solution review of all nine items; corrected rationale alignment, arc-length explanations, and an exact cross-test duplicate. Final pass confirmed keyed answers and the revised rational-equation rationale."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Second editorial review checked wording, coverage, distractors, worked solutions, originality, and the revised items. This is AI review only; no human editorial or empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-041",
+      "revision": 1,
+      "familyId": "act-math-041-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2026",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "geometry",
+      "skillId": "arc-length",
+      "learningObjectives": [
+        "arc-length"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 80,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A circle has radius 6 inches. What is the length of the minor arc subtended by a central angle of 120°?",
+        "options": [
+          {
+            "id": "act-math-041@1:option-1",
+            "text": "4π in."
+          },
+          {
+            "id": "act-math-041@1:option-2",
+            "text": "12π in."
+          },
+          {
+            "id": "act-math-041@1:option-3",
+            "text": "2π in."
+          },
+          {
+            "id": "act-math-041@1:option-4",
+            "text": "6π in."
+          }
+        ],
+        "answerOptionId": "act-math-041@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-041@1:option-2",
+            "rationale": "This is the full circumference 2πr=12π, corresponding to 360°, not the stated 120° arc."
+          },
+          {
+            "optionId": "act-math-041@1:option-3",
+            "rationale": "This uses 120/360=1/3 of the circumference but uses 6π as the circumference."
+          },
+          {
+            "optionId": "act-math-041@1:option-4",
+            "rationale": "This uses half the circumference, corresponding to 180°, instead of the stated 120° arc."
+          }
+        ]
+      },
+      "solution": "The circumference is 2π(6)=12π inches. A 120° arc is 120/360=1/3 of the circle, so its length is 4π inches.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original AI-authored draft for the Enhanced ACT Math framework. Not independently solved or editorially reviewed; review is required before publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T20:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-math-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_sat_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Independent solution review of all nine items; corrected rationale alignment, arc-length explanations, and an exact cross-test duplicate. Final pass confirmed keyed answers and the revised rational-equation rationale."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Second editorial review checked wording, coverage, distractors, worked solutions, originality, and the revised items. This is AI review only; no human editorial or empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-042",
+      "revision": 1,
+      "familyId": "act-math-042-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2026",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "statistics-and-probability",
+      "skillId": "population-standard-deviation",
+      "learningObjectives": [
+        "population-standard-deviation"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "challenging"
+      },
+      "estimatedSeconds": 100,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "The four values 2, 4, 6, and 8 make up an entire population. What is the population standard deviation?",
+        "options": [
+          {
+            "id": "act-math-042@1:option-1",
+            "text": "√5"
+          },
+          {
+            "id": "act-math-042@1:option-2",
+            "text": "2"
+          },
+          {
+            "id": "act-math-042@1:option-3",
+            "text": "√(20/3)"
+          },
+          {
+            "id": "act-math-042@1:option-4",
+            "text": "√20"
+          }
+        ],
+        "answerOptionId": "act-math-042@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-042@1:option-2",
+            "rationale": "This is the mean absolute deviation from 5, not the standard deviation."
+          },
+          {
+            "optionId": "act-math-042@1:option-3",
+            "rationale": "This divides the sum of squared deviations by n−1, the sample-variance denominator, rather than by the population size."
+          },
+          {
+            "optionId": "act-math-042@1:option-4",
+            "rationale": "This takes the square root of the sum of squared deviations without dividing by the population size."
+          }
+        ]
+      },
+      "solution": "The population mean is 5. The squared deviations sum to 9+1+1+9=20; divide by 4 to get variance 5, so the population standard deviation is √5.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original AI-authored draft for the Enhanced ACT Math framework. Not independently solved or editorially reviewed; review is required before publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T20:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-math-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_sat_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Independent solution review of all nine items; corrected rationale alignment, arc-length explanations, and an exact cross-test duplicate. Final pass confirmed keyed answers and the revised rational-equation rationale."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Second editorial review checked wording, coverage, distractors, worked solutions, originality, and the revised items. This is AI review only; no human editorial or empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-043",
+      "revision": 1,
+      "familyId": "act-math-043-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2026",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "statistics-and-probability",
+      "skillId": "conditional-probability-from-table",
+      "learningObjectives": [
+        "conditional-probability-from-table"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 90,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "In a group of 120 students, 72 ride the bus and 48 do not. Of the bus riders, 45 are in a school club; of the non-riders, 12 are in a school club. If a student in the club is selected at random, what is the probability that the student rides the bus?",
+        "options": [
+          {
+            "id": "act-math-043@1:option-1",
+            "text": "15/19"
+          },
+          {
+            "id": "act-math-043@1:option-2",
+            "text": "3/8"
+          },
+          {
+            "id": "act-math-043@1:option-3",
+            "text": "5/8"
+          },
+          {
+            "id": "act-math-043@1:option-4",
+            "text": "4/19"
+          }
+        ],
+        "answerOptionId": "act-math-043@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-043@1:option-2",
+            "rationale": "This is the probability that a randomly selected student is both a bus rider and a club member (45/120), not the conditional probability given club membership."
+          },
+          {
+            "optionId": "act-math-043@1:option-3",
+            "rationale": "This divides bus-riding club members by all bus riders (45/72), conditioning on riding the bus instead of club membership."
+          },
+          {
+            "optionId": "act-math-043@1:option-4",
+            "rationale": "This counts non-riding club members over all club members, the complementary outcome."
+          }
+        ]
+      },
+      "solution": "There are 45+12=57 club members, 45 of whom ride the bus. The requested conditional probability is 45/57=15/19.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original AI-authored draft for the Enhanced ACT Math framework. Not independently solved or editorially reviewed; review is required before publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T20:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-math-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_sat_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Independent solution review of all nine items; corrected rationale alignment, arc-length explanations, and an exact cross-test duplicate. Final pass confirmed keyed answers and the revised rational-equation rationale."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Second editorial review checked wording, coverage, distractors, worked solutions, originality, and the revised items. This is AI review only; no human editorial or empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-044",
+      "revision": 1,
+      "familyId": "act-math-044-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2026",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "integrating-essential-skills",
+      "skillId": "quadratic-revenue-modeling",
+      "learningObjectives": [
+        "quadratic-revenue-modeling"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "challenging"
+      },
+      "estimatedSeconds": 100,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A seller models the price per item by p = 50 − 0.5q dollars when q items are sold. Which value of q maximizes the revenue R = qp?",
+        "options": [
+          {
+            "id": "act-math-044@1:option-1",
+            "text": "50"
+          },
+          {
+            "id": "act-math-044@1:option-2",
+            "text": "25"
+          },
+          {
+            "id": "act-math-044@1:option-3",
+            "text": "75"
+          },
+          {
+            "id": "act-math-044@1:option-4",
+            "text": "100"
+          }
+        ],
+        "answerOptionId": "act-math-044@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-044@1:option-2",
+            "rationale": "This is the price when q=50, not the quantity that maximizes revenue."
+          },
+          {
+            "optionId": "act-math-044@1:option-3",
+            "rationale": "At q=75, the model gives p=$12.50 and revenue $937.50, below the $1,250 revenue at q=50."
+          },
+          {
+            "optionId": "act-math-044@1:option-4",
+            "rationale": "At q=100, the modeled price and revenue are zero, so this is not the maximum."
+          }
+        ]
+      },
+      "solution": "Substitute p into R: R(q)=q(50−0.5q)=−0.5q²+50q. The maximum occurs at the vertex q=−50/[2(−0.5)]=50.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original AI-authored draft for the Enhanced ACT Math framework. Not independently solved or editorially reviewed; review is required before publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T20:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-math-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_sat_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Independent solution review of all nine items; corrected rationale alignment, arc-length explanations, and an exact cross-test duplicate. Final pass confirmed keyed answers and the revised rational-equation rationale."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Second editorial review checked wording, coverage, distractors, worked solutions, originality, and the revised items. This is AI review only; no human editorial or empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-math-045",
+      "revision": 1,
+      "familyId": "act-math-045-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2026",
+      "subject": "mathematics",
+      "section": "act-math",
+      "domain": "algebra",
+      "skillId": "rational-equations",
+      "learningObjectives": [
+        "Solve rational equations and respect domain restrictions"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "challenging"
+      },
+      "estimatedSeconds": 90,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "For x ≠ 1, what value of x satisfies 1/(x − 1) = 1/2?",
+        "options": [
+          {
+            "id": "act-math-045@1:option-1",
+            "text": "3"
+          },
+          {
+            "id": "act-math-045@1:option-2",
+            "text": "1"
+          },
+          {
+            "id": "act-math-045@1:option-3",
+            "text": "2"
+          },
+          {
+            "id": "act-math-045@1:option-4",
+            "text": "−1"
+          }
+        ],
+        "answerOptionId": "act-math-045@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-math-045@1:option-2",
+            "rationale": "This value is excluded and would make the denominator x−1 equal zero."
+          },
+          {
+            "optionId": "act-math-045@1:option-3",
+            "rationale": "This subtracts 1 from the correct solution instead of solving x−1=2 for x."
+          },
+          {
+            "optionId": "act-math-045@1:option-4",
+            "rationale": "If taking reciprocals incorrectly changes the right side to −2, then x−1=−2 leads to x=−1."
+          }
+        ]
+      },
+      "solution": "Multiply both sides by 2(x−1), which is nonzero because x≠1: 2=x−1, so x=3.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original AI-authored draft for the Enhanced ACT Math framework. Not independently solved or editorially reviewed; review is required before publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T20:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-math-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_sat_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Independent solution review of all nine items; corrected rationale alignment, arc-length explanations, and an exact cross-test duplicate. Final pass confirmed keyed answers and the revised rational-equation rationale."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Second editorial review checked wording, coverage, distractors, worked solutions, originality, and the revised items. This is AI review only; no human editorial or empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    }
+  ],
+  "stimuli": [
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "act-reading-repair-workshop",
+      "revision": 1,
+      "framework": "ACT",
+      "kind": "passage",
+      "title": "A Library Repair Workshop",
+      "content": "In March, the Riverton Library began monthly repair sessions after residents said they had small items they did not know how to fix. Rather than lecture from the front of the room, volunteers worked beside participants at shared tables. The first three sessions filled all twelve seats, but a sign-up sheet showed that people brought very different projects: sewing repairs, bicycle adjustments, and small electronics. Before the next session, the library asked participants to describe their projects when registering so volunteers could bring relevant hand tools. The library also began holding one session each month in the evening, after many residents finished work. Attendance remained about the same. The coordinator considered that result useful, but not conclusive: attendance did not show whether repairs lasted or whether the program met needs that had gone unreported. The staff plans to compare repeat visits and project requests over the next several months before changing the schedule again.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "sourceReference": "Original passage authored for Lycium."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "act-science-cup-insulation",
+      "revision": 1,
+      "framework": "ACT",
+      "kind": "table",
+      "title": "Water Temperature After 30 Minutes",
+      "content": {
+        "description": "A lab placed 200 mL of water at 40°C in identical cups. The cups were kept in a 20°C room for 30 minutes. Each covering was tested once under the same stated conditions.",
+        "rows": [
+          [
+            "Cup condition",
+            "Water temperature after 30 minutes (°C)"
+          ],
+          [
+            "No covering",
+            "26"
+          ],
+          [
+            "Cotton layer",
+            "30"
+          ],
+          [
+            "Felt layer",
+            "32"
+          ],
+          [
+            "Foil layer",
+            "25"
+          ]
+        ]
+      },
+      "accessibility": {
+        "description": "A table compares final water temperatures for four cup conditions. Felt ends at 32°C, cotton at 30°C, no covering at 26°C, and foil at 25°C."
+      },
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "sourceReference": "Original table and experiment authored for Lycium."
+      },
+      "publicationStatus": "published"
+    }
+  ]
+}

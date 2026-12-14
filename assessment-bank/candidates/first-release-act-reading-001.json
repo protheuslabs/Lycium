@@ -1,0 +1,2742 @@
+{
+  "format": "lycium-assessment-question-batch",
+  "version": 1,
+  "batchId": "first-release-act-reading-001",
+  "createdAt": "2026-12-13T00:00:00.000Z",
+  "questions": [
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-read-008",
+      "revision": 1,
+      "familyId": "act-read-008-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "reading",
+      "section": "reading",
+      "domain": "key-ideas-and-details",
+      "skillId": "central-idea",
+      "learningObjectives": [
+        "central idea"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "act-reading-night-archive",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which statement best expresses the central idea of the passage?",
+        "options": [
+          {
+            "id": "act-read-008@1:option-1",
+            "text": "A neighborhood archive can preserve community history by combining material evidence with residents’ accounts."
+          },
+          {
+            "id": "act-read-008@1:option-2",
+            "text": "A city should retain every public building that has served more than one generation."
+          },
+          {
+            "id": "act-read-008@1:option-3",
+            "text": "Handwritten records are reliable only when their authors can be identified."
+          },
+          {
+            "id": "act-read-008@1:option-4",
+            "text": "Photographs are generally more useful than architectural plans."
+          }
+        ],
+        "answerOptionId": "act-read-008@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-read-008@1:option-2",
+            "rationale": "The passage describes one preservation effort, not a rule to keep every building."
+          },
+          {
+            "optionId": "act-read-008@1:option-3",
+            "rationale": "Some names remain unidentified, so the passage does not claim records need known authors."
+          },
+          {
+            "optionId": "act-read-008@1:option-4",
+            "rationale": "Photographs are one part of the project, not a general replacement for plans."
+          }
+        ]
+      },
+      "solution": "Solis preserves the tile, its location in photographs, and residents’ recollections, while acknowledging the gaps in the record.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original early-release item authored for Lycium. Requires independent solution and editorial review before it can count as reviewed content."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-reading-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys against original stimuli and passage relationships; act-read-035 revised to a distinct paired-passage comparison item and rechecked."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked stimulus organization, question grouping, answer support, and the repaired paired-passage item. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-read-009",
+      "revision": 1,
+      "familyId": "act-read-009-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "reading",
+      "section": "reading",
+      "domain": "key-ideas-and-details",
+      "skillId": "supporting-details",
+      "learningObjectives": [
+        "supporting details"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "act-reading-night-archive",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Why did Solis invite former instructors to examine the earliest signatures?",
+        "options": [
+          {
+            "id": "act-read-009@1:option-1",
+            "text": "To learn who had used the bathhouse and what its programs meant to them."
+          },
+          {
+            "id": "act-read-009@1:option-2",
+            "text": "To verify that the tile had been included in the official architectural plan."
+          },
+          {
+            "id": "act-read-009@1:option-3",
+            "text": "To determine which names should be removed before the tile was moved."
+          },
+          {
+            "id": "act-read-009@1:option-4",
+            "text": "To identify the person who first designed the bathhouse."
+          }
+        ],
+        "answerOptionId": "act-read-009@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-read-009@1:option-2",
+            "rationale": "The plan had omitted the tile; the instructors were asked about the names, not the plan."
+          },
+          {
+            "optionId": "act-read-009@1:option-3",
+            "rationale": "The passage describes identifying names and preserving the tile, not removing signatures."
+          },
+          {
+            "optionId": "act-read-009@1:option-4",
+            "rationale": "No architect or designer is discussed."
+          }
+        ]
+      },
+      "solution": "Their recollections helped identify people and showed that evening classes served workers who could not attend during the day.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original early-release item authored for Lycium. Requires independent solution and editorial review before it can count as reviewed content."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-reading-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys against original stimuli and passage relationships; act-read-035 revised to a distinct paired-passage comparison item and rechecked."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked stimulus organization, question grouping, answer support, and the repaired paired-passage item. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-read-010",
+      "revision": 1,
+      "familyId": "act-read-010-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "reading",
+      "section": "reading",
+      "domain": "craft-and-structure",
+      "skillId": "author-purpose",
+      "learningObjectives": [
+        "author purpose"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "act-reading-night-archive",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "The author mentions the tile’s absence from the architectural plan primarily to show that",
+        "options": [
+          {
+            "id": "act-read-010@1:option-1",
+            "text": "the feature valued by residents was not recognized in the building’s official record."
+          },
+          {
+            "id": "act-read-010@1:option-2",
+            "text": "the city had already decided to preserve the bathhouse unchanged."
+          },
+          {
+            "id": "act-read-010@1:option-3",
+            "text": "the tile was too damaged to be photographed before construction."
+          },
+          {
+            "id": "act-read-010@1:option-4",
+            "text": "the archive’s photographs were based on an inaccurate drawing."
+          }
+        ],
+        "answerOptionId": "act-read-010@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-read-010@1:option-2",
+            "rationale": "The city planned demolition, and the tile alone was relocated; the building was not retained unchanged."
+          },
+          {
+            "optionId": "act-read-010@1:option-3",
+            "rationale": "Solis photographed the tile, and no damage is stated."
+          },
+          {
+            "optionId": "act-read-010@1:option-4",
+            "rationale": "The photographs record the tile itself, not a drawing."
+          }
+        ]
+      },
+      "solution": "The plan omitted a community-made feature, explaining why Solis sought other evidence of its significance.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original early-release item authored for Lycium. Requires independent solution and editorial review before it can count as reviewed content."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-reading-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys against original stimuli and passage relationships; act-read-035 revised to a distinct paired-passage comparison item and rechecked."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked stimulus organization, question grouping, answer support, and the repaired paired-passage item. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-read-011",
+      "revision": 1,
+      "familyId": "act-read-011-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "reading",
+      "section": "reading",
+      "domain": "craft-and-structure",
+      "skillId": "meaning-in-context",
+      "learningObjectives": [
+        "meaning in context"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "act-reading-night-archive",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "In the final sentence, “visible” most nearly means",
+        "options": [
+          {
+            "id": "act-read-011@1:option-1",
+            "text": "recognized as significant."
+          },
+          {
+            "id": "act-read-011@1:option-2",
+            "text": "easy to see from the street."
+          },
+          {
+            "id": "act-read-011@1:option-3",
+            "text": "free from physical damage."
+          },
+          {
+            "id": "act-read-011@1:option-4",
+            "text": "available for public purchase."
+          }
+        ],
+        "answerOptionId": "act-read-011@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-read-011@1:option-2",
+            "rationale": "The sentence concerns historical importance, not street visibility."
+          },
+          {
+            "optionId": "act-read-011@1:option-3",
+            "rationale": "The tile’s condition is not described as repaired or undamaged."
+          },
+          {
+            "optionId": "act-read-011@1:option-4",
+            "rationale": "No sale is mentioned."
+          }
+        ]
+      },
+      "solution": "The project makes the routine legible as part of city history; “visible” is figurative recognition.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original early-release item authored for Lycium. Requires independent solution and editorial review before it can count as reviewed content."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-reading-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys against original stimuli and passage relationships; act-read-035 revised to a distinct paired-passage comparison item and rechecked."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked stimulus organization, question grouping, answer support, and the repaired paired-passage item. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-read-012",
+      "revision": 1,
+      "familyId": "act-read-012-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "reading",
+      "section": "reading",
+      "domain": "key-ideas-and-details",
+      "skillId": "inference",
+      "learningObjectives": [
+        "inference"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "challenging"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "act-reading-night-archive",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "What can reasonably be inferred about the evening classes at the bathhouse?",
+        "options": [
+          {
+            "id": "act-read-012@1:option-1",
+            "text": "They served people whose work schedules limited their access to daytime programs."
+          },
+          {
+            "id": "act-read-012@1:option-2",
+            "text": "They were introduced only after the city began planning demolition."
+          },
+          {
+            "id": "act-read-012@1:option-3",
+            "text": "They were attended exclusively by people who had grown up on Calder Street."
+          },
+          {
+            "id": "act-read-012@1:option-4",
+            "text": "They were organized mainly to collect residents’ signatures."
+          }
+        ],
+        "answerOptionId": "act-read-012@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-read-012@1:option-2",
+            "rationale": "The history predates the preservation project."
+          },
+          {
+            "optionId": "act-read-012@1:option-3",
+            "rationale": "The passage does not limit attendance to lifelong local residents."
+          },
+          {
+            "optionId": "act-read-012@1:option-4",
+            "rationale": "The signatures were a custom after classes, not the stated purpose of the classes."
+          }
+        ]
+      },
+      "solution": "Solis’s research showed the classes served workers unable to attend daytime programs; nothing says the classes began near demolition.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original early-release item authored for Lycium. Requires independent solution and editorial review before it can count as reviewed content."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-reading-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys against original stimuli and passage relationships; act-read-035 revised to a distinct paired-passage comparison item and rechecked."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked stimulus organization, question grouping, answer support, and the repaired paired-passage item. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-read-013",
+      "revision": 1,
+      "familyId": "act-read-013-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "reading",
+      "section": "reading",
+      "domain": "key-ideas-and-details",
+      "skillId": "author-perspective",
+      "learningObjectives": [
+        "author perspective"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "challenging"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "act-reading-night-archive",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "How does Solis view the collection’s limitations?",
+        "options": [
+          {
+            "id": "act-read-013@1:option-1",
+            "text": "She sees them as real gaps, while still considering the project valuable."
+          },
+          {
+            "id": "act-read-013@1:option-2",
+            "text": "She believes unidentified names make the archive unusable."
+          },
+          {
+            "id": "act-read-013@1:option-3",
+            "text": "She thinks moving the tile has fully recreated the bathhouse experience."
+          },
+          {
+            "id": "act-read-013@1:option-4",
+            "text": "She considers residents’ recollections less useful than the official plan."
+          }
+        ],
+        "answerOptionId": "act-read-013@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-read-013@1:option-2",
+            "rationale": "She continues to present the collection and pair images with accounts."
+          },
+          {
+            "optionId": "act-read-013@1:option-3",
+            "rationale": "She explicitly says the new location cannot recreate the bustle."
+          },
+          {
+            "optionId": "act-read-013@1:option-4",
+            "rationale": "She relied on recollections because the plan excluded the tile."
+          }
+        ]
+      },
+      "solution": "She acknowledges unidentified names and the loss of the original setting, yet says the project makes the routine part of history.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original early-release item authored for Lycium. Requires independent solution and editorial review before it can count as reviewed content."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-reading-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys against original stimuli and passage relationships; act-read-035 revised to a distinct paired-passage comparison item and rechecked."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked stimulus organization, question grouping, answer support, and the repaired paired-passage item. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-read-014",
+      "revision": 1,
+      "familyId": "act-read-014-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "reading",
+      "section": "reading",
+      "domain": "key-ideas-and-details",
+      "skillId": "central-idea",
+      "learningObjectives": [
+        "central idea"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "act-reading-map-room",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which statement best captures Patel’s reasoning for displaying facsimiles?",
+        "options": [
+          {
+            "id": "act-read-014@1:option-1",
+            "text": "They broaden access to the maps while leaving the fragile originals available for close study."
+          },
+          {
+            "id": "act-read-014@1:option-2",
+            "text": "They allow the library to discard maps that are no longer needed."
+          },
+          {
+            "id": "act-read-014@1:option-3",
+            "text": "They make conservation unnecessary because digital files never deteriorate."
+          },
+          {
+            "id": "act-read-014@1:option-4",
+            "text": "They let teachers replace librarians as the primary map experts."
+          }
+        ],
+        "answerOptionId": "act-read-014@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-read-014@1:option-2",
+            "rationale": "The originals remain in the cabinet."
+          },
+          {
+            "optionId": "act-read-014@1:option-3",
+            "rationale": "The passage does not suggest digital files eliminate all conservation needs."
+          },
+          {
+            "optionId": "act-read-014@1:option-4",
+            "rationale": "Teachers suggest questions, but librarians still manage the maps."
+          }
+        ]
+      },
+      "solution": "The facsimiles enable wider examination; originals remain protected and available for supervised study.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original early-release item authored for Lycium. Requires independent solution and editorial review before it can count as reviewed content."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-reading-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys against original stimuli and passage relationships; act-read-035 revised to a distinct paired-passage comparison item and rechecked."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked stimulus organization, question grouping, answer support, and the repaired paired-passage item. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-read-015",
+      "revision": 1,
+      "familyId": "act-read-015-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "reading",
+      "section": "reading",
+      "domain": "key-ideas-and-details",
+      "skillId": "supporting-details",
+      "learningObjectives": [
+        "supporting details"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "act-reading-map-room",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "What did the conservation scanner do differently from a standard process that presses a page against glass?",
+        "options": [
+          {
+            "id": "act-read-015@1:option-1",
+            "text": "It captured surface marks without pressing the map against glass."
+          },
+          {
+            "id": "act-read-015@1:option-2",
+            "text": "It automatically corrected the names on older maps."
+          },
+          {
+            "id": "act-read-015@1:option-3",
+            "text": "It reproduced only the maps’ color and omitted their surface."
+          },
+          {
+            "id": "act-read-015@1:option-4",
+            "text": "It allowed visitors to handle the original sheets without supervision."
+          }
+        ],
+        "answerOptionId": "act-read-015@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-read-015@1:option-2",
+            "rationale": "No text correction is mentioned."
+          },
+          {
+            "optionId": "act-read-015@1:option-3",
+            "rationale": "The scanner captured surface marks rather than omitting them."
+          },
+          {
+            "optionId": "act-read-015@1:option-4",
+            "rationale": "Originals remain under supervised study in the cabinet."
+          }
+        ]
+      },
+      "solution": "The passage specifically says the scanner captured surface marks without pressing the pages against glass.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original early-release item authored for Lycium. Requires independent solution and editorial review before it can count as reviewed content."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-reading-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys against original stimuli and passage relationships; act-read-035 revised to a distinct paired-passage comparison item and rechecked."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked stimulus organization, question grouping, answer support, and the repaired paired-passage item. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-read-016",
+      "revision": 1,
+      "familyId": "act-read-016-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "reading",
+      "section": "reading",
+      "domain": "craft-and-structure",
+      "skillId": "meaning-in-context",
+      "learningObjectives": [
+        "meaning in context"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "act-reading-map-room",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "As used in the passage, “facsimiles” refers to",
+        "options": [
+          {
+            "id": "act-read-016@1:option-1",
+            "text": "reproductions of the original maps."
+          },
+          {
+            "id": "act-read-016@1:option-2",
+            "text": "written requests for access to the originals."
+          },
+          {
+            "id": "act-read-016@1:option-3",
+            "text": "new maps correcting old geographic errors."
+          },
+          {
+            "id": "act-read-016@1:option-4",
+            "text": "protective cases built for paper documents."
+          }
+        ],
+        "answerOptionId": "act-read-016@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-read-016@1:option-2",
+            "rationale": "Requests were how visitors accessed the cabinet before the project."
+          },
+          {
+            "optionId": "act-read-016@1:option-3",
+            "rationale": "The copies are not described as corrected maps."
+          },
+          {
+            "optionId": "act-read-016@1:option-4",
+            "rationale": "The cabinet held originals; no new cases are described."
+          }
+        ]
+      },
+      "solution": "Facsimiles are copies displayed while the original maps remain stored.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original early-release item authored for Lycium. Requires independent solution and editorial review before it can count as reviewed content."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-reading-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys against original stimuli and passage relationships; act-read-035 revised to a distinct paired-passage comparison item and rechecked."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked stimulus organization, question grouping, answer support, and the repaired paired-passage item. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-read-017",
+      "revision": 1,
+      "familyId": "act-read-017-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "reading",
+      "section": "reading",
+      "domain": "key-ideas-and-details",
+      "skillId": "inference",
+      "learningObjectives": [
+        "inference"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "challenging"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "act-reading-map-room",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Why does Patel say the facsimiles have not made the originals less important?",
+        "options": [
+          {
+            "id": "act-read-017@1:option-1",
+            "text": "Some research still requires examining the delicate sheets themselves."
+          },
+          {
+            "id": "act-read-017@1:option-2",
+            "text": "The facsimiles contain information absent from the originals."
+          },
+          {
+            "id": "act-read-017@1:option-3",
+            "text": "The originals are now displayed more often than the copies."
+          },
+          {
+            "id": "act-read-017@1:option-4",
+            "text": "Visitors cannot understand any map without a librarian’s explanation."
+          }
+        ],
+        "answerOptionId": "act-read-017@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-read-017@1:option-2",
+            "rationale": "The copies reproduce the maps; no extra information is claimed."
+          },
+          {
+            "optionId": "act-read-017@1:option-3",
+            "rationale": "The originals remain in a cabinet while facsimiles are in the reading room."
+          },
+          {
+            "optionId": "act-read-017@1:option-4",
+            "rationale": "The passage says more people can use facsimiles, not that interpretation requires a librarian."
+          }
+        ]
+      },
+      "solution": "The original maps remain available for supervised study when a researcher needs to see the sheets up close.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original early-release item authored for Lycium. Requires independent solution and editorial review before it can count as reviewed content."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-reading-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys against original stimuli and passage relationships; act-read-035 revised to a distinct paired-passage comparison item and rechecked."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked stimulus organization, question grouping, answer support, and the repaired paired-passage item. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-read-018",
+      "revision": 1,
+      "familyId": "act-read-018-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "reading",
+      "section": "reading",
+      "domain": "craft-and-structure",
+      "skillId": "structure-and-purpose",
+      "learningObjectives": [
+        "structure and purpose"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "act-reading-map-room",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "The examples of students tracing a river and comparing valley names primarily illustrate",
+        "options": [
+          {
+            "id": "act-read-018@1:option-1",
+            "text": "the kinds of investigations made possible by easier access to reproductions."
+          },
+          {
+            "id": "act-read-018@1:option-2",
+            "text": "why the library decided to digitize only maps of rural areas."
+          },
+          {
+            "id": "act-read-018@1:option-3",
+            "text": "the difficulty of identifying places on all historical maps."
+          },
+          {
+            "id": "act-read-018@1:option-4",
+            "text": "how the county changed the river’s route over time."
+          }
+        ],
+        "answerOptionId": "act-read-018@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-read-018@1:option-2",
+            "rationale": "The examples concern a river and a valley, but the digitization was not limited to rural maps."
+          },
+          {
+            "optionId": "act-read-018@1:option-3",
+            "rationale": "The passage emphasizes uses, not a general identification difficulty."
+          },
+          {
+            "optionId": "act-read-018@1:option-4",
+            "rationale": "The river’s course shifted; no county action caused that shift."
+          }
+        ]
+      },
+      "solution": "The classroom examples show what students could investigate using accessible facsimiles.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original early-release item authored for Lycium. Requires independent solution and editorial review before it can count as reviewed content."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-reading-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys against original stimuli and passage relationships; act-read-035 revised to a distinct paired-passage comparison item and rechecked."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked stimulus organization, question grouping, answer support, and the repaired paired-passage item. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-read-019",
+      "revision": 1,
+      "familyId": "act-read-019-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "reading",
+      "section": "reading",
+      "domain": "key-ideas-and-details",
+      "skillId": "author-perspective",
+      "learningObjectives": [
+        "author perspective"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "act-reading-map-room",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which statement best describes the author’s attitude toward Patel’s project?",
+        "options": [
+          {
+            "id": "act-read-019@1:option-1",
+            "text": "Supportive but attentive to the balance between public access and preservation."
+          },
+          {
+            "id": "act-read-019@1:option-2",
+            "text": "Skeptical because facsimiles prevent serious historical study."
+          },
+          {
+            "id": "act-read-019@1:option-3",
+            "text": "Indifferent to whether students can use the maps."
+          },
+          {
+            "id": "act-read-019@1:option-4",
+            "text": "Concerned that the grant forced the library to remove its cabinet."
+          }
+        ],
+        "answerOptionId": "act-read-019@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-read-019@1:option-2",
+            "rationale": "The author explains supervised study of originals as continuing research, not being prevented."
+          },
+          {
+            "optionId": "act-read-019@1:option-3",
+            "rationale": "Examples of teachers and students show attention to educational use."
+          },
+          {
+            "optionId": "act-read-019@1:option-4",
+            "rationale": "The cabinet is still used to store the originals."
+          }
+        ]
+      },
+      "solution": "The account presents educational uses positively while noting the original maps still need protection.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original early-release item authored for Lycium. Requires independent solution and editorial review before it can count as reviewed content."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-reading-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys against original stimuli and passage relationships; act-read-035 revised to a distinct paired-passage comparison item and rechecked."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked stimulus organization, question grouping, answer support, and the repaired paired-passage item. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-read-020",
+      "revision": 1,
+      "familyId": "act-read-020-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "reading",
+      "section": "reading",
+      "domain": "key-ideas-and-details",
+      "skillId": "main-idea",
+      "learningObjectives": [
+        "main idea"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "act-reading-cool-roofs",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which conclusion is best supported by the researchers’ measurements?",
+        "options": [
+          {
+            "id": "act-read-020@1:option-1",
+            "text": "Reflective coating lowered roof-surface temperatures, while its effect on nearby air was smaller and varied."
+          },
+          {
+            "id": "act-read-020@1:option-2",
+            "text": "The coated roofs lowered air temperature by the same amount as roof temperature."
+          },
+          {
+            "id": "act-read-020@1:option-3",
+            "text": "Wind had no effect on either measurement."
+          },
+          {
+            "id": "act-read-020@1:option-4",
+            "text": "Dark roofs were cooler than coated roofs on sunny afternoons."
+          }
+        ],
+        "answerOptionId": "act-read-020@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-read-020@1:option-2",
+            "rationale": "The two measured outcomes were not equal in effect."
+          },
+          {
+            "optionId": "act-read-020@1:option-3",
+            "rationale": "The air difference varied with wind."
+          },
+          {
+            "optionId": "act-read-020@1:option-4",
+            "rationale": "The coated roofs were consistently cooler at the surface."
+          }
+        ]
+      },
+      "solution": "The passage contrasts a consistent surface-temperature difference with a small, wind-variable air difference.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original early-release item authored for Lycium. Requires independent solution and editorial review before it can count as reviewed content."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-reading-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys against original stimuli and passage relationships; act-read-035 revised to a distinct paired-passage comparison item and rechecked."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked stimulus organization, question grouping, answer support, and the repaired paired-passage item. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-read-021",
+      "revision": 1,
+      "familyId": "act-read-021-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "reading",
+      "section": "reading",
+      "domain": "key-ideas-and-details",
+      "skillId": "supporting-details",
+      "learningObjectives": [
+        "supporting details"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "act-reading-cool-roofs",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which pair of measurements did the team collect?",
+        "options": [
+          {
+            "id": "act-read-021@1:option-1",
+            "text": "Roof temperature and air temperature just above each roof."
+          },
+          {
+            "id": "act-read-021@1:option-2",
+            "text": "Indoor temperature and the number of people on each block."
+          },
+          {
+            "id": "act-read-021@1:option-3",
+            "text": "Wind speed and the reflectivity of nearby windows."
+          },
+          {
+            "id": "act-read-021@1:option-4",
+            "text": "Street temperature and the amount of electricity used by each building."
+          }
+        ],
+        "answerOptionId": "act-read-021@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-read-021@1:option-2",
+            "rationale": "Neither indoor temperatures nor residents are mentioned."
+          },
+          {
+            "optionId": "act-read-021@1:option-3",
+            "rationale": "Wind is discussed as a factor, but windows are not part of the measurements."
+          },
+          {
+            "optionId": "act-read-021@1:option-4",
+            "rationale": "The study measured roof and nearby air, not street temperature or electricity."
+          }
+        ]
+      },
+      "solution": "The team measured roof surface and air immediately above each roof.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original early-release item authored for Lycium. Requires independent solution and editorial review before it can count as reviewed content."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-reading-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys against original stimuli and passage relationships; act-read-035 revised to a distinct paired-passage comparison item and rechecked."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked stimulus organization, question grouping, answer support, and the repaired paired-passage item. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-read-022",
+      "revision": 1,
+      "familyId": "act-read-022-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "reading",
+      "section": "reading",
+      "domain": "craft-and-structure",
+      "skillId": "meaning-in-context",
+      "learningObjectives": [
+        "meaning in context"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "act-reading-cool-roofs",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "The researchers’ statement that they “did not conclude that reflective roofs have no broader effect” serves to",
+        "options": [
+          {
+            "id": "act-read-022@1:option-1",
+            "text": "clarify that the study’s limited setting does not settle every possible outcome."
+          },
+          {
+            "id": "act-read-022@1:option-2",
+            "text": "announce that their first measurements were incorrect."
+          },
+          {
+            "id": "act-read-022@1:option-3",
+            "text": "claim that surface temperature is unrelated to roof materials."
+          },
+          {
+            "id": "act-read-022@1:option-4",
+            "text": "argue that further study should be avoided."
+          }
+        ],
+        "answerOptionId": "act-read-022@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-read-022@1:option-2",
+            "rationale": "No measurement is retracted."
+          },
+          {
+            "optionId": "act-read-022@1:option-3",
+            "rationale": "The coating correlated with consistently cooler roof surfaces."
+          },
+          {
+            "optionId": "act-read-022@1:option-4",
+            "rationale": "A next study is planned."
+          }
+        ]
+      },
+      "solution": "They caution that one season and one neighborhood are limited evidence, leaving broader effects for future study.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original early-release item authored for Lycium. Requires independent solution and editorial review before it can count as reviewed content."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-reading-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys against original stimuli and passage relationships; act-read-035 revised to a distinct paired-passage comparison item and rechecked."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked stimulus organization, question grouping, answer support, and the repaired paired-passage item. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-read-023",
+      "revision": 1,
+      "familyId": "act-read-023-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "reading",
+      "section": "reading",
+      "domain": "key-ideas-and-details",
+      "skillId": "inference",
+      "learningObjectives": [
+        "inference"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "challenging"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "act-reading-cool-roofs",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Why does the team distinguish a cooler roof surface from cooler street-level air?",
+        "options": [
+          {
+            "id": "act-read-023@1:option-1",
+            "text": "A surface benefit does not by itself establish a reduction in people’s heat exposure nearby."
+          },
+          {
+            "id": "act-read-023@1:option-2",
+            "text": "Air above roofs cannot be measured with sensors."
+          },
+          {
+            "id": "act-read-023@1:option-3",
+            "text": "Street-level air is always warmer than roof surfaces."
+          },
+          {
+            "id": "act-read-023@1:option-4",
+            "text": "City planners are interested only in roof durability."
+          }
+        ],
+        "answerOptionId": "act-read-023@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-read-023@1:option-2",
+            "rationale": "They did measure air above roofs."
+          },
+          {
+            "optionId": "act-read-023@1:option-3",
+            "rationale": "The passage makes no universal temperature comparison."
+          },
+          {
+            "optionId": "act-read-023@1:option-4",
+            "rationale": "It says planners care about heat exposure as well as roof benefits."
+          }
+        ]
+      },
+      "solution": "The concluding passage says the distinction matters because lower roof temperature alone may not solve heat exposure for pedestrians.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original early-release item authored for Lycium. Requires independent solution and editorial review before it can count as reviewed content."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-reading-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys against original stimuli and passage relationships; act-read-035 revised to a distinct paired-passage comparison item and rechecked."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked stimulus organization, question grouping, answer support, and the repaired paired-passage item. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-read-024",
+      "revision": 1,
+      "familyId": "act-read-024-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "reading",
+      "section": "reading",
+      "domain": "integration-of-knowledge-and-ideas",
+      "skillId": "evidence-and-conclusion",
+      "learningObjectives": [
+        "evidence and conclusion"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "challenging"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "act-reading-cool-roofs",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which additional study would most directly address the limitation the researchers identify?",
+        "options": [
+          {
+            "id": "act-read-024@1:option-1",
+            "text": "Measuring roof and nearby air temperatures on blocks with varied tree cover and building shapes."
+          },
+          {
+            "id": "act-read-024@1:option-2",
+            "text": "Repeating the same measurements on the same blocks on another sunny afternoon."
+          },
+          {
+            "id": "act-read-024@1:option-3",
+            "text": "Surveying building owners about the color they prefer for roof coatings."
+          },
+          {
+            "id": "act-read-024@1:option-4",
+            "text": "Comparing the age of buildings with the length of their roof warranties."
+          }
+        ],
+        "answerOptionId": "act-read-024@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-read-024@1:option-2",
+            "rationale": "That may add observations, but it would not address the stated variation limitation."
+          },
+          {
+            "optionId": "act-read-024@1:option-3",
+            "rationale": "Preferences do not test the temperature question."
+          },
+          {
+            "optionId": "act-read-024@1:option-4",
+            "rationale": "Warranty age does not test the reported limitation."
+          }
+        ]
+      },
+      "solution": "The researchers explicitly plan a study that includes greater variation in shade and building form.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original early-release item authored for Lycium. Requires independent solution and editorial review before it can count as reviewed content."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-reading-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys against original stimuli and passage relationships; act-read-035 revised to a distinct paired-passage comparison item and rechecked."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked stimulus organization, question grouping, answer support, and the repaired paired-passage item. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-read-025",
+      "revision": 1,
+      "familyId": "act-read-025-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "reading",
+      "section": "reading",
+      "domain": "craft-and-structure",
+      "skillId": "author-purpose",
+      "learningObjectives": [
+        "author purpose"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "act-reading-cool-roofs",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "The final sentence primarily connects the study’s findings to",
+        "options": [
+          {
+            "id": "act-read-025@1:option-1",
+            "text": "a practical distinction that city planners must consider when choosing heat interventions."
+          },
+          {
+            "id": "act-read-025@1:option-2",
+            "text": "a claim that planners should stop using reflective materials."
+          },
+          {
+            "id": "act-read-025@1:option-3",
+            "text": "an explanation of how building codes measure roof durability."
+          },
+          {
+            "id": "act-read-025@1:option-4",
+            "text": "a recommendation to replace sensors with resident surveys."
+          }
+        ],
+        "answerOptionId": "act-read-025@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-read-025@1:option-2",
+            "rationale": "The passage does not recommend abandoning the coating."
+          },
+          {
+            "optionId": "act-read-025@1:option-3",
+            "rationale": "Building codes are not discussed."
+          },
+          {
+            "optionId": "act-read-025@1:option-4",
+            "rationale": "No survey is proposed."
+          }
+        ]
+      },
+      "solution": "The passage connects roof-level measurements to pedestrian heat exposure and planning decisions.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original early-release item authored for Lycium. Requires independent solution and editorial review before it can count as reviewed content."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-reading-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys against original stimuli and passage relationships; act-read-035 revised to a distinct paired-passage comparison item and rechecked."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked stimulus organization, question grouping, answer support, and the repaired paired-passage item. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-read-026",
+      "revision": 1,
+      "familyId": "act-read-026-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "reading",
+      "section": "reading",
+      "domain": "key-ideas-and-details",
+      "skillId": "central-idea",
+      "learningObjectives": [
+        "central idea"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "act-reading-station-comparison",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "What is Moreno’s main argument for reusing the station?",
+        "options": [
+          {
+            "id": "act-read-026@1:option-1",
+            "text": "Repairing and adapting it could preserve a landmark while serving new community uses."
+          },
+          {
+            "id": "act-read-026@1:option-2",
+            "text": "The building should remain exactly as it was when it closed."
+          },
+          {
+            "id": "act-read-026@1:option-3",
+            "text": "A new building would be cheaper and require fewer materials."
+          },
+          {
+            "id": "act-read-026@1:option-4",
+            "text": "Only architecture professionals should decide the site’s future."
+          }
+        ],
+        "answerOptionId": "act-read-026@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-read-026@1:option-2",
+            "rationale": "She explicitly says not every room should remain unchanged."
+          },
+          {
+            "optionId": "act-read-026@1:option-3",
+            "rationale": "She says a replacement would require more materials, not less."
+          },
+          {
+            "optionId": "act-read-026@1:option-4",
+            "rationale": "She does not exclude residents from decision-making."
+          }
+        ]
+      },
+      "solution": "Moreno supports repair, new uses, accessibility improvements, and retaining the familiar structure.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original early-release item authored for Lycium. Requires independent solution and editorial review before it can count as reviewed content."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-reading-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys against original stimuli and passage relationships; act-read-035 revised to a distinct paired-passage comparison item and rechecked."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked stimulus organization, question grouping, answer support, and the repaired paired-passage item. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-read-027",
+      "revision": 1,
+      "familyId": "act-read-027-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "reading",
+      "section": "reading",
+      "domain": "key-ideas-and-details",
+      "skillId": "supporting-details",
+      "learningObjectives": [
+        "supporting details"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "act-reading-station-comparison",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which improvement does Moreno say could make the station useful to more residents?",
+        "options": [
+          {
+            "id": "act-read-027@1:option-1",
+            "text": "A modern ramp."
+          },
+          {
+            "id": "act-read-027@1:option-2",
+            "text": "A narrower platform."
+          },
+          {
+            "id": "act-read-027@1:option-3",
+            "text": "A removal of the roof."
+          },
+          {
+            "id": "act-read-027@1:option-4",
+            "text": "A return to daytime-only classes."
+          }
+        ],
+        "answerOptionId": "act-read-027@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-read-027@1:option-2",
+            "rationale": "She values the wide platform."
+          },
+          {
+            "optionId": "act-read-027@1:option-3",
+            "rationale": "The roof needs repair, not removal."
+          },
+          {
+            "optionId": "act-read-027@1:option-4",
+            "rationale": "No schedule for classes is provided."
+          }
+        ]
+      },
+      "solution": "Moreno specifically proposes a modern ramp and efficient heating.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original early-release item authored for Lycium. Requires independent solution and editorial review before it can count as reviewed content."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-reading-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys against original stimuli and passage relationships; act-read-035 revised to a distinct paired-passage comparison item and rechecked."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked stimulus organization, question grouping, answer support, and the repaired paired-passage item. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-read-028",
+      "revision": 1,
+      "familyId": "act-read-028-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "reading",
+      "section": "reading",
+      "domain": "craft-and-structure",
+      "skillId": "meaning-in-context",
+      "learningObjectives": [
+        "meaning in context"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "act-reading-station-comparison",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "In Moreno’s passage, “freezing it in its last year of operation” means",
+        "options": [
+          {
+            "id": "act-read-028@1:option-1",
+            "text": "preserving the building without adapting it to new needs."
+          },
+          {
+            "id": "act-read-028@1:option-2",
+            "text": "repairing the structure before winter weather arrives."
+          },
+          {
+            "id": "act-read-028@1:option-3",
+            "text": "documenting the station before it is demolished."
+          },
+          {
+            "id": "act-read-028@1:option-4",
+            "text": "keeping the building’s doors locked to prevent damage."
+          }
+        ],
+        "answerOptionId": "act-read-028@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-read-028@1:option-2",
+            "rationale": "The phrase is figurative; winter repair is not discussed."
+          },
+          {
+            "optionId": "act-read-028@1:option-3",
+            "rationale": "Documentation is mentioned by Bell, not what Moreno means here."
+          },
+          {
+            "optionId": "act-read-028@1:option-4",
+            "rationale": "No locking plan is mentioned."
+          }
+        ]
+      },
+      "solution": "She contrasts carrying the building into a new chapter with leaving it unchanged at closure.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original early-release item authored for Lycium. Requires independent solution and editorial review before it can count as reviewed content."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-reading-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys against original stimuli and passage relationships; act-read-035 revised to a distinct paired-passage comparison item and rechecked."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked stimulus organization, question grouping, answer support, and the repaired paired-passage item. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-read-029",
+      "revision": 1,
+      "familyId": "act-read-029-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "reading",
+      "section": "reading",
+      "domain": "key-ideas-and-details",
+      "skillId": "author-purpose",
+      "learningObjectives": [
+        "author purpose"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "act-reading-station-comparison",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Why does Moreno mention the station’s wide platform and central location?",
+        "options": [
+          {
+            "id": "act-read-029@1:option-1",
+            "text": "To support her claim that the building could accommodate community activities."
+          },
+          {
+            "id": "act-read-029@1:option-2",
+            "text": "To show that the station was difficult to reach."
+          },
+          {
+            "id": "act-read-029@1:option-3",
+            "text": "To argue that the building had no need for repairs."
+          },
+          {
+            "id": "act-read-029@1:option-4",
+            "text": "To explain why the station was built with a timber roof."
+          }
+        ],
+        "answerOptionId": "act-read-029@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-read-029@1:option-2",
+            "rationale": "Central location suggests access, not difficulty."
+          },
+          {
+            "optionId": "act-read-029@1:option-3",
+            "rationale": "She acknowledges the roof needs work."
+          },
+          {
+            "optionId": "act-read-029@1:option-4",
+            "rationale": "The roof’s reason is not discussed."
+          }
+        ]
+      },
+      "solution": "The physical features are presented as assets for classes, tool sharing, and meetings.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original early-release item authored for Lycium. Requires independent solution and editorial review before it can count as reviewed content."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-reading-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys against original stimuli and passage relationships; act-read-035 revised to a distinct paired-passage comparison item and rechecked."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked stimulus organization, question grouping, answer support, and the repaired paired-passage item. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-read-030",
+      "revision": 1,
+      "familyId": "act-read-030-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "reading",
+      "section": "reading",
+      "domain": "key-ideas-and-details",
+      "skillId": "inference",
+      "learningObjectives": [
+        "inference"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "challenging"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "act-reading-station-comparison",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which value appears to guide Moreno’s approach to preservation?",
+        "options": [
+          {
+            "id": "act-read-030@1:option-1",
+            "text": "Continuity through adaptation."
+          },
+          {
+            "id": "act-read-030@1:option-2",
+            "text": "Historical accuracy through preventing all change."
+          },
+          {
+            "id": "act-read-030@1:option-3",
+            "text": "Low cost above accessibility."
+          },
+          {
+            "id": "act-read-030@1:option-4",
+            "text": "Private ownership above public use."
+          }
+        ],
+        "answerOptionId": "act-read-030@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-read-030@1:option-2",
+            "rationale": "She proposes modern improvements."
+          },
+          {
+            "optionId": "act-read-030@1:option-3",
+            "rationale": "Accessibility is an explicit consideration; cost is not emphasized."
+          },
+          {
+            "optionId": "act-read-030@1:option-4",
+            "rationale": "She advocates public workshop use."
+          }
+        ]
+      },
+      "solution": "Her phrase “another chapter” and support for a ramp and heating system show preservation with change.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original early-release item authored for Lycium. Requires independent solution and editorial review before it can count as reviewed content."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-reading-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys against original stimuli and passage relationships; act-read-035 revised to a distinct paired-passage comparison item and rechecked."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked stimulus organization, question grouping, answer support, and the repaired paired-passage item. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-read-031",
+      "revision": 1,
+      "familyId": "act-read-031-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "reading",
+      "section": "reading",
+      "domain": "key-ideas-and-details",
+      "skillId": "central-idea",
+      "learningObjectives": [
+        "central idea"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "act-reading-station-comparison",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which statement best summarizes Bell’s position?",
+        "options": [
+          {
+            "id": "act-read-031@1:option-1",
+            "text": "The station has value, but a new center may serve a wider set of current needs more effectively."
+          },
+          {
+            "id": "act-read-031@1:option-2",
+            "text": "The station should be preserved without any repairs."
+          },
+          {
+            "id": "act-read-031@1:option-3",
+            "text": "The station should be demolished immediately without consultation."
+          },
+          {
+            "id": "act-read-031@1:option-4",
+            "text": "A workshop is the only service the neighborhood needs."
+          }
+        ],
+        "answerOptionId": "act-read-031@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-read-031@1:option-2",
+            "rationale": "He recognizes that the building needs repair and proposes documentation and consultation."
+          },
+          {
+            "optionId": "act-read-031@1:option-3",
+            "rationale": "He suggests documenting the building and involving groups before deciding."
+          },
+          {
+            "optionId": "act-read-031@1:option-4",
+            "rationale": "He argues a workshop may leave needs unserved."
+          }
+        ]
+      },
+      "solution": "Bell recognizes the station’s character but questions repair costs and urges community input on broader needs.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original early-release item authored for Lycium. Requires independent solution and editorial review before it can count as reviewed content."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-reading-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys against original stimuli and passage relationships; act-read-035 revised to a distinct paired-passage comparison item and rechecked."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked stimulus organization, question grouping, answer support, and the repaired paired-passage item. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-read-032",
+      "revision": 1,
+      "familyId": "act-read-032-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "reading",
+      "section": "reading",
+      "domain": "key-ideas-and-details",
+      "skillId": "supporting-details",
+      "learningObjectives": [
+        "supporting details"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "act-reading-station-comparison",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "What concern does Bell raise about Moreno’s workshop proposal?",
+        "options": [
+          {
+            "id": "act-read-032@1:option-1",
+            "text": "It could serve a small group while leaving other services without space."
+          },
+          {
+            "id": "act-read-032@1:option-2",
+            "text": "It would prevent residents from seeing the station’s history."
+          },
+          {
+            "id": "act-read-032@1:option-3",
+            "text": "It would require the city to eliminate after-school programs."
+          },
+          {
+            "id": "act-read-032@1:option-4",
+            "text": "It could not be located at Junction Square."
+          }
+        ],
+        "answerOptionId": "act-read-032@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-read-032@1:option-2",
+            "rationale": "His concern is about the breadth of services, not historical visibility."
+          },
+          {
+            "optionId": "act-read-032@1:option-3",
+            "rationale": "He mentions after-school programs as a need, not something to eliminate."
+          },
+          {
+            "optionId": "act-read-032@1:option-4",
+            "rationale": "He supports a center at Junction Square."
+          }
+        ]
+      },
+      "solution": "Bell worries a workshop may attract a narrow group and leave no space for health or after-school programs.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original early-release item authored for Lycium. Requires independent solution and editorial review before it can count as reviewed content."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-reading-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys against original stimuli and passage relationships; act-read-035 revised to a distinct paired-passage comparison item and rechecked."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked stimulus organization, question grouping, answer support, and the repaired paired-passage item. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-read-033",
+      "revision": 1,
+      "familyId": "act-read-033-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "reading",
+      "section": "reading",
+      "domain": "craft-and-structure",
+      "skillId": "author-perspective",
+      "learningObjectives": [
+        "author perspective"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "act-reading-station-comparison",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "How do Moreno and Bell differ most clearly?",
+        "options": [
+          {
+            "id": "act-read-033@1:option-1",
+            "text": "Moreno emphasizes adapting the existing structure; Bell emphasizes whether a new design can better meet present needs."
+          },
+          {
+            "id": "act-read-033@1:option-2",
+            "text": "Moreno opposes accessibility improvements; Bell proposes a ramp."
+          },
+          {
+            "id": "act-read-033@1:option-3",
+            "text": "Moreno wants private use; Bell wants public use."
+          },
+          {
+            "id": "act-read-033@1:option-4",
+            "text": "Moreno values documentation; Bell rejects recording the station."
+          }
+        ],
+        "answerOptionId": "act-read-033@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-read-033@1:option-2",
+            "rationale": "Moreno explicitly supports a ramp."
+          },
+          {
+            "optionId": "act-read-033@1:option-3",
+            "rationale": "Both discuss community-oriented use."
+          },
+          {
+            "optionId": "act-read-033@1:option-4",
+            "rationale": "Bell suggests documenting the station."
+          }
+        ]
+      },
+      "solution": "Their central difference is reuse versus a new facility designed around current needs; other choices misstate their views.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original early-release item authored for Lycium. Requires independent solution and editorial review before it can count as reviewed content."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-reading-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys against original stimuli and passage relationships; act-read-035 revised to a distinct paired-passage comparison item and rechecked."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked stimulus organization, question grouping, answer support, and the repaired paired-passage item. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-read-034",
+      "revision": 1,
+      "familyId": "act-read-034-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "reading",
+      "section": "reading",
+      "domain": "integration-of-knowledge-and-ideas",
+      "skillId": "compare-claims",
+      "learningObjectives": [
+        "compare claims"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "challenging"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "act-reading-station-comparison",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "On what point would Moreno and Bell most likely agree?",
+        "options": [
+          {
+            "id": "act-read-034@1:option-1",
+            "text": "The station has historical significance worth considering before the site’s future is decided."
+          },
+          {
+            "id": "act-read-034@1:option-2",
+            "text": "Every part of the station must be preserved exactly."
+          },
+          {
+            "id": "act-read-034@1:option-3",
+            "text": "A new center would necessarily cost less than repairs."
+          },
+          {
+            "id": "act-read-034@1:option-4",
+            "text": "Residents should not influence the decision."
+          }
+        ],
+        "answerOptionId": "act-read-034@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-read-034@1:option-2",
+            "rationale": "Moreno supports changes; Bell favors a new design."
+          },
+          {
+            "optionId": "act-read-034@1:option-3",
+            "rationale": "Neither states that a new center necessarily costs less."
+          },
+          {
+            "optionId": "act-read-034@1:option-4",
+            "rationale": "Bell explicitly supports neighborhood input; Moreno also addresses community use."
+          }
+        ]
+      },
+      "solution": "Moreno values the landmark, and Bell says the station has character and should be documented before the decision.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original early-release item authored for Lycium. Requires independent solution and editorial review before it can count as reviewed content."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-reading-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys against original stimuli and passage relationships; act-read-035 revised to a distinct paired-passage comparison item and rechecked."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked stimulus organization, question grouping, answer support, and the repaired paired-passage item. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-read-035",
+      "revision": 1,
+      "familyId": "act-read-035-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "reading",
+      "section": "reading",
+      "domain": "key-ideas-and-details",
+      "skillId": "compare-arguments",
+      "learningObjectives": [
+        "Compare arguments across paired passages"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "challenging"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "act-reading-station-comparison",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which statement best describes the main disagreement between Moreno and Bell?",
+        "options": [
+          {
+            "id": "act-read-035@1:option-1",
+            "text": "Whether the station should be adapted for continued use or replaced by a new community center."
+          },
+          {
+            "id": "act-read-035@1:option-2",
+            "text": "Whether the station has any historical significance to residents."
+          },
+          {
+            "id": "act-read-035@1:option-3",
+            "text": "Whether neighborhood groups should have a role in planning."
+          },
+          {
+            "id": "act-read-035@1:option-4",
+            "text": "Whether the site should be used for public services."
+          }
+        ],
+        "answerOptionId": "act-read-035@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-read-035@1:option-2",
+            "rationale": "Both passages recognize the station has character or is a familiar landmark."
+          },
+          {
+            "optionId": "act-read-035@1:option-3",
+            "rationale": "Bell explicitly recommends involving neighborhood groups, and Moreno does not argue against participation."
+          },
+          {
+            "optionId": "act-read-035@1:option-4",
+            "rationale": "Both proposals are for public uses; they differ on whether to preserve or replace the building."
+          }
+        ]
+      },
+      "solution": "Moreno proposes adapting the station as a workshop, while Bell favors replacing it with a new center designed for current needs. They differ over the building approach, not whether the site should serve the public.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original early-release item authored for Lycium. Requires independent solution and editorial review before it can count as reviewed content."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-reading-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys against original stimuli and passage relationships; act-read-035 revised to a distinct paired-passage comparison item and rechecked."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked stimulus organization, question grouping, answer support, and the repaired paired-passage item. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-read-036",
+      "revision": 1,
+      "familyId": "act-read-036-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "reading",
+      "section": "reading",
+      "domain": "integration-of-knowledge-and-ideas",
+      "skillId": "distinguish-related-claims",
+      "learningObjectives": [
+        "Distinguish related claims"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "challenging"
+      },
+      "estimatedSeconds": 65,
+      "stimulusId": "act-reading-station-comparison",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "In Passage 2, why does Bell say documenting the station and planning services are related tasks that need not lead to the same building?",
+        "options": [
+          {
+            "id": "act-read-036@1:option-1",
+            "text": "He separates learning about the station from deciding which services should receive space in the new plan."
+          },
+          {
+            "id": "act-read-036@1:option-2",
+            "text": "He believes documentation will automatically prove that the station should remain unchanged."
+          },
+          {
+            "id": "act-read-036@1:option-3",
+            "text": "He thinks only architects should set the site’s priorities."
+          },
+          {
+            "id": "act-read-036@1:option-4",
+            "text": "He argues current needs make any record of the past irrelevant."
+          }
+        ],
+        "answerOptionId": "act-read-036@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-read-036@1:option-2",
+            "rationale": "Bell calls for documentation but explicitly says it does not determine the building choice."
+          },
+          {
+            "optionId": "act-read-036@1:option-3",
+            "rationale": "Bell asks neighborhood groups to help set priorities."
+          },
+          {
+            "optionId": "act-read-036@1:option-4",
+            "rationale": "Bell recommends documenting the station before a decision."
+          }
+        ]
+      },
+      "solution": "Bell values a record of the station while separately asking the community to choose which services matter now. He does not treat documentation as a reason to preserve the structure unchanged.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original early-release item authored for Lycium. Requires independent solution and editorial review before it can count as reviewed content."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-act-reading-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_content_batches",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent review checked keys against original stimuli and passage relationships; act-read-035 revised to a distinct paired-passage comparison item and rechecked."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked stimulus organization, question grouping, answer support, and the repaired paired-passage item. No empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    }
+  ],
+  "stimuli": [
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "act-reading-night-archive",
+      "revision": 1,
+      "framework": "ACT",
+      "kind": "passage",
+      "title": "The Night Archive",
+      "content": "When the city planned to demolish the Calder Street bathhouse, archivist Mira Solis asked whether its wall of handwritten names could be saved. For decades, residents had written their names on a tile near the entrance after attending evening classes. The tile was not part of the official architectural plan, and no one knew when the custom had begun. Solis photographed it, then invited former instructors to identify people in the earliest signatures. Their recollections revealed that the bathhouse had served workers who could not attend daytime programs. The city eventually moved the tile to a neighborhood history room, but Solis argued that the photographs mattered just as much: they recorded the tile in the place where people had encountered it. The archive now pairs each image with a short account from a resident. Solis does not call the collection complete. Some names remain unidentified, and the new location cannot recreate the bathhouse’s evening bustle. Still, she says, the project has made a once-overlooked routine visible as part of the city’s history.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "sourceReference": "Original passage authored for Lycium."
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "act-reading-map-room",
+      "revision": 1,
+      "framework": "ACT",
+      "kind": "passage",
+      "title": "A Map Room for Everyone",
+      "content": "At the county library, a locked cabinet once held its oldest maps. Visitors had to request each sheet from a librarian, who placed it on a table and watched while it was examined. The rule protected fragile paper, but it also made research feel like a special privilege. Librarian Dev Patel proposed digitizing the maps and displaying facsimiles in the reading room. A conservation grant paid for a scanner that captured surface marks without pressing the pages against glass. Patel also asked local teachers to suggest questions students might investigate. One class traced how a river’s course had shifted; another compared the names used for the same valley on maps made decades apart. The originals remain in the cabinet, available for supervised study. Patel says the facsimiles have not made the originals less important. Instead, they have allowed more people to notice the choices mapmakers made, while reserving the delicate sheets for research that requires seeing them up close.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "sourceReference": "Original passage authored for Lycium."
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "act-reading-cool-roofs",
+      "revision": 1,
+      "framework": "ACT",
+      "kind": "passage",
+      "title": "Measuring the Cool Roof Effect",
+      "content": "A team studying summer heat compared two groups of roofs on nearby blocks. One group had been coated with a pale reflective material; the other kept its existing dark surface. On sunny afternoons, sensors measured both roof temperature and the temperature of the air just above each roof. The coated roofs were consistently cooler at the surface. The air readings, however, showed only a small difference, and that difference varied with wind. The researchers emphasized that the project measured one season in one neighborhood, where building heights and shade were similar. They did not conclude that reflective roofs have no broader effect. Rather, they noted that a cooler surface is not the same measurement as cooler street-level air. Their next study will include blocks with more varied tree cover and building shapes. The distinction matters to city planners: a change that helps a roof last longer may not, by itself, solve heat exposure for people walking nearby.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "sourceReference": "Original passage authored for Lycium."
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "act-reading-station-comparison",
+      "revision": 1,
+      "framework": "ACT",
+      "kind": "passage",
+      "title": "Paired passages: Two Proposals for Junction Square",
+      "content": "Passage 1 — Keeping the Junction Station\n\nWhen the old Junction Station closed, architect Lila Moreno proposed repairing it as a small public workshop. The building’s timber roof needed work, but its wide platform and central location could support classes, tool sharing, and local meetings. Moreno argued that replacing the structure with a new facility would erase a familiar landmark and require more materials. She did not insist that every room remain as it was: a modern ramp and efficient heating system, she said, would make the station useful to more residents. For Moreno, preservation meant carrying a building into another chapter, not freezing it in its last year of operation.\n\nPassage 2 — A New Use for Junction Square\n\nPlanner Owen Bell supported a new community center at Junction Square, where the station stood. He agreed that the old building had character, but he questioned whether repairs would make it accessible and safe at a reasonable cost. A new center could be designed around current needs, with flexible rooms and reliable insulation. Bell also cautioned that a workshop plan might attract a small group while leaving other residents without space for health services or after-school programs. He suggested documenting the station before any decision and involving neighborhood groups in setting priorities. In his view, recording the past and deciding how to serve the present were related tasks, but they did not have to lead to the same building.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "sourceReference": "Original passage authored for Lycium."
+      },
+      "publicationStatus": "draft"
+    }
+  ]
+}
