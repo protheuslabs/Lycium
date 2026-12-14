@@ -16,7 +16,7 @@
       "evidence": ["docs/tools/metadata/architecture-designer.md#capability-audit", "apps/lycium-web/e2e/diagram-studio.spec.ts"],
       "createdAt": "2026-12-14",
       "updatedAt": "2026-12-14",
-      "resolvedInCommit": null
+      "resolvedInCommit": "6c6b7b72906cff7fa5479dcb41d57bd7066edb53"
     },
     {
       "id": "architecture-notation-depth",

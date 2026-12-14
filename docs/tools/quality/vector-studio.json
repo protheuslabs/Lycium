@@ -16,7 +16,7 @@
       "evidence": ["docs/tools/metadata/vector-studio.md#capability-audit", "apps/lycium-web/e2e/vector-studio.spec.ts"],
       "createdAt": "2026-12-14",
       "updatedAt": "2026-12-14",
-      "resolvedInCommit": null
+      "resolvedInCommit": "5f29a3cb"
     },
     {
       "id": "vector-path-and-svg-compatibility",
