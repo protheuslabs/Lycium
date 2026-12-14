@@ -19,4 +19,20 @@ describe("groupLibrarySubjects", () => {
     ]);
     expect(groupLibrarySubjects([[]])).toEqual([]);
   });
+
+  it("gives disciplines present in the Library catalog first-class browse groups", () => {
+    expect(groupLibrarySubjects([[
+      "Law - Contract Law",
+      "Education - Higher Education",
+      "Environmental Studies",
+      "Library Science",
+      "Humanities - Arts",
+    ]])).toEqual([
+      { label: "Education", subjects: ["Education - Higher Education"] },
+      { label: "Environmental studies", subjects: ["Environmental Studies"] },
+      { label: "Law", subjects: ["Law - Contract Law"] },
+      { label: "Library & information science", subjects: ["Library Science"] },
+      { label: "Arts & music", subjects: ["Humanities - Arts"] },
+    ]);
+  });
 });
