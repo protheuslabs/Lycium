@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -11,7 +13,7 @@ const publicationId = "hefferon-linear-algebra-4e";
 const editionId = "hefferon-linear-algebra-4e-pdf";
 const coverId = "cover-hefferon-linear-algebra-4e-r1";
 
-async function exercise({ isCurrent }) {
+async function exercise({ isCurrent, manifestPath = manifest }) {
   const calls = [];
   let coverRow;
   let coverPointer = null;
@@ -59,7 +61,7 @@ async function exercise({ isCurrent }) {
   const result = await new Promise((resolve, reject) => {
     const child = spawn(process.execPath, [
       importer,
-      "--manifest", manifest,
+      "--manifest", manifestPath,
       "--data-root", root,
       "--publication", publicationId,
       "--covers-only",
@@ -98,4 +100,18 @@ assert.notEqual(staleEdition.code, 0, "A stale, non-current edition must block t
 assert.match(staleEdition.stderr, /published current edition/);
 assert.equal(staleEdition.calls.some(call => call.method === "POST" || call.method === "PATCH"), false);
 
-console.log("Cover-only Library importer tests passed: scoped cover upsert, pointer verification, no storage writes, and stale-edition rejection.");
+const tempDir = await mkdtemp(path.join(os.tmpdir(), "lycium-cover-evidence-"));
+try {
+  const weakEvidenceManifest = JSON.parse(await readFile(manifest, "utf8"));
+  weakEvidenceManifest.editions[0].assets[0].license.evidenceScope = "publication";
+  const weakManifestPath = path.join(tempDir, "weak-cover-evidence.json");
+  await writeFile(weakManifestPath, JSON.stringify(weakEvidenceManifest));
+  const weakEvidence = await exercise({ isCurrent: true, manifestPath: weakManifestPath });
+  assert.notEqual(weakEvidence.code, 0, "Publication-level rights evidence must not authorize a cover asset.");
+  assert.match(weakEvidence.stderr, /cover rights evidence scope must be cover-image/);
+  assert.equal(weakEvidence.calls.some(call => call.method === "POST" || call.method === "PATCH"), false);
+} finally {
+  await rm(tempDir, { recursive: true, force: true });
+}
+
+console.log("Cover-only Library importer tests passed: scoped cover upsert, pointer verification, no storage writes, stale-edition rejection, and cover-specific rights evidence.");

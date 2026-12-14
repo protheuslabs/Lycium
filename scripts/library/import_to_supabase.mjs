@@ -204,6 +204,11 @@ async function validateAndBuild() {
         const redistributable = licenseIsValid(asset.license, `${editionLabel}/${assetId}`);
         const externalCoverUrl = coversOnly ? requireString(asset.externalUrl, `${editionLabel}/${assetId} external cover URL`) : null;
         const repositoryCoverUrl = /^https:\/\/raw\.githubusercontent\.com\/protheuslabs\/Lycium\/[0-9a-f]{40}\/apps\/lycium-web\/public\/library-covers\/[a-z0-9._-]+\.(?:jpe?g|png|webp)$/i.test(externalCoverUrl ?? "");
+        if (coversOnly) {
+          if (asset.license?.evidenceScope !== "cover-image") fail(`${editionLabel}/${assetId}: cover rights evidence scope must be cover-image.`);
+          if (!/^https:\/\//i.test(asset.license?.evidenceUrl ?? "")) fail(`${editionLabel}/${assetId}: cover rights evidence URL must use HTTPS.`);
+          requireString(asset.license?.evidenceType, `${editionLabel}/${assetId}: cover rights evidence type`);
+        }
         if (coversOnly && (asset.contentNodeId || assetId !== publication.coverAssetId || !repositoryCoverUrl || !/^image\/(?:jpeg|png|webp)$/i.test(asset.mediaType ?? ""))) {
           fail(`${editionLabel}/${assetId}: --covers-only accepts only the selected image cover at an immutable Lycium repository HTTPS URL.`);
         }

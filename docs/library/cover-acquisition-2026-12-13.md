@@ -31,6 +31,12 @@ Two additional candidates were checked during the follow-up and not registered:
 - *Math in Society, Edition 2.5*: the exact published PDF checksum and front matter confirm the edition and credit the front-cover photo to Jan Tik under CC BY 2.0. The PDF's first page is a title/contents page, not a cover. OpenTextBookStore's available thumbnail is labeled Edition 2, so it is not used for the Edition 2.5 record. See the [exact Edition 2.5 PDF](https://www.opentextbookstore.com/mathinsociety/2.5/MathinSociety.pdf) and [OpenTextBookStore catalog record](https://www.opentextbookstore.com/details.php?id=1).
 - *World History: Cultures, States, and Societies to 1500*: eCampusOntario lists an edition-matched cover file and credits its underlying photograph as CC0, but the record does not explicitly license the full eCampusOntario-branded cover composition. The complete image is therefore held rather than redistributed. See the [eCampusOntario item and file description](https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/495).
 
+## Cover-specific import safeguard and next candidate
+
+The covers-only importer now requires asset-level rights evidence with `evidenceScope: "cover-image"`, an HTTPS evidence URL, and an evidence type. A focused regression test confirms that publication-level evidence blocks the asset write and publication pointer update.
+
+Jim Hefferon's *Linear Algebra*, 4th edition (`hefferon-linear-algebra-4e-pdf`), is published/current in production with no cover pointer. Its prepared page-one cover is an edition-specific, lightweight repository asset with an immutable raw GitHub URL returning HTTP 200; the source config records exact PDF/source evidence and cover attribution. It remains queued for the existing covers-only importer. No direct SQL write was used, and the production cover count remains two.
+
 ## Storage and remaining cover work
 
 The two covers use 132,903 bytes of static repository assets and zero additional managed storage. This is separate from the 43,875,614 bytes of published managed-asset metadata recorded in the production audit; that metadata total is not a live Storage API measurement. Continue to check cover-image rights independently of book-text licenses, verify every image against the exact edition, and prefer lightweight source-page renders only when the page artwork is cleared.

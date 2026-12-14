@@ -52,7 +52,8 @@
             "identifier": "CC-BY-3.0-US",
             "attribution": "Jim Hefferon, Linear Algebra (Fourth edition), CC BY 3.0 US. Cover image is an unmodified page-1 rendering of the licensed edition PDF.",
             "evidenceUrl": "https://commons.wikimedia.org/wiki/File:Jim_Hefferon_-_Linear_Algebra_(4th_Edition).pdf",
-            "evidenceType": "Exact edition PDF file page and license record"
+            "evidenceType": "Exact edition PDF file page and license record",
+            "evidenceScope": "cover-image"
           }
         }
       ]
