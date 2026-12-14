@@ -20,7 +20,12 @@ export function LibraryCoverArtwork({ title, author, subject = "Lycium Library",
   return (
     <div className={`library-book-cover ${className} ${assetPath ? "has-cover-image" : `is-fallback ${tone}`}`} aria-hidden="true">
       {assetPath ? (
-        <img src={libraryAssetUrl(assetPath)} alt="" loading="lazy" />
+        <img
+          src={libraryAssetUrl(assetPath)}
+          alt=""
+          loading="lazy"
+          style={{ objectFit: "contain", objectPosition: "center" }}
+        />
       ) : (
         <>
           <span className="library-cover-subject">{subject}</span>
