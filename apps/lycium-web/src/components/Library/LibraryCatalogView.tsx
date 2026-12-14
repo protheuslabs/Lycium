@@ -419,11 +419,11 @@ export function LibraryCatalogView({
                 {filteredPublications.length} {filteredPublications.length === 1 ? "title" : "titles"}
               </span>
             </div>
-            {searchResultMode === "passages" && normalizedQuery ? (
+            {normalizedQuery ? (
               <div className="library-empty">
                 <Search size={22} />
-                <strong>Showing passage matches</strong>
-                <span>Choose All results to see matching publications.</span>
+                <strong>Search results shown above</strong>
+                <span>Clear your search to return to the full catalog.</span>
               </div>
             ) : filteredPublications.length ? (
               <div
