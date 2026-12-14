@@ -11,9 +11,15 @@
       "title": "Complete cross-breakpoint constraints and reusable UI components",
       "severity": "high",
       "effort": "l",
-      "affectedDimensions": ["functionality", "usability", "interoperability"],
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "interoperability"
+      ],
       "status": "open",
-      "evidence": ["docs/tools/metadata/ui-designer.md#remaining-limitations"],
+      "evidence": [
+        "docs/tools/metadata/ui-designer.md#remaining-limitations"
+      ],
       "createdAt": "2026-12-14",
       "updatedAt": "2026-12-14",
       "resolvedInCommit": null
@@ -23,12 +29,19 @@
       "title": "Replace the four-element mouse-only mockup with saved UI artboards and reusable vector editing",
       "severity": "high",
       "effort": "l",
-      "affectedDimensions": ["functionality", "reliability", "accessibility"],
+      "affectedDimensions": [
+        "functionality",
+        "reliability",
+        "accessibility"
+      ],
       "status": "resolved",
-      "evidence": ["docs/tools/metadata/ui-designer.md#user-journey", "apps/lycium-web/e2e/ui-designer.spec.ts"],
+      "evidence": [
+        "docs/tools/metadata/ui-designer.md#user-journey",
+        "apps/lycium-web/e2e/ui-designer.spec.ts"
+      ],
       "createdAt": "2026-12-14",
       "updatedAt": "2026-12-14",
-      "resolvedInCommit": null
+      "resolvedInCommit": "853198ce"
     }
   ],
   "history": []
