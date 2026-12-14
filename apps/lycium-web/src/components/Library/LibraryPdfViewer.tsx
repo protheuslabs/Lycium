@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, LayoutGrid, ListTree, Minus, Plus, Search, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, LayoutGrid, ListTree, Maximize2, Minimize2, Minus, Plus, Search, X } from "lucide-react";
 import { searchPdfDocument } from "./libraryPdfSearch";
 import { resolveLibraryPdfOutline, type LibraryPdfOutlineEntry } from "./libraryPdfOutline";
 import { getVirtualThumbnailRows } from "./libraryPdfThumbnailRange";
@@ -31,16 +31,36 @@ export default function LibraryPdfViewer({ source, pageNumber, onPageChange, lab
   const [containerHeight, setContainerHeight] = useState(0);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(true);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [estimatedRatio, setEstimatedRatio] = useState(8.5 / 11);
   const firstPage = Math.max(1, Math.floor(startPage ?? 1));
   const lastPage = Math.min(pageCount || Number.MAX_SAFE_INTEGER, Math.max(firstPage, Math.floor(endPage ?? pageCount ?? Number.MAX_SAFE_INTEGER)));
   const frameRef = useRef<HTMLDivElement | null>(null);
+  const viewerRef = useRef<HTMLElement | null>(null);
   const fitScaleRef = useRef(1);
   const activePageRef = useRef(0);
   const lastRequestedPageRef = useRef(0);
   const loadedPreferenceKey = useRef("");
   const searchRequestIdRef = useRef(0);
   const handlePageError = useCallback((message: string) => setError(message), []);
+
+  useEffect(() => {
+    const syncFullscreenState = () => setIsFullscreen(window.document.fullscreenElement === viewerRef.current);
+    window.document.addEventListener("fullscreenchange", syncFullscreenState);
+    return () => window.document.removeEventListener("fullscreenchange", syncFullscreenState);
+  }, []);
+
+  const toggleFullscreen = useCallback(async () => {
+    const viewer = viewerRef.current;
+    if (!viewer) return;
+    try {
+      if (window.document.fullscreenElement === viewer) await window.document.exitFullscreen();
+      else if (viewer.requestFullscreen) await viewer.requestFullscreen();
+      else setError("Fullscreen reading is not supported by this browser.");
+    } catch {
+      setError("Fullscreen reading could not be opened. Check your browser permissions and try again.");
+    }
+  }, []);
 
   useEffect(() => {
     if (!preferenceKey || loadedPreferenceKey.current === preferenceKey) return;
@@ -218,7 +238,7 @@ export default function LibraryPdfViewer({ source, pageNumber, onPageChange, lab
     setSearchProgress(null);
   }, [source]);
 
-  return <section className="library-pdf-viewer" aria-label={"Original PDF: " + label}>
+  return <section ref={viewerRef} className="library-pdf-viewer" aria-label={"Original PDF: " + label}>
     <div className="library-pdf-toolbar">
       <span>{label}</span>
       <div className="library-pdf-controls">
@@ -232,6 +252,7 @@ export default function LibraryPdfViewer({ source, pageNumber, onPageChange, lab
         <button aria-label="Zoom out original PDF" onClick={() => zoom(1 / 1.15)}><Minus size={15}/></button>
         {fitMode === "custom" && <span aria-label="PDF zoom percentage">{Math.round(scale * 100)}%</span>}
         <button aria-label="Zoom in original PDF" onClick={() => zoom(1.15)}><Plus size={15}/></button>
+        <button aria-label={isFullscreen ? "Exit fullscreen PDF reader" : "Open PDF reader fullscreen"} aria-pressed={isFullscreen} title={isFullscreen ? "Exit fullscreen" : "Fullscreen"} onClick={() => void toggleFullscreen()}>{isFullscreen ? <Minimize2 size={15}/> : <Maximize2 size={15}/>}</button>
       </div>
     </div>
     <form className={searchStyles.searchRow} role="search" aria-label="Search within original PDF" onSubmit={event => { event.preventDefault(); void runPdfSearch(); }}>

@@ -140,6 +140,7 @@
 .library-search-result>button:first-child small { color:var(--lycium-color-text-muted); font-size:.7rem; line-height:1.4; }
 .library-search-result .library-search-pdf-link { align-self:flex-start; padding:.25rem .5rem; color:var(--lycium-color-accent); font-size:.68rem; }
 .library-pdf-viewer { display:flex; flex:1; flex-direction:column; min-width:0; min-height:0; overflow:hidden; background:var(--lycium-color-canvas); }
+.library-pdf-viewer:fullscreen { width:100vw; height:100vh; max-width:none; border:0; background:var(--lycium-color-canvas); }
 .library-pdf-toolbar { z-index:1; display:flex; flex:0 0 auto; align-items:center; justify-content:space-between; gap:1rem; min-height:48px; padding:.3rem 1rem; border-bottom:1px solid var(--lycium-color-border); color:var(--lycium-color-text); background:var(--lycium-color-surface); font-size:.75rem; font-weight:650; }
 .library-pdf-controls { display:flex; align-items:center; gap:.35rem; }
 .library-pdf-controls button { display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; border:1px solid var(--lycium-color-border); border-radius:5px; color:var(--lycium-color-text); background:var(--lycium-color-surface-raised); cursor:pointer; }
