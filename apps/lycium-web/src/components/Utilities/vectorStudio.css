@@ -40,6 +40,7 @@
 .vector-inspector-fields label { display:flex;min-width:0;flex-direction:column;gap:.25rem;color:var(--vs-muted);font-size:.67rem }
 .vector-inspector-fields label:first-child,.vector-inspector-fields label:nth-child(2),.vector-inspector-fields label:nth-child(3),.vector-inspector-fields label:nth-child(4) { grid-column:1/-1 }
 .vector-inspector-fields input { width:100%;min-width:0;height:30px;box-sizing:border-box;padding:.25rem .4rem;border:1px solid var(--vs-border);border-radius:4px;background:var(--lycium-color-surface,#fff);color:var(--vs-text);font:inherit }
+.vector-inspector-fields textarea { width:100%;min-width:0;box-sizing:border-box;padding:.35rem .4rem;border:1px solid var(--vs-border);border-radius:4px;background:var(--lycium-color-surface,#fff);color:var(--vs-text);font:inherit;resize:vertical }
 .vector-inspector-fields input[type=color] { padding:.15rem }
 .vector-inspector-fields input[type=range] { padding:0 }
 .vector-layer-controls { display:flex;flex-wrap:wrap;padding:.35rem .5rem;border-top:1px solid var(--vs-border) }

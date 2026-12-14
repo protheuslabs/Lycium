@@ -3,6 +3,7 @@ export const VECTOR_DOCUMENT_LIMIT_BYTES = 20 * 1024 * 1024;
 
 export interface VectorStudioDocument {
   schemaVersion: typeof VECTOR_DOCUMENT_SCHEMA_VERSION;
+  kind?: "vector" | "ui";
   id: string;
   title: string;
   createdAt: string;
@@ -14,6 +15,7 @@ export function createVectorDocument(input: Partial<VectorStudioDocument> = {}):
   const now = new Date().toISOString();
   return {
     schemaVersion: VECTOR_DOCUMENT_SCHEMA_VERSION,
+    kind: input.kind ?? "vector",
     id: input.id ?? crypto.randomUUID(),
     title: input.title?.trim() || "Untitled vector design",
     createdAt: input.createdAt ?? now,
@@ -30,7 +32,9 @@ export function parseVectorDocument(input: unknown): VectorStudioDocument {
   if (typeof value.id !== "string" || !value.id.trim()) throw new Error("The vector document is missing its ID.");
   if (typeof value.title !== "string" || typeof value.createdAt !== "string" || typeof value.updatedAt !== "string") throw new Error("The vector document metadata is incomplete.");
   if (!value.canvas || typeof value.canvas !== "object" || Array.isArray(value.canvas)) throw new Error("The vector document canvas data is invalid.");
-  const document = value as VectorStudioDocument;
+  if (value.kind !== undefined && value.kind !== "vector" && value.kind !== "ui") throw new Error("This design workspace type is not supported.");
+  // Documents created before UI Designer reused the vector editor have no kind and remain Vector Studio projects.
+  const document = { ...value, kind: value.kind ?? "vector" } as VectorStudioDocument;
   if (new TextEncoder().encode(JSON.stringify(document)).byteLength > VECTOR_DOCUMENT_LIMIT_BYTES) throw new Error("Vector Studio documents are limited to 20 MB.");
   return structuredClone(document);
 }

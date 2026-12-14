@@ -66,10 +66,10 @@ Substantial shared primitives must remain:
 - **Known limits:** Always produces **derivative** PDFs and never alters Library originals. Explicitly rejects encrypted PDFs (`isEncrypted`), corrupted headers, and warns/blocks silent invalidation of signed PDFs or uncopyable streams rather than silently stripping protections.
 
 ### `SVC-08` — Shared Visualizations & Canvas Primitives
-- **Location:** `apps/lycium-web/src/components/Utilities/UtilityLineChart.tsx`, `MathAnalysisUtilities.tsx` (`DistributionGraph`), `Blackboard/`, `Slideshow/`
-- **Consumers:** Finance, Kinematics, Probability Distributions, Hypothesis Testing, Image Crop & Redactor, Slideshow, Blackboard, Mind and Concept Map, Diagram Studio, Architecture Designer, Database Designer
-- **Dependencies:** SVG/HTML5 2D Canvas, `function-plot`, `@xyflow/react`
-- **Runtime:** Pure client-side SVG/Canvas; static-export safe
+- **Location:** `apps/lycium-web/src/components/Utilities/UtilityLineChart.tsx`, `MathAnalysisUtilities.tsx` (`DistributionGraph`), `Blackboard/`, `Slideshow/`, and the Fabric canvas editor in `VectorStudioUtility.tsx`
+- **Consumers:** Finance, Kinematics, Probability Distributions, Hypothesis Testing, Image Crop & Redactor, Slideshow, Blackboard, Mind and Concept Map, Diagram Studio, Architecture Designer, Database Designer, Vector Studio, UI Designer
+- **Dependencies:** SVG/HTML5 2D Canvas, `function-plot`, `@xyflow/react`, existing `fabric@7.4.0`
+- **Runtime:** Pure client-side SVG/Canvas; Fabric loads on demand in the vector/UI workspaces; static-export safe
 - **Tests:** Utility domain/chart model tests + `blackboardShapeRecognition.test.ts`, `slideshowModel.test.ts`
 - **Known limits:** Image Canvas redaction re-encodes raster output (stripping EXIF metadata intentionally) rather than layered non-destructive vector PDF overlays.
 

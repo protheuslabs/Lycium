@@ -37,14 +37,14 @@ export async function saveVectorDocument(input: VectorStudioDocument): Promise<V
   } finally { db.close(); }
 }
 
-export async function listVectorDocuments(): Promise<VectorStudioDocument[]> {
+export async function listVectorDocuments(kind?: VectorStudioDocument["kind"]): Promise<VectorStudioDocument[]> {
   const db = await openDatabase();
   try {
     const transaction = db.transaction(STORE, "readonly");
     const done = new Promise<void>((resolve, reject) => { transaction.oncomplete = () => resolve(); transaction.onerror = () => reject(transaction.error); });
     const values = await requestResult<unknown[]>(transaction.objectStore(STORE).getAll());
     await done;
-    return values.map(parseVectorDocument).sort((left, right) => right.updatedAt.localeCompare(left.updatedAt));
+    return values.map(parseVectorDocument).filter((document) => kind === undefined || document.kind === kind).sort((left, right) => right.updatedAt.localeCompare(left.updatedAt));
   } finally { db.close(); }
 }
 

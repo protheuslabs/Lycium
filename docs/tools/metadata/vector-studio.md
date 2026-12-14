@@ -43,7 +43,7 @@ Create a vector design from editable shapes or an SVG; select, transform, style,
 
 ## Open-source implementation decision
 
-Fabric was selected over custom canvas selection/transform code because the required product already needs direct object manipulation, selection boxes, scaling/rotation handles, freehand paths, serialization, SVG import, and SVG export. The installed `@xyflow/react` is used by graph editors and should not be repurposed into a general illustration canvas. Konva is MIT and actively maintained, but prioritizes a scene graph/canvas output; Fabric's object serialization and SVG import/export directly match this vector workflow. Paper.js is MIT and path-oriented, but provides less of the ready-made object selection/transform/editor layer required here. This decision is limited to Vector Studio; it does not define a shared cross-tool graphics API before another consumer needs one.
+Fabric was selected over custom canvas selection/transform code because the required product already needs direct object manipulation, selection boxes, scaling/rotation handles, freehand paths, serialization, SVG import, and SVG export. UI Designer now reuses the same Fabric editor, project persistence, object selection and transform controls through a separate document kind and component-focused toolbar. `@xyflow/react` remains dedicated to graph editors. Konva and Paper.js remain alternatives, but this pass introduced no new canvas dependency or generalized editor abstraction.
 
 ## Remaining limitations and next work
 
