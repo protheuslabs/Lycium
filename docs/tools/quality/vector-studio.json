@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "vector-studio",
+  "tier": "advanced-utility",
+  "referenceDoc": "docs/tools/metadata/vector-studio.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [
+    {
+      "id": "vector-editor-workflow",
+      "title": "Replace the static three-shape SVG demo with an editable persistent vector workflow",
+      "severity": "high",
+      "effort": "l",
+      "affectedDimensions": ["functionality", "usability", "reliability", "interoperability"],
+      "status": "resolved",
+      "evidence": ["docs/tools/metadata/vector-studio.md#capability-audit", "apps/lycium-web/e2e/vector-studio.spec.ts"],
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14",
+      "resolvedInCommit": null
+    },
+    {
+      "id": "vector-path-and-svg-compatibility",
+      "title": "Add path-node editing and broaden SVG compatibility after import/export fixture review",
+      "severity": "medium",
+      "effort": "l",
+      "affectedDimensions": ["functionality", "interoperability", "reliability"],
+      "status": "open",
+      "evidence": ["docs/tools/metadata/vector-studio.md#remaining-limitations-and-next-work"],
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14",
+      "resolvedInCommit": null
+    }
+  ],
+  "history": []
+}

@@ -102,8 +102,11 @@ export const TOOL_COMPETITIVE_REFERENCES: Record<string, CompetitiveReference[]>
     { name: "EtherCalc", url: "https://ethercalc.net/", category: "technical", relevance: "Lightweight browser spreadsheet" },
   ],
   "vector-studio": [
-    { name: "Figma", url: "https://www.figma.com/", category: "benchmark", relevance: "Vector shape canvas with properties inspector" },
-    { name: "Inkscape", url: "https://inkscape.org/", category: "workflow", relevance: "SVG editing and export" },
+    { name: "Figma", url: "https://www.figma.com/design/", category: "benchmark", relevance: "Direct manipulation, multi-selection, contextual properties, and vector design workflow" },
+    { name: "Inkscape", url: "https://inkscape.org/learn/", category: "workflow", relevance: "Vector paths, layers, SVG import/export, and desktop illustration workflow" },
+    { name: "Penpot", url: "https://help.penpot.app/user-guide/", category: "benchmark", relevance: "Open-source vector design, layers, components, and inspectable design files" },
+    { name: "Fabric.js", url: "https://github.com/fabricjs/fabric.js/tree/ce64f450bad811750cb5a75aa749fc1502c644be/src", category: "technical", relevance: "Object-based canvas selection/transforms, serialization, and SVG import/export; pinned at 7.4.0 (MIT)" },
+    { name: "SVG 2", url: "https://www.w3.org/TR/SVG2/", category: "technical", relevance: "Interoperable vector document and export semantics" },
   ],
   "notebook-studio": [
     { name: "Jupyter Notebook", url: "https://jupyter-notebook.readthedocs.io/en/stable/", category: "benchmark", relevance: "Canonical .ipynb cells, execution counts, outputs, shortcuts, and kernel workflow" },

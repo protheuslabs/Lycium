@@ -26,6 +26,7 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Periodic Table](periodic-table.md) | studio | Chemistry | Flagship candidate | cataloged; implementation audit pending |
 | [Atom Studio](atom.md) | studio | Chemistry | Flagship candidate | cataloged; implementation audit pending |
 | [3D Studio](3d-studio.md) | utility | General | Flagship candidate | implementation audited; desktop and mobile Chromium verified |
+| [Vector Studio](vector-studio.md) | utility | General | Expanded | implementation and desktop/mobile browser workflow reviewed |
 | [Database Studio](database-studio.md) | utility | Data & Analysis | Expanded | implemented; static browser verification complete |
 | [Code Studio](code-playground.md) | utility | General | Flagship candidate | dockable workbench and compact panels; responsive browser verification in progress |
 | [Reaction Studio](reaction.md) | studio | Chemistry | Flagship candidate | cataloged; implementation audit pending |
@@ -57,6 +58,7 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [pH Calculator](ph-calculator.md) | utility | Chemistry | Standard | cataloged; implementation audit pending |
 | [Half-life Calculator](half-life-calculator.md) | utility | Chemistry | Standard | cataloged; implementation audit pending |
 | [Physical Constants Reference](physical-constants.md) | utility | Science | Standard | cataloged; implementation audit pending |
+| [Spreadsheet Studio](spreadsheet-studio.md) | utility | Data & Analysis | Expanded | formula model and desktop/mobile persistence workflow reviewed |
 | [Ohm’s Law Calculator](ohms-law.md) | utility | Engineering | Standard | cataloged; implementation audit pending |
 | [Resistor Color Code Decoder](resistor-color-code.md) | utility | Engineering | Standard | cataloged; implementation audit pending |
 | [Series and Parallel Resistance Calculator](resistance-calculator.md) | utility | Engineering | Standard | cataloged; implementation audit pending |
