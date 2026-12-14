@@ -50,3 +50,9 @@ This third manifest is also prepared only. It has not changed production counts 
 
 - *British Literature I Anthology* has a publisher cover, but its exact PDF says the book-wide CC BY-SA license excludes incorporated content and only says its images are believed to be public domain or compatibly licensed. The cover painting is not individually identified or rights-cleared in the inspected front matter, so no cover asset was created.
 - OpenStax cover images were not adopted. The current official OpenStax site explicitly excludes OpenStax book covers and marks/logo from the textbook Creative Commons license, so the book's text license is insufficient cover permission.
+
+## Production reconciliation
+
+A fresh read-only Supabase query on 2026-12-14 reports 63 published publications, 68 published editions, and 18,722 published passages. Exactly two published publications have a non-null cover pointer, and both point to published assets of kind `cover`. None of the three candidates in this report is registered in production yet.
+
+The 20 unique publication IDs in `otl-verified-batch-2026-12-11.json`, `otl-acquisition-batch-2026-12-11-part2.json`, and `otl-acquisition-batch-2026-12-11-part3.json` are all already `published` in Supabase. Their local source-config status of `draft` is not evidence of pending production imports and must not be counted as collection growth. These configs are not assumed to be the three separately reported pending publications.
