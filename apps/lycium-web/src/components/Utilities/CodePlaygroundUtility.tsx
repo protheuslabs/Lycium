@@ -14,7 +14,7 @@ import type { TypeScriptDiagnostic } from "./codeStudioTypeScriptService";
 import { browserPathForRoute } from "../../utils/courseRouting";
 import { publishArtifact } from "../../runtime/artifactHandoff";
 import { buildCodeStudioLectureDemo } from "../../runtime/codeStudioLectureDemo";
-import { compileSandboxProject } from "./codePlaygroundCompiler";
+import { compileSandboxProject, mapCompiledSourceLocation } from "./codePlaygroundCompiler";
 import { DockableWorkbench } from "../Workbench/DockableWorkbench";
 import { CODE_STUDIO_PANEL_DEFINITIONS, CODE_STUDIO_WORKBENCH_PRESETS, DEFAULT_CODE_STUDIO_WORKBENCH_PRESET } from "./codeStudioWorkbenchConfig";
 import { CodeStudioTerminal } from "./CodeStudioTerminal";
@@ -190,6 +190,7 @@ export function CodePlaygroundUtility() {
   const editorInstancesRef = useRef(new Set<string>());
   const editorNavigationSequenceRef = useRef(0);
   const runtimeLimitRef = useRef<number | null>(null);
+  const previewSourceMapRef = useRef<string | undefined>(undefined);
   const inspectionRequestsRef = useRef(new Map<string, (result: Record<string, unknown>) => void>());
   const agentRuntimeRef = useRef({ activeProjectId, logs, networkEntries });
   projectsRef.current = projects;
@@ -374,8 +375,12 @@ export function CodePlaygroundUtility() {
       } else if (e.data && e.data.source === "lycium-playground" && e.data.token === sessionToken) {
         const time = new Date().toLocaleTimeString([], { hour12: false });
         const sourceMatch = String(e.data.fileName ?? "").match(/lycium-sandbox\/(.+)$/);
-        const fileName = sourceMatch ? decodeURIComponent(sourceMatch[1]) : undefined;
-        setLogs((prev) => [...prev.slice(-49), { level: e.data.level, text: e.data.text, line: e.data.line, fileName, time }]);
+        const generatedFileName = sourceMatch ? decodeURIComponent(sourceMatch[1]) : undefined;
+        const mapped = e.data.level === "error" && e.data.line
+          ? mapCompiledSourceLocation(previewSourceMapRef.current, Number(e.data.line), Number(e.data.column) || 1)
+          : null;
+        const fileName = mapped?.fileName ?? generatedFileName;
+        setLogs((prev) => [...prev.slice(-49), { level: e.data.level, text: e.data.text, line: mapped?.line ?? e.data.line, fileName, time }]);
       }
     };
     window.addEventListener("message", onMessage);
@@ -445,6 +450,7 @@ export function CodePlaygroundUtility() {
         const sourceBytes = previewProject.files.reduce((total, file) => total + (file.content.startsWith("data:") ? Math.ceil(file.content.length * 0.75) : new Blob([file.content]).size), 0);
         if (sourceBytes > MAX_PREVIEW_SOURCE_BYTES) throw new Error("This preview exceeds the 2 MiB source limit. Remove or split files before running it.");
         const compiledProject = await compileSandboxProject(previewProject);
+        previewSourceMapRef.current = compiledProject.sourceMapBase64;
         const generated = buildSandboxedSrcDoc(compiledProject, sessionToken);
         if (cancelled) { generated.blobUrls.forEach((url) => URL.revokeObjectURL(url)); return; }
         setSrcDoc(generated.srcDoc);
@@ -456,6 +462,7 @@ export function CodePlaygroundUtility() {
       } catch (error) {
         if (cancelled) return;
         const message = error instanceof Error ? error.message : "Could not compile this project for the browser preview.";
+        previewSourceMapRef.current = undefined;
         const location = message.match(/(?:^|\n)([^:\n]+\.(?:tsx?|jsx)):(\d+):/);
         addBuildOutput({ level: "error", text: message, time: timestamp(), fileName: location?.[1], line: location ? Number(location[2]) : undefined });
         setBuildState("failed");

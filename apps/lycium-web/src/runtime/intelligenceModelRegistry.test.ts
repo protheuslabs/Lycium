@@ -18,7 +18,8 @@ describe("intelligence model evaluation registry", () => {
   });
 
   it("does not advertise an unapproved candidate as a production-ready model", () => {
-    expect(listIntelligenceModels("inline-code-completion")).toHaveLength(3);
+    expect(listIntelligenceModels("inline-code-completion")).toHaveLength(5);
     expect(INTELLIGENCE_MODEL_REGISTRY.every((model) => model.status !== "candidate")).toBe(true);
+    expect(INTELLIGENCE_MODEL_REGISTRY.find((model) => model.id === "qwen2.5-coder-0.5b-onnx")?.status).toBe("blocked");
   });
 });

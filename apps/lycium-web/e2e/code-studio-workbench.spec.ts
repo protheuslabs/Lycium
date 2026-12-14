@@ -60,3 +60,40 @@ test("Code Studio preserves a live preview across workspace changes and runs rea
   await expect(page.getByRole("tab", { name: "Terminal 1" })).toBeVisible();
   await expect(page.getByRole("button", { name: "created.js", exact: true })).toBeVisible();
 });
+
+test("Code Studio runs a conventional multi-file React project in its browser WASM compiler", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.addInitScript(() => { if (window.top === window) localStorage.clear(); });
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: /React \+ TypeScript/ }).click();
+  await expect(page.locator(".cp-build-output")).toContainText("Build completed", { timeout: 60_000 });
+  const api = page.evaluate(() => {
+    const codeStudio = (window as Window & { lyciumCodeStudio?: { proposeChanges: (changes: { path: string; content: string }[]) => unknown } }).lyciumCodeStudio;
+    return codeStudio?.proposeChanges([
+      { path: "index.html", content: '<!doctype html><html><head><title>Bundled project</title></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>' },
+      { path: "src/main.tsx", content: 'import { createRoot } from "react-dom/client"; import { App } from "./components/App"; import "./styles.css"; createRoot(document.getElementById("root")!).render(<App />);' },
+      { path: "src/components/App.tsx", content: 'import message from "../message.json"; import logo from "../logo.svg"; export function App() { return <main><h1>{message.title}</h1><img alt="Bundled logo" src={logo} /><button onClick={() => console.log("nested component ran")}>Run nested component</button><button onClick={() => { throw new Error("source-map-runtime-marker"); }}>Trigger mapped error</button></main>; }' },
+      { path: "src/message.json", content: '{"title":"Nested project bundle works"}' },
+      { path: "src/logo.svg", content: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="royalblue"/></svg>' },
+      { path: "src/styles.css", content: 'main { color: rebeccapurple; padding: 16px }' },
+      { path: "package.json", content: '{"dependencies":{"react":"19.2.0","react-dom":"19.2.0"}}' },
+    ]);
+  });
+  expect(await api).toEqual({ queuedForReview: 7 });
+  const review = page.locator(".cp-change-review-panel");
+  await expect(review).toBeVisible();
+  for (let index = 0; index < 7; index += 1) await review.getByRole("button", { name: "Accept file" }).first().click();
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.locator(".cp-build-output")).toContainText("Build completed", { timeout: 60_000 });
+  const preview = page.locator(".cp-iframe").contentFrame();
+  await expect(preview.getByRole("heading", { name: "Nested project bundle works" })).toBeVisible({ timeout: 60_000 });
+  await expect(preview.getByRole("img", { name: "Bundled logo" })).toBeVisible();
+  await expect(preview.locator("main")).toHaveCSS("color", "rgb(102, 51, 153)");
+  await preview.getByRole("button", { name: "Run nested component" }).click();
+  await expect(page.getByRole("log", { name: "Preview console messages" })).toContainText("nested component ran");
+  await preview.getByRole("button", { name: "Trigger mapped error" }).click();
+  await expect.poll(() => page.evaluate(() => {
+    const api = (window as Window & { lyciumCodeStudio?: { getConsole: () => { fileName?: string; line?: number; text: string }[] } }).lyciumCodeStudio;
+    return api?.getConsole().find((entry) => entry.text.includes("source-map-runtime-marker"));
+  })).toMatchObject({ fileName: "src/components/App.tsx", line: 1 });
+});
