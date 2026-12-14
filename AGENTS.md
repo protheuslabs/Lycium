@@ -1,5 +1,9 @@
 # Agent Instructions
 
+## Unattended development and releases
+
+Follow the [unattended release playbook](docs/autonomous-release.md). Release completion means verified in production, not simply committed, opened as a PR, or merged.
+
 ## Integration-first engineering
 
 Lycium follows a strict reuse-first engineering philosophy.

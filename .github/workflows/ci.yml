@@ -111,7 +111,19 @@ jobs:
         run: pnpm --filter @lycium/web exec playwright install --with-deps chromium
 
       - name: Run web E2E shard ${{ matrix.shard }}/8
-        run: pnpm --filter @lycium/web exec playwright test --shard=${{ matrix.shard }}/8
+        run: pnpm --filter @lycium/web exec playwright test --shard=${{ matrix.shard }}/8 --reporter=list
+
+      # Public repo: retain only the known synthetic utility fixtures, not arbitrary traces.
+      - name: Save failing utility release traces
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: utility-release-traces-${{ matrix.shard }}
+          path: |
+            apps/lycium-web/test-results/utility-release-smoke-*/trace.zip
+            apps/lycium-web/test-results/calculator-input-precision-*/trace.zip
+          retention-days: 5
+          if-no-files-found: ignore
 
   web-and-contracts:
     if: ${{ always() }}
