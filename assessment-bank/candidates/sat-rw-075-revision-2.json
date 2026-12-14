@@ -1,0 +1,101 @@
+{
+  "format": "lycium-assessment-question-batch",
+  "version": 1,
+  "batchId": "sat-rw-075-revision-2",
+  "questions": [
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-075",
+      "revision": 2,
+      "familyId": "sat-rw-075-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "information-and-ideas",
+      "skillId": "visual-quantitative-information",
+      "learningObjectives": [
+        "visual-quantitative-information"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "challenging"
+      },
+      "estimatedSeconds": 75,
+      "stimulusId": "sat-rw-003-stimulus-075",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which summary best reflects both data series after April?",
+        "options": [
+          {
+            "id": "sat-rw-075@2:option-1",
+            "text": "After April, the seats filled declined each month, while the wait list peaked in May and fell in June."
+          },
+          {
+            "id": "sat-rw-075@2:option-2",
+            "text": "The workshop filled more seats each month."
+          },
+          {
+            "id": "sat-rw-075@2:option-3",
+            "text": "The largest wait list occurred in June."
+          },
+          {
+            "id": "sat-rw-075@2:option-4",
+            "text": "The table shows that a longer wait list caused attendance to fall."
+          }
+        ],
+        "answerOptionId": "sat-rw-075@2:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-075@2:option-2",
+            "rationale": "Seats fell after April rather than increasing each month."
+          },
+          {
+            "optionId": "sat-rw-075@2:option-3",
+            "rationale": "The largest listed wait list is 9 in May."
+          },
+          {
+            "optionId": "sat-rw-075@2:option-4",
+            "rationale": "The table shows co-occurring changes but does not establish causation."
+          }
+        ]
+      },
+      "solution": "Seats filled went from 18 in April to 16 in May and 12 in June. The wait list rose to 9 in May, then fell to 1 in June.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate draft authored for Lycium. Requires independent solution and separate editorial review before publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "sat-rw-075-revision-2"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_sat_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:57:37.447Z",
+            "notes": "Independently checked the table-based comparison; seats decline from 18 to 16 to 12 after April, while the wait list peaks in May and falls in June."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:57:37.447Z",
+            "notes": "Wording revision distinguishes this table summary from the existing conclusion item. Rechecked stem/key/data alignment and explanation; no empirical or human editorial validation claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    }
+  ],
+  "stimuli": [],
+  "createdAt": "2026-12-13T18:55:00.000Z"
+}

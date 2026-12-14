@@ -34,6 +34,7 @@ type ExpressionDefinition = {
 type PracticeInteractionDefinition = ConversionChainDefinition | ChoiceDefinition | NumericDefinition | ExpressionDefinition;
 export type ProblemMetadata = {
   subject: string; topic: string; difficulty: number; skills: string[]; hints: string[]; workedSolution?: string;
+  assessment?: { framework: "SAT" | "ACT"; section: string; domain: string; skillId: string; frameworkVersion: string };
 };
 export type ConversionFamily = {
   version: 3; id: string; category: string; title: string; description: string;

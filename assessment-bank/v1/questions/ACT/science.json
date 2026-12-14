@@ -1,0 +1,575 @@
+{
+  "format": "lycium-assessment-section-bank",
+  "version": 1,
+  "framework": "ACT",
+  "section": "science",
+  "questions": [
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-001",
+      "revision": 1,
+      "familyId": "act-science-trend",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "interpretation-of-data",
+      "skillId": "read-a-data-table",
+      "learningObjectives": [
+        "Read a data table"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 60,
+      "stimulusId": "act-science-seedling-study",
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which light group had the greatest average height after 14 days?",
+        "options": [
+          {
+            "id": "act-sci-001@1:option-1",
+            "text": "2 hours/day"
+          },
+          {
+            "id": "act-sci-001@1:option-2",
+            "text": "6 hours/day"
+          },
+          {
+            "id": "act-sci-001@1:option-3",
+            "text": "10 hours/day"
+          },
+          {
+            "id": "act-sci-001@1:option-4",
+            "text": "The groups were equal"
+          }
+        ],
+        "answerOptionId": "act-sci-001@1:option-3",
+        "distractorRationales": []
+      },
+      "solution": "The table reports 9.0 cm for 10 hours/day, greater than 8.7 cm and 5.4 cm.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Migrated from the prior public sampler; preserve current release state and complete independent review as a separate content task."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "batchId": "legacy-public-bank-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published",
+      "stimulusRevision": 1
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-002",
+      "revision": 1,
+      "familyId": "act-science-change",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "interpretation-of-data",
+      "skillId": "calculate-change",
+      "learningObjectives": [
+        "Calculate change"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 75,
+      "stimulusId": "act-science-seedling-study",
+      "interaction": {
+        "type": "numeric-entry",
+        "prompt": "How many centimeters did the 6-hours/day group grow during the study?",
+        "expectedValue": 5.6,
+        "tolerance": 0.01,
+        "grading": "tolerance"
+      },
+      "solution": "Subtract the starting height from the final height: 8.7 − 3.1 = 5.6 cm.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Migrated from the prior public sampler; preserve current release state and complete independent review as a separate content task."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "batchId": "legacy-public-bank-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published",
+      "stimulusRevision": 1
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-003",
+      "revision": 1,
+      "familyId": "act-science-variables",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "scientific-investigation",
+      "skillId": "identify-controlled-variables",
+      "learningObjectives": [
+        "Identify controlled variables"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 60,
+      "stimulusId": "act-science-seedling-study",
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which condition did the researchers state they kept the same across groups?",
+        "options": [
+          {
+            "id": "act-sci-003@1:option-1",
+            "text": "Water and soil"
+          },
+          {
+            "id": "act-sci-003@1:option-2",
+            "text": "Daily light exposure"
+          },
+          {
+            "id": "act-sci-003@1:option-3",
+            "text": "Final seedling height"
+          },
+          {
+            "id": "act-sci-003@1:option-4",
+            "text": "Study duration only"
+          }
+        ],
+        "answerOptionId": "act-sci-003@1:option-1",
+        "distractorRationales": []
+      },
+      "solution": "The description says each group received the same water and soil; light exposure varied by group.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Migrated from the prior public sampler; preserve current release state and complete independent review as a separate content task."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "batchId": "legacy-public-bank-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published",
+      "stimulusRevision": 1
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-004",
+      "revision": 1,
+      "familyId": "act-science-conclusion",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "evaluating-scientific-arguments-and-models-with-evidence",
+      "skillId": "evaluate-a-conclusion",
+      "learningObjectives": [
+        "Evaluate a conclusion"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 60,
+      "stimulusId": "act-science-seedling-study",
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which conclusion is most consistent with the table?",
+        "options": [
+          {
+            "id": "act-sci-004@1:option-1",
+            "text": "In this study, both longer-light groups grew more than the 2-hours/day group."
+          },
+          {
+            "id": "act-sci-004@1:option-2",
+            "text": "Increasing light from 6 to 10 hours caused a large increase in growth."
+          },
+          {
+            "id": "act-sci-004@1:option-3",
+            "text": "All plant species grow best with 10 hours of light."
+          },
+          {
+            "id": "act-sci-004@1:option-4",
+            "text": "Water had no effect on seedling growth."
+          }
+        ],
+        "answerOptionId": "act-sci-004@1:option-1",
+        "distractorRationales": []
+      },
+      "solution": "The 6- and 10-hour groups reached 8.7 and 9.0 cm, each above 5.4 cm. The small difference from 6 to 10 hours does not establish a large increase, and this study cannot generalize to all species or isolate the effect of water.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Migrated from the prior public sampler; preserve current release state and complete independent review as a separate content task."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "batchId": "legacy-public-bank-v1"
+      },
+      "review": {
+        "status": "editorial-review-required",
+        "history": []
+      },
+      "publicationStatus": "published",
+      "stimulusRevision": 1
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-005",
+      "revision": 1,
+      "familyId": "act-sci-005-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "interpretation-of-data",
+      "skillId": "compare-values-in-a-data-table",
+      "learningObjectives": [
+        "compare values in a data table"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 45,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which cup condition had the highest water temperature after 30 minutes?",
+        "options": [
+          {
+            "id": "act-sci-005@1:option-1",
+            "text": "Felt layer"
+          },
+          {
+            "id": "act-sci-005@1:option-2",
+            "text": "Cotton layer"
+          },
+          {
+            "id": "act-sci-005@1:option-3",
+            "text": "No covering"
+          },
+          {
+            "id": "act-sci-005@1:option-4",
+            "text": "Foil layer"
+          }
+        ],
+        "answerOptionId": "act-sci-005@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-005@1:option-2",
+            "rationale": "The cotton sample ended at 30°C, below the felt sample at 32°C."
+          },
+          {
+            "optionId": "act-sci-005@1:option-3",
+            "rationale": "The uncovered sample ended at 26°C."
+          },
+          {
+            "optionId": "act-sci-005@1:option-4",
+            "rationale": "The foil sample ended at 25°C."
+          }
+        ]
+      },
+      "solution": "The table lists 32°C for the felt layer, the highest of the four final temperatures.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original candidate. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "sat-act-coverage-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published",
+      "stimulusId": "act-science-cup-insulation",
+      "stimulusRevision": 1
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-006",
+      "revision": 1,
+      "familyId": "act-sci-006-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "interpretation-of-data",
+      "skillId": "calculate-difference-between-measurements",
+      "learningObjectives": [
+        "calculate difference between measurements"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "How many degrees Celsius warmer was the water in the felt-covered cup than in the uncovered cup after 30 minutes?",
+        "options": [
+          {
+            "id": "act-sci-006@1:option-1",
+            "text": "6°C"
+          },
+          {
+            "id": "act-sci-006@1:option-2",
+            "text": "4°C"
+          },
+          {
+            "id": "act-sci-006@1:option-3",
+            "text": "7°C"
+          },
+          {
+            "id": "act-sci-006@1:option-4",
+            "text": "12°C"
+          }
+        ],
+        "answerOptionId": "act-sci-006@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-006@1:option-2",
+            "rationale": "This subtracts the cotton result (30°C) from the felt result (32°C)."
+          },
+          {
+            "optionId": "act-sci-006@1:option-3",
+            "rationale": "This subtracts the foil result (25°C) from the felt result (32°C)."
+          },
+          {
+            "optionId": "act-sci-006@1:option-4",
+            "rationale": "This adds the two final temperatures rather than finding their difference."
+          }
+        ]
+      },
+      "solution": "Subtract the uncovered result from the felt result: 32 − 26 = 6°C.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original candidate. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "sat-act-coverage-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published",
+      "stimulusId": "act-science-cup-insulation",
+      "stimulusRevision": 1
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-007",
+      "revision": 1,
+      "familyId": "act-sci-007-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "evaluating-scientific-arguments-and-models-with-evidence",
+      "skillId": "limit-a-conclusion-to-the-evidence",
+      "learningObjectives": [
+        "limit a conclusion to the evidence"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which conclusion is best supported by the table?",
+        "options": [
+          {
+            "id": "act-sci-007@1:option-1",
+            "text": "Under the stated conditions, the felt-covered cup had the highest measured temperature after 30 minutes."
+          },
+          {
+            "id": "act-sci-007@1:option-2",
+            "text": "Felt will always keep any amount of water warmer than every other covering."
+          },
+          {
+            "id": "act-sci-007@1:option-3",
+            "text": "The foil sample cooled the water less than the uncovered cup."
+          },
+          {
+            "id": "act-sci-007@1:option-4",
+            "text": "The experiment proves that the felt material caused the temperature difference in every trial."
+          }
+        ],
+        "answerOptionId": "act-sci-007@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-007@1:option-2",
+            "rationale": "The table reports one amount of water and one 30-minute measurement; it cannot establish the result for every amount or setting."
+          },
+          {
+            "optionId": "act-sci-007@1:option-3",
+            "rationale": "The foil result was 25°C, below the uncovered result of 26°C."
+          },
+          {
+            "optionId": "act-sci-007@1:option-4",
+            "rationale": "Each condition was tested once, so the result is limited to this trial and does not establish repeated causal reliability."
+          }
+        ]
+      },
+      "solution": "The measurements show the felt sample ended at 32°C, the highest observed value in this single comparison. The table does not support a universal claim.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original candidate. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "sat-act-coverage-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published",
+      "stimulusId": "act-science-cup-insulation",
+      "stimulusRevision": 1
+    }
+  ],
+  "stimuli": [
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "act-reading-repair-workshop",
+      "revision": 1,
+      "framework": "ACT",
+      "kind": "passage",
+      "title": "A Library Repair Workshop",
+      "content": "In March, the Riverton Library began monthly repair sessions after residents said they had small items they did not know how to fix. Rather than lecture from the front of the room, volunteers worked beside participants at shared tables. The first three sessions filled all twelve seats, but a sign-up sheet showed that people brought very different projects: sewing repairs, bicycle adjustments, and small electronics. Before the next session, the library asked participants to describe their projects when registering so volunteers could bring relevant hand tools. The library also began holding one session each month in the evening, after many residents finished work. Attendance remained about the same. The coordinator considered that result useful, but not conclusive: attendance did not show whether repairs lasted or whether the program met needs that had gone unreported. The staff plans to compare repeat visits and project requests over the next several months before changing the schedule again.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "sourceReference": "Original passage authored for Lycium."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "act-science-cup-insulation",
+      "revision": 1,
+      "framework": "ACT",
+      "kind": "table",
+      "title": "Water Temperature After 30 Minutes",
+      "content": {
+        "description": "A lab placed 200 mL of water at 40°C in identical cups. The cups were kept in a 20°C room for 30 minutes. Each covering was tested once under the same stated conditions.",
+        "rows": [
+          [
+            "Cup condition",
+            "Water temperature after 30 minutes (°C)"
+          ],
+          [
+            "No covering",
+            "26"
+          ],
+          [
+            "Cotton layer",
+            "30"
+          ],
+          [
+            "Felt layer",
+            "32"
+          ],
+          [
+            "Foil layer",
+            "25"
+          ]
+        ]
+      },
+      "accessibility": {
+        "description": "A table compares final water temperatures for four cup conditions. Felt ends at 32°C, cotton at 30°C, no covering at 26°C, and foil at 25°C."
+      },
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "sourceReference": "Original table and experiment authored for Lycium."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "act-science-seedling-study",
+      "revision": 1,
+      "framework": "ACT",
+      "kind": "table",
+      "title": "Data: Seedling growth under three light levels",
+      "content": {
+        "description": "Researchers grew identical seedlings for 14 days. Each group received the same water and soil. Average height was measured at the start and end of the study.",
+        "rows": [
+          [
+            "Light exposure",
+            "Starting height (cm)",
+            "Height after 14 days (cm)"
+          ],
+          [
+            "2 hours/day",
+            "3.0",
+            "5.4"
+          ],
+          [
+            "6 hours/day",
+            "3.1",
+            "8.7"
+          ],
+          [
+            "10 hours/day",
+            "3.0",
+            "9.0"
+          ]
+        ]
+      },
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Migrated from the prior public sampler; editorial verification remains separate."
+      },
+      "publicationStatus": "published"
+    }
+  ]
+}

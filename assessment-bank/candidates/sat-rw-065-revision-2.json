@@ -1,0 +1,101 @@
+{
+  "format": "lycium-assessment-question-batch",
+  "version": 1,
+  "batchId": "sat-rw-065-revision-2",
+  "createdAt": "2026-12-13T19:03:00.000Z",
+  "questions": [
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-065",
+      "revision": 2,
+      "familyId": "sat-rw-065-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "information-and-ideas",
+      "skillId": "visual-quantitative-information",
+      "learningObjectives": [
+        "visual-quantitative-information"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 60,
+      "stimulusId": "sat-rw-003-stimulus-065",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which statement accurately summarizes the seedlings’ average height across the light durations shown?",
+        "options": [
+          {
+            "id": "sat-rw-065@2:option-1",
+            "text": "Average height increased from 4 to 8 hours of light, then remained the same from 8 to 10 hours."
+          },
+          {
+            "id": "sat-rw-065@2:option-2",
+            "text": "Each additional 2 hours of light increased height by exactly 3 cm."
+          },
+          {
+            "id": "sat-rw-065@2:option-3",
+            "text": "Tray D produced seedlings taller than every other tray."
+          },
+          {
+            "id": "sat-rw-065@2:option-4",
+            "text": "The data prove that light duration alone determines seedling height."
+          }
+        ],
+        "answerOptionId": "sat-rw-065@2:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-065@2:option-2",
+            "rationale": "From 6 to 8 hours the increase is only 1 cm, and from 8 to 10 it is 0 cm."
+          },
+          {
+            "optionId": "sat-rw-065@2:option-3",
+            "rationale": "Trays C and D both average 12 cm."
+          },
+          {
+            "optionId": "sat-rw-065@2:option-4",
+            "rationale": "The table reports a pattern for these trays but gives no evidence about other factors or a causal proof."
+          }
+        ]
+      },
+      "solution": "The listed averages rise from 8 to 11 to 12 cm, then stay at 12 cm for trays C and D.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate draft authored for Lycium. Requires independent solution and separate editorial review before publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "sat-rw-065-revision-2"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T19:02:42.991Z",
+            "notes": "Independently verified the table values and keyed summary: average height increases through 8 hours and remains 12 cm at 10 hours."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T19:02:42.991Z",
+            "notes": "Rechecked revision wording against stimulus and ensured the prompt is distinct from generic table-summary items. No human editorial or empirical validation claimed."
+          }
+        ]
+      },
+      "publicationStatus": "draft"
+    }
+  ],
+  "stimuli": []
+}
