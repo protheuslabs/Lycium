@@ -1,0 +1,90 @@
+{
+  "contractVersion": "library-v1",
+  "publications": [
+    {
+      "id": "otl-802-introduction-to-game-theory-a-discovery-approach-2nd-edition",
+      "title": "Introduction to Game Theory: a Discovery Approach - 2nd Edition",
+      "publicationType": "textbook",
+      "authors": [
+        "Jennifer Firkins Nordstrom"
+      ],
+      "editors": [],
+      "publisher": "Jennifer Firkins Nordstrom",
+      "publishedAt": "2025",
+      "subjects": [
+        "Mathematics - Applied"
+      ],
+      "tags": [
+        "mathematics-applied",
+        "open textbook"
+      ],
+      "language": "en",
+      "academicLevel": "Undergraduate",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/introduction-to-game-theory-a-discovery-approach",
+      "coverAssetId": "cover-otl-802-game-theory-r1",
+      "license": {
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "attribution": "Jennifer Firkins Nordstrom. Introduction to Game Theory: a Discovery Approach - 2nd Edition. Copyright 2025. Licensed under CC BY-SA 4.0, as evidenced in exact edition front matter and the Open Textbook Library record.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/introduction-to-game-theory-a-discovery-approach",
+        "evidenceType": "Exact edition PDF front matter and OTL edition record",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true
+      },
+      "externalIdentifiers": [
+        {
+          "scheme": "open-textbook-library",
+          "value": "802"
+        }
+      ],
+      "status": "published"
+    }
+  ],
+  "editions": [
+    {
+      "id": "otl-802-introduction-to-game-theory-a-discovery-approach-2nd-edition-pdf",
+      "publicationId": "otl-802-introduction-to-game-theory-a-discovery-approach-2nd-edition",
+      "version": "2025 PDF edition",
+      "publishedAt": "2025",
+      "sourceUrl": "https://nordstrommath.com/IGT2ndEd.pdf",
+      "sourceArtifactSha256": "400b8bee36797ac484b05ec10582e1d4f6ba962553e16776075658eb63e742d4",
+      "sourceArtifactName": "otl-802-edition.pdf",
+      "pageCount": 121,
+      "assets": [
+        {
+          "id": "cover-otl-802-game-theory-r1",
+          "path": "apps/lycium-web/public/library-covers/otl-802-game-theory-r1.jpg",
+          "mediaType": "image/jpeg",
+          "sha256": "6492a17d4d6b331f907a10146ac8a8537c7f357e4d3ff71779e5b2dc4a0616a0",
+          "externalUrl": "https://raw.githubusercontent.com/protheuslabs/Lycium/ee1bbfd916c141bb2263d91cf12c64626d1298e7/apps/lycium-web/public/library-covers/otl-802-game-theory-r1.jpg",
+          "alt": "Introduction to Game Theory: a Discovery Approach - 2nd Edition by Jennifer Firkins Nordstrom, authentic title-page cover",
+          "caption": "Authentic title page from the exact 2025 PDF edition; blank side margins were cropped and the complete title-page content was preserved.",
+          "attribution": "Jennifer Firkins Nordstrom. Introduction to Game Theory: a Discovery Approach - 2nd Edition. Copyright 2025. Licensed under CC BY-SA 4.0. The authentic title cover is a crop of page 1 of this exact edition's PDF.",
+          "license": {
+            "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "name": "CC BY-SA 4.0",
+            "identifier": "CC-BY-SA-4-0",
+            "attribution": "Jennifer Firkins Nordstrom. Introduction to Game Theory: a Discovery Approach - 2nd Edition. Copyright 2025. Licensed under CC BY-SA 4.0. The authentic title cover is a crop of page 1 of this exact edition's PDF.",
+            "evidenceUrl": "https://nordstrommath.com/IGT2ndEd.pdf#page=4",
+            "evidenceType": "Exact edition PDF page 4 identifies the work as CC BY-SA 4.0; page 1 is the work's title/cover page and contains no separately credited third-party image.",
+            "evidenceScope": "cover-image",
+            "commercialRedistributionPermitted": true
+          },
+          "provenance": {
+            "sourcePdfUrl": "https://nordstrommath.com/IGT2ndEd.pdf",
+            "sourcePdfSha256": "400b8bee36797ac484b05ec10582e1d4f6ba962553e16776075658eb63e742d4",
+            "sourcePdfSizeBytes": 586344,
+            "sourcePage": 1,
+            "sourceEditionId": "otl-802-introduction-to-game-theory-a-discovery-approach-2nd-edition-pdf",
+            "coverSha256": "6492a17d4d6b331f907a10146ac8a8537c7f357e4d3ff71779e5b2dc4a0616a0",
+            "transformation": "Rendered the exact edition PDF page 1; cropped only blank side margins to 2:3 and resized to 600x900 JPEG at quality 86. No title-page content was removed or altered.",
+            "rightsEvidence": "Exact edition PDF page 4 identifies the work as CC BY-SA 4.0; page 1 is the work's title/cover page and contains no separately credited third-party image.",
+            "verifiedAt": "2026-12-14"
+          }
+        }
+      ],
+      "status": "published"
+    }
+  ]
+}

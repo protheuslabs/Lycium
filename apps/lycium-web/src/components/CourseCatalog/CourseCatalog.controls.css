@@ -225,21 +225,6 @@
   min-width: 0;
 }
 
-.catalog-search-field input:focus {
-  border-color: rgba(74, 108, 247, 0.55);
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(74, 108, 247, 0.12), 0 12px 28px rgba(15, 23, 42, 0.07);
-}
-
-.catalog-topbar-search:focus-within {
-  filter: drop-shadow(0 0 0.45rem rgba(183, 246, 200, 0.18));
-}
-
-.catalog-topbar-search-field input:focus {
-  border-color: rgba(74, 108, 247, 0.55);
-  outline: none;
-}
-
 .catalog-search-field input::placeholder {
   color: #8a94a6;
 }

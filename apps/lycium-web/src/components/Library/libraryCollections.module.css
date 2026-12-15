@@ -1,0 +1,25 @@
+.panel { display: grid; gap: .55rem; margin: .9rem 0 1rem; padding: .75rem; border: 1px solid var(--lycium-color-border); border-radius: .6rem; background: var(--lycium-color-surface); }
+.heading { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
+.heading strong { font-size: .82rem; }
+.heading span,.empty { color: var(--lycium-color-text-muted); font-size: .72rem; }
+.create,.rename { display: flex; min-width: 0; gap: .35rem; }
+.create input,.rename input { min-width: 0; flex: 1; min-height: 2rem; padding: .35rem .5rem; border: 1px solid var(--lycium-color-border); border-radius: .35rem; color: var(--lycium-color-text); background: var(--lycium-color-surface-raised); font: inherit; font-size: .78rem; }
+.create button,.rename button,.actions button { display: inline-flex; min-height: 2rem; align-items: center; justify-content: center; gap: .25rem; padding: .3rem .5rem; border: 1px solid var(--lycium-color-border); border-radius: .35rem; color: var(--lycium-color-text); background: var(--lycium-color-surface-raised); font: inherit; font-size: .72rem; cursor: pointer; }
+.create button { color: var(--lycium-color-accent); }
+.list { display: grid; gap: .15rem; max-height: 10rem; overflow: auto; margin: 0; padding: 0; list-style: none; }
+.list li { display: flex; min-height: 2.1rem; align-items: center; gap: .4rem; }
+.membership { display: flex; min-width: 0; flex: 1; align-items: center; gap: .5rem; cursor: pointer; }
+.membership input { accent-color: var(--lycium-color-accent); }
+.membership span { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; font-size: .78rem; }
+.membership small { color: var(--lycium-color-text-muted); font-size: .68rem; }
+.actions { display: flex; flex: 0 0 auto; gap: .2rem; }
+.actions button { min-width: 2rem; padding: .25rem; }
+.actions .deleteConfirm { color: var(--lycium-color-danger,#b42318); }
+.rename { width: 100%; }
+.error { margin: 0; color: var(--lycium-color-danger,#b42318); font-size: .74rem; }
+.empty { margin: 0; }
+
+@media(max-width:520px) {
+  .heading { align-items: flex-start; flex-direction: column; gap: .15rem; }
+  .create button span { display: none; }
+}

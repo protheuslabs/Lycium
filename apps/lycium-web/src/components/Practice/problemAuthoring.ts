@@ -25,6 +25,8 @@ export type AuthoredProblemType = {
   answer?: { target: string; interaction: "numeric"; significantFigures?: number; decimals?: number };
   hints?: string[];
   workedSolution?: string;
+  assessment?: { framework: "SAT" | "ACT"; section: string; domain: string; skillId: string; frameworkVersion: string };
+  qaReference?: string;
 };
 
 export function parseAuthoredProblemType(value: unknown): AuthoredProblemType {
@@ -45,6 +47,14 @@ export function parseAuthoredProblemType(value: unknown): AuthoredProblemType {
       throw new Error("Define either decimal places or significant figures.");
     }
   }
+  if (value.assessment !== undefined) {
+    const assessment = value.assessment;
+    if (!record(assessment) || (assessment.framework !== "SAT" && assessment.framework !== "ACT") || !text(assessment.section) ||
+        !text(assessment.domain) || !text(assessment.skillId) || !text(assessment.frameworkVersion)) {
+      throw new Error("Invalid assessment framework alignment.");
+    }
+  }
+  if (value.qaReference !== undefined && !text(value.qaReference)) throw new Error("Invalid independent QA reference.");
   return value as AuthoredProblemType;
 }
 
@@ -99,6 +109,7 @@ export function compileProblemType(input: unknown): ConversionFamily {
     interactions,
     metadata: {
       subject: definition.subject, topic: definition.topic, difficulty: definition.difficulty, skills: definition.skills,
+      assessment: definition.assessment,
       hints: definition.hints ?? [], workedSolution: definition.workedSolution,
     },
   });

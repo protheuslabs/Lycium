@@ -7,6 +7,8 @@ Lycium distinguishes **studios** from **utilities** in the shared tool registry.
 
 Record new tool proposals in the [studio and utility backlog](tool-backlog.md).
 
+Before implementing a new tool, major feature, or foundational subsystem, complete the [open-source-first preflight](open-source-first-development.md). Evaluate full applications as well as libraries; record the decision in the existing tool spec or PR.
+
 Use the [software discovery source registry](software-discovery-sources.md) as an ongoing lead source for product opportunities, competitor references, and open-source implementation approaches. Discovery is not backlog approval: check for overlap, learner demand, differentiation, local feasibility, license, cost, and maintenance before scheduling work. Put dated, source-linked findings in the current tool's metadata or the relevant `TOOL-###` product specification; verify important claims against primary sources.
 
 ## Competitive maturity standard

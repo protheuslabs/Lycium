@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { buildAudioWaveformEnvelope, buildSpeechWaveformPeaks } from "../../runtime/audioWaveform";
 
 type WaveformSegment = {
   id: string;
@@ -28,26 +29,10 @@ function getEnvelope(blob: Blob): Promise<Envelope> {
     if (typeof window === "undefined" || !window.AudioContext) throw new Error("Audio decoding is unavailable.");
     decodeContext ??= new window.AudioContext();
     const buffer = await decodeContext.decodeAudioData(await blob.arrayBuffer());
-    const bins = Math.max(32, Math.min(65_536, Math.ceil(buffer.duration * 24)));
-    const peaks = new Float32Array(bins);
+    const bins = Math.max(32, Math.min(16_384, Math.ceil(buffer.duration * 24)));
     const channels = Array.from({ length: buffer.numberOfChannels }, (_, index) => buffer.getChannelData(index));
-    for (let bin = 0; bin < bins; bin += 1) {
-      const start = Math.floor((bin * buffer.length) / bins);
-      const end = Math.max(start + 1, Math.floor(((bin + 1) * buffer.length) / bins));
-      let peak = 0;
-      let squareSum = 0;
-      let count = 0;
-      for (let sample = start; sample < end && sample < buffer.length; sample += 1) {
-        for (const channel of channels) {
-          const amplitude = Math.abs(channel[sample] ?? 0);
-          peak = Math.max(peak, amplitude);
-          squareSum += amplitude * amplitude;
-          count += 1;
-        }
-      }
-      peaks[bin] = Math.min(1, Math.max(peak * 0.72, Math.sqrt(squareSum / Math.max(1, count)) * 1.18));
-    }
-    return { peaks, durationSeconds: buffer.duration };
+    const envelope = buildAudioWaveformEnvelope(channels, buffer.sampleRate, bins);
+    return { peaks: buildSpeechWaveformPeaks(envelope), durationSeconds: buffer.duration };
   })();
   envelopeCache.set(blob, pending);
   return pending;

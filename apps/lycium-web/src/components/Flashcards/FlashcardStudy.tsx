@@ -126,6 +126,15 @@ export default function FlashcardStudy({ deck, history, onGrade, onStar, onEdit,
     setTypedMatch(typedAnswerMatches(typedAnswer, expected));
     setFeedback(""); stopReadAloud(); dispatch({ type: "flip" }); surface.current?.focus({ preventScroll: true });
   }
+  function revealUnknownAnswer() {
+    if (!card || session.flipped || !learnMode) return;
+    setTypedAnswer("");
+    setTypedMatch(false);
+    setFeedback("");
+    stopReadAloud();
+    dispatch({ type: "flip" });
+    surface.current?.focus({ preventScroll: true });
+  }
   async function playNeural(text: string) {
     stopReadAloud();
     const token = ++speechToken.current;
@@ -204,8 +213,11 @@ export default function FlashcardStudy({ deck, history, onGrade, onStar, onEdit,
           : card ? <>
             <div className="fc-round-progress"><span className="fc-round-graded">{summary.graded} / {session.cardIds.length} graded</span><span className="fc-progress-stat fc-progress-stat--review"><strong>{summary.needsReview}</strong> Still learning</span><span className="fc-progress-stat fc-progress-stat--known">Know <strong>{summary.known}</strong></span></div>
             <StudyCard key={card.id} card={card} flipped={session.flipped} reversed={reversed} starred={!!history[deck.id]?.[card.id]?.starred} tinted={tinted} audioSupported={audioSupported} canReveal={!learnMode || session.flipped} onFlip={flip} onStar={() => onStar(card.id)} onSpeak={() => speak()} onMove={(delta) => { stop(); setTypedAnswer(""); setTypedMatch(null); dispatch({ type: "move", delta }); }} />
-            {learnMode && !session.flipped && <form className="fc-typed-practice" onSubmit={checkTypedAnswer}><label htmlFor="fc-typed-answer">Type your answer</label><textarea id="fc-typed-answer" aria-label="Type your answer" rows={2} value={typedAnswer} onChange={(event) => setTypedAnswer(event.target.value)} placeholder="Write what you remember…"/><button className="fc-button fc-primary" type="submit" disabled={!typedAnswer.trim()}><Check size={16}/> Check answer</button></form>}
-            {learnMode && session.flipped && typedMatch !== null && <p className={"fc-typed-feedback" + (typedMatch ? " is-match" : "")}>{typedMatch ? "Your answer matches the card." : "Compare your response with the answer, then choose how well you recalled it."}</p>}
+            {learnMode && !session.flipped && <form className="fc-typed-practice" onSubmit={checkTypedAnswer}><label htmlFor="fc-typed-answer">Type your answer</label><textarea id="fc-typed-answer" aria-label="Type your answer" rows={2} value={typedAnswer} onChange={(event) => setTypedAnswer(event.target.value)} placeholder="Write what you remember…"/><div className="fc-typed-actions"><button className="fc-button fc-primary" type="submit" disabled={!typedAnswer.trim()}><Check size={16}/> Check answer</button><button className="fc-button" type="button" onClick={revealUnknownAnswer}>I don’t know</button></div></form>}
+            {learnMode && session.flipped && typedMatch !== null && <div className={"fc-typed-feedback" + (typedMatch ? " is-match" : "")}>
+              {typedAnswer.trim() && <p className="fc-typed-response"><strong>Your answer:</strong> {typedAnswer}</p>}
+              <p>{typedMatch ? "Your answer matches the card." : typedAnswer.trim() ? "Compare your response with the answer, then choose how well you recalled it." : "No answer submitted. Mark Still learning to practice this card again."}</p>
+            </div>}
             <div className="fc-card-controls-row"><div className="fc-grade-actions">
               {session.flipped ? <><button className="fc-button fc-review fc-grade-icon" aria-label="Still learning — move to review" title="Still learning (1)" onClick={() => grade("review")}><X size={24} aria-hidden="true" /><span className="sr-only">Still learning</span><kbd>1</kbd></button><button className="fc-button fc-primary fc-grade-icon" aria-label="Know it — mark known" title="Know it (2)" onClick={() => grade("known")}><Check size={24} aria-hidden="true" /><span className="sr-only">Know it</span><kbd>2</kbd></button></> : learnMode ? null : <button className="fc-button fc-primary fc-reveal" onClick={flip}><Eye size={18} aria-hidden="true" />Reveal answer</button>}
             </div><div className="fc-player"><div className="fc-player-side"><button className={"fc-icon fc-player-control" + (shuffled ? " is-active" : "")} aria-label="Shuffle cards" aria-pressed={shuffled} title="Shuffle starts a new round" onClick={() => restart(!shuffled)}><Shuffle size={18} /></button><button className="fc-icon fc-player-control" aria-label={playing ? "Pause autoplay" : "Start autoplay"} aria-pressed={playing} disabled={learnMode} title={learnMode ? "Autoplay is paused in Learn mode" : playing ? "Pause autoplay" : "Start autoplay"} onClick={() => { if (playing) stop(); else setPlaying(true); }}>{playing ? <Pause size={18} /> : <Play size={18} />}</button></div></div></div>

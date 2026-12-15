@@ -1,0 +1,923 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://protheuslabs.github.io/Lycium/schemas/lycium-testing-policy-v1.schema.json",
+  "title": "Lycium Testing Policy V1",
+  "description": "Versioned policy metadata for a testing administration. It describes conditions; it does not enforce them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "version",
+    "id",
+    "revision",
+    "name",
+    "mode",
+    "conditions",
+    "resources",
+    "environment",
+    "accommodations",
+    "breaks",
+    "integrityResponse"
+  ],
+  "properties": {
+    "format": {
+      "const": "lycium-testing-policy"
+    },
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "mode": {
+      "enum": [
+        "self-study",
+        "practice-simulation",
+        "proctored"
+      ]
+    },
+    "conditions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "timing",
+        "navigation",
+        "identityVerification"
+      ],
+      "properties": {
+        "timing": {
+          "enum": [
+            "untimed",
+            "section-timed",
+            "whole-test-timed"
+          ]
+        },
+        "navigation": {
+          "enum": [
+            "free",
+            "forward-only",
+            "section-locked"
+          ]
+        },
+        "identityVerification": {
+          "enum": [
+            "none",
+            "local-attestation",
+            "institutional"
+          ]
+        }
+      }
+    },
+    "resources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "calculator",
+        "notes",
+        "externalWeb",
+        "assistiveTechnology"
+      ],
+      "properties": {
+        "calculator": {
+          "enum": [
+            "allowed",
+            "approved-only",
+            "embedded-only",
+            "prohibited"
+          ]
+        },
+        "notes": {
+          "enum": [
+            "allowed",
+            "scratch-paper-only",
+            "prohibited"
+          ]
+        },
+        "externalWeb": {
+          "enum": [
+            "allowed",
+            "allowlisted",
+            "prohibited"
+          ]
+        },
+        "assistiveTechnology": {
+          "enum": [
+            "allowed",
+            "approved-accommodations-only"
+          ]
+        },
+        "graphingTools": {
+          "enum": [
+            "allowed",
+            "allowlisted",
+            "embedded-only",
+            "prohibited"
+          ]
+        },
+        "externalDocuments": {
+          "enum": [
+            "allowed",
+            "allowlisted",
+            "prohibited"
+          ]
+        },
+        "textbooks": {
+          "enum": [
+            "allowed",
+            "allowlisted",
+            "prohibited"
+          ]
+        },
+        "searchEngines": {
+          "enum": [
+            "allowed",
+            "allowlisted",
+            "prohibited"
+          ]
+        },
+        "aiAssistance": {
+          "enum": [
+            "allowed",
+            "allowlisted",
+            "prohibited"
+          ]
+        },
+        "lyciumApplications": {
+          "enum": [
+            "allowed",
+            "allowlisted",
+            "prohibited"
+          ]
+        },
+        "referenceSheets": {
+          "enum": [
+            "allowed",
+            "allowlisted",
+            "prohibited"
+          ]
+        },
+        "scratchpad": {
+          "enum": [
+            "allowed",
+            "prohibited"
+          ]
+        },
+        "clipboard": {
+          "enum": [
+            "allowed",
+            "prohibited"
+          ]
+        },
+        "fileUploads": {
+          "enum": [
+            "allowed",
+            "prohibited"
+          ]
+        },
+        "fileDownloads": {
+          "enum": [
+            "allowed",
+            "prohibited"
+          ]
+        },
+        "allowedExternalDomains": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^(\\*\\.)?([A-Za-z0-9-]+\\.)*[A-Za-z0-9-]+$"
+          }
+        },
+        "allowedExternalDocuments": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "allowedTextbooks": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "allowedSearchEngines": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "allowedAiTools": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "allowedLyciumApplications": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "allowedReferenceSheets": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "allowedGraphingTools": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "secureBrowser",
+        "fullscreen",
+        "network"
+      ],
+      "properties": {
+        "secureBrowser": {
+          "enum": [
+            "none",
+            "recommended",
+            "required"
+          ]
+        },
+        "fullscreen": {
+          "enum": [
+            "none",
+            "recommended",
+            "required"
+          ]
+        },
+        "network": {
+          "enum": [
+            "online",
+            "offline-capable"
+          ]
+        },
+        "camera": {
+          "enum": [
+            "none",
+            "optional",
+            "required"
+          ]
+        },
+        "microphone": {
+          "enum": [
+            "none",
+            "optional",
+            "required"
+          ]
+        },
+        "screenSharing": {
+          "enum": [
+            "none",
+            "optional",
+            "required"
+          ]
+        },
+        "humanProctor": {
+          "enum": [
+            "none",
+            "available",
+            "required"
+          ]
+        },
+        "focusMonitoring": {
+          "enum": [
+            "none",
+            "observe"
+          ]
+        },
+        "inactivityMonitoring": {
+          "enum": [
+            "none",
+            "observe"
+          ]
+        },
+        "multipleMonitors": {
+          "enum": [
+            "allowed",
+            "single-display-required"
+          ]
+        },
+        "deviceManagement": {
+          "enum": [
+            "unmanaged",
+            "managed-recommended",
+            "managed-required"
+          ]
+        },
+        "virtualMachine": {
+          "enum": [
+            "allowed",
+            "prohibited",
+            "unverified"
+          ]
+        }
+      }
+    },
+    "accommodations": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "breaks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "permitted",
+        "timerBehavior"
+      ],
+      "properties": {
+        "permitted": {
+          "type": "boolean"
+        },
+        "timerBehavior": {
+          "enum": [
+            "pause",
+            "continue",
+            "not-applicable"
+          ]
+        }
+      }
+    },
+    "integrityResponse": {
+      "enum": [
+        "record-only",
+        "warn-and-record",
+        "pause-and-review",
+        "terminate-and-review"
+      ]
+    },
+    "recording": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "audio",
+        "video",
+        "screen",
+        "retentionDays",
+        "noticeBeforeStart"
+      ],
+      "properties": {
+        "audio": {
+          "type": "boolean"
+        },
+        "video": {
+          "type": "boolean"
+        },
+        "screen": {
+          "type": "boolean"
+        },
+        "retentionDays": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3650
+        },
+        "noticeBeforeStart": {
+          "type": "boolean"
+        }
+      }
+    },
+    "integrityEventResponses": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "visibility-hidden",
+          "visibility-restored",
+          "focus-lost",
+          "focus-restored",
+          "fullscreen-exited",
+          "page-reloaded",
+          "navigation-attempt",
+          "clipboard-used",
+          "connection-lost",
+          "connection-restored",
+          "inactivity-detected",
+          "inactivity-ended",
+          "camera-interrupted",
+          "camera-restored",
+          "microphone-interrupted",
+          "microphone-restored",
+          "screen-sharing-interrupted",
+          "screen-sharing-restored",
+          "secure-browser-unavailable",
+          "manual-observation",
+          "proctor-observation"
+        ]
+      },
+      "additionalProperties": {
+        "enum": [
+          "record-only",
+          "display-warning",
+          "request-correction",
+          "notify-proctor",
+          "pause-attempt",
+          "request-human-review"
+        ]
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "self-study"
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      },
+      "then": {
+        "properties": {
+          "conditions": {
+            "properties": {
+              "timing": {
+                "const": "untimed"
+              },
+              "navigation": {
+                "const": "free"
+              },
+              "identityVerification": {
+                "const": "none"
+              }
+            },
+            "required": [
+              "timing",
+              "navigation",
+              "identityVerification"
+            ]
+          },
+          "integrityResponse": {
+            "const": "record-only"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "breaks": {
+            "properties": {
+              "permitted": {
+                "const": false
+              }
+            },
+            "required": [
+              "permitted"
+            ]
+          }
+        },
+        "required": [
+          "breaks"
+        ]
+      },
+      "then": {
+        "properties": {
+          "breaks": {
+            "properties": {
+              "timerBehavior": {
+                "const": "not-applicable"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "self-study"
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      },
+      "then": {
+        "properties": {
+          "resources": {
+            "properties": {
+              "notes": {
+                "const": "allowed"
+              },
+              "externalWeb": {
+                "const": "allowed"
+              },
+              "assistiveTechnology": {
+                "const": "allowed"
+              },
+              "externalDocuments": {
+                "const": "allowed"
+              },
+              "textbooks": {
+                "const": "allowed"
+              },
+              "searchEngines": {
+                "const": "allowed"
+              },
+              "aiAssistance": {
+                "const": "allowed"
+              },
+              "lyciumApplications": {
+                "const": "allowed"
+              },
+              "referenceSheets": {
+                "const": "allowed"
+              },
+              "clipboard": {
+                "const": "allowed"
+              },
+              "fileUploads": {
+                "const": "allowed"
+              },
+              "fileDownloads": {
+                "const": "allowed"
+              },
+              "graphingTools": {
+                "const": "allowed"
+              }
+            },
+            "required": [
+              "notes",
+              "externalWeb",
+              "assistiveTechnology"
+            ]
+          },
+          "environment": {
+            "properties": {
+              "secureBrowser": {
+                "const": "none"
+              },
+              "fullscreen": {
+                "const": "none"
+              },
+              "camera": {
+                "const": "none"
+              },
+              "microphone": {
+                "const": "none"
+              },
+              "screenSharing": {
+                "const": "none"
+              },
+              "humanProctor": {
+                "const": "none"
+              },
+              "focusMonitoring": {
+                "const": "none"
+              },
+              "inactivityMonitoring": {
+                "const": "none"
+              }
+            },
+            "required": [
+              "secureBrowser",
+              "fullscreen"
+            ]
+          },
+          "recording": {
+            "properties": {
+              "audio": {
+                "const": false
+              },
+              "video": {
+                "const": false
+              },
+              "screen": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "resources": {
+            "properties": {
+              "externalWeb": {
+                "const": "allowlisted"
+              }
+            },
+            "required": [
+              "externalWeb"
+            ]
+          }
+        },
+        "required": [
+          "resources"
+        ]
+      },
+      "then": {
+        "properties": {
+          "resources": {
+            "required": [
+              "allowedExternalDomains"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "resources": {
+            "properties": {
+              "externalDocuments": {
+                "const": "allowlisted"
+              }
+            },
+            "required": [
+              "externalDocuments"
+            ]
+          }
+        },
+        "required": [
+          "resources"
+        ]
+      },
+      "then": {
+        "properties": {
+          "resources": {
+            "required": [
+              "allowedExternalDocuments"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "resources": {
+            "properties": {
+              "textbooks": {
+                "const": "allowlisted"
+              }
+            },
+            "required": [
+              "textbooks"
+            ]
+          }
+        },
+        "required": [
+          "resources"
+        ]
+      },
+      "then": {
+        "properties": {
+          "resources": {
+            "required": [
+              "allowedTextbooks"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "resources": {
+            "properties": {
+              "searchEngines": {
+                "const": "allowlisted"
+              }
+            },
+            "required": [
+              "searchEngines"
+            ]
+          }
+        },
+        "required": [
+          "resources"
+        ]
+      },
+      "then": {
+        "properties": {
+          "resources": {
+            "required": [
+              "allowedSearchEngines"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "resources": {
+            "properties": {
+              "aiAssistance": {
+                "const": "allowlisted"
+              }
+            },
+            "required": [
+              "aiAssistance"
+            ]
+          }
+        },
+        "required": [
+          "resources"
+        ]
+      },
+      "then": {
+        "properties": {
+          "resources": {
+            "required": [
+              "allowedAiTools"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "resources": {
+            "properties": {
+              "lyciumApplications": {
+                "const": "allowlisted"
+              }
+            },
+            "required": [
+              "lyciumApplications"
+            ]
+          }
+        },
+        "required": [
+          "resources"
+        ]
+      },
+      "then": {
+        "properties": {
+          "resources": {
+            "required": [
+              "allowedLyciumApplications"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "resources": {
+            "properties": {
+              "referenceSheets": {
+                "const": "allowlisted"
+              }
+            },
+            "required": [
+              "referenceSheets"
+            ]
+          }
+        },
+        "required": [
+          "resources"
+        ]
+      },
+      "then": {
+        "properties": {
+          "resources": {
+            "required": [
+              "allowedReferenceSheets"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "recording": {
+            "anyOf": [
+              {
+                "properties": {
+                  "audio": {
+                    "const": true
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "video": {
+                    "const": true
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "screen": {
+                    "const": true
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "required": [
+          "recording"
+        ]
+      },
+      "then": {
+        "properties": {
+          "recording": {
+            "properties": {
+              "noticeBeforeStart": {
+                "const": true
+              },
+              "retentionDays": {
+                "minimum": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "resources": {
+            "properties": {
+              "graphingTools": {
+                "const": "allowlisted"
+              }
+            },
+            "required": [
+              "graphingTools"
+            ]
+          }
+        },
+        "required": [
+          "resources"
+        ]
+      },
+      "then": {
+        "properties": {
+          "resources": {
+            "required": [
+              "allowedGraphingTools"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "resourceIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      }
+    }
+  }
+}

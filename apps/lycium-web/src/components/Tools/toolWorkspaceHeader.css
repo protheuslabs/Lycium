@@ -278,10 +278,29 @@
   .tool-workspace-header h1 {
     font-size: 1.2rem;
     white-space: nowrap;
+    position: static;
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transform: none;
   }
   .tool-workspace-back {
-    gap: 0.2rem;
-    font-size: 0.75rem;
+    flex: 0 0 auto;
+    gap: 0;
+    font-size: 0;
+  }
+  .tool-workspace-header-actions {
+    flex: 0 0 auto;
+    margin-left: 0;
+  }
+  .tool-open-new-tab {
+    width: 2rem;
+    min-width: 2rem;
+    padding: 0.35rem;
+  }
+  .tool-open-new-tab span {
+    display: none;
   }
   .tool-workspace-header.is-compact {
     gap: 0.4rem;

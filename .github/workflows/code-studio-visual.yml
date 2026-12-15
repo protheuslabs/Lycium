@@ -1,0 +1,34 @@
+name: Code Studio Visual Regression
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  code-studio-visual:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Chromium
+        run: pnpm --filter @lycium/web exec playwright install chromium
+
+      - name: Check Code Studio visual baselines
+        run: pnpm --filter @lycium/web exec playwright test e2e/code-studio-visual.spec.ts e2e/code-studio-lecture-demo.spec.ts --project=chromium --project=mobile-chrome

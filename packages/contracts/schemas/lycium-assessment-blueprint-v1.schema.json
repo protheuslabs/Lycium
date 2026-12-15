@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://protheuslabs.github.io/Lycium/schemas/lycium-assessment-blueprint-v1.schema.json",
+  "title": "Lycium Assessment Blueprint V1",
+  "description": "Versioned exam framework structure used to validate and assemble practice forms.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "version", "framework", "examVersion", "effectiveFrom", "verifiedAt", "source", "sections", "scoring"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "version": { "type": "integer", "minimum": 1 },
+    "framework": { "enum": ["SAT", "ACT"] },
+    "examVersion": { "type": "string", "minLength": 1 },
+    "effectiveFrom": { "oneOf": [{ "type": "string", "format": "date" }, { "type": "object", "minProperties": 1, "additionalProperties": { "type": "string", "format": "date" } }] },
+    "verifiedAt": { "type": "string", "format": "date" },
+    "source": { "type": "string", "format": "uri" },
+    "sections": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/section" } },
+    "breaks": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["afterSection", "minutes"], "properties": { "afterSection": { "type": "string", "minLength": 1 }, "minutes": { "type": "number", "exclusiveMinimum": 0 } } } },
+    "adaptiveRouting": { "type": "string", "minLength": 1 },
+    "scoring": { "type": "string", "minLength": 1 },
+    "legacyDefault": { "type": "boolean" }
+  },
+  "$defs": {
+    "module": {
+      "type": "object", "additionalProperties": false, "required": ["id", "questionCount", "minutes", "difficultyMix", "navigation"],
+      "properties": { "id": { "type": "string", "minLength": 1 }, "questionCount": { "type": "integer", "minimum": 1 }, "minutes": { "type": "number", "exclusiveMinimum": 0 }, "difficultyMix": { "type": "string", "minLength": 1 }, "navigation": { "type": "string", "minLength": 1 } }
+    },
+    "domain": { "type": "object", "required": ["id"], "properties": { "id": { "type": "string", "minLength": 1 } }, "additionalProperties": true },
+    "section": {
+      "type": "object", "additionalProperties": false, "required": ["id", "title", "questionCount", "minutes"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 }, "title": { "type": "string", "minLength": 1 },
+        "questionCount": { "type": "integer", "minimum": 1 }, "minutes": { "type": "number", "exclusiveMinimum": 0 },
+        "scoredQuestions": { "type": "integer", "minimum": 0 }, "optional": { "type": "boolean" },
+        "answerChoiceCount": { "type": "integer", "minimum": 2 },
+        "modules": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/module" } },
+        "domains": { "type": "array", "items": { "$ref": "#/$defs/domain" } },
+        "questionFormats": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "formats": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "calculator": { "type": "string", "minLength": 1 }, "modeling": { "type": "string", "minLength": 1 },
+        "grading": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

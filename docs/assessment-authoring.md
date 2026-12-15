@@ -2,6 +2,12 @@
 
 Agents and course authors can create standalone assessment files in the validated Lycium Assessment V1 format. Validate against `packages/contracts/schemas/lycium-assessment-v1.schema.json`, then use the Assessments application to import, edit, preview, and save. A complete atom example is in `packages/contracts/fixtures/valid-assessment-atom.json`.
 
+## Standardized test question bank
+
+The SAT and ACT full-length practice forms use the separate, revisioned question-bank format in `assessment-bank/v1/`, not the standalone/course assessment document. Follow [the content production workflow](assessments/content-production.md) for batch JSON, skill IDs, provenance, independent solving, editorial review, validation, and immutable publication. Published answer keys are public static content, suitable for practice but not protected testing.
+
+As of 2026-12-13, the public inventory supports one nonadaptive SAT form and one Enhanced ACT core form. The current forms are preview content: 170 items have independent-agent and AI-editorial review, 66 remain legacy-unverified, six await editorial review, and none have human editorial approval. Do not label AI or agent review as human approval or psychometric validation. ACT optional Science and Writing are currently unavailable as timed form sections.
+
 ## Authoring rules
 
 - Give each assessment and task a unique stable ID. Use revision `0` for a new document; the Assessments library assigns immutable positive revisions when saved.

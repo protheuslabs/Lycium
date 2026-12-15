@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "financial-modeling",
+  "tier": "advanced-utility",
+  "referenceDoc": "docs/tools/metadata/financial-modeling.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [
+    {
+      "id": "cash-model-and-scenario-workflow",
+      "title": "Replace the static single-revenue calculator with saved multi-input monthly scenarios",
+      "severity": "high",
+      "effort": "l",
+      "affectedDimensions": ["functionality", "reliability", "interoperability"],
+      "status": "resolved",
+      "evidence": ["apps/lycium-web/src/components/Utilities/financialModelingModel.ts", "apps/lycium-web/e2e/financial-modeling.spec.ts"],
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14",
+      "resolvedInCommit": null
+    },
+    {
+      "id": "financial-statement-coverage",
+      "title": "Add linked profit-and-loss, balance-sheet, debt, tax, and receivables schedules only after validation requirements are established",
+      "severity": "high",
+      "effort": "l",
+      "affectedDimensions": ["functionality", "reliability"],
+      "status": "open",
+      "evidence": ["docs/tools/metadata/financial-modeling.md#capability-audit"],
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14",
+      "resolvedInCommit": null
+    },
+    {
+      "id": "independent-finance-review",
+      "title": "Obtain independent review of forecasting assumptions, terminology, and interpretation",
+      "severity": "medium",
+      "effort": "m",
+      "affectedDimensions": ["reliability", "usability"],
+      "status": "open",
+      "evidence": ["docs/tools/metadata/financial-modeling.md#verification"],
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14",
+      "resolvedInCommit": null
+    }
+  ],
+  "history": []
+}

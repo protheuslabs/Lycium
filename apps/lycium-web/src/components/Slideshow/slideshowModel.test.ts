@@ -98,6 +98,25 @@ describe("Slideshow editing model", () => {
     expect(parseSlideshow(document).slides[0]?.lecture?.sentences.map(item => item.text).join("")).toBe(slide.notes);
   });
 
+  it("reconstructs Code Studio demo steps from sentence cues when seeking", () => {
+    const document = createSlideshowDocument("Code changes"), slide = document.slides[0]!;
+    const style = { stroke: "#18345a", fill: "transparent", strokeWidth: 0, opacity: 1, dash: "solid" as const, fontSize: 24, fontWeight: 400 as const, fontFamily: "sans-serif" as const, textAlign: "left" as const };
+    const demo: SlideshowObject = { id: "code-demo", instanceId: "code-instance", lineageId: "code-lineage", type: "slide-application", applicationId: "code-studio-demo", config: { artifactId: "123e4567-e89b-42d3-a456-426614174000", title: "Counter", stageCount: 3, stageIndex: 0 }, interactionMode: "readonly", permissions: { allowInteraction: false, allowAssistance: false }, x: 0, y: 0, width: 1280, height: 720, rotation: 0, layer: 0, locked: false, style };
+    slide.objects = [demo];
+    slide.notes = "Start with zero. Add the increment. Finish the counter.";
+    slide.lecture = { sentences: [{ id: "start", text: "Start with zero. " }, { id: "change", text: "Add the increment. " }, { id: "finish", text: "Finish the counter." }], cues: [
+      { sentenceId: "start", targetLineageId: "code-lineage", operation: { type: "code-demo-step", stageIndex: 0 } },
+      { sentenceId: "change", targetLineageId: "code-lineage", operation: { type: "code-demo-step", stageIndex: 1 } },
+      { sentenceId: "finish", targetLineageId: "code-lineage", operation: { type: "code-demo-step", stageIndex: 2 } },
+    ] };
+    expect(resolveLectureApplicationConfig(slide, 2).get("code-lineage")?.stageIndex).toBe(2);
+    expect(resolveLectureApplicationConfig(slide, 0).get("code-lineage")?.stageIndex).toBe(0);
+    expect(parseSlideshow(document).slides[0]?.lecture?.cues).toHaveLength(3);
+    const invalid = structuredClone(document);
+    invalid.slides[0]!.lecture!.cues[2]!.operation = { type: "code-demo-step", stageIndex: 3 };
+    expect(() => parseSlideshow(invalid)).toThrow(/unsupported operation or target/);
+  });
+
   it("preserves spoken and caption overrides independently of canonical notes", () => {
     const document = createSlideshowDocument("Scientific pronunciation"), slide = document.slides[0]!;
     slide.notes = "The sample is H₂O.";
