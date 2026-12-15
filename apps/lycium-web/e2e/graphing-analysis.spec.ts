@@ -55,8 +55,8 @@ test("graph documents round-trip expressions, sliders, and viewport", async ({ p
   const ticks = page.locator(".graph-viewport .x.axis .tick text");
   const exportedTicks = await ticks.allTextContents();
   const downloadPromise = page.waitForEvent("download");
-  await page.getByLabel("Export graph").click();
-  await page.getByRole("button", { name: "Export JSON", exact: true }).click();
+  await page.locator(".graph-workspace-actions").getByLabel("Download", { exact: true }).click();
+  await page.getByRole("button", { name: "Export graph JSON", exact: true }).click();
   const download = await downloadPromise;
   const path = await download.path();
   if (!path) throw new Error("Graph download is unavailable");
@@ -183,8 +183,8 @@ test("explicit points are plotted, edited, and saved in graph documents", async 
   await y.fill("3"); await y.blur();
   await expect(page.locator(".graph-viewport .graph")).toHaveCount(3);
   const downloadPromise = page.waitForEvent("download");
-  await openDisclosure(page, ".graph-workspace-menu:has([aria-label='Export graph'])");
-  await page.getByRole("button", { name: "Export JSON", exact: true }).click();
+  await openDisclosure(page, ".graph-workspace-actions details:has(> summary[aria-label='Download'])");
+  await page.getByRole("button", { name: "Export graph JSON", exact: true }).click();
   const path = await (await downloadPromise).path();
   if (!path) throw new Error("Graph download unavailable");
   await page.getByRole("button", { name: "Remove point 1", exact: true }).click();
@@ -272,7 +272,7 @@ test("exports the graph as SVG and PNG images", async ({ page }) => {
   await gotoGraph(page);
   await expectCurves(page, 2);
   const svgDownload = page.waitForEvent("download");
-  await openDisclosure(page, ".graph-workspace-menu:has([aria-label='Export graph'])");
+  await openDisclosure(page, ".graph-workspace-actions details:has(> summary[aria-label='Download'])");
   await page.getByRole("button", { name: "Export SVG", exact: true }).click();
   const svg = await svgDownload;
   expect(svg.suggestedFilename()).toBe("lycium-graph.svg");
@@ -284,7 +284,7 @@ test("exports the graph as SVG and PNG images", async ({ page }) => {
   expect(content).toContain("class=\"graph\"");
   expect(content).not.toContain("zoom-and-drag");
   const pngDownload = page.waitForEvent("download");
-  await openDisclosure(page, ".graph-workspace-menu:has([aria-label='Export graph'])");
+  await openDisclosure(page, ".graph-workspace-actions details:has(> summary[aria-label='Download'])");
   await page.getByRole("button", { name: "Export PNG", exact: true }).click();
   const png = await pngDownload;
   expect(png.suggestedFilename()).toBe("lycium-graph.png");
@@ -332,7 +332,7 @@ test("teacher can prepare an animated quadratic, analyze it, and export it", asy
   await page.getByText("Intersections and intercepts", { exact: true }).click();
   await page.getByRole("button", { name: "Find intersections", exact: true }).click();
   await expect(page.locator(".graph-analysis-popover [role=status]")).toBeVisible();
-  await openDisclosure(page, ".graph-workspace-menu:has([aria-label='Export graph'])");
+  await openDisclosure(page, ".graph-workspace-actions details:has(> summary[aria-label='Download'])");
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export PNG", exact: true }).click();
   expect((await download).suggestedFilename()).toBe("lycium-graph.png");

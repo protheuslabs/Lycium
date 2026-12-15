@@ -6,7 +6,7 @@ subject: "Mathematics"
 route: /utilities/fraction-calculator
 priority: standard
 review_status: cataloged-implementation-review-pending
-last_substantive_review: not-recorded
+last_substantive_review: 2026-12-13
 ---
 
 # Fraction Calculator
@@ -23,10 +23,19 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 
 - [Calculator.net](https://www.calculator.net/) — Study a broad, free calculator directory; compare focused task entry, explanatory assumptions, results, and related-tool navigation. Do not copy its code or descriptive text.
 
+- [Calculator.net Fraction Calculator](https://www.calculator.net/fraction-calculator.html) — Competitive benchmark for mixed numbers and decimal/fraction conversions; Lycium can accept them in the same workflow.
+- [math.js fraction function](https://mathjs.org/docs/reference/functions/fraction.html) — Technical reference for exact operations and conversions, including string inputs.
+
+## Open-Source Implementations
+
+Reviewed 2026-12-13.
+
+- **Reference only; local implementation retained.** [Fraction.js](https://github.com/rawify/Fraction.js), 9aa0f355e5d6c25d10bce7a7ab25a3a4bd074942 (package 5.3.4): reviewed its [string parser and arithmetic](https://github.com/rawify/Fraction.js/blob/9aa0f355e5d6c25d10bce7a7ab25a3a4bd074942/src/fraction.js), [tests](https://github.com/rawify/Fraction.js/blob/9aa0f355e5d6c25d10bce7a7ab25a3a4bd074942/tests/fraction.test.js), [manifest](https://github.com/rawify/Fraction.js/blob/9aa0f355e5d6c25d10bce7a7ab25a3a4bd074942/package.json), and [MIT license](https://github.com/rawify/Fraction.js/blob/9aa0f355e5d6c25d10bce7a7ab25a3a4bd074942/LICENSE). No runtime platform dependency listed. Preserve copyright/license on any future source reuse. Native BigInt in this app already supports the needed workflow; use upstream cases as comparison when evaluating recurring decimals or broader syntax, but do not add a dependency for this bounded change. No source copied.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.
-- Current implementation strengths, user-facing limitations, persistence details, and candidate code changes have not yet been individually audited; do not infer a defect from this pending status.
+- This pass reviewed the correctness and reliability gaps below; independent quality scoring and comprehensive competitive parity remain unassessed.
 
 ## Candidate first-pass improvement
 
@@ -60,3 +69,9 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Display numerator and denominator as properly formatted stacked fractions, including the resulting calculation. Verified 2026-12-08 in Chromium with 2 1/4; desktop result confirmed, theme/mobile review pending.
+
+## 2026-12-13 improvement pass
+
+Negative results formatted with a Unicode minus did not paste back, and finite decimal values were rejected. The model now accepts pasted minus/fraction slash variants and converts finite decimal digits exactly to BigInt fractions. No stored state or network dependency. Next: compare recurring-decimal syntax and copy affordances.
+
+- Quality dimensions: correctness and reliability; no score change.

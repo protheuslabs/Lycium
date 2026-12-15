@@ -8,6 +8,8 @@ Follow the [unattended release playbook](docs/autonomous-release.md). Release co
 
 Lycium follows a strict reuse-first engineering philosophy.
 
+For a new tool, major feature, or foundational subsystem, follow [Open-Source-First Development and Compounding Infrastructure](docs/open-source-first-development.md) before implementing. Check internal primitives first, evaluate complete open-source applications as well as libraries, record the adoption/fork/build decision, and register reusable infrastructure. Avoid speculative abstraction.
+
 Before implementing any new capability, inspect existing repository functionality, dependencies, infrastructure services, and the [shared primitive catalog](docs/shared-primitives.md) so tools reuse established implementations rather than creating parallel audio, PDF, ASR, data, or handoff stacks.
 
 Prefer integrating a reliable existing solution over developing an equivalent internal implementation.

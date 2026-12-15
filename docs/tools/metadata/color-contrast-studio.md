@@ -19,6 +19,9 @@ Helps students, creators, and deck authors verify WCAG 2.1 AA/AAA color contrast
 
 - [W3C WCAG 2.1 Contrast (Minimum)](https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html) — Exact relative luminance and contrast-ratio formula and threshold criteria.
 
+- [WebAIM Contrast Checker](https://webaim.org/resources/contrastchecker/) (direct benchmark, 2026-12-14): checks valid foreground/background inputs and reports normal and large text separately at both AA and AAA. Preserve the existing local palette generator; report both AAA results instead of only normal text.
+- [W3C Contrast Enhanced](https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced.html) (technical standard, 2026-12-14): 7:1 for normal text and 4.5:1 for large text; reuse the existing contrast model, which already calculates both boundaries.
+
 ## Verified baseline
 
 - Implemented relative luminance, contrast evaluation, and HSL harmony generation in `apps/lycium-web/src/components/Utilities/colorContrastModel.ts`.
@@ -31,3 +34,8 @@ Helps students, creators, and deck authors verify WCAG 2.1 AA/AAA color contrast
 ## Next review
 
 Verify native color inputs and clipboard export across desktop/mobile browsers.
+
+
+## Improvement history
+
+- **2026-12-14:** Invalid/incomplete hex no longer silently reports default-color compliance or exports CSS. Validation identifies the affected field; valid shorthand recovers the preview and export. The result now distinguishes normal-text and large-text AAA. Added browser cases for invalid input, recovery, and a 5.74:1 pair that passes only large-text AAA. No new dependencies or WCAG scope expansion.

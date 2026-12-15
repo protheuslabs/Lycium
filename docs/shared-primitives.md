@@ -4,6 +4,8 @@ Updated: 2026-12-13
 
 **Before implementing any new tool capability, check this catalog and [the Mini-SaaS shared capability registry](mini-saas-product-initiative.md#shared-capability-registry) so tools compose existing browser-native primitives rather than duplicating audio, PDF, ASR, data, or handoff stacks.**
 
+Follow the [open-source-first policy](open-source-first-development.md) when adopting or developing shared infrastructure. Register each adoption or justified extraction here so later agents can discover and verify it.
+
 Substantial shared primitives must remain:
 - **UI-independent** (no React imports; reusable by multiple utilities, Studios, and agents).
 - **Independently tested** (deterministic unit tests under `apps/lycium-web/src/`).
@@ -49,11 +51,11 @@ Substantial shared primitives must remain:
 
 ### `SVC-06A` — PDF Rendering & Text Extraction (Read-Only)
 - **Location:** `apps/lycium-web/src/components/Library/LibraryPdfViewer.tsx`, `apps/lycium-web/src/components/Slideshow/presentationImport.ts`
-- **API:** Dynamic `import("pdfjs-dist")` configured worker & page canvas/text rendering
+- **API:** Dynamic `import("pdfjs-dist")` configured worker, virtualized page canvas/text rendering, native document-outline destination resolution, and local page-text search over the opened PDF. Search uses a bounded per-document page-text cache and never persists extracted text.
 - **Consumers:** `Library Reader`, `Slideshow` PDF slide import
 - **Dependencies:** `pdfjs-dist@6.2.108` (Apache-2.0)
 - **Runtime:** Browser + Web Worker; read-only parsing and canvas rasterization
-- **Tests:** `apps/lycium-web/e2e/library-workspace.spec.ts`
+- **Tests:** `apps/lycium-web/src/components/Library/libraryPdfSearch.test.ts`, `apps/lycium-web/src/components/Library/libraryPdfOutline.test.ts`, `apps/lycium-web/e2e/library-workspace.spec.ts`
 - **Known limits:** Does not modify, merge, split, or save PDFs. Preserve original Library PDFs as immutable reference artifacts.
 
 ### `SVC-06B` — Client-Side PDF Mutation Primitive (`pdf-lib`)
@@ -65,11 +67,20 @@ Substantial shared primitives must remain:
 - **Tests:** `apps/lycium-web/src/runtime/pdfMutation.test.ts`
 - **Known limits:** Always produces **derivative** PDFs and never alters Library originals. Explicitly rejects encrypted PDFs (`isEncrypted`), corrupted headers, and warns/blocks silent invalidation of signed PDFs or uncopyable streams rather than silently stripping protections.
 
+### `SVC-06C` — Rights-Attributed Passage Indexing
+- **Location:** `scripts/library/build_pdf_search_index.py`, `apps/lycium-web/scripts/library/extractPdfPageText.mjs`
+- **API:** Build page-level passages and outline content for an exact edition, with stable physical-page anchors, source URL, edition fingerprint, license, and attribution on every passage. `--extractor pdfjs` opts into the existing Reader text layer and reports blank/image-only skipped pages; pypdf remains the default.
+- **Consumers:** Library full-text search and source-grounded retrieval, after content review and import.
+- **Dependencies:** pypdf; optional existing `pdfjs-dist@6.2.108` (Apache-2.0).
+- **Tests:** `scripts/library/test_build_pdf_search_index.py`
+- **Status:** Candidate generation only. Current outputs remain `review-required`; a local index artifact is not production indexing.
+- **Known limits:** Page coverage is not a content-quality score. Image-only pages, layout artifacts, mathematical notation, replacement characters, and reading order require review. Original PDFs remain authoritative and are not replaced by extracted text.
+
 ### `SVC-08` — Shared Visualizations & Canvas Primitives
-- **Location:** `apps/lycium-web/src/components/Utilities/UtilityLineChart.tsx`, `MathAnalysisUtilities.tsx` (`DistributionGraph`), `Blackboard/`, `Slideshow/`
-- **Consumers:** Finance, Kinematics, Probability Distributions, Hypothesis Testing, Image Crop & Redactor, Slideshow, Blackboard
-- **Dependencies:** SVG/HTML5 2D Canvas, `function-plot`, `@xyflow/react`
-- **Runtime:** Pure client-side SVG/Canvas; static-export safe
+- **Location:** `apps/lycium-web/src/components/Utilities/UtilityLineChart.tsx`, `MathAnalysisUtilities.tsx` (`DistributionGraph`), `Blackboard/`, `Slideshow/`, and the Fabric canvas editor in `VectorStudioUtility.tsx`
+- **Consumers:** Finance, Floor Plan Designer, Kinematics, Probability Distributions, Hypothesis Testing, Image Crop & Redactor, Slideshow, Blackboard, Mind and Concept Map, Diagram Studio, Architecture Designer, Database Designer, Vector Studio, UI Designer
+- **Dependencies:** SVG/HTML5 2D Canvas, `function-plot`, `@xyflow/react`, existing `fabric@7.4.0`
+- **Runtime:** Pure client-side SVG/Canvas; Fabric loads on demand in the vector/UI workspaces; static-export safe
 - **Tests:** Utility domain/chart model tests + `blackboardShapeRecognition.test.ts`, `slideshowModel.test.ts`
 - **Known limits:** Image Canvas redaction re-encodes raster output (stripping EXIF metadata intentionally) rather than layered non-destructive vector PDF overlays.
 
@@ -112,6 +123,15 @@ Substantial shared primitives must remain:
 - **Runtime:** Browser-local attempt snapshot in `localStorage`; timers derive from absolute deadlines so refresh and background throttling do not extend a section.
 - **Tests:** `fullLengthExam.test.ts` covers blueprint counts, deterministic non-duplicate assembly, module timing, breaks, question time accounting, and overdue background transitions.
 - **Known limits:** Current forms are nonadaptive, raw-score only, and not empirically calibrated. Attempts recover on the same browser/device; cross-device sync and protected answer keys are not provided. Full browser acceptance and production deployment remain pending.
+
+### `SVC-14` — Safe Spreadsheet Formula Evaluation
+- **Location:** `apps/lycium-web/src/components/Utilities/spreadsheetStudioModel.ts`
+- **API:** `evaluateSpreadsheetWorkbook` resolves a bounded, non-executable formula language with dependency caching, cross-sheet references, range aggregation, and explicit cycle/reference/value errors; `spreadsheetCellKey` provides stable result lookup.
+- **Consumers:** Spreadsheet Studio and Financial Modeling Studio. Finance projections build a small workbook per scenario and use the same deterministic formulas instead of introducing a second evaluator.
+- **Dependencies:** Pure TypeScript parser/evaluator; no runtime dependency.
+- **Runtime:** UI-independent local computation; currently supports bounded A–Z columns and rows 1–40, suitable for the current 1–36-month model.
+- **Tests:** `spreadsheetStudioModel.test.ts` and `financialModelingModel.test.ts` cover dependency and projection correctness.
+- **Known limits:** Not Excel-compatible in full; formula set and worksheet dimensions remain intentionally bounded, and no spreadsheet file import/export is provided by the evaluator.
 
 ---
 

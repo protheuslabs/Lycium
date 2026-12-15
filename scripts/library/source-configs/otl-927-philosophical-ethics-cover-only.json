@@ -1,0 +1,74 @@
+{
+  "contractVersion": "library-v1",
+  "publications": [
+    {
+      "id": "otl-927-philosophical-ethics",
+      "title": "Philosophical Ethics",
+      "publicationType": "textbook",
+      "authors": ["George W. Matthews"],
+      "editors": [],
+      "publisher": "George W. Matthews",
+      "publishedAt": "2020",
+      "subjects": ["Humanities - Philosophy"],
+      "tags": ["humanities-philosophy", "open textbook"],
+      "language": "en",
+      "academicLevel": "Undergraduate",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/philosophical-ethics",
+      "coverAssetId": "cover-otl-927-philosophical-ethics-r1",
+      "license": {
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "attribution": "George W. Matthews. Philosophical Ethics: A Guidebook for Beginners. Copyright 2020. Licensed under CC BY-SA 4.0. Cover is a crop of blank page margins from page 1 of the exact edition PDF.",
+        "commercialRedistributionPermitted": true
+      },
+      "externalIdentifiers": [{"scheme": "open-textbook-library", "value": "927"}],
+      "status": "published"
+    }
+  ],
+  "editions": [
+    {
+      "id": "otl-927-philosophical-ethics-pdf",
+      "publicationId": "otl-927-philosophical-ethics",
+      "version": "2020 PDF edition",
+      "publishedAt": "2020",
+      "sourceUrl": "https://gwmatthews.github.io/ethics/ethics-guidebook.pdf",
+      "language": "en",
+      "academicLevel": "Undergraduate",
+      "pageCount": 185,
+      "assets": [
+        {
+          "id": "cover-otl-927-philosophical-ethics-r1",
+          "path": "apps/lycium-web/public/library-covers/otl-927-philosophical-ethics-r1.jpg",
+          "mediaType": "image/jpeg",
+          "sha256": "e7bb2f7067ecb12579ada1c759c044f1992133064273041a8563b2d7fd0e5a9b",
+          "externalUrl": "https://raw.githubusercontent.com/protheuslabs/Lycium/418b787911259774707d4bb5888b4ce2e82de88b/apps/lycium-web/public/library-covers/otl-927-philosophical-ethics-r1.jpg",
+          "alt": "Authentic cover page for Philosophical Ethics: A Guidebook for Beginners by George W. Matthews",
+          "caption": "Cover from the 2020 PDF edition; only blank side margins were cropped.",
+          "attribution": "George W. Matthews, Philosophical Ethics: A Guidebook for Beginners (2020), CC BY-SA 4.0. Cover is a page-1 rendering from the exact edition PDF; blank side margins were cropped without changing the artwork.",
+          "license": {
+            "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "name": "CC BY-SA 4.0",
+            "identifier": "CC-BY-SA-4-0",
+            "attribution": "George W. Matthews, Philosophical Ethics: A Guidebook for Beginners (2020), CC BY-SA 4.0. Cover is a page-1 rendering from the exact edition PDF; blank side margins were cropped without changing the artwork.",
+            "evidenceUrl": "https://gwmatthews.github.io/ethics/ethics-guidebook.pdf#page=8",
+            "evidenceType": "Exact edition PDF: page 8 licenses the book under CC BY-SA 4.0; page 1 is the cover and has no separate rights exclusion.",
+            "evidenceScope": "cover-image"
+          },
+          "provenance": {
+            "sourcePdfUrl": "https://gwmatthews.github.io/ethics/ethics-guidebook.pdf",
+            "sourcePdfSha256": "2ec1dffaff2c41eeb577225bc3bad7d24894411c4e942f2d3470507017d99386",
+            "sourcePdfSizeBytes": 3059531,
+            "sourcePage": 1,
+            "sourceEditionId": "otl-927-philosophical-ethics-pdf",
+            "coverSha256": "e7bb2f7067ecb12579ada1c759c044f1992133064273041a8563b2d7fd0e5a9b",
+            "transformation": "Rendered the exact PDF page 1; removed only blank side margins with a centered crop to 2:3; resized to 600x900 JPEG at quality 86. No cover artwork was edited.",
+            "rightsEvidence": "Exact PDF page 8 states the book is licensed CC BY-SA 4.0 and separately credits icons; page 1 has no separate cover-rights exclusion.",
+            "verifiedAt": "2026-12-14"
+          }
+        }
+      ],
+      "status": "published"
+    }
+  ]
+}

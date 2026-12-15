@@ -135,7 +135,7 @@ export function useLibraryWorkspace({ embedConfig, onProgress, onComplete }: Lib
       const loadedEditions = await libraryRepository.listEditionsForPublications(items.map(item => item.id));
       if (!live) return;
       setCatalogEditions(loadedEditions);
-      const requested = embedConfig?.publicationId ?? params.get("book");
+      const requested = embedConfig?.publicationId ?? params.get("book") ?? params.get("publication");
       setPublicationId(items.some(item => item.id === requested) ? requested! : items[0]?.id ?? "");
       setLoading(false);
     }).catch(error => { if (live) { setLoadError(error instanceof Error ? error.message : "Library catalog could not be loaded."); setLoading(false); } });
@@ -221,6 +221,7 @@ export function useLibraryWorkspace({ embedConfig, onProgress, onComplete }: Lib
       return;
     }
     deepLinkAppliedRef.current = true;
+    if (params?.get("publication") === publication.id) return;
     if (readerOpen) return;
     try { const saved = localStorage.getItem(`lycium-library-position-${publication.id}`); if (saved && nodes.some(node => node.id === saved)) setSectionId(saved); } catch { /* Storage can be unavailable. */ }
   }, [nodes, publication, edition, readerOpen, sectionId]);

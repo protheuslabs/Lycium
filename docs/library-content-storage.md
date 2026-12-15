@@ -14,7 +14,7 @@ The original publication artifact is the canonical reading source. A publication
 
 Text extraction, page mappings, table-of-contents structure, passages, search indexes, figures, and normalized blocks are independent enrichment records. An enrichment can be retried, replaced, or absent without removing or disabling the original publication.
 
-Search results and agent retrieval use available indexed passages and cite their stable passage/page references. If a passage-to-page mapping is unavailable, a citation should point to the closest verified section or artifact location and identify that limitation rather than inventing precision.
+Search results and agent retrieval use available indexed passages and cite their stable passage/page references. If a passage-to-page mapping is unavailable, a citation should point to the closest verified section or artifact location and identify that limitation rather than inventing precision. Within an opened PDF, the Reader also performs transient local page-text search through PDF.js; it does not persist those extracted strings or imply that the publication has been added to the shared passage index.
 
 ## Repository and ingestion boundaries
 

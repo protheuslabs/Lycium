@@ -18,7 +18,7 @@ jobs:
 
       - name: Validate commit message prefixes
         env:
-          ALLOWED_PREFIX_PATTERN: "feat|fix|chore|docs|style|refactor|perf|test|build|ci|content|revert"
+          ALLOWED_PREFIX_PATTERN: "feat|fix|chore|docs|style|refactor|perf|test|build|ci|content|assets|revert"
         run: |
           python3 - <<'PY'
           import json
@@ -48,7 +48,16 @@ jobs:
 
           if event_name == "push":
               for commit in event.get("commits", []):
-                  sha = commit.get("id", "")[:7]
+                  full_sha = commit.get("id", "")
+                  # A branch push that merges main can include upstream commits
+                  # in the webhook payload. Those were already validated on main
+                  # and are not commits authored for this branch.
+                  if full_sha and subprocess.run(
+                      ["git", "merge-base", "--is-ancestor", full_sha, "refs/remotes/origin/main"],
+                      check=False,
+                  ).returncode == 0:
+                      continue
+                  sha = full_sha[:7]
                   subject = (commit.get("message", "") or "").splitlines()[0].strip()
                   commits.append((sha, subject))
           elif event_name == "pull_request":
@@ -77,7 +86,7 @@ jobs:
           if invalid:
               print("Commit message prefix check failed.")
               print("Expected one of these prefixes:")
-              print("  feat:, fix:, chore:, docs:, style:, refactor:, perf:, test:, build:, ci:, content:, revert:")
+              print("  feat:, fix:, chore:, docs:, style:, refactor:, perf:, test:, build:, ci:, content:, assets:, revert:")
               print("")
               print("Invalid commits:")
               for sha, subject in invalid:
