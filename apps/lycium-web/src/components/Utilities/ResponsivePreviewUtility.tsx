@@ -1,7 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+import { RefreshCw, ExternalLink } from "lucide-react";
+import { normalizePreviewUrl, validateViewport } from "./responsivePreviewModel";
 import "./studentUtilities.css";
+import "./dataTransformUtilities.css";
 
 const VIEWPORTS = [
   { label: "Mobile (390×600)", width: 390, height: 600 },
@@ -11,28 +14,28 @@ const VIEWPORTS = [
 
 export function ResponsivePreviewUtility() {
   const [url, setUrl] = useState("/Lycium/tools");
-  const [vpIndex, setVpIndex] = useState(0);
-  const vp = VIEWPORTS[vpIndex]!;
+  const [width, setWidth] = useState(390);
+  const [height, setHeight] = useState(600);
+  const [reloadKey, setReloadKey] = useState(0);
+  const baseOrigin = useSyncExternalStore(() => () => {}, () => window.location.origin, () => "");
+  let normalizedUrl = "", error = "";
+  try { if (baseOrigin) normalizedUrl = normalizePreviewUrl(url, baseOrigin); validateViewport(width, height); }
+  catch (cause) { error = cause instanceof Error ? cause.message : "Check preview settings."; }
+
+  const applyPreset = (viewport: typeof VIEWPORTS[number]) => { setWidth(viewport.width); setHeight(viewport.height); };
 
   return (
-    <div className="utility-chemistry">
-      <div className="utility-row-actions" style={{ flexWrap: "wrap" }}>
-        <input aria-label="Preview URL" value={url} onChange={(e) => setUrl(e.target.value)} style={{ flex: 1 }} />
-        <div className="utility-chip-row">
-          {VIEWPORTS.map((v, idx) => (
-            <button key={v.label} type="button" className="utility-chip" aria-pressed={vpIndex === idx} onClick={() => setVpIndex(idx)}>
-              {v.label}
-            </button>
-          ))}
-        </div>
+    <div className="utility-chemistry responsive-preview-workspace">
+      <div className="utility-row-actions preview-address-bar">
+        <input aria-label="Preview URL" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://example.com or /local/path" />
+        <button type="button" className="utility-chip" disabled={!!error} onClick={() => setReloadKey(key => key + 1)}><RefreshCw size={14}/> Reload</button>
+        {normalizedUrl && <a className="utility-chip" href={normalizedUrl} target="_blank" rel="noreferrer"><ExternalLink size={14}/> Open separately</a>}
       </div>
+      <div className="utility-row-actions preview-viewport-toolbar"><div className="utility-chip-row">{VIEWPORTS.map(viewport => <button key={viewport.label} type="button" className="utility-chip" aria-pressed={width === viewport.width && height === viewport.height} onClick={() => applyPreset(viewport)}>{viewport.label}</button>)}</div><label className="utility-chem-field"><span>Width</span><input type="number" aria-label="Viewport width" min={240} max={1920} value={width} onChange={event => setWidth(Number(event.target.value))}/></label><label className="utility-chem-field"><span>Height</span><input type="number" aria-label="Viewport height" min={320} max={1440} value={height} onChange={event => setHeight(Number(event.target.value))}/></label></div>
+      {error && <p role="alert">{error}</p>}
 
-      <div style={{ overflowX: "auto", padding: "0.75rem", background: "var(--lycium-color-surface)", borderRadius: 10, border: "1px solid var(--lycium-color-border)" }}>
-        <iframe
-          title="Responsive preview"
-          src={url}
-          style={{ width: vp.width, height: vp.height, border: "1px solid var(--lycium-color-border)", borderRadius: 8, background: "#ffffff", display: "block", margin: "0 auto" }}
-        />
+      <div className="responsive-preview-stage" role="region" aria-label={`Preview viewport ${width} by ${height} pixels`}>
+        {normalizedUrl && !error && <iframe key={reloadKey} title="Responsive preview" src={normalizedUrl} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-forms allow-same-origin" style={{ width, height }} />}
       </div>
     </div>
   );
