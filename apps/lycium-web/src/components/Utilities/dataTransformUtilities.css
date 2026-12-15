@@ -1,0 +1,23 @@
+.csv-json-workspace .utility-chem-field textarea,
+.regex-tester-workspace textarea { font-family: var(--lycium-font-mono, ui-monospace, monospace); font-size: .84rem; line-height: 1.5; }
+.csv-json-workspace .utility-chem-field > span { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
+.csv-json-workspace .utility-chem-field small { color: var(--lycium-color-text-muted); font-weight: 400; }
+.csv-import { display: inline-flex; align-items: center; gap: .35rem; position: relative; overflow: hidden; cursor: pointer; }
+.csv-import input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.csv-row-count { color: var(--lycium-color-text-muted); font-size: .8rem; }
+.regex-tester-workspace .utility-data-results { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.regex-tester-workspace .utility-highlight-box { max-height: 12rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--lycium-font-mono, ui-monospace, monospace); line-height: 1.6; }
+.regex-capture-groups { display: flex; flex-wrap: wrap; gap: .25rem .5rem; }
+.regex-capture-groups > span { display: inline-flex; gap: .25rem; padding: .1rem .3rem; border-radius: .25rem; background: var(--lycium-color-surface-muted, rgba(127,127,127,.1)); }
+.barcode-preview { display: grid; place-items: center; padding: 1rem; background: #fff; border: 1px solid var(--lycium-color-border, #d4dbe5); border-radius: .65rem; overflow: hidden; }
+.barcode-preview svg { display: block; max-width: 100%; max-height: 150px; height: auto; }
+.barcode-controls { align-items: end; }
+@container (max-width: 520px) {
+  .csv-json-workspace .utility-subgrid { grid-template-columns: minmax(0, 1fr); }
+  .regex-tester-workspace .utility-table-compact { min-width: 500px; }
+}
+@media (max-width: 520px) {
+  .csv-json-workspace .utility-subgrid,
+  .barcode-controls { grid-template-columns: minmax(0, 1fr); }
+  .regex-tester-workspace .utility-table-compact { min-width: 500px; }
+}
