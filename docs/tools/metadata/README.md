@@ -45,6 +45,7 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Periodic Table](periodic-table.md) | studio | Chemistry | Flagship candidate | cataloged; implementation audit pending |
 | [Atom Studio](atom.md) | studio | Chemistry | Flagship candidate | cataloged; implementation audit pending |
 | [3D Studio](3d-studio.md) | utility | General | Flagship candidate | implementation audited; desktop and mobile Chromium verified |
+| [Invoice Studio](invoice-studio.md) | utility | Business & Finance | Standard | invoice draft, preview and direct PDF; production verification pending |
 | [Vector Studio](vector-studio.md) | utility | General | Expanded | implementation and desktop/mobile browser workflow reviewed |
 | [UI Designer](ui-designer.md) | utility | General | High | separate UI artboards and editable components; desktop/mobile browser workflow verified |
 | [Website Studio](website-builder.md) | utility | General | High | editable multi-page projects, portable ZIP export and validated JSON import/export; desktop/mobile browser workflow verified |
