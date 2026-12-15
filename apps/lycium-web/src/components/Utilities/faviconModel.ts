@@ -1,0 +1,13 @@
+export type FaviconShape = "square" | "rounded" | "circle";
+
+function escapeXml(value: string): string {
+  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&apos;");
+}
+
+export function createFaviconSvg(glyph: string, background: string, foreground: string, shape: FaviconShape): string {
+  const label = Array.from(glyph.trim()).slice(0, 2).join("");
+  if (!label) throw new Error("Enter a letter or emoji for the icon.");
+  if (!/^#[\da-f]{6}$/i.test(background) || !/^#[\da-f]{6}$/i.test(foreground)) throw new Error("Choose valid six-digit hex colors.");
+  const shapeMarkup = shape === "circle" ? '<circle cx="32" cy="32" r="32"' : shape === "rounded" ? '<rect width="64" height="64" rx="14"' : '<rect width="64" height="64"';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="${escapeXml(label)} favicon">${shapeMarkup} fill="${background}"/><text x="32" y="34" text-anchor="middle" dominant-baseline="central" fill="${foreground}" font-family="system-ui,sans-serif" font-size="36" font-weight="700">${escapeXml(label)}</text></svg>`;
+}

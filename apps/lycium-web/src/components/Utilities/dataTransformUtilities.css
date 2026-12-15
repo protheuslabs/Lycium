@@ -42,6 +42,16 @@
 .dice-history > small { color: var(--lycium-color-text-muted); }
 .dice-frequency-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .25rem .75rem; }
 .dice-frequency-list > div { display: grid; grid-template-columns: 1fr 3rem auto; align-items: center; gap: .4rem; font-size: .78rem; }
+.checksum-file-select { position: relative; overflow: hidden; }
+.checksum-file-select input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.checksum-file-summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem; font-size: .85rem; }
+.checksum-file-summary span { color: var(--lycium-color-text-muted); }
+.checksum-digests { display: grid; gap: .45rem; }
+.checksum-digests > div { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) auto; align-items: center; gap: .5rem; }
+.checksum-digests code { min-width: 0; font-family: var(--lycium-font-mono, ui-monospace, monospace); font-size: .75rem; overflow-wrap: anywhere; }
+.checksum-match { color: #15803d; font-weight: 600; }
+.checksum-mismatch { color: #b91c1c; font-weight: 600; }
+@media (max-width: 520px) { .checksum-digests > div { grid-template-columns: 1fr auto; } .checksum-digests code { grid-column: 1 / -1; grid-row: 2; } }
 .dice-frequency-list meter { width: 100%; }
 @container (max-width: 520px) {
   .csv-json-workspace .utility-subgrid { grid-template-columns: minmax(0, 1fr); }

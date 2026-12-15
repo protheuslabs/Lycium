@@ -9,7 +9,7 @@ Tracks the [Utility Expansion Initiative](../tool-development.md). Items are che
 - **Regex Tester:** Improved match review and named capture group display, with copy-matches action; regression test covers named groups.
 - **Barcode Generator:** Replaced decorative pseudo-bars with Code 39 start/data/stop patterns, supported-character validation and adjustable wide/narrow ratio; added model tests.
 
-Focused verification: 15 model tests pass; `tsc --noEmit` passes. Targeted ESLint reports one pre-existing warning in Password Generator’s option-sync effect. Playwright tests were added, but the isolated Next dev server served Password Generator only after 4.2 minutes and browser navigation timed out; browser interaction and responsive visual review remain unverified.
+Focused verification: 13 model tests pass; `tsc --noEmit` passes. Targeted ESLint reports one pre-existing warning in Password Generator’s option-sync effect. Playwright tests were added, but the isolated Next dev server served Password Generator only after 4.2 minutes and browser navigation timed out; browser interaction and responsive visual review remain unverified.
 
 ## Scoped refinement pass — 2026-12-15 (continued)
 
@@ -24,6 +24,13 @@ Focused model tests pass (6 tests); the full app typecheck passes. Playwright fl
 - **Dice Simulator:** Added a clear total and individual roll tiles, plus recent roll and face-frequency summaries for the selected die.
 
 Focused model tests cover both utilities. Typecheck, targeted browser flows and responsive visual review are pending for this batch.
+
+## Scoped refinement pass — 2026-12-15 (continued 3)
+
+- **Favicon Generator:** Added shape selection shared by PNG output, a browser-tab preview, and scalable SVG export.
+- **File Checksum:** Added compact copyable digest rows, explicit local hashing status and a SHA-256 verification field. File input is bounded to 64 MiB to limit browser memory use.
+
+Four model tests, targeted lint and the full app typecheck pass. Browser verification is pending.
 
 ## Mathematics
 
