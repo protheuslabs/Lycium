@@ -67,7 +67,7 @@ Substantial shared primitives must remain:
 
 ### `SVC-08` — Shared Visualizations & Canvas Primitives
 - **Location:** `apps/lycium-web/src/components/Utilities/UtilityLineChart.tsx`, `MathAnalysisUtilities.tsx` (`DistributionGraph`), `Blackboard/`, `Slideshow/`, and the Fabric canvas editor in `VectorStudioUtility.tsx`
-- **Consumers:** Finance, Kinematics, Probability Distributions, Hypothesis Testing, Image Crop & Redactor, Slideshow, Blackboard, Mind and Concept Map, Diagram Studio, Architecture Designer, Database Designer, Vector Studio, UI Designer
+- **Consumers:** Finance, Floor Plan Designer, Kinematics, Probability Distributions, Hypothesis Testing, Image Crop & Redactor, Slideshow, Blackboard, Mind and Concept Map, Diagram Studio, Architecture Designer, Database Designer, Vector Studio, UI Designer
 - **Dependencies:** SVG/HTML5 2D Canvas, `function-plot`, `@xyflow/react`, existing `fabric@7.4.0`
 - **Runtime:** Pure client-side SVG/Canvas; Fabric loads on demand in the vector/UI workspaces; static-export safe
 - **Tests:** Utility domain/chart model tests + `blackboardShapeRecognition.test.ts`, `slideshowModel.test.ts`
@@ -112,6 +112,15 @@ Substantial shared primitives must remain:
 - **Runtime:** Browser-local attempt snapshot in `localStorage`; timers derive from absolute deadlines so refresh and background throttling do not extend a section.
 - **Tests:** `fullLengthExam.test.ts` covers blueprint counts, deterministic non-duplicate assembly, module timing, breaks, question time accounting, and overdue background transitions.
 - **Known limits:** Current forms are nonadaptive, raw-score only, and not empirically calibrated. Attempts recover on the same browser/device; cross-device sync and protected answer keys are not provided. Full browser acceptance and production deployment remain pending.
+
+### `SVC-14` — Safe Spreadsheet Formula Evaluation
+- **Location:** `apps/lycium-web/src/components/Utilities/spreadsheetStudioModel.ts`
+- **API:** `evaluateSpreadsheetWorkbook` resolves a bounded, non-executable formula language with dependency caching, cross-sheet references, range aggregation, and explicit cycle/reference/value errors; `spreadsheetCellKey` provides stable result lookup.
+- **Consumers:** Spreadsheet Studio and Financial Modeling Studio. Finance projections build a small workbook per scenario and use the same deterministic formulas instead of introducing a second evaluator.
+- **Dependencies:** Pure TypeScript parser/evaluator; no runtime dependency.
+- **Runtime:** UI-independent local computation; currently supports bounded A–Z columns and rows 1–40, suitable for the current 1–36-month model.
+- **Tests:** `spreadsheetStudioModel.test.ts` and `financialModelingModel.test.ts` cover dependency and projection correctness.
+- **Known limits:** Not Excel-compatible in full; formula set and worksheet dimensions remain intentionally bounded, and no spreadsheet file import/export is provided by the evaluator.
 
 ---
 

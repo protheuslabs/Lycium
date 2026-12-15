@@ -94,8 +94,10 @@ export const TOOL_COMPETITIVE_REFERENCES: Record<string, CompetitiveReference[]>
     { name: "FFmpeg.wasm", url: "https://github.com/ffmpegwasm/ffmpeg.wasm", category: "technical", relevance: "Considered for broader codec coverage; deferred because current WAV requirements are met with smaller browser-native/local code and wasm adds substantial download/memory cost" },
   ],
   "financial-modeling": [
-    { name: "Causal", url: "https://causal.app/", category: "benchmark", relevance: "12-month revenue, OpEx, and cash runway tables" },
-    { name: "Pry", url: "https://pry.co/", category: "workflow", relevance: "Startup cash-flow projection" },
+    { name: "Causal / Lucanet xP&A", url: "https://www.lucanet.com/en/solutions/financial-forecasting-and-scenario-planning/", category: "benchmark", relevance: "Driver-based financial planning and scenario comparison; Causal is now part of Lucanet rather than an independent startup product" },
+    { name: "Microsoft Excel Scenario Manager", url: "https://support.microsoft.com/en-us/excel/switch-between-various-sets-of-values-by-using-scenarios", category: "workflow", relevance: "Named assumption sets and summary comparison" },
+    { name: "TheFinmark", url: "https://www.thefinmark.com/financial-modelling-forecasting/", category: "workflow", relevance: "Visible assumptions, cash-flow projections, and scenario discussions in financial modeling engagements" },
+    { name: "Xero Pry marketplace listing", url: "https://apps.xero.com/us/app/pry", category: "workflow", relevance: "Historical startup planning workflow reference; verify current product availability before future adoption" },
   ],
   "spreadsheet-studio": [
     { name: "Google Sheets", url: "https://sheets.google.com/", category: "benchmark", relevance: "Multi-sheet grid with =SUM/=AVG formulas and CSV export" },
@@ -139,8 +141,10 @@ export const TOOL_COMPETITIVE_REFERENCES: Record<string, CompetitiveReference[]>
     { name: "GrapesJS", url: "https://grapesjs.com/", category: "technical", relevance: "Open-source visual web builder engine reference" },
   ],
   "floor-plan-designer": [
-    { name: "Floorplanner", url: "https://floorplanner.com/", category: "benchmark", relevance: "2D room and furniture grid placement" },
-    { name: "RoomSketcher", url: "https://www.roomsketcher.com/", category: "visual", relevance: "Interactive furniture layout" },
+    { name: "Floorplanner", url: "https://cdn.floorplanner.com/static/brochures/FloorplannerManualEN.pdf", category: "benchmark", relevance: "Exact room dimensions, room-by-room or wall-by-wall drawing, and plan dimensions" },
+    { name: "RoomSketcher", url: "https://help.roomsketcher.com/hc/en-us/articles/40244952177437-How-Do-I-Draw-My-Floor-Plan-in-the-Browser", category: "visual", relevance: "Browser room drawing, dimensions, doors, windows, and furniture workflows" },
+    { name: "Sweet Home 3D", url: "https://www.sweethome3d.com/users-guide/", category: "workflow", relevance: "Connected wall drawing, wall openings, furniture footprints, and printable dimensions; project is GPL and no code is copied" },
+    { name: "Fabric.js", url: "https://github.com/fabricjs/fabric.js/tree/ce64f450bad811750cb5a75aa749fc1502c644be/src", category: "technical", relevance: "Already installed MIT canvas selection and export reference; Floor Plan currently keeps a typed metric plan and simple SVG projection instead of adopting Fabric object geometry" },
   ],
   "architecture-designer": [
     { name: "Eraser.io", url: "https://www.eraser.io/", category: "benchmark", relevance: "Cloud/system architecture node diagrams" },

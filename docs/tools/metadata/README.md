@@ -127,6 +127,8 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Time Tracker](time-tracker.md) | utility | Study & Teaching | Standard | partial workflow review |
 | [Decision Matrix](decision-matrix.md) | utility | Study & Teaching | Standard | partial workflow review |
 | [Dice & Probability Simulator](dice-simulator.md) | utility | General | Standard | partial workflow review |
+| [Financial Modeling Studio](financial-modeling.md) | utility | Business & Finance | Expanded | monthly multi-stream cash scenarios with IndexedDB persistence; desktop/mobile browser workflows verified |
+| [Floor Plan Designer](floor-plan-designer.md) | utility | General | Expanded | dimensioned room, openings, furniture, local project workflow; desktop/mobile browser workflows verified; narrow-container visual retest pending |
 
 ## Reference research notes
 
