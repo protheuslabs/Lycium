@@ -1,10 +1,19 @@
-name: Import approved Rebus Logic PDF
+name: Import approved managed Library publication
 
 on:
   workflow_dispatch:
     inputs:
+      publication:
+        description: Select an allowlisted, verified managed acquisition
+        required: true
+        type: choice
+        options:
+          - rebus-logic
+          - otl-gas-dynamics
+          - otl-python
+          - verified-batch-2026-12-12
       confirm_import:
-        description: Type IMPORT-REBUS-LOGIC to authorize this verified managed copy
+        description: Type the exact authorization phrase shown for the selected publication
         required: true
         type: string
 
@@ -17,7 +26,7 @@ concurrency:
 
 jobs:
   import:
-    if: github.ref == 'refs/heads/main' && inputs.confirm_import == 'IMPORT-REBUS-LOGIC'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,14 +35,56 @@ jobs:
           node-version: 22
       - uses: pnpm/action-setup@v4
         with:
-          version: 10.6.5
+          version: 10.0.0
       - run: pnpm install --frozen-lockfile
+      - name: Resolve allowlisted publication and verify explicit authorization
+        id: selection
+        env:
+          PUBLICATION: ${{ inputs.publication }}
+          CONFIRM_IMPORT: ${{ inputs.confirm_import }}
+        run: |
+          case "$PUBLICATION" in
+            rebus-logic)
+              configs='["scripts/library/managed-acquisitions/rebus-introduction-to-philosophy-logic.json"]'
+              expected=IMPORT-REBUS-LOGIC
+              ;;
+            otl-gas-dynamics)
+              configs='["scripts/library/managed-acquisitions/otl-zenodo-fundamentals-compressible-fluid-mechanics.json"]'
+              expected=IMPORT-OTL-GAS-DYNAMICS
+              ;;
+            otl-python)
+              configs='["scripts/library/managed-acquisitions/otl-how-to-think-python.json"]'
+              expected=IMPORT-OTL-PYTHON
+              ;;
+            verified-batch-2026-12-12)
+              configs='["scripts/library/managed-acquisitions/rebus-introduction-to-philosophy-logic.json","scripts/library/managed-acquisitions/otl-zenodo-fundamentals-compressible-fluid-mechanics.json","scripts/library/managed-acquisitions/otl-how-to-think-python.json"]'
+              expected=IMPORT-VERIFIED-MANAGED-BATCH-2026-12-12
+              ;;
+            *) echo "Publication is not allowlisted." >&2; exit 1 ;;
+          esac
+          if [ "$CONFIRM_IMPORT" != "$expected" ]; then
+            echo "Authorization phrase does not match the selected publication." >&2
+            exit 1
+          fi
+          echo "configs=$configs" >> "$GITHUB_OUTPUT"
       - name: Fetch and verify the approved publication artifact
-        run: >-
-          python3 scripts/library/prepare_managed_publication.py
-          --config scripts/library/managed-acquisitions/rebus-introduction-to-philosophy-logic.json
-          --output-dir "$RUNNER_TEMP/rebus-logic"
-          --source-artifact-dir "$RUNNER_TEMP/rebus-logic/source-artifacts"
+        env:
+          CONFIGS_JSON: ${{ steps.selection.outputs.configs }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/library-acquisition/source-artifacts"
+          mapfile -t configs < <(jq -r '.[]' <<< "$CONFIGS_JSON")
+          manifests=()
+          for config in "${configs[@]}"; do
+            slug=$(basename "$config" .json)
+            output_dir="$RUNNER_TEMP/library-acquisition/$slug"
+            python3 scripts/library/prepare_managed_publication.py \
+              --config "$config" \
+              --output-dir "$output_dir" \
+              --source-artifact-dir "$RUNNER_TEMP/library-acquisition/source-artifacts"
+            manifests+=("$output_dir/manifest.json")
+          done
+          jq -s '{contractVersion: .[0].contractVersion, publications: map(.publications[]), editions: map(.editions[])}' \
+            "${manifests[@]}" > "$RUNNER_TEMP/library-acquisition/manifest.json"
       - name: Measure storage before import and enforce the acquisition budget
         id: storage_before
         env:
@@ -43,23 +94,30 @@ jobs:
           result=$(node scripts/library/storage_usage.mjs --bucket=library-public --baseline-bytes=42589601 --max-additional-bytes=25000000)
           echo "$result"
           echo "bytes=$(node -e 'console.log(JSON.parse(process.argv[1]).totalBytes)' "$result")" >> "$GITHUB_OUTPUT"
+      - name: Preflight projected aggregate storage before uploads
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          node scripts/library/test_managed_storage_budget.mjs
+          node scripts/library/managed_storage_preflight.mjs "$RUNNER_TEMP/library-acquisition/manifest.json" 42589601 25000000
       - name: Validate import manifest without writing
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
-          LYCIUM_LIBRARY_SOURCE_ARTIFACT_DIR: ${{ runner.temp }}/rebus-logic/source-artifacts
+          LYCIUM_LIBRARY_SOURCE_ARTIFACT_DIR: ${{ runner.temp }}/library-acquisition/source-artifacts
         run: >-
           node scripts/library/import_to_supabase.mjs --dry-run
-          --manifest "$RUNNER_TEMP/rebus-logic/manifest.json"
-          --data-root "$RUNNER_TEMP/rebus-logic/source-artifacts"
+          --manifest "$RUNNER_TEMP/library-acquisition/manifest.json"
+          --data-root "$RUNNER_TEMP/library-acquisition/source-artifacts"
       - name: Import idempotently into the existing Library
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-          LYCIUM_LIBRARY_SOURCE_ARTIFACT_DIR: ${{ runner.temp }}/rebus-logic/source-artifacts
+          LYCIUM_LIBRARY_SOURCE_ARTIFACT_DIR: ${{ runner.temp }}/library-acquisition/source-artifacts
         run: >-
           node scripts/library/import_to_supabase.mjs --apply
-          --manifest "$RUNNER_TEMP/rebus-logic/manifest.json"
-          --data-root "$RUNNER_TEMP/rebus-logic/source-artifacts"
+          --manifest "$RUNNER_TEMP/library-acquisition/manifest.json"
+          --data-root "$RUNNER_TEMP/library-acquisition/source-artifacts"
       - name: Measure storage after import and enforce the aggregate budget
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}

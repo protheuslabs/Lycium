@@ -1,0 +1,288 @@
+{
+  "contractVersion": "library-v1",
+  "publications": [
+    {
+      "id": "rebus-introduction-to-philosophy-logic",
+      "status": "published",
+      "title": "Introduction to Philosophy: Logic",
+      "description": "An undergraduate introduction to identifying and evaluating arguments, including formal and informal logic.",
+      "publicationType": "textbook",
+      "authors": [
+        "Bahram Assadian",
+        "Matthew Knachel",
+        "Cassiano Terra Rodrigues",
+        "Michael Shaffer",
+        "Nathan Smith",
+        "Benjamin Martin",
+        "Christina Hendricks"
+      ],
+      "publisher": "Rebus Community",
+      "publishedAt": "2020",
+      "subjects": [
+        "Philosophy",
+        "Logic"
+      ],
+      "tags": [
+        "open textbook",
+        "undergraduate",
+        "logic",
+        "philosophy"
+      ],
+      "language": "en",
+      "academicLevel": "Undergraduate",
+      "sourceUrl": "https://press.rebus.community/intro-to-phil-logic/",
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0 International",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Introduction to Philosophy: Logic is created by Bahram Assadian, Matthew Knachel, Ben Martin, Cassiano Terra Rodrigues, Michael Shaffer, Nathan Smith; edited by Ben Martin and Christina Hendricks; produced with support from the Rebus Community. The original is freely available at https://press.rebus.community/intro-to-phil-logic/ under CC BY 4.0. This copy is unchanged.",
+        "exceptions": [
+          {
+            "scope": "Elements noted otherwise in the original book",
+            "note": "The publisher states CC BY 4.0 applies except where otherwise noted; preserve those notices and do not imply that separately identified third-party material is covered."
+          }
+        ]
+      },
+      "editionIds": [
+        "rebus-introduction-to-philosophy-logic-e28dd5b0e2c46a05972a62135d25c3019b4222e6819268a31673fb69f7077dea-r1"
+      ]
+    },
+    {
+      "id": "otl-zenodo-fundamentals-compressible-fluid-mechanics-18217916",
+      "status": "published",
+      "title": "Fundamentals of Compressible Fluid Mechanics",
+      "description": "A comprehensive textbook on compressible flow phenomena for engineering and science students, designed for undergraduate study and reference.",
+      "publicationType": "textbook",
+      "authors": [
+        "Genick Bar-Meir"
+      ],
+      "publisher": "Potto Project NFP",
+      "publishedAt": "2026-01-11",
+      "subjects": [
+        "Engineering & Technology",
+        "Mechanical Engineering",
+        "Fluid Mechanics"
+      ],
+      "tags": [
+        "open textbook",
+        "compressible flow",
+        "gas dynamics",
+        "engineering"
+      ],
+      "language": "en",
+      "academicLevel": "Undergraduate",
+      "sourceUrl": "https://zenodo.org/records/18217916",
+      "alternateCatalogUrls": [
+        "https://open.umn.edu/opentextbooks/textbooks/86"
+      ],
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0 International",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Fundamentals of Compressible Fluid Mechanics by Genick Bar-Meir, Potto Project NFP, Zenodo record 18217916, https://doi.org/10.5281/zenodo.18217916. Licensed under CC BY 4.0.",
+        "exceptions": [
+          {
+            "scope": "Third-party material identified by credit lines in the book",
+            "note": "The record-level CC BY 4.0 license does not override any in-book third-party credit-line exclusions; preserve those notices."
+          }
+        ]
+      },
+      "editionIds": [
+        "otl-zenodo-fundamentals-compressible-fluid-mechanics-c22a282bc397a216956b7d5f90d5f84c19291aaf92dda42769cc963c47a24695-r1"
+      ]
+    },
+    {
+      "id": "otl-how-to-think-like-a-computer-scientist-python-80",
+      "status": "published",
+      "title": "How to Think Like a Computer Scientist: Learning with Python",
+      "description": "An introductory programming textbook that teaches computer science through Python, suitable for a first programming course.",
+      "publicationType": "textbook",
+      "authors": [
+        "Allen Downey",
+        "Jeff Elkner",
+        "Chris Meyers"
+      ],
+      "publisher": "Green Tea Press",
+      "publishedAt": "2008",
+      "subjects": [
+        "Computer Science",
+        "Programming Languages"
+      ],
+      "tags": [
+        "open textbook",
+        "Python",
+        "introductory programming"
+      ],
+      "language": "en",
+      "academicLevel": "Undergraduate",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/80",
+      "license": {
+        "identifier": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0 International",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "How to Think Like a Computer Scientist: Learning with Python by Allen Downey, Jeff Elkner, and Chris Meyers, Green Tea Press, listed by the Open Textbook Library. Licensed under CC BY 4.0. Source: https://open.umn.edu/opentextbooks/textbooks/80.",
+        "exceptions": [
+          {
+            "scope": "Third-party material identified by credit lines in the book",
+            "note": "The book-level CC BY 4.0 statement does not extend to any third-party content identified by a credit line; preserve those notices."
+          }
+        ]
+      },
+      "editionIds": [
+        "otl-how-to-think-python-19ec37dde818a4330b7391a8506208826233a08ac70ba6dbbde440a9e844bbd7-r1"
+      ]
+    }
+  ],
+  "editions": [
+    {
+      "id": "rebus-introduction-to-philosophy-logic-e28dd5b0e2c46a05972a62135d25c3019b4222e6819268a31673fb69f7077dea-r1",
+      "publicationId": "rebus-introduction-to-philosophy-logic",
+      "version": "Rebus Community 2020 PDF edition",
+      "publishedAt": "2020",
+      "importedAt": "approved-managed-acquisition",
+      "sourceUrl": "https://press.rebus.community/intro-to-phil-logic/open/download?type=pdf",
+      "sourceArtifactSha256": "e28dd5b0e2c46a05972a62135d25c3019b4222e6819268a31673fb69f7077dea",
+      "sourceArtifactBytes": 1163668,
+      "language": "en",
+      "academicLevel": "Undergraduate",
+      "status": "published",
+      "originalDocumentRedistributable": true,
+      "originalDocumentPath": "rebus-introduction-to-philosophy-logic.pdf",
+      "content": [
+        {
+          "id": "rebus-introduction-to-philosophy-logic-e28dd5b0e2c46a05972a62135d25c3019b4222e6819268a31673fb69f7077dea-r1-original-document",
+          "stableAnchor": "rebus-introduction-to-philosophy-logic-e28dd5b0e2c46a05972a62135d25c3019b4222e6819268a31673fb69f7077dea-r1-original-document",
+          "title": "Original textbook",
+          "kind": "chapter",
+          "sourcePage": 1,
+          "sourceUrl": "https://press.rebus.community/intro-to-phil-logic/",
+          "license": {
+            "identifier": "CC-BY-4.0",
+            "name": "Creative Commons Attribution 4.0 International",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "attribution": "Introduction to Philosophy: Logic is created by Bahram Assadian, Matthew Knachel, Ben Martin, Cassiano Terra Rodrigues, Michael Shaffer, Nathan Smith; edited by Ben Martin and Christina Hendricks; produced with support from the Rebus Community. The original is freely available at https://press.rebus.community/intro-to-phil-logic/ under CC BY 4.0. This copy is unchanged.",
+            "exceptions": [
+              {
+                "scope": "Elements noted otherwise in the original book",
+                "note": "The publisher states CC BY 4.0 applies except where otherwise noted; preserve those notices and do not imply that separately identified third-party material is covered."
+              }
+            ]
+          },
+          "children": []
+        }
+      ],
+      "assets": [],
+      "importReport": {
+        "status": "complete",
+        "nodeCount": 1,
+        "passageCount": 0,
+        "assetCount": 1,
+        "sourcePageCount": 103,
+        "textPageCount": 0,
+        "warnings": [
+          "Original PDF is canonical; no extracted page text or bookmark enrichment is included."
+        ]
+      }
+    },
+    {
+      "id": "otl-zenodo-fundamentals-compressible-fluid-mechanics-c22a282bc397a216956b7d5f90d5f84c19291aaf92dda42769cc963c47a24695-r1",
+      "publicationId": "otl-zenodo-fundamentals-compressible-fluid-mechanics-18217916",
+      "version": "Zenodo record 18217916, 2026-01-11 PDF edition",
+      "publishedAt": "2026-01-11",
+      "importedAt": "approved-managed-acquisition",
+      "sourceUrl": "https://zenodo.org/records/18217916/files/gasDynamics.pdf?download=1",
+      "sourceArtifactSha256": "c22a282bc397a216956b7d5f90d5f84c19291aaf92dda42769cc963c47a24695",
+      "sourceArtifactBytes": 6542678,
+      "language": "en",
+      "academicLevel": "Undergraduate",
+      "status": "published",
+      "originalDocumentRedistributable": true,
+      "originalDocumentPath": "fundamentals-compressible-fluid-mechanics.pdf",
+      "content": [
+        {
+          "id": "otl-zenodo-fundamentals-compressible-fluid-mechanics-c22a282bc397a216956b7d5f90d5f84c19291aaf92dda42769cc963c47a24695-r1-original-document",
+          "stableAnchor": "otl-zenodo-fundamentals-compressible-fluid-mechanics-c22a282bc397a216956b7d5f90d5f84c19291aaf92dda42769cc963c47a24695-r1-original-document",
+          "title": "Original textbook",
+          "kind": "chapter",
+          "sourcePage": 1,
+          "sourceUrl": "https://zenodo.org/records/18217916",
+          "license": {
+            "identifier": "CC-BY-4.0",
+            "name": "Creative Commons Attribution 4.0 International",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "attribution": "Fundamentals of Compressible Fluid Mechanics by Genick Bar-Meir, Potto Project NFP, Zenodo record 18217916, https://doi.org/10.5281/zenodo.18217916. Licensed under CC BY 4.0.",
+            "exceptions": [
+              {
+                "scope": "Third-party material identified by credit lines in the book",
+                "note": "The record-level CC BY 4.0 license does not override any in-book third-party credit-line exclusions; preserve those notices."
+              }
+            ]
+          },
+          "children": []
+        }
+      ],
+      "assets": [],
+      "importReport": {
+        "status": "complete",
+        "nodeCount": 1,
+        "passageCount": 0,
+        "assetCount": 1,
+        "sourcePageCount": 521,
+        "textPageCount": 0,
+        "warnings": [
+          "Original PDF is canonical; no extracted page text or bookmark enrichment is included."
+        ]
+      }
+    },
+    {
+      "id": "otl-how-to-think-python-19ec37dde818a4330b7391a8506208826233a08ac70ba6dbbde440a9e844bbd7-r1",
+      "publicationId": "otl-how-to-think-like-a-computer-scientist-python-80",
+      "version": "Open Textbook Library 2008 PDF edition",
+      "publishedAt": "2008",
+      "importedAt": "approved-managed-acquisition",
+      "sourceUrl": "https://www.greenteapress.com/thinkpython/thinkCSpy/thinkCSpy.pdf",
+      "sourceArtifactSha256": "19ec37dde818a4330b7391a8506208826233a08ac70ba6dbbde440a9e844bbd7",
+      "sourceArtifactBytes": 1024265,
+      "language": "en",
+      "academicLevel": "Undergraduate",
+      "status": "published",
+      "originalDocumentRedistributable": true,
+      "originalDocumentPath": "how-to-think-like-a-computer-scientist-python.pdf",
+      "content": [
+        {
+          "id": "otl-how-to-think-python-19ec37dde818a4330b7391a8506208826233a08ac70ba6dbbde440a9e844bbd7-r1-original-document",
+          "stableAnchor": "otl-how-to-think-python-19ec37dde818a4330b7391a8506208826233a08ac70ba6dbbde440a9e844bbd7-r1-original-document",
+          "title": "Original textbook",
+          "kind": "chapter",
+          "sourcePage": 1,
+          "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/80",
+          "license": {
+            "identifier": "CC-BY-4.0",
+            "name": "Creative Commons Attribution 4.0 International",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "attribution": "How to Think Like a Computer Scientist: Learning with Python by Allen Downey, Jeff Elkner, and Chris Meyers, Green Tea Press, listed by the Open Textbook Library. Licensed under CC BY 4.0. Source: https://open.umn.edu/opentextbooks/textbooks/80.",
+            "exceptions": [
+              {
+                "scope": "Third-party material identified by credit lines in the book",
+                "note": "The book-level CC BY 4.0 statement does not extend to any third-party content identified by a credit line; preserve those notices."
+              }
+            ]
+          },
+          "children": []
+        }
+      ],
+      "assets": [],
+      "importReport": {
+        "status": "complete",
+        "nodeCount": 1,
+        "passageCount": 0,
+        "assetCount": 1,
+        "sourcePageCount": 280,
+        "textPageCount": 0,
+        "warnings": [
+          "Original PDF is canonical; no extracted page text or bookmark enrichment is included."
+        ]
+      }
+    }
+  ]
+}
