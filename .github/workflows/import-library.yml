@@ -7,6 +7,29 @@ on:
         description: Type IMPORT to seed the hosted Library
         required: true
         type: string
+      import_mode:
+        description: Full catalog import, cover-only update, or content-only index update
+        required: true
+        type: choice
+        options:
+          - full
+          - covers
+          - content
+        default: full
+      publication_id:
+        description: Required for covers/content modes; ID of the existing published publication
+        required: false
+        type: string
+      cover_manifest_path:
+        description: Covers-mode manifest path under scripts/library/source-configs
+        required: false
+        type: string
+        default: scripts/library/source-configs/hefferon-cover-only.json
+      content_manifest_path:
+        description: Content-mode manifest path under scripts/library/source-configs
+        required: false
+        type: string
+        default: scripts/library/source-configs/obp-0187-prose-fiction-content-index.json
 
 permissions:
   contents: read
@@ -46,19 +69,67 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Validate complete import manifest
-        run: pnpm library:import:dry-run
+        env:
+          IMPORT_MODE: ${{ inputs.import_mode }}
+          PUBLICATION_ID: ${{ inputs.publication_id }}
+          COVER_MANIFEST_PATH: ${{ inputs.cover_manifest_path }}
+          CONTENT_MANIFEST_PATH: ${{ inputs.content_manifest_path }}
+        run: |
+          if [ "$IMPORT_MODE" = "full" ]; then
+            pnpm library:import:dry-run
+            exit 0
+          fi
+          if [ "$IMPORT_MODE" = "content" ]; then
+            if [ -z "$PUBLICATION_ID" ]; then
+              echo "Content mode requires an existing publication ID."
+              exit 1
+            fi
+            case "$CONTENT_MANIFEST_PATH" in
+              scripts/library/source-configs/*.json) ;;
+              *) echo "Content manifest must be a JSON file under scripts/library/source-configs."; exit 1 ;;
+            esac
+            case "$CONTENT_MANIFEST_PATH" in
+              *".."*) echo "Content manifest path cannot contain '..'."; exit 1 ;;
+            esac
+            test -f "$CONTENT_MANIFEST_PATH"
+            node scripts/library/import_to_supabase.mjs --manifest "$CONTENT_MANIFEST_PATH" --data-root "$(dirname "$CONTENT_MANIFEST_PATH")" --publication "$PUBLICATION_ID" --content-only
+            exit 0
+          fi
+          if [ "$IMPORT_MODE" != "covers" ]; then
+            echo "Unsupported Library import mode: $IMPORT_MODE"
+            exit 1
+          fi
+          bash scripts/library/run_cover_import.sh validate "$COVER_MANIFEST_PATH" "$PUBLICATION_ID"
 
-      - name: Import Library publications and assets
+      - name: Import Library records, covers, or indexed content
         env:
           SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-        run: pnpm library:import
+          IMPORT_MODE: ${{ inputs.import_mode }}
+          CONTENT_MANIFEST_PATH: ${{ inputs.content_manifest_path }}
+        run: |
+          if [ "$IMPORT_MODE" = "full" ]; then
+            pnpm library:import
+          elif [ "$IMPORT_MODE" = "covers" ]; then
+            bash scripts/library/run_cover_import.sh apply "$COVER_MANIFEST_PATH" "$PUBLICATION_ID"
+          else
+            node scripts/library/import_to_supabase.mjs --manifest "$CONTENT_MANIFEST_PATH" --data-root "$(dirname "$CONTENT_MANIFEST_PATH")" --publication "$PUBLICATION_ID" --content-only --apply
+          fi
 
       - name: Repeat import and verify idempotency
         env:
           SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-        run: pnpm library:import
+          IMPORT_MODE: ${{ inputs.import_mode }}
+          CONTENT_MANIFEST_PATH: ${{ inputs.content_manifest_path }}
+        run: |
+          if [ "$IMPORT_MODE" = "full" ]; then
+            pnpm library:import
+          elif [ "$IMPORT_MODE" = "covers" ]; then
+            bash scripts/library/run_cover_import.sh apply "$COVER_MANIFEST_PATH" "$PUBLICATION_ID"
+          else
+            node scripts/library/import_to_supabase.mjs --manifest "$CONTENT_MANIFEST_PATH" --data-root "$(dirname "$CONTENT_MANIFEST_PATH")" --publication "$PUBLICATION_ID" --content-only --apply
+          fi
 
       - name: Install Playwright Chromium
         run: pnpm --filter @lycium/web exec playwright install --with-deps chromium

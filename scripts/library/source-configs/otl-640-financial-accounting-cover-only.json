@@ -1,0 +1,72 @@
+{
+  "contractVersion": "library-v1",
+  "publications": [
+    {
+      "id": "otl-640-principles-of-financial-accounting",
+      "title": "Principles of Financial Accounting",
+      "publicationType": "textbook",
+      "authors": ["Christine Jonick"],
+      "editors": [],
+      "publisher": "University of North Georgia Press",
+      "publishedAt": "2017",
+      "subjects": ["Business", "Business - Accounting"],
+      "tags": ["open textbook", "accounting"],
+      "language": "en",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/principles-of-financial-accounting",
+      "coverAssetId": "cover-otl-640-financial-accounting-r1",
+      "license": {
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "attribution": "Christine Jonick. Principles of Financial Accounting. University System of Georgia / University of North Georgia Press. Licensed CC BY-SA 4.0. Cover image by Scott Rodgerson, CC0; cover design/layout by Corey Parson.",
+        "commercialRedistributionPermitted": true
+      },
+      "externalIdentifiers": [{"scheme": "open-textbook-library", "value": "640"}],
+      "status": "published"
+    }
+  ],
+  "editions": [
+    {
+      "id": "otl-640-principles-of-financial-accounting-pdf",
+      "publicationId": "otl-640-principles-of-financial-accounting",
+      "version": "Open Textbook Library edition 640",
+      "publishedAt": "2017",
+      "sourceUrl": "https://web.ung.edu/media/university-press/Principles-of-Financial-Accounting.pdf?t=1542408454385",
+      "language": "en",
+      "pageCount": 318,
+      "assets": [
+        {
+          "id": "cover-otl-640-financial-accounting-r1",
+          "path": "apps/lycium-web/public/library-covers/otl-640-financial-accounting-r1.jpg",
+          "mediaType": "image/jpeg",
+          "sha256": "58d4a4a7468bab2ccd3a5e0a3454008431aaa9cd2a5978169987b2d0de99c777",
+          "externalUrl": "https://raw.githubusercontent.com/protheuslabs/Lycium/e6157772f6076b50be2aa672372ab2c09aed07ec/apps/lycium-web/public/library-covers/otl-640-financial-accounting-r1.jpg",
+          "alt": "Authentic 2017 cover for Principles of Financial Accounting by Christine Jonick",
+          "caption": "Original edition cover; the full PDF page aspect ratio is preserved without cropping.",
+          "attribution": "Christine Jonick, Principles of Financial Accounting (2017), University System of Georgia / University of North Georgia Press, CC BY-SA 4.0. Cover image by Scott Rodgerson, CC0; cover design/layout by Corey Parson.",
+          "license": {
+            "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "name": "CC BY-SA 4.0",
+            "identifier": "CC-BY-SA-4-0",
+            "attribution": "Christine Jonick, Principles of Financial Accounting (2017), University System of Georgia / University of North Georgia Press, CC BY-SA 4.0. Cover image by Scott Rodgerson, CC0; cover design/layout by Corey Parson.",
+            "evidenceUrl": "https://web.ung.edu/media/university-press/Principles-of-Financial-Accounting.pdf?t=1542408454385#page=4",
+            "evidenceType": "Exact edition PDF front matter: page 4 states CC BY-SA 4.0 for the book and separately identifies the cover image as Scott Rodgerson, CC0.",
+            "evidenceScope": "cover-image"
+          },
+          "provenance": {
+            "sourcePdfUrl": "https://web.ung.edu/media/university-press/Principles-of-Financial-Accounting.pdf?t=1542408454385",
+            "sourcePdfSha256": "ddc74629d85972a05bc362c0e3f3a23e678b4869c8b97a512aba00bf1a220174",
+            "sourcePdfSizeBytes": 5296257,
+            "sourcePage": 1,
+            "sourceEditionId": "otl-640-principles-of-financial-accounting-pdf",
+            "coverSha256": "58d4a4a7468bab2ccd3a5e0a3454008431aaa9cd2a5978169987b2d0de99c777",
+            "transformation": "Rendered exact PDF page 1 at 110 dpi and resized to 600 pixels wide as JPEG quality 86 while preserving the full page aspect ratio; no crop or artwork edits.",
+            "rightsEvidence": "Exact edition PDF page 4 states CC BY-SA 4.0 for the book and identifies the cover image as Scott Rodgerson, CC0; it credits Corey Parson for cover design and layout.",
+            "verifiedAt": "2026-12-14"
+          }
+        }
+      ],
+      "status": "published"
+    }
+  ]
+}

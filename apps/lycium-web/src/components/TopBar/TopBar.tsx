@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type MouseEvent } from "react";
-import { BookOpen, ClipboardCheck, Library, Menu, NotebookPen, Wrench } from "lucide-react";
+import { BookOpen, ClipboardCheck, LayoutDashboard, Library, Menu, NotebookPen, Wrench } from "lucide-react";
 import Link from "next/link";
 import Modal from "../Modal/Modal";
 import SiteSearch from "./SiteSearch";
@@ -78,6 +78,7 @@ export default function TopBar({ onOpenCatalog, onOpenSettings, currentPage, aut
               if (item.href === COURSE_CATALOG_PATH) openCatalog(event);
             }}><item.icon size={20} aria-hidden="true" />{item.label}</Link>
           ))}
+          {isReleaseVisible("dashboard") && <Link href={DASHBOARD_PATH} aria-current={currentPage === "learning" ? "page" : undefined} onClick={() => setIsMenuOpen(false)}><LayoutDashboard size={20} aria-hidden="true" />Dashboard</Link>}
         </nav>
       </Modal>
     </>

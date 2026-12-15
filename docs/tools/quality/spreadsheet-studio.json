@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "spreadsheet-studio",
+  "tier": "advanced-utility",
+  "referenceDoc": "docs/tools/metadata/spreadsheet-studio.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [
+    {
+      "id": "spreadsheet-formula-safety",
+      "title": "Replace executable formula evaluation and prevent silent invalid-reference coercion",
+      "severity": "high",
+      "effort": "m",
+      "affectedDimensions": ["functionality", "reliability"],
+      "status": "resolved",
+      "evidence": ["apps/lycium-web/src/components/Utilities/spreadsheetStudioModel.ts", "apps/lycium-web/src/components/Utilities/spreadsheetStudioModel.test.ts"],
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14",
+      "resolvedInCommit": "5f29a3cb"
+    },
+    {
+      "id": "spreadsheet-interchange-and-editing",
+      "title": "Add import, undo, multi-cell editing, and evaluate interoperable workbook support",
+      "severity": "medium",
+      "effort": "l",
+      "affectedDimensions": ["functionality", "usability", "interoperability"],
+      "status": "open",
+      "evidence": ["docs/tools/metadata/spreadsheet-studio.md#next-capabilities"],
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14",
+      "resolvedInCommit": null
+    }
+  ],
+  "history": []
+}

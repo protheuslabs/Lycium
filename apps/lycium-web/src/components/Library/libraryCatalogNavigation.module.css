@@ -1,0 +1,85 @@
+.navigation {
+  min-width: 0;
+  align-self: stretch;
+  padding: .55rem;
+  border-right: 1px solid var(--lycium-color-border);
+}
+
+.header {
+  display: flex;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: 0 .45rem;
+  color: var(--lycium-color-text);
+  font-size: .8rem;
+  font-weight: 650;
+}
+
+.header button {
+  display: inline-flex;
+  min-width: 2rem;
+  min-height: 2rem;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  border: 0;
+  border-radius: .4rem;
+  color: var(--lycium-color-text-secondary);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.header button:hover,.header button:focus-visible { color: var(--lycium-color-text); background: var(--lycium-color-surface-raised); }
+.mobileToggle { display: none !important; }
+.body { display: grid; gap: .3rem; padding-top: .5rem; }
+.group { display: grid; gap: .15rem; margin-top: .65rem; }
+.group h2 { margin: 0; padding: 0 .55rem .2rem; color: var(--lycium-color-text-muted); font-size: .68rem; font-weight: 650; letter-spacing: .035em; }
+.subject {
+  display: flex;
+  width: 100%;
+  min-height: 2rem;
+  align-items: center;
+  gap: .55rem;
+  padding: .35rem .55rem;
+  border: 0;
+  border-radius: .4rem;
+  color: var(--lycium-color-text-secondary);
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  font-size: .77rem;
+  cursor: pointer;
+}
+.subject:hover { color: var(--lycium-color-text); background: var(--lycium-color-surface-raised); }
+.subject[aria-pressed="true"] { color: var(--lycium-color-accent); background: var(--lycium-color-accent-soft); font-weight: 650; }
+.subject span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.subjectMarker { width: .35rem; height: .35rem; flex: 0 0 auto; border-radius: 50%; background: currentColor; opacity: .45; }
+.empty { margin: .35rem .55rem; color: var(--lycium-color-text-muted); font-size: .75rem; }
+.collection { min-width: 0; }
+.collection summary { display: flex; min-height: 2rem; align-items: center; justify-content: space-between; gap: .4rem; padding: .35rem .55rem; border-radius: .4rem; color: var(--lycium-color-text-secondary); font-size: .76rem; cursor: pointer; list-style: none; }
+.collection summary::-webkit-details-marker { display: none; }
+.collection summary::before { width: .35rem; height: .35rem; flex: 0 0 auto; border: 1px solid currentColor; border-radius: 2px; content: ""; }
+.collection summary span { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.collection summary small { color: var(--lycium-color-text-muted); font-size: .68rem; }
+.collection summary:hover,.collection[open] summary { color: var(--lycium-color-text); background: var(--lycium-color-surface-raised); }
+.collection ul { display: grid; gap: .1rem; margin: 0; padding: .15rem 0 .3rem 1.2rem; list-style: none; }
+.collection a { display: block; overflow: hidden; padding: .3rem .45rem; border-radius: .3rem; color: var(--lycium-color-text-secondary); font-size: .72rem; line-height: 1.35; text-decoration: none; text-overflow: ellipsis; }
+.collection a:hover,.collection a:focus-visible { color: var(--lycium-color-accent); background: var(--lycium-color-accent-soft); }
+.collectionEmpty { padding: .3rem .45rem; color: var(--lycium-color-text-muted); font-size: .7rem; }
+
+.navigation.collapsed { padding-inline: .3rem; }
+.navigation.collapsed .header { justify-content: center; padding: 0; }
+.navigation.collapsed .header>span,.navigation.collapsed .body { display: none; }
+
+@media (max-width: 900px) {
+  .navigation { border: 0; border-bottom: 1px solid var(--lycium-color-border); padding: 0 0 .45rem; }
+  .header { justify-content: flex-start; padding: 0; }
+  .header>span,.desktopToggle { display: none !important; }
+  .mobileToggle { display: inline-flex !important; }
+  .body { display: none; grid-template-columns: repeat(auto-fit,minmax(10rem,1fr)); max-height: 40vh; overflow: auto; padding: .45rem 0; }
+  .navigation[data-mobile-open="true"] .body { display: grid; }
+  .group { align-content: start; margin-top: .35rem; }
+}

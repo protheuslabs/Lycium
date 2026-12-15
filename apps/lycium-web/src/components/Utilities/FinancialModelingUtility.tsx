@@ -1,76 +1,123 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Download, FilePlus2, Plus, Save, Trash2, Upload } from "lucide-react";
+import { UtilityLineChart } from "./UtilityLineChart";
+import { createFinancialModel, projectScenario, scenarioSummary, validateFinancialModel, type FinancialModelDocument, type FinancialScenario } from "./financialModelingModel";
+import { listFinancialModels, loadFinancialModel, saveFinancialModel, type SavedFinancialModel } from "./financialModelingStorage";
+import "./financialModeling.css";
+
+const money = (value: number, currency: string) => new Intl.NumberFormat(undefined, { style: "currency", currency, maximumFractionDigits: 0 }).format(value);
+function downloadModel(document: FinancialModelDocument) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(document, null, 2)], { type: "application/json" }));
+  const link = window.document.createElement("a"); link.href = url; link.download = `${document.title.replace(/[^a-z0-9-_]+/gi, "-").toLowerCase() || "financial-model"}.lycium-finance.json`; link.click(); URL.revokeObjectURL(url);
+}
 
 export function FinancialModelingUtility() {
-  const [startingCash, setStartingCash] = useState(50000);
-  const [monthlyRev, setMonthlyRev] = useState(8000);
-  const [growthPct, setGrowthPct] = useState(10);
-  const [monthlyOpex, setMonthlyOpex] = useState(11000);
+  const [model, setModel] = useState<FinancialModelDocument | null>(null);
+  const [projects, setProjects] = useState<SavedFinancialModel[]>([]);
+  const [saveState, setSaveState] = useState<"loading" | "saving" | "saved" | "error">("loading");
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const fileRef = useRef<HTMLInputElement>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const months = Array.from({ length: 12 }, (_, idx) => {
-    const rev = Math.round(monthlyRev * Math.pow(1 + growthPct / 100, idx));
-    const net = rev - monthlyOpex;
-    return { month: `M${idx + 1}`, rev, opex: monthlyOpex, net };
-  });
+  const update = useCallback((mutate: (current: FinancialModelDocument) => FinancialModelDocument) => {
+    setModel(current => current ? ({ ...mutate(current), updatedAt: new Date().toISOString() }) : current);
+    setSaveState("saving");
+  }, []);
+  const refresh = useCallback(async () => setProjects(await listFinancialModels()), []);
 
-  let cash = startingCash;
-  const rows = months.map((m) => {
-    cash += m.net;
-    return { ...m, endingCash: cash };
-  });
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      try {
+        const saved = await listFinancialModels();
+        if (!active) return;
+        setProjects(saved);
+        const initial = saved[0]?.document ?? createFinancialModel();
+        setModel(initial);
+        if (!saved.length) await saveFinancialModel(initial);
+        if (active) setSaveState("saved");
+      } catch (cause) {
+        if (active) { setError(cause instanceof Error ? cause.message : "Could not open financial model storage."); setSaveState("error"); }
+      }
+    })();
+    return () => { active = false; if (timerRef.current) clearTimeout(timerRef.current); };
+  }, []);
 
-  const endingCash = rows[rows.length - 1].endingCash;
+  useEffect(() => {
+    if (!model || saveState === "loading") return;
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => {
+      void saveFinancialModel(model).then(refresh).then(() => { setSaveState("saved"); setError(""); }).catch(cause => { setSaveState("error"); setError(cause instanceof Error ? cause.message : "Could not save this model. Export a copy before closing."); });
+    }, 250);
+    return () => { if (timerRef.current) clearTimeout(timerRef.current); };
+  }, [model, saveState, refresh]);
 
-  return (
-    <div className="space-y-6">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <label className="rounded-xl border border-neutral-200 bg-white p-3 text-xs dark:border-neutral-800 dark:bg-neutral-900">
-          <span className="block text-neutral-500">Starting Cash ($)</span>
-          <input type="number" value={startingCash} onChange={(e) => setStartingCash(Number(e.target.value) || 0)} className="mt-1 w-full rounded border border-neutral-300 bg-neutral-50 px-2 py-1 text-sm font-semibold dark:border-neutral-700 dark:bg-neutral-800" />
-        </label>
-        <label className="rounded-xl border border-neutral-200 bg-white p-3 text-xs dark:border-neutral-800 dark:bg-neutral-900">
-          <span className="block text-neutral-500">Month 1 Revenue ($)</span>
-          <input type="number" value={monthlyRev} onChange={(e) => setMonthlyRev(Number(e.target.value) || 0)} className="mt-1 w-full rounded border border-neutral-300 bg-neutral-50 px-2 py-1 text-sm font-semibold dark:border-neutral-700 dark:bg-neutral-800" />
-        </label>
-        <label className="rounded-xl border border-neutral-200 bg-white p-3 text-xs dark:border-neutral-800 dark:bg-neutral-900">
-          <span className="block text-neutral-500">Monthly Growth (%)</span>
-          <input type="number" value={growthPct} onChange={(e) => setGrowthPct(Number(e.target.value) || 0)} className="mt-1 w-full rounded border border-neutral-300 bg-neutral-50 px-2 py-1 text-sm font-semibold dark:border-neutral-700 dark:bg-neutral-800" />
-        </label>
-        <label className="rounded-xl border border-neutral-200 bg-white p-3 text-xs dark:border-neutral-800 dark:bg-neutral-900">
-          <span className="block text-neutral-500">Monthly OpEx ($)</span>
-          <input type="number" value={monthlyOpex} onChange={(e) => setMonthlyOpex(Number(e.target.value) || 0)} className="mt-1 w-full rounded border border-neutral-300 bg-neutral-50 px-2 py-1 text-sm font-semibold dark:border-neutral-700 dark:bg-neutral-800" />
-        </label>
-      </div>
+  const calculated = useMemo(() => model?.scenarios.map(scenario => ({ scenario, rows: projectScenario(model, scenario), summary: scenarioSummary(projectScenario(model, scenario)) })) ?? [], [model]);
 
-      <div className="rounded-xl border border-neutral-200 bg-white p-4 text-sm dark:border-neutral-800 dark:bg-neutral-900">
-        12-Month Ending Cash: <strong className={endingCash >= 0 ? "text-emerald-600" : "text-rose-500"}>${endingCash.toLocaleString()}</strong>
-      </div>
+  const createProject = () => { setModel(createFinancialModel(`Financial model ${projects.length + 1}`)); setNotice("New model created."); setError(""); };
+  const openProject = async (id: string) => {
+    try { const record = await loadFinancialModel(id); if (record) { setModel(record.document); setNotice(`Opened ${record.title}.`); } }
+    catch (cause) { setError(cause instanceof Error ? cause.message : "Could not open this model."); }
+  };
+  const addScenario = () => update(current => ({ ...current, scenarios: [...current.scenarios, { id: crypto.randomUUID(), name: `Scenario ${current.scenarios.length + 1}`, revenueMultiplier: 1, growthAdjustmentPct: 0, expenseMultiplier: 1, capitalMultiplier: 1 }] }));
+  const addRevenue = () => update(current => ({ ...current, revenueStreams: [...current.revenueStreams, { id: crypto.randomUUID(), name: `Revenue ${current.revenueStreams.length + 1}`, monthOneRevenue: 0, growthPct: 0, variableCostPct: 0 }] }));
+  const addExpense = (group: "operatingExpenses" | "personnelExpenses") => update(current => ({ ...current, [group]: [...current[group], { id: crypto.randomUUID(), name: group === "operatingExpenses" ? `Operating cost ${current[group].length + 1}` : `Personnel ${current[group].length + 1}`, monthlyAmount: 0, monthlyGrowthPct: 0 }] }));
 
-      <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
-        <table className="w-full text-left text-xs">
-          <thead className="border-b border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-950">
-            <tr>
-              <th className="p-2.5">Month</th>
-              <th className="p-2.5">Revenue</th>
-              <th className="p-2.5">OpEx</th>
-              <th className="p-2.5">Net</th>
-              <th className="p-2.5">Ending Cash</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.month} className="border-b border-neutral-100 dark:border-neutral-800/60">
-                <td className="p-2.5 font-medium">{r.month}</td>
-                <td className="p-2.5">${r.rev.toLocaleString()}</td>
-                <td className="p-2.5">${r.opex.toLocaleString()}</td>
-                <td className={`p-2.5 font-medium ${r.net >= 0 ? "text-emerald-600" : "text-rose-500"}`}>${r.net.toLocaleString()}</td>
-                <td className="p-2.5 font-semibold">${r.endingCash.toLocaleString()}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+  const importProject = async (file: File) => {
+    try {
+      if (file.size > 2_000_000) throw new Error("Financial model imports are limited to 2 MB.");
+      const document = validateFinancialModel(JSON.parse(await file.text()));
+      setModel({ ...document, id: crypto.randomUUID(), updatedAt: new Date().toISOString() });
+      setNotice(`Imported ${document.title}.`); setError("");
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "This financial model could not be imported."); }
+  };
+
+  if (!model) return <div className="financial-model-loading" role="status">{saveState === "error" ? error : "Opening saved financial models…"}</div>;
+
+  const projectionByScenario = calculated.map(({ scenario, rows }, index) => ({ label: scenario.name, values: rows.map(row => row.endingCash), color: ["#3f7edb", "#29a17b", "#cf7d42", "#8b62b8"][index % 4] }));
+  const updateScenario = (id: string, patch: Partial<FinancialScenario>) => update(current => ({ ...current, scenarios: current.scenarios.map(scenario => scenario.id === id ? { ...scenario, ...patch } : scenario) }));
+  const removeEntry = (group: "revenueStreams" | "operatingExpenses" | "personnelExpenses", id: string) => update(current => ({ ...current, [group]: current[group].filter(item => item.id !== id) }));
+
+  return <div className="financial-model-studio">
+    <header className="financial-model-toolbar">
+      <label className="financial-model-name">Model<input aria-label="Financial model name" value={model.title} onChange={event => update(current => ({ ...current, title: event.target.value }))}/></label>
+      <select aria-label="Saved financial models" value={model.id} onChange={event => void openProject(event.target.value)}>{projects.map(project => <option key={project.id} value={project.id}>{project.title}</option>)}</select>
+      <button type="button" onClick={createProject} aria-label="New financial model" title="New financial model"><FilePlus2 size={16}/><span>New</span></button>
+      <button type="button" onClick={() => fileRef.current?.click()} aria-label="Import financial model"><Upload size={16}/><span>Import</span></button>
+      <button type="button" onClick={() => downloadModel(model)} aria-label="Export financial model"><Download size={16}/><span>Export</span></button>
+      <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={event => { const file = event.target.files?.[0]; if (file) void importProject(file); event.currentTarget.value = ""; }}/>
+      <span role="status" className={`financial-model-save is-${saveState}`}><Save size={14}/>{saveState === "saved" ? "Saved" : saveState === "saving" ? "Saving…" : saveState === "error" ? "Save failed" : "Opening…"}</span>
+    </header>
+    {error && <p role="alert" className="financial-model-error">{error}</p>}{notice && <p role="status" className="financial-model-notice">{notice}</p>}
+    <div className="financial-model-assumptions">
+      <label>Starting cash<input aria-label="Starting cash" type="number" step="1000" value={model.initialCash} onChange={event => update(current => ({ ...current, initialCash: Number(event.target.value) }))}/></label>
+      <label>Projection horizon<select aria-label="Projection horizon" value={model.horizonMonths} onChange={event => update(current => ({ ...current, horizonMonths: Number(event.target.value), capitalExpenses: current.capitalExpenses.map(item => ({ ...item, month: Math.min(item.month, Number(event.target.value)) })), financing: current.financing.map(item => ({ ...item, month: Math.min(item.month, Number(event.target.value)) })) }))}>{[6, 12, 18, 24, 36].map(value => <option key={value} value={value}>{value} months</option>)}</select></label>
+      <label>Currency<select aria-label="Currency" value={model.currency} onChange={event => update(current => ({ ...current, currency: event.target.value }))}><option value="USD">USD — US Dollar</option><option value="CAD">CAD — Canadian Dollar</option><option value="EUR">EUR — Euro</option><option value="GBP">GBP — Pound Sterling</option><option value="AUD">AUD — Australian Dollar</option></select></label>
     </div>
-  );
+    <div className="financial-model-grid">
+      <section className="financial-model-card"><header><div><h2>Revenue streams</h2><p>Month-one revenue, monthly growth, and direct variable costs.</p></div><button type="button" onClick={addRevenue} aria-label="Add revenue stream"><Plus size={16}/></button></header>
+        {model.revenueStreams.map(stream => <div className="financial-model-entry" key={stream.id}><input aria-label="Revenue stream name" value={stream.name} onChange={event => update(current => ({ ...current, revenueStreams: current.revenueStreams.map(item => item.id === stream.id ? { ...item, name: event.target.value } : item) }))}/><label>Month 1<input aria-label={`${stream.name} month one revenue`} type="number" min="0" step="100" value={stream.monthOneRevenue} onChange={event => update(current => ({ ...current, revenueStreams: current.revenueStreams.map(item => item.id === stream.id ? { ...item, monthOneRevenue: Number(event.target.value) } : item) }))}/></label><label>Growth %<input aria-label={`${stream.name} monthly growth`} type="number" step="0.5" value={stream.growthPct} onChange={event => update(current => ({ ...current, revenueStreams: current.revenueStreams.map(item => item.id === stream.id ? { ...item, growthPct: Number(event.target.value) } : item) }))}/></label><label>Variable cost %<input aria-label={`${stream.name} variable cost`} type="number" min="0" max="100" step="1" value={stream.variableCostPct} onChange={event => update(current => ({ ...current, revenueStreams: current.revenueStreams.map(item => item.id === stream.id ? { ...item, variableCostPct: Number(event.target.value) } : item) }))}/></label><button type="button" aria-label={`Delete ${stream.name}`} onClick={() => removeEntry("revenueStreams", stream.id)}><Trash2 size={14}/></button></div>)}
+      </section>
+      <section className="financial-model-card"><header><div><h2>Operating expenses</h2><p>Recurring non-payroll operating costs.</p></div><button type="button" onClick={() => addExpense("operatingExpenses")} aria-label="Add operating expense"><Plus size={16}/></button></header>
+        {model.operatingExpenses.map(item => <div className="financial-model-entry financial-model-entry-compact" key={item.id}><input aria-label="Operating expense name" value={item.name} onChange={event => update(current => ({ ...current, operatingExpenses: current.operatingExpenses.map(row => row.id === item.id ? { ...row, name: event.target.value } : row) }))}/><label>Monthly amount<input aria-label={`${item.name} monthly amount`} type="number" min="0" step="100" value={item.monthlyAmount} onChange={event => update(current => ({ ...current, operatingExpenses: current.operatingExpenses.map(row => row.id === item.id ? { ...row, monthlyAmount: Number(event.target.value) } : row) }))}/></label><label>Growth %<input aria-label={`${item.name} monthly growth`} type="number" step="0.5" value={item.monthlyGrowthPct} onChange={event => update(current => ({ ...current, operatingExpenses: current.operatingExpenses.map(row => row.id === item.id ? { ...row, monthlyGrowthPct: Number(event.target.value) } : row) }))}/></label><button type="button" aria-label={`Delete ${item.name}`} onClick={() => removeEntry("operatingExpenses", item.id)}><Trash2 size={14}/></button></div>)}
+      </section>
+      <section className="financial-model-card"><header><div><h2>Personnel</h2><p>Monthly payroll and benefits budget by group.</p></div><button type="button" onClick={() => addExpense("personnelExpenses")} aria-label="Add personnel expense"><Plus size={16}/></button></header>
+        {model.personnelExpenses.map(item => <div className="financial-model-entry financial-model-entry-compact" key={item.id}><input aria-label="Personnel expense name" value={item.name} onChange={event => update(current => ({ ...current, personnelExpenses: current.personnelExpenses.map(row => row.id === item.id ? { ...row, name: event.target.value } : row) }))}/><label>Monthly amount<input aria-label={`${item.name} monthly amount`} type="number" min="0" step="100" value={item.monthlyAmount} onChange={event => update(current => ({ ...current, personnelExpenses: current.personnelExpenses.map(row => row.id === item.id ? { ...row, monthlyAmount: Number(event.target.value) } : row) }))}/></label><label>Growth %<input aria-label={`${item.name} monthly growth`} type="number" step="0.5" value={item.monthlyGrowthPct} onChange={event => update(current => ({ ...current, personnelExpenses: current.personnelExpenses.map(row => row.id === item.id ? { ...row, monthlyGrowthPct: Number(event.target.value) } : row) }))}/></label><button type="button" aria-label={`Delete ${item.name}`} onClick={() => removeEntry("personnelExpenses", item.id)}><Trash2 size={14}/></button></div>)}
+      </section>
+      <section className="financial-model-card"><header><div><h2>Capital and financing</h2><p>One-time events during the forecast.</p></div><div><button type="button" onClick={() => update(current => ({ ...current, capitalExpenses: [...current.capitalExpenses, { id: crypto.randomUUID(), name: `Capital purchase ${current.capitalExpenses.length + 1}`, amount: 0, month: 1 }] }))} aria-label="Add capital expense"><Plus size={14}/> CapEx</button><button type="button" onClick={() => update(current => ({ ...current, financing: [...current.financing, { id: crypto.randomUUID(), name: `Financing ${current.financing.length + 1}`, amount: 0, month: 1 }] }))} aria-label="Add financing event"><Plus size={14}/> Finance</button></div></header>
+        {[...model.capitalExpenses.map(item => ({ ...item, type: "capital" as const })), ...model.financing.map(item => ({ ...item, type: "financing" as const }))].map(item => <div className="financial-model-entry financial-model-entry-compact" key={item.id}><input aria-label={`${item.type} event name`} value={item.name} onChange={event => update(current => item.type === "capital" ? ({ ...current, capitalExpenses: current.capitalExpenses.map(row => row.id === item.id ? { ...row, name: event.target.value } : row) }) : ({ ...current, financing: current.financing.map(row => row.id === item.id ? { ...row, name: event.target.value } : row) }))}/><label>Amount<input aria-label={`${item.name} amount`} type="number" step="100" value={item.amount} onChange={event => update(current => item.type === "capital" ? ({ ...current, capitalExpenses: current.capitalExpenses.map(row => row.id === item.id ? { ...row, amount: Number(event.target.value) } : row) }) : ({ ...current, financing: current.financing.map(row => row.id === item.id ? { ...row, amount: Number(event.target.value) } : row) }))}/></label><label>Month<select aria-label={`${item.name} month`} value={item.month} onChange={event => update(current => item.type === "capital" ? ({ ...current, capitalExpenses: current.capitalExpenses.map(row => row.id === item.id ? { ...row, month: Number(event.target.value) } : row) }) : ({ ...current, financing: current.financing.map(row => row.id === item.id ? { ...row, month: Number(event.target.value) } : row) }))}>{Array.from({ length: model.horizonMonths }, (_, index) => <option key={index + 1} value={index + 1}>M{index + 1}</option>)}</select></label><button type="button" aria-label={`Delete ${item.name}`} onClick={() => update(current => item.type === "capital" ? ({ ...current, capitalExpenses: current.capitalExpenses.filter(row => row.id !== item.id) }) : ({ ...current, financing: current.financing.filter(row => row.id !== item.id) }))}><Trash2 size={14}/></button></div>)}
+      </section>
+    </div>
+    <section className="financial-model-scenarios"><header><div><h2>Scenario comparison</h2><p>Adjust assumptions relative to the base inputs; each case is calculated from the same monthly model.</p></div><button type="button" onClick={addScenario}><Plus size={15}/> Add scenario</button></header>
+      <div className="financial-scenario-grid">{calculated.map(({ scenario, summary }) => <article className="financial-scenario-card" key={scenario.id}><label>Scenario name<input aria-label="Scenario name" value={scenario.name} onChange={event => updateScenario(scenario.id, { name: event.target.value })}/></label><strong>{money(summary.endingCash, model.currency)}</strong><small>Cash at month {model.horizonMonths}</small><dl><div><dt>Break-even</dt><dd>{summary.breakEvenMonth === null ? "Not reached" : `Month ${summary.breakEvenMonth}`}</dd></div><div><dt>Cash exhausted</dt><dd>{summary.cashExhaustionMonth === null ? "Not within forecast" : `Month ${summary.cashExhaustionMonth}`}</dd></div><div><dt>Revenue factor</dt><dd>{scenario.revenueMultiplier.toFixed(2)}×</dd></div><div><dt>Expense factor</dt><dd>{scenario.expenseMultiplier.toFixed(2)}×</dd></div></dl><label>Revenue adjustment<input aria-label={`${scenario.name} revenue multiplier`} type="number" min="0" step="0.05" value={scenario.revenueMultiplier} onChange={event => updateScenario(scenario.id, { revenueMultiplier: Number(event.target.value) })}/></label><label>Growth adjustment (pp)<input aria-label={`${scenario.name} growth adjustment`} type="number" step="0.5" value={scenario.growthAdjustmentPct} onChange={event => updateScenario(scenario.id, { growthAdjustmentPct: Number(event.target.value) })}/></label><label>Expense adjustment<input aria-label={`${scenario.name} expense multiplier`} type="number" min="0" step="0.05" value={scenario.expenseMultiplier} onChange={event => updateScenario(scenario.id, { expenseMultiplier: Number(event.target.value) })}/></label>{model.scenarios.length > 1 && <button type="button" className="financial-scenario-remove" onClick={() => update(current => ({ ...current, scenarios: current.scenarios.filter(item => item.id !== scenario.id) }))}>Remove scenario</button>}</article>)}</div>
+      <UtilityLineChart title="Ending cash by scenario" xLabel="Projection month" yLabel={model.currency} series={projectionByScenario}/>
+    </section>
+    <section className="financial-model-projection"><header><div><h2>Monthly cash projection</h2><p>Amounts use the selected currency. Operating break-even excludes capital spending and financing.</p></div></header>
+      <div className="financial-table-wrap"><table><thead><tr><th>Month</th><th>Revenue</th><th>Variable costs</th><th>Operating costs</th><th>Personnel</th><th>CapEx</th><th>Financing</th><th>Net operating</th><th>Ending cash</th></tr></thead><tbody>{calculated[0]?.rows.map(row => <tr key={row.month}><th>M{row.month}</th><td>{money(row.revenue, model.currency)}</td><td>{money(row.variableCosts, model.currency)}</td><td>{money(row.operatingExpenses, model.currency)}</td><td>{money(row.personnel, model.currency)}</td><td>{money(row.capitalExpenses, model.currency)}</td><td>{money(row.financing, model.currency)}</td><td className={row.netOperating >= 0 ? "is-positive" : "is-negative"}>{money(row.netOperating, model.currency)}</td><td>{money(row.endingCash, model.currency)}</td></tr>)}</tbody></table></div>
+    </section>
+    <p className="financial-model-disclaimer">Planning illustration only, not an accounting system, investment recommendation, or cash-flow guarantee. Review assumptions before relying on a projection.</p>
+  </div>;
 }

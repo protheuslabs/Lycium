@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "architecture-designer",
+  "tier": "advanced-utility",
+  "referenceDoc": "docs/tools/metadata/architecture-designer.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [
+    {
+      "id": "architecture-canvas-placeholder",
+      "title": "Replace the mouse-only demo with typed architecture components and persistent documents",
+      "severity": "high",
+      "effort": "l",
+      "affectedDimensions": ["functionality", "reliability", "interoperability", "accessibility"],
+      "status": "resolved",
+      "evidence": ["docs/tools/metadata/architecture-designer.md#capability-audit", "apps/lycium-web/e2e/diagram-studio.spec.ts"],
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14",
+      "resolvedInCommit": "6c6b7b72906cff7fa5479dcb41d57bd7066edb53"
+    },
+    {
+      "id": "architecture-notation-depth",
+      "title": "Assess demand for a specific architecture notation and corresponding validation rules",
+      "severity": "medium",
+      "effort": "l",
+      "affectedDimensions": ["functionality", "competitive_parity"],
+      "status": "open",
+      "evidence": ["docs/tools/metadata/architecture-designer.md#remaining-limitations"],
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14",
+      "resolvedInCommit": null
+    }
+  ],
+  "history": []
+}
