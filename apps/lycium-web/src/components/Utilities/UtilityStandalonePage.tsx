@@ -11,6 +11,7 @@ import ToolWorkspaceHeader from "../Tools/ToolWorkspaceHeader";
 export function UtilityStandalonePage({ utilityId }: { utilityId: string }) {
   const auth = useSupabaseCourseAuth();
   const utility = getUtility(utilityId);
+  const [ready, setReady] = useState(false);
   const [initialInput, setInitialInput] = useState("");
   const [initialCategory, setInitialCategory] = useState<UnitCategory | undefined>();
 
@@ -19,6 +20,7 @@ export function UtilityStandalonePage({ utilityId }: { utilityId: string }) {
     setInitialInput(params.get("value") ?? params.get("q") ?? "");
     const category = params.get("category") as UnitCategory | null;
     if (category) setInitialCategory(category);
+    setReady(true);
   }, []);
 
   if (!utility) return <div className="utility-page"><TopBar currentPage="tools" auth={auth}/><main className="utility-page-main" id="main-content"><h1>Utility not found</h1><Link href="/tools">Browse tools</Link></main></div>;
@@ -41,7 +43,7 @@ export function UtilityStandalonePage({ utilityId }: { utilityId: string }) {
     />
     <main id="main-content" className="utility-page-main" tabIndex={-1}>
       <div className="utility-page-content">
-        <section className="utility-page-workspace" aria-label={utility.name}>
+        <section className="utility-page-workspace" aria-label={utility.name} data-utility-ready={ready ? "true" : undefined}>
           <utility.component initialInput={initialInput} initialCategory={initialCategory}/>
         </section>
         {!isFullWorkspace && related.length > 0 && (
