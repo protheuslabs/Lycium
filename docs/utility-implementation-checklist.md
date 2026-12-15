@@ -11,6 +11,13 @@ Tracks the [Utility Expansion Initiative](../tool-development.md). Items are che
 
 Focused verification: 15 model tests pass; `tsc --noEmit` passes. Targeted ESLint reports one pre-existing warning in Password Generator’s option-sync effect. Playwright tests were added, but the isolated Next dev server served Password Generator only after 4.2 minutes and browser navigation timed out; browser interaction and responsive visual review remain unverified.
 
+## Scoped refinement pass — 2026-12-15 (continued)
+
+- **Text Diff Checker:** Added two-sided line counts, line-numbered change rows and a copyable diff report.
+- **Text Tools:** Added character/word/line counts, a separate output pane, natural numeric sorting, optional case-insensitive deduplication, line trimming and blank-line removal.
+
+Focused model tests pass (6 tests); the full app typecheck passes. Playwright flows were added; browser route and responsive review remain pending because this worktree’s first route compile took several minutes and caused navigation timeouts.
+
 ## Mathematics
 
 - [x] Fraction calculator — arithmetic, simplification, mixed numbers and decimal conversion.

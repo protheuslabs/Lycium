@@ -12,6 +12,22 @@
 .barcode-preview { display: grid; place-items: center; padding: 1rem; background: #fff; border: 1px solid var(--lycium-color-border, #d4dbe5); border-radius: .65rem; overflow: hidden; }
 .barcode-preview svg { display: block; max-width: 100%; max-height: 150px; height: auto; }
 .barcode-controls { align-items: end; }
+.text-diff-workspace .utility-chem-field textarea,
+.text-tools-workspace .utility-chem-field textarea { font-family: var(--lycium-font-mono, ui-monospace, monospace); line-height: 1.5; }
+.text-diff-workspace .utility-chem-field > span { display: flex; align-items: baseline; justify-content: space-between; }
+.text-diff-workspace .utility-chem-field small { color: var(--lycium-color-text-muted); font-weight: 400; }
+.text-diff-results { min-width: 0; overflow: hidden; }
+.text-diff-row { display: grid !important; grid-template-columns: 1.2rem 3rem 3rem minmax(0, 1fr); gap: .45rem; align-items: start; padding: .35rem .5rem !important; font-family: var(--lycium-font-mono, ui-monospace, monospace); font-size: .8rem; }
+.text-diff-row small { color: var(--lycium-color-text-muted); text-align: right; }
+.text-diff-row.is-added { background: color-mix(in srgb, #16a34a 12%, transparent); }
+.text-diff-row.is-removed { background: color-mix(in srgb, #dc2626 12%, transparent); }
+.text-diff-row.is-unchanged { background: transparent; }
+.text-diff-marker { font-weight: 700; text-align: center; }
+.text-diff-row.is-added .text-diff-marker { color: #15803d; }
+.text-diff-row.is-removed .text-diff-marker { color: #b91c1c; }
+.text-diff-line { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.text-tools-metrics { display: flex; flex-wrap: wrap; gap: .4rem; }
+.text-tools-metrics span { padding: .2rem .55rem; border-radius: 999px; background: var(--lycium-color-surface-muted, rgba(127,127,127,.1)); color: var(--lycium-color-text-muted); font-size: .78rem; }
 @container (max-width: 520px) {
   .csv-json-workspace .utility-subgrid { grid-template-columns: minmax(0, 1fr); }
   .regex-tester-workspace .utility-table-compact { min-width: 500px; }
