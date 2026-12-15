@@ -32,6 +32,13 @@ Focused model tests cover both utilities. Typecheck, targeted browser flows and 
 
 Four model tests, targeted lint and the full app typecheck pass. Browser verification is pending.
 
+## Scoped refinement pass — 2026-12-15 (continued 4)
+
+- **Batch File Renamer:** Added safe filename-component cleanup and one-click ZIP export using existing `fflate`, with a 64 MiB browser-memory bound.
+- **JSON Schema Validator:** Added nested, bounded validation for common schema keywords and visible warnings when unsupported validation keywords appear.
+
+Five focused model tests pass. Typecheck, targeted lint and browser verification are pending.
+
 ## Mathematics
 
 - [x] Fraction calculator — arithmetic, simplification, mixed numbers and decimal conversion.
