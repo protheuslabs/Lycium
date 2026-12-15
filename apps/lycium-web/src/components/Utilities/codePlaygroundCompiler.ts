@@ -1,0 +1,159 @@
+import type { SandboxProject } from "./codePlaygroundHelpers";
+import { SourceMapConsumer, type RawSourceMap } from "source-map-js";
+
+type EsbuildBrowser = typeof import("esbuild-wasm");
+let esbuildPromise: Promise<EsbuildBrowser> | undefined;
+
+async function loadEsbuild() {
+  esbuildPromise ??= import("esbuild-wasm").then(async (esbuild) => {
+    const wasmURL = new URL("../../../node_modules/esbuild-wasm/esbuild.wasm", import.meta.url);
+    await esbuild.initialize({ wasmURL, worker: typeof window !== "undefined" });
+    return esbuild;
+  });
+  return esbuildPromise;
+}
+
+const loaders: Record<string, string> = {
+  js: "js", mjs: "js", cjs: "js", jsx: "jsx",
+  ts: "ts", mts: "ts", cts: "ts", tsx: "tsx",
+  json: "json", css: "css", txt: "text",
+};
+const assetLoader: Record<string, string> = {
+  svg: "dataurl", png: "dataurl", jpg: "dataurl", jpeg: "dataurl", gif: "dataurl", webp: "dataurl", avif: "dataurl", woff: "dataurl", woff2: "dataurl",
+};
+const jsLike = /\.[cm]?[jt]sx?$/i;
+
+function cleanPath(path: string) {
+  const parts: string[] = [];
+  for (const part of path.replaceAll("\\", "/").split("/")) {
+    if (!part || part === ".") continue;
+    if (part === "..") parts.pop(); else parts.push(part);
+  }
+  return parts.join("/");
+}
+
+function packageName(specifier: string) {
+  if (specifier.startsWith("@")) {
+    const [scope, packagePart = ""] = specifier.split("/");
+    return `${scope}/${packagePart.split("@")[0]}`;
+  }
+  return specifier.split("/")[0].split("@")[0];
+}
+
+function packagesFromProject(project: SandboxProject) {
+  const listed = new Map(project.packages.map((pkg) => [packageName(pkg), pkg]));
+  const manifest = project.files.find((file) => cleanPath(file.name) === "package.json" && !file.content.startsWith("data:"));
+  if (manifest) {
+    try {
+      const json = JSON.parse(manifest.content) as { dependencies?: Record<string, string>; devDependencies?: Record<string, string> };
+      for (const [name, version] of Object.entries({ ...json.dependencies, ...json.devDependencies })) {
+        if (typeof version === "string" && !version.startsWith("file:") && !version.startsWith("workspace:")) {
+          const current = listed.get(name);
+          if (!current || current === name) listed.set(name, `${name}@${version}`);
+        }
+      }
+    } catch {
+      throw new Error("package.json is not valid JSON. Fix it before building the preview.");
+    }
+  }
+  return [...listed.values()];
+}
+
+/**
+ * Bundle one browser entry and its project-local dependency graph with esbuild WASM.
+ * Third-party packages remain external and are resolved by the existing esm.sh import map;
+ * this is browser CDN resolution, not npm installation or Node process execution.
+ */
+export async function compileSandboxProject(project: SandboxProject): Promise<SandboxProject> {
+  const sourceFiles = project.files.filter((file) => !file.content.startsWith("data:") && (loaders[file.name.split(".").at(-1)?.toLowerCase() ?? ""] || assetLoader[file.name.split(".").at(-1)?.toLowerCase() ?? ""]));
+  const entries = sourceFiles.filter((file) => jsLike.test(file.name));
+  if (!entries.length) return project;
+  const htmlEntry = project.files
+    .filter((file) => /\.html?$/i.test(file.name) && !file.content.startsWith("data:"))
+    .map((file) => file.content.match(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/i)?.[1])
+    .find((path) => path && !/^(?:[a-z]+:|\/\/)/i.test(path));
+  const declaredHtmlEntry = htmlEntry ? cleanPath(htmlEntry.replace(/^\.\//, "").replace(/^\//, "")) : "";
+  const entry = entries.find((file) => cleanPath(file.name) === declaredHtmlEntry)
+    ?? entries.find((file) => cleanPath(file.name) === cleanPath(project.entryFile ?? ""))
+    ?? entries.find((file) => ["index.tsx", "index.ts", "index.jsx", "index.js"].includes(cleanPath(file.name)))
+    ?? entries[0];
+  const filesByPath = new Map(sourceFiles.map((file) => [cleanPath(file.name), file]));
+  const availablePackages = packagesFromProject(project);
+  const external = availablePackages.flatMap((pkg) => {
+    const name = packageName(pkg);
+    return [name, `${name}/*`];
+  });
+  const esbuild = await loadEsbuild();
+  const importedCss = new Set<string>();
+  const result = await esbuild.build({
+    absWorkingDir: "/project",
+    entryPoints: [`/${cleanPath(entry.name)}`],
+    bundle: true,
+    write: false,
+    format: "esm",
+    platform: "browser",
+    target: "es2022",
+    sourcemap: "inline",
+    sourcesContent: true,
+    outfile: "/__lycium_bundle.js",
+    external,
+    loader: { ".png": "dataurl", ".jpg": "dataurl", ".jpeg": "dataurl", ".gif": "dataurl", ".webp": "dataurl", ".avif": "dataurl", ".svg": "dataurl", ".woff": "dataurl", ".woff2": "dataurl", ".txt": "text" },
+    jsx: "automatic",
+    tsconfigRaw: { compilerOptions: { jsx: "react-jsx", target: "ES2022", useDefineForClassFields: true } },
+    plugins: [{
+      name: "lycium-project-filesystem",
+      setup(build) {
+        build.onResolve({ filter: /.*/ }, (args) => {
+          if (args.kind === "entry-point") return { path: cleanPath(args.path), namespace: "lycium-project" };
+          if (!args.path.startsWith(".") && !args.path.startsWith("/")) return { path: args.path, external: true };
+          const base = args.path.startsWith("/")
+            ? cleanPath(args.path)
+            : cleanPath(`${args.importer ? args.importer.split("/").slice(0, -1).join("/") : ""}/${args.path}`);
+          const candidates = [base, ...Object.keys(loaders).map((extension) => `${base}.${extension}`), ...Object.keys(assetLoader).map((extension) => `${base}.${extension}`), ...["index.tsx", "index.ts", "index.jsx", "index.js", "index.mjs", "index.mts", "index.cts", "index.css", "index.json"].map((name) => `${base}/${name}`)];
+          const found = candidates.find((candidate) => filesByPath.has(candidate));
+          return found ? { path: found, namespace: "lycium-project" } : { errors: [{ text: `Cannot resolve '${args.path}' imported by '${args.importer || entry.name}'. Check the path and file extension.` }] };
+        });
+        build.onLoad({ filter: /.*/, namespace: "lycium-project" }, (args) => {
+          const file = filesByPath.get(cleanPath(args.path));
+          if (!file) return { errors: [{ text: `Project file not found: ${args.path}` }] };
+          const extension = file.name.split(".").at(-1)?.toLowerCase() ?? "";
+          if (extension === "css") importedCss.add(cleanPath(file.name));
+          return { contents: file.content, loader: (loaders[extension] ?? assetLoader[extension] ?? "file") as import("esbuild-wasm").Loader, resolveDir: cleanPath(file.name).split("/").slice(0, -1).join("/") };
+        });
+      },
+    }],
+  });
+  const js = result.outputFiles.find((file) => file.path.endsWith(".js"));
+  const css = result.outputFiles.find((file) => file.path.endsWith(".css"));
+  if (!js) throw new Error("The browser compiler did not produce a JavaScript entry bundle.");
+  const sourceMapBase64 = js.text.match(/\/\/# sourceMappingURL=data:application\/json(?:;charset=utf-8)?;base64,([A-Za-z0-9+/=]+)/)?.[1];
+  const jsFile = { ...entry, content: js.text };
+  const existingCss = project.files.filter((file) => file.lang === "css" && !file.content.startsWith("data:") && !importedCss.has(cleanPath(file.name)));
+  const cssContent = [existingCss.map((file) => file.content).join("\n"), css?.text ?? ""].filter(Boolean).join("\n");
+  const otherFiles = project.files.filter((file) => file.id !== entry.id && !jsLike.test(file.name));
+  const files = [...otherFiles];
+  if (cssContent) {
+    const cssEntry = existingCss[0] ?? { id: "compiled-css", name: "styles.css", lang: "css" as const, content: "" };
+    files.push({ ...cssEntry, content: cssContent });
+  }
+  files.push({ ...jsFile, lang: "js" });
+  return { ...project, packages: availablePackages, entryFile: entry.name, files, sourceMapBase64 };
+}
+
+export function mapCompiledSourceLocation(sourceMapBase64: string | undefined, line: number, column = 1) {
+  if (!sourceMapBase64 || line < 1) return null;
+  try {
+    const consumer = new SourceMapConsumer(JSON.parse(atob(sourceMapBase64)) as RawSourceMap);
+    const original = consumer.originalPositionFor({ line, column: Math.max(0, column - 1) });
+    if (!original.source || original.line === null || original.column === null) return null;
+    const fileName = original.source
+      .replace(/^lycium-project:/, "")
+      .replace(/^.*\/project\//, "")
+      .replace(/^\/?project\//, "")
+      .replace(/^(?:\.\.\/)+/, "")
+      .replace(/^\.\//, "");
+    return { fileName, line: original.line, column: original.column + 1 };
+  } catch {
+    return null;
+  }
+}

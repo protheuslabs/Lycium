@@ -1,0 +1,70 @@
+.ly-workbench {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  color: #d4d4d4;
+  background: #101114;
+  font-family: var(--lycium-font-body, system-ui, sans-serif);
+}
+
+.ly-workbench-toolbar {
+  display: flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 3px 9px;
+  border-bottom: 1px solid #282b31;
+  background: #17191e;
+}
+
+.ly-workbench-toolbar-start,
+.ly-workbench-toolbar-end,
+.ly-workbench-brand,
+.ly-workbench-toolbar-button,
+.ly-workbench-layout-label {
+  display: inline-flex;
+  align-items: center;
+}
+
+.ly-workbench-toolbar-start,
+.ly-workbench-toolbar-end { min-width: 0; gap: 9px; }
+.ly-workbench-brand { gap: 7px; color: #aaaeb8; font-size: 11px; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; }
+.ly-workbench-layout-label { gap: 6px; color: #858a95; font-size: 11px; }
+.ly-workbench-layout-label select { max-width: 155px; padding: 4px 24px 4px 7px; border: 1px solid #30343d; border-radius: 5px; background: #20232a; color: #d7d9df; font: inherit; }
+.ly-workbench-toolbar-button { min-height: 27px; gap: 6px; padding: 4px 8px; border: 1px solid #30343d; border-radius: 5px; background: #20232a; color: #c8cad1; font: inherit; font-size: 11px; cursor: pointer; }
+.ly-workbench-toolbar-button:hover,.ly-workbench-toolbar-button:focus-visible { border-color: #4b5565; background: #292d36; color: white; outline: none; }
+.ly-workbench-add { border-color: #365e91; background: #183250; color: #d4e7ff; }
+.ly-workbench-status { max-width: 220px; overflow: hidden; color: #7e8796; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.ly-workbench-canvas { position: relative; flex: 1 1 auto; min-width: 0; min-height: 260px; }
+.lycium-dockview-theme { --dv-group-view-background-color: #101114; --dv-tabs-and-actions-container-background-color: #17191e; --dv-activegroup-visiblepanel-tab-background-color: #101114; --dv-activegroup-hiddenpanel-tab-background-color: #1b1e24; --dv-inactivegroup-visiblepanel-tab-background-color: #17191e; --dv-inactivegroup-hiddenpanel-tab-background-color: #17191e; --dv-tab-divider-color: #292c33; --dv-separator-border: #292c33; --dv-paneview-header-border-color: #292c33; --dv-background-color: #101114; --dv-foreground-color: #c7c9d0; --dv-hover-color: #252932; --dv-active-sash-color: #4f8bd6; --dv-sash-color: #252830; --dv-tabs-container-scrollbar-color: #4b5565; }
+.lycium-dockview-theme,.lycium-dockview-theme * { box-sizing: border-box; }
+.ly-workbench-group-add { display: grid; width: 25px; height: 24px; place-items: center; margin-inline: 4px; border: 0; border-radius: 4px; background: transparent; color: #9499a4; cursor: pointer; }
+.ly-workbench-group-add:hover,.ly-workbench-group-add:focus-visible { background: #2b3039; color: #fff; outline: none; }
+.ly-workbench-catalog-backdrop { position: absolute; inset: 0; z-index: 1200; display: grid; place-items: start center; padding: min(12vh, 95px) 14px 20px; background: rgb(5 6 9 / 64%); }
+.ly-workbench-catalog { width: min(480px, 100%); overflow: hidden; border: 1px solid #393e48; border-radius: 9px; background: #1c1f25; box-shadow: 0 22px 70px rgb(0 0 0 / 58%); }
+.ly-workbench-catalog > header { display: flex; align-items: center; justify-content: space-between; padding: 13px 15px; border-bottom: 1px solid #30343c; }
+.ly-workbench-catalog > header > div { display: grid; gap: 3px; }
+.ly-workbench-catalog > header strong { color: #eceef2; font-size: 13px; }
+.ly-workbench-catalog > header span { color: #9298a4; font-size: 11px; }
+.ly-workbench-catalog > header button { display: grid; width: 26px; height: 26px; place-items: center; border: 0; border-radius: 4px; background: transparent; color: #aaa; cursor: pointer; }
+.ly-workbench-catalog-search { display: flex; align-items: center; gap: 8px; margin: 11px 12px; padding: 8px 9px; border: 1px solid #3a404b; border-radius: 6px; color: #9299a5; }
+.ly-workbench-catalog-search input { min-width: 0; flex: 1; border: 0; outline: 0; background: transparent; color: #edf0f6; font: inherit; font-size: 12px; }
+.ly-workbench-catalog-list { display: grid; max-height: 360px; overflow: auto; padding: 0 8px 8px; }
+.ly-workbench-catalog-list > button { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 12px; padding: 10px; border: 0; border-radius: 5px; background: transparent; color: #aab0bb; text-align: left; cursor: pointer; }
+.ly-workbench-catalog-list > button:hover,.ly-workbench-catalog-list > button:focus-visible { outline: 0; background: #282d36; color: white; }
+.ly-workbench-catalog-list > button > span { display: grid; min-width: 0; gap: 3px; }
+.ly-workbench-catalog-list strong { color: #e0e3e9; font-size: 12px; }
+.ly-workbench-catalog-list small { color: #8c929d; font-size: 10px; }
+.ly-workbench-catalog-list p { padding: 8px 10px; color: #969ca8; font-size: 12px; }
+
+@media (max-width: 760px) {
+  .ly-workbench-toolbar { flex-wrap: wrap; }
+  .ly-workbench-toolbar-start,.ly-workbench-toolbar-end { flex: 1 1 100%; }
+  .ly-workbench-toolbar-end { justify-content: flex-end; }
+  .ly-workbench-brand { display: none; }
+  .ly-workbench-canvas { min-height: 340px; }
+}

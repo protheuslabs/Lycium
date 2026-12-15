@@ -2,17 +2,17 @@
   "id": "act-enhanced-current",
   "version": 1,
   "framework": "ACT",
-  "examVersion": "Enhanced ACT national format verified 2026-12-12",
-  "effectiveFrom": { "online": "2025-04-01", "paper": "2025-09-01" },
-  "verifiedAt": "2026-12-12",
-  "source": "https://www.act.org/content/act/en/products-and-services/the-act/test-preparation/act-exam-sections-and-structure.html",
+  "examVersion": "Enhanced ACT current formats verified 2026-12-13",
+  "effectiveFrom": { "nationalOnline": "2025-04-01", "nationalPaper": "2025-09-01", "stateAndDistrict": "2026-spring" },
+  "verifiedAt": "2026-12-13",
+  "source": "https://www.act.org/content/act/en/products-and-services/the-act-educator/the-act-test/enhancements-k12/faqs.html",
   "sections": [
     { "id": "english", "title": "English", "questionCount": 50, "minutes": 35, "scoredQuestions": 40, "domains": [{ "id": "production-of-writing", "share": "38-43%" }, { "id": "knowledge-of-language", "share": "18-23%" }, { "id": "conventions-of-standard-english", "share": "38-43%" }], "formats": ["passage-based multiple choice"] },
-    { "id": "mathematics", "title": "Mathematics", "questionCount": 45, "minutes": 50, "scoredQuestions": 41, "domains": [{ "id": "number-and-quantity", "share": "10-12% of Preparing for Higher Math" }, { "id": "algebra", "share": "17-20%" }, { "id": "functions", "share": "17-20%" }, { "id": "geometry", "share": "17-20%" }, { "id": "statistics-and-probability", "share": "12-15%" }, { "id": "integrating-essential-skills", "share": "20%" }], "modeling": "at least 20% across mathematics", "calculator": "Permitted under current ACT calculator policy" },
+    { "id": "mathematics", "title": "Mathematics", "questionCount": 45, "minutes": 50, "scoredQuestions": 41, "answerChoiceCount": 4, "domains": [{ "id": "number-and-quantity", "share": "10-12% of Preparing for Higher Math" }, { "id": "algebra", "share": "17-20%" }, { "id": "functions", "share": "17-20%" }, { "id": "geometry", "share": "17-20%" }, { "id": "statistics-and-probability", "share": "12-15%" }, { "id": "integrating-essential-skills", "share": "20%" }], "modeling": "at least 20% across mathematics", "calculator": "Permitted under current ACT calculator policy" },
     { "id": "reading", "title": "Reading", "questionCount": 36, "minutes": 40, "scoredQuestions": 27, "domains": [{ "id": "key-ideas-and-details", "share": "44-52%" }, { "id": "craft-and-structure", "share": "26-33%" }, { "id": "integration-of-knowledge-and-ideas", "share": "19-26%" }], "formats": ["literary and informational passage multiple choice", "paired-text comparison"] },
     { "id": "science", "title": "Science", "optional": true, "questionCount": 40, "minutes": 40, "scoredQuestions": 34, "domains": [{ "id": "interpretation-of-data", "share": "38-50%" }, { "id": "scientific-investigation", "share": "18-32%" }, { "id": "evaluating-scientific-arguments-and-models-with-evidence", "share": "24-38%" }], "formats": ["data tables", "graphs", "research summaries", "competing explanations"] },
     { "id": "writing", "title": "Writing", "optional": true, "questionCount": 1, "minutes": 40, "formats": ["essay response"], "grading": "Use a published rubric and learner-facing human review. Lycium does not return automated essay scores in the initial release." }
   ],
-  "scoring": "Lycium practice reports raw counts and skill observations. It does not convert to official ACT scores or percentiles.",
+  "scoring": "Current official ACT Composite uses English, Mathematics, and Reading; optional Science contributes to Science/STEM reporting but not the Composite. Lycium practice reports raw counts and skill observations only and does not convert to official ACT scores or percentiles.",
   "legacyDefault": false
 }

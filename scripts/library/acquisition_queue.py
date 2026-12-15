@@ -189,4 +189,26 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    import sys as _sys
+
+    if len(_sys.argv) > 1 and _sys.argv[1] == "process":
+        from acquisition_processor import main as _process_main
+
+        raise SystemExit(_process_main(_sys.argv[2:]))
+    if len(_sys.argv) > 1 and _sys.argv[1] == "transition":
+        _protected = {
+            "document_resolved", "rights_verified", "delivery_verified",
+            "duplicate", "eligible_for_import", "imported", "reader_verified",
+        }
+        try:
+            _status = _sys.argv[_sys.argv.index("--status") + 1]
+        except (ValueError, IndexError):
+            _status = ""
+        if _status in _protected:
+            print(f"Rejected manual transition to evidence-backed state: {_status}", file=__import__("sys").stderr)
+            raise SystemExit(2)
+    if len(_sys.argv) > 1 and _sys.argv[1] == "process":
+        from acquisition_processor import main as _process_main
+
+        raise SystemExit(_process_main(_sys.argv[2:]))
     raise SystemExit(main())

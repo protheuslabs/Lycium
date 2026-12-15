@@ -1,0 +1,99 @@
+import { expect, test } from "@playwright/test";
+
+test("Code Studio preserves a live preview across workspace changes and runs real project-file commands", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem("lycium-code-studio-test-clean") === "1") return;
+    localStorage.clear();
+    sessionStorage.setItem("lycium-code-studio-test-clean", "1");
+  });
+  const workerResponse = page.waitForResponse((response) => response.url().includes("/Lycium/code-studio/typecheck-worker.js"));
+  await page.goto("/Lycium/utilities/code-playground");
+  expect((await workerResponse).status()).toBe(200);
+  const buildOutput = page.locator(".cp-build-output");
+  const starter = page.getByRole("button", { name: /Interactive Counter/ });
+  await expect.poll(() => starter.evaluate((button) => {
+    const bounds = button.getBoundingClientRect();
+    return button.contains(document.elementFromPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2));
+  })).toBe(true);
+  await starter.click();
+  await expect(buildOutput).toContainText("Building Untitled Project");
+  await expect(buildOutput).toContainText("Build completed");
+
+  const preview = page.frameLocator(".cp-iframe");
+  await expect(preview.getByRole("heading", { name: "Counter" })).toBeVisible();
+  await expect(page.getByRole("log", { name: "Preview console messages" })).toContainText("Counter initialized");
+  await preview.getByRole("button", { name: "+", exact: true }).click();
+  await expect(preview.getByText("1", { exact: true })).toBeVisible();
+
+  await page.getByLabel("Workspace layout").selectOption("debugging");
+  await expect(page.locator(".cp-problems-panel")).toBeVisible();
+  await expect(preview.getByText("1", { exact: true })).toBeVisible();
+  await expect(preview.getByRole("heading", { name: "Counter" })).toBeVisible();
+
+  await page.getByLabel("Workspace layout").selectOption("multiple-editors");
+  await expect(page.getByText("Editor A", { exact: true })).toBeVisible();
+  await expect(page.getByText("Editor B", { exact: true })).toBeVisible();
+  await expect(preview.getByText("1", { exact: true })).toBeVisible();
+  await expect(page.locator(".cp-file-row")).toHaveCount(3);
+
+  await page.getByRole("button", { name: "Terminal", exact: true }).click();
+  const terminal = page.getByRole("application", { name: "Terminal session Terminal 1" });
+  await expect(terminal).toBeVisible();
+  const input = terminal.locator(".xterm-helper-textarea");
+  await input.click();
+  await input.pressSequentially("mkdir e2e-dir");
+  await input.press("Enter");
+  await expect(page.getByRole("treeitem", { name: /e2e-dir/ })).toBeVisible();
+  await input.pressSequentially("touch e2e-dir/created.js");
+  await input.press("Enter");
+  await expect(page.getByRole("button", { name: "created.js", exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "New terminal session" }).click();
+  await expect(page.getByRole("tab", { name: /Terminal 2/ })).toBeVisible();
+  await page.getByRole("button", { name: "Split terminal" }).click();
+  await expect(page.locator(".cs-terminal-surface-grid.is-split")).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByLabel("Workspace layout")).toHaveValue("custom");
+  await expect(page.getByRole("tab", { name: "Terminal 1" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "created.js", exact: true })).toBeVisible();
+});
+
+test("Code Studio runs a conventional multi-file React project in its browser WASM compiler", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.addInitScript(() => { if (window.top === window) localStorage.clear(); });
+  await page.goto("/Lycium/utilities/code-playground");
+  await page.getByRole("button", { name: /React \+ TypeScript/ }).click();
+  await expect(page.locator(".cp-build-output")).toContainText("Build completed", { timeout: 60_000 });
+  const api = page.evaluate(() => {
+    const codeStudio = (window as Window & { lyciumCodeStudio?: { proposeChanges: (changes: { path: string; content: string }[]) => unknown } }).lyciumCodeStudio;
+    return codeStudio?.proposeChanges([
+      { path: "index.html", content: '<!doctype html><html><head><title>Bundled project</title></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>' },
+      { path: "src/main.tsx", content: 'import { createRoot } from "react-dom/client"; import { App } from "./components/App"; import "./styles.css"; createRoot(document.getElementById("root")!).render(<App />);' },
+      { path: "src/components/App.tsx", content: 'import message from "../message.json"; import logo from "../logo.svg"; export function App() { return <main><h1>{message.title}</h1><img alt="Bundled logo" src={logo} /><button onClick={() => console.log("nested component ran")}>Run nested component</button><button onClick={() => { throw new Error("source-map-runtime-marker"); }}>Trigger mapped error</button></main>; }' },
+      { path: "src/message.json", content: '{"title":"Nested project bundle works"}' },
+      { path: "src/logo.svg", content: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="royalblue"/></svg>' },
+      { path: "src/styles.css", content: 'main { color: rebeccapurple; padding: 16px }' },
+      { path: "package.json", content: '{"dependencies":{"react":"19.2.0","react-dom":"19.2.0"}}' },
+    ]);
+  });
+  expect(await api).toEqual({ queuedForReview: 7 });
+  const review = page.locator(".cp-change-review-panel");
+  await expect(review).toBeVisible();
+  for (let index = 0; index < 7; index += 1) await review.getByRole("button", { name: "Accept file" }).first().click();
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.locator(".cp-build-output")).toContainText("Build completed", { timeout: 60_000 });
+  const preview = page.locator(".cp-iframe").contentFrame();
+  await expect(preview.getByRole("heading", { name: "Nested project bundle works" })).toBeVisible({ timeout: 60_000 });
+  await expect(preview.getByRole("img", { name: "Bundled logo" })).toBeVisible();
+  await expect(preview.locator("main")).toHaveCSS("color", "rgb(102, 51, 153)");
+  await preview.getByRole("button", { name: "Run nested component" }).click();
+  await expect(page.getByRole("log", { name: "Preview console messages" })).toContainText("nested component ran");
+  await preview.getByRole("button", { name: "Trigger mapped error" }).click();
+  await expect.poll(() => page.evaluate(() => {
+    const api = (window as Window & { lyciumCodeStudio?: { getConsole: () => { fileName?: string; line?: number; text: string }[] } }).lyciumCodeStudio;
+    return api?.getConsole().find((entry) => entry.text.includes("source-map-runtime-marker"));
+  })).toMatchObject({ fileName: "src/components/App.tsx", line: 1 });
+});

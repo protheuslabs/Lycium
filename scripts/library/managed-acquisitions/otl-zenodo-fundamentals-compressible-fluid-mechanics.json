@@ -1,0 +1,45 @@
+{
+  "publication": {
+    "id": "otl-zenodo-fundamentals-compressible-fluid-mechanics-18217916",
+    "status": "published",
+    "title": "Fundamentals of Compressible Fluid Mechanics",
+    "description": "A comprehensive textbook on compressible flow phenomena for engineering and science students, designed for undergraduate study and reference.",
+    "publicationType": "textbook",
+    "authors": ["Genick Bar-Meir"],
+    "publisher": "Potto Project NFP",
+    "publishedAt": "2026-01-11",
+    "subjects": ["Engineering & Technology", "Mechanical Engineering", "Fluid Mechanics"],
+    "tags": ["open textbook", "compressible flow", "gas dynamics", "engineering"],
+    "language": "en",
+    "academicLevel": "Undergraduate",
+    "sourceUrl": "https://zenodo.org/records/18217916",
+    "alternateCatalogUrls": ["https://open.umn.edu/opentextbooks/textbooks/86"],
+    "license": {
+      "identifier": "CC-BY-4.0",
+      "name": "Creative Commons Attribution 4.0 International",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Fundamentals of Compressible Fluid Mechanics by Genick Bar-Meir, Potto Project NFP, Zenodo record 18217916, https://doi.org/10.5281/zenodo.18217916. Licensed under CC BY 4.0.",
+      "exceptions": [
+        {
+          "scope": "Third-party material identified by credit lines in the book",
+          "note": "The record-level CC BY 4.0 license does not override any in-book third-party credit-line exclusions; preserve those notices."
+        }
+      ]
+    },
+    "editionIds": ["otl-zenodo-fundamentals-compressible-fluid-mechanics-c22a282bc397a216956b7d5f90d5f84c19291aaf92dda42769cc963c47a24695-r1"]
+  },
+  "edition": {
+    "id": "otl-zenodo-fundamentals-compressible-fluid-mechanics-c22a282bc397a216956b7d5f90d5f84c19291aaf92dda42769cc963c47a24695-r1",
+    "version": "Zenodo record 18217916, 2026-01-11 PDF edition",
+    "publishedAt": "2026-01-11",
+    "sourceUrl": "https://zenodo.org/records/18217916/files/gasDynamics.pdf?download=1",
+    "sha256": "c22a282bc397a216956b7d5f90d5f84c19291aaf92dda42769cc963c47a24695",
+    "pageCount": 521,
+    "originalDocumentPath": "fundamentals-compressible-fluid-mechanics.pdf"
+  },
+  "download": {
+    "url": "https://zenodo.org/records/18217916/files/gasDynamics.pdf?download=1",
+    "allowedHosts": ["zenodo.org"],
+    "maxBytes": 10000000
+  }
+}

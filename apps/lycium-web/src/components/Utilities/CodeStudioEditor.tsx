@@ -1,0 +1,195 @@
+"use client";
+
+import { useEffect, useMemo, useRef } from "react";
+import { autocompletion, completionKeymap } from "@codemirror/autocomplete";
+import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
+import { css } from "@codemirror/lang-css";
+import { html } from "@codemirror/lang-html";
+import { javascript } from "@codemirror/lang-javascript";
+import { bracketMatching, defaultHighlightStyle, foldGutter, foldKeymap, indentUnit, syntaxHighlighting, syntaxTree } from "@codemirror/language";
+import { lintGutter, linter } from "@codemirror/lint";
+import { expand as expandEmmet } from "@emmetio/expand-abbreviation";
+import { search, searchKeymap } from "@codemirror/search";
+import { Compartment, EditorState } from "@codemirror/state";
+import { drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from "@codemirror/view";
+
+type Props = {
+  fileId: string;
+  name: string;
+  value: string;
+  fontSize: number;
+  wordWrap: boolean;
+  editorTheme: "dark" | "light";
+  selection?: { from: number; to: number; id: number };
+  formatRequest: number;
+  onChange: (value: string) => void;
+  onCursor: (line: number, column: number) => void;
+  onRun: () => void;
+  onFormatRequest: () => void;
+  onFormatStatus: (message: string) => void;
+  onDiagnostics: (items: { line: number; message: string }[]) => void;
+  onOpenFile: (name: string) => boolean;
+  onOpenSymbol: (position: number) => void;
+};
+
+const editorStates = new Map<string, EditorState>();
+const scrollPositions = new Map<string, { top: number; left: number }>();
+
+const darkTheme = EditorView.theme({
+  "&": { height: "100%", color: "#d4d4d4", backgroundColor: "#111111" },
+  ".cm-content": { minHeight: "100%", padding: "12px 0", fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" },
+  ".cm-gutters": { background: "#111111", color: "#525252", border: "none", borderRight: "1px solid #262626" },
+  ".cm-activeLineGutter, .cm-activeLine": { background: "#191919" },
+  ".cm-cursor, .cm-dropCursor": { borderLeftColor: "#60a5fa" },
+  ".cm-selectionBackground, &.cm-focused .cm-selectionBackground": { background: "#264f78" },
+  "&.cm-focused": { outline: "none" },
+  ".cm-scroller": { overflow: "auto", lineHeight: "1.55" },
+});
+const lightTheme = EditorView.theme({
+  "&": { height: "100%", color: "#24292f", backgroundColor: "#ffffff" },
+  ".cm-content": { minHeight: "100%", padding: "12px 0", fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" },
+  ".cm-gutters": { background: "#f6f8fa", color: "#8c959f", border: "none", borderRight: "1px solid #d8dee4" },
+  ".cm-activeLineGutter, .cm-activeLine": { background: "#f3f6fa" },
+  ".cm-cursor, .cm-dropCursor": { borderLeftColor: "#0969da" },
+  ".cm-selectionBackground, &.cm-focused .cm-selectionBackground": { background: "#b6d7ff" },
+  "&.cm-focused": { outline: "none" },
+  ".cm-scroller": { overflow: "auto", lineHeight: "1.55" },
+}, { dark: false });
+
+export function CodeStudioEditor({ fileId, name, value, fontSize, wordWrap, editorTheme, selection, formatRequest, onChange, onCursor, onRun, onFormatRequest, onFormatStatus, onDiagnostics, onOpenFile, onOpenSymbol }: Props) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const viewRef = useRef<EditorView | null>(null);
+  const callbacks = useRef({ onChange, onCursor, onRun, onFormatRequest, onFormatStatus, onDiagnostics, onOpenFile, onOpenSymbol });
+  const wrapCompartment = useMemo(() => new Compartment(), []);
+  const themeCompartment = useMemo(() => new Compartment(), []);
+  callbacks.current = { onChange, onCursor, onRun, onFormatRequest, onFormatStatus, onDiagnostics, onOpenFile, onOpenSymbol };
+  const language = useMemo(() => {
+    const lowerName = name.toLowerCase();
+    return lowerName.endsWith(".html") || lowerName.endsWith(".htm") ? html() : lowerName.endsWith(".css") ? css() : javascript({ jsx: /\.[jt]sx$/.test(lowerName), typescript: /\.[cm]?tsx?$/.test(lowerName) });
+  }, [name]);
+  const emmetSyntax = name.toLowerCase().endsWith(".css") ? "css" : /\.html?$/.test(name.toLowerCase()) ? "html" : null;
+
+  useEffect(() => {
+    if (!hostRef.current) return;
+    const cacheKey = `${fileId}:${name.split(".").at(-1)?.toLowerCase()}`;
+    const savedState = editorStates.get(cacheKey);
+    const initialState = savedState && savedState.doc.toString() === value ? savedState : EditorState.create({
+      doc: value,
+      extensions: [
+        lineNumbers(), highlightActiveLineGutter(), highlightActiveLine(), foldGutter(), drawSelection(), bracketMatching(), history(),
+        lintGutter(), linter((view) => {
+          const diagnostics: { from: number; to: number; severity: "error"; message: string }[] = [];
+          syntaxTree(view.state).iterate({ enter: (node) => {
+            if (node.type.isError) diagnostics.push({ from: node.from, to: Math.max(node.to, node.from + 1), severity: "error", message: "Unable to parse this syntax here." });
+          } });
+          callbacks.current.onDiagnostics(diagnostics.map((diagnostic) => ({ line: view.state.doc.lineAt(diagnostic.from).number, message: diagnostic.message })));
+          return diagnostics;
+        }, { delay: 350 }),
+        search(), autocompletion(), syntaxHighlighting(defaultHighlightStyle, { fallback: true }), language,
+        indentUnit.of("  "), wrapCompartment.of(wordWrap ? EditorView.lineWrapping : []), themeCompartment.of(editorTheme === "light" ? lightTheme : darkTheme),
+        EditorView.contentAttributes.of({ "aria-label": `Code editor ${name}`, spellcheck: "false" }),
+        EditorView.domEventHandlers({ click: (event, view) => {
+          if (!event.metaKey && !event.ctrlKey) return false;
+          const position = view.posAtCoords({ x: event.clientX, y: event.clientY });
+          if (position === null) return false;
+          const line = view.state.doc.lineAt(position).text;
+          const importPattern = /(?:from\s*|import\s*|require\s*\()\s*["']([^"']+)["']/g;
+          for (const match of line.matchAll(importPattern)) {
+            const start = (match.index ?? 0) + match[0].lastIndexOf(match[1]);
+            if (position < start || position > start + match[1].length || !match[1].startsWith(".")) continue;
+            const directory = name.includes("/") ? name.slice(0, name.lastIndexOf("/")) : "";
+            const parts = `${directory}/${match[1]}`.split("/").filter(Boolean);
+            const normalized: string[] = [];
+            for (const part of parts) { if (part === "..") normalized.pop(); else if (part !== ".") normalized.push(part); }
+            const path = normalized.join("/");
+            const candidates = [path, ...[".js", ".jsx", ".ts", ".tsx", ".json"].map((extension) => `${path}${extension}`), ...["index.js", "index.jsx", "index.ts", "index.tsx"].map((file) => `${path}/${file}`)];
+            return candidates.some((candidate) => callbacks.current.onOpenFile(candidate));
+          }
+          callbacks.current.onOpenSymbol(position);
+          return true;
+        } }),
+        keymap.of([{ key: "Mod-Enter", run: () => { callbacks.current.onRun(); return true; } }, { key: "Mod-Shift-f", run: () => { callbacks.current.onFormatRequest(); return true; } }, { key: "Tab", run: (view) => {
+          if (!emmetSyntax) return (indentWithTab.run?.(view) ?? false);
+          const cursor = view.state.selection.main.head;
+          const line = view.state.doc.lineAt(cursor);
+          const abbreviation = line.text.slice(0, cursor - line.from).match(/[\w.#>+*:[\]{}()$@!-]+$/)?.[0];
+          if (!abbreviation) return (indentWithTab.run?.(view) ?? false);
+          try {
+            const expanded = expandEmmet(abbreviation, { syntax: emmetSyntax });
+            if (!expanded || expanded === abbreviation) return (indentWithTab.run?.(view) ?? false);
+            const from = cursor - abbreviation.length;
+            view.dispatch({ changes: { from, to: cursor, insert: expanded }, selection: { anchor: from + expanded.length } });
+            return true;
+          } catch { return (indentWithTab.run?.(view) ?? false); }
+        } }, indentWithTab, ...defaultKeymap, ...historyKeymap, ...searchKeymap, ...completionKeymap, ...foldKeymap]),
+        EditorView.updateListener.of((update) => {
+          editorStates.set(cacheKey, update.state);
+          if (update.docChanged) callbacks.current.onChange(update.state.doc.toString());
+          if (update.selectionSet) {
+            const cursor = update.state.doc.lineAt(update.state.selection.main.head);
+            callbacks.current.onCursor(cursor.number, update.state.selection.main.head - cursor.from + 1);
+          }
+        }),
+      ],
+    });
+    const view = new EditorView({
+      parent: hostRef.current,
+      state: initialState,
+    });
+    viewRef.current = view;
+    const savedScroll = scrollPositions.get(cacheKey);
+    if (savedScroll) { view.scrollDOM.scrollTop = savedScroll.top; view.scrollDOM.scrollLeft = savedScroll.left; }
+    return () => {
+      editorStates.set(cacheKey, view.state);
+      scrollPositions.set(cacheKey, { top: view.scrollDOM.scrollTop, left: view.scrollDOM.scrollLeft });
+      view.destroy();
+      viewRef.current = null;
+    };
+    // Keep each file's editor state and history when switching tabs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fileId, language, name]);
+
+  useEffect(() => {
+    const view = viewRef.current;
+    if (view && view.state.doc.toString() !== value) view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: value } });
+  }, [value]);
+
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view || !selection) return;
+    const from = Math.min(selection.from, view.state.doc.length);
+    const to = Math.min(selection.to, view.state.doc.length);
+    view.dispatch({ selection: { anchor: from, head: to }, effects: EditorView.scrollIntoView(from, { y: "center" }) });
+    view.focus();
+  }, [selection]);
+
+  useEffect(() => {
+    if (!formatRequest) return;
+    const view = viewRef.current;
+    if (!view) return;
+    let cancelled = false;
+    void import("./codeStudioFormatting").then(({ formatCode }) => formatCode(
+      view.state.doc.toString(),
+      name,
+      view.state.selection.main.head,
+    )).then(({ formatted, cursorOffset }) => {
+      if (cancelled) return;
+      view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: formatted }, selection: { anchor: cursorOffset } });
+      callbacks.current.onFormatStatus("Formatted");
+    }).catch((error: unknown) => {
+      if (!cancelled) callbacks.current.onFormatStatus(error instanceof Error ? error.message : "Could not format this file.");
+    });
+    return () => { cancelled = true; };
+  }, [formatRequest, name]);
+
+  useEffect(() => {
+    viewRef.current?.dispatch({ effects: wrapCompartment.reconfigure(wordWrap ? EditorView.lineWrapping : []) });
+  }, [wordWrap, wrapCompartment]);
+
+  useEffect(() => {
+    viewRef.current?.dispatch({ effects: themeCompartment.reconfigure(editorTheme === "light" ? lightTheme : darkTheme) });
+  }, [editorTheme, themeCompartment]);
+
+  useEffect(() => { viewRef.current?.dom.style.setProperty("--cm-code-font-size", `${fontSize}px`); }, [fontSize]);
+  return <div className="cp-codemirror" ref={hostRef} style={{ fontSize }} />;
+}

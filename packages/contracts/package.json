@@ -6,6 +6,10 @@
   "scripts": {
     "docs:schemas": "node scripts/generate-schema-docs.mjs",
     "docs:schemas:check": "node scripts/generate-schema-docs.mjs --check",
+    "assessment-bank:check": "node scripts/assessment-bank/assessment-bank.mjs check",
+    "assessment-bank:check-procedural": "node scripts/assessment-bank/assessment-bank.mjs check-procedural",
+    "assessment-bank:report": "node scripts/assessment-bank/assessment-bank.mjs report",
+    "assessment-bank:publish": "node scripts/assessment-bank/assessment-bank.mjs publish",
     "test": "vitest run --config vitest.config.ts"
   },
   "exports": {
@@ -23,7 +27,15 @@
     "./schemas/lycium-curriculum-benchmark.schema.json": "./schemas/lycium-curriculum-benchmark.schema.json",
     "./schemas/lycium-program.schema.json": "./schemas/lycium-program.schema.json",
     "./schemas/lycium-provider-settings.schema.json": "./schemas/lycium-provider-settings.schema.json",
-    "./schemas/lycium-assessment-v1.schema.json": "./schemas/lycium-assessment-v1.schema.json"
+    "./schemas/lycium-assessment-v1.schema.json": "./schemas/lycium-assessment-v1.schema.json",
+    "./schemas/lycium-testing-policy-v1.schema.json": "./schemas/lycium-testing-policy-v1.schema.json",
+    "./schemas/lycium-assessment-administration-v1.schema.json": "./schemas/lycium-assessment-administration-v1.schema.json",
+    "./schemas/lycium-integrity-event-v1.schema.json": "./schemas/lycium-integrity-event-v1.schema.json",
+    "./schemas/lycium-assessment-question-v1.schema.json": "./schemas/lycium-assessment-question-v1.schema.json",
+    "./schemas/lycium-assessment-stimulus-v1.schema.json": "./schemas/lycium-assessment-stimulus-v1.schema.json",
+    "./schemas/lycium-assessment-question-batch-v1.schema.json": "./schemas/lycium-assessment-question-batch-v1.schema.json",
+    "./schemas/lycium-assessment-blueprint-v1.schema.json": "./schemas/lycium-assessment-blueprint-v1.schema.json",
+    "./schemas/lycium-assessment-procedural-family-batch-v1.schema.json": "./schemas/lycium-assessment-procedural-family-batch-v1.schema.json"
   },
   "devDependencies": {
     "@types/node": "^24.10.0",

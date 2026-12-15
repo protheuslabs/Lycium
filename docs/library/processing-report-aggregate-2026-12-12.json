@@ -1,0 +1,2251 @@
+{
+  "schemaVersion": 1,
+  "startedAt": "2026-12-12T19:38:39.472292+00:00",
+  "finishedAt": "2026-12-12T19:39:04.219871+00:00",
+  "processingSeconds": 24.75,
+  "processedCount": 548,
+  "eligibleCount": 0,
+  "results": [
+    {
+      "candidateKey": "oapen:20.500.12657/114839",
+      "result": "temporarily_blocked",
+      "reason": "The read operation timed out"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/116858",
+      "result": "temporarily_blocked",
+      "reason": "The read operation timed out"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/118144",
+      "result": "temporarily_blocked",
+      "reason": "The read operation timed out"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/118637",
+      "result": "temporarily_blocked",
+      "reason": "HTTP 429"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/116867",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/101398",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/99320",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/93921",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/60538",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/101963",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/52283",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/47096",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/48209",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/62467",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/42789",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/25131",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/30835",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/31222",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/31129",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/53290",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/115934",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/61707",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/63221",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/54670",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/109809",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/117394",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/108159",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/109455",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/109640",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/106214",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/102363",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/101347",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/101360",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/96178",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/93655",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/109369",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/89793",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/92877",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/87349",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/63727",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/62536",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/40134",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/108935",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/22324",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/60336",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/90814",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/55567",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/55449",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/32846",
+      "result": "temporarily_blocked",
+      "reason": "provider cooldown after Retry-After"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/118180",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/112812",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/117815",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/117054",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/119690",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/101420",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/107881",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/103550",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/101072",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/105041",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/93050",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/92739",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/90743",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/115087",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/60483",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/62402",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/86913",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/87955",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/63568",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/60235",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/61953",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/75826",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/102723",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/57303",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/53153",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/41749",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/54502",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/42919",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/42577",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/42930",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/46223",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/46850",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/41640",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/46687",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/23171",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/53802",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/46865",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/112848",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/60721",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/43779",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/63654",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/22955",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/23097",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/39628",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/28445",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/114942",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/45802",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/58812",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/30868",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/31188",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:379",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:380",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:391",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:392",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:393",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:399",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:404",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:405",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:413",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:420",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:436",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:440",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:441",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:444",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:448",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:457",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:460",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:472",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:473",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:476",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:485",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:486",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:488",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:489",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:497",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:499",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:524",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:530",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:534",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:64",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:78",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:83",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:95",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/31589",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/32423",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/62310",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/28168",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/33109",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:16",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:161",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:177",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:206",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:221",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:227",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:230",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:233",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:235",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:237",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:241",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:246",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:269",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:293",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:295",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:304",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:309",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:311",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:312",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:317",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:344",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:348",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:349",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:367",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:381",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:414",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:418",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:419",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:431",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:445",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:48",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:5",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:556",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:576",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:74",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/23667",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:189",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:190",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:193",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:198",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:200",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:201",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:203",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:205",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:207",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:211",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:220",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:225",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:231",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:234",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:287",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:298",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:310",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:353",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:354",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:355",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:428",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:437",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:519",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/119115",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:12",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:120",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:170",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:171",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:173",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:174",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:199",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:296",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:303",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:357",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:384",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:395",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:397",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:581",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/34522",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/31776",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:11",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:125",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:131",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:134",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:139",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:142",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:210",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:261",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:276",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:288",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:290",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:297",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:301",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:376",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:43",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:465",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:54",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/27327",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:13",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:150",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:166",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:22",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:299",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:352",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:396",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:40",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:46",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:57",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:575",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:67",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:68",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:69",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:92",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/102302",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:224",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:260",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:300",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:427",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:432",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:52",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:560",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:187",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:256",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:313",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:338",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:463",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:578",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:159",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:20",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:356",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:35",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:462",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/35180",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:21",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/102438",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:182",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:268",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:459",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/35036",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:542",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:10",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:138",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:155",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:156",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:157",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:158",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:382",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/32267",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/39791",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/117362",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:143",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/86013",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/94478",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:215",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:320",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:321",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:425",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:565",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:319",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:323",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:327",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/57004",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/53619",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/56682",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:14",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:325",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:330",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/53138",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/114738",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:73",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/38078",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/57515",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:531",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:541",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:545",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:566",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:568",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:577",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/37249",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:30",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:332",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:422",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:454",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:468",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:471",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:474",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:493",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:495",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:498",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:501",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:502",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:507",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:520",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:539",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:554",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:70",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:116",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:118",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:15",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:247",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:274",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:283",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:359",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:36",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:360",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:374",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:4",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:410",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:412",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:417",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:423",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:424",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:426",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:435",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:439",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:449",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:450",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:455",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:458",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:466",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:477",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:478",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:492",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:496",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:503",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:71",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:77",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:119",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:232",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:238",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:254",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:255",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:292",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:294",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:34",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:409",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:433",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:446",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:479",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:50",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:53",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:547",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:548",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:66",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:8",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:9",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:101",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:102",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:103",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:104",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:105",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:106",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:108",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:109",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:113",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:114",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:115",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:117",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:123",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:202",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:204",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:236",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:242",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:250",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:326",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:363",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:430",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:456",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:480",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/33832",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:223",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:251",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:257",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:307",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:308",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:343",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:346",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:351",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:362",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:389",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:481",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/55068",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/27533",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:100",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:107",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:121",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:122",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:124",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:126",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:127",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:128",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:129",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:130",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:132",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:136",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:137",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:140",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:271",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:272",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:273",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:275",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:277",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:278",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:279",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:280",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:281",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:282",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:29",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:306",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:341",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:342",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:482",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:165",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:226",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:28",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:302",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:383",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:39",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:483",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:51",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:65",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:72",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:76",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:18",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:19",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:42",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:45",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:23",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:305",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:31",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:37",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:47",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/105243",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/118666",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/113147",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/106005",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/105365",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/92652",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/93540",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/76615",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/60986",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/59838",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/61462",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/60513",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/62003",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/98311",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/53113",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/51089",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/52310",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/59594",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/43508",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/91744",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/23290",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/88507",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/56768",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:511",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/51752",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:512",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:513",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:514",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:515",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:516",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:517",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:518",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/33870",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/108077",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/33953",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/63616",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/37055",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/27574",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/33424",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/42110",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/87016",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/49603",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/42800",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/41495",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/25741",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/26984",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:484",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:500",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:527",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "open_textbook_library:537",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/55160",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/55030",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/104971",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/36814",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/26455",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/26452",
+      "result": "rights_review"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/116197",
+      "result": "no_direct_pdf"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/63099",
+      "result": "no_direct_pdf"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/48632",
+      "result": "no_direct_pdf"
+    },
+    {
+      "candidateKey": "open_textbook_library:490",
+      "result": "no_direct_pdf"
+    },
+    {
+      "candidateKey": "open_textbook_library:572",
+      "result": "no_direct_pdf"
+    },
+    {
+      "candidateKey": "open_textbook_library:573",
+      "result": "no_direct_pdf"
+    },
+    {
+      "candidateKey": "open_textbook_library:574",
+      "result": "no_direct_pdf"
+    },
+    {
+      "candidateKey": "open_textbook_library:267",
+      "result": "no_direct_pdf"
+    },
+    {
+      "candidateKey": "open_textbook_library:291",
+      "result": "no_direct_pdf"
+    },
+    {
+      "candidateKey": "open_textbook_library:358",
+      "result": "no_direct_pdf"
+    },
+    {
+      "candidateKey": "open_textbook_library:350",
+      "result": "no_direct_pdf"
+    },
+    {
+      "candidateKey": "open_textbook_library:91",
+      "result": "no_direct_pdf"
+    },
+    {
+      "candidateKey": "open_textbook_library:135",
+      "result": "no_direct_pdf"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/46335",
+      "result": "no_direct_pdf"
+    },
+    {
+      "candidateKey": "open_textbook_library:385",
+      "result": "no_direct_pdf"
+    },
+    {
+      "candidateKey": "open_textbook_library:402",
+      "result": "no_direct_pdf"
+    },
+    {
+      "candidateKey": "open_textbook_library:403",
+      "result": "no_direct_pdf"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/116164",
+      "result": "no_direct_pdf"
+    },
+    {
+      "candidateKey": "oapen:20.500.12657/76207",
+      "result": "no_direct_pdf"
+    },
+    {
+      "candidateKey": "open_textbook_library:249",
+      "result": "no_direct_pdf"
+    },
+    {
+      "candidateKey": "open_textbook_library:322",
+      "result": "no_direct_pdf"
+    },
+    {
+      "candidateKey": "open_textbook_library:324",
+      "result": "no_direct_pdf"
+    },
+    {
+      "candidateKey": "open_textbook_library:208",
+      "result": "no_direct_pdf"
+    },
+    {
+      "candidateKey": "open_textbook_library:546",
+      "result": "no_direct_pdf"
+    },
+    {
+      "candidateKey": "open_textbook_library:388",
+      "result": "no_direct_pdf"
+    },
+    {
+      "candidateKey": "open_textbook_library:284",
+      "result": "no_direct_pdf"
+    },
+    {
+      "candidateKey": "open_textbook_library:194",
+      "result": "no_direct_pdf"
+    }
+  ]
+}

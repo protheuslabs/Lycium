@@ -1,0 +1,44 @@
+{
+  "publication": {
+    "id": "otl-how-to-think-like-a-computer-scientist-python-80",
+    "status": "published",
+    "title": "How to Think Like a Computer Scientist: Learning with Python",
+    "description": "An introductory programming textbook that teaches computer science through Python, suitable for a first programming course.",
+    "publicationType": "textbook",
+    "authors": ["Allen Downey", "Jeff Elkner", "Chris Meyers"],
+    "publisher": "Green Tea Press",
+    "publishedAt": "2008",
+    "subjects": ["Computer Science", "Programming Languages"],
+    "tags": ["open textbook", "Python", "introductory programming"],
+    "language": "en",
+    "academicLevel": "Undergraduate",
+    "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/80",
+    "license": {
+      "identifier": "CC-BY-4.0",
+      "name": "Creative Commons Attribution 4.0 International",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "How to Think Like a Computer Scientist: Learning with Python by Allen Downey, Jeff Elkner, and Chris Meyers, Green Tea Press, listed by the Open Textbook Library. Licensed under CC BY 4.0. Source: https://open.umn.edu/opentextbooks/textbooks/80.",
+      "exceptions": [
+        {
+          "scope": "Third-party material identified by credit lines in the book",
+          "note": "The book-level CC BY 4.0 statement does not extend to any third-party content identified by a credit line; preserve those notices."
+        }
+      ]
+    },
+    "editionIds": ["otl-how-to-think-python-19ec37dde818a4330b7391a8506208826233a08ac70ba6dbbde440a9e844bbd7-r1"]
+  },
+  "edition": {
+    "id": "otl-how-to-think-python-19ec37dde818a4330b7391a8506208826233a08ac70ba6dbbde440a9e844bbd7-r1",
+    "version": "Open Textbook Library 2008 PDF edition",
+    "publishedAt": "2008",
+    "sourceUrl": "https://www.greenteapress.com/thinkpython/thinkCSpy/thinkCSpy.pdf",
+    "sha256": "19ec37dde818a4330b7391a8506208826233a08ac70ba6dbbde440a9e844bbd7",
+    "pageCount": 280,
+    "originalDocumentPath": "how-to-think-like-a-computer-scientist-python.pdf"
+  },
+  "download": {
+    "url": "https://www.greenteapress.com/thinkpython/thinkCSpy/thinkCSpy.pdf",
+    "allowedHosts": ["www.greenteapress.com", "greenteapress.com"],
+    "maxBytes": 5000000
+  }
+}

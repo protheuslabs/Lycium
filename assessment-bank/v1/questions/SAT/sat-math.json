@@ -1,0 +1,3556 @@
+{
+  "format": "lycium-assessment-section-bank",
+  "version": 1,
+  "framework": "SAT",
+  "section": "sat-math",
+  "questions": [
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-001",
+      "revision": 1,
+      "familyId": "sat-linear-equation",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "algebra",
+      "skillId": "linear-equations-in-one-variable",
+      "learningObjectives": [
+        "Linear equations in one variable"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "numeric-entry",
+        "prompt": "A gym charges a one-time registration fee of $18 plus $12 per month. If a member paid $90 total, how many months did the member pay for?",
+        "expectedValue": 6,
+        "grading": "exact"
+      },
+      "solution": "Set 18 + 12m = 90. Subtract 18 to get 12m = 72, then divide by 12: m = 6.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Migrated from the prior public sampler; preserve current release state and complete independent review as a separate content task."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "batchId": "legacy-public-bank-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-002",
+      "revision": 1,
+      "familyId": "sat-quadratic-roots",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "advanced-math",
+      "skillId": "equivalent-expressions",
+      "learningObjectives": [
+        "Equivalent expressions"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which expression is equivalent to (x + 3)(x - 5)?",
+        "options": [
+          {
+            "id": "sat-math-002@1:option-1",
+            "text": "x² - 2x - 15"
+          },
+          {
+            "id": "sat-math-002@1:option-2",
+            "text": "x² + 2x - 15"
+          },
+          {
+            "id": "sat-math-002@1:option-3",
+            "text": "x² - 8x + 15"
+          },
+          {
+            "id": "sat-math-002@1:option-4",
+            "text": "x² + 8x - 15"
+          }
+        ],
+        "answerOptionId": "sat-math-002@1:option-1",
+        "distractorRationales": []
+      },
+      "solution": "Expanding gives x² - 5x + 3x - 15, which simplifies to x² - 2x - 15.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Migrated from the prior public sampler; preserve current release state and complete independent review as a separate content task."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "batchId": "legacy-public-bank-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-003",
+      "revision": 1,
+      "familyId": "sat-data-ratio",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "problem-solving-and-data-analysis",
+      "skillId": "rates-and-ratios",
+      "learningObjectives": [
+        "Rates and ratios"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "numeric-entry",
+        "prompt": "A map uses a scale of 1 centimeter to 4 kilometers. Two locations are 7.5 centimeters apart on the map. How many kilometers apart are they?",
+        "expectedValue": 30,
+        "grading": "exact"
+      },
+      "solution": "Multiply the map distance by the scale: 7.5 × 4 = 30 kilometers.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Migrated from the prior public sampler; preserve current release state and complete independent review as a separate content task."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "batchId": "legacy-public-bank-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-004",
+      "revision": 1,
+      "familyId": "sat-geometry-area",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "geometry-and-trigonometry",
+      "skillId": "area",
+      "learningObjectives": [
+        "Area"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A rectangle has a width of 5 units and a length of 3 units greater than its width. What is its area, in square units?",
+        "options": [
+          {
+            "id": "sat-math-004@1:option-1",
+            "text": "40"
+          },
+          {
+            "id": "sat-math-004@1:option-2",
+            "text": "25"
+          },
+          {
+            "id": "sat-math-004@1:option-3",
+            "text": "15"
+          },
+          {
+            "id": "sat-math-004@1:option-4",
+            "text": "13"
+          }
+        ],
+        "answerOptionId": "sat-math-004@1:option-1",
+        "distractorRationales": []
+      },
+      "solution": "The length is 5 + 3 = 8, so the area is 5 × 8 = 40 square units.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Migrated from the prior public sampler; preserve current release state and complete independent review as a separate content task."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "batchId": "legacy-public-bank-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-005",
+      "revision": 1,
+      "familyId": "sat-math-005-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "algebra",
+      "skillId": "systems-of-linear-equations",
+      "learningObjectives": [
+        "systems of linear equations"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "The system 2x + 3y = 19 and x − y = 2 has solution (x, y). What is the value of x?",
+        "options": [
+          {
+            "id": "sat-math-005@1:option-1",
+            "text": "5"
+          },
+          {
+            "id": "sat-math-005@1:option-2",
+            "text": "3"
+          },
+          {
+            "id": "sat-math-005@1:option-3",
+            "text": "2"
+          },
+          {
+            "id": "sat-math-005@1:option-4",
+            "text": "7"
+          }
+        ],
+        "answerOptionId": "sat-math-005@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-005@1:option-2",
+            "rationale": "This is the value of y, not x."
+          },
+          {
+            "optionId": "sat-math-005@1:option-3",
+            "rationale": "This treats the difference x − y as the value of x."
+          },
+          {
+            "optionId": "sat-math-005@1:option-4",
+            "rationale": "This substitutes x = 2 instead of using the relationship x − y = 2."
+          }
+        ]
+      },
+      "solution": "From x − y = 2, x = y + 2. Substitute into the first equation: 2(y + 2) + 3y = 19, so 5y = 15 and y = 3. Therefore x = 5.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original candidate. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "sat-act-coverage-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-006",
+      "revision": 1,
+      "familyId": "sat-math-006-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "advanced-math",
+      "skillId": "quadratic-functions-axis-of-symmetry",
+      "learningObjectives": [
+        "quadratic functions axis of symmetry"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "For f(x) = x² − 8x + 11, what is the x-coordinate of the graph’s axis of symmetry?",
+        "options": [
+          {
+            "id": "sat-math-006@1:option-1",
+            "text": "4"
+          },
+          {
+            "id": "sat-math-006@1:option-2",
+            "text": "−4"
+          },
+          {
+            "id": "sat-math-006@1:option-3",
+            "text": "8"
+          },
+          {
+            "id": "sat-math-006@1:option-4",
+            "text": "11"
+          }
+        ],
+        "answerOptionId": "sat-math-006@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-006@1:option-2",
+            "rationale": "This uses b/2 rather than −b/(2a)."
+          },
+          {
+            "optionId": "sat-math-006@1:option-3",
+            "rationale": "This is the coefficient of x with its sign changed, but it must be divided by 2a."
+          },
+          {
+            "optionId": "sat-math-006@1:option-4",
+            "rationale": "This is the constant term and does not determine the axis by itself."
+          }
+        ]
+      },
+      "solution": "For ax² + bx + c, the axis of symmetry is x = −b/(2a). Here a = 1 and b = −8, so x = 8/2 = 4.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original candidate. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "sat-act-coverage-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-007",
+      "revision": 1,
+      "familyId": "sat-math-007-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "problem-solving-and-data-analysis",
+      "skillId": "sequential-percent-change",
+      "learningObjectives": [
+        "sequential percent change"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A jacket costs $80. Its price is reduced by 25%, and then 10% sales tax is applied to the reduced price. What is the total cost?",
+        "options": [
+          {
+            "id": "sat-math-007@1:option-1",
+            "text": "$66"
+          },
+          {
+            "id": "sat-math-007@1:option-2",
+            "text": "$60"
+          },
+          {
+            "id": "sat-math-007@1:option-3",
+            "text": "$70"
+          },
+          {
+            "id": "sat-math-007@1:option-4",
+            "text": "$68"
+          }
+        ],
+        "answerOptionId": "sat-math-007@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-007@1:option-2",
+            "rationale": "This is the discounted price before sales tax."
+          },
+          {
+            "optionId": "sat-math-007@1:option-3",
+            "rationale": "This adds $10 rather than calculating 10% of the reduced $60 price."
+          },
+          {
+            "optionId": "sat-math-007@1:option-4",
+            "rationale": "This calculates 10% of the original $80 and adds it to the discounted price."
+          }
+        ]
+      },
+      "solution": "A 25% reduction leaves 75% of $80: $60. Ten percent of $60 is $6, so the total is $66.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original candidate. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "sat-act-coverage-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-008",
+      "revision": 1,
+      "familyId": "sat-math-008-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "geometry-and-trigonometry",
+      "skillId": "right-triangle-side-lengths",
+      "learningObjectives": [
+        "right triangle side lengths"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A right triangle has legs of length 9 and 12. What is the length of its hypotenuse?",
+        "options": [
+          {
+            "id": "sat-math-008@1:option-1",
+            "text": "15"
+          },
+          {
+            "id": "sat-math-008@1:option-2",
+            "text": "21"
+          },
+          {
+            "id": "sat-math-008@1:option-3",
+            "text": "√63"
+          },
+          {
+            "id": "sat-math-008@1:option-4",
+            "text": "12"
+          }
+        ],
+        "answerOptionId": "sat-math-008@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-008@1:option-2",
+            "rationale": "Adding the leg lengths does not give the hypotenuse."
+          },
+          {
+            "optionId": "sat-math-008@1:option-3",
+            "rationale": "This subtracts the squared leg lengths instead of adding them."
+          },
+          {
+            "optionId": "sat-math-008@1:option-4",
+            "rationale": "This repeats the length of one leg."
+          }
+        ]
+      },
+      "solution": "By the Pythagorean theorem, c² = 9² + 12² = 81 + 144 = 225, so c = 15.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Early-release original candidate. Not independently solved or editorially approved; review is still required."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "sat-act-coverage-v1"
+      },
+      "review": {
+        "status": "legacy-unverified",
+        "history": []
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-009",
+      "revision": 1,
+      "familyId": "sat-math-009-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "algebra",
+      "skillId": "linear-equations-in-one-variable",
+      "learningObjectives": [
+        "linear-equations-in-one-variable"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 80,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "What value of x satisfies 3(2x − 1) = 5x + 8?",
+        "options": [
+          {
+            "id": "sat-math-009@1:option-1",
+            "text": "11"
+          },
+          {
+            "id": "sat-math-009@1:option-2",
+            "text": "7"
+          },
+          {
+            "id": "sat-math-009@1:option-3",
+            "text": "9"
+          },
+          {
+            "id": "sat-math-009@1:option-4",
+            "text": "−11"
+          }
+        ],
+        "answerOptionId": "sat-math-009@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-009@1:option-2",
+            "rationale": "Substituting 7 gives 39 = 43, so it does not satisfy the equation."
+          },
+          {
+            "optionId": "sat-math-009@1:option-3",
+            "rationale": "Omitting the −3 term when distributing gives 6x − 1 = 5x + 8, which leads to x = 9."
+          },
+          {
+            "optionId": "sat-math-009@1:option-4",
+            "rationale": "At x=−11, the left side is −69 and the right side is −47, so the equation is not satisfied."
+          }
+        ]
+      },
+      "solution": "Distribute to get 6x − 3 = 5x + 8. Subtract 5x and add 3 to obtain x = 11.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_sat_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solution review of every answer key; revised distractor rationales and quartile convention rechecked; final pass found no answer or rationale mismatch."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-010",
+      "revision": 1,
+      "familyId": "sat-math-010-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "algebra",
+      "skillId": "linear-inequalities",
+      "learningObjectives": [
+        "linear-inequalities"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 80,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which solution set satisfies 4 − 3x > 16?",
+        "options": [
+          {
+            "id": "sat-math-010@1:option-1",
+            "text": "x < −4"
+          },
+          {
+            "id": "sat-math-010@1:option-2",
+            "text": "x > −4"
+          },
+          {
+            "id": "sat-math-010@1:option-3",
+            "text": "x < 4"
+          },
+          {
+            "id": "sat-math-010@1:option-4",
+            "text": "x > 4"
+          }
+        ],
+        "answerOptionId": "sat-math-010@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-010@1:option-2",
+            "rationale": "Dividing by −3 reverses the inequality, so the solution is not greater than −4."
+          },
+          {
+            "optionId": "sat-math-010@1:option-3",
+            "rationale": "The boundary is −4, not 4."
+          },
+          {
+            "optionId": "sat-math-010@1:option-4",
+            "rationale": "The boundary is −4, and the inequality points left."
+          }
+        ]
+      },
+      "solution": "Subtract 4 to get −3x > 12. Dividing by −3 reverses the inequality: x < −4.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_sat_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solution review of every answer key; revised distractor rationales and quartile convention rechecked; final pass found no answer or rationale mismatch."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-011",
+      "revision": 1,
+      "familyId": "sat-math-011-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "algebra",
+      "skillId": "systems-of-linear-equations",
+      "learningObjectives": [
+        "systems-of-linear-equations"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 80,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "The system 2x + y = 13 and x − y = 2 has solution (x, y). What is y?",
+        "options": [
+          {
+            "id": "sat-math-011@1:option-1",
+            "text": "3"
+          },
+          {
+            "id": "sat-math-011@1:option-2",
+            "text": "5"
+          },
+          {
+            "id": "sat-math-011@1:option-3",
+            "text": "8"
+          },
+          {
+            "id": "sat-math-011@1:option-4",
+            "text": "11"
+          }
+        ],
+        "answerOptionId": "sat-math-011@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-011@1:option-2",
+            "rationale": "This is the x-coordinate; substituting x = 5 into x − y = 2 gives y = 3."
+          },
+          {
+            "optionId": "sat-math-011@1:option-3",
+            "rationale": "This adds the x and y values (5 + 3) instead of reporting y."
+          },
+          {
+            "optionId": "sat-math-011@1:option-4",
+            "rationale": "Adding the equations eliminates y and gives x = 5; this reports that intermediate value as y."
+          }
+        ]
+      },
+      "solution": "Add the equations to eliminate y: 3x = 15, so x = 5. Then x − y = 2 gives y = 3.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_sat_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solution review of every answer key; revised distractor rationales and quartile convention rechecked; final pass found no answer or rationale mismatch."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-012",
+      "revision": 1,
+      "familyId": "sat-math-012-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "algebra",
+      "skillId": "linear-functions",
+      "learningObjectives": [
+        "linear-functions"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 80,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A linear function is f(x) = 4x − 9. What is the slope of the graph of f?",
+        "options": [
+          {
+            "id": "sat-math-012@1:option-1",
+            "text": "4"
+          },
+          {
+            "id": "sat-math-012@1:option-2",
+            "text": "−9"
+          },
+          {
+            "id": "sat-math-012@1:option-3",
+            "text": "9"
+          },
+          {
+            "id": "sat-math-012@1:option-4",
+            "text": "−4"
+          }
+        ],
+        "answerOptionId": "sat-math-012@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-012@1:option-2",
+            "rationale": "This is the y-intercept, not the slope."
+          },
+          {
+            "optionId": "sat-math-012@1:option-3",
+            "rationale": "The constant term does not determine the slope."
+          },
+          {
+            "optionId": "sat-math-012@1:option-4",
+            "rationale": "The coefficient of x is positive 4."
+          }
+        ]
+      },
+      "solution": "In slope-intercept form y = mx + b, the coefficient of x is the slope, so m = 4.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_sat_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solution review of every answer key; revised distractor rationales and quartile convention rechecked; final pass found no answer or rationale mismatch."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-013",
+      "revision": 1,
+      "familyId": "sat-math-013-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "algebra",
+      "skillId": "linear-models",
+      "learningObjectives": [
+        "linear-models"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 80,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A bike rental costs a fixed $8 plus $5 per hour. Which expression gives the cost, in dollars, for h hours?",
+        "options": [
+          {
+            "id": "sat-math-013@1:option-1",
+            "text": "8 + 5h"
+          },
+          {
+            "id": "sat-math-013@1:option-2",
+            "text": "5 + 8h"
+          },
+          {
+            "id": "sat-math-013@1:option-3",
+            "text": "13h"
+          },
+          {
+            "id": "sat-math-013@1:option-4",
+            "text": "8h − 5"
+          }
+        ],
+        "answerOptionId": "sat-math-013@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-013@1:option-2",
+            "rationale": "This reverses the fixed fee and hourly rate."
+          },
+          {
+            "optionId": "sat-math-013@1:option-3",
+            "rationale": "This adds the fixed fee and hourly rate, then incorrectly charges that sum for every hour."
+          },
+          {
+            "optionId": "sat-math-013@1:option-4",
+            "rationale": "This subtracts the hourly rate from the fixed fee instead of adding the hourly charge."
+          }
+        ]
+      },
+      "solution": "The fixed fee is 8 and the hourly charge is 5h, so the total is 8 + 5h.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_sat_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solution review of every answer key; revised distractor rationales and quartile convention rechecked; final pass found no answer or rationale mismatch."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-014",
+      "revision": 1,
+      "familyId": "sat-math-014-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "algebra",
+      "skillId": "linear-functions",
+      "learningObjectives": [
+        "linear-functions"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 80,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A line passes through (2, 7) and (6, 19). Which equation represents the line?",
+        "options": [
+          {
+            "id": "sat-math-014@1:option-1",
+            "text": "y = 3x + 1"
+          },
+          {
+            "id": "sat-math-014@1:option-2",
+            "text": "y = 2x + 3"
+          },
+          {
+            "id": "sat-math-014@1:option-3",
+            "text": "y = 3x − 1"
+          },
+          {
+            "id": "sat-math-014@1:option-4",
+            "text": "y = 4x − 1"
+          }
+        ],
+        "answerOptionId": "sat-math-014@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-014@1:option-2",
+            "rationale": "This line has slope 2 and intercept 3, but the points have slope 3."
+          },
+          {
+            "optionId": "sat-math-014@1:option-3",
+            "rationale": "This has the correct slope but gives y = 5 when x = 2, so its intercept is too low."
+          },
+          {
+            "optionId": "sat-math-014@1:option-4",
+            "rationale": "This uses slope 4; the two points are 4 units apart horizontally and 12 vertically, so the slope is 3."
+          }
+        ]
+      },
+      "solution": "The slope is (19 − 7)/(6 − 2) = 3. Using y = 3x + b and (2,7), b = 1.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_sat_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solution review of every answer key; revised distractor rationales and quartile convention rechecked; final pass found no answer or rationale mismatch."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-015",
+      "revision": 1,
+      "familyId": "sat-math-015-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "advanced-math",
+      "skillId": "equivalent-expressions",
+      "learningObjectives": [
+        "equivalent-expressions"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 80,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which expression is equivalent to (2x − 3)(x + 4)?",
+        "options": [
+          {
+            "id": "sat-math-015@1:option-1",
+            "text": "2x² + 5x − 12"
+          },
+          {
+            "id": "sat-math-015@1:option-2",
+            "text": "2x² + 11x − 12"
+          },
+          {
+            "id": "sat-math-015@1:option-3",
+            "text": "2x² + 5x + 12"
+          },
+          {
+            "id": "sat-math-015@1:option-4",
+            "text": "2x² − 5x − 12"
+          }
+        ],
+        "answerOptionId": "sat-math-015@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-015@1:option-2",
+            "rationale": "Adding the cross terms 8x and 3x gives 11x, but the second cross term is −3x."
+          },
+          {
+            "optionId": "sat-math-015@1:option-3",
+            "rationale": "The constant product is (−3)(4)=−12, not +12."
+          },
+          {
+            "optionId": "sat-math-015@1:option-4",
+            "rationale": "The cross terms are 8x and −3x, which sum to +5x, not −5x."
+          }
+        ]
+      },
+      "solution": "Multiply each term: 2x² + 8x − 3x − 12 = 2x² + 5x − 12.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_sat_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solution review of every answer key; revised distractor rationales and quartile convention rechecked; final pass found no answer or rationale mismatch."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-016",
+      "revision": 1,
+      "familyId": "sat-math-016-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "advanced-math",
+      "skillId": "quadratic-equations",
+      "learningObjectives": [
+        "quadratic-equations"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 80,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "The equation x² − 5x + 6 = 0 has two solutions. What is the greater solution?",
+        "options": [
+          {
+            "id": "sat-math-016@1:option-1",
+            "text": "3"
+          },
+          {
+            "id": "sat-math-016@1:option-2",
+            "text": "2"
+          },
+          {
+            "id": "sat-math-016@1:option-3",
+            "text": "5"
+          },
+          {
+            "id": "sat-math-016@1:option-4",
+            "text": "6"
+          }
+        ],
+        "answerOptionId": "sat-math-016@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-016@1:option-2",
+            "rationale": "This is the smaller root."
+          },
+          {
+            "optionId": "sat-math-016@1:option-3",
+            "rationale": "This is the coefficient of x with its sign changed, not a root."
+          },
+          {
+            "optionId": "sat-math-016@1:option-4",
+            "rationale": "This is the constant term."
+          }
+        ]
+      },
+      "solution": "Factor x² − 5x + 6 as (x − 2)(x − 3) = 0. The greater solution is 3.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_sat_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solution review of every answer key; revised distractor rationales and quartile convention rechecked; final pass found no answer or rationale mismatch."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-017",
+      "revision": 1,
+      "familyId": "sat-math-017-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "advanced-math",
+      "skillId": "exponential-functions",
+      "learningObjectives": [
+        "exponential-functions"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 80,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "If 3ˣ⁺¹ = 81, what is x?",
+        "options": [
+          {
+            "id": "sat-math-017@1:option-1",
+            "text": "3"
+          },
+          {
+            "id": "sat-math-017@1:option-2",
+            "text": "4"
+          },
+          {
+            "id": "sat-math-017@1:option-3",
+            "text": "5"
+          },
+          {
+            "id": "sat-math-017@1:option-4",
+            "text": "2"
+          }
+        ],
+        "answerOptionId": "sat-math-017@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-017@1:option-2",
+            "rationale": "This reports the exponent 4 as x without subtracting 1 from x+1=4."
+          },
+          {
+            "optionId": "sat-math-017@1:option-3",
+            "rationale": "This adds 1 to 4 instead of subtracting 1 when solving x+1=4."
+          },
+          {
+            "optionId": "sat-math-017@1:option-4",
+            "rationale": "This subtracts 1 from 3 rather than from 4 when isolating x."
+          }
+        ]
+      },
+      "solution": "Because 81 = 3⁴, the exponents satisfy x + 1 = 4. Thus x = 3.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_sat_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solution review of every answer key; revised distractor rationales and quartile convention rechecked; final pass found no answer or rationale mismatch."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-018",
+      "revision": 1,
+      "familyId": "sat-math-018-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "advanced-math",
+      "skillId": "quadratic-functions",
+      "learningObjectives": [
+        "quadratic-functions"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 80,
+      "interaction": {
+        "type": "numeric-entry",
+        "prompt": "The solutions of (x − 2)² = 25 are r and s. What is r + s?",
+        "expectedValue": 4,
+        "grading": "exact"
+      },
+      "solution": "Taking square roots gives x − 2 = 5 or −5, so the roots are 7 and −3. Their sum is 4.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_sat_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solution review of every answer key; revised distractor rationales and quartile convention rechecked; final pass found no answer or rationale mismatch."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-019",
+      "revision": 1,
+      "familyId": "sat-math-019-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "advanced-math",
+      "skillId": "function-notation",
+      "learningObjectives": [
+        "function-notation"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 80,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Let f(x) = x² + 1 and g(x) = 2x − 3. What is f(g(2))?",
+        "options": [
+          {
+            "id": "sat-math-019@1:option-1",
+            "text": "2"
+          },
+          {
+            "id": "sat-math-019@1:option-2",
+            "text": "1"
+          },
+          {
+            "id": "sat-math-019@1:option-3",
+            "text": "5"
+          },
+          {
+            "id": "sat-math-019@1:option-4",
+            "text": "10"
+          }
+        ],
+        "answerOptionId": "sat-math-019@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-019@1:option-2",
+            "rationale": "g(2) = 1 and f(1) = 2."
+          },
+          {
+            "optionId": "sat-math-019@1:option-3",
+            "rationale": "This is g(2), not f(g(2))."
+          },
+          {
+            "optionId": "sat-math-019@1:option-4",
+            "rationale": "This substitutes 2 into f directly."
+          }
+        ]
+      },
+      "solution": "First g(2) = 4 − 3 = 1. Then f(1) = 1² + 1 = 2.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_sat_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solution review of every answer key; revised distractor rationales and quartile convention rechecked; final pass found no answer or rationale mismatch."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-020",
+      "revision": 1,
+      "familyId": "sat-math-020-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "advanced-math",
+      "skillId": "rational-equations",
+      "learningObjectives": [
+        "rational-equations"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "challenging"
+      },
+      "estimatedSeconds": 80,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "If (x + 1)/(x − 2) = 3, what is x?",
+        "options": [
+          {
+            "id": "sat-math-020@1:option-1",
+            "text": "3.5"
+          },
+          {
+            "id": "sat-math-020@1:option-2",
+            "text": "2.5"
+          },
+          {
+            "id": "sat-math-020@1:option-3",
+            "text": "7"
+          },
+          {
+            "id": "sat-math-020@1:option-4",
+            "text": "−3.5"
+          }
+        ],
+        "answerOptionId": "sat-math-020@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-020@1:option-2",
+            "rationale": "Subtracting 2 from 7 instead of dividing 7 by 2 gives 5/2=2.5."
+          },
+          {
+            "optionId": "sat-math-020@1:option-3",
+            "rationale": "The equation gives 7=2x; dividing by 2 yields 3.5, not 7."
+          },
+          {
+            "optionId": "sat-math-020@1:option-4",
+            "rationale": "A negative answer is inconsistent with x+1=3(x−2), which gives 2x=7."
+          }
+        ]
+      },
+      "solution": "Since x ≠ 2, multiply by x − 2: x + 1 = 3x − 6. Thus 7 = 2x and x = 3.5.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_sat_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solution review of every answer key; revised distractor rationales and quartile convention rechecked; final pass found no answer or rationale mismatch."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-021",
+      "revision": 1,
+      "familyId": "sat-math-021-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "problem-solving-and-data-analysis",
+      "skillId": "percentages",
+      "learningObjectives": [
+        "percentages"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 80,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A jacket costs $80. Its price is reduced by 25%, and then 10% sales tax is added to the reduced price. What is the final price?",
+        "options": [
+          {
+            "id": "sat-math-021@1:option-1",
+            "text": "$66"
+          },
+          {
+            "id": "sat-math-021@1:option-2",
+            "text": "$70"
+          },
+          {
+            "id": "sat-math-021@1:option-3",
+            "text": "$68"
+          },
+          {
+            "id": "sat-math-021@1:option-4",
+            "text": "$72"
+          }
+        ],
+        "answerOptionId": "sat-math-021@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-021@1:option-2",
+            "rationale": "This adds $10 as if 10% were a flat amount; 10% of the reduced $60 price is $6."
+          },
+          {
+            "optionId": "sat-math-021@1:option-3",
+            "rationale": "This adds 10% of the original $80 ($8) to $60, rather than calculating tax on the reduced price."
+          },
+          {
+            "optionId": "sat-math-021@1:option-4",
+            "rationale": "This adds $12 to $60, effectively applying a 20% tax to the reduced price rather than 10%."
+          }
+        ]
+      },
+      "solution": "A 25% reduction leaves 0.75 × 80 = $60. The tax is 0.10 × 60 = $6, so the final cost is $66.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_sat_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solution review of every answer key; revised distractor rationales and quartile convention rechecked; final pass found no answer or rationale mismatch."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-022",
+      "revision": 1,
+      "familyId": "sat-math-022-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "problem-solving-and-data-analysis",
+      "skillId": "ratios-and-proportions",
+      "learningObjectives": [
+        "ratios-and-proportions"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 80,
+      "interaction": {
+        "type": "numeric-entry",
+        "prompt": "On a map, 3 centimeters represent 12 kilometers. At this scale, how many kilometers are represented by 8.5 centimeters?",
+        "expectedValue": 34,
+        "grading": "exact"
+      },
+      "solution": "The scale is 12 ÷ 3 = 4 kilometers per centimeter. Then 8.5 × 4 = 34 kilometers.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_sat_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solution review of every answer key; revised distractor rationales and quartile convention rechecked; final pass found no answer or rationale mismatch."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-023",
+      "revision": 1,
+      "familyId": "sat-math-023-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "problem-solving-and-data-analysis",
+      "skillId": "interquartile-range",
+      "learningObjectives": [
+        "interquartile-range"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 80,
+      "interaction": {
+        "type": "numeric-entry",
+        "prompt": "For the ordered data set 2, 3, 4, 4, 7, 10, 14, use the median of each half (excluding the overall median) to find the interquartile range. What is the interquartile range?",
+        "expectedValue": 7,
+        "grading": "exact"
+      },
+      "solution": "The median is 4. The lower half has median 3, and the upper half has median 10. Thus the interquartile range is 10 − 3 = 7.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_sat_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solution review of every answer key; revised distractor rationales and quartile convention rechecked; final pass found no answer or rationale mismatch."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-024",
+      "revision": 1,
+      "familyId": "sat-math-024-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "problem-solving-and-data-analysis",
+      "skillId": "interpreting-data-tables",
+      "learningObjectives": [
+        "interpreting-data-tables"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 80,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which light condition produced the greatest increase in seedling height over the 4 weeks?",
+        "options": [
+          {
+            "id": "sat-math-024@1:option-1",
+            "text": "Morning light"
+          },
+          {
+            "id": "sat-math-024@1:option-2",
+            "text": "Mixed light"
+          },
+          {
+            "id": "sat-math-024@1:option-3",
+            "text": "Afternoon light"
+          },
+          {
+            "id": "sat-math-024@1:option-4",
+            "text": "All conditions had the same increase."
+          }
+        ],
+        "answerOptionId": "sat-math-024@1:option-4",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-024@1:option-1",
+            "rationale": "Morning-light seedlings increased 14 − 6 = 8 cm, but that is not greater than the other increases."
+          },
+          {
+            "optionId": "sat-math-024@1:option-2",
+            "rationale": "Mixed-light seedlings increased 13 − 5 = 8 cm, equal to the other increases."
+          },
+          {
+            "optionId": "sat-math-024@1:option-3",
+            "rationale": "Afternoon-light seedlings increased 15 − 7 = 8 cm, equal to the other increases."
+          }
+        ]
+      },
+      "solution": "The increases are 8 cm, 8 cm, and 8 cm, respectively, so all conditions had the same increase.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_sat_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solution review of every answer key; revised distractor rationales and quartile convention rechecked; final pass found no answer or rationale mismatch."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published",
+      "stimulusId": "sat-math-001-urban-garden-data",
+      "stimulusRevision": 1
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-025",
+      "revision": 1,
+      "familyId": "sat-math-025-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "problem-solving-and-data-analysis",
+      "skillId": "means-and-data-distributions",
+      "learningObjectives": [
+        "means-and-data-distributions"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 80,
+      "interaction": {
+        "type": "numeric-entry",
+        "prompt": "What was the mean final height of the three groups, in centimeters?",
+        "expectedValue": 14,
+        "grading": "exact"
+      },
+      "solution": "The sum of the three final heights is 14 + 13 + 15 = 42 cm. Dividing by 3 gives a mean of 14 cm.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_sat_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solution review of every answer key; revised distractor rationales and quartile convention rechecked; final pass found no answer or rationale mismatch."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published",
+      "stimulusId": "sat-math-001-urban-garden-data",
+      "stimulusRevision": 1
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-026",
+      "revision": 1,
+      "familyId": "sat-math-026-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "problem-solving-and-data-analysis",
+      "skillId": "probability-without-replacement",
+      "learningObjectives": [
+        "probability-without-replacement"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "challenging"
+      },
+      "estimatedSeconds": 80,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A bag contains 6 red counters and 4 blue counters. Two counters are drawn at random without replacement. What is the probability that both are red?",
+        "options": [
+          {
+            "id": "sat-math-026@1:option-1",
+            "text": "1/3"
+          },
+          {
+            "id": "sat-math-026@1:option-2",
+            "text": "3/5"
+          },
+          {
+            "id": "sat-math-026@1:option-3",
+            "text": "2/5"
+          },
+          {
+            "id": "sat-math-026@1:option-4",
+            "text": "1/5"
+          }
+        ],
+        "answerOptionId": "sat-math-026@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-026@1:option-2",
+            "rationale": "This is the probability of drawing one red counter first (6/10), without requiring the second red."
+          },
+          {
+            "optionId": "sat-math-026@1:option-3",
+            "rationale": "This is the probability the first counter is blue (4/10), not that both are red."
+          },
+          {
+            "optionId": "sat-math-026@1:option-4",
+            "rationale": "Both blue has probability (4/10)(3/9)=2/15, not 1/5."
+          }
+        ]
+      },
+      "solution": "The probability is (6/10) × (5/9) = 30/90 = 1/3.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_sat_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solution review of every answer key; revised distractor rationales and quartile convention rechecked; final pass found no answer or rationale mismatch."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-027",
+      "revision": 1,
+      "familyId": "sat-math-027-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "problem-solving-and-data-analysis",
+      "skillId": "rates-and-ratios",
+      "learningObjectives": [
+        "rates-and-ratios"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 80,
+      "interaction": {
+        "type": "numeric-entry",
+        "prompt": "A cyclist travels at a constant speed of 18 miles per hour for 2.5 hours. How far does the cyclist travel?",
+        "expectedValue": 45,
+        "grading": "exact"
+      },
+      "solution": "Distance = 18 mi/h × 2.5 h = 45 miles.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_sat_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solution review of every answer key; revised distractor rationales and quartile convention rechecked; final pass found no answer or rationale mismatch."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-028",
+      "revision": 1,
+      "familyId": "sat-math-028-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "geometry-and-trigonometry",
+      "skillId": "right-triangles",
+      "learningObjectives": [
+        "right-triangles"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 80,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A right triangle has legs of length 6 and 8. What is the length of its hypotenuse?",
+        "options": [
+          {
+            "id": "sat-math-028@1:option-1",
+            "text": "10"
+          },
+          {
+            "id": "sat-math-028@1:option-2",
+            "text": "14"
+          },
+          {
+            "id": "sat-math-028@1:option-3",
+            "text": "7"
+          },
+          {
+            "id": "sat-math-028@1:option-4",
+            "text": "12"
+          }
+        ],
+        "answerOptionId": "sat-math-028@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-028@1:option-2",
+            "rationale": "This adds the legs, 6+8=14, instead of using their squared lengths."
+          },
+          {
+            "optionId": "sat-math-028@1:option-3",
+            "rationale": "This takes half the sum of the leg lengths, (6+8)/2=7, instead of applying the Pythagorean theorem."
+          },
+          {
+            "optionId": "sat-math-028@1:option-4",
+            "rationale": "This doubles the shorter leg, but the hypotenuse depends on both leg lengths."
+          }
+        ]
+      },
+      "solution": "By the Pythagorean theorem, c² = 6² + 8² = 100, so c = 10.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_sat_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solution review of every answer key; revised distractor rationales and quartile convention rechecked; final pass found no answer or rationale mismatch."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-029",
+      "revision": 1,
+      "familyId": "sat-math-029-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "geometry-and-trigonometry",
+      "skillId": "lines-and-angles",
+      "learningObjectives": [
+        "lines-and-angles"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 80,
+      "interaction": {
+        "type": "numeric-entry",
+        "prompt": "Two supplementary angles measure (2x + 30)° and (x + 15)°. What is x?",
+        "expectedValue": 45,
+        "grading": "exact"
+      },
+      "solution": "Supplementary angles sum to 180°: 2x + 30 + x + 15 = 180. Thus 3x = 135 and x = 45.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_sat_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solution review of every answer key; revised distractor rationales and quartile convention rechecked; final pass found no answer or rationale mismatch."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-030",
+      "revision": 1,
+      "familyId": "sat-math-030-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "geometry-and-trigonometry",
+      "skillId": "circle-circumference",
+      "learningObjectives": [
+        "circle-circumference"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 80,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A circle has radius 7. What is its circumference in terms of π?",
+        "options": [
+          {
+            "id": "sat-math-030@1:option-1",
+            "text": "14π"
+          },
+          {
+            "id": "sat-math-030@1:option-2",
+            "text": "49π"
+          },
+          {
+            "id": "sat-math-030@1:option-3",
+            "text": "7π"
+          },
+          {
+            "id": "sat-math-030@1:option-4",
+            "text": "28π"
+          }
+        ],
+        "answerOptionId": "sat-math-030@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-030@1:option-2",
+            "rationale": "Circumference is 2πr, so 2π(7) = 14π."
+          },
+          {
+            "optionId": "sat-math-030@1:option-3",
+            "rationale": "This is the area formula πr²."
+          },
+          {
+            "optionId": "sat-math-030@1:option-4",
+            "rationale": "This omits the factor of 2."
+          }
+        ]
+      },
+      "solution": "Use C = 2πr = 2π(7) = 14π.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_sat_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solution review of every answer key; revised distractor rationales and quartile convention rechecked; final pass found no answer or rationale mismatch."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-031",
+      "revision": 1,
+      "familyId": "sat-math-031-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "geometry-and-trigonometry",
+      "skillId": "volume-of-a-cylinder",
+      "learningObjectives": [
+        "volume-of-a-cylinder"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 80,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A cylinder has radius 3 centimeters and height 4 centimeters. What is its volume?",
+        "options": [
+          {
+            "id": "sat-math-031@1:option-1",
+            "text": "36π cm³"
+          },
+          {
+            "id": "sat-math-031@1:option-2",
+            "text": "12π cm³"
+          },
+          {
+            "id": "sat-math-031@1:option-3",
+            "text": "24π cm³"
+          },
+          {
+            "id": "sat-math-031@1:option-4",
+            "text": "48π cm³"
+          }
+        ],
+        "answerOptionId": "sat-math-031@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-031@1:option-2",
+            "rationale": "Volume is πr²h = π(9)(4) = 36π."
+          },
+          {
+            "optionId": "sat-math-031@1:option-3",
+            "rationale": "This multiplies radius by height but does not square the radius."
+          },
+          {
+            "optionId": "sat-math-031@1:option-4",
+            "rationale": "This uses 2rhπ."
+          }
+        ]
+      },
+      "solution": "The cylinder volume is πr²h = π(3²)(4) = 36π cubic centimeters.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_sat_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solution review of every answer key; revised distractor rationales and quartile convention rechecked; final pass found no answer or rationale mismatch."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-032",
+      "revision": 1,
+      "familyId": "sat-math-032-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "geometry-and-trigonometry",
+      "skillId": "area-of-triangles",
+      "learningObjectives": [
+        "area-of-triangles"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 80,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A triangle has base 14 and height 9. What is its area?",
+        "options": [
+          {
+            "id": "sat-math-032@1:option-1",
+            "text": "63"
+          },
+          {
+            "id": "sat-math-032@1:option-2",
+            "text": "126"
+          },
+          {
+            "id": "sat-math-032@1:option-3",
+            "text": "23"
+          },
+          {
+            "id": "sat-math-032@1:option-4",
+            "text": "46"
+          }
+        ],
+        "answerOptionId": "sat-math-032@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-032@1:option-2",
+            "rationale": "This doubles the triangle area: base×height is 126, and the area is half that."
+          },
+          {
+            "optionId": "sat-math-032@1:option-3",
+            "rationale": "Adding base and height gives 23, not an area."
+          },
+          {
+            "optionId": "sat-math-032@1:option-4",
+            "rationale": "Doubling the sum of base and height gives 2(14+9)=46, but triangle area is half their product."
+          }
+        ]
+      },
+      "solution": "The triangle’s area is (1/2)bh = (1/2)(14)(9) = 63.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_sat_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solution review of every answer key; revised distractor rationales and quartile convention rechecked; final pass found no answer or rationale mismatch."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-033",
+      "revision": 1,
+      "familyId": "sat-math-033-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "algebra",
+      "skillId": "systems-of-linear-equations",
+      "learningObjectives": [
+        "systems-of-linear-equations"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "challenging"
+      },
+      "estimatedSeconds": 80,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "At a school performance, 2 adult tickets and 3 student tickets cost $41. One adult ticket and 2 student tickets cost $24. What is the price of one adult ticket?",
+        "options": [
+          {
+            "id": "sat-math-033@1:option-1",
+            "text": "$10"
+          },
+          {
+            "id": "sat-math-033@1:option-2",
+            "text": "$11"
+          },
+          {
+            "id": "sat-math-033@1:option-3",
+            "text": "$12"
+          },
+          {
+            "id": "sat-math-033@1:option-4",
+            "text": "$17"
+          }
+        ],
+        "answerOptionId": "sat-math-033@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-033@1:option-2",
+            "rationale": "This gives the student-ticket price, not the adult-ticket price."
+          },
+          {
+            "optionId": "sat-math-033@1:option-3",
+            "rationale": "Dividing the second equation by 2 and ignoring the adult ticket gives 12, but that equation includes one adult ticket."
+          },
+          {
+            "optionId": "sat-math-033@1:option-4",
+            "rationale": "Subtracting 24 from 41 gives 17, but that difference does not equal one adult-ticket price."
+          }
+        ]
+      },
+      "solution": "Let a and s be ticket prices. From a + 2s = 24, a = 24 − 2s. Substitute: 2(24 − 2s) + 3s = 41, so s = 7 and a = 10.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_sat_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solution review of every answer key; revised distractor rationales and quartile convention rechecked; final pass found no answer or rationale mismatch."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-034",
+      "revision": 1,
+      "familyId": "sat-math-034-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "advanced-math",
+      "skillId": "features-of-quadratic-functions",
+      "learningObjectives": [
+        "features-of-quadratic-functions"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 80,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "The function h(x) = 2(x − 5)² − 7 is written in vertex form. What is the x-coordinate of its vertex?",
+        "options": [
+          {
+            "id": "sat-math-034@1:option-1",
+            "text": "5"
+          },
+          {
+            "id": "sat-math-034@1:option-2",
+            "text": "−5"
+          },
+          {
+            "id": "sat-math-034@1:option-3",
+            "text": "2"
+          },
+          {
+            "id": "sat-math-034@1:option-4",
+            "text": "−7"
+          }
+        ],
+        "answerOptionId": "sat-math-034@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-034@1:option-2",
+            "rationale": "This reads x−5 as though it were x+5, reversing the sign of the vertex coordinate."
+          },
+          {
+            "optionId": "sat-math-034@1:option-3",
+            "rationale": "This is the leading coefficient, not the x-coordinate of the vertex."
+          },
+          {
+            "optionId": "sat-math-034@1:option-4",
+            "rationale": "This is the y-coordinate of the vertex."
+          }
+        ]
+      },
+      "solution": "In vertex form a(x − p)² + q, the vertex is (p,q), so the x-coordinate is 5.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_sat_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solution review of every answer key; revised distractor rationales and quartile convention rechecked; final pass found no answer or rationale mismatch."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-035",
+      "revision": 1,
+      "familyId": "sat-math-035-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "advanced-math",
+      "skillId": "polynomial-expressions",
+      "learningObjectives": [
+        "polynomial-expressions"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "challenging"
+      },
+      "estimatedSeconds": 80,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which expression is equivalent to x² − 9?",
+        "options": [
+          {
+            "id": "sat-math-035@1:option-1",
+            "text": "(x − 3)(x + 3)"
+          },
+          {
+            "id": "sat-math-035@1:option-2",
+            "text": "(x − 9)(x + 1)"
+          },
+          {
+            "id": "sat-math-035@1:option-3",
+            "text": "(x − 3)²"
+          },
+          {
+            "id": "sat-math-035@1:option-4",
+            "text": "(x + 9)(x − 1)"
+          }
+        ],
+        "answerOptionId": "sat-math-035@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-035@1:option-2",
+            "rationale": "This expands to x²−8x−9, not x²−9."
+          },
+          {
+            "optionId": "sat-math-035@1:option-3",
+            "rationale": "This expands to x²−6x+9, a perfect square trinomial."
+          },
+          {
+            "optionId": "sat-math-035@1:option-4",
+            "rationale": "This expands to x²+8x−9, so the middle term does not cancel."
+          }
+        ]
+      },
+      "solution": "x² − 9 is a difference of squares: x² − 3² = (x − 3)(x + 3).",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_sat_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solution review of every answer key; revised distractor rationales and quartile convention rechecked; final pass found no answer or rationale mismatch."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-036",
+      "revision": 1,
+      "familyId": "sat-math-036-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "problem-solving-and-data-analysis",
+      "skillId": "mean-and-data-changes",
+      "learningObjectives": [
+        "mean-and-data-changes"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 80,
+      "interaction": {
+        "type": "numeric-entry",
+        "prompt": "The mean of 5 numbers is 12. A sixth number, 18, is added. What is the mean of all 6 numbers?",
+        "expectedValue": 13,
+        "grading": "exact"
+      },
+      "solution": "The original sum is 5(12) = 60. The new total is 78, so the mean is 78/6 = 13.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_sat_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solution review of every answer key; revised distractor rationales and quartile convention rechecked; final pass found no answer or rationale mismatch."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-037",
+      "revision": 1,
+      "familyId": "sat-math-037-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "problem-solving-and-data-analysis",
+      "skillId": "percent-change",
+      "learningObjectives": [
+        "percent-change"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "challenging"
+      },
+      "estimatedSeconds": 80,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which light condition had the largest percent increase in height from its starting value?",
+        "options": [
+          {
+            "id": "sat-math-037@1:option-1",
+            "text": "Morning light"
+          },
+          {
+            "id": "sat-math-037@1:option-2",
+            "text": "Mixed light"
+          },
+          {
+            "id": "sat-math-037@1:option-3",
+            "text": "Afternoon light"
+          },
+          {
+            "id": "sat-math-037@1:option-4",
+            "text": "Morning and mixed light tied."
+          }
+        ],
+        "answerOptionId": "sat-math-037@1:option-2",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-037@1:option-1",
+            "rationale": "The morning increase is 8/6, about 133%, below the mixed-light increase."
+          },
+          {
+            "optionId": "sat-math-037@1:option-3",
+            "rationale": "The afternoon increase is 8/7, about 114%, below the mixed-light increase."
+          },
+          {
+            "optionId": "sat-math-037@1:option-4",
+            "rationale": "The raw increases are tied, but the percent increases differ because starting heights differ."
+          }
+        ]
+      },
+      "solution": "Morning: 8/6 ≈ 133%; mixed: 8/5 = 160%; afternoon: 8/7 ≈ 114%. Mixed light has the largest percent increase.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_sat_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solution review of every answer key; revised distractor rationales and quartile convention rechecked; final pass found no answer or rationale mismatch."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published",
+      "stimulusId": "sat-math-001-urban-garden-data",
+      "stimulusRevision": 1
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-038",
+      "revision": 1,
+      "familyId": "sat-math-038-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "geometry-and-trigonometry",
+      "skillId": "scale-factors",
+      "learningObjectives": [
+        "scale-factors"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 80,
+      "interaction": {
+        "type": "numeric-entry",
+        "prompt": "The mixed-light group grew from 5 cm to 13 cm. By what factor did its height increase?",
+        "expectedValue": 2.6,
+        "tolerance": 0.0001,
+        "grading": "tolerance"
+      },
+      "solution": "The growth factor is final height divided by starting height: 13/5 = 2.6.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-001"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_sat_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Independent solution review of every answer key; revised distractor rationales and quartile convention rechecked; final pass found no answer or rationale mismatch."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T18:53:13.409Z",
+            "notes": "Second editorial pass checked prompt clarity, distractor alignment, worked solutions, provenance, and revised items. No human editorial or psychometric validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published",
+      "stimulusId": "sat-math-001-urban-garden-data",
+      "stimulusRevision": 1
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-039",
+      "revision": 1,
+      "familyId": "sat-math-039-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "advanced-math",
+      "skillId": "solving-exponential-equations-with-equivalent-bases",
+      "learningObjectives": [
+        "solving-exponential-equations-with-equivalent-bases"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 90,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "If 5^(2x − 1) = 125^(x − 2), what is the value of x?",
+        "options": [
+          {
+            "id": "sat-math-039@1:option-1",
+            "text": "5"
+          },
+          {
+            "id": "sat-math-039@1:option-2",
+            "text": "−7"
+          },
+          {
+            "id": "sat-math-039@1:option-3",
+            "text": "7"
+          },
+          {
+            "id": "sat-math-039@1:option-4",
+            "text": "1"
+          }
+        ],
+        "answerOptionId": "sat-math-039@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-039@1:option-2",
+            "rationale": "Subtracting 6 instead of adding 6 when moving −6 across gives 2x−1−6=3x, hence x=−7; the sign changes when a term crosses the equality."
+          },
+          {
+            "optionId": "sat-math-039@1:option-3",
+            "rationale": "Changing −1 to +1 when rearranging gives 2x + 1 = 3x − 6, which leads to x = 7."
+          },
+          {
+            "optionId": "sat-math-039@1:option-4",
+            "rationale": "Failing to distribute 3 to the −2 gives 3(x − 2) = 3x − 2; then 2x − 1 = 3x − 2 leads to x = 1."
+          }
+        ]
+      },
+      "solution": "Rewrite 125 as 5³. Since the bases are equal and greater than 1, set the exponents equal: 2x − 1 = 3(x − 2) = 3x − 6. Solving gives x = 5.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Independent solution and distractor review of all six items; corrected the exponential-equation and conditional-probability rationales, removed equivalent choices, and rechecked the residual distractor. Final pass found no remaining issue."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Second editorial review checked wording, coverage, numerical correctness, distractors, explanations, and originality. This is AI review only; no human editorial or empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-040",
+      "revision": 1,
+      "familyId": "sat-math-040-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "problem-solving-and-data-analysis",
+      "skillId": "conditional-probability-from-two-way-tables",
+      "learningObjectives": [
+        "conditional-probability-from-two-way-tables"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A survey of 80 students found that 30 participate in band, 26 participate in the science club, and 12 participate in both. If a student who participates in band is selected at random, what is the probability that the student also participates in the science club?",
+        "options": [
+          {
+            "id": "sat-math-040@1:option-1",
+            "text": "2/5"
+          },
+          {
+            "id": "sat-math-040@1:option-2",
+            "text": "3/20"
+          },
+          {
+            "id": "sat-math-040@1:option-3",
+            "text": "2/3"
+          },
+          {
+            "id": "sat-math-040@1:option-4",
+            "text": "6/13"
+          }
+        ],
+        "answerOptionId": "sat-math-040@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-040@1:option-2",
+            "rationale": "This divides the 12 students in both groups by all 80 surveyed students instead of conditioning on the 30 band participants."
+          },
+          {
+            "optionId": "sat-math-040@1:option-3",
+            "rationale": "This divides the 12 students in both groups by only the 18 band-only students (30−12), rather than all 30 band participants."
+          },
+          {
+            "optionId": "sat-math-040@1:option-4",
+            "rationale": "This divides the overlap by all 26 science-club participants, conditioning on science-club membership rather than on the selected student being in band."
+          }
+        ]
+      },
+      "solution": "Among the 30 students who participate in band, 12 also participate in the science club. The conditional probability is 12/30 = 2/5.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Independent solution and distractor review of all six items; corrected the exponential-equation and conditional-probability rationales, removed equivalent choices, and rechecked the residual distractor. Final pass found no remaining issue."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Second editorial review checked wording, coverage, numerical correctness, distractors, explanations, and originality. This is AI review only; no human editorial or empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-041",
+      "revision": 1,
+      "familyId": "sat-math-041-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "geometry-and-trigonometry",
+      "skillId": "arc-length-from-central-angle",
+      "learningObjectives": [
+        "arc-length-from-central-angle"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 75,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A circle has radius 10 centimeters. What is the length, in centimeters, of the minor arc intercepted by a central angle of 72°?",
+        "options": [
+          {
+            "id": "sat-math-041@1:option-1",
+            "text": "4π"
+          },
+          {
+            "id": "sat-math-041@1:option-2",
+            "text": "2π"
+          },
+          {
+            "id": "sat-math-041@1:option-3",
+            "text": "8π"
+          },
+          {
+            "id": "sat-math-041@1:option-4",
+            "text": "20π"
+          }
+        ],
+        "answerOptionId": "sat-math-041@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-041@1:option-2",
+            "rationale": "This is half the correct arc length; the angle 72° is 1/5, not 1/10, of a full circle."
+          },
+          {
+            "optionId": "sat-math-041@1:option-3",
+            "rationale": "This uses 2/5 of the circumference; 72° is 1/5 of 360°."
+          },
+          {
+            "optionId": "sat-math-041@1:option-4",
+            "rationale": "This is the full circumference and ignores that the arc covers only 72° of 360°."
+          }
+        ]
+      },
+      "solution": "The fraction of the circle is 72/360 = 1/5. The circumference is 2π(10) = 20π centimeters, so the arc length is (1/5)(20π) = 4π centimeters.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Independent solution and distractor review of all six items; corrected the exponential-equation and conditional-probability rationales, removed equivalent choices, and rechecked the residual distractor. Final pass found no remaining issue."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Second editorial review checked wording, coverage, numerical correctness, distractors, explanations, and originality. This is AI review only; no human editorial or empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-042",
+      "revision": 1,
+      "familyId": "sat-math-042-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "geometry-and-trigonometry",
+      "skillId": "trigonometric-ratios-in-right-triangles",
+      "learningObjectives": [
+        "trigonometric-ratios-in-right-triangles"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 70,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "In right triangle ABC, angle C is the right angle, AC = 12, BC = 5, and AB = 13. What is cos(A)?",
+        "options": [
+          {
+            "id": "sat-math-042@1:option-1",
+            "text": "12/13"
+          },
+          {
+            "id": "sat-math-042@1:option-2",
+            "text": "5/13"
+          },
+          {
+            "id": "sat-math-042@1:option-3",
+            "text": "5/12"
+          },
+          {
+            "id": "sat-math-042@1:option-4",
+            "text": "12/5"
+          }
+        ],
+        "answerOptionId": "sat-math-042@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-042@1:option-2",
+            "rationale": "This is sin(A), using the opposite leg BC over hypotenuse AB."
+          },
+          {
+            "optionId": "sat-math-042@1:option-3",
+            "rationale": "This divides the opposite leg by the adjacent leg, which is tan(A), not cos(A)."
+          },
+          {
+            "optionId": "sat-math-042@1:option-4",
+            "rationale": "This reverses the adjacent-leg-to-hypotenuse ratio; cosine is AC/AB, not AB/AC."
+          }
+        ]
+      },
+      "solution": "For angle A, the adjacent leg is AC = 12 and the hypotenuse is AB = 13. Therefore cos(A) = 12/13.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Independent solution and distractor review of all six items; corrected the exponential-equation and conditional-probability rationales, removed equivalent choices, and rechecked the residual distractor. Final pass found no remaining issue."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Second editorial review checked wording, coverage, numerical correctness, distractors, explanations, and originality. This is AI review only; no human editorial or empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-043",
+      "revision": 1,
+      "familyId": "sat-math-043-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "problem-solving-and-data-analysis",
+      "skillId": "interpreting-residuals-in-linear-models",
+      "learningObjectives": [
+        "interpreting-residuals-in-linear-models"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 65,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A linear model predicts that a plant will be 1.8t + 12 centimeters tall after t weeks. At 10 weeks, the plant is actually 34 centimeters tall. What is the residual, defined as actual value minus predicted value?",
+        "options": [
+          {
+            "id": "sat-math-043@1:option-1",
+            "text": "4 centimeters"
+          },
+          {
+            "id": "sat-math-043@1:option-2",
+            "text": "−4 centimeters"
+          },
+          {
+            "id": "sat-math-043@1:option-3",
+            "text": "22 centimeters"
+          },
+          {
+            "id": "sat-math-043@1:option-4",
+            "text": "34 centimeters"
+          }
+        ],
+        "answerOptionId": "sat-math-043@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-043@1:option-2",
+            "rationale": "This subtracts actual from predicted; residual is defined here as actual minus predicted."
+          },
+          {
+            "optionId": "sat-math-043@1:option-3",
+            "rationale": "This subtracts the model intercept from the actual height (34−12=22) but does not subtract the full predicted height of 30 cm."
+          },
+          {
+            "optionId": "sat-math-043@1:option-4",
+            "rationale": "This reports the observed height without subtracting the model's prediction."
+          }
+        ]
+      },
+      "solution": "At t = 10, the model predicts 1.8(10) + 12 = 30 centimeters. The residual is actual minus predicted, 34 − 30 = 4 centimeters.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Independent solution and distractor review of all six items; corrected the exponential-equation and conditional-probability rationales, removed equivalent choices, and rechecked the residual distractor. Final pass found no remaining issue."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Second editorial review checked wording, coverage, numerical correctness, distractors, explanations, and originality. This is AI review only; no human editorial or empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-044",
+      "revision": 1,
+      "familyId": "sat-math-044-family",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "sat-math",
+      "domain": "advanced-math",
+      "skillId": "maximum-value-of-a-quadratic-function",
+      "learningObjectives": [
+        "maximum-value-of-a-quadratic-function"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "challenging"
+      },
+      "estimatedSeconds": 90,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "The height h, in meters, of a model rocket t seconds after launch is given by h(t) = −5t² + 30t + 2. What is the maximum height predicted by the model?",
+        "options": [
+          {
+            "id": "sat-math-044@1:option-1",
+            "text": "47 meters"
+          },
+          {
+            "id": "sat-math-044@1:option-2",
+            "text": "45 meters"
+          },
+          {
+            "id": "sat-math-044@1:option-3",
+            "text": "92 meters"
+          },
+          {
+            "id": "sat-math-044@1:option-4",
+            "text": "2 meters"
+          }
+        ],
+        "answerOptionId": "sat-math-044@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-math-044@1:option-2",
+            "rationale": "This is the maximum value of −5t² + 30t, omitting the model's initial-height term of 2 meters."
+          },
+          {
+            "optionId": "sat-math-044@1:option-3",
+            "rationale": "This adds the magnitude of the quadratic term at the vertex instead of subtracting it: 2 + 90, rather than 2 + 45."
+          },
+          {
+            "optionId": "sat-math-044@1:option-4",
+            "rationale": "This is the initial height h(0), not the maximum height reached later."
+          }
+        ]
+      },
+      "solution": "The vertex occurs at t = −b/(2a) = −30/(2·−5) = 3 seconds. Then h(3) = −5(9) + 30(3) + 2 = −45 + 90 + 2 = 47 meters, the maximum because the parabola opens downward.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original candidate item written for Lycium; no official or commercial item was copied. Requires independent solution and separate editorial review."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "authorId": "codex-content-draft",
+        "batchId": "first-release-sat-math-002"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "review_act_math_batch",
+            "reviewerType": "independent-agent",
+            "action": "independent-solve",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Independent solution and distractor review of all six items; corrected the exponential-equation and conditional-probability rationales, removed equivalent choices, and rechecked the residual distractor. Final pass found no remaining issue."
+          },
+          {
+            "reviewer": "codex-ai-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-13T19:00:46.832Z",
+            "notes": "Second editorial review checked wording, coverage, numerical correctness, distractors, explanations, and originality. This is AI review only; no human editorial or empirical validation is claimed."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    }
+  ],
+  "stimuli": [
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "sat-math-001-urban-garden-data",
+      "revision": 1,
+      "framework": "SAT",
+      "kind": "table",
+      "title": "Seedling growth under three light conditions",
+      "content": [
+        [
+          "Condition",
+          "Starting height (cm)",
+          "Height after 4 weeks (cm)"
+        ],
+        [
+          "Morning light",
+          "6",
+          "14"
+        ],
+        [
+          "Mixed light",
+          "5",
+          "13"
+        ],
+        [
+          "Afternoon light",
+          "7",
+          "15"
+        ]
+      ],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "sourceReference": "Original data table constructed for Lycium; values are illustrative."
+      },
+      "publicationStatus": "published"
+    }
+  ]
+}

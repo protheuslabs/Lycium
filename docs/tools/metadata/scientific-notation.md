@@ -6,7 +6,7 @@ subject: "Mathematics"
 route: /utilities/scientific-notation
 priority: standard
 review_status: cataloged-implementation-review-pending
-last_substantive_review: not-recorded
+last_substantive_review: 2026-12-13
 ---
 
 # Scientific Notation Converter
@@ -23,10 +23,19 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 
 - [Calculator.net](https://www.calculator.net/) — Study a broad, free calculator directory; compare focused task entry, explanatory assumptions, results, and related-tool navigation. Do not copy its code or descriptive text.
 
+- [Calculator.net Scientific Notation Calculator](https://www.calculator.net/scientific-notation-calculator.html) — Competitive benchmark for normalizing inputs and separating scientific and engineering outputs.
+- [Pearson Scientific Notation Calculator](https://www.pearson.com/channels/calculators/scientific-notation-calculator) — Workflow benchmark for visibly explaining normalization and exponent changes.
+
+## Open-Source Implementations
+
+Reviewed 2026-12-13.
+
+- **Reference only; local implementation retained.** [decimal.js](https://github.com/MikeMcl/decimal.js) v10.6.0: reviewed [toExponential and decimal parsing](https://github.com/MikeMcl/decimal.js/blob/v10.6.0/decimal.mjs), [normalization tests](https://github.com/MikeMcl/decimal.js/blob/v10.6.0/test/modules/toExponential.js), and [MIT license](https://github.com/MikeMcl/decimal.js/blob/v10.6.0/LICENCE.md); self-contained browser-compatible ES module with no runtime dependencies. Preserve notices if adopted. Arbitrary precision may be useful for future exact decimal arithmetic, but this converter documents Number precision and uses native formatting; no source copied.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.
-- Current implementation strengths, user-facing limitations, persistence details, and candidate code changes have not yet been individually audited; do not infer a defect from this pending status.
+- This pass reviewed the correctness and reliability gaps below; independent quality scoring and comprehensive competitive parity remain unassessed.
 
 ## Candidate first-pass improvement
 
@@ -58,3 +67,9 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Add a visual decimal-shift demonstration explaining the resulting exponent. The normalization view adapts direction and shift count to the current value, including zero and negative values; verified in desktop/mobile browser checks and inspected in the rendered route.
+
+## 2026-12-13 improvement pass
+
+Rounding near an exponent boundary could emit a coefficient of 10 and contradict the explanation; the smallest nonzero inputs could show an infinite explanation coefficient. Both now share normalized coefficient and exponent. Users can paste displayed ×10 superscript notation or caret notation; out-of-range nonzero inputs no longer silently become zero. No data leaves the browser. Next: compare copying individual output formats.
+
+- Quality dimensions: correctness and reliability; no score change.

@@ -1,0 +1,34 @@
+import { expect, test } from "@playwright/test";
+import { readFile } from "node:fs/promises";
+
+test("Financial Modeling builds, compares, saves, and exports cash scenarios", async ({ page }, testInfo) => {
+  await page.addInitScript(() => localStorage.setItem("lycium-theme-mode", "light"));
+  await page.goto("/Lycium/utilities/financial-modeling", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { name: "Financial Modeling Studio" })).toBeVisible();
+  await expect(page.locator(".financial-model-save")).toHaveText("Saved", { timeout: 20_000 });
+  await page.getByRole("spinbutton", { name: "Starting cash" }).fill("70000");
+  await page.getByRole("button", { name: "Add scenario" }).click();
+  await expect(page.locator(".financial-scenario-card")).toHaveCount(4);
+  await page.getByRole("spinbutton", { name: "Optimistic revenue multiplier" }).fill("1.4");
+  await expect(page.locator(".financial-scenario-card").nth(1)).toContainText(/\$/);
+  await expect(page.locator(".financial-table-wrap tbody tr").first().locator("td").nth(6)).toHaveText("-$4,100");
+  await expect(page.getByRole("img", { name: /Ending cash by scenario/ })).toBeVisible();
+  await expect(page.locator(".financial-model-save")).toHaveText("Saved", { timeout: 20_000 });
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export financial model" }).click();
+  const exportPath = await (await downloadPromise).path();
+  const exported = JSON.parse(await readFile(exportPath!, "utf8")) as { initialCash: number; scenarios: Array<{ name: string; revenueMultiplier: number }>; horizonMonths: number };
+  expect(exported.initialCash).toBe(70000);
+  expect(exported.horizonMonths).toBe(12);
+  expect(exported.scenarios).toHaveLength(4);
+  expect(exported.scenarios.find(scenario => scenario.name === "Optimistic")?.revenueMultiplier).toBe(1.4);
+  await page.screenshot({ path: testInfo.outputPath(`financial-model-${testInfo.project.name}.png`), fullPage: true });
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("spinbutton", { name: "Starting cash" })).toHaveValue("70000");
+  await expect(page.locator(".financial-scenario-card")).toHaveCount(4);
+  await page.locator('input[type="file"]').setInputFiles(exportPath!);
+  await expect(page.locator(".financial-model-notice")).toContainText("Imported");
+  await expect(page.locator(".financial-model-save")).toHaveText("Saved", { timeout: 20_000 });
+  const viewport = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
+  expect(viewport.width).toBeLessThanOrEqual(viewport.client);
+});
