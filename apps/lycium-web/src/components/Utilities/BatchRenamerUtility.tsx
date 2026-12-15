@@ -1,27 +1,44 @@
 "use client";
 
 import { useState } from "react";
-import { Download, Upload } from "lucide-react";
+import { Download, Upload, Archive } from "lucide-react";
+import { zipSync } from "fflate";
+import { buildRenamePlan } from "./batchRenamerModel";
 import "./studentUtilities.css";
+import "./dataTransformUtilities.css";
 
 export function BatchRenamerUtility() {
   const [files, setFiles] = useState<File[]>([]);
   const [prefix, setPrefix] = useState("study-");
   const [find, setFind] = useState(" ");
   const [replaceWith, setReplaceWith] = useState("-");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
-  const renamed = files.map((f, idx) => {
-    const ext = f.name.includes(".") ? f.name.slice(f.name.lastIndexOf(".")) : "";
-    const base = f.name.includes(".") ? f.name.slice(0, f.name.lastIndexOf(".")) : f.name;
-    const nextBase = `${prefix}${find ? base.split(find).join(replaceWith) : base}-${idx + 1}`;
-    return { file: f, nextName: `${nextBase}${ext}` };
-  });
+  let renamed: ReturnType<typeof buildRenamePlan> = [];
+  let planError = "";
+  try { renamed = buildRenamePlan(files.map(file => file.name), prefix, find, replaceWith); } catch (cause) { planError = cause instanceof Error ? cause.message : "Check rename rules."; }
+  const visibleError = error || planError;
+
+  const downloadZip = async () => {
+    setError(""); setBusy(true);
+    try {
+      const totalBytes = files.reduce((sum, file) => sum + file.size, 0);
+      if (totalBytes > 64 * 1024 * 1024) throw new Error("Keep the combined file size under 64 MiB for browser ZIP export.");
+      if (visibleError) throw new Error(visibleError);
+      const entries: Record<string, Uint8Array> = {};
+      for (let index = 0; index < files.length; index += 1) entries[renamed[index]!.nextName] = new Uint8Array(await files[index]!.arrayBuffer());
+      const blob = new Blob([zipSync(entries)], { type: "application/zip" });
+      const url = URL.createObjectURL(blob); const anchor = document.createElement("a"); anchor.href = url; anchor.download = "renamed-files.zip"; anchor.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not create the archive."); }
+    finally { setBusy(false); }
+  };
 
   return (
-    <div className="utility-chemistry">
+    <div className="utility-chemistry batch-renamer-workspace">
       <label className="utility-chem-action" style={{ display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
         <Upload size={15} /> Select files
-        <input type="file" multiple hidden onChange={(e) => setFiles(Array.from(e.target.files ?? []))} />
+        <input type="file" multiple hidden aria-label="Select files to rename" onChange={(e) => { setFiles(Array.from(e.target.files ?? [])); setError(""); }} />
       </label>
 
       <div className="utility-subgrid">
@@ -30,21 +47,23 @@ export function BatchRenamerUtility() {
         <label className="utility-chem-field"><span>Replace with</span><input value={replaceWith} onChange={(e) => setReplaceWith(e.target.value)} /></label>
       </div>
 
-      {renamed.length > 0 && (
+      {files.length > 0 && <div className="batch-renamer-summary"><strong>{files.length} files selected</strong><button type="button" className="utility-primary-button" disabled={busy || !!visibleError} onClick={() => void downloadZip()}><Archive size={14}/>{busy ? "Creating ZIP…" : "Download renamed ZIP"}</button></div>}
+      {visibleError && <p role="alert">{visibleError}</p>}
+      {renamed.length > 0 && !visibleError && (
         <div className="utility-list-card">
           {renamed.map((r, i) => (
             <div key={i} className="utility-list-row">
-              <span style={{ flex: 1, fontSize: "0.8rem" }}>{r.file.name} → <strong>{r.nextName}</strong></span>
+              <span style={{ flex: 1, fontSize: "0.8rem" }}><span className="batch-old-name">{r.originalName}</span> → <strong>{r.nextName}</strong></span>
               <button
                 type="button"
                 className="utility-chip"
                 onClick={() => {
-                  const url = URL.createObjectURL(r.file);
+                  const url = URL.createObjectURL(files[i]!);
                   const a = document.createElement("a");
                   a.href = url;
                   a.download = r.nextName;
                   a.click();
-                  URL.revokeObjectURL(url);
+                  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
                 }}
               >
                 <Download size={12} /> Save
