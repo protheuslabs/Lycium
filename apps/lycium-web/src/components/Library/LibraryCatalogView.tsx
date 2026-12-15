@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Bookmark, BookOpen, ExternalLink, Heart, Info, LayoutGrid, List, Search, Trash2 } from "lucide-react";
 import type { LibraryContentNode, LibraryEdition, LibraryPublication } from "@lycium/contracts";
 import type { LibrarySearchHit } from "@lycium/data-access";
 import { libraryAssetUrl } from "./libraryRepository";
+import { hasNormalizedContent, resolveEditionDocumentSource } from "./documentSourceResolver";
 import { SearchSnippet } from "./LibraryWorkspaceContent";
 import type { SavedLibraryPosition } from "./libraryReadingProgress";
 import { listEditionBookmarks, type LibraryBookmark } from "./libraryBookmarks";
@@ -72,12 +73,28 @@ export function LibraryCatalogView({
   onOpenBookmark: (book: LibraryPublication, edition: LibraryEdition, bookmark: LibraryBookmark) => void;
 }) {
   const [activeTab, setActiveTab] = useState<CatalogTab>("discover");
+  useEffect(() => {
+    const requestedTab = new URLSearchParams(window.location.search).get("tab");
+    if (requestedTab === "my-library" || requestedTab === "bookmarks") setActiveTab(requestedTab);
+  }, []);
   const [viewMode, setViewMode] = useState<CatalogViewMode>("grid");
   const [sortBy, setSortBy] = useState<CatalogSort>("title");
   const [infoPublication, setInfoPublication] = useState<LibraryPublication | null>(null);
 
   const normalizedQuery = query.trim().toLowerCase();
   const subjects = ["All subjects", ...new Set(publications.flatMap((item) => item.subjects))];
+  const subjectGroups = useMemo(() => {
+    const groups = new Map<string, Array<{ value: string; label: string }>>();
+    for (const subject of subjects.slice(1)) {
+      const separator = subject.indexOf(" - ");
+      const group = separator > 0 ? subject.slice(0, separator) : "Other subjects";
+      const label = separator > 0 ? subject.slice(separator + 3) : subject;
+      groups.set(group, [...(groups.get(group) ?? []), { value: subject, label }]);
+    }
+    return [...groups.entries()]
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([group, options]) => [group, options.sort((left, right) => left.label.localeCompare(right.label))] as const);
+  }, [publications]);
   const searchPublicationIds = new Set(searchHits.map((hit) => hit.publication.id));
 
   const recentOrder = useMemo(() => {
@@ -85,6 +102,7 @@ export function LibraryCatalogView({
     readingHistory.forEach((item, index) => map.set(item.publication.id, index));
     return map;
   }, [readingHistory]);
+  const myLibraryCount = new Set([...favoriteIds, ...readingHistory.map((item) => item.publication.id)]).size;
 
   const filteredPublications = useMemo(() => {
     const base = publications.filter((item) => {
@@ -130,14 +148,14 @@ export function LibraryCatalogView({
           <div>
             <span className="library-eyebrow">LYCIUM LIBRARY</span>
             <h1>Library</h1>
-            <p>Read trusted, locally stored textbooks and learning resources.</p>
+            <p>Discover open textbooks and learning resources, with clear links to their original sources.</p>
           </div>
           <nav className="library-catalog-tabs" aria-label="Library sections">
             <button type="button" aria-pressed={activeTab === "discover"} onClick={() => setActiveTab("discover")}>
               Discover
             </button>
             <button type="button" aria-pressed={activeTab === "my-library"} onClick={() => setActiveTab("my-library")}>
-              My Library ({favoriteIds.length})
+              My Library ({myLibraryCount})
             </button>
             <button type="button" aria-pressed={activeTab === "bookmarks"} onClick={() => setActiveTab("bookmarks")}>
               Bookmarks
@@ -158,17 +176,17 @@ export function LibraryCatalogView({
 
         {activeTab !== "bookmarks" && (
           <div className="library-catalog-controls">
-            <div className="library-subject-filters" aria-label="Filter by subject">
-              {subjects.map((subject) => (
-                <button
-                  key={subject}
-                  aria-pressed={selectedSubject === subject}
-                  onClick={() => onSelectSubject(subject)}
-                >
-                  {subject}
-                </button>
-              ))}
-            </div>
+            <label className="library-subject-select">
+              <span>Subject</span>
+              <select aria-label="Filter by subject" value={selectedSubject} onChange={(event) => onSelectSubject(event.target.value)}>
+                <option value="All subjects">All subjects</option>
+                {subjectGroups.map(([group, options]) => (
+                  <optgroup key={group} label={group}>
+                    {options.map((subject) => <option key={subject.value} value={subject.value}>{subject.label}</option>)}
+                  </optgroup>
+                ))}
+              </select>
+            </label>
             <div className="library-view-controls">
               <label className="library-sort-select">
                 <span className="sr-only">Sort books</span>
@@ -390,6 +408,13 @@ export function LibraryCatalogView({
                   const cover = book.coverAssetId ? bookEdition.assets.find((asset) => asset.id === book.coverAssetId) : undefined;
                   const authorLine = book.authors.length > 2 ? `${book.authors.slice(0, 2).join(", ")} et al.` : book.authors.join(", ");
                   const subject = book.subjects[0] ?? "Lycium Library";
+                  const documentSource = resolveEditionDocumentSource(bookEdition);
+                  const canReadInLycium = hasNormalizedContent(bookEdition) || Boolean(documentSource && documentSource.kind !== "federated");
+                  const availability = canReadInLycium
+                    ? "Read in Lycium"
+                    : documentSource?.kind === "federated"
+                      ? "Read at source"
+                      : "Details only";
                   const coverTone = /chemistry/i.test(subject)
                     ? "tone-chemistry"
                     : /education|library science/i.test(subject)
@@ -397,14 +422,13 @@ export function LibraryCatalogView({
                       : /mathematics/i.test(subject)
                         ? "tone-mathematics"
                         : "tone-reference";
-                  const publicationFormat = bookEdition.originalDocumentPath ? "Original PDF" : "Structured digital edition";
                   const isFav = favoriteIds.includes(book.id);
                   return (
                     <article className="library-book-card" key={book.id}>
                       <button
                         className="library-book-open"
                         onClick={() => onOpenPublication(book, bookEdition, startNode)}
-                        aria-label={`Open ${book.title}, by ${authorLine || "author not listed"} · ${publicationFormat}`}
+                        aria-label={`${availability}: ${book.title}, by ${authorLine || "author not listed"}`}
                       >
                         <div className="library-book-model">
                           <span className="library-book-pages" aria-hidden="true" />
@@ -414,11 +438,6 @@ export function LibraryCatalogView({
                             ) : (
                               <>
                                 <span className="library-cover-subject">{subject}</span>
-                                <span className="library-cover-rings" aria-hidden="true">
-                                  <i />
-                                  <i />
-                                  <i />
-                                </span>
                                 <strong className="library-cover-title">{book.title}</strong>
                                 <small>{book.publisher}</small>
                               </>
@@ -431,7 +450,7 @@ export function LibraryCatalogView({
                         </div>
                       </button>
                       <div className="library-book-card-actions">
-                        <span className="library-book-format-label">{bookEdition.originalDocumentPath ? "PDF" : "Digital"}</span>
+                        <span className="library-book-format-label">{availability}</span>
                         <div className="library-book-card-btns">
                           <button
                             type="button"
@@ -467,7 +486,7 @@ export function LibraryCatalogView({
         )}
 
         <footer className="library-catalog-footer">
-          <span>Text and search indexes are stored and served by Lycium. Source links are retained for attribution and provenance.</span>
+          <span>Reading availability varies by edition. Check each title for its source, formats, and license.</span>
           <a href="https://creativecommons.org/licenses/" target="_blank" rel="noreferrer">
             About open licenses <ExternalLink size={13} />
           </a>

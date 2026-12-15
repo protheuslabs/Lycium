@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Minus, Plus } from "lucide-react";
+import { registerPdfThumbnailSource, unregisterPdfThumbnailSource } from "./libraryPdfThumbnails";
 
 type PdfDocument = import("pdfjs-dist").PDFDocumentProxy;
 type PdfLoadingTask = import("pdfjs-dist").PDFDocumentLoadingTask;
@@ -62,6 +63,7 @@ export default function LibraryPdfViewer({ source, pageNumber, onPageChange, lab
   useEffect(() => {
     let live = true;
     let loadingTask: PdfLoadingTask | null = null;
+    let loadedDocument: PdfDocument | null = null;
     setBusy(true);
     setError("");
     setDocument(null);
@@ -71,12 +73,18 @@ export default function LibraryPdfViewer({ source, pageNumber, onPageChange, lab
       loadingTask = pdfjs.getDocument({ url: source, rangeChunkSize: 65536, disableAutoFetch: true, disableStream: true, disableRange });
       return loadingTask.promise.then(pdf => {
         if (!live) return;
+        loadedDocument = pdf;
+        registerPdfThumbnailSource(source, pdf);
         setDocument(pdf);
         setPageCount(pdf.numPages);
         setBusy(false);
       });
     }).catch(reason => { if (live) { setError(reason instanceof Error ? reason.message : "The original PDF could not be opened."); setBusy(false); } });
-    return () => { live = false; void loadingTask?.destroy(); };
+    return () => {
+      live = false;
+      if (loadedDocument) unregisterPdfThumbnailSource(source, loadedDocument);
+      void loadingTask?.destroy();
+    };
   }, [disableRange, source]);
 
   const goToPage = useCallback((requestedPage: number) => {

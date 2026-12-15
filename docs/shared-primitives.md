@@ -47,6 +47,14 @@ Substantial shared primitives must remain:
 - **Tests:** `apps/lycium-web/e2e/library-workspace.spec.ts`
 - **Known limits:** Does not modify, merge, split, or save PDFs. Preserve original Library PDFs as immutable reference artifacts.
 
+### `SVC-06C` — Reused PDF Page Thumbnails
+- **Location:** `apps/lycium-web/src/components/Library/libraryPdfThumbnails.ts`
+- **API:** Register/unregister the Reader's already-loaded PDF.js document by source URL; lazily render requested page thumbnails and reuse bounded cached results.
+- **Consumers:** Library Reader page-thumbnail navigation
+- **Dependencies:** Existing `pdfjs-dist` document from `LibraryPdfViewer`; no second document fetch or additional PDF runtime.
+- **Tests:** Verify through the Library Reader browser acceptance flow, including page navigation and document cleanup.
+- **Known limits:** Thumbnails are an in-session navigation aid, not durable cover assets. Cover acquisition remains a separate, rights-sensitive catalog workflow. Federated sources without an active PDF.js document do not expose this local thumbnail view.
+
 ### `SVC-06B` — Client-Side PDF Mutation Primitive (`pdf-lib`)
 - **Location:** `apps/lycium-web/src/runtime/pdfMutation.ts`
 - **API:** `inspectPdfFile`, `mergePdfDocuments`, `splitPdfDocument`, `transformPdfPages`, `PdfInspectionError`

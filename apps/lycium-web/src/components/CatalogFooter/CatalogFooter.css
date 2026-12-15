@@ -3,7 +3,7 @@
   width: 100%;
   max-width: var(--lycium-content-max);
   margin-inline: auto;
-  padding: clamp(1.75rem, 4vw, 3rem) calc(var(--lycium-page-gutter) * .75) .75rem;
+  padding: clamp(1.75rem, 4vw, 3rem) var(--lycium-footer-gutter) .75rem;
 }
 
 .catalog-footer-main {

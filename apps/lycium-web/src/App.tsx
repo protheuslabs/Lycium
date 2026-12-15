@@ -16,6 +16,7 @@ import CourseOverview from "./components/LearnerPages/CourseOverview";
 import CourseLoadState from "./components/LearnerPages/CourseLoadState";
 import ToolsPage from "./components/Tools/ToolsPage";
 import LibraryWorkspace from "./components/Library/LibraryWorkspace";
+import LibraryDiscoverHome from "./components/Library/LibraryDiscoverHome";
 import AcademicDirectory from "./components/AcademicDirectory/AcademicDirectory";
 import { localCourses } from "./courseData/localCourses";
 import { localPrograms,programBenchmarks } from "./courseData/programs";
@@ -392,7 +393,11 @@ function App({ initialPath }: AppProps = {}) {
       {viewRoute.kind === "tools" ? (
         <ToolsPage />
       ) : viewRoute.kind === "library" ? (
-        <LibraryWorkspace />
+        currentPath.split("?", 1)[0].replace(/\/$/, "").endsWith("/library") && !currentPath.includes("view=catalog") ? (
+          <LibraryDiscoverHome />
+        ) : (
+          <LibraryWorkspace />
+        )
       ) : viewRoute.kind === "directory" ? (
         <AcademicDirectory />
       ) : viewRoute.kind === "practice" || viewRoute.kind === "assessments" ? (

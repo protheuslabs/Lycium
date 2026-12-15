@@ -144,7 +144,7 @@ export default function ExamPrepLibrary() {
       <div className="exam-prep-session-toolbar"><button type="button" onClick={() => { setWritingMode(false); setWritingSaved(false); }}><ArrowLeft size={16}/> Assessment Library</button><span>ACT Writing · Optional · Untimed</span></div>
       <h3>Essay practice</h3><p className="exam-prep-session-description">Draft your response, then use the rubric to review it. Lycium does not assign an automated essay score.</p>
       <article className="exam-prep-question"><strong>Prompt</strong><p className="exam-prep-prompt">{writingPrompt}</p><label className="exam-prep-numeric"><span>Your essay</span><textarea rows={14} disabled={writingSaved} value={writing} onChange={event => setWriting(event.target.value)} placeholder="Develop your position with reasons and examples…"/></label>{!writingSaved ? <button className="exam-prep-submit" type="button" disabled={!writing.trim()} onClick={() => { localStorage.setItem(currentWritingKey, JSON.stringify({ response: writing, submitted: true, submittedAt: new Date().toISOString() })); setWritingSaved(true); }}>Save essay and review rubric</button> : <div className="exam-prep-explanation"><strong>Self-review rubric</strong><ul>{writingRubric.map(item => <li key={item}>{item}</li>)}</ul><p>This rubric is for practice reflection; it is not an ACT score or a validated prediction.</p></div>}</article>
-    </div> : <div className="exam-prep-session">
+    </div> : active ? <div className="exam-prep-session">
       <div className="exam-prep-session-toolbar"><button type="button" onClick={close}><ArrowLeft size={16}/> Assessment Library</button><span>{active.form.title} · Untimed sampler</span></div>
       <h3>{active.form.title}</h3><p className="exam-prep-session-description">Four original questions · Save and return on this device · No official score conversion</p>
       {active.form.questions.map((question, index) => {
@@ -160,6 +160,6 @@ export default function ExamPrepLibrary() {
       {!active.submittedAt ? <button className="exam-prep-submit" type="button" disabled={saving} onClick={() => void submit()}>{saving ? "Saving result…" : "Submit sampler"}</button> : <div className="exam-prep-summary"><h4>Practice result: {correctCount} of {result.length}</h4><p>Raw accuracy: {Math.round(correctCount / result.length * 100)}%. This is not an official or calibrated exam score.</p><p role="status">{active.form.notice}</p><div><button type="button" onClick={() => start(active.form.framework, active.form.section)}><RotateCcw size={16}/> Try this section again</button><button type="button" onClick={close}>Back to library <ArrowRight size={16}/></button></div></div>}
       {!active.submittedAt && <p className="exam-prep-fresh-notice">{active.form.notice}</p>}
       <p className="exam-prep-feedback" role="status">{message}</p>
-    </div>}
+    </div> : null}
   </section>;
 }

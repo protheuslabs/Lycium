@@ -6,6 +6,7 @@ import type { LibraryContentNode,LibraryEdition,LibraryPublication } from "@lyci
 import type { LibrarySearchHit } from "@lycium/data-access";
 import LibraryPdfViewer from "./LibraryPdfViewer";
 import { libraryAssetUrl,libraryRepository } from "./libraryRepository";
+import { loadLibraryCatalogManifest } from "./libraryCatalogManifest";
 import { browserPathForRoute } from "../../utils/courseRouting";
 import "./library.css";
 import { ContentBlock,SearchSnippet } from "./LibraryWorkspaceContent";
@@ -144,16 +145,31 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
     }
     initialSearchParamsRef.current = params;
     let live = true;
-    libraryRepository.listPublications().then(async items => {
-      if (!live) return;
-      setPublications(items);
-      const loadedEditions = await libraryRepository.listEditionsForPublications(items.map(item => item.id));
-      if (!live) return;
-      setCatalogEditions(loadedEditions);
-      const requested = embedConfig?.publicationId ?? params.get("book");
-      setPublicationId(items.some(item => item.id === requested) ? requested! : items[0]?.id ?? "");
-      setLoading(false);
-    }).catch(error => { if (live) { setLoadError(error instanceof Error ? error.message : "Library catalog could not be loaded."); setLoading(false); } });
+    const loadCatalog = async () => {
+      try {
+        let items: LibraryPublication[];
+        let loadedEditions: Record<string, LibraryEdition[]>;
+        try {
+          items = await libraryRepository.listPublications();
+          loadedEditions = await libraryRepository.listEditionsForPublications(items.map(item => item.id));
+        } catch {
+          const manifest = await loadLibraryCatalogManifest();
+          items = manifest.publications;
+          loadedEditions = manifest.editionsByPublication;
+        }
+        if (!live) return;
+        setPublications(items);
+        setCatalogEditions(loadedEditions);
+        const requested = embedConfig?.publicationId ?? params.get("book");
+        setPublicationId(items.some(item => item.id === requested) ? requested! : items[0]?.id ?? "");
+        setLoadError("");
+      } catch (error) {
+        if (live) setLoadError(error instanceof Error ? error.message : "Library catalog could not be loaded.");
+      } finally {
+        if (live) setLoading(false);
+      }
+    };
+    void loadCatalog();
     return () => { live = false; };
   }, [embedConfig]);
 
@@ -248,7 +264,7 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
         if (sectionId !== requested) setSectionId(requested);
         if (requestedMode === "normalized") {
           setReadingMode("normalized");
-        } else if (edition?.originalDocumentPath && (requestedMode === "original" || Number.isFinite(requestedPage) && requestedPage > 0 || !requestedMode)) {
+        } else if (edition && resolveEditionDocumentSource(edition) && (requestedMode === "original" || Number.isFinite(requestedPage) && requestedPage > 0 || !requestedMode)) {
           setReadingMode("original");
           setPdfPageNumber(Number.isFinite(requestedPage) && requestedPage > 0 ? Math.floor(requestedPage) : requestedNode?.sourcePage ?? 1);
         }
@@ -633,7 +649,8 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
             onToggleExpand={(chapterId) => setExpanded(items => items.includes(chapterId) ? items.filter(item => item !== chapterId) : [...items, chapterId])}
             sectionId={sectionId}
             onOpenNode={openNode}
-            hasOriginalPdf={Boolean(edition.originalDocumentPath)}
+            hasOriginalPdf={Boolean(edition.originalDocumentPath && resolveEditionDocumentSource(edition)?.kind !== "federated")}
+            originalPdfSource={resolveEditionDocumentSource(edition)?.url}
             totalPages={edition.importReport.sourcePageCount ?? 1}
             currentPage={pdfPageNumber}
             onSelectPage={handlePdfPageChange}
@@ -665,7 +682,7 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
             }
           />
         )}
-        {sectionLoading && sectionId !== "__original_pdf__" ? <article className="library-reading-pane library-reading-skeleton" aria-label="Loading reading section"><Skeleton height=".8rem" width="22%"/><Skeleton height="2rem" width="70%"/><SkeletonText lines={7}/><SkeletonImage ratio="16 / 8"/><span className="sr-only" role="status">Loading section</span></article> : readingMode === "original" && resolveEditionDocumentSource(edition)?.kind === "federated" ? <article className="library-reading-pane library-federated-document"><div className="library-content-column"><div className="library-reading-kicker">EXTERNAL DOCUMENT · {publication.subjects.join(" / ")}</div><h1>{publication.title}</h1><p className="library-reader-meta">This edition is hosted by {resolveEditionDocumentSource(edition)?.provider}. The provider does not permit embedded reading, so the document opens directly at its source.</p><a className="library-source-page-link" href={resolveEditionDocumentSource(edition)!.url} target="_blank" rel="noreferrer">Open PDF at source <ExternalLink size={15}/></a><div className="library-attribution"><span>Source and license</span><p>{publication.license.attribution}</p><a href={publication.license.url} target="_blank" rel="noreferrer">{publication.license.name}</a><p><a href={edition.sourceUrl} target="_blank" rel="noreferrer">Open the publisher record <ExternalLink size={14}/></a></p></div></div></article> : readingMode === "original" && resolveEditionDocumentSource(edition) ? <LibraryPdfViewer key={edition.id} source={resolveEditionDocumentSource(edition)!.url} pageNumber={pdfPageNumber} onPageChange={handlePdfPageChange} startPage={embedConfig?.mode === "excerpt" ? embedConfig.startPdfPage : undefined} endPage={embedConfig?.mode === "excerpt" ? embedConfig.endPdfPage : undefined} preferenceKey={`lycium-library-pdf-view:v1:${publication.id}:${edition.id}`} label={publication.title} disableRange={resolveEditionDocumentSource(edition)?.disableRange}/> : continuousSectionExcerpt ? <article ref={readingPaneRef} className="library-reading-pane library-assigned-excerpt" onScroll={updateActiveExcerptSection} style={{ "--library-reading-scale": readingPrefs.fontScale, "--library-reading-line-height": readingPrefs.lineHeight, "--library-reading-max-width": columnWidthMaxCh(readingPrefs.columnWidth) } as React.CSSProperties}>
+        {sectionLoading && sectionId !== "__original_pdf__" ? <article className="library-reading-pane library-reading-skeleton" aria-label="Loading reading section"><Skeleton height=".8rem" width="22%"/><Skeleton height="2rem" width="70%"/><SkeletonText lines={7}/><SkeletonImage ratio="16 / 8"/><span className="sr-only" role="status">Loading section</span></article> : readingMode === "original" && resolveEditionDocumentSource(edition)?.kind === "federated" ? <article className="library-reading-pane library-federated-document"><div className="library-content-column"><div className="library-reading-kicker">EXTERNAL DOCUMENT · {publication.subjects.join(" / ")}</div><h1>{publication.title}</h1><p className="library-reader-meta">This edition is hosted by {resolveEditionDocumentSource(edition)?.provider}. The provider does not permit embedded reading, so the document opens directly at its source.</p><a className="library-source-page-link" href={`${resolveEditionDocumentSource(edition)!.url.split("#", 1)[0]}#page=${pdfPageNumber}`} target="_blank" rel="noreferrer">Open PDF at page {pdfPageNumber} <ExternalLink size={15}/></a><div className="library-attribution"><span>Source and license</span><p>{publication.license.attribution}</p><a href={publication.license.url} target="_blank" rel="noreferrer">{publication.license.name}</a><p><a href={edition.sourceUrl} target="_blank" rel="noreferrer">Open the publisher record <ExternalLink size={14}/></a></p></div></div></article> : readingMode === "original" && resolveEditionDocumentSource(edition) ? <LibraryPdfViewer key={edition.id} source={resolveEditionDocumentSource(edition)!.url} pageNumber={pdfPageNumber} onPageChange={handlePdfPageChange} startPage={embedConfig?.mode === "excerpt" ? embedConfig.startPdfPage : undefined} endPage={embedConfig?.mode === "excerpt" ? embedConfig.endPdfPage : undefined} preferenceKey={`lycium-library-pdf-view:v1:${publication.id}:${edition.id}`} label={publication.title} disableRange={resolveEditionDocumentSource(edition)?.disableRange}/> : continuousSectionExcerpt ? <article ref={readingPaneRef} className="library-reading-pane library-assigned-excerpt" onScroll={updateActiveExcerptSection} style={{ "--library-reading-scale": readingPrefs.fontScale, "--library-reading-line-height": readingPrefs.lineHeight, "--library-reading-max-width": columnWidthMaxCh(readingPrefs.columnWidth) } as React.CSSProperties}>
           <div className="library-content-column">
             {boundedReadingNodes.map(node => {
               const content = sectionContents[node.id];

@@ -31,6 +31,7 @@ export function LibraryBookInfoModal({
   const coverUrl = coverAsset ? libraryAssetUrl(coverAsset.path) : "";
   const pageCount = activeEdition?.importReport.sourcePageCount;
   const resolvedDoc = activeEdition ? resolveEditionDocumentSource(activeEdition) : null;
+  const canReadInLycium = activeEdition && (hasNormalizedContent(activeEdition) || Boolean(resolvedDoc && resolvedDoc.kind !== "federated"));
   const formats = [
     ...(activeEdition && hasNormalizedContent(activeEdition) ? ["Normalized Text"] : []),
     ...(resolvedDoc ? [resolvedDoc.kind === "federated" ? "Read at source" : resolvedDoc.kind === "external_http" ? "External PDF" : "Original PDF"] : []),
@@ -127,7 +128,7 @@ export function LibraryBookInfoModal({
             <p className="library-modal-attribution">{publication.license.attribution}</p>
 
             <div className="library-modal-actions">
-              {activeEdition && (
+              {activeEdition && (resolvedDoc || hasNormalizedContent(activeEdition)) && (
                 <button
                   type="button"
                   className="library-primary-btn"
@@ -136,7 +137,8 @@ export function LibraryBookInfoModal({
                     onClose();
                   }}
                 >
-                  <BookOpen size={15} /> {hasReadingProgress ? "Continue Reading" : "Read"}
+                  {canReadInLycium ? <BookOpen size={15} /> : <ExternalLink size={15} />}
+                  {canReadInLycium ? (hasReadingProgress ? "Continue Reading" : "Read in Lycium") : "Read at source"}
                 </button>
               )}
               <button
@@ -148,6 +150,12 @@ export function LibraryBookInfoModal({
                 <Heart size={15} fill={isFavorite ? "currentColor" : "none"} />
                 {isFavorite ? "Saved in My Library" : "Save to My Library"}
               </button>
+              <a
+                className="library-secondary-btn library-detail-page-link"
+                href={`${(process.env.NEXT_PUBLIC_LYCIUM_BASE_PATH ?? "/Lycium").replace(/\/$/, "")}/library/publication?publication=${encodeURIComponent(publication.id)}`}
+              >
+                Full publication details
+              </a>
             </div>
           </div>
         </div>

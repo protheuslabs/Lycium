@@ -1,0 +1,42 @@
+.library-book-cover.is-fallback,
+.library-book-cover.tone-chemistry,
+.library-book-cover.tone-education,
+.library-book-cover.tone-library-science,
+.library-book-cover.tone-mathematics,
+.library-book-cover.tone-reference,
+.library-discover-cover.is-typographic {
+  background: #f2efe8;
+  border: 1px solid #d8d3c9;
+  color: #25313b;
+}
+
+.library-book-cover.is-fallback::before {
+  border-right-color: #d1ccc2;
+  background: linear-gradient(90deg, rgb(20 30 38 / 10%), rgb(255 255 255 / 55%) 45%, rgb(20 30 38 / 4%));
+}
+
+.library-cover-subject,
+.library-book-cover.is-fallback > small,
+.library-discover-cover.is-typographic > small,
+.library-discover-cover.is-typographic > span,
+.library-book-cover.is-fallback .library-cover-title,
+.library-discover-cover.is-typographic > strong,
+.library-book-cover.is-fallback > strong {
+  color: #354756;
+}
+
+.library-book-cover.is-fallback .library-cover-title,
+.library-book-cover.is-fallback > strong,
+.library-discover-cover.is-typographic > strong {
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.16;
+}
+
+.library-book-cover.is-fallback .library-cover-subject {
+  color: #354756;
+}
+
+.library-cover-rings {
+  display: none;
+}

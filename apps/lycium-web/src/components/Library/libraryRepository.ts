@@ -25,12 +25,12 @@ const asJson = async <T,>(response: Response, resource: string): Promise<T> => {
   return response.json() as Promise<T>;
 };
 
-export function createStaticLibraryRepository(fetcher: Fetcher = fetch): LibraryRepository {
+export function createStaticLibraryRepository(fetcher: Fetcher = fetch, manifestFile = "manifest.json"): LibraryRepository {
   let manifestPromise: Promise<Manifest> | null = null;
   const searchPromises = new Map<string, Promise<SearchIndex>>();
   const sectionPromises = new Map<string, Promise<SectionShard>>();
   const editionPromises = new Map<string, Promise<LibraryEdition>>();
-  const getManifest = () => manifestPromise ??= fetcher(`${dataRoot}/manifest.json`).then(response => asJson<Manifest>(response, "catalog manifest"));
+  const getManifest = () => manifestPromise ??= fetcher(`${dataRoot}/${manifestFile}`).then(response => asJson<Manifest>(response, "catalog manifest"));
   const getEdition = async (editionId: string): Promise<LibraryEdition | null> => {
     const manifest = await getManifest();
     const record = manifest.editions.find(item => item.id === editionId);
@@ -168,9 +168,10 @@ export function createStaticLibraryRepository(fetcher: Fetcher = fetch): Library
 const librarySource = process.env.NEXT_PUBLIC_LYCIUM_LIBRARY_SOURCE ?? "static";
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const supabasePublishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
+const libraryCatalogPreview = process.env.NEXT_PUBLIC_LYCIUM_LIBRARY_PREVIEW === "true";
 export const libraryRepository: LibraryRepository = librarySource === "supabase"
   ? createSupabaseLibraryRepository({ url: supabaseUrl, publishableKey: supabasePublishableKey })
-  : createStaticLibraryRepository();
+  : createStaticLibraryRepository(fetch, libraryCatalogPreview ? "catalog-preview.json" : "manifest.json");
 
 if (librarySource !== "static" && librarySource !== "supabase") throw new Error(`Unsupported Library data source: ${librarySource}`);
 
