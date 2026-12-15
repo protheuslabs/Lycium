@@ -1,0 +1,77 @@
+import { describe, expect, it, vi } from "vitest";
+import { compileSandboxProject, mapCompiledSourceLocation } from "./codePlaygroundCompiler";
+import { buildSandboxedSrcDoc, type SandboxProject } from "./codePlaygroundHelpers";
+
+vi.mock("esbuild-wasm", async () => {
+  const esbuild = await import("esbuild");
+  return { ...esbuild, initialize: async () => undefined };
+});
+
+const project: SandboxProject = {
+  id: "multi-file",
+  name: "Multi-file fixture",
+  packages: ["react@19.2.0", "react-dom@19.2.0"],
+  entryFile: "src/main.tsx",
+  files: [
+    { id: "html", name: "index.html", lang: "html", content: "<div id='root'></div>" },
+    { id: "entry", name: "src/main.tsx", lang: "js", content: "import { createRoot } from 'react-dom/client'; import { App } from './components/App'; import './styles.css'; createRoot(document.getElementById('root')!).render(<App />);" },
+    { id: "component", name: "src/components/App.tsx", lang: "js", content: "import message from '../message.json'; import icon from '../icon.svg'; export function App() { return <main><img src={icon}/><h1>{message.title}</h1></main>; }" },
+    { id: "utility", name: "src/message.json", lang: "js", content: "{\"title\":\"Bundled\"}" },
+    { id: "css", name: "src/styles.css", lang: "css", content: "main { color: rebeccapurple }" },
+    { id: "svg", name: "src/icon.svg", lang: "js", content: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1 1\"><circle cx=\".5\" cy=\".5\" r=\".5\"/></svg>" },
+  ],
+};
+
+describe("Code Studio browser project bundler", () => {
+  it("bundles nested TSX imports, JSON, CSS, and static assets while keeping browser packages external", async () => {
+    const compiled = await compileSandboxProject(project);
+    const entry = compiled.files.find((file) => file.id === "entry");
+    const styles = compiled.files.find((file) => file.lang === "css");
+    expect(entry?.content).toContain("Bundled");
+    expect(entry?.content).toContain("data:image/svg+xml");
+    expect(entry?.content).toContain('from "react-dom/client"');
+    expect(styles?.content).toContain("rebeccapurple");
+    const preview = buildSandboxedSrcDoc(compiled, "session");
+    expect(preview.srcDoc).toContain('"react-dom"');
+    expect(preview.srcDoc).toContain("rebeccapurple");
+    expect(preview.srcDoc).toContain('"react-dom":"https://esm.sh/react-dom@19.2.0"');
+    expect(preview.srcDoc).toContain("Bundled");
+    expect(preview.blobUrls).toEqual([]);
+    preview.blobUrls.forEach(URL.revokeObjectURL);
+  });
+
+  it("reports a missing nested import with the original importing file", async () => {
+    const broken = { ...project, files: project.files.map((file) => file.id === "entry" ? { ...file, content: "import './components/Missing';" } : file) };
+    await expect(compileSandboxProject(broken)).rejects.toThrow(/Cannot resolve '\.\/components\/Missing' imported by 'src\/main\.tsx'/);
+  });
+
+  it("uses the declared entry and package version ranges from package.json", async () => {
+    const withManifest = { ...project, packages: ["react", "react-dom"], files: [...project.files, { id: "manifest", name: "package.json", lang: "js" as const, content: '{"dependencies":{"react":"^18.3.1","react-dom":"18.3.1"}}' }] };
+    const compiled = await compileSandboxProject(withManifest);
+    expect(compiled.packages).toEqual(expect.arrayContaining(["react@^18.3.1", "react-dom@18.3.1"]));
+  });
+
+  it("keeps explicitly pinned project packages when package.json disagrees", async () => {
+    const withManifest = { ...project, files: [...project.files, { id: "manifest", name: "package.json", lang: "js" as const, content: '{"dependencies":{"react":"18.3.1","react-dom":"18.3.1"}}' }] };
+    const compiled = await compileSandboxProject(withManifest);
+    expect(compiled.packages).toContain("react@19.2.0");
+    expect(compiled.packages).not.toContain("react@18.3.1");
+  });
+
+  it("maps bundled runtime coordinates to their original TSX file and line", async () => {
+    const entry = { ...project.files[1], content: 'import { App } from "./components/App"; console.log(App);' };
+    const component = { ...project.files[2], content: 'export function App() {\n  throw new Error("source-map-target");\n}' };
+    const compiled = await compileSandboxProject({ ...project, files: [project.files[0], entry, component] });
+    const bundle = compiled.files.find((file) => file.id === "entry")?.content ?? "";
+    const generatedOffset = bundle.indexOf('new Error("source-map-target")');
+    const generatedPosition = bundle.slice(0, generatedOffset);
+    const line = generatedPosition.split("\n").length;
+    const column = generatedPosition.length - generatedPosition.lastIndexOf("\n");
+
+    expect(compiled.sourceMapBase64).toBeTruthy();
+    expect(mapCompiledSourceLocation(compiled.sourceMapBase64, line, column)).toMatchObject({
+      fileName: expect.stringContaining("src/components/App.tsx"),
+      line: 2,
+    });
+  });
+});

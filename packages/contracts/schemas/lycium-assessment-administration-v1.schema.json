@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://protheuslabs.github.io/Lycium/schemas/lycium-assessment-administration-v1.schema.json",
+  "title": "Lycium Assessment Administration V1",
+  "description": "A pinned assessment and policy configuration for one administration.",
+  "type": "object", "additionalProperties": false,
+  "required": ["format", "version", "id", "assessmentId", "assessmentRevision", "policyId", "policyRevision", "conditionLabel", "createdAt"],
+  "properties": {
+    "format": { "const": "lycium-assessment-administration" },
+    "version": { "const": 1 },
+    "id": { "type": "string", "minLength": 1 },
+    "assessmentId": { "type": "string", "minLength": 1 },
+    "assessmentRevision": { "type": "integer", "minimum": 0 },
+    "policyId": { "type": "string", "minLength": 1 },
+    "policyRevision": { "type": "integer", "minimum": 1 },
+    "conditionLabel": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "opensAt": { "type": "string", "format": "date-time" },
+    "closesAt": { "type": "string", "format": "date-time" },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "environmentVerification": {
+      "type": "object", "additionalProperties": false,
+      "required": ["method", "result"],
+      "properties": {
+        "method": { "enum": ["none", "secure-browser-server-check", "institutional-attestation"] },
+        "result": { "enum": ["not-checked", "verified", "rejected", "unavailable"] },
+        "verifiedAt": { "type": "string", "format": "date-time" },
+        "verifierVersion": { "type": "string", "minLength": 1 },
+        "verificationReference": { "type": "string", "minLength": 1 }
+      }
+    },
+    "accommodationOverrides": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }
+  }
+}

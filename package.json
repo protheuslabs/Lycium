@@ -44,6 +44,7 @@
     "library:import:dry-run": "node scripts/library/import_to_supabase.mjs",
     "library:import": "node scripts/library/import_to_supabase.mjs --apply",
     "test:library:supabase-import": "node scripts/library/test_supabase_import.mjs",
+    "test:library:cover-import": "node scripts/library/test_cover_only_import.mjs",
     "test:e2e": "corepack pnpm --filter @lycium/web e2e",
     "test:e2e:manual-editing": "corepack pnpm --filter @lycium/web e2e:manual-editing",
     "check:loc": "node scripts/check-loc.mjs",

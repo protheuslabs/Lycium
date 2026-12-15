@@ -2,10 +2,10 @@
   "id": "sat-digital-current",
   "version": 1,
   "framework": "SAT",
-  "examVersion": "Digital SAT structure verified 2026-12-12",
+  "examVersion": "Digital SAT structure verified 2026-12-13",
   "effectiveFrom": "2024-03-09",
-  "verifiedAt": "2026-12-12",
-  "source": "https://satsuite.collegeboard.org/sat/whats-on-the-test/structure",
+  "verifiedAt": "2026-12-13",
+  "source": "https://satsuite.collegeboard.org/sat-school-day/taking-the-test/structure",
   "sections": [
     {
       "id": "reading-writing",

@@ -1,0 +1,57 @@
+---
+tool: financial-modeling
+name: "Financial Modeling Studio"
+classification: utility
+subject: "Business & Finance"
+route: /utilities/financial-modeling
+priority: expanded
+review_status: reviewed
+last_substantive_review: 2026-12-14
+maturity: unassessed
+---
+
+# Financial Modeling Studio
+
+## User journey
+
+Define a monthly forecast horizon and starting cash; add product/service revenue streams, direct variable costs, operating expense and personnel lines, capital purchases, and financing events; compare editable base/optimistic/conservative scenarios; inspect the monthly cash projection; save, reopen, import, and export the model.
+
+The projections are planning illustrations. The tool is not accounting software, a three-statement model, a valuation engine, or financial advice.
+
+## Implementation and reuse review — 2026-12-14
+
+The former four-input 12-month calculator has been replaced with a versioned model document and deterministic monthly forecast. Projected values run through Spreadsheet Studio's existing non-executable formula evaluator (`spreadsheetStudioModel.ts`), so dependency calculation and explicit formula errors share the existing implementation. `UtilityLineChart` renders scenario ending-cash projections. Browser-local projects use a separate IndexedDB store; JSON import validates a bounded schema and exports remain portable.
+
+No new runtime dependency or service was introduced. The project supports 1–36 months, up to 10 lines per assumption category, and USD, CAD, EUR, GBP, or AUD display. Scenario factors apply to a common base assumption set; individual line-level scenario overrides, tax, receivables, debt amortization, and a balance sheet are not modeled.
+
+## Product reference review
+
+- **Causal / Lucanet xP&A** ([current financial forecasting and scenario planning](https://www.lucanet.com/en/solutions/financial-forecasting-and-scenario-planning/), [Causal joining Lucanet](https://causal-2-0.webflow.io/blog/causal-joins-the-lucanet-group)): scenario analysis and driver-based planning are relevant. Causal is no longer an independent product; its acquired technology is now in Lucanet. Lycium does not claim parity with enterprise planning.
+- **Microsoft Excel Scenario Manager** ([official workflow](https://support.microsoft.com/en-us/excel/switch-between-various-sets-of-values-by-using-scenarios)): named assumption sets and scenario summaries inform the comparison cards. Excel remains substantially broader; no spreadsheet import or workbook formula editing is claimed here.
+- **TheFinmark** ([financial modeling and forecasting](https://www.thefinmark.com/financial-modelling-forecasting/)): visible assumptions, cash-flow projections, and scenario discussion provide a transparency benchmark. The reviewed page describes a professional service, not a reusable software dependency.
+- **Pry via Xero marketplace** ([listing](https://apps.xero.com/us/app/pry)): historical startup forecast, budget, and runway workflow reference; availability and current product status must be rechecked before treating it as an active competitor or integration candidate.
+
+## Capability audit
+
+| Capability | State | Evidence / limitation |
+| --- | --- | --- |
+| Configurable horizon and starting balance | implemented | `financialModelingModel.ts`; 1–36 months and finite starting balance are validated. |
+| Multiple revenue streams, growth, variable costs | implemented | Revenue and direct costs project monthly through the shared spreadsheet formula engine. |
+| Operating expenses, personnel, capital events, financing | implemented | Recurring costs and month-specific cash events are separately represented and shown in the projection. |
+| Base and comparative scenarios | implemented | Scenario multipliers/deltas for revenue, growth, expenses, and capital spending; deterministic comparisons and chart. |
+| Save, reopen, import, export | implemented | Versioned JSON and per-project IndexedDB store; transaction completion gates the Saved state. |
+| Revenue recognition, receivables/payables, debt schedule, tax, P&L/balance sheet | missing | The current output is cash projection and operating break-even only. |
+| Sensitivity tables and formula-driven custom model | partial | Three scenario dimensions can be changed; there is no arbitrary formula authoring, Monte Carlo analysis, or goal seek. |
+| Independent financial model review | missing | Deterministic tests cover arithmetic, scenarios, and validation, but no finance-professional review has occurred. |
+
+## Verification
+
+`financialModelingModel.test.ts` verifies multi-stream revenue, expenses, capital expenditure, financing, deterministic scenarios, and malformed inputs. `e2e/financial-modeling.spec.ts` verifies a populated cash forecast, scenario updates, chart, IndexedDB persistence/reopen, JSON round trip, and desktop/mobile overflow. The browser workflow passed in Chromium desktop, mobile Chrome, and Chromium audio-capture profiles. A production build was not run for this checkpoint.
+
+## External references
+
+- [Lucanet Financial Forecasting and Scenario Planning](https://www.lucanet.com/en/solutions/financial-forecasting-and-scenario-planning/) — current Causal/Lucanet product-family benchmark.
+- [Microsoft Excel Scenario Manager](https://support.microsoft.com/en-us/excel/switch-between-various-sets-of-values-by-using-scenarios) — official named-scenario workflow.
+- [TheFinmark financial modeling service](https://www.thefinmark.com/financial-modelling-forecasting/) — assumptions and scenario-transparency reference.
+- [Xero Pry listing](https://apps.xero.com/us/app/pry) — historical founder-planning reference; current availability not established.
+- [Spreadsheet Studio formula model](../../../apps/lycium-web/src/components/Utilities/spreadsheetStudioModel.ts) — existing local formula engine reused for projections.

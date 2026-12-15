@@ -5,9 +5,9 @@ classification: utility
 subject: "Data & Analysis"
 route: /utilities/spreadsheet-studio
 priority: studio
-review_status: implementation-audited-partial
-last_substantive_review: 2026-12-11
-maturity: experimental
+review_status: reviewed
+last_substantive_review: 2026-12-14
+maturity: unassessed
 ---
 
 # Spreadsheet Studio
@@ -23,13 +23,43 @@ These references are targets for usability patterns, not claims of parity. The p
 
 ## Current baseline
 
-The current implementation provides a bounded 26-column grid, basic arithmetic and `SUM`/`AVG`/`MIN`/`MAX` formulas, multiple sheets, local browser persistence, TSV paste into a range, keyboard cell movement, and CSV export. This remains an experimental foundation and is not a replacement for Excel or Google Sheets.
+The current implementation provides a bounded 26-column grid, multi-sheet editing, local browser persistence, TSV paste into a range, keyboard cell movement, and CSV export. Formula evaluation now uses a validated parser rather than JavaScript evaluation. It supports arithmetic, local and sheet-qualified references, ranges, aggregation and basic logical functions, and returns explicit spreadsheet errors for bad references, unsupported formulas, division by zero, and circular dependencies. This remains a bounded foundation and is not a replacement for Excel or Google Sheets.
+
+## Capability audit — 2026-12-14
+
+| Capability | State | Evidence / limitation |
+| --- | --- | --- |
+| Bounded editable grid and formula bar | implemented | `SpreadsheetStudioUtility.tsx`; browser interaction coverage is defined in `e2e/spreadsheet-studio.spec.ts`, pending browser execution. |
+| Arithmetic and cell dependencies | implemented | `spreadsheetStudioModel.ts` and deterministic model tests. |
+| Same-sheet ranges and aggregates | implemented | `SUM`, `AVG`, `AVERAGE`, `MIN`, `MAX`, `MEDIAN`, `COUNT`, and `COUNTA`. |
+| Cross-sheet references | implemented | Supports sheet-qualified single-cell references and same-sheet ranges, including quoted names. |
+| Logical expressions | implemented | Comparisons, `IF`, `AND`, `OR`, and `NOT`; unsupported syntax yields an explicit error. |
+| Circular dependency and invalid-reference reporting | implemented | `#CIRC!`, `#REF!`, `#DIV/0!`, `#VALUE!`, `#NAME?`, `#NUM!`, and `#ERROR!`; range formulas propagate errors and the model is covered deterministically. |
+| Local persistence | partial | Existing localStorage document format is retained; autosave/reopen is covered by an E2E case, pending browser execution. Large workbooks and storage-failure recovery remain unverified. |
+| CSV export | partial | Exports evaluated active-sheet values. CSV import and workbook-preserving XLSX interchange are not implemented. |
+| Full spreadsheet parity and visual quality | unassessed | No broad Excel/Sheets comparative or accessibility review has been completed. |
+
+## Open-source implementation review — 2026-12-14
+
+- [HyperFormula licensing](https://handsontable.com/docs/hyperformula/guide/licensing.html) and [4.0 migration notes](https://handsontable.com/docs/hyperformula/guide/migration-from-3.x-to-4.0.html): HyperFormula 3.5.0 is the last GPLv3 release; 4.x is commercially licensed. The 3.5 line is no longer maintained. **Not adopted:** the maintained release requires a commercial license, while the permissive option is frozen and copylefted.
+- [`hot-formula-parser` 4.0.0](https://github.com/handsontable/formula-parser): MIT, browser-capable, but the upstream repository is archived (2021). **Not adopted:** the current workbook needs cross-sheet dependency and cycle semantics; an archived parser would require extra unmaintained glue for a still-small formula surface.
+- [`@formulajs/formulajs` 4.6.1](https://github.com/formulajs/formulajs): MIT and maintained, with Excel-style function implementations. **Not adopted as the evaluator:** it provides formula functions, not a workbook dependency graph, reference resolution, or circular-reference detection.
+- [Univer](https://github.com/dream-num/univer): Apache-2.0 core with a much broader spreadsheet/editor surface; its comparison documentation describes formula integration through HyperFormula and separately licensed commercial capabilities. **Not adopted:** replacing the existing small editor would be a disproportionate UI migration and does not remove the formula licensing constraint.
+
+The present scope needs only a small, non-executable expression grammar over Lycium's existing data model. The parser is limited to the exposed arithmetic, references, ranges, and tested functions; it does not call `eval` or `Function`. Reassess a mature workbook engine before adding XLSX interoperability, large-range recalculation, or advanced Excel compatibility.
 
 ## Next capabilities
 
-- Validated formula language and clearer formula errors.
 - Undo/redo and multi-cell selection with fill operations.
 - Row/column insertion, deletion, resizing, and larger or virtualized sheets.
 - Number/date formatting, sorting, filtering, and find/replace.
-- Import/export that preserves workbook and sheet structure.
+- CSV import and workbook-preserving XLSX interchange; evaluate runtime and license costs before selecting a library.
 - Accessibility and performance evaluation on larger datasets.
+
+## External references
+
+- [Microsoft Excel keyboard shortcuts](https://support.microsoft.com/en-us/accessibility/excel/keyboard-shortcuts-in-excel) — interaction reference; no parity claim.
+- [Google Sheets formulas](https://support.google.com/docs/table/25273) — formula behavior reference; no parity claim.
+- [HyperFormula licensing](https://handsontable.com/docs/hyperformula/guide/licensing.html) — formula-engine licensing decision.
+- [`hot-formula-parser`](https://github.com/handsontable/formula-parser) — archived MIT parser evaluated and rejected for new production integration.
+- [`@formulajs/formulajs`](https://github.com/formulajs/formulajs) — maintained MIT function library evaluated; not a workbook evaluator.

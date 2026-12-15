@@ -15,9 +15,9 @@ export function simplifyFraction(numerator: bigint, denominator: bigint): Fracti
 }
 
 export function parseFraction(input: string): Fraction {
-  const value = input.trim();
-  if (!value || value.length > 80) throw new Error("Enter an integer, fraction, or mixed number.");
-  const mixed = value.match(/^([+-]?)\s*(\d+)\s+(\d+)\/(\d+)$/);
+  const value = input.trim().replace(/−/g, "-").replace(/[⁄∕]/g, "/");
+  if (!value || value.length > 80) throw new Error("Enter an integer, finite decimal, fraction, or mixed number.");
+  const mixed = value.match(/^([+-]?)\s*(\d+)\s+(\d+)\s*\/\s*(\d+)$/);
   const fraction = value.match(/^([+-]?\d+)\s*\/\s*([+-]?\d+)$/);
   const integer = value.match(/^[+-]?\d+$/);
   if (mixed) {
@@ -30,7 +30,12 @@ export function parseFraction(input: string): Fraction {
   }
   if (fraction) return simplifyFraction(BigInt(fraction[1]!), BigInt(fraction[2]!));
   if (integer) return simplifyFraction(BigInt(value), 1n);
-  throw new Error("Enter an integer, fraction, or mixed number.");
+  const decimal = /^([+-]?)(\d*)\.(\d+)$/.exec(value);
+  if (decimal) {
+    const [, sign, whole, places] = decimal;
+    return simplifyFraction(BigInt(`${sign}${whole}${places}`), 10n ** BigInt(places!.length));
+  }
+  throw new Error("Enter an integer, finite decimal, fraction, or mixed number.");
 }
 
 export function fractionOperation(leftInput: string, rightInput: string, operation: "+" | "−" | "×" | "÷") {
@@ -87,19 +92,27 @@ export function reversePercentage(part: number, percentage: number) {
 }
 
 export function convertScientificNotation(input: string) {
-  const value = Number(input.trim());
-  if (!input.trim() || !Number.isFinite(value)) throw new Error("Enter a finite number.");
-  if (value === 0) return { standard: "0", scientific: "0 × 10⁰", engineering: "0 × 10⁰" };
-  const [mantissa, exponentText] = value.toExponential(10).split("e");
+  const source = input.trim().replace(/−/g, "-");
+  const superscripts = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+  const rendered = /^([+-]?(?:\d+(?:\.\d*)?|\.\d+))\s*[×x*]\s*10(?:\s*\^\s*([+-]?\d+)|([⁻⁺]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+))$/i.exec(source);
+  const exponentInput = rendered?.[2] ?? rendered?.[3]?.replace(/[⁻⁺⁰¹²³⁴⁵⁶⁷⁸⁹]/g, digit =>
+    digit === "⁻" ? "-" : digit === "⁺" ? "+" : String(superscripts.indexOf(digit)));
+  const literal = rendered ? `${rendered[1]}e${exponentInput}` : source;
+  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(literal)) throw new Error("Enter a decimal or scientific number.");
+  const value = Number(literal);
+  if (!Number.isFinite(value) || (value === 0 && /[1-9]/.test(literal.split(/e/i, 1)[0]!))) throw new Error("The number is outside the supported numeric range.");
+  if (value === 0) return { standard: "0", scientific: "0 × 10⁰", engineering: "0 × 10⁰", coefficient: "0", exponent: 0 };
+  const [mantissa, exponentText] = value.toExponential(9).split("e");
   const exponent = Number(exponentText);
-  const scientificMantissa = Number(mantissa);
+  const coefficient = String(Number(mantissa));
   const engineeringExponent = Math.floor(exponent / 3) * 3;
-  const engineeringMantissa = scientificMantissa * 10 ** (exponent - engineeringExponent);
-  const trim = (number: number) => number.toPrecision(10).replace(/(?:\.0+|(?:(\.\d*?)0+))$/, "$1");
+  const engineeringMantissa = Number(mantissa) * 10 ** (exponent - engineeringExponent);
   return {
-    standard: value.toLocaleString("en-US", { useGrouping: false, maximumSignificantDigits: 12 }),
-    scientific: `${trim(scientificMantissa)} × 10${toSuperscript(exponent)}`,
-    engineering: `${trim(engineeringMantissa)} × 10${toSuperscript(engineeringExponent)}`,
+    standard: value.toLocaleString("en-US", { useGrouping: false, maximumSignificantDigits: 10 }),
+    scientific: `${coefficient} × 10${toSuperscript(exponent)}`,
+    engineering: `${Number(engineeringMantissa.toPrecision(10))} × 10${toSuperscript(engineeringExponent)}`,
+    coefficient,
+    exponent,
   };
 }
 

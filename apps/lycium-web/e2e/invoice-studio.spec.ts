@@ -1,0 +1,45 @@
+import { readFile } from "node:fs/promises";
+import { expect, test } from "@playwright/test";
+
+const route = "/Lycium/utilities/invoice-studio";
+
+test("Invoice Studio creates, saves, restores and downloads a finished invoice", async ({ page }, info) => {
+  test.setTimeout(65_000);
+  await page.goto(route, { waitUntil: "domcontentloaded" });
+  const workspace = page.getByRole("region", { name: "Invoice Studio workspace" });
+  const download = workspace.getByRole("button", { name: "Download PDF" });
+  await download.and(page.locator("button:enabled")).waitFor();
+  await download.click();
+  await expect(workspace.getByRole("alert")).toContainText("Enter an invoice number");
+  await workspace.getByLabel("Invoice number").fill("INV-103");
+  await workspace.getByLabel("Issue date").fill("2026-12-14");
+  await workspace.getByLabel("Due date").fill("2027-01-07");
+  await workspace.getByLabel("Your name or business").fill("Café Team");
+  await workspace.getByLabel("Client name").fill("North Studio");
+  await workspace.getByLabel("Description", { exact: true }).fill("Website design");
+  await workspace.getByLabel("Quantity", { exact: true }).fill("2.5");
+  await workspace.getByLabel("Rate", { exact: true }).fill("80");
+  await workspace.getByLabel("Tax %").fill("8.25");
+  await workspace.getByLabel("Notes or payment instructions").fill("Please reference INV-103.");
+  await expect(workspace.getByRole("alert")).toHaveCount(0);
+  await workspace.getByRole("button", { name: "Save draft" }).click();
+  await expect(workspace.getByRole("status")).toContainText("Draft saved");
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await download.and(page.locator("button:enabled")).waitFor();
+  await expect(workspace.getByRole("status")).toContainText("Saved draft restored");
+  await expect(workspace.getByLabel("Description", { exact: true })).toHaveValue("Website design");
+  await expect(workspace.getByLabel("Client name")).toHaveValue("North Studio");
+  const toggle = workspace.getByRole("button", { name: "Preview invoice" });
+  if (await toggle.isVisible()) await toggle.click();
+  const preview = workspace.getByRole("article", { name: "Invoice preview" });
+  await expect(preview).toContainText("North Studio");
+  await expect(preview).toContainText("216.50");
+  expect(await page.locator("body").evaluate(body => body.scrollWidth <= window.innerWidth)).toBe(true);
+  await preview.screenshot({ path: info.outputPath("invoice-preview.png") });
+  const [file] = await Promise.all([page.waitForEvent("download"), download.click()]);
+  expect(file.suggestedFilename()).toBe("invoice-INV-103.pdf");
+  const path = info.outputPath("invoice.pdf");
+  await file.saveAs(path);
+  const bytes = await readFile(path);
+  expect(bytes.subarray(0, 5).toString()).toBe("%PDF-");
+});

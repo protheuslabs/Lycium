@@ -33,6 +33,23 @@ export type FlatSpeechSegment = {
   error?: string;
 };
 
+export function readySpeechDuration(segments: readonly FlatSpeechSegment[]): number {
+  let seconds = 0;
+  for (const segment of segments) {
+    if (segment.status !== "ready" || !segment.durationSeconds) break;
+    seconds += segment.durationSeconds;
+  }
+  return seconds;
+}
+
+export function elapsedSpeechDuration(segments: readonly FlatSpeechSegment[], currentIndex: number, currentTime: number): number {
+  let total = 0;
+  for (let index = 0; index < Math.min(currentIndex, segments.length); index += 1) {
+    total += segments[index]!.durationSeconds ?? 0;
+  }
+  return total + currentTime;
+}
+
 export function splitSpeechParagraphs(text: string): string[] {
   const normalized = text.replace(/\r\n?/g, "\n").trim();
   if (!normalized) return [];

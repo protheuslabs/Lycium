@@ -1,0 +1,44 @@
+# Assessments
+
+## Scope and current capability
+
+The Assessment Library offers untimed SAT/ACT section samplers and can assemble a versioned, blueprint-sized nonadaptive SAT form and Enhanced ACT core form from the public question bank. Its shared player supports timed modules, answer selection and numeric entry, navigation, review flags, elimination, calculator/reference affordances, same-device recovery, raw results, question review, and targeted skill practice.
+
+## Capability review — 2026-12-13
+
+| Learner workflow | State | Evidence / next action |
+|---|---|---|
+| Discover current inventory and availability | implemented | `ExamPrepLibrary.tsx` and generated public manifest show section counts, form availability, and review evidence. |
+| Complete one SAT and ACT core form | implemented; desktop Chromium acceptance passed | `fullLengthExam.ts` assembles 98-question SAT and 131-question ACT forms. The SAT E2E covers answer, flag, navigation, refresh recovery, timers, break, report, review, and targeted practice; ACT E2E covers the three timed core sections and report. |
+| Navigate, flag, answer, and recover timed modules | partial | Timestamp-based state and local recovery are implemented; verify with full browser acceptance and edge-case transitions. |
+| View raw performance by section, domain, skill, and difficulty | implemented in code | `FullLengthExamPlayer.tsx`; no official scaled score or psychometric calibration is claimed. |
+| Review answers and begin focused skill practice | implemented in code | Missed/flagged/unanswered review filters and Practice Engine handoff are present; browser acceptance pending. |
+| Launch SAT two-stage adaptive simulation | missing | First release is nonadaptive; next step is versioned deterministic routing and path coverage. |
+| Launch optional ACT Science/Writing sections | missing | Current inventory has 7/40 Science questions and 20 unpublished Writing prompt drafts. |
+| Cross-device attempt recovery | missing | Full-length runs currently persist locally; integrate the existing learner-record storage after the local workflow is verified. |
+| Human-approved or empirically calibrated questions/scores | missing | 170 questions have independent-agent and AI-editorial review; 66 are legacy-unverified; no human-approved items or calibration data. |
+
+## Release evidence and limits
+
+- Current bank: 242 published fixed questions, 245 retained revisions (three retired), 242 families, 53 distinct stimuli, 113 stimulus-linked active questions.
+- Review evidence: 170 independent-agent plus AI-editorial reviewed, 66 legacy-unverified, six awaiting editorial review, zero human editorial approvals.
+- Section counts: SAT Reading and Writing 60, SAT Math 44; ACT English 50, Math 45, Reading 36, optional Science 7.
+- Current release forms: one nonadaptive SAT preview and one Enhanced ACT core preview. Neither includes official score estimates; ACT Science and Writing are not in the timed form.
+- Procedural math: 76 candidate families are adapted from the existing Practice Engine, but zero are published or counted as reviewed families or generated release items.
+- Verification completed: focused form/timing and inventory tests (15 passed); TypeScript check passed; desktop Chromium SAT and ACT core acceptance passed. Full mobile review, static production build, and deployment remain pending.
+
+## Open-source implementation decision
+
+See [the assessment research record](../../assessments/library-research.md#open-source-implementations) for licenses, deployment model, and per-project findings. Keep the existing Lycium Assessment/Practice infrastructure as the learner platform. Reuse QTI mapping selectively where interoperability is required; consider Numbas under Apache-2.0 as a reference or isolated math evaluator only after a concrete expression-grading gap is demonstrated. No external assessment-platform source has been copied or added as a dependency.
+
+## Competitive maturity assessment
+
+**Maturity: unassessed.** Desktop Chromium learner acceptance passes, but a rendered mobile/accessibility review and production deployment acceptance are still pending. References and workflow comparisons are documented in [the assessment research](../../assessments/library-research.md). Advancement requires responsive/accessibility review, honest content review labels, and production verification.
+
+## Next work
+
+1. Run browser acceptance for start, answer, flag, navigation, refresh recovery, module submission, completion report, question review, and targeted practice.
+2. Deploy the nonadaptive forms after acceptance and verify the actual production routes and static question assets.
+3. Review and integrate procedural Practice Engine families; reach 40 optional Science questions and review original Writing prompts.
+4. Implement an explicitly approximate, versioned two-stage SAT routing simulation.
+5. Expand human editorial review, then collect representative responses before considering calibrated scoring.

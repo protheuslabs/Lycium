@@ -1,3 +1,8 @@
+import { strToU8, zipSync } from "fflate";
+
+export const WEBSITE_PROJECT_FORMAT = "lycium-website-studio" as const;
+export const WEBSITE_PROJECT_VERSION = 1 as const;
+
 export type NodeKind =
   | "section"
   | "container"
@@ -42,6 +47,7 @@ export interface SitePage {
 export interface WebsiteProject {
   id: string;
   name: string;
+  template: "acme" | "blank" | "saas";
   aiInstructions: string;
   tokens: {
     primary: string;
@@ -50,6 +56,116 @@ export interface WebsiteProject {
     font: string;
   };
   pages: SitePage[];
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+function safeCssValue(value: unknown, label: string): string {
+  if (typeof value !== "string" || value.length > 200 || /[;{}<>\\]/.test(value)) throw new Error(`Website project has an invalid ${label}.`);
+  return value;
+}
+
+function parseStyle(value: unknown): NodeStyle {
+  if (!isRecord(value)) return {};
+  const style: NodeStyle = {};
+  const stringKeys = ["fontSize", "fontWeight", "color", "background", "padding", "borderRadius", "width", "minHeight"] as const;
+  for (const key of stringKeys) if (value[key] !== undefined) style[key] = safeCssValue(value[key], key);
+  if (value.columns !== undefined) {
+    if (typeof value.columns !== "number" || !Number.isInteger(value.columns) || value.columns < 1 || value.columns > 6) throw new Error("Website project has an invalid grid column count.");
+    style.columns = value.columns;
+  }
+  if (value.textAlign !== undefined) {
+    if (value.textAlign !== "left" && value.textAlign !== "center" && value.textAlign !== "right") throw new Error("Website project has an invalid text alignment.");
+    style.textAlign = value.textAlign;
+  }
+  return style;
+}
+
+function parseNodes(input: unknown, depth = 0, budget = { remaining: 2000 }, ids = new Set<string>()): SiteNode[] {
+  if (!Array.isArray(input) || depth > 20) throw new Error("Website project has an invalid or overly nested page structure.");
+  return input.map((item) => {
+    budget.remaining -= 1;
+    if (budget.remaining < 0 || !isRecord(item) || typeof item.id !== "string" || !item.id || item.id.length > 128) throw new Error("Website project contains an invalid or oversized element tree.");
+    if (ids.has(item.id)) throw new Error("Website project element IDs must be unique.");
+    ids.add(item.id);
+    const kinds: NodeKind[] = ["section", "container", "grid", "heading", "paragraph", "button", "image", "divider"];
+    if (!kinds.includes(item.kind as NodeKind)) throw new Error("Website project contains an unsupported element type.");
+    const node: SiteNode = { id: item.id, kind: item.kind as NodeKind, style: parseStyle(item.style) };
+    if (item.text !== undefined) {
+      if (typeof item.text !== "string" || item.text.length > 20_000) throw new Error("Website project contains oversized element text.");
+      node.text = item.text;
+    }
+    for (const key of ["src", "href"] as const) if (item[key] !== undefined) {
+      if (typeof item[key] !== "string" || item[key].length > 4_000) throw new Error(`Website project contains an invalid ${key}.`);
+      node[key] = item[key];
+    }
+    if (item.mobileStyle !== undefined) node.mobileStyle = parseStyle(item.mobileStyle);
+    if (item.children !== undefined) node.children = parseNodes(item.children, depth + 1, budget, ids);
+    return node;
+  });
+}
+
+export function parseWebsiteProject(input: unknown): WebsiteProject {
+  let candidate = input;
+  if (isRecord(input) && input.format === WEBSITE_PROJECT_FORMAT) {
+    if (input.version !== WEBSITE_PROJECT_VERSION) throw new Error("This Website Studio project version is not supported.");
+    candidate = input.project;
+  }
+  if (!isRecord(candidate) || typeof candidate.id !== "string" || !candidate.id || typeof candidate.name !== "string" || !candidate.name.trim() || candidate.name.length > 120) throw new Error("This file is not a valid Website Studio project.");
+  if (candidate.template !== "acme" && candidate.template !== "blank" && candidate.template !== "saas") throw new Error("Website project is missing a supported template identifier.");
+  if (!isRecord(candidate.tokens)) throw new Error("Website project is missing its design tokens.");
+  const tokens = candidate.tokens;
+  const color = (name: "primary" | "bg" | "text") => {
+    const value = tokens[name];
+    if (typeof value !== "string" || !/^#[\da-f]{6}$/i.test(value)) throw new Error(`Website project has an invalid ${name} color token.`);
+    return value;
+  };
+  const font = tokens.font;
+  if (typeof font !== "string" || !font.trim() || font.length > 160 || !/^[\da-z\s,'"_-]+$/i.test(font)) throw new Error("Website project has an invalid font stack.");
+  if (!Array.isArray(candidate.pages) || candidate.pages.length < 1 || candidate.pages.length > 50) throw new Error("Website project must contain between 1 and 50 pages.");
+  const pageIds = new Set<string>();
+  const slugs = new Set<string>();
+  const nodesBudget = { remaining: 50_000 };
+  const nodeIds = new Set<string>();
+  const pages = candidate.pages.map((value) => {
+    if (!isRecord(value) || typeof value.id !== "string" || !value.id || typeof value.name !== "string" || !value.name.trim() || value.name.length > 120 || typeof value.slug !== "string" || !/^[\da-z_-]+(?:\/[\da-z_-]+)*\.html$/i.test(value.slug)) throw new Error("Website project contains an invalid page or unsafe export path.");
+    const normalizedSlug = value.slug.toLowerCase();
+    if (pageIds.has(value.id) || slugs.has(normalizedSlug)) throw new Error("Website project page IDs and export paths must be unique.");
+    pageIds.add(value.id); slugs.add(normalizedSlug);
+    return { id: value.id, name: value.name, slug: value.slug, nodes: parseNodes(value.nodes, 0, nodesBudget, nodeIds) };
+  });
+  const aiInstructions = typeof candidate.aiInstructions === "string" ? candidate.aiInstructions.slice(0, 5_000) : "";
+  return {
+    id: candidate.id,
+    name: candidate.name.trim(),
+    template: candidate.template,
+    aiInstructions,
+    tokens: { primary: color("primary"), bg: color("bg"), text: color("text"), font },
+    pages,
+  };
+}
+
+export function serializeWebsiteProject(project: WebsiteProject): string {
+  const validated = parseWebsiteProject(project);
+  return JSON.stringify({ format: WEBSITE_PROJECT_FORMAT, version: WEBSITE_PROJECT_VERSION, project: validated }, null, 2);
+}
+
+export function createUniquePageSlug(name: string, pages: SitePage[]): string {
+  const base = name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "page";
+  const used = new Set(pages.map((page) => page.slug.toLowerCase()));
+  let slug = `${base}.html`;
+  let suffix = 2;
+  while (used.has(slug.toLowerCase())) slug = `${base}-${suffix++}.html`;
+  return slug;
+}
+
+export function compileWebsiteArchive(project: WebsiteProject): Uint8Array {
+  const validated = parseWebsiteProject(project);
+  const entries: Record<string, Uint8Array> = { "lycium-project.json": strToU8(serializeWebsiteProject(validated)) };
+  for (const page of validated.pages) entries[page.slug] = strToU8(compilePageHtml(validated, page));
+  return zipSync(entries, { level: 6 });
 }
 
 export function makeNode(kind: NodeKind, overrides?: Partial<SiteNode>): SiteNode {
@@ -72,6 +188,7 @@ export function createStarterProject(template: "acme" | "blank" | "saas"): Websi
     return {
       id: crypto.randomUUID(),
       name: "Blank Site",
+      template: "blank",
       aiInstructions: "Keep the layout clean and accessible.",
       tokens: { primary: "#2563eb", bg: "#ffffff", text: "#171717", font: "Inter, system-ui, sans-serif" },
       pages: [{ id: "home", name: "Home", slug: "index.html", nodes: [makeNode("section", { children: [makeNode("heading", { text: "Untitled Page" })] })] }],
@@ -81,6 +198,7 @@ export function createStarterProject(template: "acme" | "blank" | "saas"): Websi
     return {
       id: crypto.randomUUID(),
       name: "SaaS Launch",
+      template: "saas",
       aiInstructions: "Modern SaaS aesthetic with clear CTAs.",
       tokens: { primary: "#2563eb", bg: "#ffffff", text: "#171717", font: "Inter, system-ui, sans-serif" },
       pages: [
@@ -105,6 +223,7 @@ export function createStarterProject(template: "acme" | "blank" | "saas"): Websi
   return {
     id: crypto.randomUUID(),
     name: "Acme Studio",
+    template: "acme",
     aiInstructions: "Minimalist architecture studio aesthetic.",
     tokens: { primary: "#171717", bg: "#f5f4f0", text: "#171717", font: "Inter, system-ui, sans-serif" },
     pages: [
@@ -162,7 +281,7 @@ function escapeHtml(s: string): string {
 function sanitizeUrl(url?: string): string {
   const trimmed = (url ?? "").trim();
   if (!trimmed) return "#";
-  if (/^(https?:\/\/|#|\/|[a-z0-9-]+\.html)/i.test(trimmed)) return escapeHtml(trimmed);
+  if (/^(https?:\/\/|#|\/)/i.test(trimmed) || /^(?:\.\.\/)*[\da-z_-]+(?:\/[\da-z_-]+)*\.html(?:[?#][\da-z%_=?&-]*)?$/i.test(trimmed)) return escapeHtml(trimmed);
   return "#";
 }
 
@@ -172,7 +291,7 @@ function renderNodeHtml(node: SiteNode): string {
     s.fontSize ? `font-size:${s.fontSize}` : "",
     s.fontWeight ? `font-weight:${s.fontWeight}` : "",
     s.color ? `color:${s.color}` : "",
-    s.background ? `background:${s.background}` : "",
+    s.background ? `background:${node.kind === "button" && s.background === "#2563eb" ? "var(--site-primary)" : s.background}` : "",
     s.padding ? `padding:${s.padding}` : "",
     s.textAlign ? `text-align:${s.textAlign}` : "",
     s.borderRadius ? `border-radius:${s.borderRadius}` : "",
@@ -196,8 +315,15 @@ function renderNodeHtml(node: SiteNode): string {
 }
 
 export function compilePageHtml(project: WebsiteProject, page: SitePage): string {
+  const currentDirectories = page.slug.split("/").slice(0, -1);
   const navLinks = project.pages
-    .map((p) => `<a href="${sanitizeUrl(p.slug)}" style="color:inherit;text-decoration:none;margin-left:16px;font-size:14px">${escapeHtml(p.name)}</a>`)
+    .map((p) => {
+      const targetParts = p.slug.split("/");
+      let common = 0;
+      while (common < currentDirectories.length && common < targetParts.length - 1 && currentDirectories[common] === targetParts[common]) common += 1;
+      const href = `${"../".repeat(currentDirectories.length - common)}${targetParts.slice(common).join("/")}`;
+      return `<a href="${sanitizeUrl(href)}" style="color:inherit;text-decoration:none;font-size:14px">${escapeHtml(p.name)}</a>`;
+    })
     .join("");
   const body = page.nodes.map(renderNodeHtml).join("\n");
   return `<!doctype html>
@@ -207,12 +333,14 @@ export function compilePageHtml(project: WebsiteProject, page: SitePage): string
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>${escapeHtml(page.name)} — ${escapeHtml(project.name)}</title>
 <style>
-  body { margin: 0; font-family: ${project.tokens.font}; background: ${project.tokens.bg}; color: ${project.tokens.text}; }
+  body { --site-primary: ${project.tokens.primary}; margin: 0; font-family: ${project.tokens.font}; background: ${project.tokens.bg}; color: ${project.tokens.text}; }
+  .ws-site-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px 20px; padding:16px 32px; border-bottom:1px solid #e2e2e5; background:#ffffff; }
+  .ws-site-header nav { display:flex; flex-wrap:wrap; gap:8px 16px; }
   @media (max-width: 768px) { .ws-grid { grid-template-columns: 1fr !important; } }
 </style>
 </head>
 <body>
-  <header style="display:flex;align-items:center;justify-content:space-between;padding:16px 32px;border-bottom:1px solid #e2e2e5;background:#ffffff">
+  <header class="ws-site-header">
     <strong>${escapeHtml(project.name)}</strong>
     <nav>${navLinks}</nav>
   </header>
