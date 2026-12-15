@@ -101,6 +101,17 @@ export function scenarioSummary(rows: FinancialMonth[]) {
   };
 }
 
+export function financialProjectionCsv(entries: Array<{ scenario: string; rows: FinancialMonth[] }>): string {
+  const header = ["Scenario", "Month", "Revenue", "Variable costs", "Operating expenses", "Personnel", "Capital expenses", "Financing", "Net operating", "Net cash flow", "Ending cash"];
+  const cell = (value: string | number) => {
+    let text = String(value);
+    if (typeof value === "string" && /^[\s]*[=+@-]/.test(text)) text = `'${text}`;
+    return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+  };
+  return [header, ...entries.flatMap(({ scenario, rows }) => rows.map(row => [scenario, row.month, row.revenue, row.variableCosts, row.operatingExpenses, row.personnel, row.capitalExpenses, row.financing, row.netOperating, row.netCashFlow, row.endingCash]))]
+    .map(row => row.map(cell).join(",")).join("\r\n");
+}
+
 export function validateFinancialModel(value: unknown): FinancialModelDocument {
   if (!value || typeof value !== "object") throw new Error("Financial model must be a JSON object.");
   const doc = value as Partial<FinancialModelDocument>;

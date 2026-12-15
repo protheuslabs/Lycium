@@ -6,7 +6,7 @@ subject: "General"
 route: /utilities/floor-plan-designer
 priority: expanded
 review_status: reviewed
-last_substantive_review: 2026-12-14
+last_substantive_review: 2026-12-15
 maturity: unassessed
 ---
 
@@ -35,7 +35,7 @@ The earlier utility only let users drag generic rectangles. It now stores room w
 | --- | --- | --- |
 | Metric room dimensions, unit conversion, wall thickness, grid, area | implemented | `floorPlanModel.ts`; square meters and square feet are derived from inside dimensions. |
 | Furniture footprints, drag, resize, rotate, selection, deletion | implemented | `FloorPlanUtility.tsx`; furniture stays within the room when moved/resized; drag snaps to configured grid. |
-| Perimeter openings and straight partitions | partial | Doors/windows are positioned on a selected side and partitions span the room; custom wall endpoints, connected multi-room topology, and editing opening offsets are not implemented. |
+| Perimeter openings and straight partitions | partial | Doors/windows can be selected and their width and wall offset edited with overlap and boundary validation; partitions span the room. Custom wall endpoints and connected multi-room topology are not implemented. |
 | Autosave and reopen | implemented | Versioned IndexedDB store in `floorPlanStorage.ts`. |
 | Project import, JSON export, SVG export, print | implemented | Import validation caps input size and checks dimensions and wall-side bounds; browser E2E verifies the generated JSON. SVG color embedding and vector compatibility outside Lycium still need broader validation. |
 | Zoom and directional pan controls | implemented | View controls are included and exercised in the browser workflow; drag-to-pan is not implemented. |
@@ -44,15 +44,27 @@ The earlier utility only let users drag generic rectangles. It now stores room w
 
 ## Verification
 
-Deterministic tests cover unit conversion, room area, snap placement, containment, presets, and invalid openings. `e2e/floor-plan-designer.spec.ts` verifies a dimensioned 8 × 4.5 m room, furniture, a door, a window, a partition, zoom/pan controls, IndexedDB persistence/reopen, JSON/SVG export, and desktop/mobile overflow. The full workflow passed in Chromium desktop, mobile Chrome, and Chromium audio-capture profiles. A separate mobile visual review exposed a narrow-container layout issue; container-query stacking was added, but the follow-up screenshot run timed out during local server navigation and is not claimed as visually reverified.
+Deterministic tests cover unit conversion, room area, snap placement, containment, presets, invalid openings, and opening edit collisions (5 tests total). The desktop Playwright flow exercised opening position/width editing, persistence and JSON/SVG export; after completing those assertions, the local dev server stalled on the page reload step. Mobile Playwright startup similarly failed before completing the route. Direct mobile Chromium inspection loaded the route at 412 px with no document overflow and the selected-opening editing UI was reviewed in the desktop browser flow. The legacy test-server reload/navigation issue remains unresolved; this pass does not claim complete E2E persistence verification.
 
 ## Remaining limitations
 
-- Openings are centered presets with fixed widths; they cannot yet be moved along a wall or resized.
+- Opening width and offset are editable; multi-segment connected wall topology remains unsupported.
 - Partitions are single straight segments that span one room; they do not split room-area topology.
 - Zoom and directional pan buttons are available; pointer drag-to-pan, multi-room support, 3D preview, imported plan underlay, and a furniture catalog are not implemented.
 - Project storage is per-browser and local; export a copy before clearing browser data.
 - No independent maturity rating is assigned.
+
+## Scoped improvement — 2026-12-15
+
+- **Functionality:** Added editable opening offsets and widths with deterministic rejection of wall-boundary violations and overlaps.
+- **UI:** Added a contextual opening inspector and selected-opening emphasis, showing units and how position is measured.
+- **Evidence:** Focused model tests and TypeScript pass. Browser checks reached the new opening edit and export assertions; reload validation was blocked by the local Next dev server. Direct 412 px mobile browser render was inspected with no page-level horizontal overflow. Floorplanner, RoomSketcher, and Sweet Home 3D reference reviews remain as dated 2026-12-14 evidence; this change did not assert parity.
+
+## Scoped improvement — 2026-12-15
+
+- **Functionality:** Added selected-opening width and position editing. The document model rejects out-of-bounds and overlapping edits before they are saved.
+- **UI:** Added a contextual opening inspector, selection highlight, and wall-origin guidance so users can see and edit the measured placement without interpreting raw object data.
+- **Verification:** Added deterministic model and browser assertions. Model tests and targeted checks are the evidence for this pass; browser visual execution is pending unless recorded in the initiative checklist.
 
 ## External references
 

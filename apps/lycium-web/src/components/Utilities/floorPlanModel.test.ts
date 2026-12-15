@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addFurniture, convertLength, createFloorPlan, moveFurniture, roomArea, snapToGrid, validateFloorPlan } from "./floorPlanModel";
+import { addFurniture, convertLength, createFloorPlan, editOpening, moveFurniture, roomArea, snapToGrid, validateFloorPlan } from "./floorPlanModel";
 
 describe("floor plan model", () => {
   it("stores dimensioned rooms and calculates the inside area", () => {
@@ -21,6 +21,18 @@ describe("floor plan model", () => {
     const plan = addFurniture(createFloorPlan(), "chair");
     const chair = plan.furniture.at(-1);
     expect(chair).toMatchObject({ label: "Chair 1", width: 0.5, depth: 0.5 });
+  });
+
+  it("moves and resizes wall openings while preserving boundaries and avoiding overlaps", () => {
+    const plan = createFloorPlan();
+    const withOpenings = { ...plan, openings: [
+      { id: "door", kind: "door" as const, side: "north" as const, offset: 0.5, width: 0.9 },
+      { id: "window", kind: "window" as const, side: "north" as const, offset: 2, width: 1.2 },
+    ] };
+    expect(editOpening(withOpenings, "door", { offset: 1 }).openings[0]).toMatchObject({ offset: 1, width: 0.9 });
+    expect(editOpening(withOpenings, "window", { width: 1 }).openings[1]?.width).toBe(1);
+    expect(() => editOpening(withOpenings, "door", { offset: 1.5 })).toThrow(/overlap/);
+    expect(() => editOpening(withOpenings, "door", { offset: 5.5 })).toThrow(/within the selected wall/);
   });
 
   it("rejects duplicate IDs, invalid dimensions, and openings outside a wall", () => {
