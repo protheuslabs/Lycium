@@ -47,6 +47,7 @@ test("typed-answer Learn mode checks answers then repeats only the missed card",
   await page.getByLabel("Type your answer").fill("not sure");
   await page.getByRole("button", { name: "Check answer" }).click();
   await expect(page.locator(".fc-typed-feedback")).toContainText("Compare your response");
+  await expect(page.locator(".fc-typed-response")).toHaveText("Your answer: not sure");
   await page.getByRole("button", { name: "Still learning — move to review" }).click();
 
   await page.getByLabel("Type your answer").fill("H2O");
@@ -60,6 +61,18 @@ test("typed-answer Learn mode checks answers then repeats only the missed card",
   await page.getByRole("button", { name: "Check answer" }).click();
   await page.getByRole("button", { name: "Know it — mark known" }).click();
   await expect(page.getByRole("heading", { name: "Targeted practice complete" })).toBeVisible();
+});
+
+test("typed practice can reveal a forgotten answer without inventing a response", async ({ page }) => {
+  await sample(page);
+  await page.getByRole("button", { name: "Switch to typed-answer Learn mode" }).click();
+  await expect(page.getByRole("button", { name: "Check answer" })).toBeDisabled();
+  await page.getByRole("button", { name: "I don’t know" }).click();
+  await expect(page.locator(".fc-typed-feedback")).toContainText("No answer submitted");
+  await expect(page.getByRole("button", { name: "Flip card to prompt" })).toHaveAccessibleDescription("The number of protons in its nucleus.");
+  await page.getByRole("button", { name: "Still learning — move to review" }).click();
+  await expect(page.getByLabel("Type your answer")).toBeEmpty();
+  await expect(page.locator(".fc-round-progress")).toContainText("1 / 3 graded");
 });
 
 test("deck list and grid expose counts, due indicators, and direct study actions", async ({ page }) => {

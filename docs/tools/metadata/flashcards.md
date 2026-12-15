@@ -25,6 +25,13 @@ Flagship candidate. This is a provisional initiative priority, not an adoption r
 - [Anki](https://apps.ankiweb.net/) — Study recall-rating scheduling, media support, and deck-scale workflows; compare scheduling behavior to Lycium’s existing FSRS implementation.
 - [Quizlet flashcard study help](https://help.quizlet.com/hc/en-us/articles/360030988091-Studying-with-Flashcards) — Study card orientation, shuffle, keyboard/touch controls, and options; do not reproduce proprietary study modes without evaluating scope.
 
+- [Quizlet Write mode](https://help.quizlet.com/hc/en-us/articles/360030990531-Studying-with-Write-mode) (workflow, 2026-12-14): an explicit unknown-answer control reveals the solution rather than requiring invented text; missed prompts return for another pass. Preserve Lycium's explicit self-grading rather than importing Quizlet's grading logic.
+- [Anki typed-answer comparison](https://docs.ankiweb.net/manual/templates/fields#checking-your-answer) (interaction, 2026-12-14): shows the learner's response alongside the expected answer, with the grade still decided by the learner. Keep Lycium's multiline response visible next to the revealed card.
+
+## Open-Source Implementations
+
+- [Anki](https://github.com/ankitects/anki/tree/2f4046bf069d729c3ca9607769e57045b29647f1), reviewed Dec 14, reference only. [Repository license](https://github.com/ankitects/anki/blob/2f4046bf069d729c3ca9607769e57045b29647f1/LICENSE) is AGPL-3.0-or-later overall, with file-specific exceptions. The [Rust comparison module and embedded tests](https://github.com/ankitects/anki/blob/2f4046bf069d729c3ca9607769e57045b29647f1/rslib/src/typeanswer.rs) normalize text and return highlighted HTML. It's coupled to Anki's Rust text stack; reuse would add a browser port and require separate license and dependency review. No code, assets, or dependencies are reused. The existing React card and answer matcher cover the interaction without that port.
+
 ## Verified baseline
 
 - Registered as a studio with a direct route and discoverable metadata in the shared tool catalog.
@@ -53,6 +60,8 @@ Check due-session flow, scheduling explanation, and state recovery; improve one 
 Coverage mapping is provisional. A matching path is not proof of complete behavior coverage; inspect the tests and run the relevant subset during a substantive review.
 
 ## Improvement history
+
+- **2026-12-14 — Typed recall feedback.** Retain the submitted response after revealing the card, and allow an explicit “I don’t know” reveal without entering filler. Grades and the existing missed-card retry remain learner-controlled. Extended browser coverage retains the original pH retry assertion through the current prompt element and checks both feedback paths. Production verification pending.
 
 - **2026-12-08 — Deck management, Learn mode, and optional neural pronunciation.** Actual desktop and mobile review showed the deck picker needed compact grid browsing and clearer actions, while the study path needed a typed-answer loop. Added list/grid deck browsing with card totals, FSRS due counts and direct Study/Edit actions; Learn mode normalizes typed text, checks before reveal and queues missed cards for one targeted pass without changing FSRS scheduling; added opt-in Kokoro voices through the shared speech service, lazy generation, and a 12-item temporary in-memory audio URL cache. Browser speech remains the default until neural mode is explicitly enabled. Evidence: desktop browser interaction verified grid/list switching, counts, Study action, wrong-answer feedback, targeted retry and completion; 390px render verified the mobile deck picker and a now-stacked Flashcards header. A visually found absolute-title collision was fixed in a Flashcards-scoped mobile override. All 577 web unit tests, TypeScript, the 77-tool metadata parity check, and `git diff --check` pass. The Playwright runner cannot bind its configured `127.0.0.1:5001` web server (`listen EPERM`); equivalent primary flows were checked in the running browser, but automated browser tests did not execute. Kokoro’s model was not downloaded or acoustically evaluated in this pass; the verified acceptance is that it stays opt-in and lazy, not that pronunciation quality was validated. Next: evaluate actual Kokoro pronunciation/performance on sample cards and continue remaining first-cycle items.
 
