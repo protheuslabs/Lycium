@@ -1,0 +1,100 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { ChevronLeft, ChevronRight, Code2 } from "lucide-react";
+import { getArtifact } from "../../runtime/artifactHandoff";
+import { parseCodeStudioLectureDemo, type CodeStudioLectureDemo } from "../../runtime/codeStudioLectureDemo";
+import { MAX_PREVIEW_RUNTIME_MS, MAX_PREVIEW_SOURCE_BYTES } from "../Utilities/codeStudioCapabilities";
+import { buildSandboxedSrcDoc, inferLang, type SandboxProject } from "../Utilities/codePlaygroundHelpers";
+
+type Props = { artifactId: string; title: string; stageCount: number; stageIndex: number; passivePresentation: boolean; allowInteraction: boolean; allowPreviewExecution: boolean };
+
+export function CodeStudioDemoSlide({ artifactId, title, stageCount, stageIndex, passivePresentation, allowInteraction, allowPreviewExecution }: Props) {
+  const [demo, setDemo] = useState<CodeStudioLectureDemo | null>(null);
+  const [error, setError] = useState("");
+  const [step, setStep] = useState(stageIndex);
+  const [selectedFile, setSelectedFile] = useState("");
+  const [preview, setPreview] = useState("");
+  const [previewExpired, setPreviewExpired] = useState(false);
+  // Live presenter mode may run the authored demo even when timeline cues make
+  // the embedded document read-only. Passive learner playback stays inert.
+  const canExecute = allowPreviewExecution && !passivePresentation;
+  const canControlSteps = !passivePresentation && allowInteraction;
+
+  useEffect(() => {
+    let live = true;
+    void getArtifact<unknown>(artifactId, "code-studio-demo").then((envelope) => {
+      if (!envelope?.payload) throw new Error("This Code Studio demo is unavailable in this browser. Import the artifact on this device first.");
+      const parsed = parseCodeStudioLectureDemo(envelope.payload);
+      if (parsed.stages.length !== stageCount) throw new Error("This Slideshow points to a different version of the Code Studio demo.");
+      if (live) { setDemo(parsed); setError(""); }
+    }).catch((reason: unknown) => { if (live) setError(reason instanceof Error ? reason.message : "Could not load the Code Studio demo."); });
+    return () => { live = false; };
+  }, [artifactId, stageCount]);
+
+  useEffect(() => { setStep(Math.max(0, Math.min(stageCount - 1, stageIndex))); }, [stageCount, stageIndex]);
+  const activeStage = demo?.stages[step];
+  const sourceFile = useMemo(() => activeStage?.files.find((file) => file.name === selectedFile) ?? activeStage?.files.find((file) => file.name === demo?.entryFile) ?? activeStage?.files[0], [activeStage, demo?.entryFile, selectedFile]);
+
+  useEffect(() => {
+    if (!demo || !activeStage) return;
+    let cancelled = false;
+    let createdBlobUrls: string[] = [];
+    setPreviewExpired(false);
+    setPreview("");
+    void (async () => {
+      try {
+        const project: SandboxProject = {
+          id: artifactId,
+          name: demo.projectName,
+          entryFile: demo.entryFile,
+          packages: [],
+          files: activeStage.files.map((file, index) => ({ id: `${step}-${index}`, name: file.name, lang: inferLang(file.name), content: file.content })),
+        };
+        const sourceBytes = project.files.reduce((total, file) => total + new Blob([file.content]).size, 0);
+        if (sourceBytes > MAX_PREVIEW_SOURCE_BYTES) throw new Error("This demonstration exceeds the 2 MiB preview source limit.");
+        const { compileSandboxProject } = await import("../Utilities/codePlaygroundCompiler");
+        const compiled = await compileSandboxProject(project);
+        const generated = buildSandboxedSrcDoc(compiled, crypto.randomUUID());
+        createdBlobUrls = generated.blobUrls;
+        if (cancelled) { generated.blobUrls.forEach((url) => URL.revokeObjectURL(url)); return; }
+        setPreview(generated.srcDoc);
+      } catch (reason) {
+        if (!cancelled) setError(reason instanceof Error ? reason.message : "Could not build the demonstration preview.");
+      }
+    })();
+    return () => { cancelled = true; createdBlobUrls.forEach((url) => URL.revokeObjectURL(url)); };
+  }, [activeStage, artifactId, demo, step]);
+
+  useEffect(() => {
+    if (!canExecute || !preview || previewExpired) return;
+    const timeout = window.setTimeout(() => { setPreviewExpired(true); setPreview("about:blank"); }, MAX_PREVIEW_RUNTIME_MS);
+    return () => window.clearTimeout(timeout);
+  }, [canExecute, preview, previewExpired]);
+
+  if (error) return <section className="code-demo-error" role="status"><Code2 size={20}/><strong>{title}</strong><p>{error}</p></section>;
+  if (!demo || !activeStage || !sourceFile) return <section className="code-demo-loading" aria-label="Loading code demonstration">Loading code demo…</section>;
+  const stageSource = activeStage.files.find((file) => file.name === sourceFile.name)?.content ?? "";
+  return <section className={`code-demo-slide ${passivePresentation ? "is-passive" : ""}`} aria-label={`Code Studio demonstration: ${title}`}>
+    <header className="code-demo-header">
+      <div><Code2 size={16}/><strong>{title}</strong><span>{activeStage.title}</span></div>
+      {canControlSteps && <nav aria-label="Code demo steps">
+        <button type="button" aria-label="Previous code step" disabled={step <= 0} onClick={() => setStep((value) => Math.max(0, value - 1))}><ChevronLeft size={16}/></button>
+        <span>{step + 1} / {demo.stages.length}</span>
+        <button type="button" aria-label="Next code step" disabled={step >= demo.stages.length - 1} onClick={() => setStep((value) => Math.min(demo.stages.length - 1, value + 1))}><ChevronRight size={16}/></button>
+      </nav>}
+    </header>
+    <div className="code-demo-content">
+      <div className="code-demo-source">
+        {canControlSteps && <select aria-label="Demo source file" value={sourceFile.name} onChange={(event) => setSelectedFile(event.target.value)}>{activeStage.files.map((file) => <option key={file.name} value={file.name}>{file.name}</option>)}</select>}
+        <div className="code-demo-source-title">{sourceFile.name}</div>
+        <pre><code>{stageSource}</code></pre>
+      </div>
+      <div className="code-demo-preview">
+        <iframe title={`Preview of ${title}, ${activeStage.title}`} sandbox={canExecute ? "allow-scripts" : ""} srcDoc={preview || "about:blank"} />
+        {previewExpired && <div role="status">Preview stopped after two minutes. Advance or revisit a step to run it again.</div>}
+        {passivePresentation && <small>Playback shows the authored HTML and CSS state; scripts stay disabled.</small>}
+      </div>
+    </div>
+  </section>;
+}

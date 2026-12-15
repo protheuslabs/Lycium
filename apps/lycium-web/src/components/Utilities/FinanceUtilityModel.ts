@@ -2,8 +2,8 @@ export type CompoundingFrequency = 1 | 2 | 4 | 12 | 365;
 export function compoundBalance(principal: number, contributionPerPeriod: number, annualRatePercent: number, years: number, frequency: CompoundingFrequency) {
   if (![principal, contributionPerPeriod, annualRatePercent, years].every(Number.isFinite) || principal < 0 || contributionPerPeriod < 0 || annualRatePercent < 0 || annualRatePercent > 1000 || !Number.isInteger(years) || years < 0 || years > 100) throw new Error("Use nonnegative balances/rates and a whole duration from 0 to 100 years.");
   const periods = years * frequency, rate = annualRatePercent / 100 / frequency;
-  const factor = (1 + rate) ** periods;
-  const balance = principal * factor + (rate === 0 ? contributionPerPeriod * periods : contributionPerPeriod * (factor - 1) / rate);
+  const growth = periods * Math.log1p(rate);
+  const balance = principal * Math.exp(growth) + contributionPerPeriod * (rate === 0 ? periods : Math.expm1(growth) / rate);
   if (!Number.isFinite(balance)) throw new Error("The projected balance exceeds the supported numeric range.");
   return { balance, contributions: principal + contributionPerPeriod * periods, periods };
 }
@@ -11,7 +11,8 @@ export function compoundBalance(principal: number, contributionPerPeriod: number
 export function calculateLoan(principal: number, annualRatePercent: number, termMonths: number) {
   if (![principal, annualRatePercent, termMonths].every(Number.isFinite) || principal <= 0 || annualRatePercent < 0 || annualRatePercent > 1000 || !Number.isInteger(termMonths) || termMonths < 1 || termMonths > 1200) throw new Error("Enter a positive principal, a nonnegative annual rate, and a whole term from 1 to 1,200 months.");
   const monthlyRate = annualRatePercent / 1200;
-  const payment = monthlyRate === 0 ? principal / termMonths : principal * monthlyRate / (1 - (1 + monthlyRate) ** -termMonths);
+  const payment = monthlyRate === 0 ? principal / termMonths : principal * (monthlyRate / -Math.expm1(-termMonths * Math.log1p(monthlyRate)));
+  if (!Number.isFinite(payment)) throw new Error("The monthly payment exceeds the supported numeric range.");
   let balance = principal;
   const schedule = Array.from({ length: termMonths }, (_, index) => {
     const interest = balance * monthlyRate;
@@ -20,7 +21,9 @@ export function calculateLoan(principal: number, annualRatePercent: number, term
     return { payment: index === termMonths - 1 ? principalPaid + interest : payment, principal: principalPaid, interest, balance };
   });
   const totalPaid = schedule.reduce((sum, row) => sum + row.payment, 0);
-  return { monthlyPayment: payment, totalPaid, totalInterest: totalPaid - principal, schedule };
+  const totalInterest = schedule.reduce((sum, row) => sum + row.interest, 0);
+  if (!Number.isFinite(totalPaid) || !Number.isFinite(totalInterest)) throw new Error("The loan total exceeds the supported numeric range.");
+  return { monthlyPayment: payment, totalPaid, totalInterest, schedule };
 }
 
 export function calculateBreakEven(fixedCosts: number, variableCostPerUnit: number, pricePerUnit: number) {

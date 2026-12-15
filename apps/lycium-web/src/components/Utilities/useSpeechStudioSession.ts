@@ -29,11 +29,10 @@ import {
   invalidateSectionsForSettingsChange,
   markSectionPendingForRegeneration,
   reconcileSpeechSections,
-  elapsedSpeechDuration,
-  readySpeechDuration,
   type SpeechSection,
 } from "./textToSpeechSections";
-import { PRECISIONS, PREVIEW_TEXT, type SpeechPlaybackState } from "./speechStudioSessionTypes";
+import { getSpeechTimeline } from "./speechStudioTimeline";
+import { SPEECH_PREVIEW_TEXT, SPEECH_PRECISIONS, type SpeechPlaybackState } from "./speechStudioSessionConfig";
 
 export function useSpeechStudioSession() {
   const [settings, setSettings] = useState<SpeechStudioSettings>(DEFAULT_SETTINGS);
@@ -74,14 +73,16 @@ export function useSpeechStudioSession() {
   const selectedIdSet = useMemo(() => new Set(sections.filter(s => selectedSectionIds.includes(s.id)).map(s => s.id)), [sections, selectedSectionIds]);
   const estimatedSeconds = estimateGeneratedAudioSeconds(settings.text, settings.synthesisSpeed);
 
-  const readyDuration = useMemo(() => readySpeechDuration(segments), [segments]);
-  const elapsedDuration = useMemo(() => elapsedSpeechDuration(segments, currentIndex, currentTime), [currentIndex, currentTime, segments]);
+  const { readyDuration, elapsedDuration } = useMemo(
+    () => getSpeechTimeline(segments, currentIndex, currentTime),
+    [currentIndex, currentTime, segments],
+  );
 
   const readyCount = segments.filter(segment => segment.status === "ready").length;
   const failedCount = segments.filter(segment => segment.status === "error").length;
   const allReady = segments.length > 0 && readyCount === segments.length;
   const currentSegment = segments[currentIndex];
-  const supportedPrecisions = PRECISIONS.filter(precision => checkSpeechCompatibility(model.id, settings.backend, precision).compatible);
+  const supportedPrecisions = SPEECH_PRECISIONS.filter(precision => checkSpeechCompatibility(model.id, settings.backend, precision).compatible);
   const compatibility = checkSpeechCompatibility(model.id, settings.backend, settings.precision);
 
   useEffect(() => {
@@ -346,7 +347,7 @@ export function useSpeechStudioSession() {
     setPreviewBusy(true);
     setStatus(`Preparing ${selectedVoice?.name ?? "voice"} preview…`);
     try {
-      const segment = await generateSpeech(PREVIEW_TEXT, {
+      const segment = await generateSpeech(SPEECH_PREVIEW_TEXT, {
         modelId: model.id,
         voiceId: settings.voiceId,
         backend: settings.backend,

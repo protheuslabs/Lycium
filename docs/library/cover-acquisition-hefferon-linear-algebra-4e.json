@@ -1,0 +1,34 @@
+{
+  "manifestVersion": "library-cover-candidate-v1",
+  "publicationId": "hefferon-linear-algebra-4e",
+  "editionId": "hefferon-linear-algebra-4e-pdf",
+  "title": "Linear Algebra",
+  "authors": ["Jim Hefferon"],
+  "edition": "Fourth edition",
+  "cover": {
+    "path": "apps/lycium-web/public/library-covers/hefferon-linear-algebra-4e-r1.jpg",
+    "mediaType": "image/jpeg",
+    "width": 675,
+    "height": 832,
+    "fileSizeBytes": 34832,
+    "sha256": "be0c2b2736bb05f1c71d65a9073cdf0468c64c292a3f892459d6ea783f12b511",
+    "sourcePage": 1,
+    "transformation": "Rendered original PDF cover page to JPEG at 675px width; no crop or artwork changes."
+  },
+  "sourceDocument": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Jim_Hefferon_-_Linear_Algebra_%284th_Edition%29.pdf",
+    "sha256": "5240f2782e645bc6351ad9eba69d8c19500142a5cca9c90450c17b3765a1a400",
+    "bytes": 7626685,
+    "pages": 525
+  },
+  "license": {
+    "name": "Creative Commons Attribution 3.0 United States",
+    "identifier": "CC-BY-3.0-US",
+    "url": "https://creativecommons.org/licenses/by/3.0/us/",
+    "commercialRedistributionPermitted": true,
+    "evidenceUrl": "https://commons.wikimedia.org/wiki/File:Jim_Hefferon_-_Linear_Algebra_(4th_Edition).pdf",
+    "attribution": "Jim Hefferon, Linear Algebra (Fourth edition), CC BY 3.0 US. Cover image is an unmodified page-1 rendering of the licensed edition PDF.",
+    "reviewNote": "Wikimedia Commons identifies this exact edition PDF as CC BY 3.0 US (also offered under GFDL). The displayed first page identifies the title, author, and fourth edition."
+  },
+  "status": "prepared-pending-authorized-production-registration"
+}

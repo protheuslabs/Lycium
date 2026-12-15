@@ -1,0 +1,65 @@
+{
+  "format": "lycium-assessment-question-batch",
+  "version": 1,
+  "batchId": "contract-fixture-v1",
+  "createdAt": "2026-12-12T12:00:00Z",
+  "questions": [
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-math-fixture-001",
+      "revision": 1,
+      "familyId": "sat-linear-model",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "mathematics",
+      "section": "math",
+      "domain": "algebra",
+      "skillId": "linear-equations-one-variable",
+      "learningObjectives": ["Solve a linear equation in one variable."],
+      "knowledgeConceptIds": ["math.algebra.linear-equations"],
+      "difficulty": { "authorEstimate": "foundation" },
+      "estimatedSeconds": 70,
+      "stimulusId": "fixture-table",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "According to the table, how many seedlings in total were measured?",
+        "options": [
+          { "id": "option-a", "text": "3" },
+          { "id": "option-b", "text": "6" },
+          { "id": "option-c", "text": "9" },
+          { "id": "option-d", "text": "12" }
+        ],
+        "answerOptionId": "option-c",
+        "distractorRationales": [
+          { "optionId": "option-a", "rationale": "Counts one group rather than all three groups." },
+          { "optionId": "option-b", "rationale": "Adds only the first two group counts." },
+          { "optionId": "option-d", "rationale": "Multiplies the total by an extra factor of four." }
+        ]
+      },
+      "solution": "Add the three group counts: 2 + 3 + 4 = 9.",
+      "accessibility": { "tableSummary": "Three groups contain 2, 3, and 4 seedlings." },
+      "commonMisconceptions": ["Using only one row of the table."],
+      "provenance": { "kind": "original", "rights": "lycium-original", "notes": "Created for schema validation." },
+      "authoring": { "createdAt": "2026-12-12T12:00:00Z", "authorId": "fixture", "batchId": "contract-fixture-v1" },
+      "review": { "status": "editorial-review-required", "history": [] },
+      "publicationStatus": "draft"
+    }
+  ],
+  "stimuli": [
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "fixture-table",
+      "revision": 1,
+      "framework": "SAT",
+      "kind": "table",
+      "title": "Seedling counts",
+      "content": [["Group", "Count"], ["A", 2], ["B", 3], ["C", 4]],
+      "accessibility": { "summary": "Three groups contain 2, 3, and 4 seedlings." },
+      "provenance": { "kind": "original", "rights": "lycium-original" },
+      "publicationStatus": "draft"
+    }
+  ]
+}

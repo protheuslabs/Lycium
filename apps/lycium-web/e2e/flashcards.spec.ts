@@ -5,6 +5,7 @@ const path = "/Lycium/tools/flashcards";
 async function sample(page: Page) {
   test.info().setTimeout(60_000);
   await page.goto(path, { waitUntil: "domcontentloaded" });
+  await expect(page.locator(".fc-loading")).toHaveCount(0, { timeout: 60_000 });
   const sampleButton = page.getByRole("button", { name: "Try a chemistry sample" });
   await expect(sampleButton).toBeVisible({ timeout: 60_000 });
   await sampleButton.click();
@@ -28,7 +29,8 @@ test("completes, restarts, and reviews only this round's missed cards", async ({
   await expect(page.getByRole("button", { name: "Reveal answer", exact: true })).toBeVisible();
   await expect(page.locator(".fc-round-progress")).toContainText(/^0 \/ \d+ graded/);
   await page.reload({ waitUntil: "domcontentloaded" });
-  await expect(page.locator(".fc-round-progress")).toContainText(/^0 \/ \d+ graded/);
+  await expect(page.locator(".fc-loading")).toHaveCount(0, { timeout: 60_000 });
+  await expect(page.locator(".fc-round-progress")).toContainText(/^0 \/ \d+ graded/, { timeout: 60_000 });
   await expect(page.getByLabel("Study cards")).toContainText("Needs review (0)");
 });
 
@@ -52,7 +54,7 @@ test("typed-answer Learn mode checks answers then repeats only the missed card",
   await expect(page.locator(".fc-typed-feedback")).toContainText("matches");
   await page.getByRole("button", { name: "Know it — mark known" }).click();
   await expect(page.locator(".fc-round-progress")).toContainText("/ 1 graded");
-  await expect(page.locator(".fc-card-prompt")).toContainText("pH");
+  await expect(page.getByRole("button", { name: /What does pH measure/ })).toBeVisible();
 
   await page.getByLabel("Type your answer").fill("The acidity or basicity of an aqueous solution");
   await page.getByRole("button", { name: "Check answer" }).click();
@@ -93,7 +95,7 @@ test("on-device Kokoro pronunciation is opt-in and remembers its setting without
   await sample(page);
   await page.getByLabel("Study settings", { exact: true }).click();
   await page.getByLabel("Use on-device Kokoro voice").check();
-  await expect(page.getByLabel("Kokoro voice")).toContainText("Bella");
+  await expect(page.getByLabel("Kokoro voice", { exact: true })).toContainText("Bella");
   await expect(page.locator(".fc-settings")).toContainText("model downloads only on first use");
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("lycium-flashcard-speech-v1") ?? "null"))).toMatchObject({ neural: true });
   await page.reload({ waitUntil: "domcontentloaded" });

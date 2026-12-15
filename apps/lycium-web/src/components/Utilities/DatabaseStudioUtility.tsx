@@ -3,13 +3,7 @@
 import dynamic from "next/dynamic";
 import type { FormEvent } from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { AlertCircle, Check, ChevronRight, LoaderCircle, RefreshCw, X } from "lucide-react";
-import { rowsToCsv } from "./sqlScratchpadModel";
-import { DatabaseRowDialog, type RowDialogState } from "./DatabaseRowDialog";
-import { DatabaseStudioExplorer } from "./DatabaseStudioExplorer";
-import { DatabaseStudioResults } from "./DatabaseStudioResults";
-import { DatabaseStudioToolbar } from "./DatabaseStudioToolbar";
-import { DatabaseStudioEmptyState } from "./DatabaseStudioEmptyState";
+import { AlertCircle, LoaderCircle, RefreshCw } from "lucide-react";
 import {
   createDatabaseProject,
   deleteDatabaseProject,
@@ -19,12 +13,7 @@ import {
   type DatabaseProject,
   type DatabaseQueryTab,
 } from "../../runtime/databaseProjectRepository";
-import {
-  type DatabaseExecution,
-  type DatabaseResultSet,
-  type DatabaseRuntimeSession,
-  type DatabaseSchemaSnapshot,
-} from "../../runtime/databaseRuntime";
+import type { DatabaseExecution, DatabaseRuntimeSession, DatabaseSchemaSnapshot } from "../../runtime/databaseRuntime";
 import { closePGliteDatabaseProject, exportPGliteDatabaseProject, openPGliteDatabaseProject } from "../../runtime/pgliteDatabaseClient";
 import {
   buildCreateTableSql,
@@ -37,6 +26,12 @@ import {
   databaseValueFromInput,
 } from "./databaseStudioModel";
 import { DatabaseSchemaDesigner } from "./DatabaseSchemaDesigner";
+import { DatabaseRowDialog, type RowDialogState } from "./DatabaseStudioRowDialog";
+import { DatabaseStudioExplorer } from "./DatabaseStudioExplorer";
+import { DatabaseStudioResults } from "./DatabaseStudioResults";
+import { DatabaseStudioToolbar } from "./DatabaseStudioToolbar";
+import { DatabaseStudioCreateForm, DatabaseStudioEmptyState } from "./DatabaseStudioCreatePanels";
+import { DatabaseStudioQueryTabs } from "./DatabaseStudioQueryTabs";
 import "./databaseStudio.css";
 
 const SqlEditor = dynamic(
@@ -52,16 +47,6 @@ const EMPTY_SCHEMA: DatabaseSchemaSnapshot = { schemas: [], tables: [] };
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : "The database operation failed.";
-}
-
-function downloadCsv(result: DatabaseResultSet): void {
-  const csv = rowsToCsv(result.columns.map((column) => column.name), result.rows);
-  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "database-query-results.csv";
-  link.click();
-  URL.revokeObjectURL(url);
 }
 
 export function DatabaseStudioUtility() {
@@ -408,15 +393,25 @@ export function DatabaseStudioUtility() {
   return (
     <section className="database-studio-app" aria-label="Database Studio">
       <DatabaseStudioToolbar
-        activeProject={activeProject} projects={projects} onSelect={id => void selectProject(id)}
-        backupBusy={backupBusy} onExport={() => void exportBackup()} onRestore={file => void restoreBackup(file)}
-        onCreateQuery={() => addQueryTab()} onCreateTable={() => addQueryTab("New table.sql", buildCreateTableSql())}
-        onDesign={() => setShowDesigner(true)} showDiagram={showDiagram} onToggleDiagram={() => setShowDiagram(show => !show)}
-        onSave={() => void saveNow()} busy={busy} hasSession={Boolean(session)} onRun={() => void runQuery(activeQuery?.sql ?? "")}
-        createOpen={createOpen} onToggleCreate={() => setCreateOpen(open => !open)} projectName={projectName}
-        setProjectName={setProjectName} onCreateProject={event => void createProject(event)}
-        onCancelCreate={() => { setCreateOpen(false); setProjectName(""); }}
+        activeProject={activeProject ?? null}
+        projects={projects}
+        backupBusy={backupBusy}
+        busy={busy}
+        sessionReady={Boolean(session)}
+        diagramVisible={showDiagram}
+        onSelectProject={(id) => void selectProject(id)}
+        onCreate={() => setCreateOpen((open) => !open)}
+        onBackup={() => void exportBackup()}
+        onRestore={(event) => { void restoreBackup(event.currentTarget.files?.[0]); event.currentTarget.value = ""; }}
+        onNewQuery={() => addQueryTab()}
+        onNewTable={() => addQueryTab("New table.sql", buildCreateTableSql())}
+        onDesign={() => setShowDesigner(true)}
+        onToggleDiagram={() => setShowDiagram((show) => !show)}
+        onSave={() => void saveNow()}
+        onRun={() => void runQuery(activeQuery?.sql ?? "")}
       />
+
+      {createOpen && <DatabaseStudioCreateForm name={projectName} setName={setProjectName} onSubmit={(event) => void createProject(event)} onCancel={() => { setCreateOpen(false); setProjectName(""); }}/>}
 
       {runtimeError && <div className="database-studio-alert" role="alert"><AlertCircle size={16}/><span>{runtimeError}</span>{activeProject && <button type="button" onClick={() => void refreshSchema()}><RefreshCw size={13}/> Retry metadata</button>}</div>}
 
@@ -425,26 +420,36 @@ export function DatabaseStudioUtility() {
       ) : (
         <div className={`database-studio-workspace${sidebarOpen ? "" : " is-sidebar-collapsed"}`}>
           <DatabaseStudioExplorer
-            schema={schema} filteredTables={filteredTables} projectSearch={projectSearch}
-            setProjectSearch={setProjectSearch} openingEngine={openingEngine} sessionAvailable={Boolean(session)}
-            onRefresh={() => void refreshSchema()} onClose={() => setSidebarOpen(false)}
-            onOpenTable={table => { const sql = buildTableSelectSql(table.schema, table.name); setTableFilterColumn(table.columns[0]?.name ?? ""); setTableFilterValue(""); setExecution(null); addQueryTab(`${table.name}.sql`, sql, { schema: table.schema, table: table.name }); void runQuery(sql); }}
+            schema={schema}
+            opening={openingEngine}
+            search={projectSearch}
+            setSearch={setProjectSearch}
+            filteredTables={filteredTables}
+            hasSession={Boolean(session)}
+            onRefresh={() => void refreshSchema()}
+            onClose={() => setSidebarOpen(false)}
+            onOpenTable={(table) => {
+              const sql = buildTableSelectSql(table.schema, table.name);
+              setTableFilterColumn(table.columns[0]?.name ?? "");
+              setTableFilterValue("");
+              setExecution(null);
+              addQueryTab(`${table.name}.sql`, sql, { schema: table.schema, table: table.name });
+              void runQuery(sql);
+            }}
           />
 
           {showDiagram ? <main className="database-studio-main database-studio-diagram-main">
             <div className="database-studio-diagram-heading"><div><strong>Entity relationship diagram</strong><span>{schema.tables.length} table(s) · {schema.tables.reduce((count, table) => count + table.columns.filter((column) => column.reference).length, 0)} foreign key relationship(s)</span></div><button type="button" onClick={() => setShowDiagram(false)}>Return to SQL workspace</button></div>
             <SchemaDiagram snapshot={schema}/>
           </main> : <main className="database-studio-main">
-            <div className="database-studio-tabs-bar">
-              <button type="button" className="database-studio-sidebar-toggle" aria-label={sidebarOpen ? "Collapse database explorer" : "Expand database explorer"} onClick={() => setSidebarOpen((open) => !open)}><ChevronRight size={15}/></button>
-              <div className="database-studio-query-tabs" role="tablist" aria-label="SQL query tabs">
-                {activeProject.queryTabs.map((tab) => <div className={`database-studio-query-tab${activeProject.activeQueryTabId === tab.id ? " is-active" : ""}`} key={tab.id}>
-                  <button type="button" role="tab" aria-selected={activeProject.activeQueryTabId === tab.id} onClick={() => { setExecution(null); updateActiveProject((project) => ({ ...project, activeQueryTabId: tab.id })); }}>{tab.name}</button>
-                  {activeProject.queryTabs.length > 1 && <button type="button" aria-label={`Close ${tab.name}`} onClick={() => closeQueryTab(tab.id)}><X size={12}/></button>}
-                </div>)}
-              </div>
-              <span className={`database-studio-save-state is-${saveState}`} role="status">{saveState === "saving" ? <LoaderCircle size={12} className="is-spinning"/> : saveState === "saved" ? <Check size={12}/> : <AlertCircle size={12}/>} {saveState === "saving" ? "Saving" : saveState === "saved" ? "Saved locally" : "Save failed"}</span>
-            </div>
+            <DatabaseStudioQueryTabs
+              project={activeProject}
+              sidebarOpen={sidebarOpen}
+              saveState={saveState}
+              onToggleSidebar={() => setSidebarOpen((open) => !open)}
+              onSelectTab={(id) => { setExecution(null); updateActiveProject((project) => ({ ...project, activeQueryTabId: id })); }}
+              onCloseTab={closeQueryTab}
+            />
 
             {openingEngine && <div className="database-studio-engine-loading" role="status"><LoaderCircle size={18} className="is-spinning"/> Opening the persistent PostgreSQL project…</div>}
             {!openingEngine && runtimeError && <div className="database-studio-engine-error"><AlertCircle size={20}/><strong>Database could not be opened</strong><p>{runtimeError}</p><button type="button" onClick={() => { const id = activeProject.id; setActiveProjectId(""); window.setTimeout(() => setActiveProjectId(id), 0); }}>Retry opening project</button></div>}
@@ -460,13 +465,24 @@ export function DatabaseStudioUtility() {
                 });
               }} onRun={(selectedSql) => void runQuery(selectedSql)}/>
               <DatabaseStudioResults
-                execution={execution} resultIndex={resultIndex} onResultIndex={setResultIndex}
-                visibleResult={visibleResult} activeResultIsTable={activeResultIsTable} activeTable={activeTable ?? null}
-                activeTableCanEdit={activeTableCanEdit} activeQuery={activeQuery} onRowDialog={setRowDialog}
-                onDownloadCsv={downloadCsv} tableFilterColumn={tableFilterColumn} onTableFilterColumn={setTableFilterColumn}
-                tableFilterValue={tableFilterValue} onTableFilterValue={setTableFilterValue}
-                onFilter={event => void filterTableRows(event)} onClearFilter={() => void clearTableFilter()}
-                busy={busy} queryError={queryError} onDeleteRow={row => void deleteTableRow(row)}
+                activeResultIsTable={activeResultIsTable}
+                activeTable={activeTable ?? null}
+                activeTableCanEdit={activeTableCanEdit}
+                activeQuery={activeQuery}
+                execution={execution}
+                resultIndex={resultIndex}
+                setResultIndex={setResultIndex}
+                visibleResult={visibleResult}
+                setRowDialog={setRowDialog}
+                tableFilterColumn={tableFilterColumn}
+                setTableFilterColumn={setTableFilterColumn}
+                tableFilterValue={tableFilterValue}
+                setTableFilterValue={setTableFilterValue}
+                filterTableRows={(event) => void filterTableRows(event)}
+                clearTableFilter={() => void clearTableFilter()}
+                busy={busy}
+                queryError={queryError}
+                deleteTableRow={(row) => void deleteTableRow(row)}
               />
             </>}
           </main>}

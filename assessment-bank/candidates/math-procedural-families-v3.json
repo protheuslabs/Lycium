@@ -1,0 +1,1576 @@
+{
+  "format": "lycium-assessment-procedural-family-batch",
+  "version": 1,
+  "batchId": "math-procedural-families-v3",
+  "createdAt": "2026-12-13T00:00:00.000Z",
+  "qaInstancesPerFamily": 1000,
+  "families": [
+    {
+      "version": 4,
+      "id": "sat-area-parallelogram",
+      "subject": "Mathematics",
+      "topic": "area",
+      "title": "Calculate a parallelogram area",
+      "description": "A parallelogram has a base of {base} centimeters and a perpendicular height of {height} centimeters. What is its area in square centimeters?",
+      "difficulty": 2,
+      "skills": [
+        "area-of-parallelograms"
+      ],
+      "variables": {
+        "base": {
+          "type": "integer",
+          "range": [
+            3,
+            25
+          ]
+        },
+        "height": {
+          "type": "integer",
+          "range": [
+            2,
+            18
+          ]
+        }
+      },
+      "derived": {
+        "result": {
+          "expression": {
+            "operation": "multiply",
+            "operands": [
+              "base",
+              "height"
+            ]
+          },
+          "unit": "number"
+        }
+      },
+      "prompt": "A parallelogram has a base of {base} centimeters and a perpendicular height of {height} centimeters. What is its area in square centimeters?",
+      "answer": {
+        "target": "result",
+        "interaction": "numeric",
+        "decimals": 0
+      },
+      "hints": [
+        "Identify the mathematical relationship that connects the given quantities.",
+        "Substitute the generated values, calculate, and verify that the result answers the question."
+      ],
+      "workedSolution": "Substitute the values in the prompt into the relevant relationship and simplify. Check that the result has the requested meaning and units.",
+      "assessment": {
+        "framework": "SAT",
+        "section": "sat-math",
+        "domain": "geometry-and-trigonometry",
+        "skillId": "area-of-parallelograms",
+        "frameworkVersion": "digital-2024"
+      },
+      "qaReference": "sat-area-parallelogram",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "sat-mean-after-added-score",
+      "subject": "Mathematics",
+      "topic": "data distributions",
+      "title": "Update a mean after adding a score",
+      "description": "The mean of {count} quiz scores is {mean}. A new score of {newScore} is added. What is the new mean?",
+      "difficulty": 2,
+      "skills": [
+        "mean-and-data-changes"
+      ],
+      "variables": {
+        "count": {
+          "type": "integer",
+          "range": [
+            3,
+            20
+          ]
+        },
+        "mean": {
+          "type": "integer",
+          "range": [
+            50,
+            95
+          ]
+        },
+        "newScore": {
+          "type": "integer",
+          "range": [
+            50,
+            100
+          ]
+        }
+      },
+      "derived": {
+        "result": {
+          "expression": {
+            "operation": "divide",
+            "operands": [
+              {
+                "operation": "add",
+                "operands": [
+                  {
+                    "operation": "multiply",
+                    "operands": [
+                      "count",
+                      "mean"
+                    ]
+                  },
+                  "newScore"
+                ]
+              },
+              {
+                "operation": "add",
+                "operands": [
+                  "count",
+                  1
+                ]
+              }
+            ]
+          },
+          "unit": "number"
+        }
+      },
+      "prompt": "The mean of {count} quiz scores is {mean}. A new score of {newScore} is added. What is the new mean?",
+      "answer": {
+        "target": "result",
+        "interaction": "numeric",
+        "decimals": 2
+      },
+      "hints": [
+        "Identify the mathematical relationship that connects the given quantities.",
+        "Substitute the generated values, calculate, and verify that the result answers the question."
+      ],
+      "workedSolution": "Substitute the values in the prompt into the relevant relationship and simplify. Check that the result has the requested meaning and units.",
+      "assessment": {
+        "framework": "SAT",
+        "section": "sat-math",
+        "domain": "problem-solving-and-data-analysis",
+        "skillId": "mean-and-data-changes",
+        "frameworkVersion": "digital-2024"
+      },
+      "qaReference": "sat-mean-after-added-score",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "sat-kilometers-to-meters",
+      "subject": "Mathematics",
+      "topic": "unit conversion",
+      "title": "Convert kilometers to meters",
+      "description": "A trail is {kilometers} kilometers long. How many meters long is the trail?",
+      "difficulty": 2,
+      "skills": [
+        "unit-conversion"
+      ],
+      "variables": {
+        "kilometers": {
+          "type": "integer",
+          "range": [
+            1,
+            80
+          ]
+        }
+      },
+      "derived": {
+        "result": {
+          "expression": {
+            "operation": "multiply",
+            "operands": [
+              "kilometers",
+              1000
+            ]
+          },
+          "unit": "number"
+        }
+      },
+      "prompt": "A trail is {kilometers} kilometers long. How many meters long is the trail?",
+      "answer": {
+        "target": "result",
+        "interaction": "numeric",
+        "decimals": 0
+      },
+      "hints": [
+        "Identify the mathematical relationship that connects the given quantities.",
+        "Substitute the generated values, calculate, and verify that the result answers the question."
+      ],
+      "workedSolution": "Substitute the values in the prompt into the relevant relationship and simplify. Check that the result has the requested meaning and units.",
+      "assessment": {
+        "framework": "SAT",
+        "section": "sat-math",
+        "domain": "problem-solving-and-data-analysis",
+        "skillId": "unit-conversion",
+        "frameworkVersion": "digital-2024"
+      },
+      "qaReference": "sat-kilometers-to-meters",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "sat-sequential-discount-and-tax",
+      "subject": "Mathematics",
+      "topic": "percentages",
+      "title": "Apply a discount and then sales tax",
+      "description": "A ${price} item is discounted by {discount}% and then charged {taxRate}% sales tax on the discounted price. What is the final price?",
+      "difficulty": 2,
+      "skills": [
+        "percentages"
+      ],
+      "variables": {
+        "price": {
+          "type": "integer",
+          "range": [
+            30,
+            300
+          ]
+        },
+        "discount": {
+          "type": "integer",
+          "range": [
+            5,
+            40
+          ]
+        },
+        "taxRate": {
+          "type": "integer",
+          "range": [
+            3,
+            12
+          ]
+        }
+      },
+      "derived": {
+        "result": {
+          "expression": {
+            "operation": "divide",
+            "operands": [
+              {
+                "operation": "multiply",
+                "operands": [
+                  {
+                    "operation": "multiply",
+                    "operands": [
+                      "price",
+                      {
+                        "operation": "subtract",
+                        "operands": [
+                          100,
+                          "discount"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "operation": "add",
+                    "operands": [
+                      100,
+                      "taxRate"
+                    ]
+                  }
+                ]
+              },
+              10000
+            ]
+          },
+          "unit": "number"
+        }
+      },
+      "prompt": "A ${price} item is discounted by {discount}% and then charged {taxRate}% sales tax on the discounted price. What is the final price?",
+      "answer": {
+        "target": "result",
+        "interaction": "numeric",
+        "decimals": 2
+      },
+      "hints": [
+        "Identify the mathematical relationship that connects the given quantities.",
+        "Substitute the generated values, calculate, and verify that the result answers the question."
+      ],
+      "workedSolution": "Substitute the values in the prompt into the relevant relationship and simplify. Check that the result has the requested meaning and units.",
+      "assessment": {
+        "framework": "SAT",
+        "section": "sat-math",
+        "domain": "problem-solving-and-data-analysis",
+        "skillId": "percentages",
+        "frameworkVersion": "digital-2024"
+      },
+      "qaReference": "sat-sequential-discount-and-tax",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "sat-survey-response-percent",
+      "subject": "Mathematics",
+      "topic": "percentages",
+      "title": "Find a survey response percentage",
+      "description": "In a survey, {positiveResponses} of {validResponses} respondents chose an option. What percentage chose that option?",
+      "difficulty": 2,
+      "skills": [
+        "percentages-in-data"
+      ],
+      "variables": {
+        "positiveResponses": {
+          "type": "integer",
+          "range": [
+            10,
+            70
+          ]
+        },
+        "validResponses": {
+          "type": "integer",
+          "range": [
+            80,
+            200
+          ]
+        }
+      },
+      "derived": {
+        "result": {
+          "expression": {
+            "operation": "divide",
+            "operands": [
+              {
+                "operation": "multiply",
+                "operands": [
+                  "positiveResponses",
+                  100
+                ]
+              },
+              "validResponses"
+            ]
+          },
+          "unit": "number"
+        }
+      },
+      "prompt": "In a survey, {positiveResponses} of {validResponses} respondents chose an option. What percentage chose that option?",
+      "answer": {
+        "target": "result",
+        "interaction": "numeric",
+        "decimals": 2
+      },
+      "hints": [
+        "Identify the mathematical relationship that connects the given quantities.",
+        "Substitute the generated values, calculate, and verify that the result answers the question."
+      ],
+      "workedSolution": "Substitute the values in the prompt into the relevant relationship and simplify. Check that the result has the requested meaning and units.",
+      "assessment": {
+        "framework": "SAT",
+        "section": "sat-math",
+        "domain": "problem-solving-and-data-analysis",
+        "skillId": "percentages-in-data",
+        "frameworkVersion": "digital-2024"
+      },
+      "qaReference": "sat-survey-response-percent",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "sat-independent-event-probability",
+      "subject": "Mathematics",
+      "topic": "probability",
+      "title": "Find the probability of two independent events",
+      "description": "Event A has probability {eventAFavorable}/{eventATotal}. Independent event B has probability {eventBFavorable}/{eventBTotal}. What is the probability that both occur?",
+      "difficulty": 2,
+      "skills": [
+        "probability-of-independent-events"
+      ],
+      "variables": {
+        "eventAFavorable": {
+          "type": "integer",
+          "range": [
+            1,
+            8
+          ]
+        },
+        "eventATotal": {
+          "type": "integer",
+          "range": [
+            9,
+            20
+          ]
+        },
+        "eventBFavorable": {
+          "type": "integer",
+          "range": [
+            1,
+            8
+          ]
+        },
+        "eventBTotal": {
+          "type": "integer",
+          "range": [
+            9,
+            20
+          ]
+        }
+      },
+      "derived": {
+        "result": {
+          "expression": {
+            "operation": "multiply",
+            "operands": [
+              {
+                "operation": "divide",
+                "operands": [
+                  "eventAFavorable",
+                  "eventATotal"
+                ]
+              },
+              {
+                "operation": "divide",
+                "operands": [
+                  "eventBFavorable",
+                  "eventBTotal"
+                ]
+              }
+            ]
+          },
+          "unit": "number"
+        }
+      },
+      "prompt": "Event A has probability {eventAFavorable}/{eventATotal}. Independent event B has probability {eventBFavorable}/{eventBTotal}. What is the probability that both occur?",
+      "answer": {
+        "target": "result",
+        "interaction": "numeric",
+        "decimals": 4
+      },
+      "hints": [
+        "Identify the mathematical relationship that connects the given quantities.",
+        "Substitute the generated values, calculate, and verify that the result answers the question."
+      ],
+      "workedSolution": "Substitute the values in the prompt into the relevant relationship and simplify. Check that the result has the requested meaning and units.",
+      "assessment": {
+        "framework": "SAT",
+        "section": "sat-math",
+        "domain": "statistics-and-probability",
+        "skillId": "probability-of-independent-events",
+        "frameworkVersion": "digital-2024"
+      },
+      "qaReference": "sat-independent-event-probability",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "sat-two-line-system-y-coordinate",
+      "subject": "Mathematics",
+      "topic": "systems of equations",
+      "title": "Find an intersection y-coordinate",
+      "description": "Two lines are y = {slopeOne}x + {interceptOne} and y = {slopeTwo}x + {interceptTwo}. What is the y-coordinate of their intersection?",
+      "difficulty": 2,
+      "skills": [
+        "systems-of-linear-equations"
+      ],
+      "variables": {
+        "slopeOne": {
+          "type": "integer",
+          "range": [
+            1,
+            4
+          ]
+        },
+        "slopeTwo": {
+          "type": "integer",
+          "range": [
+            5,
+            9
+          ]
+        },
+        "interceptOne": {
+          "type": "integer",
+          "range": [
+            -20,
+            20
+          ]
+        },
+        "interceptTwo": {
+          "type": "integer",
+          "range": [
+            -20,
+            20
+          ]
+        }
+      },
+      "derived": {
+        "result": {
+          "expression": {
+            "operation": "add",
+            "operands": [
+              {
+                "operation": "multiply",
+                "operands": [
+                  "slopeOne",
+                  {
+                    "operation": "divide",
+                    "operands": [
+                      {
+                        "operation": "subtract",
+                        "operands": [
+                          "interceptTwo",
+                          "interceptOne"
+                        ]
+                      },
+                      {
+                        "operation": "subtract",
+                        "operands": [
+                          "slopeOne",
+                          "slopeTwo"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "interceptOne"
+            ]
+          },
+          "unit": "number"
+        }
+      },
+      "prompt": "Two lines are y = {slopeOne}x + {interceptOne} and y = {slopeTwo}x + {interceptTwo}. What is the y-coordinate of their intersection?",
+      "answer": {
+        "target": "result",
+        "interaction": "numeric",
+        "decimals": 2
+      },
+      "hints": [
+        "Identify the mathematical relationship that connects the given quantities.",
+        "Substitute the generated values, calculate, and verify that the result answers the question."
+      ],
+      "workedSolution": "Substitute the values in the prompt into the relevant relationship and simplify. Check that the result has the requested meaning and units.",
+      "assessment": {
+        "framework": "SAT",
+        "section": "sat-math",
+        "domain": "advanced-math",
+        "skillId": "systems-of-linear-equations",
+        "frameworkVersion": "digital-2024"
+      },
+      "qaReference": "sat-two-line-system-y-coordinate",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "sat-distribute-and-evaluate-linear-terms",
+      "subject": "Mathematics",
+      "topic": "equivalent expressions",
+      "title": "Evaluate a simplified linear expression",
+      "description": "Evaluate {coefficientOne}x + {coefficientTwo}x + {constant} when x = {input}.",
+      "difficulty": 2,
+      "skills": [
+        "equivalent-expressions"
+      ],
+      "variables": {
+        "coefficientOne": {
+          "type": "integer",
+          "range": [
+            2,
+            12
+          ]
+        },
+        "coefficientTwo": {
+          "type": "integer",
+          "range": [
+            2,
+            12
+          ]
+        },
+        "constant": {
+          "type": "integer",
+          "range": [
+            -15,
+            25
+          ]
+        },
+        "input": {
+          "type": "integer",
+          "range": [
+            2,
+            12
+          ]
+        }
+      },
+      "derived": {
+        "result": {
+          "expression": {
+            "operation": "add",
+            "operands": [
+              {
+                "operation": "add",
+                "operands": [
+                  {
+                    "operation": "multiply",
+                    "operands": [
+                      "coefficientOne",
+                      "input"
+                    ]
+                  },
+                  {
+                    "operation": "multiply",
+                    "operands": [
+                      "coefficientTwo",
+                      "input"
+                    ]
+                  }
+                ]
+              },
+              "constant"
+            ]
+          },
+          "unit": "number"
+        }
+      },
+      "prompt": "Evaluate {coefficientOne}x + {coefficientTwo}x + {constant} when x = {input}.",
+      "answer": {
+        "target": "result",
+        "interaction": "numeric",
+        "decimals": 0
+      },
+      "hints": [
+        "Identify the mathematical relationship that connects the given quantities.",
+        "Substitute the generated values, calculate, and verify that the result answers the question."
+      ],
+      "workedSolution": "Substitute the values in the prompt into the relevant relationship and simplify. Check that the result has the requested meaning and units.",
+      "assessment": {
+        "framework": "SAT",
+        "section": "sat-math",
+        "domain": "algebra",
+        "skillId": "equivalent-expressions",
+        "frameworkVersion": "digital-2024"
+      },
+      "qaReference": "sat-distribute-and-evaluate-linear-terms",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "act-regular-polygon-interior-angle",
+      "subject": "Mathematics",
+      "topic": "polygon angles",
+      "title": "Find one interior angle of a regular polygon",
+      "description": "A regular polygon has {sideCount} sides. What is the measure, in degrees, of one interior angle?",
+      "difficulty": 2,
+      "skills": [
+        "interior-angle-of-regular-polygon"
+      ],
+      "variables": {
+        "sideCount": {
+          "type": "integer",
+          "range": [
+            3,
+            20
+          ]
+        }
+      },
+      "derived": {
+        "result": {
+          "expression": {
+            "operation": "divide",
+            "operands": [
+              {
+                "operation": "multiply",
+                "operands": [
+                  {
+                    "operation": "subtract",
+                    "operands": [
+                      "sideCount",
+                      2
+                    ]
+                  },
+                  180
+                ]
+              },
+              "sideCount"
+            ]
+          },
+          "unit": "number"
+        }
+      },
+      "prompt": "A regular polygon has {sideCount} sides. What is the measure, in degrees, of one interior angle?",
+      "answer": {
+        "target": "result",
+        "interaction": "numeric",
+        "decimals": 2
+      },
+      "hints": [
+        "Identify the mathematical relationship that connects the given quantities.",
+        "Substitute the generated values, calculate, and verify that the result answers the question."
+      ],
+      "workedSolution": "Substitute the values in the prompt into the relevant relationship and simplify. Check that the result has the requested meaning and units.",
+      "assessment": {
+        "framework": "ACT",
+        "section": "act-math",
+        "domain": "geometry",
+        "skillId": "interior-angle-of-regular-polygon",
+        "frameworkVersion": "enhanced-2025"
+      },
+      "qaReference": "act-regular-polygon-interior-angle",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "act-median-four-ordered-values",
+      "subject": "Mathematics",
+      "topic": "median",
+      "title": "Find the median of four ordered values",
+      "description": "Four values in ascending order are {first}, {second}, {third}, and {fourth}. What is their median?",
+      "difficulty": 2,
+      "skills": [
+        "median-of-even-sized-data-set"
+      ],
+      "variables": {
+        "first": {
+          "type": "integer",
+          "range": [
+            1,
+            20
+          ]
+        },
+        "gapOne": {
+          "type": "integer",
+          "range": [
+            1,
+            10
+          ]
+        },
+        "gapTwo": {
+          "type": "integer",
+          "range": [
+            1,
+            10
+          ]
+        },
+        "gapThree": {
+          "type": "integer",
+          "range": [
+            1,
+            10
+          ]
+        }
+      },
+      "derived": {
+        "second": {
+          "expression": {
+            "operation": "add",
+            "operands": [
+              "first",
+              "gapOne"
+            ]
+          },
+          "unit": "number"
+        },
+        "third": {
+          "expression": {
+            "operation": "add",
+            "operands": [
+              {
+                "operation": "add",
+                "operands": [
+                  "first",
+                  "gapOne"
+                ]
+              },
+              "gapTwo"
+            ]
+          },
+          "unit": "number"
+        },
+        "fourth": {
+          "expression": {
+            "operation": "add",
+            "operands": [
+              {
+                "operation": "add",
+                "operands": [
+                  {
+                    "operation": "add",
+                    "operands": [
+                      "first",
+                      "gapOne"
+                    ]
+                  },
+                  "gapTwo"
+                ]
+              },
+              "gapThree"
+            ]
+          },
+          "unit": "number"
+        },
+        "result": {
+          "expression": {
+            "operation": "divide",
+            "operands": [
+              {
+                "operation": "add",
+                "operands": [
+                  "second",
+                  "third"
+                ]
+              },
+              2
+            ]
+          },
+          "unit": "number"
+        }
+      },
+      "prompt": "Four values in ascending order are {first}, {second}, {third}, and {fourth}. What is their median?",
+      "answer": {
+        "target": "result",
+        "interaction": "numeric",
+        "decimals": 0
+      },
+      "hints": [
+        "Identify the mathematical relationship that connects the given quantities.",
+        "Substitute the generated values, calculate, and verify that the result answers the question."
+      ],
+      "workedSolution": "Substitute the values in the prompt into the relevant relationship and simplify. Check that the result has the requested meaning and units.",
+      "assessment": {
+        "framework": "ACT",
+        "section": "act-math",
+        "domain": "statistics-and-probability",
+        "skillId": "median-of-even-sized-data-set",
+        "frameworkVersion": "enhanced-2025"
+      },
+      "qaReference": "act-median-four-ordered-values",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "act-sum-consecutive-integers",
+      "subject": "Mathematics",
+      "topic": "consecutive integers",
+      "title": "Sum a run of consecutive integers",
+      "description": "What is the sum of {termCount} consecutive integers beginning with {firstInteger}?",
+      "difficulty": 2,
+      "skills": [
+        "sums-of-consecutive-integers"
+      ],
+      "variables": {
+        "termCount": {
+          "type": "integer",
+          "range": [
+            2,
+            20
+          ]
+        },
+        "firstInteger": {
+          "type": "integer",
+          "range": [
+            1,
+            50
+          ]
+        }
+      },
+      "derived": {
+        "result": {
+          "expression": {
+            "operation": "divide",
+            "operands": [
+              {
+                "operation": "multiply",
+                "operands": [
+                  "termCount",
+                  {
+                    "operation": "add",
+                    "operands": [
+                      {
+                        "operation": "multiply",
+                        "operands": [
+                          2,
+                          "firstInteger"
+                        ]
+                      },
+                      {
+                        "operation": "subtract",
+                        "operands": [
+                          "termCount",
+                          1
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              2
+            ]
+          },
+          "unit": "number"
+        }
+      },
+      "prompt": "What is the sum of {termCount} consecutive integers beginning with {firstInteger}?",
+      "answer": {
+        "target": "result",
+        "interaction": "numeric",
+        "decimals": 0
+      },
+      "hints": [
+        "Identify the mathematical relationship that connects the given quantities.",
+        "Substitute the generated values, calculate, and verify that the result answers the question."
+      ],
+      "workedSolution": "Substitute the values in the prompt into the relevant relationship and simplify. Check that the result has the requested meaning and units.",
+      "assessment": {
+        "framework": "ACT",
+        "section": "act-math",
+        "domain": "pre-algebra-and-algebra",
+        "skillId": "sums-of-consecutive-integers",
+        "frameworkVersion": "enhanced-2025"
+      },
+      "qaReference": "act-sum-consecutive-integers",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "act-sector-area",
+      "subject": "Mathematics",
+      "topic": "circles",
+      "title": "Find the area of a circular sector",
+      "description": "A circle has radius {radius} meters. What is the area of the sector with central angle {angle}°? Use 3.141592653589793 for pi.",
+      "difficulty": 2,
+      "skills": [
+        "area-of-circular-sectors"
+      ],
+      "variables": {
+        "radius": {
+          "type": "integer",
+          "range": [
+            2,
+            20
+          ]
+        },
+        "angle": {
+          "type": "integer",
+          "range": [
+            30,
+            300
+          ]
+        }
+      },
+      "derived": {
+        "result": {
+          "expression": {
+            "operation": "divide",
+            "operands": [
+              {
+                "operation": "multiply",
+                "operands": [
+                  "angle",
+                  {
+                    "operation": "multiply",
+                    "operands": [
+                      3.141592653589793,
+                      {
+                        "operation": "multiply",
+                        "operands": [
+                          "radius",
+                          "radius"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              360
+            ]
+          },
+          "unit": "number"
+        }
+      },
+      "prompt": "A circle has radius {radius} meters. What is the area of the sector with central angle {angle}°? Use 3.141592653589793 for pi.",
+      "answer": {
+        "target": "result",
+        "interaction": "numeric",
+        "decimals": 2
+      },
+      "hints": [
+        "Identify the mathematical relationship that connects the given quantities.",
+        "Substitute the generated values, calculate, and verify that the result answers the question."
+      ],
+      "workedSolution": "Substitute the values in the prompt into the relevant relationship and simplify. Check that the result has the requested meaning and units.",
+      "assessment": {
+        "framework": "ACT",
+        "section": "act-math",
+        "domain": "geometry",
+        "skillId": "area-of-circular-sectors",
+        "frameworkVersion": "enhanced-2025"
+      },
+      "qaReference": "act-sector-area",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "act-density-from-mass-and-volume",
+      "subject": "Mathematics",
+      "topic": "rates",
+      "title": "Calculate density from mass and volume",
+      "description": "A sample has a mass of {mass} grams and a volume of {volume} cubic centimeters. What is its density in grams per cubic centimeter?",
+      "difficulty": 2,
+      "skills": [
+        "density-as-a-rate"
+      ],
+      "variables": {
+        "mass": {
+          "type": "integer",
+          "range": [
+            20,
+            300
+          ]
+        },
+        "volume": {
+          "type": "integer",
+          "range": [
+            2,
+            40
+          ]
+        }
+      },
+      "derived": {
+        "result": {
+          "expression": {
+            "operation": "divide",
+            "operands": [
+              "mass",
+              "volume"
+            ]
+          },
+          "unit": "number"
+        }
+      },
+      "prompt": "A sample has a mass of {mass} grams and a volume of {volume} cubic centimeters. What is its density in grams per cubic centimeter?",
+      "answer": {
+        "target": "result",
+        "interaction": "numeric",
+        "decimals": 2
+      },
+      "hints": [
+        "Identify the mathematical relationship that connects the given quantities.",
+        "Substitute the generated values, calculate, and verify that the result answers the question."
+      ],
+      "workedSolution": "Substitute the values in the prompt into the relevant relationship and simplify. Check that the result has the requested meaning and units.",
+      "assessment": {
+        "framework": "ACT",
+        "section": "act-math",
+        "domain": "pre-algebra-and-algebra",
+        "skillId": "density-as-a-rate",
+        "frameworkVersion": "enhanced-2025"
+      },
+      "qaReference": "act-density-from-mass-and-volume",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "act-average-of-consecutive-data",
+      "subject": "Mathematics",
+      "topic": "data distributions",
+      "title": "Find an updated mean after a score change",
+      "description": "The mean of {count} values is {mean}. One value of {oldValue} is replaced by {newValue}. What is the new mean?",
+      "difficulty": 2,
+      "skills": [
+        "mean-and-data-changes"
+      ],
+      "variables": {
+        "count": {
+          "type": "integer",
+          "range": [
+            4,
+            20
+          ]
+        },
+        "mean": {
+          "type": "integer",
+          "range": [
+            20,
+            90
+          ]
+        },
+        "oldValue": {
+          "type": "integer",
+          "range": [
+            10,
+            100
+          ]
+        },
+        "newValue": {
+          "type": "integer",
+          "range": [
+            10,
+            100
+          ]
+        }
+      },
+      "derived": {
+        "result": {
+          "expression": {
+            "operation": "divide",
+            "operands": [
+              {
+                "operation": "add",
+                "operands": [
+                  {
+                    "operation": "subtract",
+                    "operands": [
+                      {
+                        "operation": "multiply",
+                        "operands": [
+                          "count",
+                          "mean"
+                        ]
+                      },
+                      "oldValue"
+                    ]
+                  },
+                  "newValue"
+                ]
+              },
+              "count"
+            ]
+          },
+          "unit": "number"
+        }
+      },
+      "prompt": "The mean of {count} values is {mean}. One value of {oldValue} is replaced by {newValue}. What is the new mean?",
+      "answer": {
+        "target": "result",
+        "interaction": "numeric",
+        "decimals": 2
+      },
+      "hints": [
+        "Identify the mathematical relationship that connects the given quantities.",
+        "Substitute the generated values, calculate, and verify that the result answers the question."
+      ],
+      "workedSolution": "Substitute the values in the prompt into the relevant relationship and simplify. Check that the result has the requested meaning and units.",
+      "assessment": {
+        "framework": "ACT",
+        "section": "act-math",
+        "domain": "statistics-and-probability",
+        "skillId": "mean-and-data-changes",
+        "frameworkVersion": "enhanced-2025"
+      },
+      "qaReference": "act-average-of-consecutive-data",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "act-markup-price",
+      "subject": "Mathematics",
+      "topic": "percentages",
+      "title": "Calculate a marked-up price",
+      "description": "A store pays ${cost} for an item and marks its price up by {markup}% of the cost. What is the marked-up price?",
+      "difficulty": 2,
+      "skills": [
+        "percent-increase"
+      ],
+      "variables": {
+        "cost": {
+          "type": "integer",
+          "range": [
+            10,
+            250
+          ]
+        },
+        "markup": {
+          "type": "integer",
+          "range": [
+            5,
+            80
+          ]
+        }
+      },
+      "derived": {
+        "result": {
+          "expression": {
+            "operation": "divide",
+            "operands": [
+              {
+                "operation": "multiply",
+                "operands": [
+                  "cost",
+                  {
+                    "operation": "add",
+                    "operands": [
+                      100,
+                      "markup"
+                    ]
+                  }
+                ]
+              },
+              100
+            ]
+          },
+          "unit": "number"
+        }
+      },
+      "prompt": "A store pays ${cost} for an item and marks its price up by {markup}% of the cost. What is the marked-up price?",
+      "answer": {
+        "target": "result",
+        "interaction": "numeric",
+        "decimals": 2
+      },
+      "hints": [
+        "Identify the mathematical relationship that connects the given quantities.",
+        "Substitute the generated values, calculate, and verify that the result answers the question."
+      ],
+      "workedSolution": "Substitute the values in the prompt into the relevant relationship and simplify. Check that the result has the requested meaning and units.",
+      "assessment": {
+        "framework": "ACT",
+        "section": "act-math",
+        "domain": "pre-algebra-and-algebra",
+        "skillId": "percent-increase",
+        "frameworkVersion": "enhanced-2025"
+      },
+      "qaReference": "act-markup-price",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "act-concentration-change-rate",
+      "subject": "Mathematics",
+      "topic": "scientific data rates",
+      "title": "Calculate an average concentration change",
+      "description": "During an experiment, a substance decreases by {change} milligrams per liter over {minutes} minutes. What is the average decrease per minute?",
+      "difficulty": 2,
+      "skills": [
+        "average-rate-of-change"
+      ],
+      "variables": {
+        "change": {
+          "type": "integer",
+          "range": [
+            2,
+            60
+          ]
+        },
+        "minutes": {
+          "type": "integer",
+          "range": [
+            2,
+            30
+          ]
+        }
+      },
+      "derived": {
+        "result": {
+          "expression": {
+            "operation": "divide",
+            "operands": [
+              "change",
+              "minutes"
+            ]
+          },
+          "unit": "number"
+        }
+      },
+      "prompt": "During an experiment, a substance decreases by {change} milligrams per liter over {minutes} minutes. What is the average decrease per minute?",
+      "answer": {
+        "target": "result",
+        "interaction": "numeric",
+        "decimals": 2
+      },
+      "hints": [
+        "Identify the mathematical relationship that connects the given quantities.",
+        "Substitute the generated values, calculate, and verify that the result answers the question."
+      ],
+      "workedSolution": "Substitute the values in the prompt into the relevant relationship and simplify. Check that the result has the requested meaning and units.",
+      "assessment": {
+        "framework": "ACT",
+        "section": "science",
+        "domain": "interpretation-of-data",
+        "skillId": "average-rate-of-change",
+        "frameworkVersion": "enhanced-2025"
+      },
+      "qaReference": "act-concentration-change-rate",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "act-area-after-scale-factor",
+      "subject": "Mathematics",
+      "topic": "similar figures",
+      "title": "Scale an area by a linear factor",
+      "description": "A figure has area {originalArea} square units. A similar figure is enlarged by a linear scale factor of {scaleFactor}. What is the enlarged figure’s area?",
+      "difficulty": 2,
+      "skills": [
+        "scale-factors-and-area"
+      ],
+      "variables": {
+        "originalArea": {
+          "type": "integer",
+          "range": [
+            2,
+            100
+          ]
+        },
+        "scaleFactor": {
+          "type": "integer",
+          "range": [
+            2,
+            6
+          ]
+        }
+      },
+      "derived": {
+        "result": {
+          "expression": {
+            "operation": "multiply",
+            "operands": [
+              "originalArea",
+              {
+                "operation": "multiply",
+                "operands": [
+                  "scaleFactor",
+                  "scaleFactor"
+                ]
+              }
+            ]
+          },
+          "unit": "number"
+        }
+      },
+      "prompt": "A figure has area {originalArea} square units. A similar figure is enlarged by a linear scale factor of {scaleFactor}. What is the enlarged figure’s area?",
+      "answer": {
+        "target": "result",
+        "interaction": "numeric",
+        "decimals": 0
+      },
+      "hints": [
+        "Identify the mathematical relationship that connects the given quantities.",
+        "Substitute the generated values, calculate, and verify that the result answers the question."
+      ],
+      "workedSolution": "Substitute the values in the prompt into the relevant relationship and simplify. Check that the result has the requested meaning and units.",
+      "assessment": {
+        "framework": "ACT",
+        "section": "act-math",
+        "domain": "geometry",
+        "skillId": "scale-factors-and-area",
+        "frameworkVersion": "enhanced-2025"
+      },
+      "qaReference": "act-area-after-scale-factor",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "act-solve-linear-equation-from-sum",
+      "subject": "Mathematics",
+      "topic": "linear equations",
+      "title": "Solve a linear equation with a coefficient and constant",
+      "description": "What value of x satisfies {coefficient}x + {constant} = {rightSide}?",
+      "difficulty": 2,
+      "skills": [
+        "linear-equations-in-one-variable"
+      ],
+      "variables": {
+        "coefficient": {
+          "type": "integer",
+          "range": [
+            2,
+            12
+          ]
+        },
+        "constant": {
+          "type": "integer",
+          "range": [
+            1,
+            30
+          ]
+        },
+        "rightSide": {
+          "type": "integer",
+          "range": [
+            10,
+            150
+          ]
+        }
+      },
+      "derived": {
+        "result": {
+          "expression": {
+            "operation": "divide",
+            "operands": [
+              {
+                "operation": "subtract",
+                "operands": [
+                  "rightSide",
+                  "constant"
+                ]
+              },
+              "coefficient"
+            ]
+          },
+          "unit": "number"
+        }
+      },
+      "prompt": "What value of x satisfies {coefficient}x + {constant} = {rightSide}? Give your answer to the nearest hundredth.",
+      "answer": {
+        "target": "result",
+        "interaction": "numeric",
+        "decimals": 2
+      },
+      "hints": [
+        "Identify the mathematical relationship that connects the given quantities.",
+        "Substitute the generated values, calculate, and verify that the result answers the question."
+      ],
+      "workedSolution": "Subtract {constant} from both sides to get {coefficient}x = {rightSide} − {constant}. Divide by {coefficient}; round the resulting value of x to the nearest hundredth.",
+      "assessment": {
+        "framework": "ACT",
+        "section": "act-math",
+        "domain": "pre-algebra-and-algebra",
+        "skillId": "linear-equations-in-one-variable",
+        "frameworkVersion": "enhanced-2025"
+      },
+      "qaReference": "act-solve-linear-equation-from-sum",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "act-two-stage-unit-price",
+      "subject": "Mathematics",
+      "topic": "unit rates",
+      "title": "Calculate a unit rate for a package",
+      "description": "A package of {itemCount} items costs ${totalCost}. What is the cost per item?",
+      "difficulty": 2,
+      "skills": [
+        "unit-rates"
+      ],
+      "variables": {
+        "itemCount": {
+          "type": "integer",
+          "range": [
+            2,
+            30
+          ]
+        },
+        "totalCost": {
+          "type": "integer",
+          "range": [
+            4,
+            300
+          ]
+        }
+      },
+      "derived": {
+        "result": {
+          "expression": {
+            "operation": "divide",
+            "operands": [
+              "totalCost",
+              "itemCount"
+            ]
+          },
+          "unit": "number"
+        }
+      },
+      "prompt": "A package of {itemCount} items costs ${totalCost}. What is the cost per item?",
+      "answer": {
+        "target": "result",
+        "interaction": "numeric",
+        "decimals": 2
+      },
+      "hints": [
+        "Identify the mathematical relationship that connects the given quantities.",
+        "Substitute the generated values, calculate, and verify that the result answers the question."
+      ],
+      "workedSolution": "Substitute the values in the prompt into the relevant relationship and simplify. Check that the result has the requested meaning and units.",
+      "assessment": {
+        "framework": "ACT",
+        "section": "act-math",
+        "domain": "pre-algebra-and-algebra",
+        "skillId": "unit-rates",
+        "frameworkVersion": "enhanced-2025"
+      },
+      "qaReference": "act-two-stage-unit-price",
+      "reviewStatus": "generated"
+    },
+    {
+      "version": 4,
+      "id": "act-mean-after-adding-group",
+      "subject": "Mathematics",
+      "topic": "weighted averages",
+      "title": "Combine two groups by their means",
+      "description": "Group A contains {countA} values with mean {meanA}. Group B contains {countB} values with mean {meanB}. What is the mean of all values combined?",
+      "difficulty": 2,
+      "skills": [
+        "weighted-mean"
+      ],
+      "variables": {
+        "countA": {
+          "type": "integer",
+          "range": [
+            2,
+            20
+          ]
+        },
+        "meanA": {
+          "type": "integer",
+          "range": [
+            20,
+            90
+          ]
+        },
+        "countB": {
+          "type": "integer",
+          "range": [
+            2,
+            20
+          ]
+        },
+        "meanB": {
+          "type": "integer",
+          "range": [
+            20,
+            90
+          ]
+        }
+      },
+      "derived": {
+        "result": {
+          "expression": {
+            "operation": "divide",
+            "operands": [
+              {
+                "operation": "add",
+                "operands": [
+                  {
+                    "operation": "multiply",
+                    "operands": [
+                      "countA",
+                      "meanA"
+                    ]
+                  },
+                  {
+                    "operation": "multiply",
+                    "operands": [
+                      "countB",
+                      "meanB"
+                    ]
+                  }
+                ]
+              },
+              {
+                "operation": "add",
+                "operands": [
+                  "countA",
+                  "countB"
+                ]
+              }
+            ]
+          },
+          "unit": "number"
+        }
+      },
+      "prompt": "Group A contains {countA} values with mean {meanA}. Group B contains {countB} values with mean {meanB}. What is the mean of all values combined?",
+      "answer": {
+        "target": "result",
+        "interaction": "numeric",
+        "decimals": 2
+      },
+      "hints": [
+        "Identify the mathematical relationship that connects the given quantities.",
+        "Substitute the generated values, calculate, and verify that the result answers the question."
+      ],
+      "workedSolution": "Substitute the values in the prompt into the relevant relationship and simplify. Check that the result has the requested meaning and units.",
+      "assessment": {
+        "framework": "ACT",
+        "section": "act-math",
+        "domain": "statistics-and-probability",
+        "skillId": "weighted-mean",
+        "frameworkVersion": "enhanced-2025"
+      },
+      "qaReference": "act-mean-after-adding-group",
+      "reviewStatus": "generated"
+    }
+  ]
+}

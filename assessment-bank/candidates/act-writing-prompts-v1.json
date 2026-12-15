@@ -1,0 +1,1009 @@
+{
+  "format": "lycium-assessment-question-batch",
+  "version": 1,
+  "batchId": "act-writing-prompts-v1",
+  "createdAt": "2026-12-12T00:00:00.000Z",
+  "questions": [
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-writing-01",
+      "revision": 1,
+      "familyId": "act-writing-position-school-start-times",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "writing",
+      "section": "writing",
+      "domain": "argumentative-writing",
+      "skillId": "position-and-perspective-analysis",
+      "learningObjectives": [
+        "Develop a reasoned position",
+        "Evaluate alternative perspectives",
+        "Support claims with examples"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 2400,
+      "interaction": {
+        "type": "essay",
+        "prompt": "Schools are considering later start times for high school students. Supporters say more sleep helps learning and health; opponents say later starts interfere with after-school work, activities, and family schedules; a third view is to vary start times by age while preserving shared schedules where possible. Write an essay in which you explain your position on school start times. Support your position with reasons and examples, and explain how it relates to at least one other perspective.",
+        "rubric": [
+          "Ideas and analysis: state a clear position and examine relevant perspectives rather than merely listing them.",
+          "Development and support: use specific reasons or examples and explain how they support the position.",
+          "Organization: develop a coherent progression with clear relationships between claims and evidence.",
+          "Language use: use precise wording and follow standard written English conventions."
+        ],
+        "wordLimit": 500
+      },
+      "solution": "Self-review only: use the rubric to reflect on your position, evidence, organization, and language. Lycium does not assign an automated ACT Writing score.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original practice prompt; not copied from an official ACT form."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "act-writing-prompts-v1"
+      },
+      "review": {
+        "status": "generated",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-writing-02",
+      "revision": 1,
+      "familyId": "act-writing-position-community-gardens",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "writing",
+      "section": "writing",
+      "domain": "argumentative-writing",
+      "skillId": "position-and-perspective-analysis",
+      "learningObjectives": [
+        "Develop a reasoned position",
+        "Evaluate alternative perspectives",
+        "Support claims with examples"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 2400,
+      "interaction": {
+        "type": "essay",
+        "prompt": "A city is deciding whether to turn a vacant lot into a community garden. Supporters expect fresh food and stronger neighborhood ties; opponents prefer housing or recreation space that serves more residents; a third view is to test a small garden while protecting room for other uses. Write an essay in which you explain your position on community gardens. Support your position with reasons and examples, and explain how it relates to at least one other perspective.",
+        "rubric": [
+          "Ideas and analysis: state a clear position and examine relevant perspectives rather than merely listing them.",
+          "Development and support: use specific reasons or examples and explain how they support the position.",
+          "Organization: develop a coherent progression with clear relationships between claims and evidence.",
+          "Language use: use precise wording and follow standard written English conventions."
+        ],
+        "wordLimit": 500
+      },
+      "solution": "Self-review only: use the rubric to reflect on your position, evidence, organization, and language. Lycium does not assign an automated ACT Writing score.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original practice prompt; not copied from an official ACT form."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "act-writing-prompts-v1"
+      },
+      "review": {
+        "status": "generated",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-writing-03",
+      "revision": 1,
+      "familyId": "act-writing-position-public-transit",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "writing",
+      "section": "writing",
+      "domain": "argumentative-writing",
+      "skillId": "position-and-perspective-analysis",
+      "learningObjectives": [
+        "Develop a reasoned position",
+        "Evaluate alternative perspectives",
+        "Support claims with examples"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 2400,
+      "interaction": {
+        "type": "essay",
+        "prompt": "A city is deciding whether to add frequent bus service on a busy route. Supporters say dependable buses improve access to jobs and reduce traffic; opponents question the cost and expect many riders will still drive; a third view is to start with limited hours and expand if ridership grows. Write an essay in which you explain your position on public transit. Support your position with reasons and examples, and explain how it relates to at least one other perspective.",
+        "rubric": [
+          "Ideas and analysis: state a clear position and examine relevant perspectives rather than merely listing them.",
+          "Development and support: use specific reasons or examples and explain how they support the position.",
+          "Organization: develop a coherent progression with clear relationships between claims and evidence.",
+          "Language use: use precise wording and follow standard written English conventions."
+        ],
+        "wordLimit": 500
+      },
+      "solution": "Self-review only: use the rubric to reflect on your position, evidence, organization, and language. Lycium does not assign an automated ACT Writing score.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original practice prompt; not copied from an official ACT form."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "act-writing-prompts-v1"
+      },
+      "review": {
+        "status": "generated",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-writing-04",
+      "revision": 1,
+      "familyId": "act-writing-position-school-uniforms",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "writing",
+      "section": "writing",
+      "domain": "argumentative-writing",
+      "skillId": "position-and-perspective-analysis",
+      "learningObjectives": [
+        "Develop a reasoned position",
+        "Evaluate alternative perspectives",
+        "Support claims with examples"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 2400,
+      "interaction": {
+        "type": "essay",
+        "prompt": "A school board is considering a uniform policy. Supporters expect fewer clothing distractions and less pressure to buy expensive brands; opponents value student expression and worry about added family costs; a third view is to set a simple dress code and offer support to families who need it. Write an essay in which you explain your position on school uniforms. Support your position with reasons and examples, and explain how it relates to at least one other perspective.",
+        "rubric": [
+          "Ideas and analysis: state a clear position and examine relevant perspectives rather than merely listing them.",
+          "Development and support: use specific reasons or examples and explain how they support the position.",
+          "Organization: develop a coherent progression with clear relationships between claims and evidence.",
+          "Language use: use precise wording and follow standard written English conventions."
+        ],
+        "wordLimit": 500
+      },
+      "solution": "Self-review only: use the rubric to reflect on your position, evidence, organization, and language. Lycium does not assign an automated ACT Writing score.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original practice prompt; not copied from an official ACT form."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "act-writing-prompts-v1"
+      },
+      "review": {
+        "status": "generated",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-writing-05",
+      "revision": 1,
+      "familyId": "act-writing-position-phone-free-classes",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "writing",
+      "section": "writing",
+      "domain": "argumentative-writing",
+      "skillId": "position-and-perspective-analysis",
+      "learningObjectives": [
+        "Develop a reasoned position",
+        "Evaluate alternative perspectives",
+        "Support claims with examples"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 2400,
+      "interaction": {
+        "type": "essay",
+        "prompt": "A school is considering keeping student phones in locked pouches during lessons. Supporters expect more attention and face-to-face discussion; opponents worry students may need phones for accessibility, family contact, or learning tools; a third view is to restrict phones only during instruction and make exceptions for documented needs. Write an essay in which you explain your position on phone use in class. Support your position with reasons and examples, and explain how it relates to at least one other perspective.",
+        "rubric": [
+          "Ideas and analysis: state a clear position and examine relevant perspectives rather than merely listing them.",
+          "Development and support: use specific reasons or examples and explain how they support the position.",
+          "Organization: develop a coherent progression with clear relationships between claims and evidence.",
+          "Language use: use precise wording and follow standard written English conventions."
+        ],
+        "wordLimit": 500
+      },
+      "solution": "Self-review only: use the rubric to reflect on your position, evidence, organization, and language. Lycium does not assign an automated ACT Writing score.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original practice prompt; not copied from an official ACT form."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "act-writing-prompts-v1"
+      },
+      "review": {
+        "status": "generated",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-writing-06",
+      "revision": 1,
+      "familyId": "act-writing-position-library-hours",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "writing",
+      "section": "writing",
+      "domain": "argumentative-writing",
+      "skillId": "position-and-perspective-analysis",
+      "learningObjectives": [
+        "Develop a reasoned position",
+        "Evaluate alternative perspectives",
+        "Support claims with examples"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 2400,
+      "interaction": {
+        "type": "essay",
+        "prompt": "A public library is deciding whether to stay open later in the evening. Supporters say later hours help workers and students; opponents point to staffing costs and low late-night use; a third view is to extend hours on selected days and review attendance after a trial. Write an essay in which you explain your position on library hours. Support your position with reasons and examples, and explain how it relates to at least one other perspective.",
+        "rubric": [
+          "Ideas and analysis: state a clear position and examine relevant perspectives rather than merely listing them.",
+          "Development and support: use specific reasons or examples and explain how they support the position.",
+          "Organization: develop a coherent progression with clear relationships between claims and evidence.",
+          "Language use: use precise wording and follow standard written English conventions."
+        ],
+        "wordLimit": 500
+      },
+      "solution": "Self-review only: use the rubric to reflect on your position, evidence, organization, and language. Lycium does not assign an automated ACT Writing score.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original practice prompt; not copied from an official ACT form."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "act-writing-prompts-v1"
+      },
+      "review": {
+        "status": "generated",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-writing-07",
+      "revision": 1,
+      "familyId": "act-writing-position-school-lunches",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "writing",
+      "section": "writing",
+      "domain": "argumentative-writing",
+      "skillId": "position-and-perspective-analysis",
+      "learningObjectives": [
+        "Develop a reasoned position",
+        "Evaluate alternative perspectives",
+        "Support claims with examples"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 2400,
+      "interaction": {
+        "type": "essay",
+        "prompt": "A district is considering replacing some packaged lunch items with meals prepared from fresh ingredients. Supporters expect better nutrition and local purchasing; opponents worry about cost, food waste, and students rejecting unfamiliar meals; a third view is to introduce a few popular recipes and measure participation. Write an essay in which you explain your position on school lunch programs. Support your position with reasons and examples, and explain how it relates to at least one other perspective.",
+        "rubric": [
+          "Ideas and analysis: state a clear position and examine relevant perspectives rather than merely listing them.",
+          "Development and support: use specific reasons or examples and explain how they support the position.",
+          "Organization: develop a coherent progression with clear relationships between claims and evidence.",
+          "Language use: use precise wording and follow standard written English conventions."
+        ],
+        "wordLimit": 500
+      },
+      "solution": "Self-review only: use the rubric to reflect on your position, evidence, organization, and language. Lycium does not assign an automated ACT Writing score.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original practice prompt; not copied from an official ACT form."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "act-writing-prompts-v1"
+      },
+      "review": {
+        "status": "generated",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-writing-08",
+      "revision": 1,
+      "familyId": "act-writing-position-homework-policy",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "writing",
+      "section": "writing",
+      "domain": "argumentative-writing",
+      "skillId": "position-and-perspective-analysis",
+      "learningObjectives": [
+        "Develop a reasoned position",
+        "Evaluate alternative perspectives",
+        "Support claims with examples"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 2400,
+      "interaction": {
+        "type": "essay",
+        "prompt": "A school is deciding whether to set a nightly limit on homework. Supporters say limits protect sleep and family time; opponents say students need independent practice and preparation for demanding courses; a third view is to set shared guidelines while allowing purposeful assignments when they add clear value. Write an essay in which you explain your position on homework. Support your position with reasons and examples, and explain how it relates to at least one other perspective.",
+        "rubric": [
+          "Ideas and analysis: state a clear position and examine relevant perspectives rather than merely listing them.",
+          "Development and support: use specific reasons or examples and explain how they support the position.",
+          "Organization: develop a coherent progression with clear relationships between claims and evidence.",
+          "Language use: use precise wording and follow standard written English conventions."
+        ],
+        "wordLimit": 500
+      },
+      "solution": "Self-review only: use the rubric to reflect on your position, evidence, organization, and language. Lycium does not assign an automated ACT Writing score.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original practice prompt; not copied from an official ACT form."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "act-writing-prompts-v1"
+      },
+      "review": {
+        "status": "generated",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-writing-09",
+      "revision": 1,
+      "familyId": "act-writing-position-school-playgrounds",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "writing",
+      "section": "writing",
+      "domain": "argumentative-writing",
+      "skillId": "position-and-perspective-analysis",
+      "learningObjectives": [
+        "Develop a reasoned position",
+        "Evaluate alternative perspectives",
+        "Support claims with examples"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 2400,
+      "interaction": {
+        "type": "essay",
+        "prompt": "A district is deciding whether to replace an aging playground with a nature-based play area. Supporters value creativity and outdoor exploration; opponents prefer familiar equipment that is easier to supervise and maintain; a third view is to combine natural features with accessible conventional equipment. Write an essay in which you explain your position on school playgrounds. Support your position with reasons and examples, and explain how it relates to at least one other perspective.",
+        "rubric": [
+          "Ideas and analysis: state a clear position and examine relevant perspectives rather than merely listing them.",
+          "Development and support: use specific reasons or examples and explain how they support the position.",
+          "Organization: develop a coherent progression with clear relationships between claims and evidence.",
+          "Language use: use precise wording and follow standard written English conventions."
+        ],
+        "wordLimit": 500
+      },
+      "solution": "Self-review only: use the rubric to reflect on your position, evidence, organization, and language. Lycium does not assign an automated ACT Writing score.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original practice prompt; not copied from an official ACT form."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "act-writing-prompts-v1"
+      },
+      "review": {
+        "status": "generated",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-writing-10",
+      "revision": 1,
+      "familyId": "act-writing-position-four-day-school-week",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "writing",
+      "section": "writing",
+      "domain": "argumentative-writing",
+      "skillId": "position-and-perspective-analysis",
+      "learningObjectives": [
+        "Develop a reasoned position",
+        "Evaluate alternative perspectives",
+        "Support claims with examples"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 2400,
+      "interaction": {
+        "type": "essay",
+        "prompt": "A district is considering a four-day school week with longer days. Supporters expect reduced transportation costs and more time for family or independent study; opponents worry about childcare needs and student fatigue; a third view is to pilot the schedule only where families have access to support. Write an essay in which you explain your position on the school week. Support your position with reasons and examples, and explain how it relates to at least one other perspective.",
+        "rubric": [
+          "Ideas and analysis: state a clear position and examine relevant perspectives rather than merely listing them.",
+          "Development and support: use specific reasons or examples and explain how they support the position.",
+          "Organization: develop a coherent progression with clear relationships between claims and evidence.",
+          "Language use: use precise wording and follow standard written English conventions."
+        ],
+        "wordLimit": 500
+      },
+      "solution": "Self-review only: use the rubric to reflect on your position, evidence, organization, and language. Lycium does not assign an automated ACT Writing score.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original practice prompt; not copied from an official ACT form."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "act-writing-prompts-v1"
+      },
+      "review": {
+        "status": "generated",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-writing-11",
+      "revision": 1,
+      "familyId": "act-writing-position-museum-admission",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "writing",
+      "section": "writing",
+      "domain": "argumentative-writing",
+      "skillId": "position-and-perspective-analysis",
+      "learningObjectives": [
+        "Develop a reasoned position",
+        "Evaluate alternative perspectives",
+        "Support claims with examples"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 2400,
+      "interaction": {
+        "type": "essay",
+        "prompt": "A public museum is deciding whether to charge a small admission fee. Supporters say fees help fund exhibits and maintenance; opponents worry that fees discourage families and school groups; a third view is to charge visitors who can pay while keeping free days and access programs. Write an essay in which you explain your position on museum admission. Support your position with reasons and examples, and explain how it relates to at least one other perspective.",
+        "rubric": [
+          "Ideas and analysis: state a clear position and examine relevant perspectives rather than merely listing them.",
+          "Development and support: use specific reasons or examples and explain how they support the position.",
+          "Organization: develop a coherent progression with clear relationships between claims and evidence.",
+          "Language use: use precise wording and follow standard written English conventions."
+        ],
+        "wordLimit": 500
+      },
+      "solution": "Self-review only: use the rubric to reflect on your position, evidence, organization, and language. Lycium does not assign an automated ACT Writing score.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original practice prompt; not copied from an official ACT form."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "act-writing-prompts-v1"
+      },
+      "review": {
+        "status": "generated",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-writing-12",
+      "revision": 1,
+      "familyId": "act-writing-position-urban-trees",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "writing",
+      "section": "writing",
+      "domain": "argumentative-writing",
+      "skillId": "position-and-perspective-analysis",
+      "learningObjectives": [
+        "Develop a reasoned position",
+        "Evaluate alternative perspectives",
+        "Support claims with examples"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 2400,
+      "interaction": {
+        "type": "essay",
+        "prompt": "A city is deciding how much of its street-maintenance budget to spend planting and caring for trees. Supporters cite shade, cleaner air, and cooler neighborhoods; opponents emphasize road repairs and other immediate needs; a third view is to prioritize areas with the least shade and monitor maintenance costs. Write an essay in which you explain your position on street trees. Support your position with reasons and examples, and explain how it relates to at least one other perspective.",
+        "rubric": [
+          "Ideas and analysis: state a clear position and examine relevant perspectives rather than merely listing them.",
+          "Development and support: use specific reasons or examples and explain how they support the position.",
+          "Organization: develop a coherent progression with clear relationships between claims and evidence.",
+          "Language use: use precise wording and follow standard written English conventions."
+        ],
+        "wordLimit": 500
+      },
+      "solution": "Self-review only: use the rubric to reflect on your position, evidence, organization, and language. Lycium does not assign an automated ACT Writing score.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original practice prompt; not copied from an official ACT form."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "act-writing-prompts-v1"
+      },
+      "review": {
+        "status": "generated",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-writing-13",
+      "revision": 1,
+      "familyId": "act-writing-position-school-service-learning",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "writing",
+      "section": "writing",
+      "domain": "argumentative-writing",
+      "skillId": "position-and-perspective-analysis",
+      "learningObjectives": [
+        "Develop a reasoned position",
+        "Evaluate alternative perspectives",
+        "Support claims with examples"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 2400,
+      "interaction": {
+        "type": "essay",
+        "prompt": "A school is considering requiring students to complete a community service project before graduation. Supporters say service builds civic responsibility and practical skills; opponents say a requirement can turn service into a box-checking exercise and burden students with jobs or caregiving; a third view is to offer several flexible ways to participate. Write an essay in which you explain your position on service learning. Support your position with reasons and examples, and explain how it relates to at least one other perspective.",
+        "rubric": [
+          "Ideas and analysis: state a clear position and examine relevant perspectives rather than merely listing them.",
+          "Development and support: use specific reasons or examples and explain how they support the position.",
+          "Organization: develop a coherent progression with clear relationships between claims and evidence.",
+          "Language use: use precise wording and follow standard written English conventions."
+        ],
+        "wordLimit": 500
+      },
+      "solution": "Self-review only: use the rubric to reflect on your position, evidence, organization, and language. Lycium does not assign an automated ACT Writing score.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original practice prompt; not copied from an official ACT form."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "act-writing-prompts-v1"
+      },
+      "review": {
+        "status": "generated",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-writing-14",
+      "revision": 1,
+      "familyId": "act-writing-position-farmers-market",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "writing",
+      "section": "writing",
+      "domain": "argumentative-writing",
+      "skillId": "position-and-perspective-analysis",
+      "learningObjectives": [
+        "Develop a reasoned position",
+        "Evaluate alternative perspectives",
+        "Support claims with examples"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 2400,
+      "interaction": {
+        "type": "essay",
+        "prompt": "A town is deciding whether to close one downtown street to cars on Saturdays for a farmers market. Supporters expect more visitors and stronger local businesses; opponents worry about traffic, deliveries, and access for residents with mobility needs; a third view is to test a shorter closure with clear access routes. Write an essay in which you explain your position on a farmers market. Support your position with reasons and examples, and explain how it relates to at least one other perspective.",
+        "rubric": [
+          "Ideas and analysis: state a clear position and examine relevant perspectives rather than merely listing them.",
+          "Development and support: use specific reasons or examples and explain how they support the position.",
+          "Organization: develop a coherent progression with clear relationships between claims and evidence.",
+          "Language use: use precise wording and follow standard written English conventions."
+        ],
+        "wordLimit": 500
+      },
+      "solution": "Self-review only: use the rubric to reflect on your position, evidence, organization, and language. Lycium does not assign an automated ACT Writing score.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original practice prompt; not copied from an official ACT form."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "act-writing-prompts-v1"
+      },
+      "review": {
+        "status": "generated",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-writing-15",
+      "revision": 1,
+      "familyId": "act-writing-position-school-art-program",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "writing",
+      "section": "writing",
+      "domain": "argumentative-writing",
+      "skillId": "position-and-perspective-analysis",
+      "learningObjectives": [
+        "Develop a reasoned position",
+        "Evaluate alternative perspectives",
+        "Support claims with examples"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 2400,
+      "interaction": {
+        "type": "essay",
+        "prompt": "A district must decide whether to protect arts classes when budgets tighten. Supporters say arts help students communicate and create; opponents argue that limited funds should prioritize core academic support; a third view is to integrate arts projects into other courses and assess student participation and learning. Write an essay in which you explain your position on arts education. Support your position with reasons and examples, and explain how it relates to at least one other perspective.",
+        "rubric": [
+          "Ideas and analysis: state a clear position and examine relevant perspectives rather than merely listing them.",
+          "Development and support: use specific reasons or examples and explain how they support the position.",
+          "Organization: develop a coherent progression with clear relationships between claims and evidence.",
+          "Language use: use precise wording and follow standard written English conventions."
+        ],
+        "wordLimit": 500
+      },
+      "solution": "Self-review only: use the rubric to reflect on your position, evidence, organization, and language. Lycium does not assign an automated ACT Writing score.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original practice prompt; not copied from an official ACT form."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "act-writing-prompts-v1"
+      },
+      "review": {
+        "status": "generated",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-writing-16",
+      "revision": 1,
+      "familyId": "act-writing-position-water-conservation",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "writing",
+      "section": "writing",
+      "domain": "argumentative-writing",
+      "skillId": "position-and-perspective-analysis",
+      "learningObjectives": [
+        "Develop a reasoned position",
+        "Evaluate alternative perspectives",
+        "Support claims with examples"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 2400,
+      "interaction": {
+        "type": "essay",
+        "prompt": "A town is considering limits on watering lawns during dry months. Supporters say restrictions protect a shared water supply; opponents say residents should decide how to care for their property and note that some landscaping needs regular watering; a third view is to use seasonal limits with exemptions for efficient systems and new plantings. Write an essay in which you explain your position on water conservation. Support your position with reasons and examples, and explain how it relates to at least one other perspective.",
+        "rubric": [
+          "Ideas and analysis: state a clear position and examine relevant perspectives rather than merely listing them.",
+          "Development and support: use specific reasons or examples and explain how they support the position.",
+          "Organization: develop a coherent progression with clear relationships between claims and evidence.",
+          "Language use: use precise wording and follow standard written English conventions."
+        ],
+        "wordLimit": 500
+      },
+      "solution": "Self-review only: use the rubric to reflect on your position, evidence, organization, and language. Lycium does not assign an automated ACT Writing score.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original practice prompt; not copied from an official ACT form."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "act-writing-prompts-v1"
+      },
+      "review": {
+        "status": "generated",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-writing-17",
+      "revision": 1,
+      "familyId": "act-writing-position-student-newspaper",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "writing",
+      "section": "writing",
+      "domain": "argumentative-writing",
+      "skillId": "position-and-perspective-analysis",
+      "learningObjectives": [
+        "Develop a reasoned position",
+        "Evaluate alternative perspectives",
+        "Support claims with examples"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 2400,
+      "interaction": {
+        "type": "essay",
+        "prompt": "A school is deciding how to handle controversial topics in the student newspaper. Supporters of broad editorial freedom say students learn responsibility through real reporting; others believe administrators should prevent material that harms students or disrupts school; a third view is to use clear standards and an independent review process. Write an essay in which you explain your position on student journalism. Support your position with reasons and examples, and explain how it relates to at least one other perspective.",
+        "rubric": [
+          "Ideas and analysis: state a clear position and examine relevant perspectives rather than merely listing them.",
+          "Development and support: use specific reasons or examples and explain how they support the position.",
+          "Organization: develop a coherent progression with clear relationships between claims and evidence.",
+          "Language use: use precise wording and follow standard written English conventions."
+        ],
+        "wordLimit": 500
+      },
+      "solution": "Self-review only: use the rubric to reflect on your position, evidence, organization, and language. Lycium does not assign an automated ACT Writing score.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original practice prompt; not copied from an official ACT form."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "act-writing-prompts-v1"
+      },
+      "review": {
+        "status": "generated",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-writing-18",
+      "revision": 1,
+      "familyId": "act-writing-position-reusable-containers",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "writing",
+      "section": "writing",
+      "domain": "argumentative-writing",
+      "skillId": "position-and-perspective-analysis",
+      "learningObjectives": [
+        "Develop a reasoned position",
+        "Evaluate alternative perspectives",
+        "Support claims with examples"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 2400,
+      "interaction": {
+        "type": "essay",
+        "prompt": "A school cafeteria is considering replacing disposable meal trays with reusable ones. Supporters expect less waste and lower long-term supply costs; opponents cite water use, staffing, and sanitation concerns; a third view is to test reusable trays in one cafeteria and compare total costs and waste. Write an essay in which you explain your position on reusable food containers. Support your position with reasons and examples, and explain how it relates to at least one other perspective.",
+        "rubric": [
+          "Ideas and analysis: state a clear position and examine relevant perspectives rather than merely listing them.",
+          "Development and support: use specific reasons or examples and explain how they support the position.",
+          "Organization: develop a coherent progression with clear relationships between claims and evidence.",
+          "Language use: use precise wording and follow standard written English conventions."
+        ],
+        "wordLimit": 500
+      },
+      "solution": "Self-review only: use the rubric to reflect on your position, evidence, organization, and language. Lycium does not assign an automated ACT Writing score.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original practice prompt; not copied from an official ACT form."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "act-writing-prompts-v1"
+      },
+      "review": {
+        "status": "generated",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-writing-19",
+      "revision": 1,
+      "familyId": "act-writing-position-after-school-activities",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "writing",
+      "section": "writing",
+      "domain": "argumentative-writing",
+      "skillId": "position-and-perspective-analysis",
+      "learningObjectives": [
+        "Develop a reasoned position",
+        "Evaluate alternative perspectives",
+        "Support claims with examples"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 2400,
+      "interaction": {
+        "type": "essay",
+        "prompt": "A school is deciding whether to charge participation fees for some after-school activities. Supporters say fees help cover equipment and coaching; opponents worry students with fewer resources will be excluded; a third view is to use a sliding scale and guarantee confidential fee waivers. Write an essay in which you explain your position on after-school activities. Support your position with reasons and examples, and explain how it relates to at least one other perspective.",
+        "rubric": [
+          "Ideas and analysis: state a clear position and examine relevant perspectives rather than merely listing them.",
+          "Development and support: use specific reasons or examples and explain how they support the position.",
+          "Organization: develop a coherent progression with clear relationships between claims and evidence.",
+          "Language use: use precise wording and follow standard written English conventions."
+        ],
+        "wordLimit": 500
+      },
+      "solution": "Self-review only: use the rubric to reflect on your position, evidence, organization, and language. Lycium does not assign an automated ACT Writing score.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original practice prompt; not copied from an official ACT form."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "act-writing-prompts-v1"
+      },
+      "review": {
+        "status": "generated",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-writing-20",
+      "revision": 1,
+      "familyId": "act-writing-position-historic-buildings",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "writing",
+      "section": "writing",
+      "domain": "argumentative-writing",
+      "skillId": "position-and-perspective-analysis",
+      "learningObjectives": [
+        "Develop a reasoned position",
+        "Evaluate alternative perspectives",
+        "Support claims with examples"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 2400,
+      "interaction": {
+        "type": "essay",
+        "prompt": "A town is deciding whether to preserve an unused historic building or replace it with a modern public facility. Supporters value local history and reuse; opponents expect the old structure to be costly and inaccessible; a third view is to preserve only the most significant features while adapting the site for current needs. Write an essay in which you explain your position on historic buildings. Support your position with reasons and examples, and explain how it relates to at least one other perspective.",
+        "rubric": [
+          "Ideas and analysis: state a clear position and examine relevant perspectives rather than merely listing them.",
+          "Development and support: use specific reasons or examples and explain how they support the position.",
+          "Organization: develop a coherent progression with clear relationships between claims and evidence.",
+          "Language use: use precise wording and follow standard written English conventions."
+        ],
+        "wordLimit": 500
+      },
+      "solution": "Self-review only: use the rubric to reflect on your position, evidence, organization, and language. Lycium does not assign an automated ACT Writing score.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original practice prompt; not copied from an official ACT form."
+      },
+      "authoring": {
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "authorId": "lycium-content-draft",
+        "batchId": "act-writing-prompts-v1"
+      },
+      "review": {
+        "status": "generated",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    }
+  ],
+  "stimuli": []
+}

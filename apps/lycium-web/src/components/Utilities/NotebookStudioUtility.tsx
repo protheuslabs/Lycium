@@ -1,42 +1,366 @@
 "use client";
 
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { BookOpenText, Check, ChevronDown, Clipboard, Copy, Download, FilePlus2, FileText, Folder, FolderOpen, PackagePlus, PanelLeftClose, PanelLeftOpen, Play, Plus, RotateCcw, Save, Scissors, Search, Square, Trash2, Undo2, Upload, X } from "lucide-react";
+import { NotebookKernelFrame, type NotebookKernelHandle } from "./NotebookKernelFrame";
+import { NotebookStudioCells } from "./NotebookStudioCells";
+import { useNotebookStudioFiles, type NotebookNotice as Notice, type NotebookStarterKey as StarterKey } from "./useNotebookStudioFiles";
+import { useNotebookCellActions } from "./useNotebookCellActions";
+import { buildNotebookDisplayState } from "./notebookStudioDisplayState";
+import { NOTEBOOK_MAX_STREAM_CHARS, type NotebookKernelStatus } from "./notebookKernelSandbox";
 import {
-  ArrowDown, ArrowUp, BookOpenText, Check, ChevronDown, ChevronRight, Clipboard, Code2, Copy, Download,
-  FilePlus2, FileText, Folder, FolderOpen, PackagePlus, PanelLeftClose, PanelLeftOpen, Play, Plus,
-  RotateCcw, Save, Scissors, Search, Square, Trash2, Undo2, Upload, X,
-} from "lucide-react";
-import { NotebookCodeEditor } from "./NotebookCodeEditor";
-import { NotebookMarkdownPreview } from "./NotebookMarkdownPreview";
-import { NotebookOutputView } from "./NotebookOutputView";
-import { NotebookKernelFrame } from "./NotebookKernelFrame";
-import { useNotebookStudioController } from "./useNotebookStudioController";
-import { outputText, type StarterKey } from "./useNotebookStudioState";
-import { getNotebookFolder, getNotebookLanguage, getNotebookTitle, SUPPORTED_PYODIDE_PACKAGES, updateNotebookFolder, updateNotebookTitle, type NotebookCellType, type NotebookLanguage } from "./notebookModel";
+  copyNotebookAsNew, createCell, getNotebookFolder, getNotebookLanguage,
+  getNotebookTitle, parseNotebook, SUPPORTED_PYODIDE_PACKAGES,
+  updateNotebookFolder, updateNotebookLanguage, updateNotebookTitle,
+  type NotebookCell, type NotebookDataFile, type NotebookDocument, type NotebookLanguage, type NotebookOutput,
+} from "./notebookModel";
+import {
+  getNotebook, listNotebookFiles, listNotebooks, saveNotebook, type NotebookSummary,
+} from "./notebookStorage";
 import "./notebookStudio.css";
 
+import { cellWithOutputs, createDefaultNotebook, LEGACY_STORAGE_KEY, makeErrorOutput, outputText } from "./notebookStudioHelpers";
+
 export function NotebookStudioUtility() {
-  const { notebook, isLoading, sidebarOpen, setSidebarOpen, replaceCurrent, saveState, kernelDetail, saveManual,
-    exportNotebook, notebookInputRef, importNotebookFile, starterChoice, setStarterChoice, createNotebookFromChoice,
-    addCell, selectedCellId, copyCell, pasteCell, structuralHistoryRef, undoStructure, runningAll, runningCellId,
-    runRange, runAll, replaceCurrent: updateCurrent, kernelRef, restartKernel, kernelStatus, setPackagePickerOpen,
-    packagePickerOpen, selectedPackage, setSelectedPackage, installPackage, notice, setNotice, workspaceRef,
-    workspaceStyle, createNewFolder, notebookFilter, setNotebookFilter, folders, visibleSummaries, openNotebook,
-    deleteSavedNotebook, fileInputRef, activeFiles, uploadDataFiles, downloadDataFile, renameDataFile,
-    removeDataFile, setResizingSidebar, sidebarWidth, setSidebarWidth, tabs, closeTab,
-    handleWorkspaceKeys, collapsedCode, setCollapsedCode, editingMarkdownId, setEditingMarkdownId,
-    setSelectedCellId, beginCellDrag, dropCell, changeCellType, insertCellRelative, moveBy, duplicateCell,
-    updateCellSource, collapsedOutput, setCollapsedOutput, runCell, updateCellById, handleKernelStatus,
-    handleKernelStream, kernelMounted, kernelText, documentRef, changeKernelLanguage,
-    setRunningCellId, setRunningAll, setKernelDetail } = useNotebookStudioController();
-  const structuralHistory = structuralHistoryRef.current;
+  const [notebook, setNotebook] = useState<NotebookDocument | null>(null);
+  const [summaries, setSummaries] = useState<NotebookSummary[]>([]);
+  const [files, setFiles] = useState<NotebookDataFile[]>([]);
+  const [filesNotebookId, setFilesNotebookId] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
+  const [storageAvailable, setStorageAvailable] = useState(true);
+  const [saveState, setSaveState] = useState<"saved" | "saving" | "dirty" | "error">("saved");
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarWidth, setSidebarWidth] = useState(258);
+  const [resizingSidebar, setResizingSidebar] = useState(false);
+  const [selectedCellId, setSelectedCellId] = useState("");
+  const [editingMarkdownId, setEditingMarkdownId] = useState("");
+  const [collapsedCode, setCollapsedCode] = useState<Set<string>>(() => new Set());
+  const [collapsedOutput, setCollapsedOutput] = useState<Set<string>>(() => new Set());
+  const [activeTabIds, setActiveTabIds] = useState<string[]>([]);
+  const [kernelMounted, setKernelMounted] = useState(false);
+  const [kernelStatus, setKernelStatus] = useState<NotebookKernelStatus>("idle");
+  const [kernelDetail, setKernelDetail] = useState("Python runtime loads on first execution");
+  const [runningCellId, setRunningCellId] = useState("");
+  const [runningAll, setRunningAll] = useState(false);
+  const [packagePickerOpen, setPackagePickerOpen] = useState(false);
+  const [selectedPackage, setSelectedPackage] = useState<string>("numpy");
+  const [notebookFilter, setNotebookFilter] = useState("");
+  const [starterChoice, setStarterChoice] = useState<StarterKey>("blank");
+
+  const documentRef = useRef<NotebookDocument | null>(null);
+  const workspaceRef = useRef<HTMLDivElement>(null);
+  const kernelRef = useRef<NotebookKernelHandle>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const notebookInputRef = useRef<HTMLInputElement>(null);
+  const pendingOperationRef = useRef<(() => void) | null>(null);
+  const cellClipboardRef = useRef<NotebookCell | null>(null);
+  const dragCellIdRef = useRef<string | null>(null);
+  const streamOutputRef = useRef(new Map<string, NotebookOutput[]>());
+  const requestCellRef = useRef(new Map<string, { notebookId: string; cellId: string; source: string }>());
+  const kernelStatusRef = useRef<NotebookKernelStatus>("idle");
+  const kernelMountedRef = useRef(false);
+  const executionCountRef = useRef(0);
+  const revisionRef = useRef(0);
+  const dirtyRef = useRef(false);
+  const structuralHistoryRef = useRef<NotebookDocument[]>([]);
+
+  documentRef.current = notebook;
+  kernelStatusRef.current = kernelStatus;
+  kernelMountedRef.current = kernelMounted;
+  const activeNotebookId = notebook?.id;
+
+  const replaceCurrent = useCallback((update: (current: NotebookDocument) => NotebookDocument, structural = false) => {
+    const current = documentRef.current;
+    if (!current) return;
+    if (structural) {
+      structuralHistoryRef.current = [...structuralHistoryRef.current.slice(-19), structuredClone(current)];
+    }
+    const next = update(current);
+    if (next === current) return;
+    documentRef.current = next;
+    setNotebook(next);
+    revisionRef.current += 1;
+    dirtyRef.current = true;
+    setSaveState("dirty");
+  }, []);
+
+  const refreshSummaries = useCallback(async () => {
+    try { setSummaries(await listNotebooks()); }
+    catch (error) { setStorageAvailable(false); setNotice({ tone: "error", text: `Notebook list could not be read: ${String(error)}` }); }
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    const initialize = async () => {
+      try {
+        let listed = await listNotebooks();
+        if (!listed.length) {
+          const legacyText = localStorage.getItem(LEGACY_STORAGE_KEY);
+          if (legacyText) {
+            try {
+              const candidates = JSON.parse(legacyText) as unknown[];
+              for (const candidate of Array.isArray(candidates) ? candidates : []) {
+                const migrated = copyNotebookAsNew(parseNotebook(candidate));
+                await saveNotebook(migrated);
+              }
+              localStorage.removeItem(LEGACY_STORAGE_KEY);
+              listed = await listNotebooks();
+            } catch {
+              if (!cancelled) setNotice({ tone: "info", text: "An older notebook could not be migrated automatically. Import its .lynotebook.json backup to keep the content." });
+            }
+          }
+        }
+        let initial = listed[0] ? await getNotebook(listed[0].id) : undefined;
+        if (!initial) {
+          initial = createDefaultNotebook();
+          initial = await saveNotebook(initial);
+          listed = await listNotebooks();
+        }
+        if (cancelled) return;
+        documentRef.current = initial;
+        setNotebook(initial);
+        executionCountRef.current = Math.max(0, ...initial.cells.map(cell => cell.execution_count ?? 0));
+        setSummaries(listed);
+        setActiveTabIds([initial.id]);
+        setSelectedCellId(initial.cells[0]?.id ?? "");
+        setStorageAvailable(true);
+        dirtyRef.current = false;
+      } catch (error) {
+        if (cancelled) return;
+        const fallback = createDefaultNotebook();
+        documentRef.current = fallback;
+        setNotebook(fallback);
+        setStorageAvailable(false);
+        setSaveState("error");
+        setNotice({ tone: "error", text: `Browser storage is unavailable. Your current notebook is temporary; export it to keep a backup. ${String(error)}` });
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    };
+    void initialize();
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
+    if (!activeNotebookId) return;
+    let cancelled = false;
+    void listNotebookFiles(activeNotebookId).then(items => { if (!cancelled) { setFiles(items); setFilesNotebookId(activeNotebookId); } }).catch(error => {
+      if (!cancelled) { setFiles([]); setFilesNotebookId(activeNotebookId); setNotice({ tone: "error", text: `Project files could not be loaded: ${String(error)}` }); }
+    });
+    return () => { cancelled = true; };
+  }, [activeNotebookId]);
+
+  useEffect(() => {
+    if (!notebook || !dirtyRef.current || !storageAvailable) return;
+    const currentRevision = revisionRef.current;
+    const snapshot = structuredClone(notebook);
+    const timer = window.setTimeout(() => {
+      setSaveState("saving");
+      void saveNotebook(snapshot).then(async saved => {
+        if (documentRef.current?.id !== saved.id || revisionRef.current !== currentRevision) return;
+        dirtyRef.current = false;
+        setSaveState("saved");
+        await refreshSummaries();
+      }).catch(error => {
+        if (documentRef.current?.id === snapshot.id && revisionRef.current === currentRevision) {
+          setSaveState("error");
+          setNotice({ tone: "error", text: `Autosave failed. Export a backup before leaving this page. ${String(error)}` });
+        }
+      });
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [notebook, refreshSummaries, storageAvailable]);
+
+  useEffect(() => {
+    if (!resizingSidebar) return;
+    const move = (event: PointerEvent) => {
+      const bounds = workspaceRef.current?.getBoundingClientRect();
+      if (!bounds) return;
+      setSidebarWidth(Math.max(190, Math.min(450, event.clientX - bounds.left)));
+    };
+    const finish = () => setResizingSidebar(false);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", finish, { once: true });
+    return () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", finish); };
+  }, [resizingSidebar]);
+
+  useEffect(() => {
+    const listener = (event: BeforeUnloadEvent) => {
+      if (saveState === "dirty" || saveState === "saving" || saveState === "error") event.preventDefault();
+    };
+    window.addEventListener("beforeunload", listener);
+    return () => window.removeEventListener("beforeunload", listener);
+  }, [saveState]);
+
+  const handleKernelStatus = useCallback((status: NotebookKernelStatus, detail?: string) => {
+    kernelStatusRef.current = status;
+    setKernelStatus(status);
+    if (detail) setKernelDetail(detail);
+    if (status === "ready" || status === "idle") {
+      const pending = pendingOperationRef.current;
+      if (pending) {
+        pendingOperationRef.current = null;
+        window.setTimeout(pending, 0);
+      }
+    }
+  }, []);
+
+  const updateCellById = useCallback((id: string, transform: (cell: NotebookCell) => NotebookCell, structural = false) => {
+    replaceCurrent(current => ({ ...current, cells: current.cells.map(cell => cell.id === id ? transform(cell) : cell) }), structural);
+  }, [replaceCurrent]);
+
+  const handleKernelStream = useCallback((requestId: string, name: "stdout" | "stderr", text: string) => {
+    const run = requestCellRef.current.get(requestId);
+    if (!run || documentRef.current?.id !== run.notebookId) return;
+    const outputs = streamOutputRef.current.get(requestId) ?? [];
+    const last = outputs[outputs.length - 1];
+    if (last?.output_type === "stream" && last.name === name) {
+      const oldText = typeof last.text === "string" ? last.text : last.text.join("");
+      outputs[outputs.length - 1] = { ...last, text: (oldText + text).slice(0, NOTEBOOK_MAX_STREAM_CHARS) };
+    } else outputs.push({ output_type: "stream", name, text: text.slice(0, NOTEBOOK_MAX_STREAM_CHARS) });
+    streamOutputRef.current.set(requestId, outputs);
+    const current = documentRef.current;
+    const cell = current?.cells.find(item => item.id === run.cellId);
+    if (!current || !cell || cell.source !== run.source) return;
+    replaceCurrent(doc => ({ ...doc, cells: doc.cells.map(item => item.id === run.cellId ? { ...item, outputs: [...outputs] } : item) }));
+  }, [replaceCurrent]);
+
+  const ensureKernel = useCallback((operation: () => void) => {
+    const status = kernelStatusRef.current;
+    if ((status === "ready" || status === "idle") && kernelRef.current) return operation();
+    pendingOperationRef.current = operation;
+    if (!kernelMountedRef.current) setKernelMounted(true);
+  }, []);
+
+  const executeCell = useCallback(async (cellId: string): Promise<boolean> => {
+    const snapshot = documentRef.current;
+    const cell = snapshot?.cells.find(item => item.id === cellId);
+    if (!snapshot || !cell || cell.cell_type !== "code" || !kernelRef.current) return true;
+    const source = cell.source;
+    const requestId = `run-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+    requestCellRef.current.set(requestId, { notebookId: snapshot.id, cellId, source });
+    streamOutputRef.current.set(requestId, []);
+    setRunningCellId(cellId);
+    updateCellById(cellId, current => ({ ...current, outputs: [], execution_count: null }));
+    try {
+      const result = await kernelRef.current.run(requestId, source, getNotebookLanguage(snapshot));
+      const latest = documentRef.current;
+      const currentCell = latest?.cells.find(item => item.id === cellId);
+      if (!latest || latest.id !== snapshot.id || !currentCell || currentCell.source !== source) return false;
+      const count = ++executionCountRef.current;
+      const combined = cellWithOutputs(currentCell, [...(currentCell.outputs ?? []), ...result], count);
+      updateCellById(cellId, () => combined);
+      return !combined.outputs?.some(output => output.output_type === "error");
+    } catch (error) {
+      const latest = documentRef.current;
+      const currentCell = latest?.cells.find(item => item.id === cellId);
+      if (latest?.id === snapshot.id && currentCell?.source === source) {
+        const count = ++executionCountRef.current;
+        updateCellById(cellId, current => cellWithOutputs(current, [...(current.outputs ?? []), makeErrorOutput(error)], count));
+      }
+      return false;
+    } finally {
+      requestCellRef.current.delete(requestId);
+      streamOutputRef.current.delete(requestId);
+      setRunningCellId(current => current === cellId ? "" : current);
+    }
+  }, [updateCellById]);
+
+  const cellActions = useNotebookCellActions({ documentRef, cellClipboardRef, structuralHistoryRef, revisionRef, dirtyRef, selectedCellId, dragCellIdRef, replaceCurrent, setNotebook, setNotice, setSaveState, setSelectedCellId, setEditingMarkdownId });
+  const { addCell, moveBy, copyCell, pasteCell, duplicateCell, undoStructure, insertCellRelative, handleWorkspaceKeys, beginCellDrag, dropCell } = cellActions;
+
+  const runCell = useCallback((cellId: string, advance = false, insertBelow = false) => {
+    const current = documentRef.current;
+    const cell = current?.cells.find(item => item.id === cellId);
+    if (!current || !cell) return;
+    setSelectedCellId(cellId);
+    if (cell.cell_type !== "code") {
+      setEditingMarkdownId("");
+      const next = current.cells[current.cells.findIndex(item => item.id === cellId) + 1];
+      if (advance && next) setSelectedCellId(next.id);
+      else if ((advance || insertBelow) && !next) addCell(insertBelow ? "code" : "code", current.cells.length);
+      return;
+    }
+    ensureKernel(() => {
+      void executeCell(cellId).then(success => {
+        if (!success) return;
+        const latest = documentRef.current;
+        if (!latest || latest.id !== current.id) return;
+        const index = latest.cells.findIndex(item => item.id === cellId);
+        if (insertBelow) {
+          const newCell = createCell("code");
+          replaceCurrent(doc => { const cells = [...doc.cells]; cells.splice(index + 1, 0, newCell); return { ...doc, cells }; }, true);
+          setSelectedCellId(newCell.id);
+        } else if (advance) {
+          const next = latest.cells[index + 1];
+          if (next) setSelectedCellId(next.id);
+          else addCell("code", latest.cells.length);
+        }
+      });
+    });
+  }, [addCell, ensureKernel, executeCell, replaceCurrent]);
+
+  const runAll = useCallback(async (ids?: string[]) => {
+    const current = documentRef.current;
+    if (!current) return;
+    const snapshotIds = ids ?? current.cells.filter(cell => cell.cell_type === "code").map(cell => cell.id);
+    setRunningAll(true);
+    ensureKernel(() => {
+      void (async () => {
+        try {
+          for (const id of snapshotIds) {
+            if (documentRef.current?.id !== current.id) break;
+            const ok = await executeCell(id);
+            if (!ok) break;
+          }
+        } finally { setRunningAll(false); }
+      })();
+    });
+  }, [ensureKernel, executeCell]);
+
+  const activeFiles = notebook && filesNotebookId === notebook.id ? files : [];
+  const fileActions = useNotebookStudioFiles({
+    documentRef, activeTabIds, storageAvailable, filesNotebookId, activeFiles, runningAll, runningCellId,
+    kernelStatusRef, executionCountRef, revisionRef, dirtyRef, pendingOperationRef, starterChoice, selectedPackage,
+    replaceCurrent, setNotebook, setNotice, setSaveState, setActiveTabIds, setSelectedCellId,
+    setEditingMarkdownId, setCollapsedCode, setCollapsedOutput, setRunningCellId, setRunningAll,
+    setKernelMounted, setKernelStatus, setKernelDetail, setFiles, setSummaries, setStarterChoice,
+    setPackagePickerOpen, refreshSummaries, runAll, kernelRef, kernelMountedRef, updateCellById,
+  });
+  const {
+    openNotebook, closeTab, createNotebookFromChoice, importNotebookFile, exportNotebook,
+    uploadDataFiles, removeDataFile, downloadDataFile, renameDataFile, saveManual, createNewFolder, deleteSavedNotebook,
+    restartKernel, installPackage, updateCellSource, changeCellType,
+  } = fileActions;
+
+  const runRange = useCallback((position: "above" | "below") => {
+    const current = documentRef.current;
+    const index = current?.cells.findIndex(cell => cell.id === selectedCellId) ?? -1;
+    if (!current || index < 0) return;
+    const ids = current.cells.slice(position === "above" ? 0 : index + 1, position === "above" ? index : undefined).filter(cell => cell.cell_type === "code").map(cell => cell.id);
+    void runAll(ids);
+  }, [runAll, selectedCellId]);
+
+  const changeKernelLanguage = useCallback((language: NotebookLanguage) => {
+    if (!notebook || getNotebookLanguage(notebook) === language || runningAll || runningCellId) return;
+    replaceCurrent(current => updateNotebookLanguage(current, language));
+    pendingOperationRef.current = null;
+    setKernelMounted(false);
+    setKernelStatus("idle");
+    setKernelDetail(language === "python" ? "Python runtime loads on first execution" : "JavaScript kernel ready");
+  }, [notebook, replaceCurrent, runningAll, runningCellId]);
+
+  const { kernelText, visibleSummaries, folders, tabs, workspaceStyle } = useMemo(() => buildNotebookDisplayState({ notebook, kernelStatus, filter: notebookFilter, summaries, activeTabIds, sidebarWidth, files, filesNotebookId }), [notebook, kernelStatus, notebookFilter, summaries, activeTabIds, sidebarWidth, files, filesNotebookId]);
+
   if (isLoading || !notebook) return <section className="notebook-studio notebook-studio-loading" aria-label="Notebook Studio" aria-busy="true"><BookOpenText size={20}/><span>Opening your notebooks…</span></section>;
 
   return <section className="notebook-studio" aria-label="Notebook Studio">
     <header className="notebook-projectbar">
       <button type="button" className="notebook-icon-button" aria-label={sidebarOpen ? "Hide file browser" : "Show file browser"} title={sidebarOpen ? "Hide file browser" : "Show file browser"} onClick={() => setSidebarOpen(value => !value)}>{sidebarOpen ? <PanelLeftClose size={17}/> : <PanelLeftOpen size={17}/>}</button>
       <BookOpenText size={18} aria-hidden="true" className="notebook-project-icon"/>
-      <label className="notebook-title-field"><span className="sr-only">Notebook title</span><input aria-label="Notebook title" value={getNotebookTitle(notebook)} maxLength={160} onChange={event => updateCurrent(current => updateNotebookTitle(current, event.target.value))}/></label>
-      <label className="notebook-folder-field"><Folder size={14}/><span className="sr-only">Notebook folder</span><input aria-label="Notebook folder" value={getNotebookFolder(notebook)} maxLength={80} onChange={event => updateCurrent(current => updateNotebookFolder(current, event.target.value))} onBlur={() => { if (!getNotebookFolder(documentRef.current ?? notebook).trim()) updateCurrent(current => updateNotebookFolder(current, "My notebooks")); }}/></label>
+      <label className="notebook-title-field"><span className="sr-only">Notebook title</span><input aria-label="Notebook title" value={getNotebookTitle(notebook)} maxLength={160} onChange={event => replaceCurrent(current => updateNotebookTitle(current, event.target.value))}/></label>
+      <label className="notebook-folder-field"><Folder size={14}/><span className="sr-only">Notebook folder</span><input aria-label="Notebook folder" value={getNotebookFolder(notebook)} maxLength={80} onChange={event => replaceCurrent(current => updateNotebookFolder(current, event.target.value))} onBlur={() => { if (!getNotebookFolder(documentRef.current ?? notebook).trim()) replaceCurrent(current => updateNotebookFolder(current, "My notebooks")); }}/></label>
       <span className={`notebook-save-state is-${saveState}`} role="status" title={kernelDetail}>{saveState === "saved" ? <><Check size={13}/> Saved</> : saveState === "saving" ? "Saving…" : saveState === "error" ? "Save issue" : "Unsaved changes"}</span>
       <button type="button" className="notebook-project-action" onClick={() => void saveManual()} title="Save now"><Save size={15}/><span>Save</span></button>
       <button type="button" className="notebook-project-action" onClick={exportNotebook} title="Download Jupyter notebook"><Download size={15}/><span>Export .ipynb</span></button>
@@ -57,13 +381,13 @@ export function NotebookStudioUtility() {
         <button type="button" className="notebook-icon-button" title="Cut selected cell" aria-label="Cut selected cell" disabled={!selectedCellId} onClick={() => copyCell(selectedCellId, true)}><Scissors size={15}/></button>
         <button type="button" className="notebook-icon-button" title="Copy selected cell" aria-label="Copy selected cell" disabled={!selectedCellId} onClick={() => copyCell(selectedCellId)}><Copy size={15}/></button>
         <button type="button" className="notebook-icon-button" title="Paste cell below" aria-label="Paste cell below" onClick={() => { const index = notebook.cells.findIndex(cell => cell.id === selectedCellId); pasteCell(index + 1); }}><Clipboard size={15}/></button>
-        <button type="button" className="notebook-icon-button" title="Undo structural edit" aria-label="Undo structural edit" disabled={!structuralHistory.length} onClick={undoStructure}><Undo2 size={15}/></button>
+        <button type="button" className="notebook-icon-button" title="Undo structural edit" aria-label="Undo structural edit" disabled={!structuralHistoryRef.current.length} onClick={undoStructure}><Undo2 size={15}/></button>
       </div>
       <div className="notebook-command-group notebook-execution-actions">
         <button type="button" className="notebook-command-button" disabled={runningAll || Boolean(runningCellId)} onClick={() => runRange("above")}>Run above</button>
         <button type="button" className="notebook-command-button is-primary" disabled={runningAll || Boolean(runningCellId)} onClick={() => void runAll()}><Play size={15}/> Run all</button>
         <button type="button" className="notebook-command-button" disabled={runningAll || Boolean(runningCellId)} onClick={() => runRange("below")}>Run below</button>
-        <button type="button" className="notebook-icon-button" title="Clear all cell outputs" aria-label="Clear all outputs" disabled={!notebook.cells.some(cell => cell.outputs?.length)} onClick={() => updateCurrent(current => ({ ...current, cells: current.cells.map(cell => cell.cell_type === "code" ? { ...cell, outputs: [], execution_count: null } : cell) }))}><Trash2 size={15}/></button>
+        <button type="button" className="notebook-icon-button" title="Clear all cell outputs" aria-label="Clear all outputs" disabled={!notebook.cells.some(cell => cell.outputs?.length)} onClick={() => replaceCurrent(current => ({ ...current, cells: current.cells.map(cell => cell.cell_type === "code" ? { ...cell, outputs: [], execution_count: null } : cell) }))}><Trash2 size={15}/></button>
         {(runningCellId || runningAll) ? <button type="button" className="notebook-command-button is-stop" onClick={() => kernelRef.current?.restart("Execution interrupted. The isolated kernel restarted, so in-memory variables were cleared.")}><Square size={14}/> Interrupt</button> : <button type="button" className="notebook-icon-button" title="Restart kernel and clear variables" aria-label="Restart kernel" onClick={() => restartKernel(false)}><RotateCcw size={15}/></button>}
         <button type="button" className="notebook-command-button" disabled={runningAll || Boolean(runningCellId)} onClick={() => restartKernel(true)}><RotateCcw size={14}/> Restart &amp; run all</button>
       </div>
@@ -136,68 +460,33 @@ export function NotebookStudioUtility() {
 
         <div className="notebook-main-scroll" onKeyDown={handleWorkspaceKeys}>
           <div className="notebook-notice-inline" aria-live="polite">{getNotebookLanguage(notebook) === "python" ? <><strong>Python runs locally in an isolated browser frame.</strong> The kernel has no access to Lycium sign-in state and can download runtime packages only from the pinned Pyodide CDN. Switching notebooks restarts the active kernel.</> : <><strong>JavaScript runs in the same isolated browser frame.</strong> Top-level variables persist between cells; standard Jupyter Python-only features are not available for this notebook.</>}</div>
-          <div className="notebook-cells" role="list" aria-label="Notebook cells">
-            {notebook.cells.map((cell, index) => {
-              const isCode = cell.cell_type === "code";
-              const isSelected = selectedCellId === cell.id;
-              const isRunning = runningCellId === cell.id;
-              const isCodeCollapsed = collapsedCode.has(cell.id);
-              const isOutputCollapsed = collapsedOutput.has(cell.id);
-              return <article
-                key={cell.id}
-                className={`notebook-cell ${isSelected ? "is-selected" : ""} ${isRunning ? "is-running" : ""}`}
-                data-notebook-cell={cell.id}
-                role="listitem"
-                tabIndex={0}
-                draggable
-                onClick={() => setSelectedCellId(cell.id)}
-                onFocus={() => setSelectedCellId(cell.id)}
-                onDragStart={event => beginCellDrag(event, cell.id)}
-                onDragEnd={event => event.currentTarget.classList.remove("is-dragging")}
-                onDragOver={event => event.preventDefault()}
-                onDrop={event => dropCell(event, cell.id)}
-                onKeyDown={event => {
-                  if (event.target !== event.currentTarget) return;
-                  if (event.key === "Delete" || event.key === "Backspace") { event.preventDefault(); replaceCurrent(doc => ({ ...doc, cells: doc.cells.filter(item => item.id !== cell.id) }), true); }
-                }}
-              >
-                <div className="notebook-cell-gutter" aria-label={isCode ? `Code cell ${index + 1}${cell.execution_count === null || cell.execution_count === undefined ? ", not run" : `, execution ${cell.execution_count}`}` : `${cell.cell_type} cell ${index + 1}`}>
-                  {isCode ? <><button type="button" className="notebook-cell-run" title="Run cell (Shift+Enter)" aria-label={`Run cell ${index + 1}`} disabled={Boolean(runningCellId) || runningAll} onClick={event => { event.stopPropagation(); runCell(cell.id, true); }}>{isRunning ? <span className="notebook-cell-spinner"/> : <Play size={14}/>}</button><span className="notebook-execution-count">{cell.execution_count == null ? "[ ]" : `[${cell.execution_count}]`}</span></> : <span className="notebook-cell-type-icon">{cell.cell_type === "markdown" ? <FileText size={15}/> : <Code2 size={15}/>}</span>}
-                </div>
-                <div className="notebook-cell-body">
-                  <div className="notebook-cell-toolbar">
-                    <label><span className="sr-only">Cell {index + 1} type</span><select aria-label={`Cell ${index + 1} type`} value={cell.cell_type} onChange={event => changeCellType(cell.id, event.target.value as NotebookCellType)}><option value="code">Code</option><option value="markdown">Markdown</option><option value="raw">Raw</option></select></label>
-                    {cell.cell_type === "markdown" && <button type="button" onClick={() => setEditingMarkdownId(value => value === cell.id ? "" : cell.id)}>{editingMarkdownId === cell.id ? "Preview" : "Edit"}</button>}
-                    <button type="button" title="Insert code above" aria-label={`Insert code above cell ${index + 1}`} onClick={() => insertCellRelative(cell.id, "above", "code")}><Plus size={13}/><span>Above</span></button>
-                    <button type="button" title="Insert code below" aria-label={`Insert code below cell ${index + 1}`} onClick={() => insertCellRelative(cell.id, "below", "code")}><Plus size={13}/><span>Below</span></button>
-                    {isCode && <button type="button" title={isCodeCollapsed ? "Expand code" : "Collapse code"} aria-label={isCodeCollapsed ? "Expand code" : "Collapse code"} onClick={() => setCollapsedCode(current => { const next = new Set(current); if (isCodeCollapsed) next.delete(cell.id); else next.add(cell.id); return next; })}>{isCodeCollapsed ? <ChevronRight size={14}/> : <ChevronDown size={14}/>}<span>Code</span></button>}
-                    <button type="button" aria-label={`Move cell ${index + 1} up`} title="Move up" disabled={index === 0} onClick={() => moveBy(cell.id, -1)}><ArrowUp size={14}/></button>
-                    <button type="button" aria-label={`Move cell ${index + 1} down`} title="Move down" disabled={index === notebook.cells.length - 1} onClick={() => moveBy(cell.id, 1)}><ArrowDown size={14}/></button>
-                    <button type="button" aria-label={`Duplicate cell ${index + 1}`} title="Duplicate cell" onClick={() => duplicateCell(cell.id)}><Copy size={14}/></button>
-                    <button type="button" aria-label={`Copy cell ${index + 1}`} title="Copy cell" onClick={() => copyCell(cell.id)}><Clipboard size={14}/></button>
-                    <button type="button" aria-label={`Delete cell ${index + 1}`} title="Delete cell" onClick={() => replaceCurrent(doc => ({ ...doc, cells: doc.cells.filter(item => item.id !== cell.id) }), true)}><Trash2 size={14}/></button>
-                  </div>
-                  {cell.cell_type === "markdown" && editingMarkdownId !== cell.id ? <div className="notebook-markdown-cell" onDoubleClick={() => setEditingMarkdownId(cell.id)} onClick={() => setSelectedCellId(cell.id)}><NotebookMarkdownPreview source={cell.source} attachments={cell.attachments}/><button type="button" className="notebook-markdown-edit" onClick={() => setEditingMarkdownId(cell.id)}>Double-click or edit to change text</button></div> : !isCodeCollapsed && <NotebookCodeEditor
-                    value={cell.source}
-                    label={`${cell.cell_type === "code" ? getNotebookLanguage(notebook) : "Markdown"} cell ${index + 1}`}
-                    language={isCode ? getNotebookLanguage(notebook) : "markdown"}
-                    readOnly={cell.cell_type === "raw"}
-                    onChange={value => updateCellSource(cell.id, value)}
-                    onRun={isCode ? () => runCell(cell.id) : undefined}
-                    onRunAndAdvance={() => runCell(cell.id, true)}
-                    onRunAndInsert={() => runCell(cell.id, false, true)}
-                  />}
-                  {isCode && (cell.outputs?.length ?? 0) > 0 && <section className="notebook-cell-output-region" aria-label={`Output for cell ${index + 1}`}>
-                    <div className="notebook-output-toolbar"><button type="button" onClick={() => setCollapsedOutput(current => { const next = new Set(current); if (isOutputCollapsed) next.delete(cell.id); else next.add(cell.id); return next; })}>{isOutputCollapsed ? <ChevronRight size={13}/> : <ChevronDown size={13}/>} {isOutputCollapsed ? "Show output" : "Hide output"}</button><button type="button" onClick={() => { const text = (cell.outputs ?? []).map(outputText).join("\n"); void navigator.clipboard?.writeText(text).then(() => setNotice({ tone: "success", text: "Cell output copied." })).catch(() => setNotice({ tone: "error", text: "Clipboard access was not available." })); }}>Copy output</button><button type="button" onClick={() => updateCellById(cell.id, current => ({ ...current, outputs: [], execution_count: null }))}>Clear output</button></div>
-                    {!isOutputCollapsed && <div className="notebook-cell-outputs">{cell.outputs?.map((output, outputIndex) => <NotebookOutputView key={`${cell.id}-output-${outputIndex}`} output={output}/>)}</div>}
-                  </section>}
-                  {cell.cell_type === "code" && !cell.outputs?.length && !isRunning && <button type="button" className="notebook-insert-below" onClick={() => addCell("code", index + 1)}><Plus size={13}/> Add code cell</button>}
-                </div>
-              </article>;
-            })}
-            <div className="notebook-add-cell-row"><button type="button" onClick={() => addCell("code")}><Plus size={15}/> Add code</button><button type="button" onClick={() => addCell("markdown")}><Plus size={15}/> Add text</button></div>
-          </div>
-          {!notebook.cells.length && <div className="notebook-empty-canvas"><BookOpenText size={28}/><strong>This notebook is empty</strong><span>Add a Python cell or a Markdown explanation to begin.</span><button type="button" className="notebook-command-button is-primary" onClick={() => addCell("code")}><Plus size={15}/> Add first code cell</button></div>}
+          <NotebookStudioCells
+            notebook={notebook}
+            selectedCellId={selectedCellId}
+            runningCellId={runningCellId}
+            runningAll={runningAll}
+            collapsedCode={collapsedCode}
+            collapsedOutput={collapsedOutput}
+            editingMarkdownId={editingMarkdownId}
+            setSelectedCellId={setSelectedCellId}
+            beginCellDrag={beginCellDrag}
+            dropCell={dropCell}
+            deleteCell={(id) => replaceCurrent(doc => ({ ...doc, cells: doc.cells.filter(cell => cell.id !== id) }), true)}
+            runCell={runCell}
+            changeCellType={changeCellType}
+            setEditingMarkdownId={setEditingMarkdownId}
+            insertCellRelative={insertCellRelative}
+            setCollapsedCode={setCollapsedCode}
+            moveBy={moveBy}
+            duplicateCell={duplicateCell}
+            copyCell={copyCell}
+            updateCellSource={updateCellSource}
+            setCollapsedOutput={setCollapsedOutput}
+            outputText={outputText}
+            setNotice={setNotice}
+            updateCellById={updateCellById}
+            addCell={addCell}
+          />
         </div>
         <footer className="notebook-statusbar"><span><span className={`notebook-kernel-indicator is-${kernelStatus}`}/>{kernelText}</span><span>{notebook.cells.length} cells</span><span>Python 3.14 · Pyodide {"314.0.8"}</span><span>Shift+Enter runs · Ctrl/Cmd+Enter runs in place · Alt+Enter inserts below</span><span>Runs locally</span></footer>
       </main>

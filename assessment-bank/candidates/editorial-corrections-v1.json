@@ -1,0 +1,461 @@
+{
+  "format": "lycium-assessment-question-batch",
+  "version": 1,
+  "batchId": "editorial-corrections-v1",
+  "createdAt": "2026-12-13T00:00:00.000Z",
+  "questions": [
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-001",
+      "revision": 2,
+      "familyId": "sat-rw-inference",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "information-and-ideas",
+      "skillId": "inferences",
+      "learningObjectives": [
+        "Inferences"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A researcher found that a town's busiest bus route had the fewest service delays after a dedicated bus lane was added. Which conclusion is best supported?",
+        "options": [
+          {
+            "id": "sat-rw-001@2:option-1",
+            "text": "The lane may have helped buses avoid traffic delays."
+          },
+          {
+            "id": "sat-rw-001@2:option-2",
+            "text": "Every bus route in the region now runs on time."
+          },
+          {
+            "id": "sat-rw-001@2:option-3",
+            "text": "The town should replace all roads with bus lanes."
+          },
+          {
+            "id": "sat-rw-001@2:option-4",
+            "text": "Passenger demand caused the lane to be added."
+          }
+        ],
+        "answerOptionId": "sat-rw-001@2:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-001@2:option-2",
+            "rationale": "The evidence describes only the busiest route; it says nothing about every route."
+          },
+          {
+            "optionId": "sat-rw-001@2:option-3",
+            "rationale": "A local before-and-after comparison does not justify replacing all roads."
+          },
+          {
+            "optionId": "sat-rw-001@2:option-4",
+            "rationale": "The passage gives no evidence about why the town added the lane."
+          }
+        ]
+      },
+      "solution": "The comparison supports a possible link between the dedicated lane and fewer delays on that route. It does not establish effects on other routes or explain why the lane was added.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Draft correction to a migrated sampler item. The prior revision remains unchanged; this revision requires independent solve and separate editorial approval before publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "batchId": "editorial-corrections-v1",
+        "authorId": "lycium-content-draft"
+      },
+      "review": {
+        "status": "editorial-review-required",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-002",
+      "revision": 2,
+      "familyId": "sat-rw-vocabulary",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "craft-and-structure",
+      "skillId": "words-in-context",
+      "learningObjectives": [
+        "Words in Context"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "foundation"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "In describing the archivist's catalog, a historian calls it a 'sparse' record: it lists dates and titles but rarely describes the events. As used here, 'sparse' most nearly means",
+        "options": [
+          {
+            "id": "sat-rw-002@2:option-1",
+            "text": "incomplete in detail"
+          },
+          {
+            "id": "sat-rw-002@2:option-2",
+            "text": "widely distributed"
+          },
+          {
+            "id": "sat-rw-002@2:option-3",
+            "text": "difficult to read"
+          },
+          {
+            "id": "sat-rw-002@2:option-4",
+            "text": "carefully organized"
+          }
+        ],
+        "answerOptionId": "sat-rw-002@2:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-002@2:option-2",
+            "rationale": "The context concerns how much detail the catalog contains, not where it is distributed."
+          },
+          {
+            "optionId": "sat-rw-002@2:option-3",
+            "rationale": "Nothing suggests that the catalog is difficult to read; it is described as lacking detail."
+          },
+          {
+            "optionId": "sat-rw-002@2:option-4",
+            "rationale": "Listing dates and titles without descriptions does not show careful organization."
+          }
+        ]
+      },
+      "solution": "The contrast between listed dates and titles and the absence of descriptions shows that the catalog contains little detail.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Draft correction to a migrated sampler item. The prior revision remains unchanged; this revision requires independent solve and separate editorial approval before publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "batchId": "editorial-corrections-v1",
+        "authorId": "lycium-content-draft"
+      },
+      "review": {
+        "status": "editorial-review-required",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "sat-rw-003",
+      "revision": 2,
+      "familyId": "sat-rw-evidence",
+      "framework": "SAT",
+      "frameworkVersion": "digital-2024",
+      "subject": "reading-writing",
+      "section": "reading-writing",
+      "domain": "information-and-ideas",
+      "skillId": "command-of-evidence",
+      "learningObjectives": [
+        "Command of Evidence"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A student claims that a museum's audio guide increased visitors' attention to small details in paintings. Which finding would most directly support the claim?",
+        "options": [
+          {
+            "id": "sat-rw-003@2:option-1",
+            "text": "Visitors using the guide identified more small painted features than visitors who did not use it."
+          },
+          {
+            "id": "sat-rw-003@2:option-2",
+            "text": "The museum's audio guide was recorded by a local actor."
+          },
+          {
+            "id": "sat-rw-003@2:option-3",
+            "text": "Most visitors spent more time in the museum gift shop than in the café."
+          },
+          {
+            "id": "sat-rw-003@2:option-4",
+            "text": "The paintings were made in several different centuries."
+          }
+        ],
+        "answerOptionId": "sat-rw-003@2:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "sat-rw-003@2:option-2",
+            "rationale": "The narrator of the recording does not show whether the guide changed attention."
+          },
+          {
+            "optionId": "sat-rw-003@2:option-3",
+            "rationale": "Gift-shop and café time does not measure attention to details in paintings."
+          },
+          {
+            "optionId": "sat-rw-003@2:option-4",
+            "rationale": "The paintings’ dates do not compare what visitors notice with and without the guide."
+          }
+        ]
+      },
+      "solution": "This directly compares noticing details for visitors with and without the guide, matching the claim being tested.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Draft correction to a migrated sampler item. The prior revision remains unchanged; this revision requires independent solve and separate editorial approval before publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "batchId": "editorial-corrections-v1",
+        "authorId": "lycium-content-draft"
+      },
+      "review": {
+        "status": "editorial-review-required",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-004",
+      "revision": 2,
+      "familyId": "act-science-conclusion",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "evaluating-scientific-arguments-and-models-with-evidence",
+      "skillId": "evaluate-a-conclusion",
+      "learningObjectives": [
+        "Evaluate a conclusion"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 60,
+      "stimulusId": "act-science-seedling-study",
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which conclusion is most consistent with the table?",
+        "options": [
+          {
+            "id": "act-sci-004@2:option-1",
+            "text": "In this study, both longer-light groups grew more than the 2-hours/day group."
+          },
+          {
+            "id": "act-sci-004@2:option-2",
+            "text": "Increasing light from 6 to 10 hours caused a large increase in growth."
+          },
+          {
+            "id": "act-sci-004@2:option-3",
+            "text": "All plant species grow best with 10 hours of light."
+          },
+          {
+            "id": "act-sci-004@2:option-4",
+            "text": "Water had no effect on seedling growth."
+          }
+        ],
+        "answerOptionId": "act-sci-004@2:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-004@2:option-2",
+            "rationale": "The increase from 8.7 to 9.0 cm is small, and the table does not establish causation."
+          },
+          {
+            "optionId": "act-sci-004@2:option-3",
+            "rationale": "The study covers one seedling group and does not support a claim about every species."
+          },
+          {
+            "optionId": "act-sci-004@2:option-4",
+            "rationale": "Water was held constant; this comparison cannot determine its effect."
+          }
+        ]
+      },
+      "solution": "The groups began at 3.0, 3.1, and 3.0 cm and ended at 5.4, 8.7, and 9.0 cm, so the two longer-light groups grew 5.6 and 6.0 cm versus 2.4 cm for the 2-hour group. The table supports this comparison within this study; it does not establish a large effect from 6 to 10 hours, a result for all species, or a water effect.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Draft correction to a migrated sampler item. The prior revision remains unchanged; this revision requires independent solve and separate editorial approval before publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "batchId": "editorial-corrections-v1",
+        "authorId": "lycium-content-draft"
+      },
+      "review": {
+        "status": "editorial-review-required",
+        "history": []
+      },
+      "publicationStatus": "draft",
+      "stimulusRevision": 1
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-003",
+      "revision": 2,
+      "familyId": "act-transition",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "production-of-writing",
+      "skillId": "organization-and-transitions",
+      "learningObjectives": [
+        "Organization and transitions"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "A paragraph explains how a town repaired a footbridge. Which sentence best signals a shift from the damage to the repair plan?",
+        "options": [
+          {
+            "id": "act-eng-003@2:option-1",
+            "text": "To address the damage, engineers first mapped the weakened supports."
+          },
+          {
+            "id": "act-eng-003@2:option-2",
+            "text": "The bridge crosses a stream near the library."
+          },
+          {
+            "id": "act-eng-003@2:option-3",
+            "text": "Many residents walk in the area each day."
+          },
+          {
+            "id": "act-eng-003@2:option-4",
+            "text": "The storm arrived shortly before midnight."
+          }
+        ],
+        "answerOptionId": "act-eng-003@2:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-003@2:option-2",
+            "rationale": "This describes the bridge location but does not transition from damage to repair."
+          },
+          {
+            "optionId": "act-eng-003@2:option-3",
+            "rationale": "This gives background about residents without signaling a repair plan."
+          },
+          {
+            "optionId": "act-eng-003@2:option-4",
+            "rationale": "This gives the storm’s timing rather than introducing the response to the damage."
+          }
+        ]
+      },
+      "solution": "The phrase 'To address the damage' clearly marks the move from describing the problem to explaining the response.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Draft correction to a migrated sampler item. The prior revision remains unchanged; this revision requires independent solve and separate editorial approval before publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "batchId": "editorial-corrections-v1",
+        "authorId": "lycium-content-draft"
+      },
+      "review": {
+        "status": "editorial-review-required",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-eng-004",
+      "revision": 2,
+      "familyId": "act-concise",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "english-language-arts",
+      "section": "english",
+      "domain": "knowledge-of-language",
+      "skillId": "concision",
+      "learningObjectives": [
+        "Concision"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 60,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which revision is the most concise while preserving the meaning of 'The committee reached a decision after discussing the proposal for two hours'?",
+        "options": [
+          {
+            "id": "act-eng-004@2:option-1",
+            "text": "After discussing the proposal for two hours, the committee decided."
+          },
+          {
+            "id": "act-eng-004@2:option-2",
+            "text": "The committee, after discussion, made a decision about the proposal."
+          },
+          {
+            "id": "act-eng-004@2:option-3",
+            "text": "The proposal was discussed by the committee for two hours before a decision was reached."
+          },
+          {
+            "id": "act-eng-004@2:option-4",
+            "text": "The committee discussed and talked about the proposal, then decided."
+          }
+        ],
+        "answerOptionId": "act-eng-004@2:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-eng-004@2:option-2",
+            "rationale": "This repeats the discussion and decision ideas and uses more words."
+          },
+          {
+            "optionId": "act-eng-004@2:option-3",
+            "rationale": "This preserves the proposal and duration but is longer and less direct."
+          },
+          {
+            "optionId": "act-eng-004@2:option-4",
+            "rationale": "This is wordy and repeats the idea of discussing; it is not the most concise revision."
+          }
+        ]
+      },
+      "solution": "The first choice preserves the discussion’s object (the proposal), the two-hour duration, and the committee’s decision while removing redundant wording.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Draft correction to a migrated sampler item. The prior revision remains unchanged; this revision requires independent solve and separate editorial approval before publication."
+      },
+      "authoring": {
+        "createdAt": "2026-12-13T00:00:00.000Z",
+        "batchId": "editorial-corrections-v1",
+        "authorId": "lycium-content-draft"
+      },
+      "review": {
+        "status": "editorial-review-required",
+        "history": []
+      },
+      "publicationStatus": "draft"
+    }
+  ],
+  "stimuli": []
+}

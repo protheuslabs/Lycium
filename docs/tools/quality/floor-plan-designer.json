@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "floor-plan-designer",
+  "tier": "advanced-utility",
+  "referenceDoc": "docs/tools/metadata/floor-plan-designer.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [
+    {
+      "id": "dimensioned-plan-and-object-workflow",
+      "title": "Replace generic draggable rectangles with measured rooms, openings, furniture, and saved plans",
+      "severity": "high",
+      "effort": "l",
+      "affectedDimensions": ["functionality", "reliability", "interoperability"],
+      "status": "resolved",
+      "evidence": ["apps/lycium-web/src/components/Utilities/floorPlanModel.ts", "apps/lycium-web/e2e/floor-plan-designer.spec.ts"],
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14",
+      "resolvedInCommit": null
+    },
+    {
+      "id": "multi-room-plan-and-wall-editing",
+      "title": "Add editable connected walls, openings along walls, and multi-room area topology",
+      "severity": "high",
+      "effort": "l",
+      "affectedDimensions": ["functionality", "usability"],
+      "status": "open",
+      "evidence": ["docs/tools/metadata/floor-plan-designer.md#capability-audit"],
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14",
+      "resolvedInCommit": null
+    },
+    {
+      "id": "pan-zoom-and-rendered-export-review",
+      "title": "Add canvas pan/zoom and validate standalone SVG and print output across browsers",
+      "severity": "medium",
+      "effort": "m",
+      "affectedDimensions": ["usability", "interoperability"],
+      "status": "open",
+      "evidence": ["docs/tools/metadata/floor-plan-designer.md#remaining-limitations"],
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14",
+      "resolvedInCommit": null
+    }
+  ],
+  "history": []
+}
