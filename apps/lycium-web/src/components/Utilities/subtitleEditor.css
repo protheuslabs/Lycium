@@ -1,0 +1,36 @@
+.subtitle-workspace {
+  --subtitle-border: var(--lycium-border, #818ba66b);
+  --subtitle-panel: var(--lycium-surface, Canvas);
+  max-width: 56rem;
+  margin-inline: auto;
+  padding: clamp(.75rem, 2vw, 1.5rem);
+  color: var(--lycium-text-primary, CanvasText);
+  font: 400 .925rem/1.5 system-ui, sans-serif;
+}
+.subtitle-workspace > p { margin: .35rem 0; }
+.subtitle-workspace h2 { margin: 0; font-size: 1.06rem; font-weight: 700; }
+.subtitle-workspace form {
+  border: 1px solid var(--subtitle-border);
+  border-radius: .85rem;
+  background: var(--subtitle-panel);
+  padding: clamp(.75rem, 2vw, 1.25rem);
+}
+.subtitle-workspace .utility-chem-field { display: grid; gap: .3rem; min-width: 0; }
+.subtitle-workspace .utility-chem-field span { font-weight: 600; }
+.subtitle-workspace input, .subtitle-workspace textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  color: inherit;
+  background: var(--subtitle-panel);
+  border: 1px solid var(--subtitle-border);
+  border-radius: .45rem;
+  padding: .55rem;
+  font: inherit;
+}
+.subtitle-workspace textarea { resize: vertical; }
+.subtitle-workspace button { min-height: 2.75rem; padding: .35rem .75rem; }
+.subtitle-workspace :focus-visible { outline: 2px solid #5577dc; outline-offset: 2px; }
+.subtitle-workspace .utility-list-card { list-style: none; padding: 0; margin: 0; }
+.subtitle-workspace .utility-list-row { gap: .5rem; padding: .75rem; }
+.subtitle-workspace .utility-list-row p { margin: .25rem 0 0; }
