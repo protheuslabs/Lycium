@@ -48,7 +48,16 @@ jobs:
 
           if event_name == "push":
               for commit in event.get("commits", []):
-                  sha = commit.get("id", "")[:7]
+                  full_sha = commit.get("id", "")
+                  # A branch push that merges main can include upstream commits
+                  # in the webhook payload. Those were already validated on main
+                  # and are not commits authored for this branch.
+                  if full_sha and subprocess.run(
+                      ["git", "merge-base", "--is-ancestor", full_sha, "refs/remotes/origin/main"],
+                      check=False,
+                  ).returncode == 0:
+                      continue
+                  sha = full_sha[:7]
                   subject = (commit.get("message", "") or "").splitlines()[0].strip()
                   commits.append((sha, subject))
           elif event_name == "pull_request":

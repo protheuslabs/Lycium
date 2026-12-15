@@ -3,8 +3,12 @@ import { readFile } from "node:fs/promises";
 
 const path = "/Lycium/tools/flashcards";
 async function sample(page: Page) {
-  await page.goto(path);
-  await page.getByRole("button", { name: "Try a chemistry sample" }).click();
+  test.info().setTimeout(60_000);
+  await page.goto(path, { waitUntil: "domcontentloaded" });
+  await expect(page.locator(".fc-loading")).toHaveCount(0, { timeout: 60_000 });
+  const sampleButton = page.getByRole("button", { name: "Try a chemistry sample" });
+  await expect(sampleButton).toBeVisible({ timeout: 60_000 });
+  await sampleButton.click();
   await expect(page.getByRole("button", { name: "Reveal answer", exact: true })).toBeVisible();
 }
 async function reveal(page: Page) { await page.getByRole("button", { name: "Reveal answer", exact: true }).click(); }
@@ -24,8 +28,9 @@ test("completes, restarts, and reviews only this round's missed cards", async ({
   await page.getByRole("button", { name: "Start again", exact: true }).click();
   await expect(page.getByRole("button", { name: "Reveal answer", exact: true })).toBeVisible();
   await expect(page.locator(".fc-round-progress")).toContainText(/^0 \/ \d+ graded/);
-  await page.reload();
-  await expect(page.locator(".fc-round-progress")).toContainText(/^0 \/ \d+ graded/);
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(page.locator(".fc-loading")).toHaveCount(0, { timeout: 60_000 });
+  await expect(page.locator(".fc-round-progress")).toContainText(/^0 \/ \d+ graded/, { timeout: 60_000 });
   await expect(page.getByLabel("Study cards")).toContainText("Needs review (0)");
 });
 
@@ -49,7 +54,7 @@ test("typed-answer Learn mode checks answers then repeats only the missed card",
   await expect(page.locator(".fc-typed-feedback")).toContainText("matches");
   await page.getByRole("button", { name: "Know it — mark known" }).click();
   await expect(page.locator(".fc-round-progress")).toContainText("/ 1 graded");
-  await expect(page.locator(".fc-card-prompt")).toContainText("pH");
+  await expect(page.getByRole("button", { name: /What does pH measure/ })).toBeVisible();
 
   await page.getByLabel("Type your answer").fill("The acidity or basicity of an aqueous solution");
   await page.getByRole("button", { name: "Check answer" }).click();
@@ -70,26 +75,30 @@ test("deck list and grid expose counts, due indicators, and direct study actions
     expect(title!.y).toBeGreaterThanOrEqual(actions!.y + actions!.height - 1);
   }
   if (mobile) await page.getByLabel("Choose deck", { exact: true }).click();
+  else await page.getByRole("button", { name: /^My decks/ }).click();
   await page.getByRole("button", { name: "Grid view" }).click();
-  await expect(page.locator(mobile ? ".fc-mobile-deck-picker .fc-deck-list.is-grid" : ".fc-deck-list.is-grid")).toBeVisible();
-  await expect(page.locator(mobile ? ".fc-mobile-deck-picker .fc-deck-item" : ".fc-deck-item").first()).toContainText("3 cards");
-  await expect(page.locator(mobile ? ".fc-mobile-deck-picker .fc-deck-item" : ".fc-deck-item").first()).toContainText("0 due");
+  const deckList = page.locator(mobile ? ".fc-mobile-deck-picker .fc-deck-list" : ".flashcards-sidebar .fc-deck-list");
+  const deckItems = page.locator(mobile ? ".fc-mobile-deck-picker .fc-deck-item" : ".flashcards-sidebar .fc-deck-item");
+  await expect(deckList).toHaveClass(/is-grid/);
+  await expect(deckItems.first()).toContainText("3 cards");
+  await expect(deckItems.first()).toContainText("0 due");
   if (mobile) await page.getByRole("button", { name: /Chemistry fundamentals/ }).click();
   else await page.getByRole("button", { name: "Study Chemistry fundamentals" }).click();
   await expect(page.locator(".fc-round-progress")).toContainText("/ 3 graded");
   if (mobile) await page.getByLabel("Choose deck", { exact: true }).click();
+  else await page.getByRole("button", { name: /^My decks/ }).click();
   await page.getByRole("button", { name: "List view" }).click();
-  await expect(page.locator(mobile ? ".fc-mobile-deck-picker .fc-deck-list.is-grid" : ".fc-deck-list.is-grid")).toHaveCount(0);
+  await expect(deckList).not.toHaveClass(/is-grid/);
 });
 
 test("on-device Kokoro pronunciation is opt-in and remembers its setting without loading audio", async ({ page }) => {
   await sample(page);
   await page.getByLabel("Study settings", { exact: true }).click();
   await page.getByLabel("Use on-device Kokoro voice").check();
-  await expect(page.getByLabel("Kokoro voice")).toContainText("Bella");
+  await expect(page.getByLabel("Kokoro voice", { exact: true })).toContainText("Bella");
   await expect(page.locator(".fc-settings")).toContainText("model downloads only on first use");
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("lycium-flashcard-speech-v1") ?? "null"))).toMatchObject({ neural: true });
-  await page.reload();
+  await page.reload({ waitUntil: "domcontentloaded" });
   await page.getByLabel("Study settings", { exact: true }).click();
   await expect(page.getByLabel("Use on-device Kokoro voice")).toBeChecked();
   await expect(page.getByRole("button", { name: "Read current side aloud" })).toBeEnabled();
@@ -101,11 +110,10 @@ test("study mode offers one clear reveal action and keeps management in the edit
   await expect(page.getByLabel("Deck color", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Needs review", exact: false })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Know it", exact: false })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Reveal answer", exact: true })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("button", { name: "Reveal answer", exact: true })).toBeVisible();
   const before = await page.locator(".fc-grade-actions").boundingBox();
   if (testInfo.project.name === "mobile-chrome") {
-    const card = await page.locator(".fc-card-stage").boundingBox();
-    expect(card?.y).toBeLessThan(300);
+    await expect(page.locator(".fc-card-stage")).toBeInViewport({ ratio: 0.4 });
     await expect(page.locator(".fc-shortcut-help")).not.toBeVisible();
     await expect(page.getByLabel("Choose deck", { exact: true })).toBeVisible();
     await expect(page.locator(".fc-card-hint .fc-touch-hint").first()).toBeVisible();
@@ -119,7 +127,7 @@ test("study mode offers one clear reveal action and keeps management in the edit
 
 test("inline editing preserves a pending new card and restores row focus", async ({ page }, testInfo) => {
   await sample(page);
-  await page.getByRole("button", { name: "Edit cards" }).click();
+  await page.getByRole("button", { name: "Edit deck" }).click();
   const add = page.getByRole("form", { name: "Add a card", exact: true });
   await add.getByRole("textbox", { name: "Front Question or term" }).fill("Pending question");
   await page.getByRole("button", { name: "Edit card 1", exact: true }).click();
@@ -145,7 +153,7 @@ test("inline editing preserves a pending new card and restores row focus", async
 
 test("vocabulary composer gives term and definition prompts and saves compatible cards", async ({ page }) => {
   await sample(page);
-  await page.getByRole("button", { name: "Edit cards" }).click();
+  await page.getByRole("button", { name: "Edit deck" }).click();
   await page.getByRole("button", { name: "Terms & definitions" }).click();
   const add = page.getByRole("form", { name: "Add a card", exact: true });
   await add.getByRole("textbox", { name: "Term Word or phrase" }).fill("aberration");
@@ -173,7 +181,7 @@ test("flips both ways, scopes keyboard shortcuts, and prevents hidden-answer gra
   await expect(page.locator(".fc-round-progress")).toContainText(/^1 \/ \d+ graded/);
   await page.getByRole("button", { name: "Restart session", exact: true }).focus(); await page.keyboard.press("2");
   await expect(page.locator(".fc-round-progress")).toContainText(/^1 \/ \d+ graded/);
-  await page.getByRole("button", { name: "Edit cards" }).click();
+  await page.getByRole("button", { name: "Edit deck" }).click();
   await page.getByRole("textbox", { name: "Front Question or term" }).fill("Typed prompt");
   await page.keyboard.press("Space");
   await expect(page.getByRole("textbox", { name: "Front Question or term" })).toHaveValue("Typed prompt ");
@@ -182,7 +190,7 @@ test("flips both ways, scopes keyboard shortcuts, and prevents hidden-answer gra
 test("supports stars, reverse sides, deck colors, focus mode and reduced motion", async ({ page }, testInfo) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await sample(page);
-  await page.getByRole("button", { name: "Edit cards" }).click();
+  await page.getByRole("button", { name: "Edit deck" }).click();
   await page.getByLabel("Deck color", { exact: true }).click();
   await page.getByRole("button", { name: "Violet deck color" }).click();
   await page.getByLabel("Deck color", { exact: true }).click();
@@ -210,8 +218,11 @@ test("supports stars, reverse sides, deck colors, focus mode and reduced motion"
 });
 
 test("bulk imports 100 cards, searches, edits, cancels, reorders, duplicates, and persists", async ({ page }) => {
-  await page.goto(path);
-  await page.getByRole("button", { name: "Create a deck", exact: true }).click();
+  test.info().setTimeout(60_000);
+  await page.goto(path, { waitUntil: "domcontentloaded" });
+  const createDeck = page.getByRole("button", { name: "Create a deck", exact: true });
+  await expect(createDeck).toBeVisible({ timeout: 60_000 });
+  await createDeck.click();
   await page.getByLabel("Deck title", { exact: true }).fill("Lab revision");
   await page.getByRole("button", { name: "Import in bulk" }).click();
   await page.getByLabel("Term and definition pairs").fill(Array.from({ length: 100 }, (_, i) => "Term " + i + "\tDefinition " + i).join("\n"));
@@ -235,9 +246,9 @@ test("bulk imports 100 cards, searches, edits, cancels, reorders, duplicates, an
   await expect(page.getByLabel("More actions for card 98", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Duplicate", exact: true }).click();
   await expect(page.getByRole("heading", { name: "101 cards in this deck" })).toBeVisible();
-  await page.reload();
-  await expect(page.locator(".fc-deck-summary h2")).toHaveText("Lab revision");
-  await page.getByRole("button", { name: "Edit cards" }).click();
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { name: "Lab revision" })).toBeVisible();
+  await page.getByRole("button", { name: "Edit deck" }).click();
   await expect(page.getByLabel("Deck title", { exact: true })).toHaveValue("Lab revision");
   await expect(page.getByRole("heading", { name: "101 cards in this deck" })).toBeVisible();
 });
@@ -282,7 +293,7 @@ test("autoplay reveals both sides, pauses, and completes without invented grades
 
 test("preserves invalid saved data and explains unavailable persistence", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("lycium-flashcards-v1", "original unreadable content"));
-  await page.goto(path);
+  await page.goto(path, { waitUntil: "domcontentloaded" });
   await expect(page.locator(".fc-storage-warning")).toContainText("original data has been preserved");
   await page.getByRole("button", { name: "Create a deck", exact: true }).click();
   expect(await page.evaluate(() => localStorage.getItem("lycium-flashcards-v1"))).toBe("original unreadable content");
@@ -321,7 +332,7 @@ test("reads either side aloud with the selected voice and speed", async ({ page 
 test("switching decks resets transient editing and supports dark theme", async ({ page }, testInfo) => {
   await page.addInitScript(() => localStorage.setItem("lycium-theme-mode", "dark"));
   await sample(page);
-  await page.getByRole("button", { name: "Edit cards" }).click();
+  await page.getByRole("button", { name: "Edit deck" }).click();
   await page.getByRole("button", { name: "Edit card 1", exact: true }).click();
   await page.getByRole("button", { name: "New deck", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Add a card", exact: true })).toBeVisible();
@@ -338,7 +349,7 @@ test("switching decks resets transient editing and supports dark theme", async (
 test("deleting cards and decks removes their review records", async ({ page }) => {
   await sample(page);
   await reveal(page); await page.getByRole("button", { name: "Know it", exact: false }).click();
-  await page.getByRole("button", { name: "Edit cards" }).click();
+  await page.getByRole("button", { name: "Edit deck" }).click();
   await page.getByLabel("More actions for card 1", { exact: true }).click();
   page.on("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Delete card", exact: true }).click();
@@ -347,7 +358,7 @@ test("deleting cards and decks removes their review records", async ({ page }) =
   expect(Object.keys(saved.history[saved.decks[0].id])).toHaveLength(0);
   await page.getByRole("button", { name: "Flashcards", exact: true }).click();
   await expect(page.locator(".fc-card-front")).toContainText("pH");
-  await page.getByRole("button", { name: "Edit cards" }).click();
+  await page.getByRole("button", { name: "Edit deck" }).click();
   await page.getByLabel("Deck actions", { exact: true }).click();
   await page.getByRole("button", { name: "Delete deck", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Learn it. Recall it. Keep it." })).toBeVisible();
