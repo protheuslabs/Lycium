@@ -45,6 +45,13 @@ Five focused model tests pass. Typecheck, targeted lint and browser verification
 
 Three deterministic cron-model tests pass. Typecheck, targeted lint and browser verification are pending.
 
+## Scoped refinement pass — 2026-12-15 (continued 6)
+
+- **Responsive Design Previewer:** Added arbitrary bounded viewport sizes, local/external URL normalization, unsafe-scheme rejection, and an explicit reload/open action.
+- **Image Metadata Viewer & Stripper:** Added decode/size/pixel limits, surfaced failures and status, a metadata-free preview, aspect ratio, copyable JSON metadata, and released blob URLs.
+
+Five focused helper tests pass and targeted ESLint passes. A Playwright flow was added for custom viewport validation and image upload/export, but browser execution and full-project typechecking remain unverified in this environment.
+
 ## Mathematics
 
 - [x] Fraction calculator — arithmetic, simplification, mixed numbers and decimal conversion.
