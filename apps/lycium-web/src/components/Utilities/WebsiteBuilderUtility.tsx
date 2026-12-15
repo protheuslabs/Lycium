@@ -1,16 +1,21 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
-import { Copy, Monitor, Redo2, Smartphone, Tablet, Trash2, Undo2 } from "lucide-react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { Copy, Download, Monitor, Redo2, Smartphone, Tablet, Trash2, Undo2, Upload } from "lucide-react";
 import "./websiteStudio.css";
 import {
+  compileWebsiteArchive,
   compilePageHtml,
   createStarterProject,
+  createUniquePageSlug,
   makeNode,
+  parseWebsiteProject,
+  serializeWebsiteProject,
   type NodeKind,
   type SiteNode,
   type WebsiteProject,
 } from "./websiteStudioModel";
+import { listWebsiteProjects, saveWebsiteProject } from "./websiteStudioStorage";
 
 const STORAGE_KEY = "lycium_website_studio_v1";
 
@@ -53,47 +58,93 @@ function duplicateNode(node: SiteNode): SiteNode {
 
 export function WebsiteBuilderUtility() {
   const [project, setProject] = useState<WebsiteProject>(() => createStarterProject("acme"));
+  const [storageReady, setStorageReady] = useState(false);
+  const [storageStatus, setStorageStatus] = useState<"opening" | "saved" | "saving" | "error">("opening");
+  const [storageError, setStorageError] = useState("");
   const [history, setHistory] = useState<WebsiteProject[]>([]);
   const [future, setFuture] = useState<WebsiteProject[]>([]);
   const [activePageId, setActivePageId] = useState("home");
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [leftTab, setLeftTab] = useState<"ai" | "layers" | "add">("ai");
+  const [leftTab, setLeftTab] = useState<"layers" | "add">("layers");
   const [rightTab, setRightTab] = useState<"design" | "settings">("design");
-  const [mode, setMode] = useState<"design" | "ai" | "preview">("design");
+  const [mode, setMode] = useState<"design" | "preview">("design");
   const [viewport, setViewport] = useState<"100%" | "768px" | "375px">("100%");
-  const [aiPrompt, setAiPrompt] = useState("");
   const [dragNodeId, setDragNodeId] = useState<string | null>(null);
   const [inlineEditId, setInlineEditId] = useState<string | null>(null);
   const [insertAfterId, setInsertAfterId] = useState<string | null>(null);
+  const [transferMessage, setTransferMessage] = useState("");
+  const importInputRef = React.useRef<HTMLInputElement>(null);
+  const saveRevisionRef = React.useRef(0);
+  const saveQueueRef = React.useRef<Promise<void>>(Promise.resolve());
+  const saveTimerRef = React.useRef<number | null>(null);
 
   useEffect(() => {
+    let disposed = false;
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed?.pages?.length) {
-          setProject(parsed);
-          setActivePageId(parsed.pages[0].id);
+      void (async () => {
+        try {
+          const saved = await listWebsiteProjects();
+          if (disposed) return;
+          if (saved[0]) {
+            setProject(saved[0]);
+            setActivePageId(saved[0].pages[0]!.id);
+          } else {
+            const legacy = localStorage.getItem(STORAGE_KEY);
+            if (legacy) {
+              const legacyValue = JSON.parse(legacy) as Partial<WebsiteProject>;
+              const inferredTemplate = legacyValue.template ?? (legacyValue.name === "Blank Site" ? "blank" : legacyValue.name === "SaaS Launch" ? "saas" : "acme");
+              const parsed = parseWebsiteProject({ ...legacyValue, template: inferredTemplate });
+              await saveWebsiteProject(parsed);
+              if (disposed) return;
+              localStorage.removeItem(STORAGE_KEY);
+              setProject(parsed);
+              setActivePageId(parsed.pages[0]!.id);
+            }
+          }
+          if (!disposed) {
+            setStorageStatus("saved");
+            setStorageReady(true);
+          }
+        } catch (error) {
+          if (!disposed) {
+            setStorageError(error instanceof Error ? error.message : "Could not open saved Website Studio projects.");
+            setStorageStatus("error");
+          }
         }
-      }
-    } catch {
-      // ignore
+      })();
+    } catch (error) {
+      setStorageError(error instanceof Error ? error.message : "Could not open saved Website Studio projects.");
+      setStorageStatus("error");
     }
+    return () => { disposed = true; };
   }, []);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(project));
-    } catch {
-      // ignore
-    }
-  }, [project]);
+    if (!storageReady || storageError) return;
+    const revision = ++saveRevisionRef.current;
+    if (saveTimerRef.current !== null) window.clearTimeout(saveTimerRef.current);
+    setStorageStatus("saving");
+    saveTimerRef.current = window.setTimeout(() => {
+      saveQueueRef.current = saveQueueRef.current.then(async () => {
+        await saveWebsiteProject(project);
+        if (revision !== saveRevisionRef.current) return;
+        setStorageStatus("saved");
+      }).catch((error: unknown) => {
+        if (revision !== saveRevisionRef.current) return;
+        setStorageError(error instanceof Error ? error.message : "Could not save this Website Studio project.");
+        setStorageStatus("error");
+      });
+    }, 250);
+    return () => {
+      if (saveTimerRef.current !== null) window.clearTimeout(saveTimerRef.current);
+    };
+  }, [project, storageReady, storageError]);
 
-  const commitProject = (next: WebsiteProject) => {
+  const commitProject = useCallback((next: WebsiteProject) => {
     setHistory((h) => [...h.slice(-24), project]);
     setFuture([]);
     setProject(next);
-  };
+  }, [project]);
 
   const undo = () => {
     if (history.length === 0) return;
@@ -134,7 +185,7 @@ export function WebsiteBuilderUtility() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activePage.id, project, selectedNode]);
+  }, [activePage.id, project, selectedNode, commitProject]);
 
   const addElement = (kind: NodeKind) => {
     const node = makeNode(kind);
@@ -149,13 +200,40 @@ export function WebsiteBuilderUtility() {
     setInsertAfterId(null);
   };
 
-  const exportSite = () => {
-    const url = URL.createObjectURL(new Blob([compiledHtml], { type: "text/html" }));
+  const download = (blob: Blob, filename: string) => {
+    const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = activePage.slug || "index.html";
+    a.download = filename;
     a.click();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
+  };
+
+  const exportSite = () => {
+    const filename = project.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "website";
+    const archive = compileWebsiteArchive(project);
+    download(new Blob([archive.buffer.slice(archive.byteOffset, archive.byteOffset + archive.byteLength) as ArrayBuffer], { type: "application/zip" }), `${filename}.zip`);
+    setTransferMessage(`Exported ${project.pages.length} pages and the editable project.`);
+  };
+
+  const exportProject = () => {
+    const filename = project.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "website";
+    download(new Blob([serializeWebsiteProject(project)], { type: "application/json" }), `${filename}.lycium-website.json`);
+    setTransferMessage("Exported the editable Website Studio project.");
+  };
+
+  const importProject = async (file: File) => {
+    try {
+      if (file.size > 5 * 1024 * 1024) throw new Error("Project file must be 5 MB or smaller.");
+      const parsed = parseWebsiteProject(JSON.parse(await file.text()));
+      if (storageError) throw new Error(storageError);
+      commitProject(parsed);
+      setActivePageId(parsed.pages[0]!.id);
+      setSelectedId(null);
+      setTransferMessage(`Imported “${parsed.name}” with ${parsed.pages.length} pages.`);
+    } catch (error) {
+      setTransferMessage(error instanceof Error ? error.message : "Could not import this project file.");
+    }
   };
 
   const renderCanvasNode = (node: SiteNode): React.ReactNode => {
@@ -243,11 +321,12 @@ export function WebsiteBuilderUtility() {
   const renderNodeList = (nodes: SiteNode[]) => nodes.map(renderCanvasNode);
 
   return (
-    <div className="ws-studio">
+    <div className="ws-studio" aria-busy={!storageReady} data-ready={storageReady}>
       <div className="ws-topbar">
         <div className="ws-group">
           <select
-            value={project.name}
+            aria-label="Website template"
+            value={project.template}
             onChange={(e) => {
               const tpl = e.target.value as "acme" | "blank" | "saas";
               const next = createStarterProject(tpl);
@@ -257,11 +336,11 @@ export function WebsiteBuilderUtility() {
             }}
             className="ws-btn"
           >
-            <option value="Acme Studio">Acme Studio</option>
+            <option value="acme">Acme Studio</option>
             <option value="blank">New Blank Site</option>
             <option value="saas">New SaaS Template</option>
           </select>
-          <select value={activePage.id} onChange={(e) => { setActivePageId(e.target.value); setSelectedId(null); }} className="ws-btn">
+          <select aria-label="Current page" value={activePage.id} onChange={(e) => { setActivePageId(e.target.value); setSelectedId(null); }} className="ws-btn">
             {project.pages.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
           <button
@@ -269,12 +348,14 @@ export function WebsiteBuilderUtility() {
             onClick={() => {
               const name = window.prompt("New page name:", `Page ${project.pages.length + 1}`);
               if (!name?.trim()) return;
-              const slug = `${name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-")}.html`;
+              const slug = createUniquePageSlug(name, project.pages);
               const page = { id: crypto.randomUUID(), name: name.trim(), slug, nodes: [makeNode("section", { children: [makeNode("heading", { text: name.trim() })] })] };
               commitProject({ ...project, pages: [...project.pages, page] });
               setActivePageId(page.id);
             }}
             className="ws-btn"
+            disabled={project.pages.length >= 50}
+            title={project.pages.length >= 50 ? "A site can contain up to 50 pages" : "Add a page"}
           >
             + Page
           </button>
@@ -284,49 +365,36 @@ export function WebsiteBuilderUtility() {
           <button type="button" onClick={() => setViewport("100%")} className={`ws-btn ${viewport === "100%" ? "is-active" : ""}`} title="Desktop"><Monitor size={13} /></button>
           <button type="button" onClick={() => setViewport("768px")} className={`ws-btn ${viewport === "768px" ? "is-active" : ""}`} title="Tablet"><Tablet size={13} /></button>
           <button type="button" onClick={() => setViewport("375px")} className={`ws-btn ${viewport === "375px" ? "is-active" : ""}`} title="Mobile"><Smartphone size={13} /></button>
-          {(["design", "ai", "preview"] as const).map((m) => (
-            <button key={m} type="button" onClick={() => { setMode(m); if (m === "ai") setLeftTab("ai"); else if (m === "design" && leftTab === "ai") setLeftTab("layers"); }} className={`ws-btn ${mode === m ? "is-active" : ""}`}>{m === "design" ? "Visual editing" : m === "ai" ? "AI development" : "Preview"}</button>
+          {(["design", "preview"] as const).map((m) => (
+            <button key={m} type="button" onClick={() => setMode(m)} className={`ws-btn ${mode === m ? "is-active" : ""}`}>{m === "design" ? "Visual editing" : "Preview"}</button>
           ))}
         </div>
 
         <div className="ws-group">
           <button type="button" onClick={undo} disabled={history.length === 0} className="ws-btn" title="Undo"><Undo2 size={13} /></button>
           <button type="button" onClick={redo} disabled={future.length === 0} className="ws-btn" title="Redo"><Redo2 size={13} /></button>
-          <button type="button" onClick={exportSite} className="ws-btn is-primary">Export site</button>
+          <button type="button" onClick={() => importInputRef.current?.click()} className="ws-btn"><Upload size={13} /> Import project</button>
+          <input ref={importInputRef} type="file" accept="application/json,.json" aria-label="Import Website Studio project" hidden onChange={(event) => { const file = event.currentTarget.files?.[0]; if (file) void importProject(file); event.currentTarget.value = ""; }} />
+          <button type="button" onClick={exportProject} className="ws-btn"><Download size={13} /> Export project</button>
+          <button type="button" onClick={exportSite} className="ws-btn is-primary"><Download size={13} /> Export site</button>
         </div>
       </div>
+      <div className={`ws-storage-status is-${storageStatus}`} role="status" aria-live="polite">
+        {storageError || (storageStatus === "opening" ? "Opening saved project…" : storageStatus === "saving" ? "Saving project…" : "Project saved")}
+      </div>
+      <div className="ws-transfer-status" role="status" aria-live="polite">{transferMessage}</div>
 
       <div className="ws-workspace">
         <aside className="ws-sidebar">
           <div className="ws-tabs">
-            {(["ai", "layers", "add"] as const).map((t) => (
+            {(["layers", "add"] as const).map((t) => (
               <button key={t} type="button" onClick={() => setLeftTab(t)} className={`ws-tab ${leftTab === t ? "is-active" : ""}`}>
-                {t === "ai" ? "AI Assistant" : t === "layers" ? "Layers" : "Add"}
+                {t === "layers" ? "Layers" : "Add"}
               </button>
             ))}
           </div>
 
           <div style={{ flex: 1, overflow: "auto", padding: "12px", fontSize: "12px" }}>
-            {leftTab === "ai" && (
-              <div className="ws-assistant">
-                <header className="ws-assistant-header"><strong>Assistant</strong><button type="button" title="New conversation" onClick={() => setAiPrompt("")}>＋</button></header>
-                <div className="ws-assistant-history">
-                  <div className="ws-assistant-empty">
-                    <span aria-hidden="true">✳</span>
-                    <strong>What are we building?</strong>
-                    <p>Create pages, refine layouts, and shape your site through conversation.</p>
-                    <button type="button" className="ws-btn" onClick={() => window.dispatchEvent(new Event("lycium:open-ai-connections"))}>Connect an AI provider</button>
-                  </div>
-                </div>
-                <div className="ws-assistant-composer">
-                  <div className="ws-context-chip">Current page · {activePage.name}</div>
-                  <textarea rows={3} value={aiPrompt} onChange={(e) => setAiPrompt(e.target.value)} placeholder="Describe what you would like to change..." aria-label="Message Website Studio assistant" />
-                  <div className="ws-composer-actions"><span>Build · Select model</span><button type="button" disabled title="Connect a supported AI provider in Lycium Settings first">↑</button></div>
-                </div>
-                <button type="button" className="ws-connection-status" onClick={() => window.dispatchEvent(new Event("lycium:open-ai-connections"))}><span />Assistant generation is not connected yet <span className="ws-connection-action">Manage connections</span></button>
-              </div>
-            )}
-
             {leftTab === "layers" && (
               <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
                 {activePage.nodes.map((n) => (
@@ -353,10 +421,10 @@ export function WebsiteBuilderUtility() {
         <div className="ws-canvas-area">
           {mode !== "preview" && (
             <div className="ws-canvas-scroll" onClick={() => setSelectedId(null)}>
-              <div className="ws-site-frame" style={{ width: viewport, fontFamily: project.tokens.font, background: project.tokens.bg, color: project.tokens.text }}>
-                <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 32px", borderBottom: "1px solid #e2e2e5", background: "#ffffff" }}>
+              <div className="ws-site-frame" style={{ width: viewport, fontFamily: project.tokens.font, background: project.tokens.bg, color: project.tokens.text, "--site-primary": project.tokens.primary } as React.CSSProperties}>
+                <header className="ws-site-header">
                   <strong>{project.name}</strong>
-                  <nav style={{ display: "flex", gap: "16px", fontSize: "14px" }}>
+                  <nav>
                     {project.pages.map((p) => (
                       <button key={p.id} type="button" onClick={(e) => { e.stopPropagation(); setActivePageId(p.id); }} style={{ background: "transparent", border: "none", cursor: "pointer", fontWeight: p.id === activePage.id ? 700 : 400 }}>
                         {p.name}
@@ -379,12 +447,12 @@ export function WebsiteBuilderUtility() {
 
         <aside className="ws-inspector">
           <div className="ws-tabs" style={{ padding: 0 }}>
-            <button type="button" onClick={() => setRightTab("design")} className={`ws-tab ${rightTab === "design" ? "is-active" : ""}`}>Design</button>
-            <button type="button" onClick={() => setRightTab("settings")} className={`ws-tab ${rightTab === "settings" ? "is-active" : ""}`}>Settings</button>
+            <button type="button" aria-pressed={rightTab === "design"} onClick={() => setRightTab("design")} className={`ws-tab ${rightTab === "design" ? "is-active" : ""}`}>Design</button>
+            <button type="button" aria-pressed={rightTab === "settings"} onClick={() => setRightTab("settings")} className={`ws-tab ${rightTab === "settings" ? "is-active" : ""}`}>Settings</button>
           </div>
 
           {rightTab === "design" && selectedNode ? (
-            <div style={{ display: "flex", flexDirection: "column", gap: "10px", fontSize: "12px" }}>
+            <div className="ws-inspector-fields" style={{ display: "flex", flexDirection: "column", gap: "10px", fontSize: "12px" }}>
               <strong style={{ textTransform: "capitalize" }}>{selectedNode.kind}</strong>
               {selectedNode.text !== undefined && (
                 <label>Text<textarea rows={2} value={selectedNode.text} onChange={(e) => commitProject({ ...project, pages: project.pages.map((p) => (p.id === activePage.id ? { ...p, nodes: updateNodeInTree(p.nodes, selectedNode.id, (n) => ({ ...n, text: e.target.value })) } : p)) })} style={{ width: "100%", marginTop: "4px", background: "#1c1c1c", color: "#fff", border: "1px solid #303030", borderRadius: "4px", padding: "6px" }} /></label>
@@ -409,15 +477,18 @@ export function WebsiteBuilderUtility() {
               </div>
               <label>Padding<input type="text" value={selectedNode.style.padding ?? ""} onChange={(e) => commitProject({ ...project, pages: project.pages.map((p) => (p.id === activePage.id ? { ...p, nodes: updateNodeInTree(p.nodes, selectedNode.id, (n) => ({ ...n, style: { ...n.style, padding: e.target.value } })) } : p)) })} placeholder="24px 16px" style={{ width: "100%", marginTop: "4px", background: "#1c1c1c", color: "#fff", border: "1px solid #303030", borderRadius: "4px", padding: "4px 6px" }} /></label>
               <label>Background (Color or CSS Gradient)<input type="text" value={selectedNode.style.background ?? ""} onChange={(e) => commitProject({ ...project, pages: project.pages.map((p) => (p.id === activePage.id ? { ...p, nodes: updateNodeInTree(p.nodes, selectedNode.id, (n) => ({ ...n, style: { ...n.style, background: e.target.value } })) } : p)) })} placeholder="#ffffff or linear-gradient(...)" style={{ width: "100%", marginTop: "4px", background: "#1c1c1c", color: "#fff", border: "1px solid #303030", borderRadius: "4px", padding: "4px 6px" }} /></label>
-              <label>Text Color<input type="color" value={selectedNode.style.color ?? "#171717"} onChange={(e) => commitProject({ ...project, pages: project.pages.map((p) => (p.id === activePage.id ? { ...p, nodes: updateNodeInTree(p.nodes, selectedNode.id, (n) => ({ ...n, style: { ...n.style, color: e.target.value } })) } : p)) })} style={{ display: "block", marginTop: "4px" }} /></label>
+              <label className="ws-color-field">Text Color<input type="color" value={selectedNode.style.color ?? "#171717"} onChange={(e) => commitProject({ ...project, pages: project.pages.map((p) => (p.id === activePage.id ? { ...p, nodes: updateNodeInTree(p.nodes, selectedNode.id, (n) => ({ ...n, style: { ...n.style, color: e.target.value } })) } : p)) })} /></label>
             </div>
           ) : rightTab === "design" ? (
             <p style={{ fontSize: "12px", color: "#737373" }}>Select an element on the canvas to inspect its properties.</p>
           ) : (
-            <div style={{ display: "flex", flexDirection: "column", gap: "10px", fontSize: "12px" }}>
-              <div className="ws-settings-note">AI connections are managed centrally so credentials can be reused across Lycium applications.</div>
-              <button type="button" className="ws-btn" onClick={() => window.dispatchEvent(new Event("lycium:open-ai-connections"))}>Manage AI connections</button>
-              <label>Project Instructions<textarea rows={3} value={project.aiInstructions} onChange={(e) => commitProject({ ...project, aiInstructions: e.target.value })} style={{ width: "100%", marginTop: "4px", background: "#1c1c1c", color: "#fff", border: "1px solid #303030", borderRadius: "4px", padding: "6px" }} /></label>
+            <div className="ws-inspector-fields" style={{ display: "flex", flexDirection: "column", gap: "10px", fontSize: "12px" }}>
+              <strong>Site settings</strong>
+              <label>Site name<input value={project.name} onChange={(e) => commitProject({ ...project, name: e.target.value })} /></label>
+              <label className="ws-color-field">Primary color<input type="color" value={project.tokens.primary} onChange={(e) => commitProject({ ...project, tokens: { ...project.tokens, primary: e.target.value } })} /></label>
+              <label className="ws-color-field">Page background<input type="color" value={project.tokens.bg} onChange={(e) => commitProject({ ...project, tokens: { ...project.tokens, bg: e.target.value } })} /></label>
+              <label className="ws-color-field">Text color<input type="color" value={project.tokens.text} onChange={(e) => commitProject({ ...project, tokens: { ...project.tokens, text: e.target.value } })} /></label>
+              <label>Font stack<input value={project.tokens.font} onChange={(e) => commitProject({ ...project, tokens: { ...project.tokens, font: e.target.value } })} /></label>
             </div>
           )}
         </aside>

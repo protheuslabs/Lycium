@@ -1,0 +1,91 @@
+{
+  "contractVersion": "library-v1",
+  "publications": [
+    {
+      "id": "otl-1224-tea-time-linear-algebra-explorations-in-mathematics-2nd-edition",
+      "title": "Tea Time Linear Algebra Explorations in Mathematics - 2nd Edition",
+      "publicationType": "textbook",
+      "authors": [
+        "Leon Q. Brin"
+      ],
+      "editors": [],
+      "publisher": "Leon Q. Brin",
+      "publishedAt": "2022",
+      "subjects": [
+        "Mathematics - Algebra",
+        "Mathematics - Pure"
+      ],
+      "tags": [
+        "mathematics-algebra",
+        "open textbook"
+      ],
+      "language": "en",
+      "academicLevel": "Undergraduate",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/tea-time-linear-algebra-explorations-in-mathematics",
+      "coverAssetId": "cover-otl-1224-tea-time-linear-algebra-r1",
+      "license": {
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "attribution": "Leon Q. Brin. Tea Time Linear Algebra Explorations in Mathematics - 2nd Edition. Copyright 2022. Licensed under CC BY-SA 4.0, as evidenced in exact edition front matter and the Open Textbook Library record.",
+        "evidenceUrl": "https://open.umn.edu/opentextbooks/textbooks/tea-time-linear-algebra-explorations-in-mathematics",
+        "evidenceType": "Exact edition PDF front matter and OTL edition record",
+        "licenseVersion": "4.0",
+        "commercialRedistributionPermitted": true
+      },
+      "externalIdentifiers": [
+        {
+          "scheme": "open-textbook-library",
+          "value": "1224"
+        }
+      ],
+      "status": "published"
+    }
+  ],
+  "editions": [
+    {
+      "id": "otl-1224-tea-time-linear-algebra-explorations-in-mathematics-2nd-edition-pdf",
+      "publicationId": "otl-1224-tea-time-linear-algebra-explorations-in-mathematics-2nd-edition",
+      "version": "2022 PDF edition",
+      "publishedAt": "2022",
+      "sourceUrl": "https://raw.githubusercontent.com/lqbrin/tea-time-linear/main/TeaTimeLinearAlgebra-edition02.pdf",
+      "sourceArtifactSha256": "5f3b3605090d78b64b0d3a1f7bfd38082dcb56b90fb492afcf0005a286c8c601",
+      "sourceArtifactName": "otl-1224-edition.pdf",
+      "pageCount": 386,
+      "assets": [
+        {
+          "id": "cover-otl-1224-tea-time-linear-algebra-r1",
+          "path": "apps/lycium-web/public/library-covers/otl-1224-tea-time-linear-algebra-r1.jpg",
+          "mediaType": "image/jpeg",
+          "sha256": "35cfd0c50ba5d754ff77970c7446e04b8007878f1e44a302b426fc8095fd139e",
+          "externalUrl": "https://raw.githubusercontent.com/protheuslabs/Lycium/ee1bbfd916c141bb2263d91cf12c64626d1298e7/apps/lycium-web/public/library-covers/otl-1224-tea-time-linear-algebra-r1.jpg",
+          "alt": "Tea Time Linear Algebra Explorations in Mathematics - 2nd Edition by Leon Q. Brin, authentic title-page cover",
+          "caption": "Authentic title page from the exact 2022 PDF edition; blank side margins were cropped and the complete title-page content was preserved.",
+          "attribution": "Leon Q. Brin. Tea Time Linear Algebra Explorations in Mathematics - 2nd Edition. Copyright 2022. Licensed under CC BY-SA 4.0. The authentic title cover is a crop of page 1 of this exact edition's PDF.",
+          "license": {
+            "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "name": "CC BY-SA 4.0",
+            "identifier": "CC-BY-SA-4-0",
+            "attribution": "Leon Q. Brin. Tea Time Linear Algebra Explorations in Mathematics - 2nd Edition. Copyright 2022. Licensed under CC BY-SA 4.0. The authentic title cover is a crop of page 1 of this exact edition's PDF.",
+            "evidenceUrl": "https://raw.githubusercontent.com/lqbrin/tea-time-linear/main/TeaTimeLinearAlgebra-edition02.pdf#page=2",
+            "evidenceType": "Exact edition PDF page 2 identifies the work as CC BY-SA 4.0; page 1 is the work's title/cover page and contains no separately credited third-party image.",
+            "evidenceScope": "cover-image",
+            "commercialRedistributionPermitted": true
+          },
+          "provenance": {
+            "sourcePdfUrl": "https://raw.githubusercontent.com/lqbrin/tea-time-linear/main/TeaTimeLinearAlgebra-edition02.pdf",
+            "sourcePdfSha256": "5f3b3605090d78b64b0d3a1f7bfd38082dcb56b90fb492afcf0005a286c8c601",
+            "sourcePdfSizeBytes": 9945390,
+            "sourcePage": 1,
+            "sourceEditionId": "otl-1224-tea-time-linear-algebra-explorations-in-mathematics-2nd-edition-pdf",
+            "coverSha256": "35cfd0c50ba5d754ff77970c7446e04b8007878f1e44a302b426fc8095fd139e",
+            "transformation": "Rendered the exact edition PDF page 1; cropped only blank side margins to 2:3 and resized to 600x900 JPEG at quality 86. No title-page content was removed or altered.",
+            "rightsEvidence": "Exact edition PDF page 2 identifies the work as CC BY-SA 4.0; page 1 is the work's title/cover page and contains no separately credited third-party image.",
+            "verifiedAt": "2026-12-14"
+          }
+        }
+      ],
+      "status": "published"
+    }
+  ]
+}

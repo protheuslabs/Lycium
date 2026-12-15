@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import "./spreadsheetStudio.css";
+import { evaluateSpreadsheetWorkbook, spreadsheetCellKey } from "./spreadsheetStudioModel";
 
 const COLS = Array.from({ length: 26 }, (_, index) => String.fromCharCode(65 + index));
 const ROWS = 40;
@@ -22,39 +23,6 @@ function columnName(index: number): string {
   let result = "";
   while (value > 0) { value -= 1; result = String.fromCharCode(65 + value % 26) + result; value = Math.floor(value / 26); }
   return result;
-}
-
-function evalCell(key: string, data: SheetData, seen = new Set<string>()): string {
-  if (seen.has(key)) return "#CIRC!";
-  const raw = data[key] ?? "";
-  if (!raw.startsWith("=")) return raw;
-  seen.add(key);
-  const expr = raw.slice(1).trim();
-  const fnMatch = expr.match(/^(SUM|AVG|MIN|MAX)\(([A-Z]+\d+):([A-Z]+\d+)\)$/i);
-  if (fnMatch) {
-    const fn = fnMatch[1].toUpperCase();
-    const a = parseCellRef(fnMatch[2]); const b = parseCellRef(fnMatch[3]);
-    if (!a || !b) return "#REF!";
-    const vals: number[] = [];
-    for (let row = Math.min(a.row, b.row); row <= Math.max(a.row, b.row); row += 1) {
-      for (let col = Math.min(a.col, b.col); col <= Math.max(a.col, b.col); col += 1) {
-        const value = Number.parseFloat(evalCell(`${columnName(col)}${row}`, data, new Set(seen)));
-        if (Number.isFinite(value)) vals.push(value);
-      }
-    }
-    if (!vals.length) return "0";
-    if (fn === "SUM") return String(vals.reduce((sum, value) => sum + value, 0));
-    if (fn === "AVG") return (vals.reduce((sum, value) => sum + value, 0) / vals.length).toFixed(2);
-    return String(fn === "MIN" ? Math.min(...vals) : Math.max(...vals));
-  }
-  try {
-    const replaced = expr.replace(/\b([A-Z]+\d+)\b/gi, (match) => {
-      const value = Number.parseFloat(evalCell(match.toUpperCase(), data, new Set(seen)));
-      return Number.isFinite(value) ? String(value) : "0";
-    });
-    if (/[^0-9+\-*/().\s]/.test(replaced)) return "#ERR";
-    return String(Function(`"use strict"; return (${replaced})`)());
-  } catch { return "#ERR"; }
 }
 
 function initialSheets(): Sheet[] {
@@ -91,6 +59,7 @@ export function SpreadsheetStudioUtility() {
 
   const activeSheet = sheets.find((sheet) => sheet.id === activeSheetId) ?? sheets[0];
   const formula = activeSheet.data[selectedCell] ?? "";
+  const evaluatedCells = useMemo(() => evaluateSpreadsheetWorkbook(sheets), [sheets]);
   const usedRange = useMemo(() => {
     let lastRow = 1; let lastCol = 0;
     Object.entries(activeSheet.data).forEach(([address, value]) => {
@@ -114,7 +83,8 @@ export function SpreadsheetStudioUtility() {
   };
   const exportCsv = () => {
     const rows = Array.from({ length: usedRange.lastRow }, (_, row) => Array.from({ length: usedRange.lastCol + 1 }, (_, col) => {
-      const value = evalCell(`${columnName(col)}${row + 1}`, activeSheet.data).replace(/"/g, '""');
+      const address = `${columnName(col)}${row + 1}`;
+      const value = (evaluatedCells.get(spreadsheetCellKey(activeSheet.id, address)) ?? activeSheet.data[address] ?? "").replace(/"/g, '""');
       return `"${value}"`;
     }).join(","));
     const url = URL.createObjectURL(new Blob([rows.join("\r\n")], { type: "text/csv;charset=utf-8" }));
@@ -156,8 +126,9 @@ export function SpreadsheetStudioUtility() {
             const row = rowIndex + 1;
             return <tr key={row}><th scope="row">{row}</th>{COLS.map((col) => {
               const address = `${col}${row}`; const selected = address === selectedCell;
+              const value = evaluatedCells.get(spreadsheetCellKey(activeSheet.id, address)) ?? activeSheet.data[address] ?? "";
               return <td key={address} className={selected ? "is-selected" : ""}>
-                <input aria-label={`${address}${selected ? ", selected" : ""}`} value={selected ? formula : evalCell(address, activeSheet.data)} onFocus={() => setSelectedCell(address)} onChange={(event) => setCell(address, event.target.value)} onPaste={pasteCells} onKeyDown={(event) => {
+                <input aria-label={`${address}${selected ? ", selected" : ""}${value.startsWith("#") ? `, error ${value}` : ""}`} className={value.startsWith("#") ? "is-error" : undefined} title={value.startsWith("#") ? value : undefined} value={selected ? formula : value} onFocus={() => setSelectedCell(address)} onChange={(event) => setCell(address, event.target.value)} onPaste={pasteCells} onKeyDown={(event) => {
                   if (event.key === "Enter") { event.preventDefault(); moveSelection(1, 0); }
                   if (event.key === "Tab") { event.preventDefault(); moveSelection(0, event.shiftKey ? -1 : 1); }
                   if (event.key === "Escape") event.currentTarget.blur();

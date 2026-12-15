@@ -6,7 +6,7 @@ subject: "Study & Teaching"
 route: /utilities/final-exam-grade-calculator
 priority: high
 review_status: cataloged-implementation-review-pending
-last_substantive_review: not-recorded
+last_substantive_review: 2026-12-13
 ---
 
 # Final Exam Grade Calculator
@@ -23,10 +23,19 @@ High. This is a provisional initiative priority, not an adoption ranking. Review
 
 - [Calculator.net](https://www.calculator.net/) — Study a broad, free calculator directory; compare focused task entry, explanatory assumptions, results, and related-tool navigation. Do not copy its code or descriptive text.
 
+- [RogerHub Final Grade Calculator](https://rogerhub.com/final-grade-calculator/) — Competitive benchmark for target grade, current grade, final exam weight, and infeasible outcomes.
+- [Canvas What-If Grades](https://community.canvaslms.com/html/assets/Canvas_Basics_Guide.pdf#page=159) — Workflow reference for distinguishing entered hypothetical scores from absent grades.
+
+## Open-Source Implementations
+
+Reviewed 2026-12-13.
+
+- **Reference only; local implementation retained.** [CS61B Grade Calculator](https://github.com/mischathompson/cs61b-gradecalculator), fa6ae37b874f756579aba18859f24006c0839de9: reviewed [JavaFX input and score workflow](https://github.com/mischathompson/cs61b-gradecalculator/blob/fa6ae37b874f756579aba18859f24006c0839de9/src/sample/Main.java), [target-band tests](https://github.com/mischathompson/cs61b-gradecalculator/blob/fa6ae37b874f756579aba18859f24006c0839de9/src/sample/FullGradeCalculatorTests.java), and [MIT license](https://github.com/mischathompson/cs61b-gradecalculator/blob/fa6ae37b874f756579aba18859f24006c0839de9/LICENSE). Its JavaFX desktop runtime ([OpenJFX license](https://github.com/openjdk/jfx/blob/master/LICENSE)) and JUnit tests do not fit static browser deployment; exact historical dependency versions/terms are not pinned, so broader reuse rights were not assessed. Course-specific grade bands are not portable; only the target test pattern is relevant. No source copied.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.
-- Current implementation strengths, user-facing limitations, persistence details, and candidate code changes have not yet been individually audited; do not infer a defect from this pending status.
+- This pass reviewed the correctness and reliability gaps below; independent quality scoring and comprehensive competitive parity remain unassessed.
 
 ## Candidate first-pass improvement
 
@@ -58,3 +67,9 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Show the required exam scores for several target letter grades in one compact table. The current, completed-weight, and final-weight inputs recalculate common 90/80/70/60% targets using the existing exam-score model; unattainable scores are labeled. Verified by desktop/mobile browser checks.
+
+## 2026-12-13 improvement pass
+
+A blank grade was treated as entered zero, and 92.9% target at 90% current with 71/29 weights could be labeled impossible despite being reachable with exactly 100%. The calculator now waits for entered percentages, accepts explicit zero, and handles floating-point noise at the attainable boundaries. Inputs stay local; course-specific grading and extra credit remain excluded.
+
+- Quality dimensions: correctness and reliability; no score change.

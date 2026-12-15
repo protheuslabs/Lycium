@@ -54,6 +54,7 @@
     "dockview-react": "8.11.1",
     "dompurify": "^3.5.1",
     "esbuild-wasm": "0.28.2",
+    "fabric": "7.4.0",
     "fflate": "0.8.3",
     "function-plot": "^1.26.0",
     "katex": "^0.19.1",

@@ -260,6 +260,9 @@
 .fc-typed-practice textarea { width:100%; min-width:0; min-height:3.2rem; resize:vertical; padding:.65rem .75rem; line-height:1.5; }
 .fc-typed-feedback { width:min(100%,960px); margin:.65rem auto 0; color:var(--lycium-color-text-muted); font-size:.8rem; }
 .fc-typed-feedback.is-match { color:var(--lycium-color-accent); }
+.fc-typed-actions { display:flex; flex-wrap:wrap; gap:.4rem; }
+.fc-typed-feedback p { margin:0 0 .25rem; }
+.fc-typed-response { white-space:pre-wrap; overflow-wrap:anywhere; }
 .fc-audio-status { margin:.4rem!important; padding:.45rem .55rem; border-radius:6px; background:var(--lycium-color-surface); color:var(--lycium-color-text-muted)!important; font-size:.72rem!important; line-height:1.45; }
 @media (max-width: 499px) {
   .fc-spaced-review { margin-top: .5rem; }

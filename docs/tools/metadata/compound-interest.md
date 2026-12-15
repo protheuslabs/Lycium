@@ -6,7 +6,7 @@ subject: "Business & Finance"
 route: /utilities/compound-interest
 priority: standard
 review_status: cataloged-implementation-review-pending
-last_substantive_review: not-recorded
+last_substantive_review: 2026-12-13
 ---
 
 # Compound Interest Calculator
@@ -23,10 +23,19 @@ Standard. This is a provisional initiative priority, not an adoption ranking. Re
 
 - [Calculator.net](https://www.calculator.net/) — Study a broad, free calculator directory; compare focused task entry, explanatory assumptions, results, and related-tool navigation. Do not copy its code or descriptive text.
 
+- [Calculator.net Investment Calculator](https://www.calculator.net/investment-calculator.html) — Workflow benchmark for regular contributions and balance projections. Keep contribution timing and zero-rate results explicit.
+- [NumPy Financial FV](https://numpy.org/numpy-financial/latest/_api_stubs/numpy_financial.fv.html) — Technical reference for rate per period and end-of-period payment timing.
+
+## Open-Source Implementations
+
+Reviewed 2026-12-13.
+
+- **Reference only; local implementation retained.** [NumPy Financial](https://github.com/numpy/numpy-financial) v1.0.0: reviewed [FV in _financial.py](https://github.com/numpy/numpy-financial/blob/v1.0.0/numpy_financial/_financial.py) and [fixture tests](https://github.com/numpy/numpy-financial/blob/v1.0.0/numpy_financial/tests/test_financial.py). [Repository license](https://github.com/numpy/numpy-financial/blob/v1.0.0/LICENSE.txt) is BSD-3-Clause; its Python/NumPy runtime has its own [BSD license and notices](https://github.com/numpy/numpy/blob/v1.26.4/LICENSE.txt). Review current dependency pins/licensing before any adoption; copying requires preserving the applicable notices and disclaimers. The formulas and timing cases are useful independent comparators. The Python package is not suitable for direct use in this small static browser calculator, and the reviewed formula does not remove near-zero cancellation. Keep the browser-native calculation; no source copied.
+
 ## Verified baseline
 
 - Registered as a utility with a direct route and discoverable metadata in the shared tool catalog.
-- Current implementation strengths, user-facing limitations, persistence details, and candidate code changes have not yet been individually audited; do not infer a defect from this pending status.
+- This pass reviewed the correctness and reliability gaps below; independent quality scoring and comprehensive competitive parity remain unassessed.
 
 ## Candidate first-pass improvement
 
@@ -58,3 +67,9 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Add a stacked growth chart distinguishing initial principal, contributions and accumulated interest. Rendered projection separates total balance from deposited principal and contributions on a bounded, responsive chart; values derive from the current model inputs. Browser checks passed desktop/mobile. The chart is a two-line comparison rather than a filled stacked area.
+
+## 2026-12-13 improvement pass
+
+The blank rate previously presented a valid 0% projection; the positive rate 1e-14% could drop all recurring contributions. The revised flow waits for required fields, accepts explicit zero, and projects $2,200.00 for $1,000 + 12 contributions of $100 at either rate to displayed precision. Keeps calculation and inputs local. Next: compare export and chart accessibility.
+
+- Quality dimensions: correctness and reliability; no score change.

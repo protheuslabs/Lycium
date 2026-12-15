@@ -16,4 +16,3 @@ export function getSpeechTimeline(segments: readonly SpeechSegment[], currentInd
 
   return { readyDuration, elapsedDuration: elapsedDuration + currentTime };
 }
-
