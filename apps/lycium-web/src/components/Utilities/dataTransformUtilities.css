@@ -28,6 +28,21 @@
 .text-diff-line { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .text-tools-metrics { display: flex; flex-wrap: wrap; gap: .4rem; }
 .text-tools-metrics span { padding: .2rem .55rem; border-radius: 999px; background: var(--lycium-color-surface-muted, rgba(127,127,127,.1)); color: var(--lycium-color-text-muted); font-size: .78rem; }
+.daily-journal-workspace textarea { min-height: 16rem; font-size: 1rem; line-height: 1.65; }
+.journal-date { min-width: 12rem; }
+.journal-entry-status { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .35rem .75rem; color: var(--lycium-color-text-muted); font-size: .78rem; }
+.dice-count-input { min-width: 7rem; }
+.dice-count-input input { width: 5rem; }
+.dice-result { display: grid; justify-items: center; gap: .5rem; padding: 1rem; border: 1px solid var(--lycium-color-border, #d4dbe5); border-radius: .75rem; text-align: center; background: var(--lycium-color-surface-muted, rgba(127,127,127,.08)); }
+.dice-result > small { color: var(--lycium-color-text-muted); }
+.dice-total { font-size: clamp(2rem, 8vw, 3rem); line-height: 1; }
+.dice-roll-values { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem; }
+.dice-roll-values span { display: grid; min-width: 2.25rem; min-height: 2.25rem; place-items: center; border: 1px solid var(--lycium-color-border, #cbd5e1); border-radius: .5rem; background: var(--lycium-color-surface, #fff); font-weight: 700; }
+.dice-history { display: grid; gap: .5rem; }
+.dice-history > small { color: var(--lycium-color-text-muted); }
+.dice-frequency-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .25rem .75rem; }
+.dice-frequency-list > div { display: grid; grid-template-columns: 1fr 3rem auto; align-items: center; gap: .4rem; font-size: .78rem; }
+.dice-frequency-list meter { width: 100%; }
 @container (max-width: 520px) {
   .csv-json-workspace .utility-subgrid { grid-template-columns: minmax(0, 1fr); }
   .regex-tester-workspace .utility-table-compact { min-width: 500px; }

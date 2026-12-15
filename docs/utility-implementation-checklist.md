@@ -18,6 +18,13 @@ Focused verification: 15 model tests pass; `tsc --noEmit` passes. Targeted ESLin
 
 Focused model tests pass (6 tests); the full app typecheck passes. Playwright flows were added; browser route and responsive review remain pending because this worktree’s first route compile took several minutes and caused navigation timeouts.
 
+## Scoped refinement pass — 2026-12-15 (continued 2)
+
+- **Daily Journal:** Fixed saved-entry initialization so an empty mount cannot overwrite existing entries; date defaults use the local calendar. Added local save/error status, entry counts and JSON export.
+- **Dice Simulator:** Added a clear total and individual roll tiles, plus recent roll and face-frequency summaries for the selected die.
+
+Focused model tests cover both utilities. Typecheck, targeted browser flows and responsive visual review are pending for this batch.
+
 ## Mathematics
 
 - [x] Fraction calculator — arithmetic, simplification, mixed numbers and decimal conversion.
