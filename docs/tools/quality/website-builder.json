@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "website-builder",
+  "tier": "advanced-utility",
+  "referenceDoc": "docs/tools/metadata/website-builder.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [
+    {
+      "id": "nonfunctional-assistant-affordance",
+      "title": "Remove the AI development workflow while it cannot generate or apply edits",
+      "severity": "high",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "apps/lycium-web/src/components/Utilities/WebsiteBuilderUtility.tsx",
+        "docs/tools/metadata/website-builder.md#current-implementation-review--2026-12-14"
+      ],
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14",
+      "resolvedInCommit": "853198ce"
+    },
+    {
+      "id": "project-and-export-workflow-validation",
+      "title": "Implement responsive style overrides and local asset packaging; verify their preview/export parity",
+      "severity": "high",
+      "effort": "m",
+      "affectedDimensions": [
+        "reliability",
+        "functionality",
+        "interoperability"
+      ],
+      "status": "open",
+      "evidence": [
+        "docs/tools/metadata/website-builder.md#current-implementation-review--2026-12-14"
+      ],
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14",
+      "resolvedInCommit": null
+    },
+    {
+      "id": "multi-page-project-transfer",
+      "title": "Export every page in one archive and support validated editable project import/export",
+      "severity": "high",
+      "effort": "m",
+      "affectedDimensions": [
+        "functionality",
+        "reliability",
+        "interoperability"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "apps/lycium-web/src/components/Utilities/websiteStudioModel.ts",
+        "apps/lycium-web/e2e/website-studio.spec.ts"
+      ],
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14",
+      "resolvedInCommit": "853198ce"
+    }
+  ],
+  "history": []
+}
