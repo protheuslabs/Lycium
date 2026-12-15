@@ -95,6 +95,11 @@ export function generateSecret(opts: PasswordOptions): string {
   return Array.from({ length: len }, () => pool[secureRandomInt(pool.length)]).join("");
 }
 
+export function generateSecretBatch(opts: PasswordOptions, count: number): string[] {
+  if (!Number.isInteger(count) || count < 1 || count > 20) throw new Error("Choose between 1 and 20 secrets.");
+  return Array.from({ length: count }, () => generateSecret(opts));
+}
+
 export function estimateEntropyBits(opts: PasswordOptions): number {
   if (opts.mode === "pin") {
     const len = Math.max(4, Math.min(12, Math.floor(opts.length)));

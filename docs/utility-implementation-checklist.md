@@ -2,6 +2,15 @@
 
 Tracks the [Utility Expansion Initiative](../tool-development.md). Items are checked only after domain tests, registration/discovery, standalone route verification, and responsive browser review. Utilities remain compact, browser-local tools; they are not automatically embeddable course activities.
 
+## Scoped refinement pass — 2026-12-15
+
+- **Password Generator:** Added a strength summary panel and selectable batch sizes with local text export; capped batch generation and tested the model.
+- **JSON Studio:** Added a responsive structure inspector with search and copyable RFC 6901 JSON Pointers; tested escaped keys, flattening and bounded search.
+- **Regex Tester:** Improved match review and named capture group display, with copy-matches action; regression test covers named groups.
+- **Barcode Generator:** Replaced decorative pseudo-bars with Code 39 start/data/stop patterns, supported-character validation and adjustable wide/narrow ratio; added model tests.
+
+Focused verification: 15 model tests pass; `tsc --noEmit` passes. Targeted ESLint reports one pre-existing warning in Password Generator’s option-sync effect. Playwright tests were added, but the isolated Next dev server served Password Generator only after 4.2 minutes and browser navigation timed out; browser interaction and responsive visual review remain unverified.
+
 ## Mathematics
 
 - [x] Fraction calculator — arithmetic, simplification, mixed numbers and decimal conversion.

@@ -1,8 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { Copy } from "lucide-react";
 import { evaluateRegex, REGEX_PRESETS, type RegexFlag } from "./regexUtilityModel";
 import "./studentUtilities.css";
+import "./dataTransformUtilities.css";
 
 const ALL_FLAGS: { flag: RegexFlag; label: string }[] = [
   { flag: "g", label: "g (global)" },
@@ -16,6 +18,7 @@ export function RegexTesterUtility() {
   const [pattern, setPattern] = useState(REGEX_PRESETS[0]!.pattern);
   const [flags, setFlags] = useState<RegexFlag[]>(REGEX_PRESETS[0]!.flags);
   const [sampleText, setSampleText] = useState(REGEX_PRESETS[0]!.sample);
+  const [copiedMatch, setCopiedMatch] = useState(false);
 
   const analysis = useMemo(() => evaluateRegex(pattern, flags, sampleText), [pattern, flags, sampleText]);
 
@@ -23,8 +26,14 @@ export function RegexTesterUtility() {
     setFlags(current => (current.includes(flag) ? current.filter(item => item !== flag) : [...current, flag]));
   };
 
+  const copyMatches = async () => {
+    if (!analysis.valid) return;
+    await navigator.clipboard.writeText(analysis.matches.map(match => match.text).join("\n"));
+    setCopiedMatch(true); window.setTimeout(() => setCopiedMatch(false), 1200);
+  };
+
   return (
-    <div className="utility-chemistry">
+    <div className="utility-chemistry regex-tester-workspace">
       <div className="utility-chip-row" aria-label="Regex student presets">
         {REGEX_PRESETS.map(preset => (
           <button
@@ -48,7 +57,7 @@ export function RegexTesterUtility() {
         <input aria-label="Regex pattern" value={pattern} onChange={e => setPattern(e.target.value)} placeholder="e.g. ([A-Z]{2,4})\s*(\d{3})" />
       </label>
 
-      <div className="utility-chip-row" role="group" aria-label="Regex flags">
+      <div className="utility-chip-row regex-flag-row" role="group" aria-label="Regex flags">
         {ALL_FLAGS.map(item => (
           <button key={item.flag} type="button" className="utility-chip" aria-pressed={flags.includes(item.flag)} onClick={() => toggleFlag(item.flag)}>
             {item.label}
@@ -67,9 +76,10 @@ export function RegexTesterUtility() {
         <>
           <div className="utility-data-results">
             <div>
-              <span>Matches found</span>
+              <span>Matches {analysis.truncated ? "(first 250)" : "found"}</span>
               <strong><output aria-live="polite">{analysis.matches.length}{analysis.truncated ? "+" : ""}</output></strong>
             </div>
+            <button type="button" className="utility-chip" onClick={() => void copyMatches()} disabled={!analysis.matches.length}><Copy size={13}/>{copiedMatch ? "Copied" : "Copy matches"}</button>
           </div>
 
           <div className="utility-highlight-box" aria-label="Highlighted matches">
@@ -88,7 +98,7 @@ export function RegexTesterUtility() {
                       <td>{idx + 1}</td>
                       <td><code>{m.text || "(empty)"}</code></td>
                       <td>{m.index}..{m.end}</td>
-                      <td>{m.groups.length ? m.groups.map((g, gi) => `$${gi + 1}: "${g}"`).join(", ") : "—"}</td>
+                      <td>{m.groups.length || Object.keys(m.namedGroups).length ? <div className="regex-capture-groups">{m.groups.map((g, gi) => <span key={`g${gi}`}><code>${gi + 1}</code><code>{g || "(empty)"}</code></span>)}{Object.entries(m.namedGroups).map(([name, value]) => <span key={name}><code>{name}</code><code>{value || "(empty)"}</code></span>)}</div> : "—"}</td>
                     </tr>
                   ))}
                 </tbody>

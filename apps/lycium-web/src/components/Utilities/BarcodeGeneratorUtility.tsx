@@ -2,21 +2,17 @@
 
 import { useRef, useState } from "react";
 import { Download } from "lucide-react";
+import { encodeCode39 } from "./barcodeModel";
 import "./studentUtilities.css";
 
 export function BarcodeGeneratorUtility() {
   const [value, setValue] = useState("LYCIUM-2026");
+  const [wideRatio, setWideRatio] = useState(2.5);
   const svgRef = useRef<SVGSVGElement>(null);
-
-  const bars = Array.from(value || "0").flatMap((ch, idx) => {
-    const code = ch.charCodeAt(0);
-    return [1, 2, 4, 8].map((mask, b) => ({
-      x: idx * 14 + b * 3,
-      w: (code & mask) !== 0 ? 2.4 : 1.1,
-    }));
-  });
-
-  const width = Math.max(120, bars.length * 3.5 + 24);
+  let bars: Array<{ x: number; width: number; bar: boolean }> = [];
+  let error = "";
+  try { bars = encodeCode39(value, 2, Math.round(wideRatio * 2), 2); } catch (cause) { error = cause instanceof Error ? cause.message : "Cannot encode this value."; }
+  const width = Math.max(120, (bars.at(-1)?.x ?? 0) + (bars.at(-1)?.width ?? 0) + 24);
 
   const downloadSvg = () => {
     if (!svgRef.current) return;
@@ -31,24 +27,15 @@ export function BarcodeGeneratorUtility() {
 
   return (
     <div className="utility-chemistry">
-      <label className="utility-chem-field">
-        <span>Barcode Value</span>
-        <input value={value} maxLength={32} onChange={(e) => setValue(e.target.value)} />
-      </label>
-
-      <div style={{ padding: "1rem", background: "#ffffff", borderRadius: 10, display: "grid", placeItems: "center" }}>
-        <svg ref={svgRef} viewBox={`0 0 ${width} 80`} style={{ maxWidth: "100%", height: 80 }}>
-          <rect width={width} height="80" fill="#ffffff" />
-          {bars.map((b, i) => (
-            <rect key={i} x={12 + b.x} y="10" width={b.w} height="48" fill="#0f172a" />
-          ))}
-          <text x={width / 2} y="72" textAnchor="middle" fill="#0f172a" fontSize="11" fontFamily="monospace">
-            {value}
-          </text>
-        </svg>
+      <div className="utility-subgrid barcode-controls">
+        <label className="utility-chem-field"><span>Barcode value</span><input value={value} maxLength={40} onChange={(e) => setValue(e.target.value)} aria-describedby="barcode-format-help" /></label>
+        <label className="utility-chem-field"><span>Wide-to-narrow ratio <output>{wideRatio.toFixed(1)}×</output></span><input type="range" min="2" max="3.5" step="0.5" value={wideRatio} onChange={event => setWideRatio(Number(event.target.value))}/></label>
       </div>
+      <small id="barcode-format-help">Code 39 · A–Z, 0–9, spaces, and - . $ / + % · Max 40 characters</small>
 
-      <button type="button" className="utility-primary-button" onClick={downloadSvg}>
+      {error ? <p role="alert" className="utility-verdict is-fail">{error}</p> : <div className="barcode-preview"><svg ref={svgRef} role="img" aria-label={`Code 39 barcode for ${value}`} viewBox={`0 0 ${width} 76`}><rect width={width} height="76" fill="#fff" />{bars.filter(element => element.bar).map((bar, i) => <rect key={i} x={12 + bar.x} y="8" width={bar.width} height="44" fill="#0f172a" />)}<text x={width / 2} y="69" textAnchor="middle" fill="#0f172a" fontSize="10" fontFamily="monospace">{value.toUpperCase()}</text></svg></div>}
+
+      <button type="button" className="utility-primary-button" disabled={!!error} onClick={downloadSvg}>
         <Download size={14} /> Download SVG
       </button>
     </div>
