@@ -51,11 +51,11 @@ Substantial shared primitives must remain:
 
 ### `SVC-06A` — PDF Rendering & Text Extraction (Read-Only)
 - **Location:** `apps/lycium-web/src/components/Library/LibraryPdfViewer.tsx`, `apps/lycium-web/src/components/Slideshow/presentationImport.ts`
-- **API:** Dynamic `import("pdfjs-dist")` configured worker & page canvas/text rendering
+- **API:** Dynamic `import("pdfjs-dist")` configured worker, virtualized page canvas/text rendering, native document-outline destination resolution, and local page-text search over the opened PDF. Search uses a bounded per-document page-text cache and never persists extracted text.
 - **Consumers:** `Library Reader`, `Slideshow` PDF slide import
 - **Dependencies:** `pdfjs-dist@6.2.108` (Apache-2.0)
 - **Runtime:** Browser + Web Worker; read-only parsing and canvas rasterization
-- **Tests:** `apps/lycium-web/e2e/library-workspace.spec.ts`
+- **Tests:** `apps/lycium-web/src/components/Library/libraryPdfSearch.test.ts`, `apps/lycium-web/src/components/Library/libraryPdfOutline.test.ts`, `apps/lycium-web/e2e/library-workspace.spec.ts`
 - **Known limits:** Does not modify, merge, split, or save PDFs. Preserve original Library PDFs as immutable reference artifacts.
 
 ### `SVC-06B` — Client-Side PDF Mutation Primitive (`pdf-lib`)
@@ -66,6 +66,15 @@ Substantial shared primitives must remain:
 - **Runtime:** Pure JS (`Uint8Array` / `Blob`), compatible with browser, Web Workers, Vitest, and Next static export
 - **Tests:** `apps/lycium-web/src/runtime/pdfMutation.test.ts`
 - **Known limits:** Always produces **derivative** PDFs and never alters Library originals. Explicitly rejects encrypted PDFs (`isEncrypted`), corrupted headers, and warns/blocks silent invalidation of signed PDFs or uncopyable streams rather than silently stripping protections.
+
+### `SVC-06C` — Rights-Attributed Passage Indexing
+- **Location:** `scripts/library/build_pdf_search_index.py`, `apps/lycium-web/scripts/library/extractPdfPageText.mjs`
+- **API:** Build page-level passages and outline content for an exact edition, with stable physical-page anchors, source URL, edition fingerprint, license, and attribution on every passage. `--extractor pdfjs` opts into the existing Reader text layer and reports blank/image-only skipped pages; pypdf remains the default.
+- **Consumers:** Library full-text search and source-grounded retrieval, after content review and import.
+- **Dependencies:** pypdf; optional existing `pdfjs-dist@6.2.108` (Apache-2.0).
+- **Tests:** `scripts/library/test_build_pdf_search_index.py`
+- **Status:** Candidate generation only. Current outputs remain `review-required`; a local index artifact is not production indexing.
+- **Known limits:** Page coverage is not a content-quality score. Image-only pages, layout artifacts, mathematical notation, replacement characters, and reading order require review. Original PDFs remain authoritative and are not replaced by extracted text.
 
 ### `SVC-08` — Shared Visualizations & Canvas Primitives
 - **Location:** `apps/lycium-web/src/components/Utilities/UtilityLineChart.tsx`, `MathAnalysisUtilities.tsx` (`DistributionGraph`), `Blackboard/`, `Slideshow/`, and the Fabric canvas editor in `VectorStudioUtility.tsx`

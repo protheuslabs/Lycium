@@ -112,9 +112,11 @@
 }
 @media (max-width: 560px) {
   .top-bar-inner { gap: .5rem; }
+  .top-bar-inner { box-sizing: border-box; }
   .top-bar-title-full { display: none; }
   .top-bar-title-compact { display: inline; }
   .top-bar-actions { gap: .25rem; }
+  .top-bar-dashboard { display: none; }
   .top-bar-login { padding-inline: .75rem; }
   .site-search-control.is-expanded { width: min(150px, calc(100vw - 230px)); }
   .site-search-results { right: .5rem; width: calc(100vw - 1rem); }

@@ -1,0 +1,75 @@
+{
+  "contractVersion": "library-v1",
+  "publications": [
+    {
+      "id": "otl-1240-principles-of-managerial-accounting",
+      "title": "Principles of Managerial Accounting",
+      "publicationType": "textbook",
+      "authors": ["Christine Jonick"],
+      "editors": [],
+      "publisher": "University of North Georgia Press",
+      "publishedAt": "2017",
+      "subjects": ["Business - Accounting"],
+      "tags": ["accounting", "management", "open textbook"],
+      "language": "en",
+      "sourceUrl": "https://open.umn.edu/opentextbooks/textbooks/principles-fo-managerial-accounting",
+      "coverAssetId": "cover-otl-1240-managerial-accounting-r1",
+      "license": {
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "name": "CC BY-SA 4.0",
+        "identifier": "CC-BY-SA-4-0",
+        "attribution": "Christine Jonick. Principles of Managerial Accounting. University System of Georgia / University of North Georgia Press. Licensed CC BY-SA 4.0. Cover image by Scott Rodgerson, CC0; cover design/layout by Corey Parson.",
+        "commercialRedistributionPermitted": true
+      },
+      "externalIdentifiers": [
+        {"scheme": "open-textbook-library", "value": "1240"},
+        {"scheme": "isbn13", "value": "9781940771458"}
+      ],
+      "status": "published"
+    }
+  ],
+  "editions": [
+    {
+      "id": "otl-1240-principles-of-managerial-accounting-pdf",
+      "publicationId": "otl-1240-principles-of-managerial-accounting",
+      "version": "Open Textbook Library edition 1240",
+      "publishedAt": "2017",
+      "sourceUrl": "https://web.ung.edu/media/university-press/Principles%20of%20Managerial%20Accounting.pdf?t=1661449521181",
+      "language": "en",
+      "pageCount": 126,
+      "assets": [
+        {
+          "id": "cover-otl-1240-managerial-accounting-r1",
+          "path": "apps/lycium-web/public/library-covers/otl-1240-managerial-accounting-r1.jpg",
+          "mediaType": "image/jpeg",
+          "sha256": "aff6159e7b7d6232b6165ec012e6fefd3b5b7f8c9f8b6449517b934e4a35d340",
+          "externalUrl": "https://raw.githubusercontent.com/protheuslabs/Lycium/eb06f641bd130c4bcf634a8db74397e3728e0546/apps/lycium-web/public/library-covers/otl-1240-managerial-accounting-r1.jpg",
+          "alt": "Authentic 2017 cover for Principles of Managerial Accounting by Christine Jonick",
+          "caption": "Original edition cover; the full PDF page aspect ratio is preserved without cropping.",
+          "attribution": "Christine Jonick, Principles of Managerial Accounting (2017), University System of Georgia / University of North Georgia Press, CC BY-SA 4.0. Cover image by Scott Rodgerson, CC0; cover design/layout by Corey Parson.",
+          "license": {
+            "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "name": "CC BY-SA 4.0",
+            "identifier": "CC-BY-SA-4-0",
+            "attribution": "Christine Jonick, Principles of Managerial Accounting (2017), University System of Georgia / University of North Georgia Press, CC BY-SA 4.0. Cover image by Scott Rodgerson, CC0; cover design/layout by Corey Parson.",
+            "evidenceUrl": "https://web.ung.edu/media/university-press/Principles%20of%20Managerial%20Accounting.pdf?t=1661449521181#page=4",
+            "evidenceType": "Exact edition PDF front matter: page 4 states CC BY-SA 4.0 for the book and separately identifies the cover image as Scott Rodgerson, CC0.",
+            "evidenceScope": "cover-image"
+          },
+          "provenance": {
+            "sourcePdfUrl": "https://web.ung.edu/media/university-press/Principles%20of%20Managerial%20Accounting.pdf?t=1661449521181",
+            "sourcePdfSha256": "2da84c761a604accb2e89a8b895f6ba66370dcd7ca27cb96d3dd3f400d68c1ca",
+            "sourcePdfSizeBytes": 3817028,
+            "sourcePage": 1,
+            "sourceEditionId": "otl-1240-principles-of-managerial-accounting-pdf",
+            "coverSha256": "aff6159e7b7d6232b6165ec012e6fefd3b5b7f8c9f8b6449517b934e4a35d340",
+            "transformation": "Rendered exact PDF page 1 at 110 dpi and resized to 600 pixels wide as JPEG quality 86 while preserving the full 935:1210 page aspect ratio; no crop or artwork edits.",
+            "rightsEvidence": "Exact edition PDF page 4 states CC BY-SA 4.0 for the book and identifies the cover image as Scott Rodgerson, CC0; it credits Corey Parson for cover design and layout.",
+            "verifiedAt": "2026-12-14"
+          }
+        }
+      ],
+      "status": "published"
+    }
+  ]
+}

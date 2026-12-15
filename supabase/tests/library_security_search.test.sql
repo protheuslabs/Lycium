@@ -26,6 +26,7 @@ values
 insert into public.library_passages (id, edition_id, content_node_id, stable_anchor, passage_text, source_page, source_url, attribution, license, status)
 values
   ('test-public-passage', 'test-public-edition', 'test-public-node', 'chemistry', 'The limiting reactant determines theoretical yield.', 12, 'https://example.test/public', 'Test Press', '{"identifier":"CC-BY-4.0","attribution":"Test Press"}', 'published'),
+  ('test-public-passage-2', 'test-public-edition', 'test-public-node', 'chemistry-follow-up', 'A second paragraph about stoichiometric ratios.', 13, 'https://example.test/public', 'Test Press', '{"identifier":"CC-BY-4.0","attribution":"Test Press"}', 'published'),
   ('test-draft-passage', 'test-draft-edition', 'test-draft-node', 'private', 'Private atom content.', 2, 'https://example.test/draft', 'Test Press', '{"identifier":"CC-BY-4.0","attribution":"Test Press"}', 'draft');
 
 insert into public.library_assets (id, edition_id, content_node_id, asset_kind, storage_bucket, storage_path, external_url, media_type, content_sha256, file_size_bytes, attribution, license, access_level, status)
@@ -38,13 +39,13 @@ set local role anon;
 select is((select count(*) from public.library_publications), 1::bigint, 'public users see only published publications');
 select is((select count(*) from public.library_editions), 1::bigint, 'public users see only published editions');
 select is((select count(*) from public.library_content_nodes), 1::bigint, 'public users see only published document nodes');
-select is((select count(*) from public.library_passages), 1::bigint, 'public users cannot read draft passages');
+select is((select count(*) from public.library_passages), 2::bigint, 'public users cannot read draft passages');
 select is((select count(*) from public.library_assets), 2::bigint, 'public users see licensed Storage and external assets');
 select is((select external_url from public.library_assets where id = 'test-external-original'), 'https://example.test/book.pdf', 'public external asset retains its source URL');
 select throws_ok($$select * from public.source_records$$, '42501', null, 'raw source records remain server-side');
 select is((select count(*) from public.search_library('limiting reactant', null, null, false, 10, 0)), 1::bigint, 'full-text search returns the correct public edition passage');
 select is((select count(*) from public.search_library('private atom', null, null, true, 10, 0)), 0::bigint, 'search does not leak draft content');
-select is((select count(*) from public.search_library('Public Chemistry', null, null, false, 10, 0)), 1::bigint, 'publication titles are searchable');
+select is((select count(*) from public.search_library('Public Chemistry', null, null, false, 10, 0)), 1::bigint, 'publication title hits use one representative passage rather than fanning out');
 select is((select count(*) from public.search_library('Author', null, null, false, 10, 0)), 1::bigint, 'author metadata is searchable');
 select is((select count(*) from public.search_library('Limiting Reactants', 'test-public-book', null, false, 10, 0)), 1::bigint, 'chapter and section titles are searchable within a publication');
 select is((select count(*) from public.search_library('limiting reactant', 'test-public-book', 'test-public-edition', false, 10, 0)), 1::bigint, 'multiword within-edition search preserves its passage');
