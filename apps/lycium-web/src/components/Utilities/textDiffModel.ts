@@ -30,3 +30,11 @@ export function compareTextLines(original: string, modified: string): TextDiffRo
   }
   return rows;
 }
+
+export function formatDiffReport(rows: readonly TextDiffRow[]): string {
+  return rows.map(row => {
+    const marker = row.kind === "added" ? "+" : row.kind === "removed" ? "−" : " ";
+    const line = row.kind === "removed" ? row.oldLine : row.newLine ?? row.oldLine;
+    return `${marker} ${String(line ?? "").padStart(4)} │ ${row.text}`;
+  }).join("\n");
+}

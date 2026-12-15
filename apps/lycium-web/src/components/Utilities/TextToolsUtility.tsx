@@ -1,30 +1,43 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Check, Copy } from "lucide-react";
+import { transformText, type TextTransform } from "./textToolsModel";
 import "./studentUtilities.css";
+import "./dataTransformUtilities.css";
 
 export function TextToolsUtility() {
   const [text, setText] = useState("apple\nbanana\napple\ncherry");
+  const [output, setOutput] = useState("");
   const [copied, setCopied] = useState(false);
-
-  const lines = text.split("\n");
+  const [ignoreCase, setIgnoreCase] = useState(true);
+  const counts = useMemo(() => ({ chars: text.length, words: (text.match(/\S+/g) ?? []).length, lines: text ? text.split(/\r\n?|\n/).length : 0 }), [text]);
+  const apply = (operation: TextTransform) => { setOutput(transformText(text, operation, ignoreCase)); setCopied(false); };
 
   return (
-    <div className="utility-chemistry">
-      <textarea aria-label="Text transform input" rows={6} value={text} onChange={(e) => setText(e.target.value)} />
+    <div className="utility-chemistry text-tools-workspace">
+      <div className="text-tools-metrics" aria-live="polite"><span>{counts.lines} lines</span><span>{counts.words} words</span><span>{counts.chars} characters</span></div>
+      <label className="utility-chem-field"><span>Input text</span><textarea aria-label="Text transform input" rows={8} value={text} onChange={(e) => setText(e.target.value)} spellCheck={false}/></label>
+      <div className="utility-chip-row" aria-label="Text transforms">
+        <button type="button" className="utility-chip" onClick={() => apply("upper")}>UPPERCASE</button>
+        <button type="button" className="utility-chip" onClick={() => apply("lower")}>lowercase</button>
+        <button type="button" className="utility-chip" onClick={() => apply("sort")}>Natural sort</button>
+        <button type="button" className="utility-chip" onClick={() => apply("deduplicate")}>Remove duplicates</button>
+        <button type="button" className="utility-chip" onClick={() => apply("trim")}>Trim line spaces</button>
+        <button type="button" className="utility-chip" onClick={() => apply("remove-empty")}>Remove blank lines</button>
+        <label className="utility-inline-check"><input type="checkbox" checked={ignoreCase} onChange={event => setIgnoreCase(event.target.checked)}/>Ignore case for sort/deduplicate</label>
+      </div>
+      <label className="utility-chem-field"><span>Transformed text</span><textarea aria-label="Transformed text" rows={8} value={output} readOnly spellCheck={false}/></label>
       <div className="utility-chip-row">
-        <button type="button" className="utility-chip" onClick={() => setText(text.toUpperCase())}>UPPER</button>
-        <button type="button" className="utility-chip" onClick={() => setText(text.toLowerCase())}>lower</button>
-        <button type="button" className="utility-chip" onClick={() => setText([...lines].sort((a, b) => a.localeCompare(b)).join("\n"))}>Sort A–Z</button>
-        <button type="button" className="utility-chip" onClick={() => setText([...new Set(lines)].join("\n"))}>Deduplicate</button>
+        <button type="button" className="utility-chip" disabled={!output} onClick={() => setText(output)}>Replace input</button>
         <button
           type="button"
           className="utility-primary-button"
           style={{ minHeight: 30, padding: "0.25rem 0.65rem" }}
           onClick={async () => {
-            try { await navigator.clipboard.writeText(text); setCopied(true); window.setTimeout(() => setCopied(false), 1400); } catch { /* Optional */ }
+            try { await navigator.clipboard.writeText(output); setCopied(true); window.setTimeout(() => setCopied(false), 1400); } catch { /* Optional */ }
           }}
+          disabled={!output}
         >
           {copied ? <Check size={12} /> : <Copy size={12} />} {copied ? "Copied" : "Copy"}
         </button>

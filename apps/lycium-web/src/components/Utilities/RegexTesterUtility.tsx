@@ -28,8 +28,8 @@ export function RegexTesterUtility() {
 
   const copyMatches = async () => {
     if (!analysis.valid) return;
-    await navigator.clipboard.writeText(analysis.matches.map(match => match.text).join("\n"));
-    setCopiedMatch(true); window.setTimeout(() => setCopiedMatch(false), 1200);
+    try { await navigator.clipboard.writeText(analysis.matches.map(match => match.text).join("\n")); setCopiedMatch(true); window.setTimeout(() => setCopiedMatch(false), 1200); }
+    catch { setCopiedMatch(false); }
   };
 
   return (
