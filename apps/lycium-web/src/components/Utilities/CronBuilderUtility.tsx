@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Check, Copy } from "lucide-react";
+import { nextCronOccurrences } from "./cronBuilderModel";
 import "./studentUtilities.css";
+import "./dataTransformUtilities.css";
 
 const PRESETS = [
   { label: "Every 5 min", expr: "*/5 * * * *" },
@@ -12,14 +14,12 @@ const PRESETS = [
 ];
 
 export function CronBuilderUtility() {
-  const [min, setMin] = useState("0");
-  const [hour, setHour] = useState("9");
-  const [dom, setDom] = useState("*");
-  const [mon, setMon] = useState("*");
-  const [dow, setDow] = useState("1-5");
+  const [fields, setFields] = useState(["0", "9", "*", "*", "1-5"]);
   const [copied, setCopied] = useState(false);
 
-  const expr = `${min} ${hour} ${dom} ${mon} ${dow}`;
+  const expr = fields.join(" ");
+  const schedule = useMemo(() => { try { return { times: nextCronOccurrences(expr), error: "" }; } catch (cause) { return { times: [], error: cause instanceof Error ? cause.message : "Invalid cron expression." }; } }, [expr]);
+  const updateField = (index: number, value: string) => setFields(current => current.map((field, i) => i === index ? value : field));
 
   return (
     <div className="utility-chemistry">
@@ -31,27 +31,25 @@ export function CronBuilderUtility() {
             className="utility-chip"
             onClick={() => {
               const [a, b, c, d, e] = p.expr.split(" ");
-              setMin(a!); setHour(b!); setDom(c!); setMon(d!); setDow(e!);
+              setFields([a!, b!, c!, d!, e!]);
             }}
+            aria-pressed={expr === p.expr}
           >
             {p.label}
           </button>
         ))}
       </div>
 
-      <div className="utility-subgrid">
-        <label className="utility-chem-field"><span>Minute</span><input value={min} onChange={(e) => setMin(e.target.value)} /></label>
-        <label className="utility-chem-field"><span>Hour</span><input value={hour} onChange={(e) => setHour(e.target.value)} /></label>
-        <label className="utility-chem-field"><span>Day (Month)</span><input value={dom} onChange={(e) => setDom(e.target.value)} /></label>
-        <label className="utility-chem-field"><span>Month</span><input value={mon} onChange={(e) => setMon(e.target.value)} /></label>
-        <label className="utility-chem-field"><span>Day (Week)</span><input value={dow} onChange={(e) => setDow(e.target.value)} /></label>
+      <div className="utility-subgrid cron-fields">
+        {(["Minute (0–59)", "Hour (0–23)", "Day of month (1–31)", "Month (1–12)", "Day of week (0–7; 0/7 = Sunday)"] as const).map((label, index) => <label key={label} className="utility-chem-field"><span>{label}</span><input aria-label={label} value={fields[index]} onChange={event => updateField(index, event.target.value)} /></label>)}
       </div>
 
-      <div className="utility-row-actions">
-        <input readOnly aria-label="Cron expression" value={expr} style={{ flex: 1, fontFamily: "var(--lycium-font-mono, monospace)", fontWeight: 600 }} />
+      <div className="utility-row-actions cron-expression-row">
+        <code aria-label="Cron expression">{expr}</code>
         <button
           type="button"
           className="utility-primary-button"
+          disabled={!!schedule.error}
           onClick={async () => {
             try {
               await navigator.clipboard.writeText(expr);
@@ -63,6 +61,8 @@ export function CronBuilderUtility() {
           {copied ? <Check size={13} /> : <Copy size={13} />} {copied ? "Copied" : "Copy"}
         </button>
       </div>
+      {schedule.error ? <p className="utility-verdict is-fail" role="alert">{schedule.error}</p> : <section className="cron-next-runs" aria-label="Next scheduled runs"><strong>Next runs</strong>{schedule.times.length ? <ol>{schedule.times.map((time, index) => <li key={index}><time dateTime={time.toISOString()}>{time.toLocaleString()}</time></li>)}</ol> : <p>No matching run time found in the next five years.</p>}<small>Times use this device’s local timezone. Daylight-saving transitions follow local calendar behavior. Standard cron day-of-month and day-of-week rules match either field when both are restricted.</small></section>}
+      <small>Supports numeric values, comma lists, ascending ranges, *, and /step across the standard five fields. Month and weekday names, macros, and seconds are not supported.</small>
     </div>
   );
 }

@@ -39,6 +39,12 @@ Four model tests, targeted lint and the full app typecheck pass. Browser verific
 
 Five focused model tests pass. Typecheck, targeted lint and browser verification are pending.
 
+## Scoped refinement pass — 2026-12-15 (continued 5)
+
+- **Cron Expression Builder:** Added compact field editors/preset state, validation for numeric lists/ranges/steps, and upcoming local run times with standard restricted day-of-month/day-of-week semantics documented.
+
+Three deterministic cron-model tests pass. Typecheck, targeted lint and browser verification are pending.
+
 ## Mathematics
 
 - [x] Fraction calculator — arithmetic, simplification, mixed numbers and decimal conversion.
