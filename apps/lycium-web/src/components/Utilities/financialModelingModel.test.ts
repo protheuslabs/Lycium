@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createFinancialModel, projectScenario, scenarioSummary, validateFinancialModel } from "./financialModelingModel";
+import { createFinancialModel, financialProjectionCsv, projectScenario, scenarioSummary, validateFinancialModel } from "./financialModelingModel";
 
 describe("financial modeling projections", () => {
   it("projects multiple revenue streams, expenses, capex, and financing month by month", () => {
@@ -28,5 +28,15 @@ describe("financial modeling projections", () => {
     expect(() => validateFinancialModel({ ...model, currency: "US" })).toThrow(/currency/);
     expect(() => validateFinancialModel({ ...model, scenarios: [{ ...model.scenarios[0]!, revenueMultiplier: -1 }] })).toThrow(/nonnegative/);
     expect(() => validateFinancialModel({ ...model, operatingExpenses: [{ ...model.operatingExpenses[0]!, id: model.revenueStreams[0]!.id }] })).toThrow(/unique ID/);
+  });
+
+  it("exports deterministic scenario rows as safely escaped CSV", () => {
+    const model = createFinancialModel();
+    model.horizonMonths = 1;
+    const rows = projectScenario(model, model.scenarios[0]!);
+    const csv = financialProjectionCsv([{ scenario: '=HYPERLINK("https://example.test")', rows }]);
+    expect(csv.split("\r\n")).toHaveLength(2);
+    expect(csv).toContain("'=HYPERLINK(\"\"https://example.test\"\")");
+    expect(csv.split("\r\n")[0]).toContain("Ending cash");
   });
 });
