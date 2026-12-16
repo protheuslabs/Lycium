@@ -6,7 +6,7 @@ subject: "Study & Teaching"
 route: /utilities/color-contrast-studio
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-09
+last_substantive_review: 2026-12-15
 ---
 
 # Color Palette and Contrast Studio
@@ -31,3 +31,9 @@ Helps students, creators, and deck authors verify WCAG 2.1 AA/AAA color contrast
 ## Next review
 
 Verify native color inputs and clipboard export across desktop/mobile browsers.
+
+## 2026-12-15 scoped refinement
+
+WCAG AA normal, AA large, and AAA normal outcomes now have individual status cards with their thresholds, alongside a more prominent live preview. Palette swatches can be applied as the foreground or copied individually, and the full contrast result can be copied as a concise report. Existing WCAG calculation and palette generation remain the source of truth.
+
+Verification: targeted ESLint exited 0 with the existing local-storage hydration warning in Subscription Budget; `git diff --check` passed. Browser rendering and clipboard interaction have not been reviewed.

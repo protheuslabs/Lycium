@@ -1,8 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { Copy } from "lucide-react";
 import { computeContrast, generateHarmonyPalette, normalizeHex, type HarmonyMode } from "./colorContrastModel";
 import "./studentUtilities.css";
+import "./colorContrastRefinements.css";
 
 export function ColorContrastUtility() {
   const [fg, setFg] = useState("#0f172a");
@@ -32,6 +34,30 @@ export function ColorContrastUtility() {
     }
   };
 
+  const copyContrastReport = async () => {
+    const reportText = [
+      `Foreground ${safeFg} on background ${safeBg}: ${report.ratio.toFixed(2)}:1`,
+      `WCAG AA normal: ${report.aaNormal ? "Pass" : "Fail"}`,
+      `WCAG AA large: ${report.aaLarge ? "Pass" : "Fail"}`,
+      `WCAG AAA normal: ${report.aaaNormal ? "Pass" : "Fail"}`,
+    ].join("\n");
+    try {
+      await navigator.clipboard.writeText(reportText);
+      setCopied("Copied contrast report.");
+    } catch {
+      setCopied("Clipboard unavailable.");
+    }
+  };
+
+  const copySwatch = async (hex: string) => {
+    try {
+      await navigator.clipboard.writeText(hex);
+      setCopied(`Copied ${hex}.`);
+    } catch {
+      setCopied("Clipboard unavailable.");
+    }
+  };
+
   return (
     <div className="utility-chemistry">
       <div className="utility-subgrid">
@@ -51,15 +77,16 @@ export function ColorContrastUtility() {
         </label>
       </div>
 
-      <div style={{ backgroundColor: safeBg, color: safeFg, padding: 14, borderRadius: 10, border: "1px solid var(--lycium-color-border)" }}>
-        <strong style={{ fontSize: "1.05rem" }}>Live Readability Preview ({report.ratio.toFixed(2)}:1)</strong>
-        <p style={{ margin: "6px 0 0", fontSize: ".86rem" }}>The quick brown fox jumps over the lazy dog · Body text contrast test for slides &amp; UI.</p>
+      <div className="contrast-preview" style={{ backgroundColor: safeBg, color: safeFg }}>
+        <div className="contrast-preview-heading"><strong>Live readability preview</strong><output aria-live="polite">{report.ratio.toFixed(2)}:1</output></div>
+        <p>The quick brown fox jumps over the lazy dog</p>
+        <span>Body text contrast sample · {safeFg} on {safeBg}</span>
       </div>
 
-      <div className="utility-data-results">
-        <div><span>WCAG Contrast Ratio</span><strong><output aria-live="polite">{report.ratio.toFixed(2)}:1</output></strong></div>
-        <div><span>AA Normal (≥ 4.5:1) / AA Large (≥ 3.0:1)</span><strong>{report.aaNormal ? "Pass" : "Fail"} / {report.aaLarge ? "Pass" : "Fail"}</strong></div>
-        <div><span>AAA Normal (≥ 7.0:1)</span><strong>{report.aaaNormal ? "Pass" : "Fail"}</strong></div>
+      <div className="contrast-results" aria-label="WCAG contrast results">
+        <div className={`contrast-result${report.aaNormal ? " is-pass" : " is-fail"}`}><span>AA · normal text</span><strong>{report.aaNormal ? "Pass" : "Fail"}<small>4.5:1 required</small></strong></div>
+        <div className={`contrast-result${report.aaLarge ? " is-pass" : " is-fail"}`}><span>AA · large text</span><strong>{report.aaLarge ? "Pass" : "Fail"}<small>3:1 required</small></strong></div>
+        <div className={`contrast-result${report.aaaNormal ? " is-pass" : " is-fail"}`}><span>AAA · normal text</span><strong>{report.aaaNormal ? "Pass" : "Fail"}<small>7:1 required</small></strong></div>
       </div>
 
       <div className="utility-chip-row" role="group" aria-label="Palette harmony">
@@ -73,15 +100,20 @@ export function ColorContrastUtility() {
 
       <div className="utility-swatch-grid">
         {palette.map((hex, idx) => (
-          <div key={`${hex}-${idx}`} className="utility-swatch-card">
-            <div className="utility-swatch-chip" style={{ backgroundColor: hex }} />
-            <code>{hex}</code>
-          </div>
+          <article key={`${hex}-${idx}`} className="contrast-swatch-card">
+            <button type="button" className="contrast-swatch-apply" onClick={() => setFg(hex)} aria-label={`Use ${hex} as foreground color`} aria-pressed={safeFg === hex}>
+              <span style={{ backgroundColor: hex }} />
+              <code>{hex}</code>
+              <small>Use as text</small>
+            </button>
+            <button type="button" className="contrast-swatch-copy" onClick={() => void copySwatch(hex)} aria-label={`Copy ${hex}`} title={`Copy ${hex}`}><Copy size={14} /></button>
+          </article>
         ))}
       </div>
 
       <div className="utility-row-actions">
         <button type="button" className="utility-chem-action" onClick={() => void copyCssVars()}>Copy CSS variables</button>
+        <button type="button" className="utility-chip" onClick={() => void copyContrastReport()}>Copy contrast report</button>
         {copied && <span role="status" style={{ fontSize: ".78rem" }}>{copied}</span>}
       </div>
     </div>
