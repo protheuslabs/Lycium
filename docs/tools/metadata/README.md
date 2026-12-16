@@ -203,6 +203,12 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Routine Builder](routine-builder.md) | utility | Study & Teaching | Standard | Reorderable timed routine and completion progress; browser review pending |
 | [Sleep Cycle Planner](sleep-planner.md) | utility | General | Standard | Configurable cycle assumption and estimate-focused presentation; browser review pending |
 | [Screen Time Journal](screen-time-journal.md) | utility | Study & Teaching | Standard | Local-calendar range filters, category summaries, and safe CSV export; browser review pending |
+| [Terminal Trainer](terminal-trainer.md) | utility | Engineering | Standard | scoped refinement; partial browser verification |
+| [Pricing Simulator](pricing-simulator.md) | utility | Business & Finance | Standard | scoped refinement; partial browser verification |
+| [Responsive Design Previewer](responsive-preview.md) | utility | General | Standard | scoped refinement; partial browser verification |
+| [Signature Maker](signature-maker.md) | utility | General | Standard | scoped refinement; partial browser verification |
+| [Business Model Canvas](business-model-canvas.md) | utility | Business & Finance | Standard | scoped refinement; partial browser verification |
+| [Aspect Ratio & CSS Shadow Studio](design-helpers.md) | utility | General | Standard | scoped refinement; partial browser verification |
 
 ## Reference research notes
 

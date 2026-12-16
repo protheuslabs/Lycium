@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Dices } from "lucide-react";
-import { rollDice, summarizeRolls, SUPPORTED_DICE_SIDES } from "./diceSimulatorModel";
+import { probabilityAtLeast, rollDice, summarizeRolls, SUPPORTED_DICE_SIDES } from "./diceSimulatorModel";
 import "./studentUtilities.css";
 import "./dataTransformUtilities.css";
 import "./decisionDiceRefinements.css";
@@ -23,6 +23,7 @@ export function DiceSimulatorUtility() {
   const target = targetInput === "" ? null : Number(targetInput);
   const validTarget = target === null || (Number.isInteger(target) && target >= 1 && target <= 2100);
   const validRoll = validCount && validModifier && validTarget;
+  const chance = useMemo(() => validRoll && target !== null ? probabilityAtLeast(count, sides, target, modifier) : null, [validRoll, count, sides, target, modifier]);
 
   const roll = () => {
     if (!validRoll) return;
@@ -58,6 +59,7 @@ export function DiceSimulatorUtility() {
       {!validCount && <p id="dice-count-error" role="alert">Enter a whole number from 1 to 20.</p>}
       {!validModifier && <p role="alert">Modifier must be a whole number from −100 to 100.</p>}
       {!validTarget && <p role="alert">Target must be a whole number from 1 to 2,100.</p>}
+      {chance !== null && <div className="utility-verdict" role="status"><strong>{(chance * 100).toFixed(2)}%</strong> chance to meet or exceed {target} with the current roll settings.</div>}
       {lastRoll && summary && <section className="dice-result" role="status" aria-label="Latest dice roll">
         <header><div><small>Latest roll · {lastRoll.values.length}d{lastRoll.sides}{lastRoll.modifier ? ` ${lastRoll.modifier > 0 ? "+" : "−"} ${Math.abs(lastRoll.modifier)}` : ""}</small><span>Adjusted total</span></div><strong className="dice-total">{summary.total + lastRoll.modifier}</strong></header>
         <div className="dice-roll-values" aria-label="Individual dice values">{lastRoll.values.map((value, index) => <span key={index}>{value}</span>)}</div>

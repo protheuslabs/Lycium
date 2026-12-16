@@ -16,3 +16,19 @@ export function summarizeRolls(values: readonly number[]) {
   values.forEach(value => counts.set(value, (counts.get(value) ?? 0) + 1));
   return { total: values.reduce((sum, value) => sum + value, 0), mean: values.reduce((sum, value) => sum + value, 0) / values.length, frequencies: [...counts].sort(([a], [b]) => a - b).map(([face, count]) => ({ face, count })) };
 }
+
+export function probabilityAtLeast(count: number, sides: number, target: number, modifier = 0): number {
+  if (!Number.isInteger(count) || count < 1 || count > 20 || !(SUPPORTED_DICE_SIDES as readonly number[]).includes(sides) ||
+      !Number.isInteger(target) || !Number.isInteger(modifier)) throw new Error("Invalid dice probability inputs.");
+  let probabilities = [1];
+  for (let die = 0; die < count; die++) {
+    const next = Array<number>(probabilities.length + sides).fill(0);
+    let window = 0;
+    for (let total = 1; total < next.length; total++) {
+      window += (probabilities[total - 1] ?? 0) - (probabilities[total - sides - 1] ?? 0);
+      next[total] = Math.max(0, window / sides);
+    }
+    probabilities = next;
+  }
+  return Math.min(1, probabilities.reduce((sum, probability, total) => sum + (total + modifier >= target ? probability : 0), 0));
+}
