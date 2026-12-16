@@ -161,7 +161,7 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Subtitle Editor](subtitle-editor.md) | utility | General | Standard | validated SRT import, chronological cue editing, and responsive cue list; desktop/mobile browser checks passed |
 | [Teleprompter](teleprompter.md) | utility | Study & Teaching | Standard | Space/arrow shortcuts, responsive stage and center reading guide; desktop/mobile browser checks passed |
 | [Barcode Generator](barcode-generator.md) | utility | General | Standard | Code 39 SVG/PNG export with responsive preview; browser review pending |
-| [QR Code Scanner](qr-scanner.md) | utility | General | Standard | Bounded local image scanning, result export, and responsive controls; browser review pending |
+| [QR Code Scanner](qr-scanner.md) | utility | General | Standard | drag/drop intake and individual decoded-result actions; local layout reviewed |
 | [File Checksum Calculator](file-checksum.md) | utility | General | Standard | local JSON/sidecar verification, drag/drop file selection, and responsive hash comparison; desktop/mobile browser checks passed |
 | [Image Metadata Viewer & Stripper](image-metadata.md) | utility | General | Standard | local drag/drop import, clear file details, and safe animated-GIF rejection; desktop/mobile browser checks passed |
 | [JSON Studio](json-studio.md) | utility | General | Standard | full-document structure search and readable pointer rows; desktop/mobile browser checks passed |

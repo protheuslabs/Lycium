@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "qr-scanner",
+  "tier": "standard-utility",
+  "referenceDoc": "docs/tools/metadata/qr-scanner.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [
+    {
+      "id": "separate-qr-results",
+      "title": "Keep distinct QR payloads separate and accept dropped images",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": ["functionality", "usability", "responsiveness"],
+      "status": "resolved",
+      "evidence": ["docs/tools/metadata/qr-scanner.md#2026-12-16-scoped-refinement"],
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "resolvedInCommit": null
+    }
+  ],
+  "history": []
+}
