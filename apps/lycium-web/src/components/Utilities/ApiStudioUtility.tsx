@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Copy, X } from "lucide-react";
 import "./apiStudioRefinements.css";
 
 export function ApiStudioUtility() {
-  const [method, setMethod] = useState<"GET" | "POST" | "PUT" | "DELETE">("GET");
+  const [method, setMethod] = useState<"GET" | "HEAD" | "POST" | "PUT" | "PATCH" | "DELETE">("GET");
   const [url, setUrl] = useState("https://jsonplaceholder.typicode.com/todos/1");
   const [headersText, setHeadersText] = useState('{\n  "Content-Type": "application/json"\n}');
   const [bodyText, setBodyText] = useState("");
@@ -15,7 +15,9 @@ export function ApiStudioUtility() {
   const [busy, setBusy] = useState(false);
   const [responseHeaders, setResponseHeaders] = useState<[string, string][]>([]);
   const [copyMessage, setCopyMessage] = useState("");
+  const [responseTab, setResponseTab] = useState<"body" | "headers">("body");
   const controllerRef = useRef<AbortController | null>(null);
+  useEffect(() => () => controllerRef.current?.abort(), []);
 
   const sendRequest = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -23,6 +25,7 @@ export function ApiStudioUtility() {
     setStatus(null);
     setResponse("");
     setResponseHeaders([]);
+    setResponseTab("body");
     const start = performance.now();
 
     try {
@@ -35,13 +38,13 @@ export function ApiStudioUtility() {
       const res = await fetch(url, {
         method,
         headers,
-        body: method === "GET" || method === "DELETE" || !bodyText.trim() ? undefined : bodyText,
+        body: method === "GET" || method === "HEAD" || method === "DELETE" || !bodyText.trim() ? undefined : bodyText,
         signal: controller.signal,
       });
-      setDurationMs(Math.round(performance.now() - start));
       setStatus(`${res.status} ${res.statusText}`);
       setResponseHeaders(Array.from(res.headers.entries()));
       const text = await res.text();
+      setDurationMs(Math.round(performance.now() - start));
       try {
         setResponse(JSON.stringify(JSON.parse(text), null, 2));
       } catch {
@@ -66,17 +69,20 @@ export function ApiStudioUtility() {
   return (
     <div className="api-studio">
       <form onSubmit={sendRequest} className="api-studio-request">
-        <select
+        <select aria-label="HTTP method"
           value={method}
           onChange={(e) => setMethod(e.target.value as typeof method)}
           className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold dark:border-slate-700 dark:bg-slate-900"
         >
           <option value="GET">GET</option>
+          <option value="HEAD">HEAD</option>
           <option value="POST">POST</option>
           <option value="PUT">PUT</option>
+          <option value="PATCH">PATCH</option>
           <option value="DELETE">DELETE</option>
         </select>
         <input
+          aria-label="Request URL"
           type="url"
           required
           value={url}
@@ -96,8 +102,9 @@ export function ApiStudioUtility() {
 
       <div className="api-studio-editors">
         <div>
-          <label className="mb-1 block text-xs font-medium text-slate-500">Headers (JSON)</label>
+          <label htmlFor="api-studio-headers" className="mb-1 block text-xs font-medium text-slate-500">Headers (JSON)</label>
           <textarea
+            id="api-studio-headers"
             rows={4}
             value={headersText}
             onChange={(e) => setHeadersText(e.target.value)}
@@ -105,8 +112,10 @@ export function ApiStudioUtility() {
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-slate-500">Body (JSON / Text)</label>
+          <label htmlFor="api-studio-body" className="mb-1 block text-xs font-medium text-slate-500">Body (JSON / Text)</label>
           <textarea
+            id="api-studio-body"
+            disabled={method === "GET" || method === "HEAD" || method === "DELETE"}
             rows={4}
             value={bodyText}
             onChange={(e) => setBodyText(e.target.value)}
@@ -124,8 +133,11 @@ export function ApiStudioUtility() {
             {copyMessage && <span role="status">{copyMessage}</span>}
             <button type="button" onClick={copyResponse} disabled={!response}><Copy size={14} /> Copy body</button>
           </div>
-          {responseHeaders.length > 0 && <details className="api-studio-response-meta"><summary>Response headers ({responseHeaders.length})</summary><dl>{responseHeaders.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl></details>}
-          <pre>{response}</pre>
+          <div className="api-studio-response-tabs" role="group" aria-label="Response view">
+            <button type="button" aria-pressed={responseTab === "body"} onClick={() => setResponseTab("body")}>Body</button>
+            <button type="button" aria-pressed={responseTab === "headers"} onClick={() => setResponseTab("headers")}>Headers ({responseHeaders.length})</button>
+          </div>
+          {responseTab === "body" ? <pre>{response || "No response body."}</pre> : <div className="api-studio-response-meta">{responseHeaders.length ? <dl>{responseHeaders.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl> : <p>No response headers are available. Browser CORS rules may limit exposed headers.</p>}</div>}
         </section>
       )}
     </div>
