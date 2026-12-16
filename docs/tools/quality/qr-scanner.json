@@ -11,12 +11,18 @@
       "title": "Keep distinct QR payloads separate and accept dropped images",
       "severity": "medium",
       "effort": "s",
-      "affectedDimensions": ["functionality", "usability", "responsiveness"],
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "responsiveness"
+      ],
       "status": "resolved",
-      "evidence": ["docs/tools/metadata/qr-scanner.md#2026-12-16-scoped-refinement"],
+      "evidence": [
+        "docs/tools/metadata/qr-scanner.md#2026-12-16-scoped-refinement"
+      ],
       "createdAt": "2026-12-16",
       "updatedAt": "2026-12-16",
-      "resolvedInCommit": null
+      "resolvedInCommit": "a6059aa5"
     }
   ],
   "history": []
