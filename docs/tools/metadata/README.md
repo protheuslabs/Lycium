@@ -209,6 +209,10 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Signature Maker](signature-maker.md) | utility | General | Standard | scoped refinement; partial browser verification |
 | [Business Model Canvas](business-model-canvas.md) | utility | Business & Finance | Standard | scoped refinement; partial browser verification |
 | [Aspect Ratio & CSS Shadow Studio](design-helpers.md) | utility | General | Standard | scoped refinement; partial browser verification |
+| [KPI Dashboard Builder](kpi-dashboard.md) | utility | Business & Finance | Standard | scoped refinement; partial browser verification |
+| [Scenario Planner](scenario-planner.md) | utility | Business & Finance | Standard | scoped refinement; partial browser verification |
+| [Proposal Builder](proposal-builder.md) | utility | Business & Finance | Standard | scoped refinement; partial browser verification |
+| [SOP Builder](sop-builder.md) | utility | Business & Finance | Standard | scoped refinement; partial browser verification |
 
 ## Reference research notes
 

@@ -1,106 +1,70 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { ArrowDown, ArrowUp, Copy, Plus, Trash2 } from "lucide-react";
+import "./studentUtilities.css";
 
-interface SopStep {
-  id: string;
-  text: string;
-  done: boolean;
-}
-
+type SopStep = { id: string; text: string; done: boolean };
+type Sop = { title: string; owner: string; steps: SopStep[] };
 const STORAGE_KEY = "lycium_sop_builder_v1";
+const INITIAL: Sop = { title: "Weekly Release Checklist", owner: "Engineering", steps: [
+  { id: "1", text: "Run TypeScript & unit tests", done: false }, { id: "2", text: "Verify production build", done: false },
+] };
 
 export function SopBuilderUtility() {
-  const [title, setTitle] = useState("Weekly Release Checklist");
-  const [owner, setOwner] = useState("Engineering");
-  const [steps, setSteps] = useState<SopStep[]>([
-    { id: "1", text: "Run TypeScript & unit tests", done: false },
-    { id: "2", text: "Verify production build", done: false },
-  ]);
-  const [newStep, setNewStep] = useState("");
-  const [copied, setCopied] = useState(false);
-
+  const [sop, setSop] = useState(INITIAL);
+  const [loaded, setLoaded] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [status, setStatus] = useState("");
   useEffect(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const p = JSON.parse(saved);
-        if (typeof p.title === "string") setTitle(p.title);
-        if (typeof p.owner === "string") setOwner(p.owner);
-        if (Array.isArray(p.steps)) setSteps(p.steps);
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") as Partial<Sop> | null;
+      if (saved && typeof saved.title === "string" && typeof saved.owner === "string" && Array.isArray(saved.steps)) {
+        setSop({ title: saved.title, owner: saved.owner, steps: saved.steps.filter(s => s && typeof s.id === "string" && typeof s.text === "string" && typeof s.done === "boolean") });
       }
-    } catch {
-      // ignore
-    }
+    } catch { /* Optional local storage. */ }
+    setLoaded(true);
   }, []);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ title, owner, steps }));
-    } catch {
-      // ignore
-    }
-  }, [title, owner, steps]);
-
-  const addStep = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newStep.trim()) return;
-    setSteps((prev) => [...prev, { id: crypto.randomUUID(), text: newStep.trim(), done: false }]);
-    setNewStep("");
+  useEffect(() => { if (loaded) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(sop)); } catch { /* Optional storage. */ } } }, [sop, loaded]);
+  const updateStep = (id: string, patch: Partial<SopStep>) => setSop(old => ({ ...old, steps: old.steps.map(step => step.id === id ? { ...step, ...patch } : step) }));
+  const move = (index: number, delta: number) => setSop(old => {
+    const next = index + delta;
+    if (next < 0 || next >= old.steps.length) return old;
+    const steps = [...old.steps]; [steps[index], steps[next]] = [steps[next]!, steps[index]!]; return { ...old, steps };
+  });
+  const add = (event: React.FormEvent) => {
+    event.preventDefault(); if (!draft.trim()) return;
+    setSop(old => ({ ...old, steps: [...old.steps, { id: crypto.randomUUID(), text: draft.trim(), done: false }] })); setDraft("");
   };
-
-  const exportMarkdown = async () => {
-    const md = `# ${title}\n**Owner:** ${owner}\n\n${steps.map((s, i) => `${i + 1}. [${s.done ? "x" : " "}] ${s.text}`).join("\n")}`;
-    await navigator.clipboard.writeText(md);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
+  const copy = async () => {
+    const markdown = `# ${sop.title}\n**Owner:** ${sop.owner}\n\n${sop.steps.map((step, index) => `${index + 1}. [${step.done ? "x" : " "}] ${step.text}`).join("\n")}`;
+    try { await navigator.clipboard.writeText(markdown); setStatus("Markdown copied."); }
+    catch { setStatus("Clipboard unavailable."); }
   };
-
-  return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex flex-wrap gap-3 flex-1">
-          <div className="min-w-[200px] flex-1">
-            <label className="mb-1 block text-xs text-slate-500">SOP Title</label>
-            <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} className="w-full rounded border border-slate-300 bg-slate-50 px-3 py-1.5 text-sm font-semibold dark:border-slate-700 dark:bg-slate-800" />
-          </div>
-          <div className="w-40">
-            <label className="mb-1 block text-xs text-slate-500">Owner</label>
-            <input type="text" value={owner} onChange={(e) => setOwner(e.target.value)} className="w-full rounded border border-slate-300 bg-slate-50 px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-800" />
-          </div>
-        </div>
-        <button type="button" onClick={exportMarkdown} className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium dark:border-slate-700">
-          {copied ? "Copied Markdown!" : "Copy Markdown"}
-        </button>
-      </div>
-
-      <form onSubmit={addStep} className="flex gap-2">
-        <input
-          type="text"
-          placeholder="Add procedure step..."
-          value={newStep}
-          onChange={(e) => setNewStep(e.target.value)}
-          className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
-        />
-        <button type="submit" className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">
-          Add Step
-        </button>
-      </form>
-
-      <ol className="space-y-2">
-        {steps.map((s, idx) => (
-          <li key={s.id} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3 text-sm dark:border-slate-800 dark:bg-slate-900">
-            <label className="flex items-center gap-3">
-              <span className="text-xs font-mono text-slate-400">{idx + 1}.</span>
-              <input type="checkbox" checked={s.done} onChange={() => setSteps((prev) => prev.map((x) => (x.id === s.id ? { ...x, done: !x.done } : x)))} />
-              <span className={s.done ? "line-through text-slate-400" : ""}>{s.text}</span>
-            </label>
-            <button type="button" onClick={() => setSteps((prev) => prev.filter((x) => x.id !== s.id))} className="text-xs text-slate-400 hover:text-rose-500">
-              ×
-            </button>
-          </li>
-        ))}
-      </ol>
+  const done = sop.steps.filter(step => step.done).length;
+  return <section className="utility-chemistry">
+    <div className="utility-list-card grid gap-3 sm:grid-cols-2">
+      <label className="utility-chem-field"><span>SOP title</span><input value={sop.title} onChange={e => setSop(old => ({ ...old, title: e.target.value }))}/></label>
+      <label className="utility-chem-field"><span>Owner</span><input value={sop.owner} onChange={e => setSop(old => ({ ...old, owner: e.target.value }))}/></label>
     </div>
-  );
+    <form className="utility-row-actions" onSubmit={add}>
+      <label className="utility-chem-field flex-1"><span>New procedure step</span><input value={draft} onChange={e => setDraft(e.target.value)} placeholder="Add a step" required/></label>
+      <button className="utility-primary-button" disabled={!draft.trim()}><Plus size={14}/> Add step</button>
+    </form>
+    <div className="utility-list-card grid gap-3">
+      <div className="utility-row-actions" style={{ justifyContent: "space-between" }}><strong>Procedure · {done}/{sop.steps.length} complete</strong><button type="button" className="utility-chip" onClick={copy}><Copy size={14}/> Copy Markdown</button></div>
+      <progress aria-label="Procedure completion" value={done} max={sop.steps.length || 1}/>
+      <ol className="grid gap-2">{sop.steps.map((step, index) => <li key={step.id} className="grid items-center gap-2 sm:grid-cols-[auto_1fr_auto]">
+        <label className="inline-flex items-center gap-2"><input type="checkbox" checked={step.done} onChange={e => updateStep(step.id, { done: e.target.checked })}/><span>{index + 1}.</span></label>
+        <input aria-label={`Edit step ${index + 1}`} value={step.text} onChange={e => updateStep(step.id, { text: e.target.value })}/>
+        <div className="utility-chip-row">
+          <button type="button" className="utility-chip" disabled={!index} aria-label={`Move step ${index + 1} up`} onClick={() => move(index, -1)}><ArrowUp size={14}/></button>
+          <button type="button" className="utility-chip" disabled={index === sop.steps.length - 1} aria-label={`Move step ${index + 1} down`} onClick={() => move(index, 1)}><ArrowDown size={14}/></button>
+          <button type="button" className="utility-chip" aria-label={`Remove step ${index + 1}`} onClick={() => setSop(old => ({ ...old, steps: old.steps.filter(s => s.id !== step.id) }))}><Trash2 size={14}/></button>
+        </div>
+      </li>)}</ol>
+      {status && <small role="status">{status}</small>}
+    </div>
+    <small>Procedure changes are saved on this device.</small>
+  </section>;
 }
