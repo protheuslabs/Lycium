@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Check, Copy, Download } from "lucide-react";
-import { analyzeWritingClarity } from "./writingClarityModel";
+import { analyzeWritingClarity, type ClaritySpan } from "./writingClarityModel";
 import "./studentUtilities.css";
 
 const SAMPLE_ESSAY =
@@ -15,12 +15,22 @@ const TARGET_GRADES = [
   { label: "College (Technical)", maxGrade: 15 },
 ];
 
+function withOffsets(spans: ClaritySpan[]) {
+  let cursor = 0;
+  return spans.map((span) => {
+    const start = cursor;
+    cursor += span.text.length;
+    return { ...span, start, end: cursor };
+  });
+}
+
 export function WritingClarityUtility() {
   const [text, setText] = useState(SAMPLE_ESSAY);
   const [targetGrade, setTargetGrade] = useState(10);
   const [copied, setCopied] = useState(false);
 
   const report = useMemo(() => analyzeWritingClarity(text), [text]);
+  const annotatedSpans = useMemo(() => withOffsets(report.spans), [report]);
   const meetsTarget = report.fleschKincaidGrade <= targetGrade;
 
   const copyText = async () => {
@@ -113,21 +123,21 @@ export function WritingClarityUtility() {
 
       {report.wordCount > 0 && (
         <div className="utility-highlight-box" aria-label="Annotated clarity preview">
-          {report.spans.map((span, i) =>
-            span.kind ? (
-              <mark
+          {annotatedSpans.map((span, i) =>
+            span.kind === "filler" ? (
+              <button
                 key={i}
-                className={span.kind === "passive" ? "is-warn" : undefined}
-                title={span.note ? `${span.note} — click to remove filler` : undefined}
-                style={{ cursor: span.kind === "filler" ? "pointer" : undefined }}
-                onClick={() => {
-                  if (span.kind === "filler") {
-                    setText((curr) => curr.replace(span.text, "").replace(/\s{2,}/g, " ").trim());
-                  }
-                }}
-              >
-                {span.text}
-              </mark>
+                type="button"
+                className="clarity-filler-action"
+                title="Remove this exact phrase"
+                aria-label={`Remove filler phrase: ${span.text}`}
+                onClick={() => setText((curr) => {
+                  const normalized = curr.replace(/\r\n?/g, "\n");
+                  return `${normalized.slice(0, span.start)}${normalized.slice(span.end)}`.replace(/[ \t]{2,}/g, " ");
+                })}
+              >{span.text}</button>
+            ) : span.kind ? (
+              <mark key={i} className="is-warn" title={span.note}>{span.text}</mark>
             ) : (
               <span key={i}>{span.text}</span>
             ),
