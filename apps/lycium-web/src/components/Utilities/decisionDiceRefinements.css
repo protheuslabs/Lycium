@@ -1,0 +1,46 @@
+.decision-matrix-table table { border-collapse: collapse; width: 100%; }
+.decision-matrix-table th, .decision-matrix-table td { padding: 7px 8px; border-bottom: 1px solid var(--lycium-color-border); text-align: left; white-space: nowrap; }
+.decision-matrix-table th { background: var(--lycium-color-surface-raised); color: var(--lycium-color-text-muted); font-size: .72rem; }
+.decision-matrix-table tr.is-decision-leader td { background: color-mix(in srgb, var(--lycium-color-accent) 9%, var(--lycium-color-surface)); }
+.decision-rank { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--lycium-color-surface-raised); color: var(--lycium-color-text-muted); font-size: .72rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.is-decision-leader .decision-rank { background: var(--lycium-color-accent); color: var(--lycium-color-on-accent, white); }
+.decision-option-name { display: flex; align-items: center; gap: 5px; }
+.decision-option-name input { width: 130px; min-width: 90px; min-height: 32px; padding: 5px 7px; border: 1px solid var(--lycium-color-border); border-radius: 6px; background: var(--lycium-color-surface); color: var(--lycium-color-text); font: inherit; font-size: .76rem; }
+.decision-remove-option { display: grid; place-items: center; width: 27px; height: 27px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--lycium-color-text-muted); cursor: pointer; }
+.decision-remove-option:hover { border-color: var(--lycium-color-danger, #b42318); color: var(--lycium-color-danger, #b42318); }
+.decision-points { display: block; margin-top: 2px; color: var(--lycium-color-text-muted); font-size: .64rem; font-weight: 400; }
+.decision-leader-summary { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border: 1px solid color-mix(in srgb, var(--lycium-color-accent) 40%, var(--lycium-color-border)); border-radius: 9px; background: color-mix(in srgb, var(--lycium-color-accent) 8%, var(--lycium-color-surface)); }
+.decision-leader-icon { display: grid; place-items: center; width: 32px; height: 32px; flex: 0 0 auto; border-radius: 8px; background: var(--lycium-color-accent-soft); color: var(--lycium-color-accent); }
+.decision-leader-summary > div { display: grid; gap: 3px; min-width: 0; }
+.decision-leader-summary small { color: var(--lycium-color-text-muted); font-size: .67rem; }
+.decision-leader-summary strong { overflow-wrap: anywhere; color: var(--lycium-color-text); font-size: .82rem; }
+.decision-leader-score { margin-left: auto; color: var(--lycium-color-accent); font-size: 1.15rem; font-weight: 780; font-variant-numeric: tabular-nums; }
+
+.dice-simulator-workspace { container-type: inline-size; }
+.dice-options .utility-chip { min-width: 42px; font-variant-numeric: tabular-nums; }
+.dice-options .utility-chip[aria-pressed="true"] { border-color: var(--lycium-color-accent); background: var(--lycium-color-accent); color: var(--lycium-color-on-accent, white); }
+.dice-roll-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; align-items: end; gap: 8px; }
+.dice-roll-controls .dice-count-input, .dice-roll-controls .dice-extra-input { min-width: 0; }
+.dice-roll-controls .dice-count-input input, .dice-roll-controls .dice-extra-input input { width: 100%; min-height: 36px; padding: 6px 8px; border: 1px solid var(--lycium-color-border); border-radius: 6px; background: var(--lycium-color-surface); color: var(--lycium-color-text); font: inherit; font-size: .78rem; }
+.dice-roll-controls .dice-extra-input small { font-weight: 400; }
+.dice-roll-controls .utility-primary-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 10px; white-space: nowrap; font-size: .74rem; }
+.dice-result { justify-items: stretch; gap: 10px; text-align: left; }
+.dice-result > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dice-result > header > div { display: grid; gap: 4px; }
+.dice-result > header small { color: var(--lycium-color-text-muted); font-size: .72rem; }
+.dice-result > header > div > span { color: var(--lycium-color-text); font-size: .78rem; font-weight: 650; }
+.dice-total { color: var(--lycium-color-accent); font-size: clamp(2.2rem, 8vw, 3rem); }
+.dice-result-details { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 7px; }
+.dice-result-details small { color: var(--lycium-color-text-muted); font-size: .7rem; }
+.dice-result-details strong { padding: 4px 7px; border-radius: 999px; font-size: .69rem; }
+.dice-result-details .is-success { background: color-mix(in srgb, var(--lycium-color-success, #25835a) 15%, transparent); color: var(--lycium-color-success, #25835a); }
+.dice-result-details .is-short { background: color-mix(in srgb, var(--lycium-color-warning, #b27b2e) 15%, transparent); color: var(--lycium-color-warning, #b27b2e); }
+
+@container (max-width: 390px) {
+  .dice-roll-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dice-roll-controls .utility-primary-button { grid-column: 1 / -1; }
+}
+@container (max-width: 260px) {
+  .dice-roll-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dice-roll-controls .utility-primary-button { grid-column: 1 / -1; }
+}
