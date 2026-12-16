@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, Trophy } from "lucide-react";
 import { decisionScaleValue, scoreDecisionOptions, type DecisionCriterion, type DecisionOption } from "./decisionMatrixModel";
 import "./studentUtilities.css";
 
@@ -57,10 +57,11 @@ export function DecisionMatrixUtility() {
         ))}
       </div>
 
-      <div className="utility-table-scroll" role="region" aria-label="Decision score table" tabIndex={0}>
+      <div className="utility-table-scroll decision-matrix-table" role="region" aria-label="Decision score table" tabIndex={0}>
         <table>
           <thead>
             <tr>
+              <th>Rank</th>
               <th>Option</th>
               {criteria.map((c) => (
                 <th key={c.id}>{c.name} (×{c.weight})</th>
@@ -69,16 +70,22 @@ export function DecisionMatrixUtility() {
             </tr>
           </thead>
           <tbody>
-            {options.map((opt) => {
-              const res = ranked.find((r) => r.option.id === opt.id);
+            {ranked.map(({ option: opt, weightedScore, maxPossible, percent }, index) => {
+              const isLeader = index === 0 && criteria.length > 0;
               return (
-                <tr key={opt.id}>
+                <tr key={opt.id} className={isLeader ? "is-decision-leader" : undefined}>
+                  <td><span className="decision-rank">{index + 1}</span></td>
                   <td>
-                    <input
-                      aria-label="Option name"
-                      value={opt.name}
-                      onChange={(e) => setOptions((curr) => curr.map((o) => (o.id === opt.id ? { ...o, name: e.target.value } : o)))}
-                    />
+                    <div className="decision-option-name">
+                      <input
+                        aria-label={`Name for option ${index + 1}`}
+                        value={opt.name}
+                        onChange={(e) => setOptions((curr) => curr.map((o) => (o.id === opt.id ? { ...o, name: e.target.value } : o)))}
+                      />
+                      <button type="button" className="decision-remove-option" aria-label={`Remove ${opt.name || `option ${index + 1}`}`} onClick={() => setOptions((curr) => curr.filter((option) => option.id !== opt.id))}>
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
                   </td>
                   {criteria.map((c) => (
                     <td key={c.id}>
@@ -99,7 +106,7 @@ export function DecisionMatrixUtility() {
                       />
                     </td>
                   ))}
-                  <td><strong>{criteria.length && res ? `${res.percent}%` : "—"}</strong></td>
+                  <td><strong>{criteria.length ? `${percent}%` : "—"}</strong><small className="decision-points">{weightedScore}/{maxPossible} pts</small></td>
                 </tr>
               );
             })}
@@ -117,10 +124,11 @@ export function DecisionMatrixUtility() {
 
       {!criteria.length && <p role="status">Add a criterion to compare the options.</p>}
       {leader && leaders.length > 0 && (
-        <div className="utility-verdict is-pass" role="status">
-          {leaders.length > 1 ? "Tied for top choice: " : "Top choice: "}
-          <strong>{leaders.map(({ option }) => option.name.trim() || "Untitled option").join(", ")}</strong>
-          {" "}({leader.percent}% · {leader.weightedScore}/{leader.maxPossible} pts)
+        <div className="decision-leader-summary" role="status">
+          <span className="decision-leader-icon"><Trophy size={16} /></span>
+          <div><small>{leaders.length > 1 ? "Tied for highest score" : "Highest weighted score"}</small>
+            <strong>{leaders.map(({ option }) => option.name.trim() || "Untitled option").join(", ")}</strong></div>
+          <span className="decision-leader-score">{leader.percent}%</span>
         </div>
       )}
     </div>

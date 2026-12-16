@@ -1,0 +1,19 @@
+.screen-time-journal{display:grid;gap:12px}
+.screen-time-summary,.screen-time-ledger{display:grid;gap:12px;padding:14px;border:1px solid var(--lycium-color-border);border-radius:12px;background:var(--lycium-color-surface)}
+.screen-time-summary>header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.screen-time-summary h3,.screen-time-ledger h3{margin:0;font-size:.95rem}
+.screen-time-summary header span{color:var(--lycium-color-text-muted);font-size:.78rem}
+.screen-time-total{font-size:1.7rem;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.screen-category-bars,.screen-category-bars>div{display:grid;gap:7px}
+.screen-category-bars>div{grid-template-columns:minmax(82px,130px) minmax(48px,1fr) minmax(48px,72px);align-items:center;font-size:.76rem}
+.screen-category-bars>div>div{height:8px;overflow:hidden;border-radius:99px;background:var(--lycium-color-surface-raised)}
+.screen-category-bars i{display:block;height:100%;border-radius:inherit;background:var(--lycium-color-accent)}
+.screen-time-form{display:grid;grid-template-columns:minmax(140px,1fr) minmax(130px,.8fr) 100px auto;gap:8px;align-items:center}
+.screen-time-ledger{gap:8px}
+.screen-time-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 10px;border:1px solid var(--lycium-color-border);border-radius:8px;background:var(--lycium-color-surface-raised)}
+.screen-time-row>div{display:flex;align-items:center;gap:10px;min-width:0}
+.screen-time-row>div:first-child{flex-wrap:wrap}
+.screen-time-row span{color:var(--lycium-color-text-muted);font-size:.76rem}
+.screen-time-row>div:last-child{flex-shrink:0}
+@media(max-width:620px){.screen-time-form{grid-template-columns:1fr 1fr}.screen-time-form input:first-child{grid-column:1/-1}.screen-time-form button{min-height:40px}.screen-time-summary>header .utility-chip-row{width:100%}.screen-time-summary>header .utility-chip{flex:1}}
+@media(max-width:420px){.screen-time-summary,.screen-time-ledger{padding:10px}.screen-category-bars>div{grid-template-columns:78px minmax(30px,1fr) 56px;font-size:.7rem}.screen-time-row{align-items:flex-start}.screen-time-row>div:first-child{display:grid;gap:2px}.screen-time-row>div:last-child{gap:6px}}

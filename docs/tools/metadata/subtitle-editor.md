@@ -1,4 +1,27 @@
+---
+tool: subtitle-editor
+name: "Subtitle Editor"
+classification: utility
+subject: "General"
+route: /utilities/subtitle-editor
+priority: standard
+review_status: implementation-audited-partial-browser-review-pending
+last_substantive_review: 2026-12-15
+---
+
 # Subtitle Editor
+
+## Purpose and users
+
+Create subtitle cues and export them as an SRT file.
+
+## 2026-12-15 scoped refinement
+
+Cue creation validates SRT timestamp syntax and requires an end time after the start; cues are displayed and exported in chronological order with reindexed cue numbers. Reworked the cue editor and timeline list for responsive, readable layouts.
+
+Verification: targeted ESLint and `git diff --check` passed. No tests or rendered browser review were run.
+
+## Follow-on editing and file workflow
 
 - Registry ID: `subtitle-editor`; route: `/utilities/subtitle-editor`.
 - Scope: local SubRip text and timing edits, not media playback, automatic captioning, or professional waveform timing.
@@ -11,4 +34,4 @@
 
 ## Improvement history
 
-- 2026-12-15: Existing tool could add or delete demo rows but not edit them and could emit malformed timecodes. Added a real text/timing edit workflow and validated SRT import/export round-trip; bad files leave existing cues intact. Coverage: deterministic model tests and the named browser fixture `e2e/subtitle-editor.spec.ts`. No rating assigned. Next: evaluate keyboard-driven editing and timing against local media; the editor does not autosave.
+- 2026-12-15: Existing tool could add or delete demo rows but not edit them and had no import; the concurrent refinement already validated timestamp order. Added a real text/timing edit workflow and validated SRT import/export round-trip; malformed files and non-UTF-8 files leave existing cues intact. Coverage: deterministic model tests and the named browser fixture `e2e/subtitle-editor.spec.ts`. No rating assigned. Next: evaluate keyboard-driven editing and timing against local media; the editor does not autosave.

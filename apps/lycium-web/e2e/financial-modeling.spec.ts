@@ -11,6 +11,9 @@ test("Financial Modeling builds, compares, saves, and exports cash scenarios", a
   await expect(page.locator(".financial-scenario-card")).toHaveCount(4);
   await page.getByRole("spinbutton", { name: "Optimistic revenue multiplier" }).fill("1.4");
   await expect(page.locator(".financial-scenario-card").nth(1)).toContainText(/\$/);
+  await expect(page.getByRole("region", { name: "Base scenario summary" })).toContainText("Lowest projected cash");
+  const variableCostWidth = await page.getByRole("spinbutton", { name: "Product revenue variable cost" }).evaluate(element => element.getBoundingClientRect().width);
+  expect(variableCostWidth).toBeGreaterThan(100);
   await expect(page.locator(".financial-table-wrap tbody tr").first().locator("td").nth(6)).toHaveText("-$4,100");
   await expect(page.getByRole("img", { name: /Ending cash by scenario/ })).toBeVisible();
   await expect(page.locator(".financial-model-save")).toHaveText("Saved", { timeout: 20_000 });
@@ -22,6 +25,12 @@ test("Financial Modeling builds, compares, saves, and exports cash scenarios", a
   expect(exported.horizonMonths).toBe(12);
   expect(exported.scenarios).toHaveLength(4);
   expect(exported.scenarios.find(scenario => scenario.name === "Optimistic")?.revenueMultiplier).toBe(1.4);
+  const csvDownload = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export monthly projection as CSV" }).click();
+  const csvPath = await (await csvDownload).path();
+  const csv = await readFile(csvPath!, "utf8");
+  expect(csv).toContain("Scenario,Month,Revenue,Variable costs");
+  expect(csv).toContain("Optimistic,1,");
   await page.screenshot({ path: testInfo.outputPath(`financial-model-${testInfo.project.name}.png`), fullPage: true });
   await page.reload({ waitUntil: "domcontentloaded" });
   await expect(page.getByRole("spinbutton", { name: "Starting cash" })).toHaveValue("70000");

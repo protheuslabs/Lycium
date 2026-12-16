@@ -18,21 +18,25 @@ const STORAGE_KEY = "lycium-priority-matrix-v1";
 
 export function PriorityMatrixUtility() {
   const [tasks, setTasks] = useState<MatrixTask[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [draft, setDraft] = useState("");
   const [quadrant, setQuadrant] = useState<QuadrantId>("do");
+  const completedCount = tasks.filter((task) => task.done).length;
 
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) setTasks(JSON.parse(raw) as MatrixTask[]);
     } catch { /* Optional */ }
+    finally { setLoaded(true); }
   }, []);
 
   useEffect(() => {
+    if (!loaded) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
     } catch { /* Optional */ }
-  }, [tasks]);
+  }, [tasks, loaded]);
 
   const addTask = (e: React.FormEvent) => {
     e.preventDefault();
@@ -57,30 +61,46 @@ export function PriorityMatrixUtility() {
         <button type="submit" className="utility-primary-button"><Plus size={14} /> Add</button>
       </form>
 
-      <div className="utility-subgrid">
+      <div className="priority-matrix-summary" aria-label="Task summary">
+        <span><strong>{tasks.length - completedCount}</strong> open</span>
+        <span><strong>{completedCount}</strong> completed</span>
+      </div>
+
+      <div className="utility-subgrid priority-matrix-grid">
         {QUADRANTS.map((q) => {
           const items = tasks.filter((t) => t.quadrant === q.id);
           return (
-            <div key={q.id} className="utility-list-card">
-              <strong style={{ fontSize: "0.88rem" }}>{q.title}</strong>
-              <small style={{ color: "var(--lycium-color-text-muted)", marginBottom: 6 }}>{q.subtitle}</small>
+            <section key={q.id} className="priority-matrix-quadrant" data-quadrant={q.id} aria-labelledby={`priority-heading-${q.id}`}>
+              <header className="priority-matrix-quadrant-heading">
+                <div><h3 id={`priority-heading-${q.id}`}>{q.title}</h3><p>{q.subtitle}</p></div>
+                <span className="priority-matrix-count" aria-label={`${items.filter((item) => !item.done).length} open tasks`}>
+                  {items.filter((item) => !item.done).length}
+                </span>
+              </header>
               {items.length === 0 ? (
-                <small style={{ opacity: 0.6 }}>No tasks</small>
+                <p className="priority-matrix-empty">Nothing here yet</p>
               ) : (
                 items.map((t) => (
-                  <div key={t.id} className="utility-list-row">
+                  <div key={t.id} className={`priority-matrix-task${t.done ? " is-complete" : ""}`}>
                     <button
                       type="button"
-                      className="utility-chip"
+                      className="priority-matrix-complete"
                       aria-label={`Toggle ${t.title}`}
+                      aria-pressed={t.done}
                       onClick={() => setTasks((curr) => curr.map((i) => (i.id === t.id ? { ...i, done: !i.done } : i)))}
                     >
                       <Check size={12} />
                     </button>
-                    <span style={{ flex: 1, textDecoration: t.done ? "line-through" : undefined, opacity: t.done ? 0.6 : 1 }}>{t.title}</span>
+                    <span className="priority-matrix-task-title">{t.title}</span>
+                    <label className="priority-matrix-move">
+                      <span className="sr-only">Move {t.title} to quadrant</span>
+                      <select aria-label={`Move ${t.title} to quadrant`} value={t.quadrant} onChange={(event) => setTasks((curr) => curr.map((item) => item.id === t.id ? { ...item, quadrant: event.target.value as QuadrantId } : item))}>
+                        {QUADRANTS.map((option) => <option key={option.id} value={option.id}>{option.title}</option>)}
+                      </select>
+                    </label>
                     <button
                       type="button"
-                      className="utility-chip"
+                      className="priority-matrix-delete"
                       aria-label={`Delete ${t.title}`}
                       onClick={() => setTasks((curr) => curr.filter((i) => i.id !== t.id))}
                     >
@@ -89,7 +109,7 @@ export function PriorityMatrixUtility() {
                   </div>
                 ))
               )}
-            </div>
+            </section>
           );
         })}
       </div>

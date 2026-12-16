@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { Download } from "lucide-react";
+import "./personalWikiRefinements.css";
 
 interface WikiPage {
   id: string;
@@ -31,6 +33,7 @@ export function PersonalWikiUtility() {
   const [activeId, setActiveId] = useState("home");
   const [newTitle, setNewTitle] = useState("");
   const [search, setSearch] = useState("");
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     try {
@@ -45,15 +48,17 @@ export function PersonalWikiUtility() {
     } catch {
       // ignore
     }
+    setHydrated(true);
   }, []);
 
   useEffect(() => {
+    if (!hydrated) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(pages));
     } catch {
       // ignore
     }
-  }, [pages]);
+  }, [pages, hydrated]);
 
   const activePage = pages.find((p) => p.id === activeId) ?? pages[0];
 
@@ -96,18 +101,29 @@ export function PersonalWikiUtility() {
   };
 
   const linksInPage = Array.from(activePage.content.matchAll(/\[\[([^\]]+)\]\]/g)).map((m) => m[1]);
-  const filteredPages = pages.filter((p) => p.title.toLowerCase().includes(search.toLowerCase()));
+  const normalizedSearch = search.trim().toLowerCase();
+  const filteredPages = pages.filter((p) => p.title.toLowerCase().includes(normalizedSearch) || p.content.toLowerCase().includes(normalizedSearch));
+  const exportWiki = () => {
+    const markdown = pages.map((page) => `# ${page.title}\n\n${page.content.replace(/^#\s+[^\n]+\n?/, "").trim()}\n`).join("\n---\n\n");
+    const url = URL.createObjectURL(new Blob([markdown], { type: "text/markdown;charset=utf-8" }));
+    const link = document.createElement("a"); link.href = url; link.download = "lycium-personal-wiki.md"; link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
 
   return (
-    <div className="grid gap-4 md:grid-cols-4">
-      <aside className="space-y-3 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
+    <div className="personal-wiki">
+      <aside className="personal-wiki-sidebar">
+        <div className="personal-wiki-tools">
         <input
           type="search"
+          aria-label="Search wiki titles and page content"
           placeholder="Filter pages..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800"
         />
+        <button type="button" onClick={exportWiki} disabled={!pages.length}><Download size={14} /> Export wiki</button>
+        </div>
         <form onSubmit={createPage} className="flex gap-1">
           <input
             type="text"
@@ -120,11 +136,12 @@ export function PersonalWikiUtility() {
             +
           </button>
         </form>
-        <nav className="space-y-1">
+        <nav className="personal-wiki-page-list" aria-label="Wiki pages">
           {filteredPages.map((p) => (
             <button
               key={p.id}
               type="button"
+              aria-current={p.id === activePage.id ? "page" : undefined}
               onClick={() => setActiveId(p.id)}
               className={`block w-full truncate rounded-lg px-2.5 py-1.5 text-left text-xs ${
                 p.id === activePage.id
@@ -138,8 +155,8 @@ export function PersonalWikiUtility() {
         </nav>
       </aside>
 
-      <div className="space-y-3 md:col-span-3">
-        <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900">
+      <main className="personal-wiki-editor">
+        <div className="personal-wiki-editor-header">
           <h2 className="text-base font-semibold">{activePage.title}</h2>
           <span className="text-xs text-slate-500">Updated {activePage.updatedAt}</span>
         </div>
@@ -148,11 +165,12 @@ export function PersonalWikiUtility() {
           rows={14}
           value={activePage.content}
           onChange={(e) => updateContent(e.target.value)}
-          className="w-full rounded-xl border border-slate-300 bg-white p-4 font-mono text-sm dark:border-slate-700 dark:bg-slate-900"
+          aria-label={`Edit ${activePage.title}`}
+          className="personal-wiki-textarea"
         />
 
         {linksInPage.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 text-xs">
+          <div className="personal-wiki-links">
             <span className="text-slate-500">Linked pages:</span>
             {linksInPage.map((link, idx) => (
               <button
@@ -166,7 +184,7 @@ export function PersonalWikiUtility() {
             ))}
           </div>
         )}
-      </div>
+      </main>
     </div>
   );
 }

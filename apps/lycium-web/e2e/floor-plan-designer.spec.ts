@@ -20,6 +20,10 @@ test("Floor Plan Designer constructs and persists a dimensioned room", async ({ 
   await page.getByRole("button", { name: "+ Vertical partition" }).click();
   await page.getByRole("button", { name: "Add door" }).click();
   await page.getByRole("button", { name: "Add window" }).click();
+  await page.getByRole("button", { name: /window · north/ }).click();
+  await page.getByRole("spinbutton", { name: "Opening position" }).fill("3");
+  await page.getByRole("spinbutton", { name: "Opening width" }).fill("1");
+  await expect(page.getByRole("spinbutton", { name: "Opening width" })).toHaveValue("1");
   await expect(page.getByRole("list", { name: "Objects in this plan" })).toContainText("door · north");
   await expect(page.getByRole("list", { name: "Objects in this plan" })).toContainText("window · north");
   const projectDownload = page.waitForEvent("download");
@@ -36,7 +40,7 @@ test("Floor Plan Designer constructs and persists a dimensioned room", async ({ 
   const svg = await readFile(svgPath!, "utf8");
   expect(svg).toContain("<svg");
   expect(svg).toContain("--floor-wall-fill:#334b63");
-  expect(svg).toMatch(/class="floor-plan-furniture[^\"]*"/);
+  expect(svg).toMatch(/class="floor-plan-furniture[^"]*"/);
   await expect(page.locator(".floor-plan-save-state")).toHaveText("Saved", { timeout: 20_000 });
   const stored = await page.evaluate(async () => {
     const req = indexedDB.open("lycium-floor-plans-v1", 1);

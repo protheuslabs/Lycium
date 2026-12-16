@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import "./memoryPalaceRefinements.css";
 
 interface Locus {
   id: string;
@@ -20,6 +21,9 @@ export function MemoryPalaceUtility() {
   const [cue, setCue] = useState("");
   const [fact, setFact] = useState("");
   const [quizMode, setQuizMode] = useState(false);
+  const [revealedIds, setRevealedIds] = useState<string[]>([]);
+  const [ratings, setRatings] = useState<Record<string, "remembered" | "review">>({});
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     try {
@@ -31,15 +35,17 @@ export function MemoryPalaceUtility() {
     } catch {
       // ignore
     }
+    setHydrated(true);
   }, []);
 
   useEffect(() => {
+    if (!hydrated) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(loci));
     } catch {
       // ignore
     }
-  }, [loci]);
+  }, [loci, hydrated]);
 
   const addLocus = (e: React.FormEvent) => {
     e.preventDefault();
@@ -51,37 +57,35 @@ export function MemoryPalaceUtility() {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
-        <span className="text-sm font-medium">{loci.length} memory stations</span>
+    <div className="memory-palace">
+      <div className="memory-palace-toolbar">
+        <span>{loci.length} memory stations{quizMode ? ` · ${Object.keys(ratings).length} reviewed` : ""}</span>
         <button
           type="button"
-          onClick={() => setQuizMode((q) => !q)}
-          className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700"
+          onClick={() => { setQuizMode((q) => !q); setRevealedIds([]); setRatings({}); }}
         >
           {quizMode ? "Show Facts" : "Recall Quiz Mode"}
         </button>
       </div>
 
-      <form onSubmit={addLocus} className="grid gap-2 sm:grid-cols-4">
-        <input type="text" placeholder="Location (e.g. Sofa)" value={location} onChange={(e) => setLocation(e.target.value)} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" />
-        <input type="text" placeholder="Visual cue..." value={cue} onChange={(e) => setCue(e.target.value)} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" />
-        <input type="text" placeholder="Fact to remember..." value={fact} onChange={(e) => setFact(e.target.value)} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" />
-        <button type="submit" className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">Add Station</button>
+      <form onSubmit={addLocus} className="memory-palace-form">
+        <input aria-label="Memory location" type="text" placeholder="Location (e.g. Sofa)" value={location} onChange={(e) => setLocation(e.target.value)} />
+        <input aria-label="Visual cue" type="text" placeholder="Visual cue..." value={cue} onChange={(e) => setCue(e.target.value)} />
+        <input aria-label="Fact to remember" type="text" placeholder="Fact to remember..." value={fact} onChange={(e) => setFact(e.target.value)} />
+        <button type="submit" disabled={!location.trim() || !fact.trim()}>Add station</button>
       </form>
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="memory-palace-grid">
         {loci.map((l, idx) => (
-          <div key={l.id} className="rounded-xl border border-slate-200 bg-white p-4 text-sm dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex items-center justify-between">
-              <span className="font-semibold">#{idx + 1} · {l.location}</span>
-              <button type="button" onClick={() => setLoci((prev) => prev.filter((x) => x.id !== l.id))} className="text-xs text-slate-400 hover:text-rose-500">×</button>
+          <article key={l.id} className="memory-palace-card">
+            <div className="memory-palace-card-heading">
+              <span>Station {idx + 1} · {l.location}</span>
+              <button type="button" onClick={() => { setLoci((prev) => prev.filter((x) => x.id !== l.id)); setRevealedIds((prev) => prev.filter((id) => id !== l.id)); setRatings((prev) => { const next = { ...prev }; delete next[l.id]; return next; }); }} aria-label={`Remove ${l.location}`}>×</button>
             </div>
-            {l.cue && <div className="mt-1 text-xs text-indigo-600 dark:text-indigo-400">Cue: {l.cue}</div>}
-            <p className={`mt-2 text-xs ${quizMode ? "blur-sm hover:blur-none transition-all cursor-pointer" : "text-slate-600 dark:text-slate-300"}`}>
-              {l.fact}
-            </p>
-          </div>
+            {l.cue && <div className="memory-palace-cue">Visual cue · {l.cue}</div>}
+            {quizMode && !revealedIds.includes(l.id) ? <button type="button" className="memory-palace-reveal" onClick={() => setRevealedIds((prev) => [...prev, l.id])}>Recall the fact · Reveal</button> : <p className="memory-palace-fact">{l.fact}</p>}
+            {quizMode && revealedIds.includes(l.id) && <div className="memory-palace-rating"><button type="button" aria-pressed={ratings[l.id] === "remembered"} onClick={() => setRatings((prev) => ({ ...prev, [l.id]: "remembered" }))}>Remembered</button><button type="button" aria-pressed={ratings[l.id] === "review"} onClick={() => setRatings((prev) => ({ ...prev, [l.id]: "review" }))}>Review again</button></div>}
+          </article>
         ))}
       </div>
     </div>

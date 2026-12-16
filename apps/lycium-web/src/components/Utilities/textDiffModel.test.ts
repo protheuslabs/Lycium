@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compareTextLines } from "./textDiffModel";
+import { compareTextLines, formatDiffReport } from "./textDiffModel";
 describe("line diff", () => {
   it("aligns insertions and deletions without shifting following common lines", () => {
     expect(compareTextLines("A\nB\nC\nD", "X\nA\nC\nD")).toEqual([
@@ -17,5 +17,8 @@ describe("line diff", () => {
   it("does not allocate an unbounded comparison table", () => {
     const many = "line\n".repeat(1200);
     expect(() => compareTextLines(many, many)).toThrow(/too large/);
+  });
+  it("formats added and removed rows with line references for copying", () => {
+    expect(formatDiffReport(compareTextLines("old", "new"))).toContain("−    1 │ old\n+    1 │ new");
   });
 });

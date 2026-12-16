@@ -4,6 +4,7 @@ import {
   DEFAULT_PASSWORD_OPTIONS,
   estimateEntropyBits,
   generateSecret,
+  generateSecretBatch,
   strengthLabel,
 } from "./passwordGeneratorModel";
 
@@ -43,5 +44,13 @@ describe("passwordGeneratorModel", () => {
     expect(bits).toBeGreaterThanOrEqual(120);
     expect(strengthLabel(bits).label).toBe("Very strong");
     expect(buildCharacterPool({ ...DEFAULT_PASSWORD_OPTIONS, uppercase: false, lowercase: false, numbers: false, symbols: false })).toBe("");
+  });
+
+  it("generates a requested secure batch and bounds its size", () => {
+    const batch = generateSecretBatch({ ...DEFAULT_PASSWORD_OPTIONS, length: 16 }, 8);
+    expect(batch).toHaveLength(8);
+    expect(batch.every((secret) => secret.length === 16)).toBe(true);
+    expect(new Set(batch).size).toBeGreaterThan(1);
+    expect(() => generateSecretBatch(DEFAULT_PASSWORD_OPTIONS, 21)).toThrow("Choose between 1 and 20 secrets.");
   });
 });

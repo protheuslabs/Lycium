@@ -16,6 +16,9 @@ export function makeSubtitleCue(start: string, end: string, text: string): Subti
   if (from >= to) throw new Error("End time must be later than start time.");
   const caption = text.replace(/\r\n?/g, "\n").trim();
   if (!caption || /\n[^\S\n]*\n/.test(caption)) throw new Error("Enter subtitle text without blank lines inside the cue.");
+  if (/(?:^|\n)[ \t]*\d+[ \t]*\n[ \t]*\d{2,5}:\d{2}:\d{2}[,.]\d{3}[ \t]*-->/.test(caption)) {
+    throw new Error("Separate numbered cues with a blank line.");
+  }
   return { start: from, end: to, text: caption };
 }
 
@@ -39,4 +42,14 @@ export function writeSubRip(cues: readonly SubtitleCue[]): string {
   return [...cues].sort((a, b) => a.start - b.start).map((cue, i) =>
     `${i + 1}\n${formatSubtitleTime(cue.start)} --> ${formatSubtitleTime(cue.end)}\n${cue.text}\n`
   ).join("\n");
+}
+
+export function decodeSubRip(bytes: ArrayBuffer): SubtitleCue[] {
+  let source: string;
+  try {
+    source = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    throw new Error("Save the SRT file as UTF-8 before importing it.");
+  }
+  return readSubRip(source);
 }

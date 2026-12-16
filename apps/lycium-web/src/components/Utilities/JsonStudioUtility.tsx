@@ -1,8 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Check, Copy, Download, Minimize2, Sparkles } from "lucide-react";
+import { useMemo, useState, type CSSProperties } from "react";
+import { Check, Copy, Download, FileUp, Minimize2, Search, Sparkles } from "lucide-react";
+import { findJsonEntries } from "./jsonStudioModel";
 import "./studentUtilities.css";
+import "./jsonStudio.css";
+import "./jsonStudioRefinements.css";
 
 const SAMPLE_JSON = `{
   "app": "Lycium",
@@ -14,6 +17,9 @@ const SAMPLE_JSON = `{
 export function JsonStudioUtility() {
   const [input, setInput] = useState(SAMPLE_JSON);
   const [copied, setCopied] = useState(false);
+  const [query, setQuery] = useState("");
+  const [copiedPointer, setCopiedPointer] = useState("");
+  const [importMessage, setImportMessage] = useState("");
 
   const parsed = useMemo(() => {
     try {
@@ -23,6 +29,7 @@ export function JsonStudioUtility() {
       return { ok: false as const, value: null, error: err instanceof Error ? err.message : "Invalid JSON" };
     }
   }, [input]);
+  const entries = useMemo(() => parsed.ok ? findJsonEntries(parsed.value, query) : [], [parsed, query]);
 
   const formatJson = () => {
     if (parsed.ok) setInput(JSON.stringify(parsed.value, null, 2));
@@ -52,9 +59,22 @@ export function JsonStudioUtility() {
     URL.revokeObjectURL(url);
   };
 
+  const copyPointer = async (pointer: string) => {
+    try { await navigator.clipboard.writeText(pointer); setCopiedPointer(pointer); window.setTimeout(() => setCopiedPointer(""), 1300); } catch { setCopiedPointer(""); }
+  };
+
+  const importJsonFile = async (file: File | undefined) => {
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) { setImportMessage("Choose a JSON file no larger than 5 MB."); return; }
+    try { setInput(await file.text()); setImportMessage(`Loaded ${file.name}`); }
+    catch { setImportMessage("Could not read this file."); }
+  };
+
   return (
-    <div className="utility-chemistry">
+    <div className="utility-chemistry json-studio-workspace">
       <div className="utility-row-actions" style={{ flexWrap: "wrap" }}>
+        <label className="json-studio-import"><FileUp size={14}/> Import JSON<input type="file" accept=".json,application/json" aria-label="Import JSON file" onChange={(event) => { void importJsonFile(event.currentTarget.files?.[0]); event.currentTarget.value = ""; }}/></label>
+        {importMessage && <span className="json-studio-import-message" role="status">{importMessage}</span>}
         <button type="button" className="utility-primary-button" disabled={!parsed.ok} onClick={formatJson}>
           <Sparkles size={14} /> Format
         </button>
@@ -69,14 +89,13 @@ export function JsonStudioUtility() {
         </button>
       </div>
 
-      <textarea
-        aria-label="JSON editor"
-        rows={12}
-        value={input}
-        onChange={(e) => setInput(e.target.value)}
-        spellCheck={false}
-        style={{ fontFamily: "var(--lycium-font-mono, monospace)", fontSize: "0.84rem" }}
-      />
+      <div className="json-studio-grid">
+        <label className="json-studio-editor"><span>JSON document</span><textarea aria-label="JSON editor" rows={18} value={input} onChange={(e) => setInput(e.target.value)} spellCheck={false}/></label>
+        <section className="json-studio-inspector" aria-label="JSON structure inspector">
+          <div className="json-studio-inspector-heading"><div><strong>Structure</strong><small>{parsed.ok ? `${entries.length} matching values` : "Waiting for valid JSON"}</small></div><label className="json-studio-search"><Search size={14}/><input type="search" aria-label="Search JSON structure" placeholder="Find key, value, or path" value={query} onChange={event => setQuery(event.target.value)} disabled={!parsed.ok}/></label></div>
+          {parsed.ok ? <ul role="list" className="json-studio-tree">{entries.map((entry,index) => <li key={`${entry.pointer}-${index}`} style={{ "--json-depth": Math.min(entry.depth, 8) } as CSSProperties}><button type="button" onClick={() => void copyPointer(entry.pointer)} title="Copy JSON Pointer"><code>{entry.key}</code><span>{entry.kind}</span><small>{entry.preview}</small><small className="json-studio-pointer">{entry.pointer}</small><Copy size={12}/></button><output aria-live="polite">{copiedPointer === entry.pointer ? "Copied pointer" : ""}</output></li>)}{entries.length === 0 && <li className="json-studio-empty">No matching values.</li>}</ul> : <p className="json-studio-empty">Format the document after fixing the syntax error to inspect its structure.</p>}
+        </section>
+      </div>
 
       {parsed.ok ? (
         <div className="utility-verdict is-pass">Valid JSON ({input.length} characters)</div>

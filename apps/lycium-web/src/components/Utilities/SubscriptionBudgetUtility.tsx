@@ -1,10 +1,17 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { auditSubscriptions, type BillingCadence, type SubscriptionItem } from "./subscriptionBudgetModel";
+import { Download } from "lucide-react";
+import { annualizedSubscriptionCost, auditSubscriptions, type BillingCadence, type SubscriptionItem } from "./subscriptionBudgetModel";
 import "./studentUtilities.css";
+import "./subscriptionBudgetRefinements.css";
 
 const STORAGE_KEY = "lycium-subscription-budget-v1";
+
+function csvCell(value: string): string {
+  const safe = /^\s*[=+\-@]/.test(value) ? `'${value}` : value;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
 
 const DEFAULT_SUBS: SubscriptionItem[] = [
   { id: "s1", name: "Streaming Video", cost: 15.99, cadence: "monthly", keep: true },
@@ -49,6 +56,20 @@ export function SubscriptionBudgetUtility() {
 
   const clearDraft = () => { setNewName(""); setNewCost(""); setNewCadence("monthly"); setEditingId(null); };
 
+  const exportAudit = () => {
+    const rows = [
+      ["Subscription", "Billing cadence", "Cost per billing period", "Annualized cost", "Decision"],
+      ...items.map((item) => [item.name, item.cadence, item.cost.toFixed(2), annualizedSubscriptionCost(item.cost, item.cadence).toFixed(2), item.keep ? "Keep" : "Cut"]),
+    ];
+    const content = rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob([content], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `lycium-subscription-audit-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+  };
+
   const addItem = (e: React.FormEvent) => {
     e.preventDefault();
     const cost = Number(newCost);
@@ -85,12 +106,12 @@ export function SubscriptionBudgetUtility() {
         <div className="utility-row-actions"><button type="submit" className="utility-primary-button" disabled={!newName.trim() || !Number.isFinite(Number(newCost)) || Number(newCost) <= 0}>{editingId ? "Save subscription" : "Add subscription"}</button>{editingId && <button type="button" className="utility-chip" onClick={clearDraft}>Cancel edit</button>}</div>
       </form>
 
-      <div className="utility-list-card">
-        <strong style={{ fontSize: ".8rem" }}>Subscriptions (toggle Keep vs Cut)</strong>
+      <section className="subscription-ledger">
+        <header><div><h3>Recurring costs</h3><span>{items.length} subscription{items.length === 1 ? "" : "s"}</span></div><button type="button" onClick={exportAudit} disabled={!items.length}><Download size={14} /> Export CSV</button></header>
         {items.length === 0 && <p>No subscriptions yet. Add one to start your audit.</p>}
         {items.map(item => (
-          <div key={item.id} className="utility-list-row">
-            <span><strong>{item.name}</strong> · ${item.cost.toFixed(2)} / {item.cadence}</span>
+          <div key={item.id} className="utility-list-row subscription-row">
+            <span><strong>{item.name}</strong><small>${item.cost.toFixed(2)} / {item.cadence}</small></span>
             <div className="utility-row-actions">
               <button
                 type="button"
@@ -105,9 +126,9 @@ export function SubscriptionBudgetUtility() {
             </div>
           </div>
         ))}
-      </div>
+      </section>
 
-      <div className="utility-data-results">
+      <div className="subscription-summary">
         <div><span>All subscriptions (monthly / annual)</span><strong><output aria-live="polite">${audit.totalMonthly.toFixed(2)}/mo · ${audit.totalAnnual.toFixed(2)}/yr</output></strong></div>
         <div><span>Yearly savings from Cut items</span><strong>${audit.cutAnnualSavings.toFixed(2)}/yr (${audit.cutMonthlySavings.toFixed(2)}/mo)</strong></div>
         <div><span>5-yr compounded value if Cut saved ({returnPct}%/yr)</span><strong>${audit.fiveYearInvestedCutSavings.toFixed(2)}</strong></div>

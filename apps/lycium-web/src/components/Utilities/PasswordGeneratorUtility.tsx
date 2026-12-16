@@ -1,11 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Check, Copy, Eye, EyeOff, RefreshCw, ShieldCheck } from "lucide-react";
+import { Check, Copy, Download, Eye, EyeOff, RefreshCw, ShieldCheck } from "lucide-react";
 import {
   DEFAULT_PASSWORD_OPTIONS,
   estimateEntropyBits,
   generateSecret,
+  generateSecretBatch,
   strengthLabel,
   type PasswordMode,
   type PasswordOptions,
@@ -18,6 +19,7 @@ export function PasswordGeneratorUtility() {
   const [masked, setMasked] = useState(false);
   const [copied, setCopied] = useState(false);
   const [bulkList, setBulkList] = useState<string[]>([]);
+  const [batchSize, setBatchSize] = useState(5);
   const [error, setError] = useState("");
 
   const regenerate = useCallback((nextOpts: PasswordOptions) => {
@@ -60,10 +62,20 @@ export function PasswordGeneratorUtility() {
   const generateBulk = () => {
     try {
       setError("");
-      setBulkList(Array.from({ length: 5 }, () => generateSecret(opts)));
+      setBulkList(generateSecretBatch(opts, batchSize));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not generate bulk passwords.");
     }
+  };
+
+  const downloadBulk = () => {
+    const blob = new Blob([bulkList.join("\n")], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "lycium-generated-secrets.txt";
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   const minLen = opts.mode === "pin" ? 4 : opts.mode === "passphrase" ? 3 : 8;
@@ -112,7 +124,7 @@ export function PasswordGeneratorUtility() {
         </button>
       </div>
 
-      <div style={{ display: "grid", gap: "0.4rem" }}>
+      <section className="password-strength-panel" aria-label="Estimated password strength">
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.82rem" }}>
           <strong style={{ color: strength.color }}>{strength.label}</strong>
           <span style={{ color: "var(--lycium-color-text-muted)" }}>{entropy} bits of theoretical entropy</span>
@@ -129,7 +141,7 @@ export function PasswordGeneratorUtility() {
             />
           ))}
         </div>
-      </div>
+      </section>
 
       <label className="utility-chem-field">
         <span style={{ display: "flex", justifyContent: "space-between" }}>
@@ -189,11 +201,13 @@ export function PasswordGeneratorUtility() {
       )}
 
       <div className="utility-row-actions">
-        <button type="button" className="utility-chem-action" onClick={generateBulk}>Generate 5 at once</button>
+        <label className="utility-chem-field password-batch-size"><span>Batch size</span><select aria-label="Batch size" value={batchSize} onChange={event => setBatchSize(Number(event.target.value))}>{[3, 5, 10, 20].map(value => <option key={value} value={value}>{value} secrets</option>)}</select></label>
+        <button type="button" className="utility-chem-action" onClick={generateBulk}>Generate {batchSize}</button>
       </div>
 
       {bulkList.length > 0 && (
-        <div className="utility-list-card">
+        <div className="utility-list-card password-batch-results">
+          <div className="utility-row-actions"><strong>{bulkList.length} secrets generated locally</strong><button type="button" className="utility-chip" onClick={downloadBulk}><Download size={13}/> Download .txt</button></div>
           {bulkList.map((item, idx) => (
             <div key={idx} className="utility-list-row" style={{ fontFamily: "var(--lycium-font-mono, monospace)", fontSize: "0.84rem" }}>
               <span>{item}</span>

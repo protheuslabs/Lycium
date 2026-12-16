@@ -1,0 +1,65 @@
+.checklist-progress {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px;
+  border: 1px solid var(--lycium-color-border);
+  border-radius: 9px;
+  background: var(--lycium-color-surface-raised);
+}
+
+.checklist-progress > div:first-child { display: flex; align-items: baseline; gap: 8px; }
+.checklist-progress strong { color: var(--lycium-color-text); font-size: .78rem; }
+.checklist-progress > div:first-child > span { color: var(--lycium-color-text-muted); font-size: .72rem; font-variant-numeric: tabular-nums; }
+.checklist-progress-track { grid-column: 1 / -1; height: 7px; overflow: hidden; border-radius: 999px; background: var(--lycium-color-surface); }
+.checklist-progress-track span { display: block; height: 100%; border-radius: inherit; background: var(--lycium-color-accent); transition: width .2s ease; }
+.checklist-progress > .utility-chip { grid-column: 2; grid-row: 1; display: inline-flex; align-items: center; gap: 5px; min-height: 29px; font-size: .69rem; }
+.checklist-items { display: grid; gap: 6px; padding: 7px; border: 1px solid var(--lycium-color-border); border-radius: 9px; background: var(--lycium-color-surface); }
+.checklist-item { display: grid; grid-template-columns: 30px minmax(0, 1fr) 30px 30px; align-items: center; gap: 6px; min-width: 0; padding: 6px; border: 1px solid var(--lycium-color-border); border-radius: 7px; background: var(--lycium-color-surface-raised); }
+.checklist-toggle, .checklist-row-action { display: grid; place-items: center; width: 29px; height: 29px; padding: 0; border: 1px solid var(--lycium-color-border); border-radius: 6px; background: var(--lycium-color-surface); color: var(--lycium-color-text-muted); cursor: pointer; }
+.checklist-toggle[aria-pressed="true"] { border-color: var(--lycium-color-success, #25835a); background: color-mix(in srgb, var(--lycium-color-success, #25835a) 15%, transparent); color: var(--lycium-color-success, #25835a); }
+.checklist-item-text { min-width: 0; overflow-wrap: anywhere; color: var(--lycium-color-text); font-size: .79rem; }
+.checklist-item.is-done .checklist-item-text { color: var(--lycium-color-text-muted); text-decoration: line-through; }
+.checklist-row-action:hover { border-color: var(--lycium-color-accent); color: var(--lycium-color-accent); }
+.checklist-row-action.is-delete:hover { border-color: var(--lycium-color-danger, #b42318); color: var(--lycium-color-danger, #b42318); }
+.checklist-edit-form { display: grid; grid-template-columns: minmax(0, 1fr) 29px 29px; grid-column: 2 / -1; gap: 5px; min-width: 0; }
+.checklist-edit-form input { width: 100%; min-width: 0; min-height: 31px; padding: 5px 7px; border: 1px solid var(--lycium-color-accent); border-radius: 6px; background: var(--lycium-color-surface); color: var(--lycium-color-text); font: inherit; font-size: .78rem; }
+.checklist-item.is-editing { grid-template-rows: auto auto; }
+.checklist-item.is-editing .checklist-edit-form { grid-column: 2 / -1; grid-row: 2; }
+.checklist-item.is-editing > .checklist-row-action.is-delete { grid-column: 4; grid-row: 1; }
+
+.time-tracker-session { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 5px 12px; padding: 12px; border: 1px solid var(--lycium-color-border); border-radius: 10px; background: var(--lycium-color-surface-raised); }
+.time-tracker-session.is-running { border-color: color-mix(in srgb, var(--lycium-color-accent) 55%, var(--lycium-color-border)); }
+.time-tracker-clock-heading { display: flex; align-items: center; gap: 7px; color: var(--lycium-color-text-muted); font-size: .71rem; font-weight: 650; }
+.time-tracker-live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--lycium-color-success, #25835a); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lycium-color-success, #25835a) 18%, transparent); }
+.time-tracker-clock { grid-column: 1; color: var(--lycium-color-text); font-family: var(--lycium-font-mono, monospace); font-size: clamp(1.7rem, 5vw, 2.25rem); font-weight: 750; letter-spacing: .035em; font-variant-numeric: tabular-nums; }
+.time-tracker-session > p { grid-column: 1; margin: 0; color: var(--lycium-color-text-muted); font-size: .75rem; overflow-wrap: anywhere; }
+.time-tracker-session > .utility-primary-button { grid-column: 2; grid-row: 1 / 4; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 0 11px; font-size: .75rem; }
+.time-tracker-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.time-tracker-summary > div { display: grid; gap: 4px; min-width: 0; padding: 9px; border: 1px solid var(--lycium-color-border); border-radius: 8px; background: var(--lycium-color-surface); }
+.time-tracker-summary span { color: var(--lycium-color-text-muted); font-size: .67rem; }
+.time-tracker-summary strong { overflow-wrap: anywhere; color: var(--lycium-color-text); font-size: .78rem; font-variant-numeric: tabular-nums; }
+.time-tracker-history { display: grid; gap: 6px; }
+.time-tracker-history > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.time-tracker-history h3 { margin: 0; color: var(--lycium-color-text); font-size: .83rem; }
+.time-tracker-export { display: inline-flex; align-items: center; gap: 5px; min-height: 30px; padding: 0 8px; border: 1px solid var(--lycium-color-border); border-radius: 6px; background: var(--lycium-color-surface); color: var(--lycium-color-text); font: inherit; font-size: .7rem; cursor: pointer; }
+.time-tracker-export:hover { border-color: var(--lycium-color-accent); color: var(--lycium-color-accent); }
+.time-tracker-entry { display: grid; grid-template-columns: minmax(0, 1fr) auto 30px; align-items: center; gap: 8px; padding: 8px; border: 1px solid var(--lycium-color-border); border-radius: 7px; background: var(--lycium-color-surface-raised); }
+.time-tracker-entry > div { display: grid; gap: 3px; min-width: 0; }
+.time-tracker-entry > div strong { overflow-wrap: anywhere; color: var(--lycium-color-text); font-size: .77rem; }
+.time-tracker-entry > div span { color: var(--lycium-color-text-muted); font-size: .67rem; }
+.time-tracker-entry-duration { color: var(--lycium-color-text); font-family: var(--lycium-font-mono, monospace); font-size: .74rem; font-variant-numeric: tabular-nums; }
+.time-tracker-entry > .utility-chip { display: grid; place-items: center; min-width: 30px; min-height: 30px; padding: 0; }
+
+@media (max-width: 560px) {
+  .checklist-item { grid-template-columns: 26px minmax(0, 1fr) 26px 26px; gap: 4px; padding: 4px; }
+  .checklist-toggle, .checklist-row-action { width: 26px; height: 26px; }
+  .checklist-edit-form { grid-column: 2 / -1; }
+  .time-tracker-session { grid-template-columns: minmax(0, 1fr); }
+  .time-tracker-clock, .time-tracker-session > p { grid-column: 1; }
+  .time-tracker-session > .utility-primary-button { grid-column: 1; grid-row: auto; }
+  .time-tracker-summary { gap: 5px; }
+  .time-tracker-summary > div { padding: 7px; }
+  .time-tracker-summary strong { font-size: .68rem; }
+}

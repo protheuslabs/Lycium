@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Download, FilePlus2, Plus, Save, Trash2, Upload } from "lucide-react";
 import { UtilityLineChart } from "./UtilityLineChart";
-import { createFinancialModel, projectScenario, scenarioSummary, validateFinancialModel, type FinancialModelDocument, type FinancialScenario } from "./financialModelingModel";
+import { createFinancialModel, financialProjectionCsv, projectScenario, scenarioSummary, validateFinancialModel, type FinancialModelDocument, type FinancialScenario } from "./financialModelingModel";
 import { listFinancialModels, loadFinancialModel, saveFinancialModel, type SavedFinancialModel } from "./financialModelingStorage";
 import "./financialModeling.css";
 
@@ -11,6 +11,10 @@ const money = (value: number, currency: string) => new Intl.NumberFormat(undefin
 function downloadModel(document: FinancialModelDocument) {
   const url = URL.createObjectURL(new Blob([JSON.stringify(document, null, 2)], { type: "application/json" }));
   const link = window.document.createElement("a"); link.href = url; link.download = `${document.title.replace(/[^a-z0-9-_]+/gi, "-").toLowerCase() || "financial-model"}.lycium-finance.json`; link.click(); URL.revokeObjectURL(url);
+}
+function downloadProjectionCsv(document: FinancialModelDocument, entries: Array<{ scenario: string; rows: ReturnType<typeof projectScenario> }>) {
+  const url = URL.createObjectURL(new Blob([financialProjectionCsv(entries)], { type: "text/csv;charset=utf-8" }));
+  const link = window.document.createElement("a"); link.href = url; link.download = `${document.title.replace(/[^a-z0-9-_]+/gi, "-").toLowerCase() || "financial-model"}-projection.csv`; link.click(); URL.revokeObjectURL(url);
 }
 
 export function FinancialModelingUtility() {
@@ -88,6 +92,7 @@ export function FinancialModelingUtility() {
       <button type="button" onClick={createProject} aria-label="New financial model" title="New financial model"><FilePlus2 size={16}/><span>New</span></button>
       <button type="button" onClick={() => fileRef.current?.click()} aria-label="Import financial model"><Upload size={16}/><span>Import</span></button>
       <button type="button" onClick={() => downloadModel(model)} aria-label="Export financial model"><Download size={16}/><span>Export</span></button>
+      <button type="button" onClick={() => downloadProjectionCsv(model, calculated.map(({ scenario, rows }) => ({ scenario: scenario.name, rows })))} aria-label="Export monthly projection as CSV"><Download size={16}/><span>CSV</span></button>
       <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={event => { const file = event.target.files?.[0]; if (file) void importProject(file); event.currentTarget.value = ""; }}/>
       <span role="status" className={`financial-model-save is-${saveState}`}><Save size={14}/>{saveState === "saved" ? "Saved" : saveState === "saving" ? "Saving…" : saveState === "error" ? "Save failed" : "Opening…"}</span>
     </header>
@@ -97,6 +102,7 @@ export function FinancialModelingUtility() {
       <label>Projection horizon<select aria-label="Projection horizon" value={model.horizonMonths} onChange={event => update(current => ({ ...current, horizonMonths: Number(event.target.value), capitalExpenses: current.capitalExpenses.map(item => ({ ...item, month: Math.min(item.month, Number(event.target.value)) })), financing: current.financing.map(item => ({ ...item, month: Math.min(item.month, Number(event.target.value)) })) }))}>{[6, 12, 18, 24, 36].map(value => <option key={value} value={value}>{value} months</option>)}</select></label>
       <label>Currency<select aria-label="Currency" value={model.currency} onChange={event => update(current => ({ ...current, currency: event.target.value }))}><option value="USD">USD — US Dollar</option><option value="CAD">CAD — Canadian Dollar</option><option value="EUR">EUR — Euro</option><option value="GBP">GBP — Pound Sterling</option><option value="AUD">AUD — Australian Dollar</option></select></label>
     </div>
+    {calculated[0] && <section className="financial-model-snapshot" aria-label="Base scenario summary"><div><span>Base scenario · ending cash</span><strong>{money(calculated[0].summary.endingCash, model.currency)}</strong><small>Month {model.horizonMonths}</small></div><div><span>Operating break-even</span><strong>{calculated[0].summary.breakEvenMonth === null ? "Not in forecast" : `Month ${calculated[0].summary.breakEvenMonth}`}</strong><small>Excludes financing and capital events</small></div><div><span>Lowest projected cash</span><strong>{money(calculated[0].summary.minimumCash, model.currency)}</strong><small>{calculated[0].summary.cashExhaustionMonth === null ? "Cash stays positive in forecast" : `Below zero in month ${calculated[0].summary.cashExhaustionMonth}`}</small></div></section>}
     <div className="financial-model-grid">
       <section className="financial-model-card"><header><div><h2>Revenue streams</h2><p>Month-one revenue, monthly growth, and direct variable costs.</p></div><button type="button" onClick={addRevenue} aria-label="Add revenue stream"><Plus size={16}/></button></header>
         {model.revenueStreams.map(stream => <div className="financial-model-entry" key={stream.id}><input aria-label="Revenue stream name" value={stream.name} onChange={event => update(current => ({ ...current, revenueStreams: current.revenueStreams.map(item => item.id === stream.id ? { ...item, name: event.target.value } : item) }))}/><label>Month 1<input aria-label={`${stream.name} month one revenue`} type="number" min="0" step="100" value={stream.monthOneRevenue} onChange={event => update(current => ({ ...current, revenueStreams: current.revenueStreams.map(item => item.id === stream.id ? { ...item, monthOneRevenue: Number(event.target.value) } : item) }))}/></label><label>Growth %<input aria-label={`${stream.name} monthly growth`} type="number" step="0.5" value={stream.growthPct} onChange={event => update(current => ({ ...current, revenueStreams: current.revenueStreams.map(item => item.id === stream.id ? { ...item, growthPct: Number(event.target.value) } : item) }))}/></label><label>Variable cost %<input aria-label={`${stream.name} variable cost`} type="number" min="0" max="100" step="1" value={stream.variableCostPct} onChange={event => update(current => ({ ...current, revenueStreams: current.revenueStreams.map(item => item.id === stream.id ? { ...item, variableCostPct: Number(event.target.value) } : item) }))}/></label><button type="button" aria-label={`Delete ${stream.name}`} onClick={() => removeEntry("revenueStreams", stream.id)}><Trash2 size={14}/></button></div>)}

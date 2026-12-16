@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { Download, UserPlus } from "lucide-react";
 import { calculateExpenseSettlement, formatCurrencyCents, type SplitExpense, type SplitParticipant } from "./expenseSplitterModel";
 import "./studentUtilities.css";
+import "./expenseSplitterRefinements.css";
 
 const STORAGE_KEY = "lycium-expense-splitter-v1";
 
@@ -11,6 +13,11 @@ const DEFAULT_PARTICIPANTS: SplitParticipant[] = [
   { id: "u2", name: "Jordan" },
   { id: "u3", name: "Sam" },
 ];
+
+function csvCell(value: string): string {
+  const safe = /^[\s]*[=+\-@]/.test(value) ? `'${value}` : value;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
 
 export function ExpenseSplitterUtility() {
   const [participants, setParticipants] = useState<SplitParticipant[]>(DEFAULT_PARTICIPANTS);
@@ -107,11 +114,30 @@ export function ExpenseSplitterUtility() {
     } catch { setCopied("Clipboard unavailable."); }
   };
 
+  const exportLedger = () => {
+    const rows = [
+      ["Expense", "Paid by", "Base amount", "Tax / tip percent", "Total amount", "Split among"],
+      ...expenses.map((expense) => {
+        const totalCents = Math.round(expense.amount * (1 + Math.max(0, Number.isFinite(expense.taxTipPercent) ? expense.taxTipPercent : 0) / 100) * 100);
+        const payer = participants.find((person) => person.id === expense.payerId)?.name ?? "Unknown";
+        const splitNames = participants.filter((person) => expense.splitAmongIds.includes(person.id)).map((person) => person.name).join("; ");
+        return [expense.title, payer, expense.amount.toFixed(2), String(expense.taxTipPercent ?? 0), (totalCents / 100).toFixed(2), splitNames];
+      }),
+    ];
+    const content = rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob([content], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `lycium-expenses-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+  };
+
   return (
     <div className="utility-chemistry">
-      <div className="utility-row-actions">
-        <input aria-label="New roommate or friend name" value={newPerson} onChange={e => setNewPerson(e.target.value)} placeholder="Add person…" style={{ flex: "1 1 140px", minHeight: 38, padding: "6px 10px", border: "1px solid var(--lycium-color-border)", borderRadius: 7, background: "var(--lycium-color-surface)", color: "inherit" }} />
-        <button type="button" className="utility-chem-action" onClick={addPerson}>Add person</button>
+      <div className="expense-add-person">
+        <label className="utility-chem-field"><span>Group members</span><input aria-label="New roommate or friend name" value={newPerson} onChange={e => setNewPerson(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addPerson(); } }} placeholder="Add a roommate or trip member…" /></label>
+        <button type="button" className="utility-chem-action" onClick={addPerson}><UserPlus size={14} /> Add person</button>
       </div>
 
       <form onSubmit={addExpense} className="utility-list-card">
@@ -143,8 +169,8 @@ export function ExpenseSplitterUtility() {
       </form>
 
       {expenses.length > 0 && (
-        <div className="utility-list-card">
-          <strong style={{ fontSize: ".8rem" }}>Expenses ({expenses.length})</strong>
+        <section className="expense-ledger">
+          <header><h3>Expense ledger <span>{expenses.length}</span></h3><button type="button" className="expense-export" onClick={exportLedger}><Download size={14} /> Export CSV</button></header>
           {expenses.map(exp => {
             const payer = participants.find(p => p.id === exp.payerId)?.name ?? "Unknown";
             return (
@@ -157,26 +183,23 @@ export function ExpenseSplitterUtility() {
               </div>
             );
           })}
-        </div>
+        </section>
       )}
 
-      <div className="utility-data-results">
-        <div><span>Total group spending</span><strong><output aria-live="polite">{formatCurrencyCents(summary.totalCents)}</output></strong></div>
+      <div className="expense-balance-summary">
+        <div className="expense-total-card"><span>Total group spending</span><strong><output aria-live="polite">{formatCurrencyCents(summary.totalCents)}</output></strong></div>
         {summary.balances.map(b => (
-          <div key={b.id}>
+          <div key={b.id} className={`expense-balance${b.netCents > 0 ? " is-credit" : b.netCents < 0 ? " is-debit" : " is-even"}`}>
             <span>{b.name}</span>
-            <strong style={{ color: b.netCents > 0 ? "#16a34a" : b.netCents < 0 ? "#dc2626" : undefined }}>
+            <strong>
               {b.netCents >= 0 ? `+${formatCurrencyCents(b.netCents)}` : formatCurrencyCents(b.netCents)}
             </strong>
           </div>
         ))}
       </div>
 
-      <div className="utility-verdict is-reject">
-        <div className="utility-row-actions" style={{ justifyContent: "space-between" }}>
-          <strong>Minimum transfers to settle up</strong>
-          <button type="button" className="utility-chip" onClick={() => void copySummary()}>Copy summary</button>
-        </div>
+      <section className="expense-settlement">
+        <header><div><h3>Settle up</h3><span>{summary.transfers.length ? `${summary.transfers.length} transfer${summary.transfers.length === 1 ? "" : "s"} to balance the group` : "No transfers needed"}</span></div><button type="button" className="utility-chip" onClick={() => void copySummary()}>Copy summary</button></header>
         {summary.transfers.length ? (
           <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
             {summary.transfers.map((t, idx) => (
@@ -186,7 +209,7 @@ export function ExpenseSplitterUtility() {
         ) : (
           <p style={{ margin: "6px 0 0" }}>Everyone is balanced ($0.00 owed).</p>
         )}
-      </div>
+      </section>
       {copied && <p role="status">{copied}</p>}
     </div>
   );

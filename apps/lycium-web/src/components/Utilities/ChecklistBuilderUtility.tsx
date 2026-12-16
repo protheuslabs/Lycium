@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { Check, Pencil, Plus, RotateCcw, Save, Trash2, X } from "lucide-react";
 import "./studentUtilities.css";
+import "./studyUtilityRefinements.css";
 
 type CheckItem = { id: string; text: string; done: boolean };
 
@@ -17,6 +18,8 @@ const STORAGE_KEY = "lycium-checklist-builder-v1";
 export function ChecklistBuilderUtility() {
   const [items, setItems] = useState<CheckItem[]>([]);
   const [draft, setDraft] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editDraft, setEditDraft] = useState("");
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
@@ -38,6 +41,7 @@ export function ChecklistBuilderUtility() {
   }, [items, loaded]);
 
   const doneCount = items.filter((i) => i.done).length;
+  const completion = items.length ? Math.round(doneCount / items.length * 100) : 0;
 
   return (
     <div className="utility-chemistry">
@@ -73,26 +77,40 @@ export function ChecklistBuilderUtility() {
 
       {items.length > 0 && (
         <>
-          <div className="utility-row-actions" style={{ justifyContent: "space-between" }}>
-            <small aria-live="polite">{doneCount} / {items.length} completed</small>
+          <section className="checklist-progress" aria-label="Checklist progress">
+            <div><strong aria-live="polite">{doneCount} of {items.length} complete</strong><span>{completion}%</span></div>
+            <div className="checklist-progress-track" role="progressbar" aria-valuemin={0} aria-valuemax={items.length} aria-valuenow={doneCount} aria-label="Completed checklist items">
+              <span style={{ width: `${completion}%` }} />
+            </div>
             <button type="button" className="utility-chip" onClick={() => setItems((curr) => curr.map((i) => ({ ...i, done: false })))}>
               <RotateCcw size={12} /> Uncheck all
             </button>
-          </div>
-          <div className="utility-list-card">
+          </section>
+          <div className="checklist-items" aria-label="Checklist items">
             {items.map((item) => (
-              <div key={item.id} className="utility-list-row">
+              <div key={item.id} className={`checklist-item${item.done ? " is-done" : ""}${editingId === item.id ? " is-editing" : ""}`}>
                 <button
                   type="button"
-                  className="utility-chip"
+                  className="checklist-toggle"
                   aria-label={`Toggle ${item.text}`}
                   aria-pressed={item.done}
                   onClick={() => setItems((curr) => curr.map((i) => (i.id === item.id ? { ...i, done: !i.done } : i)))}
                 >
                   <Check size={12} />
                 </button>
-                <span style={{ flex: 1, textDecoration: item.done ? "line-through" : undefined, opacity: item.done ? 0.6 : 1 }}>{item.text}</span>
-                <button type="button" className="utility-chip" aria-label={`Remove ${item.text}`} onClick={() => setItems((curr) => curr.filter((i) => i.id !== item.id))}>
+                {editingId === item.id ? (
+                  <form className="checklist-edit-form" onSubmit={(event) => { event.preventDefault(); const text = editDraft.trim(); if (text) setItems((curr) => curr.map((entry) => entry.id === item.id ? { ...entry, text } : entry)); setEditingId(null); }}>
+                    <input autoFocus required aria-label={`Edit ${item.text}`} value={editDraft} onChange={(event) => setEditDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Escape") setEditingId(null); }} />
+                    <button type="submit" className="checklist-row-action" aria-label={`Save ${item.text}`}><Save size={14} /></button>
+                    <button type="button" className="checklist-row-action" aria-label="Cancel edit" onClick={() => setEditingId(null)}><X size={14} /></button>
+                  </form>
+                ) : (
+                  <>
+                    <span className="checklist-item-text">{item.text}</span>
+                    <button type="button" className="checklist-row-action" aria-label={`Edit ${item.text}`} onClick={() => { setEditingId(item.id); setEditDraft(item.text); }}><Pencil size={14} /></button>
+                  </>
+                )}
+                <button type="button" className="checklist-row-action is-delete" aria-label={`Remove ${item.text}`} onClick={() => setItems((curr) => curr.filter((i) => i.id !== item.id))}>
                   <Trash2 size={12} />
                 </button>
               </div>

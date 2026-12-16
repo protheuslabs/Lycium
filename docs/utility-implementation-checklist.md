@@ -2,6 +2,56 @@
 
 Tracks the [Utility Expansion Initiative](../tool-development.md). Items are checked only after domain tests, registration/discovery, standalone route verification, and responsive browser review. Utilities remain compact, browser-local tools; they are not automatically embeddable course activities.
 
+## Scoped refinement pass — 2026-12-15
+
+- **Password Generator:** Added a strength summary panel and selectable batch sizes with local text export; capped batch generation and tested the model.
+- **JSON Studio:** Added a responsive structure inspector with search and copyable RFC 6901 JSON Pointers; tested escaped keys, flattening and bounded search.
+- **Regex Tester:** Improved match review and named capture group display, with copy-matches action; regression test covers named groups.
+- **Barcode Generator:** Replaced decorative pseudo-bars with Code 39 start/data/stop patterns, supported-character validation and adjustable wide/narrow ratio; added model tests.
+
+Focused verification: 13 model tests pass; `tsc --noEmit` passes. Targeted ESLint reports one pre-existing warning in Password Generator’s option-sync effect. Playwright tests were added, but the isolated Next dev server served Password Generator only after 4.2 minutes and browser navigation timed out; browser interaction and responsive visual review remain unverified.
+
+## Scoped refinement pass — 2026-12-15 (continued)
+
+- **Text Diff Checker:** Added two-sided line counts, line-numbered change rows and a copyable diff report.
+- **Text Tools:** Added character/word/line counts, a separate output pane, natural numeric sorting, optional case-insensitive deduplication, line trimming and blank-line removal.
+
+Focused model tests pass (6 tests); the full app typecheck passes. Playwright flows were added; browser route and responsive review remain pending because this worktree’s first route compile took several minutes and caused navigation timeouts.
+
+## Scoped refinement pass — 2026-12-15 (continued 2)
+
+- **Daily Journal:** Fixed saved-entry initialization so an empty mount cannot overwrite existing entries; date defaults use the local calendar. Added local save/error status, entry counts and JSON export.
+- **Dice Simulator:** Added a clear total and individual roll tiles, plus recent roll and face-frequency summaries for the selected die.
+
+Focused model tests cover both utilities. Typecheck, targeted browser flows and responsive visual review are pending for this batch.
+
+## Scoped refinement pass — 2026-12-15 (continued 3)
+
+- **Favicon Generator:** Added shape selection shared by PNG output, a browser-tab preview, and scalable SVG export.
+- **File Checksum:** Added compact copyable digest rows, explicit local hashing status and a SHA-256 verification field. File input is bounded to 64 MiB to limit browser memory use.
+
+Four model tests, targeted lint and the full app typecheck pass. Browser verification is pending.
+
+## Scoped refinement pass — 2026-12-15 (continued 4)
+
+- **Batch File Renamer:** Added safe filename-component cleanup and one-click ZIP export using existing `fflate`, with a 64 MiB browser-memory bound.
+- **JSON Schema Validator:** Added nested, bounded validation for common schema keywords and visible warnings when unsupported validation keywords appear.
+
+Five focused model tests pass. Typecheck, targeted lint and browser verification are pending.
+
+## Scoped refinement pass — 2026-12-15 (continued 5)
+
+- **Cron Expression Builder:** Added compact field editors/preset state, validation for numeric lists/ranges/steps, and upcoming local run times with standard restricted day-of-month/day-of-week semantics documented.
+
+Three deterministic cron-model tests pass. Typecheck, targeted lint and browser verification are pending.
+
+## Scoped refinement pass — 2026-12-15 (continued 6)
+
+- **Responsive Design Previewer:** Added arbitrary bounded viewport sizes, local/external URL normalization, unsafe-scheme rejection, and an explicit reload/open action.
+- **Image Metadata Viewer & Stripper:** Added decode/size/pixel limits, surfaced failures and status, a metadata-free preview, aspect ratio, copyable JSON metadata, and released blob URLs.
+
+Five focused helper tests pass and targeted ESLint passes. A Playwright flow was added for custom viewport validation and image upload/export, but browser execution and full-project typechecking remain unverified in this environment.
+
 ## Mathematics
 
 - [x] Fraction calculator — arithmetic, simplification, mixed numbers and decimal conversion.
