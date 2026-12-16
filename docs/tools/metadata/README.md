@@ -78,6 +78,7 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Final Exam Grade Calculator](final-exam-grade-calculator.md) | utility | Study & Teaching | High | cataloged; implementation audit pending |
 | [Word and Character Counter](word-counter.md) | utility | Study & Teaching | High | cataloged; implementation audit pending |
 | [Reading and Speaking Time Estimator](reading-time-estimator.md) | utility | Study & Teaching | High | cataloged; implementation audit pending |
+| [Reading Tracker](reading-tracker.md) | utility | Study & Teaching | High | page progress and deadline-based pace; rendered review pending |
 | [Citation Formatter](citation-formatter.md) | utility | Study & Teaching | High | cataloged; implementation audit pending |
 | [LaTeX Equation Editor](latex-equation-editor.md) | utility | Mathematics | Standard | cataloged; implementation audit pending |
 | [Mathematical Symbol Picker](math-symbol-picker.md) | utility | Mathematics | Standard | cataloged; implementation audit pending |
@@ -92,6 +93,7 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Grade Tracker](grade-tracker.md) | utility | Study & Teaching | High | reviewed |
 | [Mind Map and Concept Map](mind-concept-map.md) | utility | Study & Teaching | High | reviewed |
 | [Academic Planner](academic-planner.md) | utility | Study & Teaching | Medium | implemented |
+| [Priority Matrix](priority-matrix.md) | utility | Study & Teaching | High | quadrant reassignment and responsive task board; rendered review pending |
 | [Notebook](notebook.md) | utility | Study & Teaching | Flagship candidate | reviewed |
 | [Notebook Studio](notebook-studio.md) | utility | Study & Teaching | Flagship candidate | implemented; Chromium runtime and mobile layout verified; Safari/Firefox pending |
 | [Reference Manager](reference-manager.md) | utility | Study & Teaching | Flagship candidate | reviewed |
