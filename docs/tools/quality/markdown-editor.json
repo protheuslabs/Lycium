@@ -11,12 +11,20 @@
       "title": "Render sanitized Markdown and provide a focused mobile editor/preview switch",
       "severity": "high",
       "effort": "s",
-      "affectedDimensions": ["functionality", "usability", "accessibility", "responsiveness"],
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "accessibility",
+        "responsiveness"
+      ],
       "status": "resolved",
-      "evidence": ["apps/lycium-web/e2e/markdown-editor-refinement.spec.ts", "docs/tools/metadata/markdown-editor.md#2026-12-16-scoped-refinement"],
+      "evidence": [
+        "apps/lycium-web/e2e/markdown-editor-refinement.spec.ts",
+        "docs/tools/metadata/markdown-editor.md#2026-12-16-scoped-refinement"
+      ],
       "createdAt": "2026-12-16",
       "updatedAt": "2026-12-16",
-      "resolvedInCommit": null
+      "resolvedInCommit": "618f3c6b"
     }
   ],
   "history": []
