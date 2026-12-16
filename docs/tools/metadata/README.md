@@ -145,7 +145,7 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Password Generator](password-generator.md) | utility | General | Standard | selected character-set guarantees, constraint-aware entropy, and responsive result card; desktop/mobile browser checks passed |
 | [Screen Recorder](screen-recorder.md) | utility | Study & Teaching | Standard | elapsed timer, microphone permission feedback, capture cleanup, and local recording clear; mocked desktop/mobile E2E passed |
 | [QR Code and Card Generator](qr-generator.md) | utility | Study & Teaching | Standard | implementation audited; partial browser review pending |
-| [SQL on CSV and JSON Scratchpad](sql-scratchpad.md) | utility | Data & Analysis | Standard | implementation audited; partial browser review pending |
+| [SQL on CSV and JSON Scratchpad](sql-scratchpad.md) | utility | Data & Analysis | Standard | session query history, stale-result protection, and responsive explorer; local layout reviewed |
 | [Transcription Studio](transcription-studio.md) | studio | Audio | Flagship candidate | implementation audited; partial browser review pending |
 | [Checklist Builder](checklist-builder.md) | utility | Study & Teaching | Standard | partial workflow review |
 | [Time Tracker](time-tracker.md) | utility | Study & Teaching | Standard | partial workflow review |
