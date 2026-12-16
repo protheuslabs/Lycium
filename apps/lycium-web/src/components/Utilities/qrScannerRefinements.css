@@ -1,5 +1,10 @@
 .qr-scanner{display:grid;gap:11px;color:var(--lycium-color-text)}
 .qr-scanner-upload,.qr-scanner-result{display:grid;gap:9px;padding:13px;border:1px solid var(--lycium-color-border);border-radius:10px;background:var(--lycium-color-surface)}
+.qr-scanner-upload{border-style:dashed;transition:border-color .15s ease,background .15s ease}
+.qr-scanner-upload.is-dragging,.qr-scanner-upload:focus-within{border-color:var(--lycium-color-accent);background:var(--lycium-color-surface-raised)}
+.qr-scanner-upload-heading{display:flex;align-items:center;gap:9px}
+.qr-scanner-upload-heading span{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--lycium-color-surface-raised);color:var(--lycium-color-accent)}
+.qr-scanner-upload-heading label{cursor:pointer}
 .qr-scanner-upload label,.qr-scanner-result-header>span{font-size:.82rem;font-weight:700}
 .qr-scanner-upload input{max-width:100%;font-size:.78rem}
 .qr-scanner-upload small,.qr-scanner-upload>span{color:var(--lycium-color-text-muted);font-size:.72rem}

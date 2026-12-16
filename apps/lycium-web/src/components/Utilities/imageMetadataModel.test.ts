@@ -3,7 +3,8 @@ import { aspectRatioLabel, validateImageSelection } from "./imageMetadataModel";
 
 describe("image metadata helpers", () => {
   it("validates file size and image MIME type", () => {
-    expect(() => validateImageSelection("text/plain", 100)).toThrow(/image file/);
+    expect(() => validateImageSelection("text/plain", 100)).toThrow(/JPEG, PNG, or WebP/);
+    expect(() => validateImageSelection("image/gif", 100)).toThrow(/JPEG, PNG, or WebP/);
     expect(() => validateImageSelection("image/png", 21 * 1024 * 1024)).toThrow(/20 MiB/);
     expect(() => validateImageSelection("image/png", 1024)).not.toThrow();
   });

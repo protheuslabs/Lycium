@@ -128,7 +128,7 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Net Present Value Calculator](net-present-value.md) | utility | Business & Finance | Standard | cataloged; implementation audit pending |
 | [Return on Investment Calculator](roi-calculator.md) | utility | Business & Finance | Standard | cataloged; implementation audit pending |
 | [Inflation Calculator](inflation-calculator.md) | utility | Business & Finance | Standard | cataloged; implementation audit pending |
-| [CSV and JSON Converter](csv-json-converter.md) | utility | Data & Analysis | Standard | cataloged; implementation audit pending |
+| [CSV and JSON Converter](csv-json-converter.md) | utility | Data & Analysis | Standard | format-aware import, reversible conversion, and responsive preview; local browser reviewed |
 | [Random Dataset Generator](random-dataset-generator.md) | utility | Data & Analysis | Standard | cataloged; implementation audit pending |
 | [Correlation and Regression Calculator](correlation-regression.md) | utility | Data & Analysis | Standard | cataloged; implementation audit pending |
 | [Hypothesis Testing Calculator](hypothesis-testing.md) | utility | Mathematics | Standard | implementation audited; partial browser review pending |
@@ -142,8 +142,10 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Color Palette and Contrast Studio](color-contrast-studio.md) | utility | Study & Teaching | Standard | implementation audited; partial browser review pending |
 | [Image Crop and Redactor](image-redactor.md) | utility | Study & Teaching | Standard | implementation audited; partial browser review pending |
 | [PDF Merger and Splitter](pdf-organizer.md) | utility | Study & Teaching | Standard | implementation audited; partial browser review pending |
+| [Password Generator](password-generator.md) | utility | General | Standard | selected character-set guarantees, constraint-aware entropy, and responsive result card; desktop/mobile browser checks passed |
+| [Screen Recorder](screen-recorder.md) | utility | Study & Teaching | Standard | elapsed timer, microphone permission feedback, capture cleanup, and local recording clear; mocked desktop/mobile E2E passed |
 | [QR Code and Card Generator](qr-generator.md) | utility | Study & Teaching | Standard | implementation audited; partial browser review pending |
-| [SQL on CSV and JSON Scratchpad](sql-scratchpad.md) | utility | Data & Analysis | Standard | implementation audited; partial browser review pending |
+| [SQL on CSV and JSON Scratchpad](sql-scratchpad.md) | utility | Data & Analysis | Standard | session query history, stale-result protection, and responsive explorer; local layout reviewed |
 | [Transcription Studio](transcription-studio.md) | studio | Audio | Flagship candidate | implementation audited; partial browser review pending |
 | [Checklist Builder](checklist-builder.md) | utility | Study & Teaching | Standard | partial workflow review |
 | [Time Tracker](time-tracker.md) | utility | Study & Teaching | Standard | partial workflow review |
@@ -153,16 +155,32 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Memory Palace Builder](memory-palace.md) | utility | Study & Teaching | Standard | Explicit answer reveal and session recall ratings with responsive station cards; browser review pending |
 | [Personal Wiki](personal-wiki.md) | utility | Study & Teaching | Standard | Body search, all-page Markdown export, and responsive editor/sidebar; browser review pending |
 | [Idea Incubator](idea-incubator.md) | utility | Study & Teaching | Standard | Stage filters and counts with impact/effort ranking; browser review pending |
-| [API Studio](api-studio.md) | utility | General | Standard | Cancellable HTTP requests, response headers, and copyable body; browser review pending |
+| [API Studio](api-studio.md) | utility | General | Standard | HEAD/PATCH requests and compact response views; local browser reviewed |
 | [JSON Schema Validator](json-schema.md) | utility | General | Standard | JSON formatting controls and responsive schema/data editors; browser review pending |
-| [Form Builder](form-builder.md) | utility | General | Standard | Required-field configuration and responsive live form preview; browser review pending |
-| [Subtitle Editor](subtitle-editor.md) | utility | General | Standard | Validated chronological SRT cue editing and responsive layout; browser review pending |
+| [Form Builder](form-builder.md) | utility | General | Standard | editable and reorderable fields, live validation, and JSON export; local browser reviewed |
+| [Subtitle Editor](subtitle-editor.md) | utility | General | Standard | validated SRT import, chronological cue editing, and responsive cue list; desktop/mobile browser checks passed |
+| [Teleprompter](teleprompter.md) | utility | Study & Teaching | Standard | Space/arrow shortcuts, responsive stage and center reading guide; desktop/mobile browser checks passed |
 | [Barcode Generator](barcode-generator.md) | utility | General | Standard | Code 39 SVG/PNG export with responsive preview; browser review pending |
-| [QR Code Scanner](qr-scanner.md) | utility | General | Standard | Bounded local image scanning, result export, and responsive controls; browser review pending |
-| [File Checksum Calculator](file-checksum.md) | utility | General | Standard | Downloadable digest manifest and responsive hash comparison; browser review pending |
-| [Image Metadata Viewer & Stripper](image-metadata.md) | utility | General | Standard | Metadata-free PNG/JPEG/WebP export and responsive preview; browser review pending |
-| [JSON Studio](json-studio.md) | utility | General | Standard | Local JSON file import and responsive structure inspection; browser review pending |
-| [Markdown Editor](markdown-editor.md) | utility | Study & Teaching | Standard | Selection-aware Markdown toolbar and responsive source/preview; browser review pending |
+| [Image to PDF](image-to-pdf.md) | utility | General | Standard | reorder and preview image pages |
+| [File Converter](file-converter.md) | utility | General | Standard | explicit conversion and quality controls |
+| [OCR Scanner](ocr-scanner.md) | utility | General | Standard | editable text export and responsive preview |
+| [Batch File Renamer](batch-renamer.md) | utility | General | Standard | scoped refinement |
+| [Duplicate File Finder](duplicate-file-finder.md) | utility | General | Standard | scoped refinement |
+| [PDF Compressor](pdf-compressor.md) | utility | General | Standard | scoped refinement |
+| [PDF Page Extractor](pdf-extractor.md) | utility | Study & Teaching | Standard | scoped refinement |
+| [Markdown Table Builder](markdown-table.md) | utility | General | Standard | scoped refinement |
+| [Cron Builder](cron-builder.md) | utility | General | Standard | scoped refinement |
+| [Text Tools](text-tools.md) | utility | General | Standard | scoped refinement |
+| [Developer Encoding](dev-encoding.md) | utility | General | Standard | scoped refinement |
+| [Text Diff](text-diff.md) | utility | General | Standard | scoped refinement |
+| [SVG Optimizer](svg-optimizer.md) | utility | General | Standard | scoped refinement |
+| [Screenshot Studio](screenshot-studio.md) | utility | Study & Teaching | Standard | scoped refinement |
+| [PDF to Image](pdf-to-image.md) | utility | General | Standard | selectable page ranges and resolution; responsive PNG previews |
+| [QR Code Scanner](qr-scanner.md) | utility | General | Standard | drag/drop intake and individual decoded-result actions; local layout reviewed |
+| [File Checksum Calculator](file-checksum.md) | utility | General | Standard | local JSON/sidecar verification, drag/drop file selection, and responsive hash comparison; desktop/mobile browser checks passed |
+| [Image Metadata Viewer & Stripper](image-metadata.md) | utility | General | Standard | local drag/drop import, clear file details, and safe animated-GIF rejection; desktop/mobile browser checks passed |
+| [JSON Studio](json-studio.md) | utility | General | Standard | full-document structure search and readable pointer rows; desktop/mobile browser checks passed |
+| [Markdown Editor](markdown-editor.md) | utility | Study & Teaching | Standard | sanitized rendered preview and mobile pane switch; desktop/mobile browser checks passed |
 | [Job Application Tracker](job-tracker.md) | utility | Business & Finance | Standard | Follow-up dates, stage filters, and CSV export; browser review pending |
 | [Text Expander](text-expander.md) | utility | Study & Teaching | Standard | Collision-safe shortcuts and JSON snippet export; browser review pending |
 | [Decision Matrix](decision-matrix.md) | utility | Study & Teaching | Standard | partial workflow review |
@@ -185,6 +203,16 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Routine Builder](routine-builder.md) | utility | Study & Teaching | Standard | Reorderable timed routine and completion progress; browser review pending |
 | [Sleep Cycle Planner](sleep-planner.md) | utility | General | Standard | Configurable cycle assumption and estimate-focused presentation; browser review pending |
 | [Screen Time Journal](screen-time-journal.md) | utility | Study & Teaching | Standard | Local-calendar range filters, category summaries, and safe CSV export; browser review pending |
+| [Terminal Trainer](terminal-trainer.md) | utility | Engineering | Standard | scoped refinement; partial browser verification |
+| [Pricing Simulator](pricing-simulator.md) | utility | Business & Finance | Standard | scoped refinement; partial browser verification |
+| [Responsive Design Previewer](responsive-preview.md) | utility | General | Standard | scoped refinement; partial browser verification |
+| [Signature Maker](signature-maker.md) | utility | General | Standard | scoped refinement; partial browser verification |
+| [Business Model Canvas](business-model-canvas.md) | utility | Business & Finance | Standard | scoped refinement; partial browser verification |
+| [Aspect Ratio & CSS Shadow Studio](design-helpers.md) | utility | General | Standard | scoped refinement; partial browser verification |
+| [KPI Dashboard Builder](kpi-dashboard.md) | utility | Business & Finance | Standard | scoped refinement; partial browser verification |
+| [Scenario Planner](scenario-planner.md) | utility | Business & Finance | Standard | scoped refinement; partial browser verification |
+| [Proposal Builder](proposal-builder.md) | utility | Business & Finance | Standard | scoped refinement; partial browser verification |
+| [SOP Builder](sop-builder.md) | utility | Business & Finance | Standard | scoped refinement; partial browser verification |
 
 ## Reference research notes
 

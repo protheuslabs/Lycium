@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "design-helpers",
+  "tier": "simple-utility",
+  "referenceDoc": "docs/tools/metadata/design-helpers.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [
+    {
+      "id": "compact-pass-20261216",
+      "title": "Adds ratio presets and shadow color, spread and offset controls with matching CSS output.",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "responsiveness"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/design-helpers.md#2026-12-16-compact-utility-refinement"
+      ],
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "resolvedInCommit": null
+    }
+  ],
+  "history": []
+}

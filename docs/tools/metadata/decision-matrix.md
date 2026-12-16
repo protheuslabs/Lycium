@@ -30,3 +30,9 @@ Explain missing ratings and evaluate export for group decision workflows. No com
 ### Quality dimensions and limits
 
 Functionality, reliability, and usability. Matrix entries remain transient component state; this pass adds no network request. Export and mobile wide-table workflows still need review. No competitive parity assigned.
+
+## 2026-12-16 compact workflow follow-up
+
+Added CSV export of criteria, weighted scores and rankings, with spreadsheet formula escaping.
+
+TypeScript and targeted tests checked. Picker grouping and checklist filtering were verified in the local browser; other browser interactions remain pending.

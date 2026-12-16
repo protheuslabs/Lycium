@@ -1,84 +1,62 @@
 "use client";
 
-import React, { useState } from "react";
+import { useEffect, useState } from "react";
+import { Download, FileImage } from "lucide-react";
+
+type ImageFormat = "image/png" | "image/jpeg" | "image/webp";
+const extensions: Record<ImageFormat, string> = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" };
 
 export function FileConverterUtility() {
-  const [targetFormat, setTargetFormat] = useState<"image/png" | "image/jpeg" | "image/webp">("image/png");
-  const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
-  const [outName, setOutName] = useState("converted.png");
-  const [error, setError] = useState<string | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [format, setFormat] = useState<ImageFormat>("image/png");
+  const [quality, setQuality] = useState(0.92);
+  const [output, setOutput] = useState<{ url: string; name: string; size: number } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  useEffect(() => () => { if (output) URL.revokeObjectURL(output.url); }, [output]);
 
-  const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+  const convert = async () => {
     if (!file) return;
-    setError(null);
-    setDownloadUrl(null);
-
-    const img = new Image();
-    const url = URL.createObjectURL(file);
-    img.onload = () => {
+    setBusy(true); setError(""); setOutput(null);
+    let bitmap: ImageBitmap | undefined;
+    try {
+      bitmap = await createImageBitmap(file);
+      if (bitmap.width * bitmap.height > 32_000_000) throw new Error("Image exceeds the 32 megapixel conversion limit.");
       const canvas = document.createElement("canvas");
-      canvas.width = img.width;
-      canvas.height = img.height;
+      canvas.width = bitmap.width; canvas.height = bitmap.height;
       const ctx = canvas.getContext("2d");
-      if (!ctx) {
-        setError("Canvas unavailable.");
-        return;
-      }
-      if (targetFormat === "image/jpeg") {
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-      }
-      ctx.drawImage(img, 0, 0);
-      canvas.toBlob(
-        (blob) => {
-          if (!blob) {
-            setError("Conversion failed.");
-            return;
-          }
-          const ext = targetFormat.split("/")[1];
-          const base = file.name.replace(/\.[^.]+$/, "");
-          setOutName(`${base}.${ext}`);
-          setDownloadUrl(URL.createObjectURL(blob));
-        },
-        targetFormat,
-        0.92
-      );
-      URL.revokeObjectURL(url);
-    };
-    img.onerror = () => {
-      setError("Could not load image file.");
-      URL.revokeObjectURL(url);
-    };
-    img.src = url;
+      if (!ctx) throw new Error("Canvas is unavailable.");
+      if (format === "image/jpeg") { ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+      ctx.drawImage(bitmap, 0, 0);
+      const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Conversion failed.")), format, quality));
+      if (blob.type !== format) throw new Error("This browser cannot encode the selected format.");
+      setOutput({ url: URL.createObjectURL(blob), name: `${file.name.replace(/\.[^.]+$/, "")}.${extensions[format]}`, size: blob.size });
+      canvas.width = 0; canvas.height = 0;
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not convert this image."); }
+    finally { bitmap?.close(); setBusy(false); }
   };
 
-  return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-4 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-        <select
-          value={targetFormat}
-          onChange={(e) => setTargetFormat(e.target.value as typeof targetFormat)}
-          className="rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
-        >
-          <option value="image/png">Convert to PNG</option>
-          <option value="image/jpeg">Convert to JPEG</option>
-          <option value="image/webp">Convert to WebP</option>
+  return <div className="grid gap-4">
+    <label className="grid cursor-pointer gap-2 rounded-xl border border-dashed p-4">
+      <span className="flex items-center gap-2 font-medium"><FileImage size={18}/> Select an image</span>
+      <small>Local conversion · up to 32 megapixels</small>
+      <input type="file" accept="image/*" disabled={busy} onChange={(event) => { const next = event.target.files?.[0]; if (next) { setFile(next); setOutput(null); setError(""); } event.currentTarget.value = ""; }}/>
+      {file && <span className="truncate text-sm">{file.name}</span>}
+    </label>
+    <div className="grid gap-3 sm:grid-cols-2">
+      <label className="grid gap-1 text-sm">Output format
+        <select value={format} disabled={busy} onChange={(event) => { setFormat(event.target.value as ImageFormat); setOutput(null); }} className="rounded-lg border bg-transparent p-2">
+          <option value="image/png">PNG</option><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option>
         </select>
-        <input type="file" accept="image/*" onChange={handleFile} className="text-sm" />
-      </div>
-
-      {error && <p className="text-sm text-rose-500">{error}</p>}
-
-      {downloadUrl && (
-        <a
-          href={downloadUrl}
-          download={outName}
-          className="inline-block rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
-        >
-          Download {outName}
-        </a>
-      )}
+      </label>
+      {format !== "image/png" && <label className="grid gap-1 text-sm">Quality: {Math.round(quality * 100)}%
+        <input type="range" min=".1" max="1" step=".05" value={quality} disabled={busy} onChange={(event) => { setQuality(Number(event.target.value)); setOutput(null); }}/>
+      </label>}
     </div>
-  );
+    <div className="flex flex-wrap items-center gap-3">
+      <button type="button" disabled={!file || busy} onClick={() => void convert()} className="rounded-lg bg-indigo-600 px-4 py-2 text-sm text-white disabled:opacity-50">{busy ? "Converting…" : "Convert image"}</button>
+      {output && <a href={output.url} download={output.name} className="inline-flex items-center gap-1 text-sm"><Download size={16}/> Download ({(output.size / 1024).toFixed(1)} KB)</a>}
+    </div>
+    {error && <p role="alert" className="text-sm text-rose-500">{error}</p>}
+  </div>;
 }

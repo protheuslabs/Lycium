@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "pricing-simulator",
+  "tier": "simple-utility",
+  "referenceDoc": "docs/tools/metadata/pricing-simulator.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [
+    {
+      "id": "compact-pass-20261216",
+      "title": "Adds responsive projection cards, retained-customer estimates and explicit zero-churn handling. Lifetime gross profit uses unit margin divided by churn.",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "responsiveness"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/pricing-simulator.md#2026-12-16-compact-utility-refinement"
+      ],
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "resolvedInCommit": null
+    }
+  ],
+  "history": []
+}

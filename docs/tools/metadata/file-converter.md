@@ -1,0 +1,18 @@
+---
+tool: file-converter
+name: "File Converter"
+classification: utility
+subject: "General"
+route: /utilities/file-converter
+priority: standard
+review_status: reviewed
+last_substantive_review: 2026-12-16
+---
+
+# File Converter
+
+## 2026-12-16 scoped refinement
+
+- Convert explicitly after selecting a format, with JPEG/WebP quality controls, encoding support checks and a 32 megapixel bound.
+- Added a responsive settings and download surface with output size. Conversion remains local; object URLs and bitmaps are released.
+- TypeScript and targeted ESLint checked; browser encoding remains unverified.

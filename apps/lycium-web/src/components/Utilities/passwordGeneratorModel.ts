@@ -8,6 +8,7 @@ export type PasswordOptions = {
   numbers: boolean;
   symbols: boolean;
   excludeAmbiguous: boolean;
+  requireEachSet: boolean;
   separator: "-" | "_" | "." | " ";
   capitalize: boolean;
 };
@@ -20,6 +21,7 @@ export const DEFAULT_PASSWORD_OPTIONS: PasswordOptions = {
   numbers: true,
   symbols: true,
   excludeAmbiguous: false,
+  requireEachSet: true,
   separator: "-",
   capitalize: true,
 };
@@ -92,7 +94,20 @@ export function generateSecret(opts: PasswordOptions): string {
   const pool = buildCharacterPool(opts);
   if (!pool) throw new Error("Select at least one character set.");
   const len = Math.max(4, Math.min(128, Math.floor(opts.length)));
-  return Array.from({ length: len }, () => pool[secureRandomInt(pool.length)]).join("");
+  if (!opts.requireEachSet) {
+    return Array.from({ length: len }, () => pool[secureRandomInt(pool.length)]).join("");
+  }
+  const groups = [
+    opts.uppercase ? UPPER : "",
+    opts.lowercase ? LOWER : "",
+    opts.numbers ? DIGITS : "",
+    opts.symbols ? SYMBOLS : "",
+  ].map(group => opts.excludeAmbiguous ? [...group].filter(char => !AMBIGUOUS.has(char)).join("") : group).filter(Boolean);
+  if (len < groups.length) throw new Error("Password length must be at least the number of selected character sets.");
+  for (;;) {
+    const generated = Array.from({ length: len }, () => pool[secureRandomInt(pool.length)]!).join("");
+    if (groups.every(group => [...generated].some(char => group.includes(char)))) return generated;
+  }
 }
 
 export function generateSecretBatch(opts: PasswordOptions, count: number): string[] {
@@ -112,7 +127,27 @@ export function estimateEntropyBits(opts: PasswordOptions): number {
   const pool = buildCharacterPool(opts);
   if (!pool) return 0;
   const len = Math.max(4, Math.min(128, Math.floor(opts.length)));
-  return Math.round(len * Math.log2(pool.length));
+  const unconstrained = len * Math.log2(pool.length);
+  if (!opts.requireEachSet) return Math.round(unconstrained);
+  const groups = [
+    opts.uppercase ? UPPER : "",
+    opts.lowercase ? LOWER : "",
+    opts.numbers ? DIGITS : "",
+    opts.symbols ? SYMBOLS : "",
+  ].map(group => opts.excludeAmbiguous ? [...group].filter(char => !AMBIGUOUS.has(char)).join("") : group).filter(Boolean);
+  const validProbability = Array.from({ length: 1 << groups.length }, (_, mask) => {
+    let avoidedCharacters = 0;
+    let subsetSize = 0;
+    groups.forEach((group, index) => {
+      if (mask & (1 << index)) {
+        avoidedCharacters += group.length;
+        subsetSize += 1;
+      }
+    });
+    const probability = ((pool.length - avoidedCharacters) / pool.length) ** len;
+    return subsetSize % 2 === 0 ? probability : -probability;
+  }).reduce((sum, value) => sum + value, 0);
+  return Math.round(unconstrained + Math.log2(validProbability));
 }
 
 export function strengthLabel(bits: number): { label: string; color: string; segments: number } {

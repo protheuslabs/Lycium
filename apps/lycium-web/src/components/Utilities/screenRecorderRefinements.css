@@ -1,0 +1,61 @@
+.screen-recorder-live-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: fit-content;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid color-mix(in srgb, #ef4444 40%, var(--lycium-color-border));
+  border-radius: 999px;
+  background: color-mix(in srgb, #ef4444 8%, var(--lycium-color-surface));
+  color: var(--lycium-color-text);
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.screen-recorder-live-status time {
+  font-variant-numeric: tabular-nums;
+  font-family: var(--lycium-font-mono, monospace);
+}
+
+.screen-recorder-live-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 0 3px rgb(239 68 68 / 16%);
+  animation: screen-recorder-pulse 1.25s ease-in-out infinite;
+}
+
+.screen-recorder-preview {
+  display: grid;
+  gap: 0.7rem;
+  min-width: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--lycium-color-border);
+  border-radius: 0.8rem;
+  background: var(--lycium-color-surface);
+}
+
+.screen-recorder-preview video {
+  display: block;
+  width: 100%;
+  max-height: 65vh;
+  aspect-ratio: 16 / 9;
+  border-radius: 0.55rem;
+  background: #000;
+}
+
+.screen-recorder-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  text-decoration: none;
+}
+
+@keyframes screen-recorder-pulse {
+  50% { opacity: 0.5; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen-recorder-live-dot { animation: none; }
+}

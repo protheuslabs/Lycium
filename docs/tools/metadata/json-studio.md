@@ -5,8 +5,8 @@ classification: utility
 subject: "General"
 route: /utilities/json-studio
 priority: standard
-review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-15
+review_status: reviewed
+last_substantive_review: 2026-12-16
 ---
 
 # JSON Studio
@@ -19,4 +19,10 @@ Format, minify, inspect, search, and export JSON locally in the browser.
 
 Added bounded local `.json` file import (5 MB maximum), loading text into the editor even when invalid so the inline parser can guide corrections. Refined editor/inspector sizing and toolbar presentation for responsive use. Existing JSON Pointer inspection and clipboard behavior remain in place.
 
-Verification: targeted ESLint and `git diff --check` passed. No tests or rendered browser review were run.
+Verification at that checkpoint: targeted ESLint and `git diff --check` passed. No tests or rendered browser review were run.
+
+## 2026-12-16 scoped refinement
+
+- Structure search now traverses the entire parsed document and limits returned matches to 300, so values beyond the initial preview remain discoverable. The root pointer is the empty JSON Pointer, distinct from an empty property name (`/`).
+- Reworked inspector rows to show key, type, value preview, and path on separate readable lines. Editor and search controls wait for hydration before accepting input.
+- Verification: model tests (3), TypeScript, targeted ESLint, and desktop/mobile Chromium E2E (4) passed, including a match beyond 300 entries and escaped pointer search.

@@ -1,11 +1,11 @@
 import { linearRegression, parseDatasetCsv } from "../Tools/graphDataset";
 
-const MAX_TEXT_BYTES = 1_000_000;
+export const MAX_CONVERSION_BYTES = 1_000_000;
 const MAX_ROWS = 2_000;
 const MAX_COLUMNS = 100;
 
 function checkTextSize(text: string) {
-  if (new TextEncoder().encode(text).length > MAX_TEXT_BYTES) throw new Error("Keep conversion input under 1 MB.");
+  if (new TextEncoder().encode(text).length > MAX_CONVERSION_BYTES) throw new Error("Keep conversion input under 1 MB.");
 }
 
 export function calculateRoi(initialCost: number, finalValue: number) {

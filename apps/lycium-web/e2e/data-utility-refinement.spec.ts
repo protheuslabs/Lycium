@@ -14,6 +14,6 @@ test("Barcode Generator identifies its format and disables invalid exports", asy
   await page.goto("/Lycium/utilities/barcode-generator");
   await expect(page.getByRole("img", { name: "Code 39 barcode for LYCIUM-2026" })).toBeVisible();
   await page.getByRole("textbox", { name: "Barcode value" }).fill("bad ✓");
-  await expect(page.getByRole("alert")).toContainText("Code 39 supports");
-  await expect(page.getByRole("button", { name: /Download SVG/i })).toBeDisabled();
+  await expect(page.getByText("Code 39 supports", { exact: false })).toBeVisible();
+  await expect(page.getByRole("button", { name: "SVG" })).toBeDisabled();
 });

@@ -35,3 +35,9 @@ Assess whether a distribution or session history helps classroom probability com
 ### Quality dimensions and limits
 
 Functionality, accessibility, and usability. Rolls are generated in the current browser and not saved or sent by this tool. Distribution history and accessibility beyond the tested controls remain unverified. No competitive parity assigned.
+
+## 2026-12-16 compact utility refinement
+
+Adds the exact probability of reaching the target for the selected dice and modifier, calculated from the discrete distribution.
+
+Verification covers targeted automated checks and TypeScript. Terminal filesystem operations and pricing zero-churn behavior were checked in the local browser. Other visual interactions remain unverified.

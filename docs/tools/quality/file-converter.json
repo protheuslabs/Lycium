@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "file-converter",
+  "tier": "standard-utility",
+  "referenceDoc": "docs/tools/metadata/file-converter.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [
+    {
+      "id": "explicit-image-conversion",
+      "title": "Make image format changes actionable and report output",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "responsiveness"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/file-converter.md#2026-12-16-scoped-refinement"
+      ],
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "resolvedInCommit": "cf4c7d7b"
+    }
+  ],
+  "history": []
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import DOMPurify from "dompurify";
 import katex from "katex";
 import { Marked } from "marked";
@@ -83,6 +83,8 @@ function sanitizedMarkdown(source: string, attachments?: Record<string, Notebook
 }
 
 export function NotebookMarkdownPreview({ source, attachments, className = "" }: Props) {
-  const html = useMemo(() => sanitizedMarkdown(source, attachments), [source, attachments]);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
+  const html = useMemo(() => mounted ? sanitizedMarkdown(source, attachments) : "", [mounted, source, attachments]);
   return <div className={`notebook-markdown-preview ${className}`} dangerouslySetInnerHTML={{ __html: html }} />;
 }

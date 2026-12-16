@@ -37,3 +37,9 @@ Lets data-science, CS, and business students run analytical SQL (`SELECT`, `GROU
 
 - Targeted Chromium browser test against the built static export: CSV import and grouped query results passed.
 - DuckDB worker/WASM and query execution loaded successfully under the `/Lycium` base path. First startup uses DuckDB's existing public CDN bundle selection.
+
+## 2026-12-16 scoped refinement
+
+- Clear stale results when a query or import begins or fails. Keep a bounded, in-memory history of the last 20 attempted queries for editing and rerunning, and show the SQL associated with the current result.
+- Stack the explorer above the editor in narrow containers so the query surface remains usable in compact layouts.
+- TypeScript and targeted ESLint passed. The local workspace layout was inspected; no new automated tests were run. DuckDB startup remains dependent on its existing WASM delivery path.

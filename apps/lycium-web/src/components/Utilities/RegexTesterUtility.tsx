@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Copy } from "lucide-react";
-import { evaluateRegex, REGEX_PRESETS, type RegexFlag } from "./regexUtilityModel";
+import { REGEX_PRESETS, type RegexAnalysis, type RegexFlag } from "./regexUtilityModel";
 import "./studentUtilities.css";
 import "./dataTransformUtilities.css";
 
@@ -20,14 +20,38 @@ export function RegexTesterUtility() {
   const [sampleText, setSampleText] = useState(REGEX_PRESETS[0]!.sample);
   const [copiedMatch, setCopiedMatch] = useState(false);
 
-  const analysis = useMemo(() => evaluateRegex(pattern, flags, sampleText), [pattern, flags, sampleText]);
+  const [result, setResult] = useState<{ pattern: string; flags: string; text: string; analysis: RegexAnalysis } | null>(null);
+  const flagKey = flags.join("");
+  const analysis = result && result.pattern === pattern && result.flags === flagKey && result.text === sampleText ? result.analysis : null;
+  useEffect(() => {
+    let worker: Worker | undefined;
+    let deadline: number | undefined;
+    const finish = (value: RegexAnalysis) => {
+      window.clearTimeout(deadline);
+      worker?.terminate();
+      setResult({ pattern, flags: flagKey, text: sampleText, analysis: value });
+    };
+    const start = window.setTimeout(() => {
+      if (sampleText.length > 100_000 || pattern.length > 10_000) {
+        finish({ valid: false, error: "Keep test text under 100,000 characters and patterns under 10,000.", tokens: [] }); return;
+      }
+      try {
+        worker = new Worker(new URL("./regexEvaluation.worker.ts", import.meta.url));
+        worker.onmessage = (event: MessageEvent<RegexAnalysis>) => finish(event.data);
+        worker.onerror = () => finish({ valid: false, error: "Regex evaluation could not start.", tokens: [] });
+        deadline = window.setTimeout(() => finish({ valid: false, error: "Pattern evaluation timed out. Simplify the expression or shorten the test text.", tokens: [] }), 1000);
+        worker.postMessage({ pattern, flags, text: sampleText });
+      } catch { finish({ valid: false, error: "Regex evaluation is unavailable in this browser.", tokens: [] }); }
+    }, 150);
+    return () => { window.clearTimeout(start); window.clearTimeout(deadline); worker?.terminate(); };
+  }, [pattern, flags, flagKey, sampleText]);
 
   const toggleFlag = (flag: RegexFlag) => {
     setFlags(current => (current.includes(flag) ? current.filter(item => item !== flag) : [...current, flag]));
   };
 
   const copyMatches = async () => {
-    if (!analysis.valid) return;
+    if (!analysis?.valid) return;
     try { await navigator.clipboard.writeText(analysis.matches.map(match => match.text).join("\n")); setCopiedMatch(true); window.setTimeout(() => setCopiedMatch(false), 1200); }
     catch { setCopiedMatch(false); }
   };
@@ -70,7 +94,7 @@ export function RegexTesterUtility() {
         <textarea aria-label="Regex test text" rows={4} value={sampleText} onChange={e => setSampleText(e.target.value)} />
       </label>
 
-      {!analysis.valid ? (
+      {!analysis ? <p role="status">Evaluating expression…</p> : !analysis.valid ? (
         <p role="alert">{analysis.error}</p>
       ) : (
         <>
@@ -108,7 +132,7 @@ export function RegexTesterUtility() {
         </>
       )}
 
-      {analysis.tokens.length > 0 && (
+      {analysis && analysis.tokens.length > 0 && (
         <div className="utility-list-card">
           <strong style={{ fontSize: ".8rem" }}>Plain-English breakdown</strong>
           {analysis.tokens.map((item, idx) => (
