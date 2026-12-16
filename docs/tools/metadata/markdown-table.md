@@ -1,6 +1,6 @@
 ---
 tool: markdown-table
-name: "Markdown Table Builder"
+name: "Markdown Table Generator"
 classification: utility
 subject: "General"
 route: /utilities/markdown-table

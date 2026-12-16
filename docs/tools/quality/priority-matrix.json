@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "priority-matrix",
+  "tier": "standard-utility",
+  "referenceDoc": "docs/tools/metadata/priority-matrix.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [
+    {
+      "id": "scoped-refinement-20261216",
+      "title": "Added completed-task filtering and reversible clearing of completed tasks.",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "responsiveness"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/priority-matrix.md#2026-12-16-scoped-refinement"
+      ],
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "resolvedInCommit": null
+    }
+  ],
+  "history": []
+}

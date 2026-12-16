@@ -2,7 +2,7 @@
 tool: screenshot-studio
 name: "Screenshot Studio"
 classification: utility
-subject: "General"
+subject: "Study & Teaching"
 route: /utilities/screenshot-studio
 priority: standard
 review_status: reviewed

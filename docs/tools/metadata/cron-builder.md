@@ -1,6 +1,6 @@
 ---
 tool: cron-builder
-name: "Cron Builder"
+name: "Cron Expression Builder"
 classification: utility
 subject: "General"
 route: /utilities/cron-builder

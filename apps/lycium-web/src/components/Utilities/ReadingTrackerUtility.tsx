@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BookOpen, Plus, Trash2 } from "lucide-react";
+import { BookOpen, Pencil, Plus, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
 
 type BookProgress = { id: string; title: string; currentPage: number; totalPages: number; targetDate?: string };
@@ -25,6 +25,7 @@ export function ReadingTrackerUtility() {
   const [title, setTitle] = useState("");
   const [totalPages, setTotalPages] = useState("250");
   const [targetDate, setTargetDate] = useState("");
+  const [editing, setEditing] = useState<string | null>(null);
 
   useEffect(() => {
     try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) setBooks(JSON.parse(raw) as BookProgress[]); } catch { /* Optional */ }
@@ -80,10 +81,17 @@ export function ReadingTrackerUtility() {
                     </span>
                   </label>
                   {b.targetDate && <p className="reading-tracker-pace">{b.currentPage >= b.totalPages ? "Finished" : pace === null ? `Target date passed · ${b.totalPages - b.currentPage} pages left` : `${pace} pages/day to finish by ${finishDate}`}</p>}
+                  <button type="button" className="utility-chip" aria-label={`Edit ${b.title}`} aria-expanded={editing === b.id} onClick={() => setEditing(editing === b.id ? null : b.id)}><Pencil size={12}/></button>
                   <button type="button" className="utility-chip" aria-label={`Remove ${b.title}`} onClick={() => setBooks((curr) => curr.filter((i) => i.id !== b.id))}>
                     <Trash2 size={12} />
                   </button>
                 </div>
+                {editing === b.id && <div className="reading-tracker-form">
+                  <label>Title<input value={b.title} onChange={e => { const title = e.target.value; setBooks(items => items.map(item => item.id === b.id ? { ...item, title } : item)); }}/></label>
+                  <label>Total pages<input type="number" min={1} value={b.totalPages} onChange={e => { const totalPages = Math.max(1, Math.floor(Number(e.target.value) || 1)); setBooks(items => items.map(item => item.id === b.id ? { ...item, totalPages, currentPage: Math.min(item.currentPage, totalPages) } : item)); }}/></label>
+                  <label>Target date<input type="date" value={b.targetDate ?? ""} onChange={e => { const targetDate = e.target.value; setBooks(items => items.map(item => item.id === b.id ? { ...item, targetDate } : item)); }}/></label>
+                  <button type="button" className="utility-chip" onClick={() => setEditing(null)}>Done</button>
+                </div>}
               </article>
             );
           })}

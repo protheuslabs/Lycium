@@ -167,14 +167,14 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Batch File Renamer](batch-renamer.md) | utility | General | Standard | scoped refinement |
 | [Duplicate File Finder](duplicate-file-finder.md) | utility | General | Standard | scoped refinement |
 | [PDF Compressor](pdf-compressor.md) | utility | General | Standard | scoped refinement |
-| [PDF Page Extractor](pdf-extractor.md) | utility | General | Standard | scoped refinement |
+| [PDF Page Extractor](pdf-extractor.md) | utility | Study & Teaching | Standard | scoped refinement |
 | [Markdown Table Builder](markdown-table.md) | utility | General | Standard | scoped refinement |
 | [Cron Builder](cron-builder.md) | utility | General | Standard | scoped refinement |
 | [Text Tools](text-tools.md) | utility | General | Standard | scoped refinement |
 | [Developer Encoding](dev-encoding.md) | utility | General | Standard | scoped refinement |
 | [Text Diff](text-diff.md) | utility | General | Standard | scoped refinement |
 | [SVG Optimizer](svg-optimizer.md) | utility | General | Standard | scoped refinement |
-| [Screenshot Studio](screenshot-studio.md) | utility | General | Standard | scoped refinement |
+| [Screenshot Studio](screenshot-studio.md) | utility | Study & Teaching | Standard | scoped refinement |
 | [PDF to Image](pdf-to-image.md) | utility | General | Standard | selectable page ranges and resolution; responsive PNG previews |
 | [QR Code Scanner](qr-scanner.md) | utility | General | Standard | drag/drop intake and individual decoded-result actions; local layout reviewed |
 | [File Checksum Calculator](file-checksum.md) | utility | General | Standard | local JSON/sidecar verification, drag/drop file selection, and responsive hash comparison; desktop/mobile browser checks passed |

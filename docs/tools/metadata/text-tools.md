@@ -1,6 +1,6 @@
 ---
 tool: text-tools
-name: "Text Tools"
+name: "Text Case, Sort & Deduplicator"
 classification: utility
 subject: "General"
 route: /utilities/text-tools

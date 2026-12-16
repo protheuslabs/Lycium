@@ -1,6 +1,6 @@
 ---
 tool: dev-encoding
-name: "Developer Encoding"
+name: "UUID, Base64 & Timestamp Suite"
 classification: utility
 subject: "General"
 route: /utilities/dev-encoding

@@ -2,7 +2,7 @@
 tool: pdf-extractor
 name: "PDF Page Extractor"
 classification: utility
-subject: "General"
+subject: "Study & Teaching"
 route: /utilities/pdf-extractor
 priority: standard
 review_status: reviewed
