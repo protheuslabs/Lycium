@@ -11,12 +11,19 @@
       "title": "Reopen SRT files and make cue editing clear on narrow screens",
       "severity": "medium",
       "effort": "s",
-      "affectedDimensions": ["functionality", "usability", "responsiveness"],
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "responsiveness"
+      ],
       "status": "resolved",
-      "evidence": ["apps/lycium-web/e2e/subtitle-editor-import.spec.ts", "docs/tools/metadata/subtitle-editor.md#2026-12-16-scoped-refinement"],
+      "evidence": [
+        "apps/lycium-web/e2e/subtitle-editor-import.spec.ts",
+        "docs/tools/metadata/subtitle-editor.md#2026-12-16-scoped-refinement"
+      ],
       "createdAt": "2026-12-16",
       "updatedAt": "2026-12-16",
-      "resolvedInCommit": null
+      "resolvedInCommit": "c287765c"
     }
   ],
   "history": []
