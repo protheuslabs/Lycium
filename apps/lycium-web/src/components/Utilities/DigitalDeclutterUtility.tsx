@@ -1,6 +1,9 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { Trash2 } from "lucide-react";
+import "./studentUtilities.css";
+import "./digitalDeclutterRefinements.css";
 
 interface DeclutterTask {
   id: string;
@@ -23,26 +26,30 @@ export function DigitalDeclutterUtility() {
   const [tasks, setTasks] = useState<DeclutterTask[]>(DEFAULT_TASKS);
   const [area, setArea] = useState("");
   const [task, setTask] = useState("");
+  const [areaFilter, setAreaFilter] = useState("All");
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) setTasks(parsed);
+        if (Array.isArray(parsed)) setTasks(parsed);
       }
     } catch {
       // ignore
     }
+    setHydrated(true);
   }, []);
 
   useEffect(() => {
+    if (!hydrated) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
     } catch {
       // ignore
     }
-  }, [tasks]);
+  }, [tasks, hydrated]);
 
   const addTask = (e: React.FormEvent) => {
     e.preventDefault();
@@ -54,70 +61,56 @@ export function DigitalDeclutterUtility() {
 
   const completed = tasks.filter((t) => t.done).length;
   const pct = tasks.length > 0 ? Math.round((completed / tasks.length) * 100) : 0;
+  const areas = ["All", ...Array.from(new Set(tasks.map((item) => item.area)))];
+  const visibleTasks = areaFilter === "All" ? tasks : tasks.filter((item) => item.area === areaFilter);
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-        <div className="mb-2 flex items-center justify-between text-sm">
-          <span className="font-medium text-slate-700 dark:text-slate-300">Declutter Progress</span>
-          <span className="font-semibold text-indigo-600 dark:text-indigo-400">
-            {completed} / {tasks.length} ({pct}%)
-          </span>
-        </div>
-        <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
-          <div className="h-full bg-indigo-600 transition-all" style={{ width: `${pct}%` }} />
-        </div>
-      </div>
+    <div className="utility-chemistry digital-declutter">
+      <section className="declutter-summary"><div><strong>Declutter progress</strong><span>{completed} of {tasks.length} tasks · {pct}%</span></div><div className="declutter-progress" role="progressbar" aria-label="Declutter progress" aria-valuemin={0} aria-valuemax={tasks.length || 1} aria-valuenow={completed}><span style={{ width: `${pct}%` }} /></div><button type="button" className="utility-chip" onClick={() => setTasks((current) => current.filter((item) => !item.done))} disabled={!completed}>Remove completed</button></section>
 
-      <form onSubmit={addTask} className="flex flex-wrap gap-2">
+      <form onSubmit={addTask} className="declutter-add-form">
         <input
           type="text"
+          aria-label="Digital area"
           placeholder="Area (e.g. Google Drive)"
           value={area}
           onChange={(e) => setArea(e.target.value)}
-          className="w-44 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
         />
         <input
           type="text"
+          aria-label="Declutter task"
           placeholder="Declutter action..."
           value={task}
           onChange={(e) => setTask(e.target.value)}
-          className="min-w-[200px] flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
         />
-        <button type="submit" className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">
+        <button type="submit" className="utility-primary-button" disabled={!task.trim()}>
           Add
         </button>
       </form>
 
-      <div className="space-y-2">
-        {tasks.map((t) => (
-          <div
-            key={t.id}
-            className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3 text-sm dark:border-slate-800 dark:bg-slate-900"
-          >
-            <label className="flex items-center gap-3">
+      <section className="declutter-list">
+        <div className="utility-chip-row" role="group" aria-label="Filter tasks by area">{areas.map((value) => <button key={value} type="button" className="utility-chip" aria-pressed={areaFilter === value} onClick={() => setAreaFilter(value)}>{value}</button>)}</div>
+        {visibleTasks.map((t) => (
+          <article key={t.id} className={`declutter-task${t.done ? " is-done" : ""}`}>
+            <label>
               <input
                 type="checkbox"
                 checked={t.done}
                 onChange={() => setTasks((prev) => prev.map((x) => (x.id === t.id ? { ...x, done: !x.done } : x)))}
               />
-              <div>
-                <span className="mr-2 rounded bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                  {t.area}
-                </span>
-                <span className={t.done ? "line-through text-slate-400" : "text-slate-900 dark:text-white"}>{t.task}</span>
-              </div>
+              <span className="declutter-area">{t.area}</span><span className="declutter-task-text">{t.task}</span>
             </label>
             <button
               type="button"
+              aria-label={`Remove ${t.task}`}
               onClick={() => setTasks((prev) => prev.filter((x) => x.id !== t.id))}
-              className="text-xs text-slate-400 hover:text-rose-500"
+              className="declutter-remove"
             >
-              ×
+              <Trash2 size={14} />
             </button>
-          </div>
+          </article>
         ))}
-      </div>
+      </section>
     </div>
   );
 }

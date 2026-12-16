@@ -141,6 +141,8 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Home Maintenance Tracker](home-maintenance.md) | utility | General | Standard | CSV due schedule and responsive due-status view; browser review pending |
 | [Schedule Poll](schedule-poll.md) | utility | Study & Teaching | Standard | CSV vote export, case-insensitive participant matching, and vote visualization; browser review pending |
 | [Event Planner](event-planner.md) | utility | General | Standard | Markdown event/RSVP export and Lycium-themed responsive planner; browser review pending |
+| [Relationship Manager](relationship-manager.md) | utility | General | Standard | CSV contact export and responsive check-in list; browser review pending |
+| [Digital Decluttering Workspace](digital-declutter.md) | utility | General | Standard | Area filters and persistent empty-state handling; browser review pending |
 
 ## Reference research notes
 
