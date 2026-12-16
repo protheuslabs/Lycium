@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Check, Copy, Download } from "lucide-react";
 import "./studentUtilities.css";
+import "./markdownEditorRefinements.css";
 
 const SAMPLE_MD = `# Study Notes
 - **Key concept:** Conservation of energy
@@ -14,6 +15,7 @@ const SAMPLE_MD = `# Study Notes
 export function MarkdownEditorUtility() {
   const [md, setMd] = useState(SAMPLE_MD);
   const [copied, setCopied] = useState(false);
+  const editorRef = useRef<HTMLTextAreaElement>(null);
 
   const words = md.trim() ? md.trim().split(/\s+/).length : 0;
 
@@ -35,8 +37,25 @@ export function MarkdownEditorUtility() {
     URL.revokeObjectURL(url);
   };
 
+  const insertMarkdown = (prefix: string, suffix = "", placeholder = "text") => {
+    const editor = editorRef.current;
+    if (!editor) return;
+    const start = editor.selectionStart;
+    const end = editor.selectionEnd;
+    const selected = md.slice(start, end);
+    const inserted = `${prefix}${selected || placeholder}${suffix}`;
+    const next = `${md.slice(0, start)}${inserted}${md.slice(end)}`;
+    setMd(next);
+    window.requestAnimationFrame(() => {
+      editor.focus();
+      const selectionStart = start + prefix.length;
+      const selectionEnd = selected ? selectionStart + selected.length : selectionStart + placeholder.length;
+      editor.setSelectionRange(selectionStart, selectionEnd);
+    });
+  };
+
   return (
-    <div className="utility-chemistry">
+    <div className="utility-chemistry markdown-editor">
       <div className="utility-row-actions" style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
         <small>{words} words · {md.length} chars</small>
         <div className="utility-row-actions">
@@ -49,27 +68,23 @@ export function MarkdownEditorUtility() {
         </div>
       </div>
 
-      <div className="utility-subgrid">
+      <div className="markdown-editor-workspace">
+        <div className="markdown-editor-source">
+        <div className="markdown-editor-tools" role="toolbar" aria-label="Insert Markdown formatting">
+          <button type="button" onClick={() => insertMarkdown("**", "**")}>Bold</button><button type="button" onClick={() => insertMarkdown("*", "*")}>Italic</button><button type="button" onClick={() => insertMarkdown("`", "`", "code")}>Code</button><button type="button" onClick={() => insertMarkdown("[", "](https://)", "link text")}>Link</button><button type="button" onClick={() => insertMarkdown("- ", "", "List item")}>List</button>
+        </div>
         <textarea
+          ref={editorRef}
           aria-label="Markdown input"
           rows={12}
           value={md}
           onChange={(e) => setMd(e.target.value)}
-          style={{ fontFamily: "var(--lycium-font-mono, monospace)", fontSize: "0.84rem" }}
+          className="markdown-editor-textarea"
         />
+        </div>
         <div
           aria-label="Markdown preview"
-          style={{
-            padding: "0.75rem 1rem",
-            borderRadius: 8,
-            border: "1px solid var(--lycium-color-border)",
-            background: "var(--lycium-color-surface)",
-            whiteSpace: "pre-wrap",
-            fontSize: "0.88rem",
-            lineHeight: 1.6,
-            overflowY: "auto",
-            maxHeight: 280,
-          }}
+          className="markdown-editor-preview"
         >
           {md}
         </div>
