@@ -1,10 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AlertCircle, CheckCircle2, Info } from "lucide-react";
+import { AlertCircle, CheckCircle2, Info, Braces, RotateCcw } from "lucide-react";
 import { validateJsonSchemaSubset } from "./jsonSchemaModel";
 import "./studentUtilities.css";
 import "./dataTransformUtilities.css";
+import "./jsonSchemaRefinements.css";
 
 const SAMPLE_SCHEMA = `{
   "type": "object",
@@ -23,15 +24,27 @@ const SAMPLE_DATA = `{
 export function JsonSchemaUtility() {
   const [schemaText, setSchemaText] = useState(SAMPLE_SCHEMA);
   const [dataText, setDataText] = useState(SAMPLE_DATA);
+  const [formatMessage, setFormatMessage] = useState("");
 
   const result = useMemo(() => validateJsonSchemaSubset(schemaText, dataText), [schemaText, dataText]);
 
+  const formatDocument = (target: "schema" | "data") => {
+    try {
+      const formatted = JSON.stringify(JSON.parse(target === "schema" ? schemaText : dataText), null, 2);
+      if (target === "schema") setSchemaText(formatted); else setDataText(formatted);
+      setFormatMessage(`${target === "schema" ? "Schema" : "Data"} formatted`);
+    } catch (error) {
+      setFormatMessage(`${target === "schema" ? "Schema" : "Data"} is not valid JSON: ${error instanceof Error ? error.message : "parse error"}`);
+    }
+  };
+
   return (
     <div className="utility-chemistry json-schema-workspace">
-      <div className="utility-subgrid">
-        <label className="utility-chem-field"><span>JSON Schema</span><textarea aria-label="JSON Schema" rows={12} value={schemaText} onChange={(e) => setSchemaText(e.target.value)} spellCheck={false}/></label>
-        <label className="utility-chem-field"><span>JSON Data</span><textarea aria-label="JSON Data" rows={12} value={dataText} onChange={(e) => setDataText(e.target.value)} spellCheck={false}/></label>
+      <div className="json-schema-editors">
+        <label className="utility-chem-field"><span>JSON Schema <button type="button" onClick={() => formatDocument("schema")}><Braces size={13}/> Format</button></span><textarea aria-label="JSON Schema" rows={12} value={schemaText} onChange={(e) => setSchemaText(e.target.value)} spellCheck={false}/></label>
+        <label className="utility-chem-field"><span>JSON Data <button type="button" onClick={() => formatDocument("data")}><Braces size={13}/> Format</button></span><textarea aria-label="JSON Data" rows={12} value={dataText} onChange={(e) => setDataText(e.target.value)} spellCheck={false}/></label>
       </div>
+      <div className="json-schema-actions"><span role="status">{formatMessage}</span><button type="button" onClick={() => { setSchemaText(SAMPLE_SCHEMA); setDataText(SAMPLE_DATA); setFormatMessage("Sample restored"); }}><RotateCcw size={13}/> Restore example</button></div>
       {result.ok ? <div className="utility-verdict is-pass" role="status"><CheckCircle2 size={16}/> Valid against supported schema keywords</div> : <div className="utility-verdict is-fail" role="alert"><AlertCircle size={16}/> {result.errors.length} validation issue(s)</div>}
       {result.errors.length > 0 && <ol className="json-schema-issues">{result.errors.map((issue, index) => <li key={`${issue.path}-${index}`}><code>{issue.path}</code><span>{issue.message}</span></li>)}</ol>}
       {result.warnings.length > 0 && <div className="json-schema-warnings"><Info size={15}/><div><strong>Some schema keywords were not checked.</strong><ul>{result.warnings.map((issue, index) => <li key={index}><code>{issue.path}</code> {issue.message}</li>)}</ul></div></div>}

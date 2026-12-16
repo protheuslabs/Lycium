@@ -133,6 +133,8 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Memory Palace Builder](memory-palace.md) | utility | Study & Teaching | Standard | Explicit answer reveal and session recall ratings with responsive station cards; browser review pending |
 | [Personal Wiki](personal-wiki.md) | utility | Study & Teaching | Standard | Body search, all-page Markdown export, and responsive editor/sidebar; browser review pending |
 | [Idea Incubator](idea-incubator.md) | utility | Study & Teaching | Standard | Stage filters and counts with impact/effort ranking; browser review pending |
+| [API Studio](api-studio.md) | utility | General | Standard | Cancellable HTTP requests, response headers, and copyable body; browser review pending |
+| [JSON Schema Validator](json-schema.md) | utility | General | Standard | JSON formatting controls and responsive schema/data editors; browser review pending |
 | [Decision Matrix](decision-matrix.md) | utility | Study & Teaching | Standard | partial workflow review |
 | [Dice & Probability Simulator](dice-simulator.md) | utility | General | Standard | partial workflow review |
 | [Financial Modeling Studio](financial-modeling.md) | utility | Business & Finance | Expanded | monthly multi-stream cash scenarios with IndexedDB persistence; desktop/mobile browser workflows verified |
