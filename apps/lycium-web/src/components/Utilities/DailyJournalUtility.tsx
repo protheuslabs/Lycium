@@ -5,6 +5,7 @@ import { Download } from "lucide-react";
 import { localDateKey, parseJournalEntries } from "./dailyJournalModel";
 import "./studentUtilities.css";
 import "./dataTransformUtilities.css";
+import "./dailyJournalRefinements.css";
 
 const PROMPTS = [
   "What was the most important thing I learned today?",
@@ -13,6 +14,12 @@ const PROMPTS = [
 ];
 
 const STORAGE_KEY = "lycium-daily-journal-v1";
+
+function shiftDate(dateIso: string, days: number) {
+  const date = new Date(`${dateIso}T12:00:00`);
+  date.setDate(date.getDate() + days);
+  return localDateKey(date);
+}
 
 export function DailyJournalUtility() {
   const [dateIso, setDateIso] = useState(() => localDateKey());
@@ -37,14 +44,18 @@ export function DailyJournalUtility() {
   return (
     <div className="utility-chemistry daily-journal-workspace">
       <div className="utility-row-actions" style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
-        <label className="utility-chem-field journal-date"><span>Entry date</span><input type="date" aria-label="Journal date" value={dateIso} onChange={(e) => setDateIso(e.target.value)} /></label>
+        <div className="journal-date-control"><button type="button" className="utility-chip" aria-label="Previous day" onClick={() => setDateIso((date) => shiftDate(date, -1))}>←</button><label className="utility-chem-field journal-date"><span>Entry date</span><input type="date" aria-label="Journal date" value={dateIso} onChange={(e) => setDateIso(e.target.value)} /></label><button type="button" className="utility-chip" aria-label="Next day" onClick={() => setDateIso((date) => shiftDate(date, 1))}>→</button><button type="button" className="utility-chip" onClick={() => setDateIso(localDateKey())}>Today</button></div>
         <div className="utility-chip-row">
           {PROMPTS.map((p, idx) => (
             <button
               key={idx}
               type="button"
               className="utility-chip"
-              onClick={() => setEntries((curr) => ({ ...curr, [dateIso]: `${curr[dateIso] ? `${curr[dateIso]}\n\n` : ""}${p}\n` }))}
+              onClick={() => setEntries((curr) => {
+                const current = curr[dateIso] ?? "";
+                if (current.includes(p)) return curr;
+                return { ...curr, [dateIso]: `${current}${current.trim() ? "\n\n" : ""}${p}\n` };
+              })}
             >
               Prompt {idx + 1}
             </button>
