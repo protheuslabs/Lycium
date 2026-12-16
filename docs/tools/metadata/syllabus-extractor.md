@@ -6,7 +6,7 @@ subject: "Study & Teaching"
 route: /utilities/syllabus-extractor
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-09
+last_substantive_review: 2026-12-15
 ---
 
 # Syllabus Schedule Extractor
@@ -31,3 +31,9 @@ Extracts dated exams, assignments, and percentage weights from pasted syllabus t
 ## Next review
 
 Verify direct round-trip handoff in a live Chromium browser session with `AcademicPlanner` and `ExamCountdown`.
+
+## 2026-12-15 scoped refinement
+
+Added a manual milestone form for dates missed by extraction; manually added rows remain in the current schedule when pasted text or the default year changes. Parsed row edits and selection are retained when extraction recalculates against stable row identities. Added event/selection/weight summaries and responsive styling. Also corrected the assignment option to the model's supported `deadline` kind so it exports and hands off consistently.
+
+Verification: targeted ESLint and `git diff --check` passed. Full typecheck and rendered browser review remain pending because local Next compilation stalled and the browser transport closed; no tests were run.
