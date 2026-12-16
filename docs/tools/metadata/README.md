@@ -133,6 +133,8 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Floor Plan Designer](floor-plan-designer.md) | utility | General | Expanded | dimensioned room, openings, furniture, local project workflow; desktop/mobile browser workflows verified; narrow-container visual retest pending |
 | [Packing List](packing-list.md) | utility | General | Standard | template merge preserves custom items; progress and persistence refinement; browser review pending |
 | [Travel Planner](travel-planner.md) | utility | General | Standard | Markdown itinerary export and theme-consistent responsive presentation; browser review pending |
+| [Weekly Budget Planner](weekly-budget.md) | utility | Business & Finance | Standard | CSV export and weekly budget progress view; browser review pending |
+| [Meal & Grocery Planner](meal-planner.md) | utility | General | Standard | Markdown meal/grocery export and gathered progress; browser review pending |
 
 ## Reference research notes
 
