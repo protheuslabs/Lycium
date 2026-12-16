@@ -159,6 +159,8 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Personal Inventory](personal-inventory.md) | utility | General | Standard | CSV inventory export and warranty status; browser review pending |
 | [Chore Planner](chore-planner.md) | utility | General | Standard | Frequency filters and completion progress; browser review pending |
 | [Home Maintenance Tracker](home-maintenance.md) | utility | General | Standard | CSV due schedule and responsive due-status view; browser review pending |
+| [Schedule Poll](schedule-poll.md) | utility | Study & Teaching | Standard | CSV vote export, case-insensitive participant matching, and vote visualization; browser review pending |
+| [Event Planner](event-planner.md) | utility | General | Standard | Markdown event/RSVP export and Lycium-themed responsive planner; browser review pending |
 
 ## Reference research notes
 
