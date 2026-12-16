@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import "./studentUtilities.css";
+import "./sleepPlannerRefinements.css";
 
 function formatTime(totalMinutes: number): string {
   const norm = ((totalMinutes % 1440) + 1440) % 1440;
@@ -15,6 +17,7 @@ export function SleepPlannerUtility() {
   const [mode, setMode] = useState<"wake" | "bed">("wake");
   const [timeStr, setTimeStr] = useState("07:00");
   const [fallAsleepMin, setFallAsleepMin] = useState(15);
+  const [cycleLengthMin, setCycleLengthMin] = useState(90);
 
   const cycles = useMemo(() => {
     const [hh, mm] = timeStr.split(":").map((n) => parseInt(n, 10) || 0);
@@ -22,7 +25,7 @@ export function SleepPlannerUtility() {
     const cycleCounts = [6, 5, 4, 3]; // 9h, 7.5h, 6h, 4.5h
 
     return cycleCounts.map((count) => {
-      const sleepMin = count * 90;
+      const sleepMin = count * cycleLengthMin;
       const targetMin =
         mode === "wake"
           ? baseMin - sleepMin - fallAsleepMin
@@ -34,83 +37,72 @@ export function SleepPlannerUtility() {
         recommended: count === 5 || count === 6,
       };
     });
-  }, [mode, timeStr, fallAsleepMin]);
+  }, [mode, timeStr, fallAsleepMin, cycleLengthMin]);
 
   return (
-    <div className="space-y-6">
-        <div className="flex flex-wrap items-center gap-4 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex rounded-lg border border-slate-200 p-1 dark:border-slate-700">
+    <div className="utility-chemistry sleep-planner">
+        <div className="sleep-settings">
+          <div className="sleep-mode" role="group" aria-label="Sleep calculation direction">
             <button
               type="button"
+              aria-pressed={mode === "wake"}
               onClick={() => setMode("wake")}
-              className={`rounded-md px-3 py-1.5 text-sm font-medium ${
-                mode === "wake"
-                  ? "bg-indigo-600 text-white"
-                  : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-              }`}
+              className={mode === "wake" ? "is-active" : ""}
             >
               I want to wake up at
             </button>
             <button
               type="button"
+              aria-pressed={mode === "bed"}
               onClick={() => setMode("bed")}
-              className={`rounded-md px-3 py-1.5 text-sm font-medium ${
-                mode === "bed"
-                  ? "bg-indigo-600 text-white"
-                  : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-              }`}
+              className={mode === "bed" ? "is-active" : ""}
             >
               I am going to bed at
             </button>
           </div>
 
-          <input
+          <label className="utility-chem-field"><span>{mode === "wake" ? "Target wake-up time" : "Bedtime"}</span><input
             type="time"
+            aria-label={mode === "wake" ? "Target wake-up time" : "Bedtime"}
             value={timeStr}
             onChange={(e) => setTimeStr(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
-          />
+          /></label>
 
-          <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
-            <label>Fall asleep buffer (min):</label>
+          <label className="utility-chem-field"><span>Fall-asleep buffer (minutes)</span>
             <input
               type="number"
               min={0}
               max={60}
               value={fallAsleepMin}
               onChange={(e) => setFallAsleepMin(Math.max(0, parseInt(e.target.value, 10) || 0))}
-              className="w-16 rounded-lg border border-slate-300 bg-slate-50 px-2 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-800"
             />
-          </div>
+          </label>
+          <label className="utility-chem-field"><span>Assumed sleep-cycle length (minutes)</span><input aria-label="Assumed sleep-cycle length" type="number" min={70} max={110} step={5} value={cycleLengthMin} onChange={(event) => setCycleLengthMin(Math.min(110, Math.max(70, parseInt(event.target.value, 10) || 90)))} /></label>
         </div>
 
-        <div>
-          <h3 className="mb-3 text-sm font-medium text-slate-700 dark:text-slate-300">
-            {mode === "wake" ? "Recommended Bedtimes" : "Recommended Wake-up Times"}
+        <p className="sleep-estimate-note">Sleep cycles vary between people and across nights. Times below are estimates based on the cycle length you selected, not guaranteed sleep outcomes.</p>
+
+        <section className="sleep-recommendations">
+          <h3>
+            {mode === "wake" ? "Estimated bedtimes" : "Estimated wake-up times"}
           </h3>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="sleep-cycle-grid">
             {cycles.map((c) => (
               <div
                 key={c.cycles}
-                className={`rounded-xl border p-4 ${
-                  c.recommended
-                    ? "border-indigo-300 bg-indigo-50/50 dark:border-indigo-800 dark:bg-indigo-950/30"
-                    : "border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
-                }`}
+                className={`sleep-cycle-card${c.recommended ? " is-recommended" : ""}`}
               >
-                <div className="text-2xl font-bold text-slate-900 dark:text-white">{c.time}</div>
-                <div className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-                  {c.cycles} cycles · {c.hours} hours of sleep
-                </div>
+                <strong>{c.time}</strong>
+                <span>{c.cycles} cycles · {c.hours} hours estimated</span>
                 {c.recommended && (
-                  <span className="mt-2 inline-block rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-medium text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-300">
-                    Optimal
+                  <span className="sleep-recommended-badge">
+                    Common duration
                   </span>
                 )}
               </div>
             ))}
           </div>
-        </div>
+        </section>
       </div>
   );
 }

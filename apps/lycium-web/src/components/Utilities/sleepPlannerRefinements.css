@@ -1,0 +1,141 @@
+.sleep-planner {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.sleep-settings {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(7rem, 1fr));
+  align-items: end;
+  gap: 0.6rem;
+  padding: 0.8rem;
+  border: 1px solid var(--lycium-color-border);
+  border-radius: 0.75rem;
+  background: var(--lycium-color-surface);
+}
+
+.sleep-mode {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.25rem;
+  padding: 0.2rem;
+  border: 1px solid var(--lycium-color-border);
+  border-radius: 0.55rem;
+  background: var(--lycium-color-surface-hover);
+}
+
+.sleep-mode button {
+  min-height: 2.2rem;
+  padding: 0.35rem 0.45rem;
+  border: 0;
+  border-radius: 0.4rem;
+  color: var(--lycium-color-text-muted);
+  background: transparent;
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.sleep-mode button.is-active {
+  color: var(--lycium-color-text);
+  background: var(--lycium-color-surface);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
+}
+
+.sleep-settings .utility-chem-field input {
+  min-height: 2.35rem;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--lycium-color-border);
+  border-radius: 0.45rem;
+  color: var(--lycium-color-text);
+  background: var(--lycium-color-surface);
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+.sleep-estimate-note {
+  margin: 0;
+  padding: 0.65rem 0.75rem;
+  border-left: 3px solid var(--lycium-color-accent);
+  border-radius: 0.35rem;
+  color: var(--lycium-color-text-muted);
+  background: var(--lycium-color-surface-hover);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.sleep-recommendations h3 {
+  margin: 0 0 0.55rem;
+  font-size: 0.9rem;
+}
+
+.sleep-cycle-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.sleep-cycle-card {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: 0.8rem;
+  border: 1px solid var(--lycium-color-border);
+  border-radius: 0.7rem;
+  background: var(--lycium-color-surface);
+}
+
+.sleep-cycle-card.is-recommended {
+  border-color: color-mix(in srgb, var(--lycium-color-accent) 55%, var(--lycium-color-border));
+  background: color-mix(in srgb, var(--lycium-color-accent) 7%, var(--lycium-color-surface));
+}
+
+.sleep-cycle-card > strong {
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.sleep-cycle-card > span:not(.sleep-recommended-badge) {
+  color: var(--lycium-color-text-muted);
+  font-size: 0.72rem;
+}
+
+.sleep-recommended-badge {
+  justify-self: start;
+  padding: 0.15rem 0.4rem;
+  border-radius: 999px;
+  color: var(--lycium-color-accent);
+  background: var(--lycium-color-accent-soft);
+  font-size: 0.65rem;
+  font-weight: 650;
+}
+
+@media (max-width: 850px) {
+  .sleep-settings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sleep-mode {
+    grid-column: 1 / -1;
+  }
+
+  .sleep-cycle-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .sleep-settings {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0.65rem;
+  }
+
+  .sleep-mode {
+    grid-column: auto;
+  }
+
+  .sleep-cycle-card {
+    padding: 0.65rem;
+  }
+}
