@@ -5,6 +5,25 @@
   "referenceDoc": "docs/tools/metadata/csv-json-converter.md",
   "status": "unevaluated",
   "current": null,
-  "findings": [],
+  "findings": [
+    {
+      "id": "format-aware-import",
+      "title": "Detect imported formats and preserve converted data when reversing direction",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "responsiveness"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/csv-json-converter.md#2026-12-16-scoped-refinement"
+      ],
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "resolvedInCommit": null
+    }
+  ],
   "history": []
 }

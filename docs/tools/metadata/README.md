@@ -128,7 +128,7 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Net Present Value Calculator](net-present-value.md) | utility | Business & Finance | Standard | cataloged; implementation audit pending |
 | [Return on Investment Calculator](roi-calculator.md) | utility | Business & Finance | Standard | cataloged; implementation audit pending |
 | [Inflation Calculator](inflation-calculator.md) | utility | Business & Finance | Standard | cataloged; implementation audit pending |
-| [CSV and JSON Converter](csv-json-converter.md) | utility | Data & Analysis | Standard | cataloged; implementation audit pending |
+| [CSV and JSON Converter](csv-json-converter.md) | utility | Data & Analysis | Standard | format-aware import, reversible conversion, and responsive preview; local browser reviewed |
 | [Random Dataset Generator](random-dataset-generator.md) | utility | Data & Analysis | Standard | cataloged; implementation audit pending |
 | [Correlation and Regression Calculator](correlation-regression.md) | utility | Data & Analysis | Standard | cataloged; implementation audit pending |
 | [Hypothesis Testing Calculator](hypothesis-testing.md) | utility | Mathematics | Standard | implementation audited; partial browser review pending |
