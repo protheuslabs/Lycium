@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import "./workloadPlannerRefinements.css";
 
 interface Commitment {
   id: string;
@@ -22,6 +23,7 @@ export function WorkloadPlannerUtility() {
   const [title, setTitle] = useState("");
   const [day, setDay] = useState("Mon");
   const [hours, setHours] = useState("2");
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     try {
@@ -34,26 +36,34 @@ export function WorkloadPlannerUtility() {
     } catch {
       // ignore storage errors
     }
+    setHydrated(true);
   }, []);
 
   useEffect(() => {
+    if (!hydrated) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ dailyCapacity, items }));
     } catch {
       // ignore storage errors
     }
-  }, [dailyCapacity, items]);
+  }, [dailyCapacity, items, hydrated]);
 
   const addCommitment = (e: React.FormEvent) => {
     e.preventDefault();
     const h = parseFloat(hours);
-    if (!title.trim() || Number.isNaN(h) || h <= 0) return;
+    if (!title.trim() || !Number.isFinite(h) || h < 0.25 || h > 24) return;
     setItems((prev) => [...prev, { id: crypto.randomUUID(), title: title.trim(), day, hours: h }]);
     setTitle("");
   };
 
   const removeCommitment = (id: string) => {
     setItems((prev) => prev.filter((item) => item.id !== id));
+  };
+
+  const updateCommitmentHours = (id: string, value: string) => {
+    const parsed = Number(value);
+    if (!Number.isFinite(parsed) || parsed < 0.25 || parsed > 24) return;
+    setItems((prev) => prev.map((item) => item.id === id ? { ...item, hours: parsed } : item));
   };
 
   const totalsByDay = DAYS.map((d) => {
@@ -66,8 +76,8 @@ export function WorkloadPlannerUtility() {
   const overloadedDays = totalsByDay.filter((d) => d.overloaded).length;
 
   return (
-    <div className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+    <div className="workload-planner">
+        <div className="workload-summary">
           <div className="flex items-center gap-3">
             <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
               Daily Capacity (hrs):
@@ -78,7 +88,7 @@ export function WorkloadPlannerUtility() {
               max={24}
               step={0.5}
               value={dailyCapacity}
-              onChange={(e) => setDailyCapacity(Math.max(1, parseFloat(e.target.value) || 8))}
+              onChange={(e) => setDailyCapacity(Math.min(24, Math.max(1, parseFloat(e.target.value) || 8)))}
               className="w-20 rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-800"
             />
           </div>
@@ -92,7 +102,7 @@ export function WorkloadPlannerUtility() {
           </div>
         </div>
 
-        <form onSubmit={addCommitment} className="flex flex-wrap gap-2">
+        <form onSubmit={addCommitment} className="workload-form">
           <input
             type="text"
             placeholder="Commitment or task..."
@@ -122,6 +132,7 @@ export function WorkloadPlannerUtility() {
           <button
             type="submit"
             className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+            disabled={!title.trim() || Number(hours) < 0.25 || Number(hours) > 24}
           >
             Add
           </button>
@@ -131,23 +142,15 @@ export function WorkloadPlannerUtility() {
           {totalsByDay.map((d) => {
             const pct = Math.min(100, Math.round((d.total / dailyCapacity) * 100));
             return (
-              <div
-                key={d.day}
-                className={`rounded-xl border p-4 ${
-                  d.overloaded
-                    ? "border-rose-300 bg-rose-50/50 dark:border-rose-900/60 dark:bg-rose-950/20"
-                    : "border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
-                }`}
-              >
+              <div key={d.day} className={`workload-day${d.overloaded ? " is-overloaded" : ""}`}>
                 <div className="mb-2 flex items-center justify-between">
                   <span className="font-semibold text-slate-900 dark:text-white">{d.day}</span>
                   <span className={`text-xs font-medium ${d.overloaded ? "text-rose-600 dark:text-rose-400" : "text-slate-500"}`}>
                     {d.total.toFixed(1)} / {dailyCapacity}h
                   </span>
                 </div>
-                <div className="mb-3 h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                <div className="workload-day-bar" role="progressbar" aria-label={`${d.day} workload`} aria-valuemin={0} aria-valuemax={dailyCapacity} aria-valuenow={d.total}>
                   <div
-                    className={`h-full transition-all ${d.overloaded ? "bg-rose-500" : "bg-indigo-500"}`}
                     style={{ width: `${pct}%` }}
                   />
                 </div>
@@ -159,7 +162,7 @@ export function WorkloadPlannerUtility() {
                     <li key={item.id} className="flex items-center justify-between gap-2 text-xs text-slate-700 dark:text-slate-300">
                       <span className="truncate">{item.title}</span>
                       <div className="flex items-center gap-1.5 shrink-0">
-                        <span className="text-slate-500">{item.hours}h</span>
+                        <label className="workload-hours"><span className="sr-only">Hours for {item.title}</span><input type="number" min={0.25} max={24} step={0.25} value={item.hours} onChange={(event) => updateCommitmentHours(item.id, event.target.value)} /></label>
                         <button
                           type="button"
                           onClick={() => removeCommitment(item.id)}

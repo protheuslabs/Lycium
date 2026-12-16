@@ -147,6 +147,8 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Transcription Studio](transcription-studio.md) | studio | Audio | Flagship candidate | implementation audited; partial browser review pending |
 | [Checklist Builder](checklist-builder.md) | utility | Study & Teaching | Standard | partial workflow review |
 | [Time Tracker](time-tracker.md) | utility | Study & Teaching | Standard | partial workflow review |
+| [Life Dashboard](life-dashboard.md) | utility | General | Standard | Daily priorities with completion tracking and responsive quick links; browser review pending |
+| [Workload Planner](workload-planner.md) | utility | Study & Teaching | Standard | Inline commitment-hour editing and capacity-aware weekly schedule; browser review pending |
 | [Decision Matrix](decision-matrix.md) | utility | Study & Teaching | Standard | partial workflow review |
 | [Dice & Probability Simulator](dice-simulator.md) | utility | General | Standard | partial workflow review |
 | [Financial Modeling Studio](financial-modeling.md) | utility | Business & Finance | Expanded | monthly multi-stream cash scenarios with IndexedDB persistence; desktop/mobile browser workflows verified |
