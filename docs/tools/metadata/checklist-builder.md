@@ -6,7 +6,7 @@ subject: "Study & Teaching"
 route: /utilities/checklist-builder
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-11
+last_substantive_review: 2026-12-15
 ---
 
 # Checklist Builder
@@ -21,10 +21,11 @@ Sources checked 2026-12-11 through first-party documentation or public pages. Co
 ## Improvement history
 
 - 2026-12-11: Applying a template replaced the user’s entire checklist. Templates now append; toggles expose their persistent pressed state and completion counts are announced. Existing lists remain browser-local.
+- 2026-12-15: Added inline item renaming and a visible completion bar with a live completed-item count. Changes use the existing local list format. Targeted ESLint completed with an existing React hydration-state warning; full typecheck and rendered review are pending because the local dev server stalled during compile and the browser transport closed.
 
 ## Next review
 
-Add editable item titles and evaluate a portable checklist format after the core workflow review. No competitive parity or numerical quality rating assigned by this pass. Verify remaining visual, performance and interoperability requirements before deciding maturity.
+Evaluate a portable checklist format after the core workflow review. No competitive parity or numerical quality rating assigned by this pass. Verify remaining visual, performance and interoperability requirements before deciding maturity.
 
 ### Quality dimensions and limits
 
