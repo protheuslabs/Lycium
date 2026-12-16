@@ -34,3 +34,4 @@
 .planner-inline-edit button[type="submit"] { background: var(--lycium-color-accent); color: var(--lycium-color-on-accent, #fff); }
 .event-list-row:has(.planner-inline-edit) { flex-wrap: wrap; }
 .planner-row-actions { display: flex; gap: 4px; }
+.packing-item:has(.planner-inline-edit), .screen-time-row:has(.planner-inline-edit) { flex-wrap: wrap; }
