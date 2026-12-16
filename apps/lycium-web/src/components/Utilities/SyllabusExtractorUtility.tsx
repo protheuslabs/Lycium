@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { CalendarPlus, Download, FileUp } from "lucide-react";
 import { buildSyllabusIcs, extractSyllabusSchedule, type SyllabusItem } from "./syllabusExtractorModel";
 import "./studentUtilities.css";
+import "./syllabusExtractorRefinements.css";
 
 const SAMPLE_SYLLABUS = `Sep 14 - Quiz 1: Atomic structure (10%)
 Oct 09: Midterm Exam - Bonding & Thermodynamics (25%)
@@ -23,6 +24,9 @@ export function SyllabusExtractorUtility() {
   const [rows, setRows] = useState<EditableSyllabusRow[]>([]);
   const [status, setStatus] = useState("");
   const [pdfBusy, setPdfBusy] = useState(false);
+  const [manualTitle, setManualTitle] = useState("");
+  const [manualDate, setManualDate] = useState("");
+  const [manualKind, setManualKind] = useState<SyllabusItem["kind"]>("deadline");
 
   const summary = useMemo(
     () => extractSyllabusSchedule(rawText, Number(defaultYear) || new Date().getFullYear()),
@@ -30,13 +34,15 @@ export function SyllabusExtractorUtility() {
   );
 
   useEffect(() => {
-    setRows(
-      summary.items.map((item, idx) => ({
-        ...item,
-        id: `${item.dateIso}-${idx}-${item.title.slice(0, 12)}`,
-        selected: true,
-      })),
-    );
+    setRows((current) => {
+      const previous = new Map(current.filter((row) => !row.id.startsWith("manual-")).map((row) => [row.id, row]));
+      const parsed = summary.items.map((item, idx) => {
+        const id = `${item.dateIso}-${idx}-${item.title.slice(0, 12)}`;
+        const old = previous.get(id);
+        return { ...item, ...old, id, selected: old?.selected ?? true };
+      });
+      return [...parsed, ...current.filter((row) => row.id.startsWith("manual-"))];
+    });
   }, [summary.items]);
 
   const selectedRows = useMemo(() => rows.filter((r) => r.selected), [rows]);
@@ -72,6 +78,26 @@ export function SyllabusExtractorUtility() {
 
   const updateRow = (id: string, patch: Partial<EditableSyllabusRow>) => {
     setRows((current) => current.map((row) => (row.id === id ? { ...row, ...patch } : row)));
+  };
+
+  const addManualMilestone = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!manualTitle.trim() || !manualDate) {
+      setStatus("Enter a title and date for the manual milestone.");
+      return;
+    }
+    const manual: EditableSyllabusRow = {
+      id: `manual-${crypto.randomUUID()}`,
+      title: manualTitle.trim(),
+      dateIso: manualDate,
+      kind: manualKind,
+      weightPercent: null,
+      sourceLine: "Manually added milestone",
+      selected: true,
+    };
+    setRows((current) => [...current, manual]);
+    setManualTitle("");
+    setStatus("Manual milestone added to the export and calendar handoffs.");
   };
 
   const exportIcs = () => {
@@ -210,7 +236,7 @@ export function SyllabusExtractorUtility() {
                       value={row.kind}
                       onChange={(e) => updateRow(row.id, { kind: e.target.value as SyllabusItem["kind"] })}
                     >
-                      <option value="assignment">Assignment</option>
+                      <option value="deadline">Assignment / deadline</option>
                       <option value="exam">Exam</option>
                       <option value="study">Study</option>
                     </select>
@@ -228,6 +254,20 @@ export function SyllabusExtractorUtility() {
           </table>
         </div>
       )}
+
+      <section className="syllabus-summary" aria-label="Schedule summary">
+        <div><span>Events</span><strong>{rows.length}</strong></div>
+        <div><span>Selected</span><strong>{selectedRows.length}</strong></div>
+        <div><span>Selected grade weight</span><strong>{selectedRows.reduce((sum, item) => sum + (item.weightPercent ?? 0), 0).toFixed(1)}%</strong></div>
+      </section>
+
+      <form className="syllabus-manual-form" onSubmit={addManualMilestone}>
+        <strong>Add missed milestone</strong>
+        <label className="utility-chem-field"><span>Title</span><input aria-label="Manual milestone title" value={manualTitle} onChange={(event) => setManualTitle(event.target.value)} placeholder="e.g. Project proposal" /></label>
+        <label className="utility-chem-field"><span>Date</span><input type="date" aria-label="Manual milestone date" value={manualDate} onChange={(event) => setManualDate(event.target.value)} /></label>
+        <label className="utility-chem-field"><span>Type</span><select aria-label="Manual milestone type" value={manualKind} onChange={(event) => setManualKind(event.target.value as SyllabusItem["kind"])}><option value="deadline">Assignment / deadline</option><option value="exam">Exam</option><option value="study">Study</option></select></label>
+        <button type="submit" className="utility-secondary-btn"><CalendarPlus size={14} /> Add milestone</button>
+      </form>
 
       <div className="utility-actions-row">
         <button type="button" className="utility-primary-btn" onClick={exportIcs} disabled={!selectedRows.length}>

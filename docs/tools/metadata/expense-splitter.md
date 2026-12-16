@@ -40,3 +40,9 @@ Verify Quick Tools popover layout and copy action in a live browser session.
 A saved or expanded roster now informs new all-person drafts without changing prior expenses or explicit subsets. Empty split selection requires a deliberate choice instead of silently charging everyone. Ledger storage remains browser-local; no payments or network calls added. Next: assess unequal splits and ledger portability; parity unassessed.
 
 Verification: standalone and Quick Tools on desktop Chromium/light and Pixel 7 Chromium/dark; TypeScript and static export passed. This is scoped workflow evidence, not an independent maturity evaluation.
+
+## 2026-12-15 scoped refinement
+
+Added a formula-safe CSV export of the current expense ledger, including payer, base and tax/tip-adjusted totals, and split participants. The existing exact-cent settlement model remains authoritative. Reworked the ledger, group total, per-person credit/debit balances, and settlement summary into responsive, visually distinct panels; the add-person control now supports Enter and clearer group-member labeling.
+
+Verification: targeted ESLint exited 0 with the existing local-storage hydration `setState` warning; `git diff --check` passed. Full typecheck and rendered browser review remain pending because local Next compilation stalled and the browser transport closed; no tests were run.

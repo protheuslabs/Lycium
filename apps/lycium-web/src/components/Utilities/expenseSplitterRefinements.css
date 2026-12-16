@@ -1,0 +1,138 @@
+.expense-add-person {
+  display: flex;
+  align-items: end;
+  gap: 0.65rem;
+  margin-bottom: 0.85rem;
+}
+
+.expense-add-person .utility-chem-field {
+  flex: 1 1 14rem;
+}
+
+.expense-add-person .utility-chem-action,
+.expense-export {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.35rem;
+  white-space: nowrap;
+}
+
+.expense-ledger,
+.expense-settlement {
+  margin-top: 0.85rem;
+  padding: 0.85rem;
+  border: 1px solid var(--lycium-color-border);
+  border-radius: 0.75rem;
+  background: var(--lycium-color-surface);
+}
+
+.expense-ledger > header,
+.expense-settlement > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.6rem;
+}
+
+.expense-ledger h3,
+.expense-settlement h3 {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.expense-ledger h3 span {
+  margin-left: 0.35rem;
+  color: var(--lycium-color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.expense-export {
+  padding: 0.35rem 0.55rem;
+  border: 1px solid var(--lycium-color-border);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.expense-export:hover {
+  background: var(--lycium-color-surface-hover);
+}
+
+.expense-balance-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 0.55rem;
+  margin-top: 0.85rem;
+}
+
+.expense-total-card,
+.expense-balance {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--lycium-color-border);
+  border-radius: 0.65rem;
+  background: var(--lycium-color-surface);
+}
+
+.expense-total-card > span,
+.expense-balance > span,
+.expense-settlement header > div > span {
+  color: var(--lycium-color-text-muted);
+  font-size: 0.75rem;
+}
+
+.expense-total-card strong {
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.expense-balance strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.expense-balance.is-credit strong {
+  color: var(--lycium-color-success, #16844a);
+}
+
+.expense-balance.is-debit strong {
+  color: var(--lycium-color-danger, #c53b42);
+}
+
+.expense-settlement header > div {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.expense-settlement ul {
+  display: grid;
+  gap: 0.3rem;
+}
+
+@media (max-width: 420px) {
+  .expense-add-person {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .expense-add-person .utility-chem-action {
+    align-self: flex-start;
+  }
+
+  .expense-ledger,
+  .expense-settlement {
+    padding: 0.65rem;
+  }
+
+  .expense-settlement > header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
