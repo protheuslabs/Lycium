@@ -11,12 +11,18 @@
       "title": "Edit and reorder fields alongside a responsive live preview",
       "severity": "high",
       "effort": "m",
-      "affectedDimensions": ["functionality", "usability", "responsiveness"],
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "responsiveness"
+      ],
       "status": "resolved",
-      "evidence": ["docs/tools/metadata/form-builder.md#2026-12-16-scoped-refinement"],
+      "evidence": [
+        "docs/tools/metadata/form-builder.md#2026-12-16-scoped-refinement"
+      ],
       "createdAt": "2026-12-16",
       "updatedAt": "2026-12-16",
-      "resolvedInCommit": null
+      "resolvedInCommit": "d2ae7410"
     }
   ],
   "history": []
