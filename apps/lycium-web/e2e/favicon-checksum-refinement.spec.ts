@@ -16,3 +16,15 @@ test("File Checksum compares a supplied SHA-256 digest", async ({ page }) => {
   await page.getByRole("textbox", { name: "Expected SHA-256" }).fill("2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824");
   await expect(page.getByRole("status").filter({ hasText: "Digest matches" })).toBeVisible();
 });
+
+test("File Checksum loads its JSON digest manifest for verification", async ({ page }) => {
+  await page.goto("/Lycium/utilities/file-checksum");
+  await page.getByLabel("Select file to hash").setInputFiles({ name: "hello.txt", mimeType: "text/plain", buffer: Buffer.from("hello") });
+  await page.getByLabel("Load checksum manifest").setInputFiles({
+    name: "hello.txt.checksums.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({ file: "hello.txt", sizeBytes: 5, hashes: { "SHA-256": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824" } })),
+  });
+  await expect(page.getByText("Loaded SHA-256 from hello.txt.checksums.json.")).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Digest matches" })).toBeVisible();
+});
