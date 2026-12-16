@@ -11,12 +11,19 @@
       "title": "Make image intake and metadata-free export clear and safe",
       "severity": "medium",
       "effort": "s",
-      "affectedDimensions": ["functionality", "usability", "responsiveness"],
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "responsiveness"
+      ],
       "status": "resolved",
-      "evidence": ["apps/lycium-web/e2e/image-metadata-workflow.spec.ts", "docs/tools/metadata/image-metadata.md#2026-12-16-scoped-refinement"],
+      "evidence": [
+        "apps/lycium-web/e2e/image-metadata-workflow.spec.ts",
+        "docs/tools/metadata/image-metadata.md#2026-12-16-scoped-refinement"
+      ],
       "createdAt": "2026-12-16",
       "updatedAt": "2026-12-16",
-      "resolvedInCommit": null
+      "resolvedInCommit": "9f213c3f"
     }
   ],
   "history": []
