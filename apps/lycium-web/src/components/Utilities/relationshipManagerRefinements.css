@@ -1,0 +1,136 @@
+.relationship-manager {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.relationship-form {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) minmax(8rem, 0.8fr) minmax(10rem, 1.3fr) auto;
+  gap: 0.55rem;
+}
+
+.relationship-form input {
+  min-width: 0;
+  min-height: 2.4rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--lycium-color-border);
+  border-radius: 0.5rem;
+  color: var(--lycium-color-text);
+  background: var(--lycium-color-surface);
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+.relationship-ledger {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.relationship-ledger > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.relationship-ledger header > div {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.relationship-ledger h3 {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.relationship-ledger header span,
+.relationship-info p {
+  color: var(--lycium-color-text-muted);
+  font-size: 0.73rem;
+}
+
+.relationship-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--lycium-color-border);
+  border-radius: 0.7rem;
+  background: var(--lycium-color-surface);
+}
+
+.relationship-info {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.relationship-info > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.relationship-info > div > span {
+  padding: 0.15rem 0.4rem;
+  border-radius: 999px;
+  color: var(--lycium-color-text-muted);
+  background: var(--lycium-color-surface-hover);
+  font-size: 0.68rem;
+}
+
+.relationship-info p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.relationship-card > div:last-child {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.relationship-remove {
+  display: inline-grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 0;
+  border-radius: 0.45rem;
+  color: var(--lycium-color-text-muted);
+  background: transparent;
+  cursor: pointer;
+}
+
+.relationship-remove:hover {
+  color: var(--lycium-color-danger);
+  background: var(--lycium-color-surface-hover);
+}
+
+@media (max-width: 700px) {
+  .relationship-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .relationship-form input:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 480px) {
+  .relationship-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .relationship-form input:nth-child(3) {
+    grid-column: auto;
+  }
+
+  .relationship-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
