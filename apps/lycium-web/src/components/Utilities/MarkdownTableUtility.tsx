@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, Plus } from "lucide-react";
+import { Check, Copy, Minus, Plus } from "lucide-react";
 import "./studentUtilities.css";
 
 export function MarkdownTableUtility() {
@@ -11,22 +11,26 @@ export function MarkdownTableUtility() {
     ["Value D", "Value E", "Value F"],
   ]);
   const [copied, setCopied] = useState(false);
+  const [alignment, setAlignment] = useState<Array<"left" | "center" | "right">>(["left", "left", "left"]);
+  const escapeCell = (value: string) => value.replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\r?\n/g, "<br>");
 
   const md = [
-    `| ${headers.join(" | ")} |`,
-    `| ${headers.map(() => "---").join(" | ")} |`,
-    ...rows.map((r) => `| ${headers.map((_, i) => r[i] ?? "").join(" | ")} |`),
+    `| ${headers.map(escapeCell).join(" | ")} |`,
+    `| ${headers.map((_, i) => alignment[i] === "center" ? ":---:" : alignment[i] === "right" ? "---:" : ":---").join(" | ")} |`,
+    ...rows.map((r) => `| ${headers.map((_, i) => escapeCell(r[i] ?? "")).join(" | ")} |`),
   ].join("\n");
 
   return (
     <div className="utility-chemistry">
       <div className="utility-row-actions">
-        <button type="button" className="utility-chip" onClick={() => setHeaders((h) => [...h, `Column ${h.length + 1}`])}>
+        <button type="button" className="utility-chip" onClick={() => { setHeaders((h) => [...h, `Column ${h.length + 1}`]); setAlignment((a) => [...a, "left"]); setRows(r => r.map(row => [...row, ""])); }}>
           <Plus size={13} /> Column
         </button>
         <button type="button" className="utility-chip" onClick={() => setRows((r) => [...r, headers.map(() => "")])}>
           <Plus size={13} /> Row
         </button>
+        <button type="button" className="utility-chip" disabled={headers.length <= 1} onClick={() => { setHeaders(h => h.slice(0, -1)); setAlignment(a => a.slice(0, -1)); setRows(r => r.map(row => row.slice(0, -1))); }}><Minus size={13}/> Column</button>
+        <button type="button" className="utility-chip" disabled={!rows.length} onClick={() => setRows(r => r.slice(0, -1))}><Minus size={13}/> Row</button>
       </div>
 
       <div className="utility-table-wrap">
@@ -40,6 +44,9 @@ export function MarkdownTableUtility() {
                     value={h}
                     onChange={(e) => setHeaders((curr) => curr.map((v, i) => (i === ci ? e.target.value : v)))}
                   />
+                  <select aria-label={`Column ${ci + 1} alignment`} value={alignment[ci] ?? "left"} onChange={e => { const value = e.target.value as "left" | "center" | "right"; setAlignment(a => a.map((v, i) => i === ci ? value : v)); }}>
+                    <option value="left">Left</option><option value="center">Center</option><option value="right">Right</option>
+                  </select>
                 </th>
               ))}
             </tr>
