@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Check, Copy, Download } from "lucide-react";
+import { NotebookMarkdownPreview } from "./NotebookMarkdownPreview";
 import "./studentUtilities.css";
 import "./markdownEditorRefinements.css";
 
@@ -15,6 +16,7 @@ const SAMPLE_MD = `# Study Notes
 export function MarkdownEditorUtility() {
   const [md, setMd] = useState(SAMPLE_MD);
   const [copied, setCopied] = useState(false);
+  const [activePane, setActivePane] = useState<"edit" | "preview">("edit");
   const editorRef = useRef<HTMLTextAreaElement>(null);
 
   const words = md.trim() ? md.trim().split(/\s+/).length : 0;
@@ -68,8 +70,13 @@ export function MarkdownEditorUtility() {
         </div>
       </div>
 
+      <div className="markdown-editor-view-switch" role="group" aria-label="Markdown pane">
+        <button type="button" aria-pressed={activePane === "edit"} onClick={() => setActivePane("edit")}>Edit</button>
+        <button type="button" aria-pressed={activePane === "preview"} onClick={() => setActivePane("preview")}>Preview</button>
+      </div>
+
       <div className="markdown-editor-workspace">
-        <div className="markdown-editor-source">
+        <div className={`markdown-editor-source${activePane === "edit" ? " is-active" : ""}`}>
         <div className="markdown-editor-tools" role="toolbar" aria-label="Insert Markdown formatting">
           <button type="button" onClick={() => insertMarkdown("**", "**")}>Bold</button><button type="button" onClick={() => insertMarkdown("*", "*")}>Italic</button><button type="button" onClick={() => insertMarkdown("`", "`", "code")}>Code</button><button type="button" onClick={() => insertMarkdown("[", "](https://)", "link text")}>Link</button><button type="button" onClick={() => insertMarkdown("- ", "", "List item")}>List</button>
         </div>
@@ -84,9 +91,9 @@ export function MarkdownEditorUtility() {
         </div>
         <div
           aria-label="Markdown preview"
-          className="markdown-editor-preview"
+          className={`markdown-editor-preview${activePane === "preview" ? " is-active" : ""}`}
         >
-          {md}
+          <NotebookMarkdownPreview source={md} className="markdown-editor-rendered" />
         </div>
       </div>
     </div>

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "markdown-editor",
+  "tier": "advanced-utility",
+  "referenceDoc": "docs/tools/metadata/markdown-editor.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [
+    {
+      "id": "render-safe-markdown-preview",
+      "title": "Render sanitized Markdown and provide a focused mobile editor/preview switch",
+      "severity": "high",
+      "effort": "s",
+      "affectedDimensions": ["functionality", "usability", "accessibility", "responsiveness"],
+      "status": "resolved",
+      "evidence": ["apps/lycium-web/e2e/markdown-editor-refinement.spec.ts", "docs/tools/metadata/markdown-editor.md#2026-12-16-scoped-refinement"],
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "resolvedInCommit": null
+    }
+  ],
+  "history": []
+}
