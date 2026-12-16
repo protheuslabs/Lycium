@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Download, Plus, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
+import "./weeklyBudgetRefinements.css";
 
 type BudgetExpense = { id: string; label: string; amount: number };
 const STORAGE_KEY = "lycium-weekly-budget-v1";
@@ -16,6 +17,7 @@ export function WeeklyBudgetUtility() {
   ]);
   const [label, setLabel] = useState("");
   const [amount, setAmount] = useState("");
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     try {
@@ -27,14 +29,37 @@ export function WeeklyBudgetUtility() {
         if (parsed.expenses) setExpenses(parsed.expenses);
       }
     } catch { /* Optional */ }
+    setHydrated(true);
   }, []);
 
   useEffect(() => {
+    if (!hydrated) return;
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ income, savingsGoal, expenses })); } catch { /* Optional */ }
-  }, [income, savingsGoal, expenses]);
+  }, [income, savingsGoal, expenses, hydrated]);
 
   const totalSpent = expenses.reduce((s, e) => s + e.amount, 0);
   const remaining = (Number(income) || 0) - (Number(savingsGoal) || 0) - totalSpent;
+  const spendable = Math.max(0, (Number(income) || 0) - (Number(savingsGoal) || 0));
+  const budgetUsePercent = spendable ? Math.min(100, Math.round((totalSpent / spendable) * 100)) : totalSpent > 0 ? 100 : 0;
+
+  const exportBudget = () => {
+    const quote = (value: string) => `"${(/^\s*[=+\-@]/.test(value) ? `'${value}` : value).replace(/"/g, '""')}"`;
+    const rows = [
+      ["Weekly budget", "Amount"],
+      ["Income", Number(income || 0).toFixed(2)],
+      ["Savings goal", Number(savingsGoal || 0).toFixed(2)],
+      ...expenses.map((expense) => [expense.label, expense.amount.toFixed(2)]),
+      ["Total expenses", totalSpent.toFixed(2)],
+      ["Remaining after savings", remaining.toFixed(2)],
+    ];
+    const csv = rows.map((row) => row.map(quote).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `lycium-weekly-budget-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+  };
 
   return (
     <div className="utility-chemistry">
@@ -48,7 +73,7 @@ export function WeeklyBudgetUtility() {
           e.preventDefault();
           const val = Number(amount);
           if (!label.trim() || !(val > 0)) return;
-          setExpenses((curr) => [...curr, { id: `ex-${Date.now()}`, label: label.trim(), amount: val }]);
+          setExpenses((curr) => [...curr, { id: crypto.randomUUID(), label: label.trim(), amount: val }]);
           setLabel("");
           setAmount("");
         }}
@@ -60,26 +85,29 @@ export function WeeklyBudgetUtility() {
         <button type="submit" className="utility-primary-button"><Plus size={14} /> Add</button>
       </form>
 
-      <div className="utility-data-results">
-        <div><span>Total expenses</span><strong>${totalSpent.toFixed(2)}</strong></div>
-        <div>
-          <span>Remaining</span>
-          <strong style={{ color: remaining >= 0 ? "#16a34a" : "#dc2626" }}>${remaining.toFixed(2)}</strong>
+      <section className="weekly-budget-summary">
+        <header><div><h3>Weekly snapshot</h3><span>{budgetUsePercent}% of spendable budget used</span></div><button type="button" className="utility-chip" onClick={exportBudget}><Download size={14} /> Export CSV</button></header>
+        <div className="weekly-budget-track" role="progressbar" aria-label="Weekly spending against income after savings goal" aria-valuemin={0} aria-valuemax={100} aria-valuenow={budgetUsePercent}><span className={remaining < 0 ? "is-over" : ""} style={{ width: `${budgetUsePercent}%` }} /></div>
+        <div className="weekly-budget-metrics">
+          <div><span>Expenses</span><strong>${totalSpent.toFixed(2)}</strong></div>
+          <div><span>Remaining after savings</span><strong className={remaining >= 0 ? "is-positive" : "is-negative"}>${remaining.toFixed(2)}</strong></div>
+          <div><span>Income available after goal</span><strong>${spendable.toFixed(2)}</strong></div>
         </div>
-      </div>
+      </section>
 
       {expenses.length > 0 && (
-        <div className="utility-list-card">
+        <section className="weekly-expense-ledger">
+          <h3>Expenses <span>{expenses.length}</span></h3>
           {expenses.map((e) => (
             <div key={e.id} className="utility-list-row">
-              <span style={{ flex: 1 }}>{e.label}</span>
+              <span>{e.label}</span>
               <strong>${e.amount.toFixed(2)}</strong>
               <button type="button" className="utility-chip" aria-label={`Remove ${e.label}`} onClick={() => setExpenses((curr) => curr.filter((i) => i.id !== e.id))}>
                 <Trash2 size={12} />
               </button>
             </div>
           ))}
-        </div>
+        </section>
       )}
     </div>
   );
