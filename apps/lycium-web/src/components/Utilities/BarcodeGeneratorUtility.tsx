@@ -4,10 +4,12 @@ import { useRef, useState } from "react";
 import { Download } from "lucide-react";
 import { encodeCode39 } from "./barcodeModel";
 import "./studentUtilities.css";
+import "./barcodeGeneratorRefinements.css";
 
 export function BarcodeGeneratorUtility() {
   const [value, setValue] = useState("LYCIUM-2026");
   const [wideRatio, setWideRatio] = useState(2.5);
+  const [exportError, setExportError] = useState("");
   const svgRef = useRef<SVGSVGElement>(null);
   let bars: Array<{ x: number; width: number; bar: boolean }> = [];
   let error = "";
@@ -25,19 +27,43 @@ export function BarcodeGeneratorUtility() {
     URL.revokeObjectURL(url);
   };
 
+  const downloadPng = async () => {
+    if (!svgRef.current || error) return;
+    setExportError("");
+    const svgUrl = URL.createObjectURL(new Blob([svgRef.current.outerHTML], { type: "image/svg+xml;charset=utf-8" }));
+    try {
+      const image = new Image();
+      image.src = svgUrl;
+      await image.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = width * 4;
+      canvas.height = 304;
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Canvas export is unavailable.");
+      context.fillStyle = "#fff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((result) => result ? resolve(result) : reject(new Error("PNG encoding failed.")), "image/png"));
+      const pngUrl = URL.createObjectURL(blob);
+      const anchor = document.createElement("a"); anchor.href = pngUrl; anchor.download = "barcode.png"; anchor.click();
+      window.setTimeout(() => URL.revokeObjectURL(pngUrl), 1000);
+    } catch (cause) {
+      setExportError(cause instanceof Error ? cause.message : "PNG export failed.");
+    } finally { URL.revokeObjectURL(svgUrl); }
+  };
+
   return (
-    <div className="utility-chemistry">
+    <div className="utility-chemistry barcode-generator">
       <div className="utility-subgrid barcode-controls">
         <label className="utility-chem-field"><span>Barcode value</span><input value={value} maxLength={40} onChange={(e) => setValue(e.target.value)} aria-describedby="barcode-format-help" /></label>
         <label className="utility-chem-field"><span>Wide-to-narrow ratio <output>{wideRatio.toFixed(1)}×</output></span><input type="range" min="2" max="3.5" step="0.5" value={wideRatio} onChange={event => setWideRatio(Number(event.target.value))}/></label>
       </div>
       <small id="barcode-format-help">Code 39 · A–Z, 0–9, spaces, and - . $ / + % · Max 40 characters</small>
 
-      {error ? <p role="alert" className="utility-verdict is-fail">{error}</p> : <div className="barcode-preview"><svg ref={svgRef} role="img" aria-label={`Code 39 barcode for ${value}`} viewBox={`0 0 ${width} 76`}><rect width={width} height="76" fill="#fff" />{bars.filter(element => element.bar).map((bar, i) => <rect key={i} x={12 + bar.x} y="8" width={bar.width} height="44" fill="#0f172a" />)}<text x={width / 2} y="69" textAnchor="middle" fill="#0f172a" fontSize="10" fontFamily="monospace">{value.toUpperCase()}</text></svg></div>}
+      {error ? <p role="alert" className="utility-verdict is-fail">{error}</p> : <div className="barcode-preview"><svg ref={svgRef} role="img" aria-label={`Code 39 barcode for ${value}`} width={width} height="76" viewBox={`0 0 ${width} 76`}><rect width={width} height="76" fill="#fff" />{bars.filter(element => element.bar).map((bar, i) => <rect key={i} x={12 + bar.x} y="8" width={bar.width} height="44" fill="#0f172a" />)}<text x={width / 2} y="69" textAnchor="middle" fill="#0f172a" fontSize="10" fontFamily="monospace">{value.toUpperCase()}</text></svg></div>}
 
-      <button type="button" className="utility-primary-button" disabled={!!error} onClick={downloadSvg}>
-        <Download size={14} /> Download SVG
-      </button>
+      <div className="barcode-export-actions"><button type="button" className="utility-primary-button" disabled={!!error} onClick={downloadSvg}><Download size={14} /> SVG</button><button type="button" className="utility-chip" disabled={!!error} onClick={() => void downloadPng()}><Download size={14} /> PNG</button></div>
+      {exportError && <p role="alert">{exportError}</p>}
     </div>
   );
 }
