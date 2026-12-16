@@ -158,6 +158,7 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [JSON Schema Validator](json-schema.md) | utility | General | Standard | JSON formatting controls and responsive schema/data editors; browser review pending |
 | [Form Builder](form-builder.md) | utility | General | Standard | Required-field configuration and responsive live form preview; browser review pending |
 | [Subtitle Editor](subtitle-editor.md) | utility | General | Standard | Validated chronological SRT cue editing and responsive layout; browser review pending |
+| [Teleprompter](teleprompter.md) | utility | Study & Teaching | Standard | Space/arrow shortcuts, responsive stage and center reading guide; desktop/mobile browser checks passed |
 | [Barcode Generator](barcode-generator.md) | utility | General | Standard | Code 39 SVG/PNG export with responsive preview; browser review pending |
 | [QR Code Scanner](qr-scanner.md) | utility | General | Standard | Bounded local image scanning, result export, and responsive controls; browser review pending |
 | [File Checksum Calculator](file-checksum.md) | utility | General | Standard | local JSON/sidecar verification, drag/drop file selection, and responsive hash comparison; desktop/mobile browser checks passed |
