@@ -157,7 +157,7 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Idea Incubator](idea-incubator.md) | utility | Study & Teaching | Standard | Stage filters and counts with impact/effort ranking; browser review pending |
 | [API Studio](api-studio.md) | utility | General | Standard | Cancellable HTTP requests, response headers, and copyable body; browser review pending |
 | [JSON Schema Validator](json-schema.md) | utility | General | Standard | JSON formatting controls and responsive schema/data editors; browser review pending |
-| [Form Builder](form-builder.md) | utility | General | Standard | Required-field configuration and responsive live form preview; browser review pending |
+| [Form Builder](form-builder.md) | utility | General | Standard | editable and reorderable fields, live validation, and JSON export; local browser reviewed |
 | [Subtitle Editor](subtitle-editor.md) | utility | General | Standard | validated SRT import, chronological cue editing, and responsive cue list; desktop/mobile browser checks passed |
 | [Teleprompter](teleprompter.md) | utility | Study & Teaching | Standard | Space/arrow shortcuts, responsive stage and center reading guide; desktop/mobile browser checks passed |
 | [Barcode Generator](barcode-generator.md) | utility | General | Standard | Code 39 SVG/PNG export with responsive preview; browser review pending |
