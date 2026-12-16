@@ -135,6 +135,8 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Travel Planner](travel-planner.md) | utility | General | Standard | Markdown itinerary export and theme-consistent responsive presentation; browser review pending |
 | [Weekly Budget Planner](weekly-budget.md) | utility | Business & Finance | Standard | CSV export and weekly budget progress view; browser review pending |
 | [Meal & Grocery Planner](meal-planner.md) | utility | General | Standard | Markdown meal/grocery export and gathered progress; browser review pending |
+| [Gift Planner](gift-planner.md) | utility | General | Standard | CSV gift list and planned/purchased budget summaries; browser review pending |
+| [Personal Inventory](personal-inventory.md) | utility | General | Standard | CSV inventory export and warranty status; browser review pending |
 
 ## Reference research notes
 
