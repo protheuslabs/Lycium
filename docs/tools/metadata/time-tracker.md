@@ -6,7 +6,7 @@ subject: "Study & Teaching"
 route: /utilities/time-tracker
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-11
+last_substantive_review: 2026-12-15
 ---
 
 # Time Tracker
@@ -21,10 +21,11 @@ Sources checked 2026-12-11 through first-party documentation or public pages. Co
 ## Improvement history
 
 - 2026-12-11: The timer counted interval callbacks rather than elapsed time, and a reload discarded it. Use a saved start timestamp for elapsed time and restore the running session with its labels; completed log format remains browser-local.
+- 2026-12-15: Added CSV export for the complete time log, escaping formula-like user text, and a structured active-session/today/total summary. Session history now shows timestamps and duration. Targeted ESLint completed with an existing React hydration-state warning; full typecheck and rendered browser review are pending because the local dev server stalled during compile and the browser transport closed.
 
 ## Next review
 
-Evaluate editable entries, portable export and simultaneous tabs; not assessed here. No competitive parity or numerical quality rating assigned by this pass. Verify remaining visual, performance and interoperability requirements before deciding maturity.
+Evaluate editable entries and simultaneous-tab behavior; not assessed here. No competitive parity or numerical quality rating assigned by this pass. Verify remaining visual, performance and interoperability requirements before deciding maturity.
 
 ### Quality dimensions and limits
 
