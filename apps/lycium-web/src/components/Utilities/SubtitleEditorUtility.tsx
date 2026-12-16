@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { parseSrt, subtitleTimestampMs } from "./subtitleEditorModel";
 import "./subtitleEditorRefinements.css";
 
 interface Cue {
@@ -8,14 +9,6 @@ interface Cue {
   start: string;
   end: string;
   text: string;
-}
-
-function timestampMs(value: string): number | null {
-  const match = value.trim().match(/^(\d{2,}):(\d{2}):(\d{2}),(\d{3})$/);
-  if (!match) return null;
-  const [, hours, minutes, seconds, millis] = match;
-  if (Number(minutes) > 59 || Number(seconds) > 59) return null;
-  return Number(hours) * 3_600_000 + Number(minutes) * 60_000 + Number(seconds) * 1_000 + Number(millis);
 }
 
 export function SubtitleEditorUtility() {
@@ -27,11 +20,12 @@ export function SubtitleEditorUtility() {
   const [end, setEnd] = useState("00:00:12,000");
   const [text, setText] = useState("");
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
 
   const addCue = (e: React.FormEvent) => {
     e.preventDefault();
-    const startMs = timestampMs(start);
-    const endMs = timestampMs(end);
+    const startMs = subtitleTimestampMs(start);
+    const endMs = subtitleTimestampMs(end);
     if (!text.trim()) { setError("Enter subtitle text before adding a cue."); return; }
     if (startMs === null || endMs === null) { setError("Use timestamps in HH:MM:SS,mmm format."); return; }
     if (endMs <= startMs) { setError("The end time must be later than the start time."); return; }
@@ -40,7 +34,17 @@ export function SubtitleEditorUtility() {
     setText("");
   };
 
-  const orderedCues = [...cues].sort((a, b) => (timestampMs(a.start) ?? 0) - (timestampMs(b.start) ?? 0));
+  const orderedCues = [...cues].sort((a, b) => (subtitleTimestampMs(a.start) ?? 0) - (subtitleTimestampMs(b.start) ?? 0));
+  const importSrt = async (file: File | undefined) => {
+    if (!file) return;
+    setError(""); setNotice("");
+    try {
+      if (!file.name.toLowerCase().endsWith(".srt") && file.type !== "application/x-subrip" && file.type !== "text/plain") throw new Error("Choose an .srt subtitle file.");
+      const imported = parseSrt(await file.text());
+      setCues(imported.map((cue) => ({ ...cue, id: crypto.randomUUID() })));
+      setNotice(`Imported ${imported.length} cues from ${file.name}.`);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not read this SRT file."); }
+  };
   const downloadSrt = () => {
     const srt = orderedCues.map((c, i) => `${i + 1}\n${c.start} --> ${c.end}\n${c.text}\n`).join("\n");
     const blob = new Blob([srt], { type: "text/plain" });
@@ -49,11 +53,15 @@ export function SubtitleEditorUtility() {
     a.href = url;
     a.download = "subtitles.srt";
     a.click();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   return (
     <div className="subtitle-editor">
+      <div className="subtitle-editor-toolbar">
+        <div className="subtitle-editor-count" aria-live="polite">{orderedCues.length} {orderedCues.length === 1 ? "cue" : "cues"}</div>
+        <label className="subtitle-editor-import"><span>Import .SRT</span><input type="file" accept=".srt,application/x-subrip,text/plain" aria-label="Import SRT file" onChange={(event) => { void importSrt(event.target.files?.[0]); event.currentTarget.value = ""; }} /></label>
+      </div>
       <form onSubmit={addCue} className="subtitle-editor-form">
         <input aria-label="Cue start time" type="text" value={start} onChange={(e) => setStart(e.target.value)} placeholder="00:00:00,000" />
         <input aria-label="Cue end time" type="text" value={end} onChange={(e) => setEnd(e.target.value)} placeholder="00:00:03,000" />
@@ -61,15 +69,16 @@ export function SubtitleEditorUtility() {
         <button type="submit">Add cue</button>
       </form>
       {error && <p className="subtitle-editor-error" role="alert">{error}</p>}
+      {notice && <p className="subtitle-editor-notice" role="status">{notice}</p>}
 
       <div className="subtitle-editor-list">
         {orderedCues.map((c, idx) => (
           <article key={c.id} className="subtitle-editor-cue">
-            <div>
-              <div className="font-mono text-xs text-slate-500">#{idx + 1} · {c.start} → {c.end}</div>
-              <div className="mt-0.5">{c.text}</div>
+            <div className="subtitle-editor-cue-main">
+              <div className="subtitle-editor-cue-time"><span>#{idx + 1}</span><time>{c.start}</time><span aria-hidden="true">→</span><time>{c.end}</time></div>
+              <div className="subtitle-editor-cue-text">{c.text}</div>
             </div>
-            <button type="button" onClick={() => setCues((prev) => prev.filter((x) => x.id !== c.id))} className="text-xs text-slate-400 hover:text-rose-500">×</button>
+            <button type="button" aria-label={`Delete cue ${idx + 1}`} onClick={() => setCues((prev) => prev.filter((x) => x.id !== c.id))} className="subtitle-editor-delete">×</button>
           </article>
         ))}
       </div>
