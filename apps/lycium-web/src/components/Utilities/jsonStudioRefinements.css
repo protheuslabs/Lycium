@@ -7,4 +7,14 @@
 .json-studio-editor textarea{width:100%;min-height:360px;padding:12px;border:1px solid var(--lycium-color-border);border-radius:9px;background:var(--lycium-color-surface);color:var(--lycium-color-text);font:400 .78rem/1.55 var(--lycium-font-mono,monospace);resize:vertical}
 .json-studio-inspector{min-width:0}
 .json-studio-workspace>.utility-verdict{font-size:.76rem}
+.json-studio-tree li{margin-left:calc(var(--json-depth,0)*8px)}
+.json-studio-tree li>button{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;padding:7px 8px;border-radius:7px}
+.json-studio-entry-heading{display:flex;align-items:center;gap:6px;min-width:0}
+.json-studio-entry-heading code{flex:1;min-width:0;color:var(--lycium-color-text);font-weight:600}
+.json-studio-entry-heading .json-studio-kind{flex:0 0 auto;padding:2px 5px;border-radius:4px;background:var(--lycium-color-surface-raised);font-size:.62rem}
+.json-studio-entry-heading svg{flex:0 0 auto;color:var(--lycium-color-text-muted)}
+.json-studio-tree li>button .json-studio-entry-preview,.json-studio-tree li>button .json-studio-pointer{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.json-studio-tree li>button .json-studio-pointer{font-size:.63rem}
+.json-studio-copy-status{padding:0 10px;color:var(--lycium-color-text-muted);font-size:.68rem}
+.json-studio-copy-status:empty{display:none}
 @media(max-width:760px){.json-studio-grid{grid-template-columns:1fr!important}.json-studio-editor textarea{min-height:240px}.json-studio-inspector{max-height:320px}}

@@ -8,11 +8,18 @@ describe("JSON Studio structure helpers", () => {
       expect.objectContaining({ pointer: "/a~1b", key: "a/b", kind: "array" }),
       expect.objectContaining({ pointer: "/a~1b/0", preview: "3" }),
     ]));
+    expect(flattenJson({ "": 1 })[0].pointer).toBe("");
+    expect(flattenJson({ "": 1 })[1].pointer).toBe("/");
   });
   it("searches keys, values, types and paths with a bounded result list", () => {
     const value = { learners: [{ name: "Ada", active: true }, { name: "Lin", active: false }] };
     expect(findJsonEntries(value, "ada")[0]).toMatchObject({ pointer: "/learners/0/name", key: "name" });
     expect(findJsonEntries(value, "active")).toHaveLength(2);
     expect(flattenJson(value, 2)).toHaveLength(2);
+  });
+  it("searches beyond the initial display limit while bounding matches", () => {
+    const value = Array.from({ length: 500 }, (_, index) => ({ name: `item-${index}` }));
+    expect(findJsonEntries(value, "item-499")).toEqual([expect.objectContaining({ pointer: "/499/name", preview: '"item-499"' })]);
+    expect(findJsonEntries(value, "item-", 4)).toHaveLength(4);
   });
 });
