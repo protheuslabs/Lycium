@@ -90,6 +90,19 @@ export function moveFurniture(document: FloorPlanDocument, id: string, x: number
   };
 }
 
+export function editOpening(document: FloorPlanDocument, id: string, patch: Partial<Pick<FloorPlanOpening, "offset" | "width">>): FloorPlanDocument {
+  const opening = document.openings.find(item => item.id === id);
+  if (!opening) return document;
+  const nextOpening = { ...opening, ...patch };
+  const sideLength = opening.side === "north" || opening.side === "south" ? document.roomWidth : document.roomDepth;
+  if (![nextOpening.offset, nextOpening.width].every(Number.isFinite) || nextOpening.width <= 0 || nextOpening.offset < 0 || nextOpening.offset + nextOpening.width > sideLength) {
+    throw new Error("Opening position and width must stay within the selected wall.");
+  }
+  const overlaps = document.openings.some(other => other.id !== id && other.side === opening.side && nextOpening.offset < other.offset + other.width && other.offset < nextOpening.offset + nextOpening.width);
+  if (overlaps) throw new Error("This opening would overlap another opening on the same wall.");
+  return { ...document, openings: document.openings.map(item => item.id === id ? nextOpening : item), updatedAt: new Date().toISOString() };
+}
+
 export function addFurniture(document: FloorPlanDocument, kind: FurnitureKind): FloorPlanDocument {
   const preset = FURNITURE_PRESETS[kind];
   const count = document.furniture.filter(item => item.kind === kind).length + 1;

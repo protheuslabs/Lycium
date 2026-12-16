@@ -6,7 +6,7 @@ subject: "Study & Teaching"
 route: /utilities/color-contrast-studio
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-09
+last_substantive_review: 2026-12-15
 ---
 
 # Color Palette and Contrast Studio
@@ -39,3 +39,9 @@ Verify native color inputs and clipboard export across desktop/mobile browsers.
 ## Improvement history
 
 - **2026-12-14:** Invalid/incomplete hex no longer silently reports default-color compliance or exports CSS. Validation identifies the affected field; valid shorthand recovers the preview and export. The result now distinguishes normal-text and large-text AAA. Added browser cases for invalid input, recovery, and a 5.74:1 pair that passes only large-text AAA. No new dependencies or WCAG scope expansion.
+
+## 2026-12-15 scoped refinement
+
+WCAG AA normal, AA large, and AAA normal outcomes now have individual status cards with their thresholds, alongside a more prominent live preview. Palette swatches can be applied as the foreground or copied individually, and the full contrast result can be copied as a concise report. Existing WCAG calculation and palette generation remain the source of truth.
+
+Verification: targeted ESLint exited 0 with the existing local-storage hydration warning in Subscription Budget; `git diff --check` passed. Browser rendering and clipboard interaction have not been reviewed. Main's invalid-hex validation behavior is preserved.

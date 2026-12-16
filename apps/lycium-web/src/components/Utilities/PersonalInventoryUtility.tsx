@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Download, Plus, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
+import "./personalInventoryRefinements.css";
+import "./personalInventoryRefinements.css";
 
 type InventoryItem = { id: string; name: string; value: number; warrantyUntil: string };
 const STORAGE_KEY = "lycium-personal-inventory-v1";
@@ -12,16 +14,41 @@ export function PersonalInventoryUtility() {
   const [name, setName] = useState("");
   const [value, setValue] = useState("100");
   const [warrantyUntil, setWarrantyUntil] = useState("");
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) setItems(JSON.parse(raw) as InventoryItem[]); } catch { /* Optional */ }
+    setHydrated(true);
   }, []);
 
   useEffect(() => {
+    if (!hydrated) return;
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch { /* Optional */ }
-  }, [items]);
+  }, [items, hydrated]);
 
   const totalValue = items.reduce((s, i) => s + i.value, 0);
+  const exportInventory = () => {
+    const quote = (value: string) => `"${(/^\s*[=+\-@]/.test(value) ? `'${value}` : value).replace(/"/g, '""')}"`;
+    const rows = [["Item", "Estimated value", "Warranty expiration"], ...items.map((item) => [item.name, item.value.toFixed(2), item.warrantyUntil || ""])];
+    const csv = rows.map((row) => row.map(quote).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "lycium-personal-inventory.csv";
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+  };
+
+  const warrantyStatus = (date: string) => {
+    if (!date) return null;
+    const today = new Date();
+    const todayIso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+    const remainingDays = Math.round((Date.parse(`${date}T00:00:00Z`) - Date.parse(`${todayIso}T00:00:00Z`)) / 86_400_000);
+    if (!Number.isFinite(remainingDays)) return null;
+    if (remainingDays < 0) return "Expired";
+    if (remainingDays <= 30) return remainingDays === 0 ? "Expires today" : `Expires in ${remainingDays} days`;
+    return `Warranty to ${date}`;
+  };
 
   return (
     <div className="utility-chemistry">
@@ -40,16 +67,15 @@ export function PersonalInventoryUtility() {
         <button type="submit" className="utility-primary-button"><Plus size={14} /> Add</button>
       </form>
 
-      <div className="utility-data-results">
-        <div><span>Total tracked value</span><strong>${totalValue.toFixed(2)} ({items.length} items)</strong></div>
-      </div>
+      <section className="inventory-summary"><div><span>Tracked items</span><strong>{items.length}</strong></div><div><span>Estimated total value</span><strong>${totalValue.toFixed(2)}</strong></div><button type="button" className="utility-chip" onClick={exportInventory} disabled={!items.length}><Download size={14} /> Export CSV</button></section>
 
       {items.length > 0 && (
-        <div className="utility-list-card">
+        <section className="inventory-ledger">
+          <h3>Items <span>{items.length}</span></h3>
           {items.map((item) => (
             <div key={item.id} className="utility-list-row">
-              <span style={{ flex: 1 }}>
-                <strong>{item.name}</strong>{item.warrantyUntil ? ` · warranty ${item.warrantyUntil}` : ""}
+              <span>
+                <strong>{item.name}</strong>{warrantyStatus(item.warrantyUntil) && <small className={warrantyStatus(item.warrantyUntil) === "Expired" ? "is-expired" : warrantyStatus(item.warrantyUntil)?.startsWith("Expires") ? "is-expiring" : ""}>{warrantyStatus(item.warrantyUntil)}</small>}
               </span>
               <small>${item.value.toFixed(2)}</small>
               <button type="button" className="utility-chip" aria-label={`Remove ${item.name}`} onClick={() => setItems((curr) => curr.filter((i) => i.id !== item.id))}>
@@ -57,7 +83,7 @@ export function PersonalInventoryUtility() {
               </button>
             </div>
           ))}
-        </div>
+        </section>
       )}
     </div>
   );

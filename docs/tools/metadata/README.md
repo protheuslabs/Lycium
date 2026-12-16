@@ -98,6 +98,7 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Final Exam Grade Calculator](final-exam-grade-calculator.md) | utility | Study & Teaching | High | cataloged; implementation audit pending |
 | [Word and Character Counter](word-counter.md) | utility | Study & Teaching | High | cataloged; implementation audit pending |
 | [Reading and Speaking Time Estimator](reading-time-estimator.md) | utility | Study & Teaching | High | cataloged; implementation audit pending |
+| [Reading Tracker](reading-tracker.md) | utility | Study & Teaching | High | page progress and deadline-based pace; rendered review pending |
 | [Citation Formatter](citation-formatter.md) | utility | Study & Teaching | High | cataloged; implementation audit pending |
 | [LaTeX Equation Editor](latex-equation-editor.md) | utility | Mathematics | Standard | cataloged; implementation audit pending |
 | [Mathematical Symbol Picker](math-symbol-picker.md) | utility | Mathematics | Standard | cataloged; implementation audit pending |
@@ -112,6 +113,7 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Grade Tracker](grade-tracker.md) | utility | Study & Teaching | High | reviewed |
 | [Mind Map and Concept Map](mind-concept-map.md) | utility | Study & Teaching | High | reviewed |
 | [Academic Planner](academic-planner.md) | utility | Study & Teaching | Medium | implemented |
+| [Priority Matrix](priority-matrix.md) | utility | Study & Teaching | High | quadrant reassignment and responsive task board; rendered review pending |
 | [Notebook](notebook.md) | utility | Study & Teaching | Flagship candidate | reviewed |
 | [Notebook Studio](notebook-studio.md) | utility | Study & Teaching | Flagship candidate | implemented; Chromium runtime and mobile layout verified; Safari/Firefox pending |
 | [Reference Manager](reference-manager.md) | utility | Study & Teaching | Flagship candidate | reviewed |
@@ -145,10 +147,44 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Transcription Studio](transcription-studio.md) | studio | Audio | Flagship candidate | implementation audited; partial browser review pending |
 | [Checklist Builder](checklist-builder.md) | utility | Study & Teaching | Standard | partial workflow review |
 | [Time Tracker](time-tracker.md) | utility | Study & Teaching | Standard | partial workflow review |
+| [Life Dashboard](life-dashboard.md) | utility | General | Standard | Daily priorities with completion tracking and responsive quick links; browser review pending |
+| [Workload Planner](workload-planner.md) | utility | Study & Teaching | Standard | Inline commitment-hour editing and capacity-aware weekly schedule; browser review pending |
+| [Daily Journal](daily-journal.md) | utility | Study & Teaching | Standard | Calendar-day navigation, duplicate-safe prompts, and responsive writing area; browser review pending |
+| [Memory Palace Builder](memory-palace.md) | utility | Study & Teaching | Standard | Explicit answer reveal and session recall ratings with responsive station cards; browser review pending |
+| [Personal Wiki](personal-wiki.md) | utility | Study & Teaching | Standard | Body search, all-page Markdown export, and responsive editor/sidebar; browser review pending |
+| [Idea Incubator](idea-incubator.md) | utility | Study & Teaching | Standard | Stage filters and counts with impact/effort ranking; browser review pending |
+| [API Studio](api-studio.md) | utility | General | Standard | Cancellable HTTP requests, response headers, and copyable body; browser review pending |
+| [JSON Schema Validator](json-schema.md) | utility | General | Standard | JSON formatting controls and responsive schema/data editors; browser review pending |
+| [Form Builder](form-builder.md) | utility | General | Standard | Required-field configuration and responsive live form preview; browser review pending |
+| [Subtitle Editor](subtitle-editor.md) | utility | General | Standard | Validated chronological SRT cue editing and responsive layout; browser review pending |
+| [Barcode Generator](barcode-generator.md) | utility | General | Standard | Code 39 SVG/PNG export with responsive preview; browser review pending |
+| [QR Code Scanner](qr-scanner.md) | utility | General | Standard | Bounded local image scanning, result export, and responsive controls; browser review pending |
+| [File Checksum Calculator](file-checksum.md) | utility | General | Standard | Downloadable digest manifest and responsive hash comparison; browser review pending |
+| [Image Metadata Viewer & Stripper](image-metadata.md) | utility | General | Standard | Metadata-free PNG/JPEG/WebP export and responsive preview; browser review pending |
+| [JSON Studio](json-studio.md) | utility | General | Standard | Local JSON file import and responsive structure inspection; browser review pending |
+| [Markdown Editor](markdown-editor.md) | utility | Study & Teaching | Standard | Selection-aware Markdown toolbar and responsive source/preview; browser review pending |
+| [Job Application Tracker](job-tracker.md) | utility | Business & Finance | Standard | Follow-up dates, stage filters, and CSV export; browser review pending |
+| [Text Expander](text-expander.md) | utility | Study & Teaching | Standard | Collision-safe shortcuts and JSON snippet export; browser review pending |
 | [Decision Matrix](decision-matrix.md) | utility | Study & Teaching | Standard | partial workflow review |
 | [Dice & Probability Simulator](dice-simulator.md) | utility | General | Standard | partial workflow review |
 | [Financial Modeling Studio](financial-modeling.md) | utility | Business & Finance | Expanded | monthly multi-stream cash scenarios with IndexedDB persistence; desktop/mobile browser workflows verified |
 | [Floor Plan Designer](floor-plan-designer.md) | utility | General | Expanded | dimensioned room, openings, furniture, local project workflow; desktop/mobile browser workflows verified; narrow-container visual retest pending |
+| [Packing List](packing-list.md) | utility | General | Standard | template merge preserves custom items; progress and persistence refinement; browser review pending |
+| [Travel Planner](travel-planner.md) | utility | General | Standard | Markdown itinerary export and theme-consistent responsive presentation; browser review pending |
+| [Weekly Budget Planner](weekly-budget.md) | utility | Business & Finance | Standard | CSV export and weekly budget progress view; browser review pending |
+| [Meal & Grocery Planner](meal-planner.md) | utility | General | Standard | Markdown meal/grocery export and gathered progress; browser review pending |
+| [Gift Planner](gift-planner.md) | utility | General | Standard | CSV gift list and planned/purchased budget summaries; browser review pending |
+| [Personal Inventory](personal-inventory.md) | utility | General | Standard | CSV inventory export and warranty status; browser review pending |
+| [Chore Planner](chore-planner.md) | utility | General | Standard | Frequency filters and completion progress; browser review pending |
+| [Home Maintenance Tracker](home-maintenance.md) | utility | General | Standard | CSV due schedule and responsive due-status view; browser review pending |
+| [Schedule Poll](schedule-poll.md) | utility | Study & Teaching | Standard | CSV vote export, case-insensitive participant matching, and vote visualization; browser review pending |
+| [Event Planner](event-planner.md) | utility | General | Standard | Markdown event/RSVP export and Lycium-themed responsive planner; browser review pending |
+| [Relationship Manager](relationship-manager.md) | utility | General | Standard | CSV contact export and responsive check-in list; browser review pending |
+| [Digital Decluttering Workspace](digital-declutter.md) | utility | General | Standard | Area filters and persistent empty-state handling; browser review pending |
+| [Distraction Log](distraction-log.md) | utility | Study & Teaching | Standard | Seven-day/all-time category summaries and safe CSV export; browser review pending |
+| [Routine Builder](routine-builder.md) | utility | Study & Teaching | Standard | Reorderable timed routine and completion progress; browser review pending |
+| [Sleep Cycle Planner](sleep-planner.md) | utility | General | Standard | Configurable cycle assumption and estimate-focused presentation; browser review pending |
+| [Screen Time Journal](screen-time-journal.md) | utility | Study & Teaching | Standard | Local-calendar range filters, category summaries, and safe CSV export; browser review pending |
 
 ## Reference research notes
 

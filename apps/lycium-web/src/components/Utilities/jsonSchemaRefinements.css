@@ -1,0 +1,10 @@
+.json-schema-workspace{display:grid;gap:10px}
+.json-schema-editors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.json-schema-editors .utility-chem-field{min-width:0}
+.json-schema-editors .utility-chem-field>span{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.json-schema-editors .utility-chem-field>span button,.json-schema-actions button{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:5px 8px;border:1px solid var(--lycium-color-border);border-radius:7px;background:var(--lycium-color-surface);color:var(--lycium-color-text);font-size:.7rem;cursor:pointer}
+.json-schema-editors textarea{width:100%;min-height:240px;padding:10px;border:1px solid var(--lycium-color-border);border-radius:9px;background:var(--lycium-color-surface);color:var(--lycium-color-text);font:400 .76rem/1.5 var(--lycium-font-mono,monospace);resize:vertical}
+.json-schema-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.json-schema-actions>span{color:var(--lycium-color-text-muted);font-size:.73rem}
+.json-schema-workspace>small{color:var(--lycium-color-text-muted);font-size:.72rem;line-height:1.5}
+@media(max-width:650px){.json-schema-editors{grid-template-columns:1fr}.json-schema-editors textarea{min-height:175px}}

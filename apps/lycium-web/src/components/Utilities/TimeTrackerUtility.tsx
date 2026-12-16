@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Play, Square, Trash2 } from "lucide-react";
+import { Download, Play, Square, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
 
 type TimeEntry = { id: string; activity: string; project: string; seconds: number; endedAt: string };
@@ -20,11 +20,29 @@ function fmtDuration(sec: number): string {
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
+function localDay(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+function csvCell(value: string): string {
+  const safe = /^[\s]*[=+\-@]/.test(value) ? `'${value}` : value;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
+function formatEndedAt(value: string): string {
+  const date = new Date(value);
+  return Number.isFinite(date.getTime())
+    ? date.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })
+    : "Date unavailable";
+}
+
 export function TimeTrackerUtility() {
   const [activity, setActivity] = useState("");
   const [project, setProject] = useState("Study");
   const [timer, setTimer] = useState<ActiveTimer | null>(null);
   const [elapsed, setElapsed] = useState(0);
+  const [todayTimerSeconds, setTodayTimerSeconds] = useState(0);
+  const [todayKey, setTodayKey] = useState(() => localDay(new Date()));
   const [entries, setEntries] = useState<TimeEntry[]>([]);
   const [ready, setReady] = useState(false);
 
@@ -56,7 +74,14 @@ export function TimeTrackerUtility() {
 
   useEffect(() => {
     if (!timer) return;
-    const update = () => setElapsed(elapsedAt(timer.startedAt, Date.now()));
+    const update = () => {
+      const now = Date.now();
+      const midnight = new Date(now);
+      midnight.setHours(0, 0, 0, 0);
+      setElapsed(elapsedAt(timer.startedAt, now));
+      setTodayTimerSeconds(Math.max(0, Math.floor((now - Math.max(timer.startedAt, midnight.getTime())) / 1000)));
+      setTodayKey(localDay(new Date(now)));
+    };
     const id = window.setInterval(update, 250);
     document.addEventListener("visibilitychange", update);
     return () => {
@@ -97,9 +122,29 @@ export function TimeTrackerUtility() {
     try { localStorage.removeItem(ACTIVE_KEY); } catch { /* Optional. */ }
     setTimer(null);
     setElapsed(0);
+    setTodayTimerSeconds(0);
   };
 
   const totalSec = entries.reduce((sum, e) => sum + e.seconds, 0);
+  const todaySec = entries.reduce((sum, entry) => sum + (localDay(new Date(entry.endedAt)) === todayKey ? entry.seconds : 0), 0) + todayTimerSeconds;
+
+  const downloadCsv = () => {
+    const rows = [
+      ["Activity", "Project", "Started at", "Ended at", "Duration seconds"],
+      ...entries.map((entry) => {
+        const endedTimestamp = Date.parse(entry.endedAt);
+        const startedAt = Number.isFinite(endedTimestamp) ? new Date(endedTimestamp - entry.seconds * 1000).toISOString() : "";
+        return [entry.activity, entry.project, startedAt, entry.endedAt, String(entry.seconds)];
+      }),
+    ];
+    const csv = rows.map((row) => row.map((value, index) => index === 4 ? value : csvCell(value)).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `lycium-time-log-${todayKey}.csv`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+  };
 
   return (
     <div className="utility-chemistry">
@@ -108,31 +153,34 @@ export function TimeTrackerUtility() {
         <label className="utility-chem-field"><span>Project</span><input disabled={!ready} value={project} onChange={(e) => updateLabel("project", e.target.value)} placeholder="Course or project" /></label>
       </div>
 
-      <div className="utility-row-actions" style={{ justifyContent: "space-between" }}>
-        <strong style={{ fontFamily: "var(--lycium-font-mono, monospace)", fontSize: "1.35rem" }}>{fmtDuration(elapsed)}</strong>
+      <div className={`time-tracker-session${timer ? " is-running" : ""}`}>
+        <div className="time-tracker-clock-heading"><span>{timer ? "Tracking now" : "Ready to track"}</span>{timer && <span className="time-tracker-live-dot" aria-hidden="true" />}</div>
+        <output className="time-tracker-clock" aria-label={`Elapsed time ${fmtDuration(elapsed)}`}>{fmtDuration(elapsed)}</output>
+        {timer && <p>{timer.activity.trim() || "Untitled activity"} · {timer.project.trim() || "General"}</p>}
         <button type="button" className="utility-primary-button" disabled={!ready} onClick={toggle}>
           {timer ? <><Square size={14} /> Stop &amp; Log</> : <><Play size={14} fill="currentColor" /> Start</>}
         </button>
       </div>
 
-      <div className="utility-data-results">
-        <div><span>Total logged</span><strong>{fmtDuration(totalSec)} ({entries.length} entries)</strong></div>
+      <div className="time-tracker-summary">
+        <div><span>Today</span><strong>{fmtDuration(todaySec)}</strong></div>
+        <div><span>All time</span><strong>{fmtDuration(totalSec)}</strong></div>
+        <div><span>Sessions</span><strong>{entries.length}</strong></div>
       </div>
 
       {entries.length > 0 && (
-        <div className="utility-list-card">
+        <section className="time-tracker-history" aria-label="Recent time entries">
+          <header><h3>Recent sessions</h3><button type="button" className="time-tracker-export" onClick={downloadCsv}><Download size={14} /> Export CSV</button></header>
           {entries.slice(0, 15).map((e) => (
-            <div key={e.id} className="utility-list-row">
-              <span><strong>{e.activity}</strong> · {e.project}</span>
-              <div className="utility-row-actions">
-                <small>{fmtDuration(e.seconds)}</small>
-                <button type="button" className="utility-chip" aria-label={`Delete ${e.activity}`} onClick={() => saveEntries(entries.filter(item => item.id !== e.id))}>
+            <div key={e.id} className="time-tracker-entry">
+              <div><strong>{e.activity}</strong><span>{e.project} · {formatEndedAt(e.endedAt)}</span></div>
+              <strong className="time-tracker-entry-duration">{fmtDuration(e.seconds)}</strong>
+              <button type="button" className="utility-chip" aria-label={`Delete ${e.activity}`} onClick={() => saveEntries(entries.filter(item => item.id !== e.id))}>
                   <Trash2 size={12} />
-                </button>
-              </div>
+              </button>
             </div>
           ))}
-        </div>
+        </section>
       )}
     </div>
   );

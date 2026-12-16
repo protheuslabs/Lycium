@@ -1,0 +1,13 @@
+.checksum-workspace{display:grid;gap:11px}
+.checksum-workspace .checksum-file-select{justify-self:start;min-height:38px;padding:7px 11px;border:1px solid var(--lycium-color-border);border-radius:8px;background:var(--lycium-color-surface);color:var(--lycium-color-text);font-size:.78rem}
+.checksum-file-summary,.checksum-digests{display:grid;gap:8px;padding:11px;border:1px solid var(--lycium-color-border);border-radius:10px;background:var(--lycium-color-surface)}
+.checksum-file-summary{grid-template-columns:minmax(0,1fr) auto;align-items:center;font-size:.78rem;overflow-wrap:anywhere}
+.checksum-file-summary span,.checksum-workspace>small{color:var(--lycium-color-text-muted);font-size:.72rem}
+.checksum-digests>div{display:grid;grid-template-columns:78px minmax(0,1fr) auto;align-items:center;gap:7px;min-width:0}
+.checksum-digests>div>strong{font-size:.75rem}
+.checksum-digests code{min-width:0;overflow-wrap:anywhere;color:var(--lycium-color-text-muted);font:400 .69rem/1.45 var(--lycium-font-mono,monospace)}
+.checksum-digests .checksum-manifest{justify-self:start}
+.checksum-workspace .utility-chem-field{display:grid;gap:6px;max-width:620px}
+.checksum-workspace .utility-chem-field label{font-size:.78rem;font-weight:700}
+.checksum-workspace .utility-chem-field input{min-height:38px;padding:7px 9px;border:1px solid var(--lycium-color-border);border-radius:8px;background:var(--lycium-color-surface);color:var(--lycium-color-text);font:400 .76rem var(--lycium-font-mono,monospace)}
+@media(max-width:520px){.checksum-digests>div{grid-template-columns:68px minmax(0,1fr)}.checksum-digests>div>button{grid-column:2;justify-self:start}.checksum-file-summary{grid-template-columns:1fr}}

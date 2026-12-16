@@ -1,8 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { COMMON_TIMEZONES, computeTimezoneOverlap, type TimezoneParticipant } from "./timezoneOverlapModel";
+import { Copy, Plus, Trash2 } from "lucide-react";
+import { COMMON_TIMEZONES, computeTimezoneOverlap, isValidTimeZone, type TimezoneParticipant } from "./timezoneOverlapModel";
 import "./studentUtilities.css";
+import "./timezoneOverlapRefinements.css";
 
 const INITIAL_PEOPLE: TimezoneParticipant[] = [
   { id: "p1", label: "Alex (US West)", timeZone: "America/Los_Angeles", startHour: 9, endHour: 20 },
@@ -25,7 +27,7 @@ export function TimezoneOverlapUtility() {
 
   const addMember = () => {
     if (members.length >= 6) return;
-    setMembers(curr => [...curr, { id: `p${Date.now()}`, label: `Member ${curr.length + 1}`, timeZone: "Asia/Tokyo", startHour: 9, endHour: 21 }]);
+    setMembers(curr => [...curr, { id: crypto.randomUUID(), label: `Member ${curr.length + 1}`, timeZone: "Asia/Tokyo", startHour: 9, endHour: 21 }]);
   };
 
   const updateHour = (id: string, field: "startHour" | "endHour", value: number) => {
@@ -48,55 +50,44 @@ export function TimezoneOverlapUtility() {
           <span>Meeting date (UTC)</span>
           <input type="date" aria-label="Meeting date (UTC)" value={dateIso} onChange={e => setDateIso(e.target.value)} />
         </label>
-        <button type="button" className="utility-chem-action" onClick={addMember} disabled={members.length >= 6}>+ Add member</button>
+        <button type="button" className="utility-chem-action" onClick={addMember} disabled={members.length >= 6}><Plus size={14} /> Add member</button>
       </div>
 
-      <div className="utility-list-card">
+      <div className="timezone-members" aria-label="Meeting participants">
         {members.map(person => (
-          <div key={person.id} className="utility-list-row">
-            <input
-              aria-label={`Name for ${person.label}`}
-              value={person.label}
-              onChange={e => setMembers(curr => curr.map(m => (m.id === person.id ? { ...m, label: e.target.value } : m)))}
-              style={{ flex: "1 1 120px", minHeight: 34, padding: "4px 8px", border: "1px solid var(--lycium-color-border)", borderRadius: 6, background: "var(--lycium-color-surface)", color: "inherit" }}
-            />
-            <select
-              aria-label={`Timezone for ${person.label}`}
-              value={person.timeZone}
-              onChange={e => setMembers(curr => curr.map(m => (m.id === person.id ? { ...m, timeZone: e.target.value } : m)))}
-              style={{ minHeight: 34, padding: "4px 8px", border: "1px solid var(--lycium-color-border)", borderRadius: 6, background: "var(--lycium-color-surface)", color: "inherit" }}
-            >
-              {COMMON_TIMEZONES.map(tz => <option key={tz} value={tz}>{tz}</option>)}
-            </select>
-            <label style={{ fontSize: ".75rem" }}>
-              Awake:
-              <input type="number" min={0} max={23} aria-label={`Availability start hour for ${person.label}`} value={Number.isNaN(person.startHour) ? "" : person.startHour} onChange={e => updateHour(person.id, "startHour", e.currentTarget.valueAsNumber)} style={{ width: 46, marginLeft: 4 }} />
-              –
-              <input type="number" min={0} max={23} aria-label={`Availability end hour for ${person.label}`} value={Number.isNaN(person.endHour) ? "" : person.endHour} onChange={e => updateHour(person.id, "endHour", e.currentTarget.valueAsNumber)} style={{ width: 46, marginLeft: 4 }} />
-            </label>
+          <article key={person.id} className="timezone-participant">
+            <header>
+              <label className="timezone-field"><span>Participant</span><input aria-label={`Name for ${person.label}`} value={person.label} onChange={e => setMembers(curr => curr.map(m => (m.id === person.id ? { ...m, label: e.target.value } : m)))} /></label>
             {members.length > 2 && (
-              <button type="button" className="utility-chip" onClick={() => setMembers(curr => curr.filter(m => m.id !== person.id))}>Remove</button>
+                <button type="button" className="timezone-remove" aria-label={`Remove ${person.label}`} onClick={() => setMembers(curr => curr.filter(m => m.id !== person.id))}><Trash2 size={14} /></button>
             )}
-          </div>
+            </header>
+            <label className="timezone-field"><span>IANA time zone</span><input type="text" list="lycium-timezone-options" spellCheck={false} aria-label={`Timezone for ${person.label}`} aria-invalid={!isValidTimeZone(person.timeZone)} value={person.timeZone} onChange={e => setMembers(curr => curr.map(m => (m.id === person.id ? { ...m, timeZone: e.target.value } : m)))} placeholder="Region/City" /></label>
+            <div className="timezone-hours">
+              <label className="timezone-field"><span>Available from (local)</span><input type="number" min={0} max={23} aria-label={`Availability start hour for ${person.label}`} value={Number.isNaN(person.startHour) ? "" : person.startHour} onChange={e => updateHour(person.id, "startHour", e.currentTarget.valueAsNumber)} /></label>
+              <label className="timezone-field"><span>Available until (local)</span><input type="number" min={0} max={23} aria-label={`Availability end hour for ${person.label}`} value={Number.isNaN(person.endHour) ? "" : person.endHour} onChange={e => updateHour(person.id, "endHour", e.currentTarget.valueAsNumber)} /></label>
+            </div>
+          </article>
         ))}
       </div>
+      <datalist id="lycium-timezone-options">{COMMON_TIMEZONES.map(tz => <option key={tz} value={tz} />)}</datalist>
 
       {error ? <p role="alert">{error}</p> : windows.length > 0 ? (
-        <div className="utility-verdict is-reject">
-          <strong>{windows.length} mutual overlap window(s) found</strong>
+        <section className="timezone-overlap-summary" aria-label="Mutual availability results">
+          <header><strong>{windows.length} mutual overlap window(s) found</strong><span>{dateIso} · UTC</span></header>
           {windows.map((w, idx) => (
-            <div key={idx} style={{ marginTop: 6 }}>
-              <div><strong>{w.durationHours} eligible hourly start time(s):</strong> {w.summaryLines.join(" · ")}</div>
-              <button type="button" className="utility-chip" style={{ marginTop: 4 }} onClick={() => void copyWindow(w.summaryLines)}>Copy window</button>
+            <div key={idx} className="timezone-window">
+              <div><strong>{w.durationHours} eligible hourly start time(s)</strong><span>{w.summaryLines.join(" · ")}</span></div>
+              <button type="button" className="utility-chip" onClick={() => void copyWindow(w.summaryLines)}><Copy size={13} /> Copy</button>
             </div>
           ))}
-        </div>
+        </section>
       ) : (
         <div className="utility-verdict is-fail"><strong>No mutual overlap within current availability hours.</strong></div>
       )}
 
       {rows.length > 0 && (
-        <div className="utility-table-scroll" style={{ maxHeight: 260 }}>
+        <div className="utility-table-scroll timezone-comparison-table" role="region" aria-label="Local time comparison table" tabIndex={0}>
           <table className="utility-table-compact">
             <thead>
               <tr><th>UTC</th>{members.map(m => <th key={m.id}>{m.label}</th>)}</tr>

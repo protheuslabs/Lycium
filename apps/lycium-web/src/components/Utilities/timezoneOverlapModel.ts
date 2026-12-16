@@ -87,12 +87,13 @@ export function computeTimezoneOverlap(
   if (!participants.length) return { rows: [], windows: [] };
   const date = new Date(dateIso + "T00:00:00Z");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateIso) || !Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== dateIso) throw new Error("Choose a valid meeting date.");
+  if (participants.some(person => !isValidTimeZone(person.timeZone))) throw new Error("Enter a valid IANA time zone for each member.");
   if (participants.some(person => [person.startHour, person.endHour].some(hour => !Number.isInteger(hour) || hour < 0 || hour > 23))) throw new Error("Enter whole availability hours from 0 to 23 for each member.");
 
   const rows: OverlapHourRow[] = Array.from({ length: 24 }, (_, utcHour) => {
     const instant = new Date(date.getTime() + utcHour * 3_600_000);
     const cells: TimezoneSlotCell[] = participants.map(person => {
-      const info = formatInZone(instant, isValidTimeZone(person.timeZone) ? person.timeZone : "UTC");
+      const info = formatInZone(instant, person.timeZone);
       const available = isHourInWindow(info.hour, person.startHour, person.endHour);
       return {
         participantId: person.id,

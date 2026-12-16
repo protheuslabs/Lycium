@@ -1,0 +1,91 @@
+.chore-list {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 0.75rem;
+  padding: 0.85rem;
+  border: 1px solid var(--lycium-color-border);
+  border-radius: 0.75rem;
+  background: var(--lycium-color-surface);
+}
+
+.chore-list > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.chore-list header > div {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.chore-list h3 {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.chore-list header span {
+  color: var(--lycium-color-text-muted);
+  font-size: 0.73rem;
+}
+
+.chore-list header button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.chore-progress {
+  height: 0.4rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--lycium-color-surface-hover);
+}
+
+.chore-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--lycium-color-accent);
+  transition: width 150ms ease;
+}
+
+.chore-row > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.chore-row.is-done > span {
+  color: var(--lycium-color-text-muted);
+  text-decoration: line-through;
+}
+
+.chore-toggle {
+  display: inline-grid;
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--lycium-color-border);
+  border-radius: 0.5rem;
+  color: var(--lycium-color-text-muted);
+  background: transparent;
+  cursor: pointer;
+}
+
+.chore-toggle[aria-pressed="true"] {
+  border-color: var(--lycium-color-accent);
+  color: var(--lycium-color-accent);
+  background: var(--lycium-color-accent-soft);
+}
+
+@media (max-width: 420px) {
+  .chore-list {
+    padding: 0.65rem;
+  }
+
+  .chore-list > header {
+    align-items: flex-start;
+  }
+}

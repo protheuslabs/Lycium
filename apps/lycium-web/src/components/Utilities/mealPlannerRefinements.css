@@ -1,0 +1,151 @@
+.meal-planner {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.meal-week-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.meal-week-grid .utility-chem-field {
+  min-width: 0;
+  padding: 0.65rem;
+  border: 1px solid var(--lycium-color-border);
+  border-radius: 0.65rem;
+  background: var(--lycium-color-surface);
+}
+
+.meal-week-grid .utility-chem-field > span {
+  font-weight: 650;
+}
+
+.meal-actions,
+.meal-grocery-list > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.meal-actions > span,
+.meal-grocery-list header > div > span {
+  color: var(--lycium-color-text-muted);
+  font-size: 0.75rem;
+}
+
+.meal-grocery-form {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+}
+
+.meal-grocery-form > input {
+  flex: 1;
+  min-width: 0;
+}
+
+.meal-grocery-list {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.85rem;
+  border: 1px solid var(--lycium-color-border);
+  border-radius: 0.75rem;
+  background: var(--lycium-color-surface);
+}
+
+.meal-grocery-list header > div {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.meal-grocery-list h3 {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.meal-grocery-list header button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.meal-grocery-progress {
+  height: 0.4rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--lycium-color-surface-hover);
+}
+
+.meal-grocery-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--lycium-color-accent);
+  transition: width 150ms ease;
+}
+
+.meal-grocery-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.4rem 0.2rem;
+  border-bottom: 1px solid var(--lycium-color-border);
+}
+
+.meal-grocery-row:last-child {
+  border-bottom: 0;
+}
+
+.meal-grocery-row > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.meal-grocery-row.is-done > span {
+  color: var(--lycium-color-text-muted);
+  text-decoration: line-through;
+}
+
+.meal-grocery-toggle,
+.meal-grocery-remove {
+  display: inline-grid;
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--lycium-color-border);
+  border-radius: 0.5rem;
+  color: var(--lycium-color-text-muted);
+  background: transparent;
+  cursor: pointer;
+}
+
+.meal-grocery-toggle[aria-pressed="true"] {
+  border-color: var(--lycium-color-accent);
+  color: var(--lycium-color-accent);
+  background: var(--lycium-color-accent-soft);
+}
+
+.meal-grocery-remove:hover {
+  color: var(--lycium-color-danger);
+  background: var(--lycium-color-surface-hover);
+}
+
+@media (max-width: 700px) {
+  .meal-week-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .meal-week-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .meal-grocery-list {
+    padding: 0.65rem;
+  }
+}

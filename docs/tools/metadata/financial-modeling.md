@@ -6,8 +6,8 @@ subject: "Business & Finance"
 route: /utilities/financial-modeling
 priority: expanded
 review_status: reviewed
-last_substantive_review: 2026-12-14
 maturity: unassessed
+last_substantive_review: 2026-12-15
 ---
 
 # Financial Modeling Studio
@@ -40,13 +40,14 @@ No new runtime dependency or service was introduced. The project supports 1–36
 | Operating expenses, personnel, capital events, financing | implemented | Recurring costs and month-specific cash events are separately represented and shown in the projection. |
 | Base and comparative scenarios | implemented | Scenario multipliers/deltas for revenue, growth, expenses, and capital spending; deterministic comparisons and chart. |
 | Save, reopen, import, export | implemented | Versioned JSON and per-project IndexedDB store; transaction completion gates the Saved state. |
+| Monthly scenario projection CSV | implemented | A local export includes each scenario's monthly revenues, costs, cash flow, and ending balance; untrusted scenario labels are escaped against spreadsheet formula injection. |
 | Revenue recognition, receivables/payables, debt schedule, tax, P&L/balance sheet | missing | The current output is cash projection and operating break-even only. |
 | Sensitivity tables and formula-driven custom model | partial | Three scenario dimensions can be changed; there is no arbitrary formula authoring, Monte Carlo analysis, or goal seek. |
 | Independent financial model review | missing | Deterministic tests cover arithmetic, scenarios, and validation, but no finance-professional review has occurred. |
 
 ## Verification
 
-`financialModelingModel.test.ts` verifies multi-stream revenue, expenses, capital expenditure, financing, deterministic scenarios, and malformed inputs. `e2e/financial-modeling.spec.ts` verifies a populated cash forecast, scenario updates, chart, IndexedDB persistence/reopen, JSON round trip, and desktop/mobile overflow. The browser workflow passed in Chromium desktop, mobile Chrome, and Chromium audio-capture profiles. A production build was not run for this checkpoint.
+`financialModelingModel.test.ts` verifies multi-stream revenue, expenses, capital expenditure, financing, deterministic scenarios, malformed inputs, CSV escaping, and export shape (4 model tests total). TypeScript and targeted lint pass. The desktop Playwright run exercised the new summary and CSV download, then stalled on the later page reload; mobile Playwright navigation also stalled. Direct Chromium mobile inspection at 412 px confirmed no page-level horizontal overflow and readable assumption editors; the ending-cash dashboard summary was visually inspected. Production build and persisted reload verification were not completed for this pass.
 
 ## External references
 
@@ -55,3 +56,9 @@ No new runtime dependency or service was introduced. The project supports 1–36
 - [TheFinmark financial modeling service](https://www.thefinmark.com/financial-modelling-forecasting/) — assumptions and scenario-transparency reference.
 - [Xero Pry listing](https://apps.xero.com/us/app/pry) — historical founder-planning reference; current availability not established.
 - [Spreadsheet Studio formula model](../../../apps/lycium-web/src/components/Utilities/spreadsheetStudioModel.ts) — existing local formula engine reused for projections.
+
+## Scoped improvement — 2026-12-15
+
+- **Functionality:** Added a multi-scenario monthly CSV export with safe label escaping, in addition to portable editable-model JSON.
+- **UI:** Added a compact base-scenario decision summary for ending cash, operating break-even, and minimum cash, keeping key forecast outcomes visible above the detailed assumptions and projection table.
+- **Verification:** Deterministic CSV tests pass, TypeScript and targeted lint pass, and Playwright reached the summary/export assertions. The local dev server stalled during reload, so reload persistence is not claimed. A direct 412 px mobile browser render was inspected.

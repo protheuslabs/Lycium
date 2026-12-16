@@ -6,7 +6,7 @@ subject: "Business & Finance"
 route: /utilities/subscription-budget
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-12
+last_substantive_review: 2026-12-15
 ---
 
 # Subscription and Work-Hours Audit
@@ -40,3 +40,9 @@ Verify responsive mobile cards and local storage reload persistence in Chromium.
 Existing subscriptions can be edited without losing Keep/Cut state. A deliberately cleared ledger stays empty after reload instead of restoring tutorial items. Storage remains local, without a bank connection. Next: export and billing-date research; parity unassessed.
 
 Verification: standalone and Quick Tools on desktop Chromium/light and Pixel 7 Chromium/dark; TypeScript and static export passed. This is scoped workflow evidence, not an independent maturity evaluation.
+
+## 2026-12-15 scoped refinement
+
+Added a CSV export for all recurring items with cadence, billing amount, model-derived annualized cost, and keep/cut choice. Export text is quoted and spreadsheet formula prefixes are neutralized. Reorganized the recurring list and financial output into a labeled ledger and responsive summary cards.
+
+Verification: targeted ESLint exits 0 with the existing local-storage hydration warning; `git diff --check` passes. Typecheck and rendered browser review remain pending because the local Next compile stalled and the browser transport closed; no tests were run.

@@ -5,8 +5,8 @@ classification: utility
 subject: "Study & Teaching"
 route: /utilities/regex-tester
 priority: standard
-review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-09
+review_status: scoped-refinement-model-verified-browser-review-pending
+last_substantive_review: 2026-12-15
 ---
 
 # Regex Tester and Explainer
@@ -23,6 +23,7 @@ Helps CS/data students and writers test regular expressions locally with live hi
 
 - Implemented `evaluateRegex`, `explainRegexPattern`, and `REGEX_PRESETS` in `apps/lycium-web/src/components/Utilities/regexUtilityModel.ts` with zero-length match loop protection.
 - Added interactive utility UI in `apps/lycium-web/src/components/Utilities/RegexTesterUtility.tsx`.
+- Scoped refinement: displays numbered and named captures separately, exposes a copy-matches action, and improves narrow-panel table behavior. `regexUtilityModel.test.ts` covers named group retention.
 
 ## Existing test coverage
 

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import "./ideaIncubatorRefinements.css";
 
 interface Idea {
   id: string;
@@ -20,6 +21,8 @@ export function IdeaIncubatorUtility() {
   const [title, setTitle] = useState("");
   const [impact, setImpact] = useState(4);
   const [effort, setEffort] = useState(2);
+  const [stageFilter, setStageFilter] = useState<"All" | Idea["stage"]>("All");
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     try {
@@ -31,15 +34,17 @@ export function IdeaIncubatorUtility() {
     } catch {
       // ignore
     }
+    setHydrated(true);
   }, []);
 
   useEffect(() => {
+    if (!hydrated) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(ideas));
     } catch {
       // ignore
     }
-  }, [ideas]);
+  }, [ideas, hydrated]);
 
   const addIdea = (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,11 +53,15 @@ export function IdeaIncubatorUtility() {
     setTitle("");
   };
 
-  const sorted = [...ideas].sort((a, b) => b.impact / b.effort - a.impact / a.effort);
+  const counts = ideas.reduce<Record<Idea["stage"], number>>((result, idea) => { result[idea.stage] += 1; return result; }, { Raw: 0, Exploring: 0, Ready: 0 });
+  const sorted = [...ideas].filter((idea) => stageFilter === "All" || idea.stage === stageFilter).sort((a, b) => b.impact / b.effort - a.impact / a.effort);
 
   return (
-    <div className="space-y-4">
-      <form onSubmit={addIdea} className="flex flex-wrap items-center gap-2">
+    <div className="idea-incubator">
+      <section className="idea-incubator-summary" aria-label="Idea pipeline totals">
+        <span><strong>{ideas.length}</strong> ideas</span><span><strong>{counts.Raw}</strong> raw</span><span><strong>{counts.Exploring}</strong> exploring</span><span><strong>{counts.Ready}</strong> ready</span>
+      </section>
+      <form onSubmit={addIdea} className="idea-incubator-form">
         <input
           type="text"
           placeholder="New idea..."
@@ -77,9 +86,13 @@ export function IdeaIncubatorUtility() {
         </button>
       </form>
 
-      <div className="space-y-2">
+      <div className="idea-incubator-toolbar" role="group" aria-label="Filter ideas by stage">
+        {(["All", "Raw", "Exploring", "Ready"] as const).map((stage) => <button key={stage} type="button" aria-pressed={stageFilter === stage} onClick={() => setStageFilter(stage)}>{stage}</button>)}
+      </div>
+      <div className="idea-incubator-list">
+        {sorted.length === 0 && <p className="idea-incubator-empty">No ideas in this stage yet.</p>}
         {sorted.map((idea) => (
-          <div key={idea.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3 text-sm dark:border-slate-800 dark:bg-slate-900">
+          <article key={idea.id} className="idea-incubator-card">
             <div>
               <div className="font-medium">{idea.title}</div>
               <div className="text-xs text-slate-500">
@@ -87,7 +100,7 @@ export function IdeaIncubatorUtility() {
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <select
+              <select aria-label={`Stage for ${idea.title}`}
                 value={idea.stage}
                 onChange={(e) =>
                   setIdeas((prev) => prev.map((x) => (x.id === idea.id ? { ...x, stage: e.target.value as Idea["stage"] } : x)))
@@ -98,11 +111,11 @@ export function IdeaIncubatorUtility() {
                 <option value="Exploring">Exploring</option>
                 <option value="Ready">Ready</option>
               </select>
-              <button type="button" onClick={() => setIdeas((prev) => prev.filter((x) => x.id !== idea.id))} className="text-xs text-slate-400 hover:text-rose-500">
+              <button type="button" aria-label={`Remove ${idea.title}`} onClick={() => setIdeas((prev) => prev.filter((x) => x.id !== idea.id))} className="text-xs text-slate-400 hover:text-rose-500">
                 ×
               </button>
             </div>
-          </div>
+          </article>
         ))}
       </div>
     </div>

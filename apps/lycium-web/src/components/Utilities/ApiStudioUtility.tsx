@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
+import { Copy, X } from "lucide-react";
+import "./apiStudioRefinements.css";
 
 export function ApiStudioUtility() {
   const [method, setMethod] = useState<"GET" | "POST" | "PUT" | "DELETE">("GET");
@@ -11,23 +13,34 @@ export function ApiStudioUtility() {
   const [durationMs, setDurationMs] = useState<number | null>(null);
   const [response, setResponse] = useState("");
   const [busy, setBusy] = useState(false);
+  const [responseHeaders, setResponseHeaders] = useState<[string, string][]>([]);
+  const [copyMessage, setCopyMessage] = useState("");
+  const controllerRef = useRef<AbortController | null>(null);
 
   const sendRequest = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
     setStatus(null);
     setResponse("");
+    setResponseHeaders([]);
     const start = performance.now();
 
     try {
+      const target = new URL(url);
+      if (target.protocol !== "https:" && target.protocol !== "http:") throw new Error("Use an HTTP or HTTPS endpoint.");
       const headers = headersText.trim() ? JSON.parse(headersText) : {};
+      if (!headers || typeof headers !== "object" || Array.isArray(headers)) throw new Error("Headers must be a JSON object.");
+      const controller = new AbortController();
+      controllerRef.current = controller;
       const res = await fetch(url, {
         method,
         headers,
         body: method === "GET" || method === "DELETE" || !bodyText.trim() ? undefined : bodyText,
+        signal: controller.signal,
       });
       setDurationMs(Math.round(performance.now() - start));
       setStatus(`${res.status} ${res.statusText}`);
+      setResponseHeaders(Array.from(res.headers.entries()));
       const text = await res.text();
       try {
         setResponse(JSON.stringify(JSON.parse(text), null, 2));
@@ -36,16 +49,23 @@ export function ApiStudioUtility() {
       }
     } catch (err) {
       setDurationMs(Math.round(performance.now() - start));
-      setStatus("Request failed");
-      setResponse(err instanceof Error ? err.message : "Network or CORS error.");
+      const cancelled = err instanceof DOMException && err.name === "AbortError";
+      setStatus(cancelled ? "Request cancelled" : "Request failed");
+      setResponse(cancelled ? "The request was cancelled." : err instanceof Error ? err.message : "Network or CORS error.");
     } finally {
+      controllerRef.current = null;
       setBusy(false);
     }
   };
 
+  const copyResponse = async () => {
+    try { await navigator.clipboard.writeText(response); setCopyMessage("Copied response"); } catch { setCopyMessage("Clipboard unavailable"); }
+    window.setTimeout(() => setCopyMessage(""), 1800);
+  };
+
   return (
-    <div className="space-y-4">
-      <form onSubmit={sendRequest} className="flex flex-wrap gap-2">
+    <div className="api-studio">
+      <form onSubmit={sendRequest} className="api-studio-request">
         <select
           value={method}
           onChange={(e) => setMethod(e.target.value as typeof method)}
@@ -71,9 +91,10 @@ export function ApiStudioUtility() {
         >
           {busy ? "Sending..." : "Send"}
         </button>
+        {busy && <button type="button" className="api-studio-cancel" onClick={() => controllerRef.current?.abort()}><X size={14} /> Cancel</button>}
       </form>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="api-studio-editors">
         <div>
           <label className="mb-1 block text-xs font-medium text-slate-500">Headers (JSON)</label>
           <textarea
@@ -96,15 +117,16 @@ export function ApiStudioUtility() {
       </div>
 
       {status && (
-        <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold">Status: {status}</span>
-            {durationMs !== null && <span className="text-slate-500">{durationMs} ms</span>}
+        <section className="api-studio-response">
+          <div className="api-studio-response-header">
+            <span className={status.startsWith("2") ? "is-success" : "is-error"}>{status}</span>
+            {durationMs !== null && <span>{durationMs} ms</span>}
+            {copyMessage && <span role="status">{copyMessage}</span>}
+            <button type="button" onClick={copyResponse} disabled={!response}><Copy size={14} /> Copy body</button>
           </div>
-          <pre className="max-h-80 overflow-auto rounded-lg bg-slate-50 p-3 font-mono text-xs dark:bg-slate-950">
-            {response}
-          </pre>
-        </div>
+          {responseHeaders.length > 0 && <details className="api-studio-response-meta"><summary>Response headers ({responseHeaders.length})</summary><dl>{responseHeaders.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl></details>}
+          <pre>{response}</pre>
+        </section>
       )}
     </div>
   );

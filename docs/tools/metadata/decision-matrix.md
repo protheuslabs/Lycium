@@ -6,7 +6,7 @@ subject: "Study & Teaching"
 route: /utilities/decision-matrix
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-11
+last_substantive_review: 2026-12-15
 ---
 
 # Decision Matrix
@@ -21,10 +21,11 @@ Sources checked 2026-12-11 through first-party documentation or public pages. Co
 ## Improvement history
 
 - 2026-12-11: Inputs could report values outside the stated scales; equal scores or an empty matrix still showed a unique winner. Inputs and calculations now use the same bounds and the score table scrolls within the workspace so weight controls stay reachable on phones, true ties are named, and no criteria produces no ranking.
+- 2026-12-15: Options can now be removed, and the score table presents ranked alternatives with the leader row and weighted-score summary emphasized. Targeted ESLint and whitespace checks pass. Typecheck and rendered review remain pending because the local dev server stalled during compile and the browser transport closed.
 
 ## Next review
 
-Assess editing/removing options, explain missing ratings, and evaluate export for group decision workflows. No competitive parity or numerical quality rating assigned by this pass. Verify remaining visual, performance and interoperability requirements before deciding maturity.
+Explain missing ratings and evaluate export for group decision workflows. No competitive parity or numerical quality rating assigned by this pass. Verify remaining visual, performance and interoperability requirements before deciding maturity.
 
 ### Quality dimensions and limits
 

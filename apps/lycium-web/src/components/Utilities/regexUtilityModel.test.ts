@@ -23,4 +23,11 @@ describe("regex utility model", () => {
     const invalid = evaluateRegex("[unclosed", ["g"], "hello");
     expect(invalid.valid).toBe(false);
   });
+
+  it("preserves named capture groups for debugging output", () => {
+    const result = evaluateRegex("(?<course>[A-Z]+)-(?<number>\\d+)", ["g"], "CHEM-101");
+    expect(result.valid).toBe(true);
+    if (!result.valid) return;
+    expect(result.matches[0]?.namedGroups).toEqual({ course: "CHEM", number: "101" });
+  });
 });

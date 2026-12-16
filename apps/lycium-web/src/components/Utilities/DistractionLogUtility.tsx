@@ -1,30 +1,56 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Download, Plus, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
+import "./distractionLogRefinements.css";
 
 type Distraction = { id: string; note: string; category: "Phone" | "Social" | "Noise" | "Fatigue" | "Other"; loggedAt: string };
 const STORAGE_KEY = "lycium-distraction-log-v1";
+
+function localDateKey(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
 
 export function DistractionLogUtility() {
   const [items, setItems] = useState<Distraction[]>([]);
   const [note, setNote] = useState("");
   const [category, setCategory] = useState<Distraction["category"]>("Phone");
+  const [range, setRange] = useState<"7" | "all">("7");
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) setItems(JSON.parse(raw) as Distraction[]); } catch { /* Optional */ }
+    setHydrated(true);
   }, []);
 
   useEffect(() => {
+    if (!hydrated) return;
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch { /* Optional */ }
-  }, [items]);
+  }, [items, hydrated]);
 
-  const counts = items.reduce<Record<string, number>>((acc, i) => {
+  const sevenDaysAgo = new Date();
+  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
+  const startDate = localDateKey(sevenDaysAgo);
+  const endDate = localDateKey(new Date());
+  const filteredItems = range === "all" ? items : items.filter((item) => {
+    const date = new Date(item.loggedAt);
+    return Number.isFinite(date.getTime()) && localDateKey(date) >= startDate && localDateKey(date) <= endDate;
+  });
+
+  const counts = filteredItems.reduce<Record<string, number>>((acc, i) => {
     acc[i.category] = (acc[i.category] ?? 0) + 1;
     return acc;
   }, {});
   const topCategory = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+  const maxCategoryCount = Math.max(1, ...Object.values(counts));
+  const exportLog = () => {
+    const quote = (value: string) => `"${(/^\s*[=+\-@]/.test(value) ? `'${value}` : value).replace(/"/g, '""')}"`;
+    const rows = [["Logged at", "Category", "Note"], ...items.map((item) => [item.loggedAt, item.category, item.note])];
+    const url = URL.createObjectURL(new Blob([rows.map((row) => row.map(quote).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a"); link.href = url; link.download = "lycium-distraction-log.csv"; link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+  };
 
   return (
     <div className="utility-chemistry">
@@ -32,7 +58,7 @@ export function DistractionLogUtility() {
         onSubmit={(e) => {
           e.preventDefault();
           if (!note.trim()) return;
-          setItems((curr) => [{ id: `dl-${Date.now()}`, note: note.trim(), category, loggedAt: new Date().toISOString() }, ...curr]);
+          setItems((curr) => [{ id: crypto.randomUUID(), note: note.trim(), category, loggedAt: new Date().toISOString() }, ...curr]);
           setNote("");
         }}
         className="utility-row-actions"
@@ -49,15 +75,14 @@ export function DistractionLogUtility() {
         <button type="submit" className="utility-primary-button"><Plus size={14} /> Log</button>
       </form>
 
-      {topCategory && (
-        <div className="utility-data-results">
-          <div><span>Top distraction</span><strong>{topCategory[0]} ({topCategory[1]}×)</strong></div>
-        </div>
-      )}
+      <section className="distraction-summary"><header><div><h3>{range === "7" ? "Past 7 days" : "All logged"}</h3><span>{filteredItems.length} interruption{filteredItems.length === 1 ? "" : "s"}</span></div><div className="utility-chip-row"><button type="button" className="utility-chip" aria-pressed={range === "7"} onClick={() => setRange("7")}>7 days</button><button type="button" className="utility-chip" aria-pressed={range === "all"} onClick={() => setRange("all")}>All time</button><button type="button" className="utility-chip" onClick={exportLog} disabled={!items.length}><Download size={14} /> Export</button></div></header>
+        {topCategory ? <><strong className="distraction-top">Most common: {topCategory[0]} ({topCategory[1]})</strong><div className="distraction-category-bars">{Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([name, count]) => <div key={name}><span>{name}</span><div role="progressbar" aria-label={`${name} distraction count`} aria-valuemin={0} aria-valuemax={maxCategoryCount} aria-valuenow={count}><i style={{ width: `${(count / maxCategoryCount) * 100}%` }} /></div><strong>{count}</strong></div>)}</div></> : <p>No interruptions in this period.</p>}
+      </section>
 
       {items.length > 0 && (
-        <div className="utility-list-card">
-          {items.slice(0, 15).map((d) => (
+        <section className="distraction-ledger">
+          <h3>Recent entries <span>{filteredItems.length}</span></h3>
+          {filteredItems.map((d) => (
             <div key={d.id} className="utility-list-row">
               <span><strong>[{d.category}]</strong> {d.note}</span>
               <button type="button" className="utility-chip" aria-label="Remove entry" onClick={() => setItems((curr) => curr.filter((i) => i.id !== d.id))}>
@@ -65,7 +90,7 @@ export function DistractionLogUtility() {
               </button>
             </div>
           ))}
-        </div>
+        </section>
       )}
     </div>
   );

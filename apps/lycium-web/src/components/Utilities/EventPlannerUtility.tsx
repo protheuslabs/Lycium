@@ -1,6 +1,9 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { Download, Trash2 } from "lucide-react";
+import "./studentUtilities.css";
+import "./eventPlannerRefinements.css";
 
 interface EventTask {
   id: string;
@@ -29,6 +32,7 @@ export function EventPlannerUtility() {
   ]);
   const [newTask, setNewTask] = useState("");
   const [newGuest, setNewGuest] = useState("");
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     try {
@@ -43,15 +47,17 @@ export function EventPlannerUtility() {
     } catch {
       // ignore
     }
+    setHydrated(true);
   }, []);
 
   useEffect(() => {
+    if (!hydrated) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ eventName, eventDate, tasks, guests }));
     } catch {
       // ignore
     }
-  }, [eventName, eventDate, tasks, guests]);
+  }, [eventName, eventDate, tasks, guests, hydrated]);
 
   const addTask = (e: React.FormEvent) => {
     e.preventDefault();
@@ -68,98 +74,115 @@ export function EventPlannerUtility() {
   };
 
   const goingCount = guests.filter((g) => g.rsvp === "Going").length;
+  const exportEvent = () => {
+    const lines = [
+      `# ${eventName.trim() || "Event plan"}`,
+      ...(eventDate ? [`**Date:** ${eventDate}`, ""] : [""]),
+      "## Checklist",
+      ...(tasks.length ? tasks.map((task) => `- [${task.done ? "x" : " "}] ${task.title}`) : ["- No tasks yet"]),
+      "",
+      "## Guests",
+      ...(guests.length ? guests.map((guest) => `- ${guest.name} — ${guest.rsvp}`) : ["- No guests yet"]),
+    ];
+    const url = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${(eventName.trim() || "event-plan").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}.md`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+  };
 
   return (
-    <div className="space-y-6">
-      <div className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-2 dark:border-slate-800 dark:bg-slate-900">
-        <div>
-          <label className="mb-1 block text-xs font-medium text-slate-500">Event Name</label>
+    <div className="utility-chemistry event-planner">
+      <div className="event-settings">
+        <label className="utility-chem-field"><span>Event name</span>
           <input
             type="text"
+            aria-label="Event name"
             value={eventName}
             onChange={(e) => setEventName(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-semibold dark:border-slate-700 dark:bg-slate-800"
           />
-        </div>
-        <div>
-          <label className="mb-1 block text-xs font-medium text-slate-500">Date</label>
+        </label>
+        <label className="utility-chem-field"><span>Date</span>
           <input
             type="date"
+            aria-label="Event date"
             value={eventDate}
             onChange={(e) => setEventDate(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
           />
-        </div>
+        </label>
+        <button type="button" className="utility-chip event-export" onClick={exportEvent}><Download size={14} /> Export event plan</button>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2">
-        <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Checklist</h3>
-          <form onSubmit={addTask} className="flex gap-2">
+      <div className="event-snapshot"><span>{tasks.filter((task) => task.done).length}/{tasks.length} tasks complete</span><span>{goingCount} going · {guests.length} invited</span></div>
+
+      <div className="event-panels">
+        <section className="event-panel">
+          <header><h3>Checklist</h3><span>{tasks.filter((task) => task.done).length} of {tasks.length} done</span></header>
+          <form onSubmit={addTask} className="event-inline-form">
             <input
               type="text"
+              aria-label="New event task"
               placeholder="Add task..."
               value={newTask}
               onChange={(e) => setNewTask(e.target.value)}
-              className="flex-1 rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-800"
             />
-            <button type="submit" className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700">
+            <button type="submit" className="utility-primary-button" disabled={!newTask.trim()}>
               Add
             </button>
           </form>
-          <ul className="space-y-1.5">
+          <ul className="event-list">
             {tasks.map((t) => (
-              <li key={t.id} className="flex items-center justify-between gap-2 text-sm">
-                <label className="flex items-center gap-2">
+              <li key={t.id} className="event-list-row">
+                <label>
                   <input
                     type="checkbox"
                     checked={t.done}
                     onChange={() => setTasks((prev) => prev.map((x) => (x.id === t.id ? { ...x, done: !x.done } : x)))}
                   />
-                  <span className={t.done ? "line-through text-slate-400" : ""}>{t.title}</span>
+                  <span className={t.done ? "is-done" : ""}>{t.title}</span>
                 </label>
                 <button
                   type="button"
+                  aria-label={`Remove task ${t.title}`}
                   onClick={() => setTasks((prev) => prev.filter((x) => x.id !== t.id))}
-                  className="text-xs text-slate-400 hover:text-rose-500"
+                  className="event-remove"
                 >
-                  ×
+                  <Trash2 size={14} />
                 </button>
               </li>
             ))}
           </ul>
-        </div>
+        </section>
 
-        <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Guests</h3>
-            <span className="text-xs text-slate-500">{goingCount} going / {guests.length} total</span>
-          </div>
-          <form onSubmit={addGuest} className="flex gap-2">
+        <section className="event-panel">
+          <header><h3>Guests</h3><span>{goingCount} going / {guests.length} total</span></header>
+          <form onSubmit={addGuest} className="event-inline-form">
             <input
               type="text"
+              aria-label="New guest name"
               placeholder="Guest name..."
               value={newGuest}
               onChange={(e) => setNewGuest(e.target.value)}
-              className="flex-1 rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-800"
             />
-            <button type="submit" className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700">
+            <button type="submit" className="utility-primary-button" disabled={!newGuest.trim()}>
               Add
             </button>
           </form>
-          <ul className="space-y-1.5">
+          <ul className="event-list">
             {guests.map((g) => (
-              <li key={g.id} className="flex items-center justify-between gap-2 text-sm">
+              <li key={g.id} className="event-list-row">
                 <span>{g.name}</span>
-                <div className="flex items-center gap-2">
+                <div>
                   <select
+                    aria-label={`${g.name} RSVP status`}
                     value={g.rsvp}
                     onChange={(e) =>
                       setGuests((prev) =>
                         prev.map((x) => (x.id === g.id ? { ...x, rsvp: e.target.value as Guest["rsvp"] } : x))
                       )
                     }
-                    className="rounded border border-slate-300 bg-slate-50 px-2 py-0.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+                    className="event-rsvp-select"
                   >
                     <option value="Invited">Invited</option>
                     <option value="Going">Going</option>
@@ -167,16 +190,17 @@ export function EventPlannerUtility() {
                   </select>
                   <button
                     type="button"
+                    aria-label={`Remove guest ${g.name}`}
                     onClick={() => setGuests((prev) => prev.filter((x) => x.id !== g.id))}
-                    className="text-xs text-slate-400 hover:text-rose-500"
+                    className="event-remove"
                   >
-                    ×
+                    <Trash2 size={14} />
                   </button>
                 </div>
               </li>
             ))}
           </ul>
-        </div>
+        </section>
       </div>
     </div>
   );

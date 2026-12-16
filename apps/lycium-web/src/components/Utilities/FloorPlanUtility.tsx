@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppWindow, Download, DoorOpen, FilePlus2, Grid2X2, Maximize2, MoveDown, MoveLeft, MoveRight, MoveUp, Printer, RotateCw, Ruler, Save, Trash2, Upload, ZoomIn, ZoomOut } from "lucide-react";
-import { addFurniture, createFloorPlan, FURNITURE_PRESETS, moveFurniture, roomArea, validateFloorPlan, type FloorPlanDocument, type FloorPlanOpening, type FurnitureKind, type OpeningKind, type WallSide } from "./floorPlanModel";
+import { addFurniture, createFloorPlan, editOpening, FURNITURE_PRESETS, moveFurniture, roomArea, validateFloorPlan, type FloorPlanDocument, type FloorPlanOpening, type FurnitureKind, type OpeningKind, type WallSide } from "./floorPlanModel";
 import { listFloorPlans, loadFloorPlan, saveFloorPlan, type SavedFloorPlan } from "./floorPlanStorage";
 import "./floorPlanStudio.css";
 
@@ -27,6 +27,7 @@ export function FloorPlanUtility() {
   const [plan, setPlan] = useState<FloorPlanDocument | null>(null);
   const [savedPlans, setSavedPlans] = useState<SavedFloorPlan[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
+  const [selectedOpening, setSelectedOpening] = useState<string | null>(null);
   const [saveState, setSaveState] = useState<"loading" | "saving" | "saved" | "error">("loading");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -100,6 +101,7 @@ export function FloorPlanUtility() {
     return { x: (VIEW_WIDTH - width) / 2, y: (VIEW_HEIGHT - height) / 2, width, height, wall: Math.max(7, plan.wallThickness * scale) };
   }, [plan, scale]);
   const chosenItem = plan?.furniture.find(item => item.id === selected) ?? null;
+  const chosenOpening = plan?.openings.find(item => item.id === selectedOpening) ?? null;
   const viewWidth = VIEW_WIDTH / zoom;
   const viewHeight = VIEW_HEIGHT / zoom;
   const maxPanX = (VIEW_WIDTH - viewWidth) / 2;
@@ -141,6 +143,20 @@ export function FloorPlanUtility() {
       interiorWalls: [...current.interiorWalls, { id: crypto.randomUUID(), orientation, offset: orientation === "vertical" ? current.roomWidth / 2 : current.roomDepth / 2 }],
       updatedAt: new Date().toISOString(),
     }));
+  };
+
+  const changeOpening = (id: string, patch: Partial<Pick<FloorPlanOpening, "offset" | "width">>) => {
+    if (!plan) return;
+    try {
+      const next = editOpening(plan, id, patch);
+      if (next === plan) return;
+      planRef.current = next;
+      setPlan(next);
+      setSaveState("saving");
+      setError("");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not update this opening.");
+    }
   };
 
   const createProject = async () => {
@@ -231,7 +247,7 @@ export function FloorPlanUtility() {
     const horizontal = side === "north" || side === "south";
     const x2 = horizontal ? x + length : x;
     const y2 = horizontal ? y : y + length;
-    if (opening.kind === "window") return <g key={opening.id} aria-label={`Window on ${side} wall`}><line x1={x} y1={y} x2={x2} y2={y2} stroke="var(--floor-wall-fill)" strokeWidth={geometry.wall + 3}/><line x1={x} y1={y} x2={x2} y2={y2} stroke="#48a6cd" strokeWidth="4"/><line x1={x} y1={y - 3} x2={x2} y2={y2 - (horizontal ? 3 : 0)} stroke="#48a6cd" strokeWidth="1.5"/></g>;
+    if (opening.kind === "window") return <g key={opening.id} className={selectedOpening === opening.id ? "floor-opening-selected" : ""} aria-label={`Window on ${side} wall`} onClick={() => setSelectedOpening(opening.id)}><line x1={x} y1={y} x2={x2} y2={y2} stroke="var(--floor-wall-fill)" strokeWidth={geometry.wall + 3}/><line x1={x} y1={y} x2={x2} y2={y2} stroke="#48a6cd" strokeWidth="4"/><line x1={x} y1={y - 3} x2={x2} y2={y2 - (horizontal ? 3 : 0)} stroke="#48a6cd" strokeWidth="1.5"/></g>;
     const inward = side === "north" || side === "west" ? 1 : -1;
     const hingeX = horizontal ? (side === "south" ? x2 : x) : x;
     const hingeY = horizontal ? y : (side === "east" ? y2 : y);
@@ -240,7 +256,7 @@ export function FloorPlanUtility() {
     const arcPath = horizontal
       ? `M ${hingeX} ${hingeY + inward * length} A ${length} ${length} 0 0 ${inward > 0 ? 1 : 0} ${hingeX + (side === "south" ? -length : length)} ${hingeY}`
       : `M ${hingeX + inward * length} ${hingeY} A ${length} ${length} 0 0 ${inward > 0 ? 0 : 1} ${hingeX} ${hingeY + (side === "east" ? -length : length)}`;
-    return <g key={opening.id} aria-label={`Door on ${side} wall`}><line x1={x} y1={y} x2={x2} y2={y2} stroke="var(--floor-wall-fill)" strokeWidth={geometry.wall + 3}/><line x1={hingeX} y1={hingeY} x2={leafX} y2={leafY} stroke="#986c4c" strokeWidth="3"/><path d={arcPath} fill="none" stroke="#986c4c" strokeWidth="1.5" strokeDasharray="4 3"/></g>;
+    return <g key={opening.id} className={selectedOpening === opening.id ? "floor-opening-selected" : ""} aria-label={`Door on ${side} wall`} onClick={() => setSelectedOpening(opening.id)}><line x1={x} y1={y} x2={x2} y2={y2} stroke="var(--floor-wall-fill)" strokeWidth={geometry.wall + 3}/><line x1={hingeX} y1={hingeY} x2={leafX} y2={leafY} stroke="#986c4c" strokeWidth="3"/><path d={arcPath} fill="none" stroke="#986c4c" strokeWidth="1.5" strokeDasharray="4 3"/></g>;
   };
 
   return <div className="floor-plan-studio">
@@ -271,7 +287,7 @@ export function FloorPlanUtility() {
         </div>
         <ul className="floor-plan-object-list" aria-label="Objects in this plan">
           {plan.interiorWalls.map((wall, index) => <li key={wall.id}><span>{wall.orientation} partition {index + 1}</span><button type="button" aria-label={`Delete ${wall.orientation} partition ${index + 1}`} onClick={() => updatePlan(current => ({ ...current, interiorWalls: current.interiorWalls.filter(item => item.id !== wall.id), updatedAt: new Date().toISOString() }))}><Trash2 size={14}/></button></li>)}
-          {plan.openings.map(opening => <li key={opening.id}><span>{opening.kind} · {opening.side} · {formatMeasure(opening.width, plan.unit)}</span><button type="button" aria-label={`Delete ${opening.kind} ${opening.side}`} onClick={() => updatePlan(current => ({ ...current, openings: current.openings.filter(item => item.id !== opening.id), updatedAt: new Date().toISOString() }))}><Trash2 size={14}/></button></li>)}
+          {plan.openings.map(opening => <li key={opening.id} className={selectedOpening === opening.id ? "is-selected" : ""}><button type="button" className="floor-plan-select-object" onClick={() => { setSelectedOpening(opening.id); setSelected(null); }}>{opening.kind} · {opening.side} · {formatMeasure(opening.width, plan.unit)}</button><button type="button" aria-label={`Delete ${opening.kind} ${opening.side}`} onClick={() => { updatePlan(current => ({ ...current, openings: current.openings.filter(item => item.id !== opening.id), updatedAt: new Date().toISOString() })); if (selectedOpening === opening.id) setSelectedOpening(null); }}><Trash2 size={14}/></button></li>)}
           {plan.furniture.map(item => <li key={item.id} className={selected === item.id ? "is-selected" : ""}><button type="button" className="floor-plan-select-object" onClick={() => setSelected(item.id)}>{item.label}</button><button type="button" aria-label={`Delete ${item.label}`} onClick={() => { updatePlan(current => ({ ...current, furniture: current.furniture.filter(candidate => candidate.id !== item.id), updatedAt: new Date().toISOString() })); if (selected === item.id) setSelected(null); }}><Trash2 size={14}/></button></li>)}
         </ul>
       </aside>
@@ -295,6 +311,7 @@ export function FloorPlanUtility() {
             </g>)}
           </svg>
         </div>
+        {chosenOpening && <div className="floor-plan-selection floor-opening-properties" aria-label="Selected wall opening properties"><strong>{chosenOpening.kind === "door" ? "Door" : "Window"} · {chosenOpening.side} wall</strong><label>Position ({plan.unit})<input aria-label="Opening position" type="number" min="0" max={chosenOpening.side === "north" || chosenOpening.side === "south" ? plan.roomWidth : plan.roomDepth} step="0.05" value={Number((plan.unit === "m" ? chosenOpening.offset : chosenOpening.offset * 3.280839895).toFixed(2))} onChange={event => { const value = plan.unit === "m" ? Number(event.target.value) : Number(event.target.value) / 3.280839895; if (Number.isFinite(value)) changeOpening(chosenOpening.id, { offset: value }); }}/></label><label>Width ({plan.unit})<input aria-label="Opening width" type="number" min="0.2" step="0.05" value={Number((plan.unit === "m" ? chosenOpening.width : chosenOpening.width * 3.280839895).toFixed(2))} onChange={event => { const value = plan.unit === "m" ? Number(event.target.value) : Number(event.target.value) / 3.280839895; if (Number.isFinite(value) && value > 0) changeOpening(chosenOpening.id, { width: value }); }}/></label><span className="floor-opening-hint">Position is measured from the start of the selected wall. Openings cannot overlap.</span><button type="button" aria-label="Delete selected opening" onClick={() => { updatePlan(current => ({ ...current, openings: current.openings.filter(item => item.id !== chosenOpening.id), updatedAt: new Date().toISOString() })); setSelectedOpening(null); }}><Trash2 size={14}/> Remove</button></div>}
         {chosenItem && <div className="floor-plan-selection" aria-label="Selected furniture properties"><strong>{chosenItem.label}</strong><label>Width ({plan.unit})<input aria-label="Furniture width" type="number" min="0.2" step="0.05" value={Number((plan.unit === "m" ? chosenItem.width : chosenItem.width * 3.280839895).toFixed(2))} onChange={event => {
           const value = plan.unit === "m" ? Number(event.target.value) : Number(event.target.value) / 3.280839895;
           if (Number.isFinite(value) && value >= 0.2 && value <= 20) updatePlan(current => ({ ...current, furniture: current.furniture.map(item => item.id === chosenItem.id ? { ...item, width: Math.min(value, current.roomWidth - item.x) } : item), updatedAt: new Date().toISOString() }));

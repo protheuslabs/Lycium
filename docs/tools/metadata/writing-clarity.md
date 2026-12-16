@@ -6,7 +6,7 @@ subject: "Study & Teaching"
 route: /utilities/writing-clarity
 priority: standard
 review_status: implementation-audited-partial-browser-review-pending
-last_substantive_review: 2026-12-09
+last_substantive_review: 2026-12-15
 ---
 
 # Writing Clarity Check
@@ -23,6 +23,7 @@ Gives students local feedback on essays and lab reports—Flesch Reading Ease, F
 
 - Implemented heuristic readability and span annotation in `apps/lycium-web/src/components/Utilities/writingClarityModel.ts`.
 - Added highlighted draft preview in `apps/lycium-web/src/components/Utilities/WritingClarityUtility.tsx`.
+- 2026-12-15: Filler highlights are now keyboard-operable controls and remove the exact selected occurrence rather than the first matching phrase. Targeted ESLint and whitespace checks pass; full typecheck and rendered review remain pending because local Next compilation stalled and browser transport closed.
 
 ## Existing test coverage
 
