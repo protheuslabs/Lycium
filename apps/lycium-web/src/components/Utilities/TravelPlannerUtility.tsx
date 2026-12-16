@@ -1,6 +1,9 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { Download, MapPin, Trash2 } from "lucide-react";
+import "./studentUtilities.css";
+import "./travelPlannerRefinements.css";
 
 interface ItineraryItem {
   id: string;
@@ -21,6 +24,8 @@ export function TravelPlannerUtility() {
   const [title, setTitle] = useState("");
   const [location, setLocation] = useState("");
   const [notes, setNotes] = useState("");
+  const [exportStatus, setExportStatus] = useState("");
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     try {
@@ -33,15 +38,17 @@ export function TravelPlannerUtility() {
     } catch {
       // ignore
     }
+    setHydrated(true);
   }, []);
 
   useEffect(() => {
+    if (!hydrated) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ tripName, items }));
     } catch {
       // ignore
     }
-  }, [tripName, items]);
+  }, [tripName, items, hydrated]);
 
   const addItem = (e: React.FormEvent) => {
     e.preventDefault();
@@ -55,84 +62,97 @@ export function TravelPlannerUtility() {
     setNotes("");
   };
 
+  const exportItinerary = () => {
+    const lines = [`# ${tripName.trim() || "Trip itinerary"}`, "", ...items.flatMap((item) => [
+      `## ${item.day} — ${item.title}`,
+      ...(item.location ? [`- **Location:** ${item.location}`] : []),
+      ...(item.notes ? [`- **Notes:** ${item.notes}`] : []),
+      "",
+    ])];
+    const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${(tripName.trim() || "trip-itinerary").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}.md`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+    setExportStatus(`Exported ${items.length} itinerary stop${items.length === 1 ? "" : "s"}.`);
+  };
+
   return (
-    <div className="space-y-6">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <label className="mb-1 block text-xs font-medium text-slate-500">Trip Name</label>
+    <div className="utility-chemistry travel-planner">
+        <div className="travel-trip-header">
+          <label className="utility-chem-field"><span>Trip name</span>
           <input
             type="text"
             value={tripName}
             onChange={(e) => setTripName(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-base font-semibold dark:border-slate-700 dark:bg-slate-800"
+            aria-label="Trip name"
           />
+          </label>
+          <button type="button" className="utility-secondary-btn" onClick={exportItinerary} disabled={!items.length}><Download size={14} /> Export itinerary</button>
         </div>
 
-        <form onSubmit={addItem} className="grid gap-2 sm:grid-cols-5">
+        <form onSubmit={addItem} className="travel-stop-form">
           <input
             type="text"
+            aria-label="Day or date"
             placeholder="Day (e.g. Day 2)"
             value={day}
             onChange={(e) => setDay(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
           />
           <input
             type="text"
+            aria-label="Activity title"
             placeholder="Activity / Flight / Hotel"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="sm:col-span-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
           />
           <input
             type="text"
+            aria-label="Location"
             placeholder="Location"
             value={location}
             onChange={(e) => setLocation(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
           />
           <button
             type="submit"
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+            className="utility-primary-button"
+            disabled={!title.trim()}
           >
             Add Stop
           </button>
           <input
             type="text"
+            aria-label="Notes or confirmation number"
             placeholder="Notes / Confirmation # (optional)"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            className="sm:col-span-5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
           />
         </form>
 
-        <div className="space-y-2">
+        <section className="travel-itinerary">
+          <header><h3>Itinerary <span>{items.length} stop{items.length === 1 ? "" : "s"}</span></h3></header>
+          {items.length === 0 && <p className="travel-empty">Add a stop to start your itinerary.</p>}
           {items.map((item) => (
-            <div
-              key={item.id}
-              className="flex items-start justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
-            >
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="rounded bg-indigo-100 px-2 py-0.5 text-xs font-semibold text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300">
-                    {item.day}
-                  </span>
-                  <span className="font-medium text-slate-900 dark:text-white">{item.title}</span>
-                </div>
-                {(item.location || item.notes) && (
-                  <p className="mt-1 text-xs text-slate-500">
-                    {item.location}{item.location && item.notes ? " · " : ""}{item.notes}
-                  </p>
-                )}
+            <article key={item.id} className="travel-stop">
+              <span className="travel-day">{item.day}</span>
+              <div className="travel-stop-details"><strong>{item.title}</strong>
+                {item.location && <span><MapPin size={13} /> {item.location}</span>}
+                {item.notes && <p>{item.notes}</p>}
               </div>
               <button
                 type="button"
                 onClick={() => setItems((prev) => prev.filter((i) => i.id !== item.id))}
-                className="text-xs text-slate-400 hover:text-rose-500"
+                className="travel-remove"
+                aria-label={`Remove ${item.title}`}
               >
-                Remove
+                <Trash2 size={14} />
               </button>
-            </div>
+            </article>
           ))}
-        </div>
+        </section>
+        {exportStatus && <p role="status">{exportStatus}</p>}
       </div>
   );
 }
