@@ -157,6 +157,8 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Meal & Grocery Planner](meal-planner.md) | utility | General | Standard | Markdown meal/grocery export and gathered progress; browser review pending |
 | [Gift Planner](gift-planner.md) | utility | General | Standard | CSV gift list and planned/purchased budget summaries; browser review pending |
 | [Personal Inventory](personal-inventory.md) | utility | General | Standard | CSV inventory export and warranty status; browser review pending |
+| [Chore Planner](chore-planner.md) | utility | General | Standard | Frequency filters and completion progress; browser review pending |
+| [Home Maintenance Tracker](home-maintenance.md) | utility | General | Standard | CSV due schedule and responsive due-status view; browser review pending |
 
 ## Reference research notes
 
