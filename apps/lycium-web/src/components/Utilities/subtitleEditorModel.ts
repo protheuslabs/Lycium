@@ -1,36 +1,55 @@
-export interface SubtitleCueData {
-  start: string;
-  end: string;
-  text: string;
+export type SubtitleCue = { start: number; end: number; text: string };
+
+export function parseSubtitleTime(value: string): number {
+  const match = /^(\d{2,5}):([0-5]\d):([0-5]\d)[,.](\d{3})$/.exec(value.trim());
+  if (!match) throw new Error("Use HH:MM:SS,mmm for each time.");
+  return (+match[1]! * 3600 + +match[2]! * 60 + +match[3]!) * 1000 + +match[4]!;
 }
 
-export function subtitleTimestampMs(value: string): number | null {
-  const match = value.trim().match(/^(\d{2,}):(\d{2}):(\d{2}),(\d{3})$/);
-  if (!match) return null;
-  const [, hours, minutes, seconds, millis] = match;
-  if (Number(minutes) > 59 || Number(seconds) > 59) return null;
-  return Number(hours) * 3_600_000 + Number(minutes) * 60_000 + Number(seconds) * 1_000 + Number(millis);
+export function formatSubtitleTime(ms: number): string {
+  return [Math.floor(ms / 3600000), Math.floor(ms / 60000) % 60, Math.floor(ms / 1000) % 60]
+    .map(value => String(value).padStart(2, "0")).join(":") + "," + String(ms % 1000).padStart(3, "0");
 }
 
-export function parseSrt(source: string): SubtitleCueData[] {
-  const normalized = source.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").trim();
-  if (!normalized) throw new Error("The SRT file is empty.");
-  const blocks = normalized.split(/\n\s*\n/);
-  const cues = blocks.map((block, index) => {
-    const lines = block.split("\n");
-    const sequence = lines.shift()?.trim();
-    const timing = lines.shift()?.match(/^((?:\d{2,}:){2}\d{2},\d{3})\s+-->\s+((?:\d{2,}:){2}\d{2},\d{3})$/);
-    const text = lines.join("\n").trim();
-    if (!sequence || !/^\d+$/.test(sequence) || !timing || !text) {
-      throw new Error(`Could not read SRT cue ${index + 1}. Check its sequence number, timestamps, and text.`);
+export function makeSubtitleCue(start: string, end: string, text: string): SubtitleCue {
+  const from = parseSubtitleTime(start), to = parseSubtitleTime(end);
+  if (from >= to) throw new Error("End time must be later than start time.");
+  const caption = text.replace(/\r\n?/g, "\n").trim();
+  if (!caption || /\n[^\S\n]*\n/.test(caption)) throw new Error("Enter subtitle text without blank lines inside the cue.");
+  if (/(?:^|\n)[ \t]*\d+[ \t]*\n[ \t]*\d{2,5}:\d{2}:\d{2}[,.]\d{3}[ \t]*-->/.test(caption)) {
+    throw new Error("Separate numbered cues with a blank line.");
+  }
+  return { start: from, end: to, text: caption };
+}
+
+export function readSubRip(value: string): SubtitleCue[] {
+  const source = value.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").trim();
+  if (!source) throw new Error("The SRT file is empty.");
+  const blocks = source.split(/\n(?:[ \t]*\n)+/);
+  return blocks.map((block, index) => {
+    try {
+      const [number, range, ...lines] = block.split("\n");
+      const [from, to, extra] = (range ?? "").split("-->");
+      if (!/^\d+$/.test(number?.trim() ?? "") || !from || !to || extra !== undefined) throw new Error("Expected a numbered cue and a start --> end line.");
+      return makeSubtitleCue(from, to, lines.join("\n"));
+    } catch (e) {
+      throw new Error(`Cue ${index + 1}: ${e instanceof Error ? e.message : "Invalid subtitle."}`);
     }
-    const [, start, end] = timing;
-    const startMs = subtitleTimestampMs(start);
-    const endMs = subtitleTimestampMs(end);
-    if (startMs === null || endMs === null || endMs <= startMs) {
-      throw new Error(`SRT cue ${index + 1} has an invalid time range.`);
-    }
-    return { start, end, text };
   });
-  return cues.sort((a, b) => (subtitleTimestampMs(a.start) ?? 0) - (subtitleTimestampMs(b.start) ?? 0));
+}
+
+export function writeSubRip(cues: readonly SubtitleCue[]): string {
+  return [...cues].sort((a, b) => a.start - b.start).map((cue, i) =>
+    `${i + 1}\n${formatSubtitleTime(cue.start)} --> ${formatSubtitleTime(cue.end)}\n${cue.text}\n`
+  ).join("\n");
+}
+
+export function decodeSubRip(bytes: ArrayBuffer): SubtitleCue[] {
+  let source: string;
+  try {
+    source = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    throw new Error("Save the SRT file as UTF-8 before importing it.");
+  }
+  return readSubRip(source);
 }
