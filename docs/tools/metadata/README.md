@@ -166,6 +166,7 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [OCR Scanner](ocr-scanner.md) | utility | General | Standard | editable text export and responsive preview |
 | [Batch File Renamer](batch-renamer.md) | utility | General | Standard | scoped refinement |
 | [Duplicate File Finder](duplicate-file-finder.md) | utility | General | Standard | scoped refinement |
+| [PDF Compressor](pdf-compressor.md) | utility | General | Standard | scoped refinement |
 | [PDF to Image](pdf-to-image.md) | utility | General | Standard | selectable page ranges and resolution; responsive PNG previews |
 | [QR Code Scanner](qr-scanner.md) | utility | General | Standard | drag/drop intake and individual decoded-result actions; local layout reviewed |
 | [File Checksum Calculator](file-checksum.md) | utility | General | Standard | local JSON/sidecar verification, drag/drop file selection, and responsive hash comparison; desktop/mobile browser checks passed |
