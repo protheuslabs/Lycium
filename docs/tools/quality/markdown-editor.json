@@ -25,6 +25,24 @@
       "createdAt": "2026-12-16",
       "updatedAt": "2026-12-16",
       "resolvedInCommit": "618f3c6b"
+    },
+    {
+      "id": "scoped-refinement-20261216",
+      "title": "Added bounded local Markdown import and preserve the source name on export.",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "responsiveness"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/markdown-editor.md#2026-12-16-scoped-refinement"
+      ],
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "resolvedInCommit": null
     }
   ],
   "history": []

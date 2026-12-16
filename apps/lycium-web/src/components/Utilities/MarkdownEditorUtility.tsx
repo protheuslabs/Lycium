@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Check, Copy, Download } from "lucide-react";
+import { Check, Copy, Download, Upload } from "lucide-react";
 import { NotebookMarkdownPreview } from "./NotebookMarkdownPreview";
 import "./studentUtilities.css";
 import "./markdownEditorRefinements.css";
@@ -16,6 +16,8 @@ const SAMPLE_MD = `# Study Notes
 export function MarkdownEditorUtility() {
   const [md, setMd] = useState(SAMPLE_MD);
   const [copied, setCopied] = useState(false);
+  const [filename, setFilename] = useState("notes.md");
+  const [importError, setImportError] = useState("");
   const [activePane, setActivePane] = useState<"edit" | "preview">("edit");
   const editorRef = useRef<HTMLTextAreaElement>(null);
 
@@ -34,9 +36,16 @@ export function MarkdownEditorUtility() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "notes.md";
+    a.download = filename;
     a.click();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const importFile = async (file: File | undefined) => {
+    if (!file) return;
+    if (file.size > 1024 * 1024) { setImportError("Choose a Markdown file under 1 MiB."); return; }
+    try { setMd(await file.text()); setFilename(file.name.replace(/\.(md|markdown|txt)$/i, "") + ".md"); setImportError(""); }
+    catch { setImportError("Could not read this file."); }
   };
 
   const insertMarkdown = (prefix: string, suffix = "", placeholder = "text") => {
@@ -61,6 +70,7 @@ export function MarkdownEditorUtility() {
       <div className="utility-row-actions" style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
         <small>{words} words · {md.length} chars</small>
         <div className="utility-row-actions">
+          <label className="utility-chip"><Upload size={13}/> Import <input type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden onChange={event => { void importFile(event.target.files?.[0]); event.currentTarget.value = ""; }}/></label>
           <button type="button" className="utility-chip" onClick={() => void copyMd()}>
             {copied ? <Check size={13} /> : <Copy size={13} />} {copied ? "Copied" : "Copy"}
           </button>
@@ -69,6 +79,7 @@ export function MarkdownEditorUtility() {
           </button>
         </div>
       </div>
+      {importError && <p role="alert">{importError}</p>}
 
       <div className="markdown-editor-view-switch" role="group" aria-label="Markdown pane">
         <button type="button" aria-pressed={activePane === "edit"} onClick={() => setActivePane("edit")}>Edit</button>

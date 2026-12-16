@@ -25,3 +25,9 @@ Verification: standalone and Quick Tools on desktop Chromium/light and Pixel 7 C
 ## 2026-12-15 scoped refinement
 
 Added editor line counts, a line-numbered monospace result view with distinct markers, and a copyable diff report. `textDiffModel.test.ts` covers report formatting. Browser verification for this additional pass is pending.
+
+## 2026-12-16 scoped refinement
+
+- Added downloadable diff reports and text swapping.
+- Grouped report actions to wrap on narrow panels.
+- TypeScript and targeted ESLint checked. Browser interaction remains unverified.

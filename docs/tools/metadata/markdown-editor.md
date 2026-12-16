@@ -36,3 +36,9 @@ Write Markdown with selection-aware formatting buttons, inspect a rendered docum
 ## Next review
 
 Review keyboard navigation and formatting-toolbar behavior with assistive technology; assess long-document preview performance before adding further editor features. No maturity score is assigned.
+
+## 2026-12-16 scoped refinement
+
+- Added bounded local Markdown import and preserve the source name on export.
+- Placed import alongside the existing editor actions.
+- TypeScript and targeted ESLint checked. Browser import remains unverified.
