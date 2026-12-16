@@ -1,6 +1,9 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { Download, Trash2 } from "lucide-react";
+import "./studentUtilities.css";
+import "./screenTimeJournalRefinements.css";
 
 interface ScreenLog {
   id: string;
@@ -12,11 +15,17 @@ interface ScreenLog {
 
 const STORAGE_KEY = "lycium_screen_time_journal_v1";
 
+function localDate(date = new Date()): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
 export function ScreenTimeJournalUtility() {
   const [logs, setLogs] = useState<ScreenLog[]>([]);
   const [app, setApp] = useState("");
   const [category, setCategory] = useState<ScreenLog["category"]>("Social");
   const [minutes, setMinutes] = useState("30");
+  const [range, setRange] = useState<"7" | "30" | "all">("7");
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     try {
@@ -28,50 +37,65 @@ export function ScreenTimeJournalUtility() {
     } catch {
       // ignore
     }
+    setHydrated(true);
   }, []);
 
   useEffect(() => {
+    if (!hydrated) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
     } catch {
       // ignore
     }
-  }, [logs]);
+  }, [logs, hydrated]);
 
   const addLog = (e: React.FormEvent) => {
     e.preventDefault();
     const mins = Math.max(1, parseInt(minutes, 10) || 0);
     if (!app.trim() || mins <= 0) return;
     setLogs((prev) => [
-      { id: crypto.randomUUID(), date: new Date().toISOString().slice(0, 10), app: app.trim(), category, minutes: mins },
+      { id: crypto.randomUUID(), date: localDate(), app: app.trim(), category, minutes: mins },
       ...prev,
     ]);
     setApp("");
   };
 
-  const totalMin = logs.reduce((s, l) => s + l.minutes, 0);
+  const today = new Date();
+  const rangeStart = range === "all" ? "0000-01-01" : localDate(new Date(today.getFullYear(), today.getMonth(), today.getDate() - Number(range) + 1));
+  const filteredLogs = range === "all" ? logs : logs.filter((log) => log.date >= rangeStart && log.date <= localDate(today));
+  const totalMin = filteredLogs.reduce((s, l) => s + l.minutes, 0);
+  const categoryTotals = filteredLogs.reduce<Record<string, number>>((totals, log) => { totals[log.category] = (totals[log.category] ?? 0) + log.minutes; return totals; }, {});
+  const maxCategoryMinutes = Math.max(1, ...Object.values(categoryTotals));
+  const exportLogs = () => {
+    const quote = (value: string) => `"${(/^\s*[=+\-@]/.test(value) ? `'${value}` : value).replace(/"/g, '""')}"`;
+    const rows = [["Date", "App or site", "Category", "Minutes"], ...logs.map((log) => [log.date, log.app, log.category, String(log.minutes)])];
+    const url = URL.createObjectURL(new Blob([rows.map((row) => row.map(quote).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a"); link.href = url; link.download = "lycium-screen-time.csv"; link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+  };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-        <span className="text-sm text-slate-600 dark:text-slate-400">Total Logged Screen Time</span>
-        <span className="text-lg font-bold text-slate-900 dark:text-white">
+    <div className="utility-chemistry screen-time-journal">
+      <section className="screen-time-summary">
+        <header><div><h3>Screen time</h3><span>{range === "all" ? "All time" : `Past ${range} days`} · {filteredLogs.length} entries</span></div><div className="utility-chip-row"><button type="button" className="utility-chip" aria-pressed={range === "7"} onClick={() => setRange("7")}>7 days</button><button type="button" className="utility-chip" aria-pressed={range === "30"} onClick={() => setRange("30")}>30 days</button><button type="button" className="utility-chip" aria-pressed={range === "all"} onClick={() => setRange("all")}>All</button><button type="button" className="utility-chip" onClick={exportLogs} disabled={!logs.length}><Download size={14} /> Export</button></div></header>
+        <strong className="screen-time-total">
           {Math.floor(totalMin / 60)}h {totalMin % 60}m
-        </span>
-      </div>
+        </strong>
+        <div className="screen-category-bars">{Object.entries(categoryTotals).sort((a, b) => b[1] - a[1]).map(([name, value]) => <div key={name}><span>{name}</span><div role="progressbar" aria-label={`${name} minutes`} aria-valuemin={0} aria-valuemax={maxCategoryMinutes} aria-valuenow={value}><i style={{ width: `${(value / maxCategoryMinutes) * 100}%` }} /></div><strong>{Math.floor(value / 60)}h {value % 60}m</strong></div>)}</div>
+      </section>
 
-      <form onSubmit={addLog} className="flex flex-wrap gap-2">
+      <form onSubmit={addLog} className="screen-time-form">
         <input
           type="text"
+          aria-label="App or site"
           placeholder="App or site (e.g. YouTube)"
           value={app}
           onChange={(e) => setApp(e.target.value)}
-          className="min-w-[180px] flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
         />
         <select
           value={category}
           onChange={(e) => setCategory(e.target.value as ScreenLog["category"])}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+          aria-label="Usage category"
         >
           <option value="Social">Social</option>
           <option value="Entertainment">Entertainment</option>
@@ -80,47 +104,39 @@ export function ScreenTimeJournalUtility() {
         </select>
         <input
           type="number"
+          aria-label="Minutes used"
           min={1}
           max={1440}
           value={minutes}
           onChange={(e) => setMinutes(e.target.value)}
-          className="w-24 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
           placeholder="Min"
         />
-        <button type="submit" className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">
+        <button type="submit" className="utility-primary-button" disabled={!app.trim() || Number(minutes) < 1 || Number(minutes) > 1440}>
           Log
         </button>
       </form>
 
-      <div className="space-y-2">
-        {logs.length === 0 && (
-          <p className="text-sm text-slate-500">No screen time entries logged yet.</p>
+      <section className="screen-time-ledger">
+        <h3>Usage entries</h3>
+        {filteredLogs.length === 0 && (
+          <p className="screen-time-empty">No screen time entries in this period.</p>
         )}
-        {logs.map((l) => (
-          <div
-            key={l.id}
-            className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-3 text-sm dark:border-slate-800 dark:bg-slate-900"
-          >
-            <div>
-              <span className="font-medium text-slate-900 dark:text-white">{l.app}</span>
-              <span className="ml-2 rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                {l.category}
-              </span>
-              <span className="ml-2 text-xs text-slate-400">{l.date}</span>
-            </div>
-            <div className="flex items-center gap-3">
-              <span className="font-semibold">{l.minutes}m</span>
+        {filteredLogs.map((l) => (
+          <article key={l.id} className="screen-time-row">
+            <div><strong>{l.app}</strong><span>{l.category} · {l.date}</span></div>
+            <div><strong>{l.minutes}m</strong>
               <button
                 type="button"
                 onClick={() => setLogs((prev) => prev.filter((x) => x.id !== l.id))}
-                className="text-xs text-slate-400 hover:text-rose-500"
+                className="screen-time-remove"
+                aria-label={`Remove ${l.app} entry`}
               >
-                ×
+                <Trash2 size={14} />
               </button>
             </div>
-          </div>
+          </article>
         ))}
-      </div>
+      </section>
     </div>
   );
 }
