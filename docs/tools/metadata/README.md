@@ -131,6 +131,8 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Workload Planner](workload-planner.md) | utility | Study & Teaching | Standard | Inline commitment-hour editing and capacity-aware weekly schedule; browser review pending |
 | [Daily Journal](daily-journal.md) | utility | Study & Teaching | Standard | Calendar-day navigation, duplicate-safe prompts, and responsive writing area; browser review pending |
 | [Memory Palace Builder](memory-palace.md) | utility | Study & Teaching | Standard | Explicit answer reveal and session recall ratings with responsive station cards; browser review pending |
+| [Personal Wiki](personal-wiki.md) | utility | Study & Teaching | Standard | Body search, all-page Markdown export, and responsive editor/sidebar; browser review pending |
+| [Idea Incubator](idea-incubator.md) | utility | Study & Teaching | Standard | Stage filters and counts with impact/effort ranking; browser review pending |
 | [Decision Matrix](decision-matrix.md) | utility | Study & Teaching | Standard | partial workflow review |
 | [Dice & Probability Simulator](dice-simulator.md) | utility | General | Standard | partial workflow review |
 | [Financial Modeling Studio](financial-modeling.md) | utility | Business & Finance | Expanded | monthly multi-stream cash scenarios with IndexedDB persistence; desktop/mobile browser workflows verified |

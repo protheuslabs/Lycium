@@ -1,0 +1,21 @@
+.personal-wiki{display:grid;grid-template-columns:minmax(190px,250px) minmax(0,1fr);gap:12px;min-height:420px;color:var(--lycium-color-text)}
+.personal-wiki-sidebar,.personal-wiki-editor{min-width:0;border:1px solid var(--lycium-color-border);border-radius:11px;background:var(--lycium-color-surface)}
+.personal-wiki-sidebar{display:grid;align-content:start;gap:10px;padding:10px}
+.personal-wiki-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.personal-wiki-tools input,.personal-wiki-sidebar form input,.personal-wiki-textarea{min-width:0;border:1px solid var(--lycium-color-border);border-radius:8px;background:var(--lycium-color-surface);color:var(--lycium-color-text)}
+.personal-wiki-tools input,.personal-wiki-sidebar form input{min-height:36px;padding:7px 9px;font:inherit;font-size:.77rem}
+.personal-wiki-tools button{display:flex;align-items:center;gap:5px;min-height:36px;padding:6px 9px;border:1px solid var(--lycium-color-border);border-radius:8px;background:var(--lycium-color-surface);color:var(--lycium-color-text);font-size:.72rem;cursor:pointer}
+.personal-wiki-sidebar form{display:flex;gap:6px}
+.personal-wiki-sidebar form button{width:36px;border:0;border-radius:8px;background:var(--lycium-color-accent);color:#fff;font-size:1.1rem;cursor:pointer}
+.personal-wiki-page-list{display:grid;gap:3px;max-height:330px;overflow:auto}
+.personal-wiki-page-list button{width:100%;padding:8px;border:0;border-radius:7px;background:transparent;color:var(--lycium-color-text);text-align:left;font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.personal-wiki-page-list button:hover{background:var(--lycium-color-surface-raised)}
+.personal-wiki-page-list button[aria-current=page]{background:var(--lycium-color-accent-soft);color:var(--lycium-color-accent);font-weight:700}
+.personal-wiki-editor{display:grid;grid-template-rows:auto minmax(260px,1fr) auto;gap:10px;padding:12px}
+.personal-wiki-editor-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 2px}
+.personal-wiki-editor-header h2{margin:0;font-size:1rem}
+.personal-wiki-editor-header span{color:var(--lycium-color-text-muted);font-size:.72rem}
+.personal-wiki-textarea{width:100%;min-height:290px;padding:13px;font:400 .82rem/1.65 var(--lycium-font-mono,monospace);resize:vertical}
+.personal-wiki-links{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:.73rem}
+.personal-wiki-links button{padding:5px 8px;border:1px solid var(--lycium-color-border);border-radius:99px;background:var(--lycium-color-surface-raised);color:var(--lycium-color-accent);cursor:pointer}
+@media(max-width:650px){.personal-wiki{grid-template-columns:1fr;min-height:0}.personal-wiki-page-list{grid-template-columns:repeat(2,minmax(0,1fr));max-height:180px}.personal-wiki-editor{min-height:360px;padding:9px}.personal-wiki-textarea{min-height:250px}}
