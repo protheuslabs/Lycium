@@ -1,0 +1,19 @@
+.form-builder{display:grid;gap:12px;color:var(--lycium-color-text)}
+.form-builder-titlebar,.form-builder-preview{display:grid;gap:10px;padding:13px;border:1px solid var(--lycium-color-border);border-radius:10px;background:var(--lycium-color-surface)}
+.form-builder-titlebar{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.form-builder-titlebar input,.form-builder-add input,.form-builder-add select,.form-builder-preview input:not([type=checkbox]),.form-builder-preview textarea{min-width:0;min-height:36px;padding:7px 9px;border:1px solid var(--lycium-color-border);border-radius:7px;background:var(--lycium-color-surface);color:var(--lycium-color-text);font:inherit;font-size:.8rem}
+.form-builder-titlebar input{font-weight:700}
+.form-builder button{min-height:34px;padding:6px 10px;border:1px solid var(--lycium-color-border);border-radius:7px;background:var(--lycium-color-surface);color:var(--lycium-color-text);font-size:.74rem;cursor:pointer}
+.form-builder button:hover{border-color:var(--lycium-color-accent)}
+.form-builder-add button{border:0;background:var(--lycium-color-accent);color:#fff;font-weight:700}
+.form-builder-add{display:grid;grid-template-columns:minmax(140px,1fr) 120px auto auto;gap:7px;align-items:center}
+.form-builder-required{display:flex;align-items:center;gap:5px;color:var(--lycium-color-text-muted);font-size:.75rem;white-space:nowrap}
+.form-builder-required input,.form-builder-preview input[type=checkbox]{accent-color:var(--lycium-color-accent)}
+.form-builder-preview h3{margin:0;font-size:.9rem}
+.form-builder-field{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;padding:9px 0;border-top:1px solid var(--lycium-color-border)}
+.form-builder-field>div{min-width:0}
+.form-builder-field label{display:block;margin-bottom:4px;color:var(--lycium-color-text-muted);font-size:.75rem}
+.form-builder-field label span{color:#d25757}
+.form-builder-field textarea{width:100%;resize:vertical}
+.form-builder-field>button{min-width:32px;color:var(--lycium-color-text-muted)}
+@media(max-width:620px){.form-builder-add{grid-template-columns:1fr 1fr}.form-builder-add>input{grid-column:1/-1}.form-builder-add>button{grid-column:1/-1}.form-builder-titlebar{grid-template-columns:1fr}.form-builder-titlebar button{justify-self:start}}
