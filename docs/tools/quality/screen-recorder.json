@@ -16,7 +16,7 @@
       "evidence": ["apps/lycium-web/e2e/screen-recorder-refinement.spec.ts", "docs/tools/metadata/screen-recorder.md#2026-12-16-scoped-refinement"],
       "createdAt": "2026-12-16",
       "updatedAt": "2026-12-16",
-      "resolvedInCommit": null
+      "resolvedInCommit": "5ca83277"
     }
   ],
   "history": []
