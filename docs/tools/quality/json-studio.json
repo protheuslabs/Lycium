@@ -11,12 +11,19 @@
       "title": "Search all JSON values and clarify inspector paths",
       "severity": "high",
       "effort": "s",
-      "affectedDimensions": ["functionality", "usability", "accessibility"],
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "accessibility"
+      ],
       "status": "resolved",
-      "evidence": ["apps/lycium-web/e2e/json-studio-search.spec.ts", "docs/tools/metadata/json-studio.md#2026-12-16-scoped-refinement"],
+      "evidence": [
+        "apps/lycium-web/e2e/json-studio-search.spec.ts",
+        "docs/tools/metadata/json-studio.md#2026-12-16-scoped-refinement"
+      ],
       "createdAt": "2026-12-16",
       "updatedAt": "2026-12-16",
-      "resolvedInCommit": null
+      "resolvedInCommit": "46663cbb"
     }
   ],
   "history": []
