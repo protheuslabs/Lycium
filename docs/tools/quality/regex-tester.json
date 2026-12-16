@@ -5,6 +5,25 @@
   "referenceDoc": "docs/tools/metadata/regex-tester.md",
   "status": "unevaluated",
   "current": null,
-  "findings": [],
+  "findings": [
+    {
+      "id": "scoped-refinement-20261216",
+      "title": "Run regular expression evaluation in a cancellable worker with input bounds and a timeout.",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "responsiveness"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/regex-tester.md#2026-12-16-scoped-refinement"
+      ],
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "resolvedInCommit": null
+    }
+  ],
   "history": []
 }
