@@ -12,6 +12,7 @@ import {
   type PasswordOptions,
 } from "./passwordGeneratorModel";
 import "./studentUtilities.css";
+import "./passwordGeneratorRefinements.css";
 
 export function PasswordGeneratorUtility() {
   const [opts, setOpts] = useState<PasswordOptions>(DEFAULT_PASSWORD_OPTIONS);
@@ -33,6 +34,8 @@ export function PasswordGeneratorUtility() {
   }, []);
 
   useEffect(() => {
+    // Secrets must be generated client-side; generating during SSR would hydrate different random output.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     regenerate(opts);
   }, [opts, regenerate]);
 
@@ -40,7 +43,8 @@ export function PasswordGeneratorUtility() {
   const strength = useMemo(() => strengthLabel(entropy), [entropy]);
 
   const updateOpts = (patch: Partial<PasswordOptions>) => {
-    setOpts((curr) => ({ ...curr, ...patch }));
+    const next = { ...opts, ...patch };
+    setOpts(next);
   };
 
   const switchMode = (mode: PasswordMode) => {
@@ -89,39 +93,21 @@ export function PasswordGeneratorUtility() {
         <button type="button" className="utility-chip" aria-pressed={opts.mode === "pin"} onClick={() => switchMode("pin")}>PIN</button>
       </div>
 
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "0.6rem",
-          padding: "1rem",
-          borderRadius: 10,
-          border: "1px solid var(--lycium-color-border)",
-          background: "var(--lycium-color-surface)",
-        }}
-      >
-        <output
-          aria-live="polite"
-          style={{
-            flex: 1,
-            minWidth: 0,
-            fontFamily: "var(--lycium-font-mono, monospace)",
-            fontSize: "1.15rem",
-            fontWeight: 600,
-            wordBreak: "break-all",
-          }}
-        >
+      <div className="password-result-card">
+        <output className="password-result-value" aria-live="polite">
           {masked ? "•".repeat(Math.min(32, secret.length || 12)) : secret}
         </output>
-        <button type="button" className="utility-chip" aria-label={masked ? "Show password" : "Hide password"} onClick={() => setMasked((v) => !v)}>
-          {masked ? <Eye size={15} /> : <EyeOff size={15} />}
-        </button>
-        <button type="button" className="utility-chip" aria-label="Regenerate" onClick={() => regenerate(opts)}>
-          <RefreshCw size={15} />
-        </button>
-        <button type="button" className="utility-primary-button" style={{ minHeight: 34, padding: "0.35rem 0.75rem" }} onClick={() => void copySecret()}>
-          {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? "Copied" : "Copy"}
-        </button>
+        <div className="password-result-actions">
+          <button type="button" className="utility-chip" aria-label={masked ? "Show password" : "Hide password"} onClick={() => setMasked((v) => !v)}>
+            {masked ? <Eye size={15} /> : <EyeOff size={15} />}
+          </button>
+          <button type="button" className="utility-chip" aria-label="Regenerate" onClick={() => regenerate(opts)}>
+            <RefreshCw size={15} />
+          </button>
+          <button type="button" className="utility-primary-button" onClick={() => void copySecret()}>
+            {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? "Copied" : "Copy"}
+          </button>
+        </div>
       </div>
 
       <section className="password-strength-panel" aria-label="Estimated password strength">
@@ -178,6 +164,10 @@ export function PasswordGeneratorUtility() {
           <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.85rem", cursor: "pointer" }}>
             <input type="checkbox" checked={opts.excludeAmbiguous} onChange={(e) => updateOpts({ excludeAmbiguous: e.target.checked })} />
             Exclude ambiguous (0O1lI)
+          </label>
+          <label className="password-require-sets">
+            <input type="checkbox" checked={opts.requireEachSet} onChange={(e) => updateOpts({ requireEachSet: e.target.checked })} />
+            Require at least one character from each selected set
           </label>
         </div>
       )}

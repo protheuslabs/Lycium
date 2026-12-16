@@ -142,6 +142,7 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Color Palette and Contrast Studio](color-contrast-studio.md) | utility | Study & Teaching | Standard | implementation audited; partial browser review pending |
 | [Image Crop and Redactor](image-redactor.md) | utility | Study & Teaching | Standard | implementation audited; partial browser review pending |
 | [PDF Merger and Splitter](pdf-organizer.md) | utility | Study & Teaching | Standard | implementation audited; partial browser review pending |
+| [Password Generator](password-generator.md) | utility | General | Standard | selected character-set guarantees, constraint-aware entropy, and responsive result card; desktop/mobile browser checks passed |
 | [QR Code and Card Generator](qr-generator.md) | utility | Study & Teaching | Standard | implementation audited; partial browser review pending |
 | [SQL on CSV and JSON Scratchpad](sql-scratchpad.md) | utility | Data & Analysis | Standard | implementation audited; partial browser review pending |
 | [Transcription Studio](transcription-studio.md) | studio | Audio | Flagship candidate | implementation audited; partial browser review pending |
@@ -159,7 +160,7 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Subtitle Editor](subtitle-editor.md) | utility | General | Standard | Validated chronological SRT cue editing and responsive layout; browser review pending |
 | [Barcode Generator](barcode-generator.md) | utility | General | Standard | Code 39 SVG/PNG export with responsive preview; browser review pending |
 | [QR Code Scanner](qr-scanner.md) | utility | General | Standard | Bounded local image scanning, result export, and responsive controls; browser review pending |
-| [File Checksum Calculator](file-checksum.md) | utility | General | Standard | Downloadable digest manifest and responsive hash comparison; browser review pending |
+| [File Checksum Calculator](file-checksum.md) | utility | General | Standard | local JSON/sidecar verification, drag/drop file selection, and responsive hash comparison; desktop/mobile browser checks passed |
 | [Image Metadata Viewer & Stripper](image-metadata.md) | utility | General | Standard | Metadata-free PNG/JPEG/WebP export and responsive preview; browser review pending |
 | [JSON Studio](json-studio.md) | utility | General | Standard | Local JSON file import and responsive structure inspection; browser review pending |
 | [Markdown Editor](markdown-editor.md) | utility | Study & Teaching | Standard | Selection-aware Markdown toolbar and responsive source/preview; browser review pending |
