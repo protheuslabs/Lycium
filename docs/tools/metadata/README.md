@@ -151,6 +151,8 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Dice & Probability Simulator](dice-simulator.md) | utility | General | Standard | partial workflow review |
 | [Financial Modeling Studio](financial-modeling.md) | utility | Business & Finance | Expanded | monthly multi-stream cash scenarios with IndexedDB persistence; desktop/mobile browser workflows verified |
 | [Floor Plan Designer](floor-plan-designer.md) | utility | General | Expanded | dimensioned room, openings, furniture, local project workflow; desktop/mobile browser workflows verified; narrow-container visual retest pending |
+| [Packing List](packing-list.md) | utility | General | Standard | template merge preserves custom items; progress and persistence refinement; browser review pending |
+| [Travel Planner](travel-planner.md) | utility | General | Standard | Markdown itinerary export and theme-consistent responsive presentation; browser review pending |
 
 ## Reference research notes
 
