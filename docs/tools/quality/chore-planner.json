@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "chore-planner",
+  "tier": "simple-utility",
+  "referenceDoc": "docs/tools/metadata/chore-planner.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [
+    {
+      "id": "chore-planner-editing-20261216",
+      "title": "Added inline title and cadence editing with compact save/cancel controls. Edits retain completion status.",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/chore-planner.md#2026-12-16-planner-editing-refinement"
+      ],
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "resolvedInCommit": null
+    }
+  ],
+  "history": []
+}

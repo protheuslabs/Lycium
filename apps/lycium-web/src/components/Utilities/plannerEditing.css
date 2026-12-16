@@ -1,0 +1,36 @@
+.planner-inline-edit {
+  flex: 1 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+  padding: 9px;
+  border: 1px solid var(--lycium-color-border);
+  border-radius: 8px;
+  background: var(--lycium-color-surface);
+}
+.planner-inline-edit label { display: grid; flex: 1 1 110px; gap: 4px; min-width: 0; color: var(--lycium-color-text-muted); font-size: .75rem; }
+.planner-inline-edit input, .planner-inline-edit select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  padding: 5px 7px;
+  border: 1px solid var(--lycium-color-border);
+  border-radius: 6px;
+  background: var(--lycium-color-surface-raised);
+  color: var(--lycium-color-text);
+  font: inherit;
+}
+.planner-inline-edit button {
+  min-height: 32px;
+  padding: 5px 9px;
+  border: 1px solid var(--lycium-color-border);
+  border-radius: 6px;
+  background: var(--lycium-color-surface-raised);
+  color: var(--lycium-color-text);
+  cursor: pointer;
+}
+.planner-inline-edit button[type="submit"] { background: var(--lycium-color-accent); color: var(--lycium-color-on-accent, #fff); }
+.event-list-row:has(.planner-inline-edit) { flex-wrap: wrap; }
+.planner-row-actions { display: flex; gap: 4px; }
