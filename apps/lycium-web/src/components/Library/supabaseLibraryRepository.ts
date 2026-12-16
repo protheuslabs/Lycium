@@ -199,7 +199,20 @@ export function createSupabaseLibraryRepository(config: SupabaseLibraryConfig): 
       const editionRows = editionPages.flat();
       const ids = editionRows.map(row => string(row, "id"));
       const [nodeRows, assetRows] = await Promise.all([getNodes(ids, false), getAssets(ids)]);
-      return Object.fromEntries(publicationIds.map(publicationId => [publicationId, editionRows.filter(row => row.publication_id === publicationId).map(row => mapEdition(row, nodeRows.filter(node => node.edition_id === row.id), assetRows.filter(asset => asset.edition_id === row.id)))]));
+      const groupBy = (rows: Row[], key: string) => {
+        const groups = new Map<unknown, Row[]>();
+        for (const row of rows) {
+          const value = row[key];
+          const group = groups.get(value) ?? [];
+          group.push(row);
+          groups.set(value, group);
+        }
+        return groups;
+      };
+      const nodesByEdition = groupBy(nodeRows, "edition_id");
+      const assetsByEdition = groupBy(assetRows, "edition_id");
+      const editionsByPublication = groupBy(editionRows, "publication_id");
+      return Object.fromEntries(publicationIds.map(publicationId => [publicationId, (editionsByPublication.get(publicationId) ?? []).map(row => mapEdition(row, nodesByEdition.get(row.id) ?? [], assetsByEdition.get(row.id) ?? []))]));
     } catch {
       const catalog = await loadLocalCatalog();
       return Object.fromEntries(publicationIds.map(publicationId => [publicationId, catalog.editionsByPublication[publicationId] ?? []]));
@@ -210,12 +223,21 @@ export function createSupabaseLibraryRepository(config: SupabaseLibraryConfig): 
   return {
     async listPublications(filters = {}) {
       try {
-        const rows = await get("library_publications", { select: publicationColumns, status: "eq.published", order: "title.asc,id.asc" });
+        const rows = await get("library_publications", {
+          select: publicationColumns, status: "eq.published", order: "title.asc,id.asc",
+          ...(filters.subject ? { subjects: `cs.{"${filters.subject.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"}` } : {}),
+        });
         const ids = rows.map(row => string(row, "id"));
         const editionPages = await Promise.all(chunks(ids, FILTER_BATCH_SIZE).map(batch => get("library_editions", { select: "id,publication_id,is_current,status", publication_id: `in.(${batch.join(",")})`, status: "eq.published", order: "is_current.desc,id.asc" })));
         const editions = editionPages.flat();
+        const editionIdsByPublication = new Map<unknown, string[]>();
+        for (const edition of editions) {
+          const ids = editionIdsByPublication.get(edition.publication_id) ?? [];
+          ids.push(string(edition, "id"));
+          editionIdsByPublication.set(edition.publication_id, ids);
+        }
         return rows.filter(row => !filters.subject || strings(row, "subjects").some(subject => subject.toLowerCase() === filters.subject!.toLowerCase()))
-          .map(row => mapPublication(row, editions.filter(edition => edition.publication_id === row.id).map(edition => string(edition, "id"))));
+          .map(row => mapPublication(row, editionIdsByPublication.get(row.id) ?? []));
       } catch {
         const catalog = await loadLocalCatalog();
         return catalog.publications.filter(publication => !filters.subject || publication.subjects.some(subject => subject.toLowerCase() === filters.subject!.toLowerCase()));

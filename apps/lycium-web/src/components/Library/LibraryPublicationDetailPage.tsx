@@ -5,10 +5,12 @@ import { ArrowLeft, BookOpen, Check, Copy, ExternalLink, Heart, Share2 } from "l
 import type { LibraryContentNode, LibraryEdition, LibraryPublication } from "@lycium/contracts";
 import TopBar from "../TopBar/TopBar";
 import LibrarySectionNavigation from "./LibrarySectionNavigation";
+import { LibraryCoverImage } from "./LibraryCoverImage";
 import { libraryAssetUrl, libraryRepository } from "./libraryRepository";
 import { loadFavoritePublicationIds, toggleFavoritePublication } from "./libraryPersonalStore";
 import { hasNormalizedContent, resolveEditionDocumentSource } from "./documentSourceResolver";
-import { getLibraryEditionOptionLabel, uniqueLibraryEditionOptions } from "./libraryEditionOptions";
+import { getLibraryEditionOptionLabel, uniqueLibraryEditionOptions, publicationCoverAsset } from "./libraryEditionOptions";
+import { readSavedLibraryPosition, type SavedLibraryPosition } from "./libraryReadingProgress";
 import "./libraryPublicationDetail.css";
 
 const basePath = (process.env.NEXT_PUBLIC_LYCIUM_BASE_PATH ?? "/Lycium").replace(/\/$/, "");
@@ -26,12 +28,14 @@ function formatDate(value?: string): string | undefined {
 export default function LibraryPublicationDetailPage() {
   const [publication, setPublication] = useState<LibraryPublication | null>(null);
   const [editions, setEditions] = useState<LibraryEdition[]>([]);
+  const [related, setRelated] = useState<LibraryPublication[]>([]);
   const [editionId, setEditionId] = useState("");
   const [favorite, setFavorite] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [copied, setCopied] = useState(false);
+  const [savedPosition, setSavedPosition] = useState<SavedLibraryPosition | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -51,7 +55,8 @@ export default function LibraryPublicationDetailPage() {
         const publishedEditions = records.filter((edition) => edition.status === undefined || edition.status === "published");
         setPublication(record);
         setEditions(publishedEditions);
-        setEditionId(publishedEditions[0]?.id ?? "");
+        const requestedEdition = new URLSearchParams(window.location.search).get("edition");
+        setEditionId(publishedEditions.find(item => item.id === requestedEdition)?.id ?? publishedEditions[0]?.id ?? "");
         setFavorite(loadFavoritePublicationIds().includes(record.id));
         document.title = `${record.title} | Lycium Library`;
       })
@@ -63,12 +68,41 @@ export default function LibraryPublicationDetailPage() {
   }, []);
 
   const edition = editions.find((item) => item.id === editionId) ?? editions[0];
+  useEffect(() => {
+    if (!publication) return;
+    let active = true;
+    const subjects = new Set(publication.subjects.map(subject => subject.toLocaleLowerCase()));
+    if (!subjects.size) { setRelated([]); return; }
+    void Promise.all(publication.subjects.map(subject => libraryRepository.listPublications({ subject }))).then(groups => {
+      if (!active) return;
+      const records = [...new Map(groups.flat().map(item => [item.id, item])).values()];
+      const matches = records.filter(item => item.id !== publication.id && (item.status === undefined || item.status === "published"))
+        .map(item => ({ item, overlap: item.subjects.filter(subject => subjects.has(subject.toLocaleLowerCase())).length }))
+        .filter(match => match.overlap > 0)
+        .sort((a, b) => b.overlap - a.overlap || a.item.title.localeCompare(b.item.title))
+        .slice(0, 6);
+      setRelated(matches.map(match => match.item));
+    }).catch(() => { if (active) setRelated([]); });
+    return () => { active = false; };
+  }, [publication]);
+  useEffect(() => {
+    if (!publication || !edition) { setSavedPosition(null); return; }
+    try {
+      setSavedPosition(readSavedLibraryPosition(localStorage.getItem(`lycium-library-position:v1:${publication.id}:${edition.id}`)));
+    } catch { setSavedPosition(null); }
+  }, [publication, edition]);
   const documentSource = edition ? resolveEditionDocumentSource(edition) : null;
   const normalizedAvailable = Boolean(edition && hasNormalizedContent(edition));
-  const coverAsset = publication?.coverAssetId ? edition?.assets.find((asset) => asset.id === publication.coverAssetId) : undefined;
+  const coverAsset = publication ? publicationCoverAsset(publication, editions) : undefined;
   const coverUrl = coverAsset ? libraryAssetUrl(coverAsset.path) : "";
   const contents = useMemo(() => flattenNodes(edition?.content ?? []), [edition]);
   const editionOptions = useMemo(() => uniqueLibraryEditionOptions(editions), [editions]);
+  const selectEdition = (id: string) => {
+    setEditionId(id);
+    const url = new URL(window.location.href);
+    url.searchParams.set("edition", id);
+    window.history.replaceState(window.history.state, "", url);
+  };
   const pageCount = edition?.importReport.sourcePageCount;
   const formats = [
     ...(normalizedAvailable ? ["Digital text"] : []),
@@ -79,12 +113,23 @@ export default function LibraryPublicationDetailPage() {
   const readPublication = (node?: LibraryContentNode) => {
     if (!publication || !edition) return;
     if (documentSource?.kind === "federated" && !normalizedAvailable) {
-      window.open(documentSource.url, "_blank", "noopener,noreferrer");
+      const page = node?.sourcePage;
+      window.open(page && documentSource.format === "pdf" ? `${documentSource.url.split("#", 1)[0]}#page=${page}` : documentSource.url, "_blank", "noopener,noreferrer");
       return;
     }
-    const mode = normalizedAvailable ? "normalized" : "pdf";
+    const resume = !node ? savedPosition : null;
+    const mode = resume?.readingMode === "original" && documentSource ? "pdf" : resume?.readingMode === "normalized" && normalizedAvailable ? "normalized" : normalizedAvailable ? "normalized" : "pdf";
     const params = new URLSearchParams({ view: "catalog", book: publication.id, edition: edition.id, mode });
-    if (node) params.set("section", node.id);
+    if (node) {
+      if (mode === "pdf" && node.sourcePage) {
+        params.set("section", "__original_pdf__");
+        params.set("page", String(node.sourcePage));
+      } else params.set("section", node.id);
+    }
+    else if (resume) {
+      params.set("section", resume.sectionId);
+      if (mode === "pdf" && resume.pageNumber) params.set("page", String(resume.pageNumber));
+    }
     window.location.href = `${basePath}/library?${params.toString()}`;
   };
 
@@ -97,7 +142,11 @@ export default function LibraryPublicationDetailPage() {
 
   const copyCitation = async () => {
     if (!publication) return;
-    const citation = `${publication.authors.join(", ")}. ${publication.title}${publication.subtitle ? `: ${publication.subtitle}` : ""}. ${publication.publisher}${publication.publishedAt ? `, ${publication.publishedAt}` : ""}.`;
+    const date = edition?.publishedAt ?? publication.publishedAt;
+    const year = date?.match(/^\d{4}/)?.[0] ?? date;
+    const authors = publication.authors.join(", ") || publication.editors?.join(", ") || publication.publisher;
+    const title = `${publication.title}${publication.subtitle ? `: ${publication.subtitle}` : ""}`;
+    const citation = `${authors}. ${title}${edition?.version ? ` (${edition.version})` : ""}. ${publication.publisher}${year ? `, ${year}` : ""}. ${publication.sourceUrl}`;
     try {
       await navigator.clipboard.writeText(citation);
       setCopied(true);
@@ -110,8 +159,14 @@ export default function LibraryPublicationDetailPage() {
 
   const sharePublication = async () => {
     try {
-      await navigator.share({ title: publication?.title, url: window.location.href });
-    } catch {
+      if (navigator.share) {
+        await navigator.share({ title: publication?.title, url: window.location.href });
+        return;
+      }
+    } catch (cause) {
+      if (cause instanceof Error && cause.name === "AbortError") return;
+    }
+    {
       try {
         await navigator.clipboard.writeText(window.location.href);
         setNotice("Publication link copied.");
@@ -130,7 +185,29 @@ export default function LibraryPublicationDetailPage() {
       <main id="main-content" className="library-publication-main">
         <a className="library-publication-back" href={`${basePath}/library`}><ArrowLeft size={16} /> Back to Library</a>
         {loading ? (
-          <div className="library-publication-loading" aria-live="polite">Loading publication details…</div>
+          <section className="library-publication-loading" aria-label="Loading publication details" aria-busy="true">
+            <div className="library-publication-loading-hero">
+              <div className="library-publication-loading-cover" />
+              <div className="library-publication-loading-summary">
+                <span className="library-publication-skeleton library-publication-skeleton-subject" />
+                <span className="library-publication-skeleton library-publication-skeleton-title" />
+                <span className="library-publication-skeleton library-publication-skeleton-title-short" />
+                <span className="library-publication-skeleton library-publication-skeleton-byline" />
+                <span className="library-publication-skeleton library-publication-skeleton-description" />
+                <span className="library-publication-skeleton library-publication-skeleton-description-short" />
+                <div className="library-publication-loading-actions">
+                  <span className="library-publication-skeleton" />
+                  <span className="library-publication-skeleton" />
+                </div>
+              </div>
+            </div>
+            <div className="library-publication-loading-columns">
+              <div className="library-publication-loading-metadata">
+                {Array.from({ length: 6 }, (_, index) => <span key={index} className="library-publication-skeleton" />)}
+              </div>
+              <div className="library-publication-skeleton library-publication-loading-edition" />
+            </div>
+          </section>
         ) : error ? (
           <section className="library-publication-message" role="status">
             <h1>Publication unavailable</h1><p>{error}</p>
@@ -140,11 +217,16 @@ export default function LibraryPublicationDetailPage() {
           <>
             <section className="library-publication-hero" aria-labelledby="publication-title">
               <div className="library-publication-cover-wrap">
-                {coverUrl ? <img className="library-publication-cover" src={coverUrl} alt={`${publication.title} cover`} /> : (
+                <LibraryCoverImage className="library-publication-cover" src={coverUrl} alt={`${publication.title} cover`} lazy={false} fallback={
                   <div className="library-publication-cover library-publication-cover-fallback">
                     <span>{publication.subjects[0] ?? "Library"}</span><strong>{publication.title}</strong><small>{publication.publisher}</small>
                   </div>
-                )}
+                } />
+                {coverAsset && <details className="library-cover-credit">
+                  <summary>Cover credit</summary>
+                  <p>{coverAsset.attribution}</p>
+                  {coverAsset.license.url && <a href={coverAsset.license.url} target="_blank" rel="noreferrer">{coverAsset.license.name} <ExternalLink size={12}/></a>}
+                </details>}
               </div>
               <div className="library-publication-summary">
                 <div className="library-publication-subjects">{publication.subjects.join(" · ")}</div>
@@ -157,7 +239,7 @@ export default function LibraryPublicationDetailPage() {
                   {edition && (normalizedAvailable || documentSource) && (
                     <button className="library-publication-primary" type="button" onClick={() => readPublication()}>
                       {documentSource?.kind === "federated" && !normalizedAvailable ? <ExternalLink size={16} /> : <BookOpen size={16} />}
-                      {normalizedAvailable ? "Read in Lycium" : documentSource?.kind === "federated" ? "Read at source" : "Read book"}
+                      {documentSource?.kind === "federated" && !normalizedAvailable ? "Read at source" : savedPosition ? "Continue reading" : normalizedAvailable ? "Read in Lycium" : "Read book"}
                     </button>
                   )}
                   <button className="library-publication-secondary" type="button" aria-pressed={favorite} onClick={toggleSaved}>
@@ -193,7 +275,7 @@ export default function LibraryPublicationDetailPage() {
               </section>
 
               <section className="library-publication-section library-publication-editions">
-                <div className="library-publication-section-heading"><h2>Available editions</h2>{editionOptions.length > 1 && <label>Edition <select value={edition?.id ?? ""} onChange={(event) => setEditionId(event.target.value)}>{editionOptions.map((item) => <option key={item.id} value={item.id}>{getLibraryEditionOptionLabel(item)}</option>)}</select></label>}</div>
+                <div className="library-publication-section-heading"><h2>Available editions</h2>{editionOptions.length > 1 && <label>Edition <select value={edition?.id ?? ""} onChange={(event) => selectEdition(event.target.value)}>{editionOptions.map((item) => <option key={item.id} value={item.id}>{getLibraryEditionOptionLabel(item)}</option>)}</select></label>}</div>
                 {edition ? <div className="library-edition-card">
                   <strong>{edition.version}</strong>
                   <span>{formatDate(edition.publishedAt) ?? "Publication date not listed"} · {edition.language}{edition.academicLevel ? ` · ${edition.academicLevel}` : ""}</span>
@@ -208,6 +290,14 @@ export default function LibraryPublicationDetailPage() {
               <ol>{contents.map((node) => <li key={node.id} className={`toc-${node.kind}`}>
                 {node.kind === "chapter" || node.kind === "section" || node.kind === "subsection" ? <button type="button" onClick={() => readPublication(node)}>{node.title}{node.sourcePage ? <span>p. {node.sourcePage}</span> : null}</button> : <span>{node.title}</span>}
               </li>)}</ol>
+            </section>}
+            {related.length > 0 && <section className="library-publication-section" aria-labelledby="related-publications-heading">
+              <h2 id="related-publications-heading">Related publications</h2>
+              <ul className="library-related-publications">{related.map(item => <li key={item.id}>
+                <a href={`${basePath}/library/publication?publication=${encodeURIComponent(item.id)}`}>
+                  <strong>{item.title}</strong><span>{item.authors.join(", ") || item.publisher}</span>
+                </a>
+              </li>)}</ul>
             </section>}
           </>
         ) : null}

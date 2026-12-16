@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Bookmark, BookOpen, ChevronDown, ExternalLink, Heart, Info, LayoutGrid, List, Search, Trash2 } from "lucide-react";
 import type { LibraryContentNode, LibraryEdition, LibraryPublication } from "@lycium/contracts";
 import type { LibrarySearchHit } from "@lycium/data-access";
@@ -11,6 +11,13 @@ import type { SavedLibraryPosition } from "./libraryReadingProgress";
 import { listEditionBookmarks, type LibraryBookmark } from "./libraryBookmarks";
 import { LibraryBookInfoModal } from "./LibraryBookInfoModal";
 import { LibrarySearchCoverFallback } from "./LibrarySearchCoverFallback";
+import { LibraryCoverImage } from "./LibraryCoverImage";
+import { LibraryPublicationActions } from "./LibraryPublicationActions";
+import { preferredLibraryEdition, publicationCoverAsset } from "./libraryEditionOptions";
+import { librarySubjectCategories, librarySubjectCategory } from "./librarySubjectTaxonomy";
+import { matchesCatalogFacets, type CatalogFacetKey, type CatalogFacets } from "./libraryCatalogFacets";
+import { selectCatalogPublications } from "./libraryCatalogSelection";
+import { readCatalogUrl, writeCatalogUrl } from "./libraryCatalogUrl";
 import styles from "./LibraryCatalogView.module.css";
 
 export type CatalogReadingHistoryItem = {
@@ -23,13 +30,9 @@ export type CatalogReadingHistoryItem = {
 type CatalogTab = "discover" | "my-library" | "bookmarks";
 type CatalogViewMode = "grid" | "list";
 type CatalogSort = "title" | "author" | "published" | "recent";
-type CatalogFacetKey = "publicationType" | "academicLevel" | "language" | "publisher" | "author" | "license" | "format" | "year" | "availability";
-type CatalogFacets = Record<CatalogFacetKey, string>;
+const CATALOG_PAGE_SIZE = 48;
 const emptyFacets: CatalogFacets = { publicationType: "", academicLevel: "", language: "", publisher: "", author: "", license: "", format: "", year: "", availability: "" };
 const facetLabels: Record<CatalogFacetKey, string> = { publicationType: "Publication type", academicLevel: "Academic level", language: "Language", publisher: "Publisher", author: "Author or editor", license: "License", format: "Format", year: "Publication year", availability: "Reading availability" };
-
-const allNodes = (nodes: LibraryContentNode[]): LibraryContentNode[] =>
-  nodes.flatMap((node) => [node, ...allNodes(node.children ?? [])]);
 
 export function LibraryCatalogView({
   publications,
@@ -52,6 +55,7 @@ export function LibraryCatalogView({
   onLoadMoreSearch,
   onOpenPublication,
   onOpenSearchHit,
+  onSearchScopeChange,
   onOpenSourcePassage,
   onOpenBookmark,
 }: {
@@ -75,24 +79,72 @@ export function LibraryCatalogView({
   onLoadMoreSearch: () => void;
   onOpenPublication: (book: LibraryPublication, edition: LibraryEdition, node?: LibraryContentNode) => void;
   onOpenSearchHit: (hit: LibrarySearchHit) => void;
+  onSearchScopeChange: (ids: string[] | null) => void;
   onOpenSourcePassage: (hit: LibrarySearchHit) => void;
   onOpenBookmark: (book: LibraryPublication, edition: LibraryEdition, bookmark: LibraryBookmark) => void;
 }) {
   const [activeTab, setActiveTab] = useState<CatalogTab>("discover");
+  const [personalView, setPersonalView] = useState<"all" | "saved" | "recent">("all");
+  const filterDetailsRef = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const details = filterDetailsRef.current;
+    if (!details) return;
+    const dismiss = (event: PointerEvent) => {
+      if (details.open && event.target instanceof Node && !details.contains(event.target)) details.open = false;
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || !details.open) return;
+      details.open = false;
+      details.querySelector("summary")?.focus();
+      event.preventDefault();
+    };
+    const onFocusOut = (event: FocusEvent) => {
+      if (details.open && event.relatedTarget instanceof Node && !details.contains(event.relatedTarget)) details.open = false;
+    };
+    document.addEventListener("pointerdown", dismiss);
+    details.addEventListener("keydown", onKey);
+    details.addEventListener("focusout", onFocusOut);
+    return () => { document.removeEventListener("pointerdown", dismiss); details.removeEventListener("keydown", onKey); details.removeEventListener("focusout", onFocusOut); };
+  }, [activeTab]);
   useEffect(() => {
     const requestedTab = new URLSearchParams(window.location.search).get("tab");
     if (requestedTab === "my-library" || requestedTab === "bookmarks") setActiveTab(requestedTab);
   }, []);
   const [viewMode, setViewMode] = useState<CatalogViewMode>("grid");
+  const [density, setDensity] = useState<"comfortable" | "compact">("comfortable");
   const [viewPreferenceLoaded, setViewPreferenceLoaded] = useState(false);
   const [sortBy, setSortBy] = useState<CatalogSort>("title");
   const [facets, setFacets] = useState<CatalogFacets>(emptyFacets);
   const [infoPublication, setInfoPublication] = useState<LibraryPublication | null>(null);
+  const [visibleCount, setVisibleCount] = useState(CATALOG_PAGE_SIZE);
+  const [urlReady, setUrlReady] = useState(false);
+
+  useEffect(() => {
+    const restore = () => {
+      const state = readCatalogUrl(new URLSearchParams(window.location.search));
+      onSelectSubject(state.subject);
+      setFacets({ ...emptyFacets, ...state.facets });
+      setSortBy(state.sort);
+      if (state.layout) setViewMode(state.layout);
+    };
+    restore();
+    setUrlReady(true);
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, [onSelectSubject]);
+
+  useEffect(() => {
+    if (!urlReady || !viewPreferenceLoaded) return;
+    const url = new URL(window.location.href);
+    url.search = writeCatalogUrl(url.searchParams, selectedSubject, facets, sortBy, viewMode).toString();
+    window.history.replaceState(window.history.state, "", url);
+  }, [urlReady, viewPreferenceLoaded, selectedSubject, facets, sortBy, viewMode]);
 
   useEffect(() => {
     try {
       const savedView = localStorage.getItem("lycium-library-catalog-view:v1");
-      if (savedView === "grid" || savedView === "list") setViewMode(savedView);
+      if (!new URLSearchParams(window.location.search).has("layout") && (savedView === "grid" || savedView === "list")) setViewMode(savedView);
+      if (localStorage.getItem("lycium-library-grid-density:v1") === "compact") setDensity("compact");
     } catch { /* Catalog view preference is optional. */ }
     setViewPreferenceLoaded(true);
   }, []);
@@ -100,22 +152,24 @@ export function LibraryCatalogView({
     if (!viewPreferenceLoaded) return;
     try { localStorage.setItem("lycium-library-catalog-view:v1", viewMode); } catch { /* Catalog view preference is optional. */ }
   }, [viewMode, viewPreferenceLoaded]);
+  useEffect(() => {
+    if (!viewPreferenceLoaded) return;
+    try { localStorage.setItem("lycium-library-grid-density:v1", density); } catch { /* Optional preference. */ }
+  }, [density, viewPreferenceLoaded]);
 
   const normalizedQuery = query.trim().toLowerCase();
-  const subjects = ["All subjects", ...new Set(publications.flatMap((item) => item.subjects))];
+  useEffect(() => {
+    setVisibleCount(CATALOG_PAGE_SIZE);
+  }, [activeTab, selectedSubject, facets, sortBy, normalizedQuery]);
   const subjectGroups = useMemo(() => {
-    const groups = new Map<string, Array<{ value: string; label: string }>>();
-    for (const subject of subjects.slice(1)) {
-      const separator = subject.indexOf(" - ");
-      const group = separator > 0 ? subject.slice(0, separator) : "Other subjects";
-      const label = separator > 0 ? subject.slice(separator + 3) : subject;
-      groups.set(group, [...(groups.get(group) ?? []), { value: subject, label }]);
-    }
-    return [...groups.entries()]
-      .sort(([left], [right]) => left.localeCompare(right))
-      .map(([group, options]) => [group, options.sort((left, right) => left.label.localeCompare(right.label))] as const);
+    const subjects = [...new Set(publications.flatMap((item) => item.subjects))].filter(Boolean);
+    return [...librarySubjectCategories.map((category) => category.label as string), "Other subjects"]
+      .map((group) => [group, subjects.filter((subject) => librarySubjectCategory(subject) === group)
+        .sort((left, right) => left.localeCompare(right))] as const)
+      .filter(([, options]) => options.length > 0);
   }, [publications]);
-  const searchPublicationIds = new Set(searchHits.map((hit) => hit.publication.id));
+  const searchPublicationIds = useMemo(() => new Set(searchHits.map(hit => hit.publication.id)), [searchHits]);
+  const favoriteIdSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
   const facetOptions = useMemo(() => {
     const values: Record<CatalogFacetKey, Set<string>> = { publicationType: new Set(), academicLevel: new Set(), language: new Set(), publisher: new Set(), author: new Set(), license: new Set(), format: new Set(), year: new Set(), availability: new Set() };
     for (const publication of publications) {
@@ -148,43 +202,34 @@ export function LibraryCatalogView({
     return map;
   }, [readingHistory]);
   const myLibraryCount = new Set([...favoriteIds, ...readingHistory.map((item) => item.publication.id)]).size;
+  useEffect(() => {
+    const recent = new Set(readingHistory.map(item => item.publication.id));
+    const hasFilters = selectedSubject !== "All subjects" || Object.values(facets).some(Boolean);
+    if (activeTab !== "my-library" && !hasFilters) { onSearchScopeChange(null); return; }
+    onSearchScopeChange(publications.filter(book => {
+      if (activeTab === "my-library") {
+        const saved = favoriteIdSet.has(book.id);
+        if (personalView === "saved" ? !saved : personalView === "recent" ? !recent.has(book.id) : !saved && !recent.has(book.id)) return false;
+      }
+      return matchesCatalogFacets(book, catalogEditions[book.id] ?? [], facets, selectedSubject);
+    }).map(book => book.id));
+  }, [activeTab, personalView, favoriteIdSet, readingHistory, onSearchScopeChange, publications, catalogEditions, facets, selectedSubject]);
 
   const filteredPublications = useMemo(() => {
-    const base = publications.filter((item) => {
-      if (activeTab === "my-library" && !favoriteIds.includes(item.id) && !recentOrder.has(item.id)) {
+    const base = selectCatalogPublications(publications, catalogEditions, facets, selectedSubject, normalizedQuery, searchPublicationIds).filter((item) => {
+      if (activeTab === "my-library" && !favoriteIdSet.has(item.id) && !recentOrder.has(item.id)) {
         return false;
       }
-      const subjectMatch = selectedSubject === "All subjects" || item.subjects.includes(selectedSubject);
-      const editions = catalogEditions[item.id] ?? [];
-      const canRead = editions.some((edition) => hasNormalizedContent(edition) || Boolean(resolveEditionDocumentSource(edition) && resolveEditionDocumentSource(edition)?.kind !== "federated"));
-      const canReadAtSource = editions.some((edition) => resolveEditionDocumentSource(edition)?.kind === "federated");
-      const formatValues = new Set(editions.flatMap((edition) => [
-        ...(edition.externalSource?.format ? [edition.externalSource.format.toUpperCase()] : []),
-        ...(edition.originalDocumentPath || edition.assets.some((asset) => asset.mediaType === "application/pdf") ? ["PDF"] : []),
-        ...(edition.assets.some((asset) => asset.mediaType === "application/epub+zip") ? ["EPUB"] : []),
-      ]));
-      const yearValues = editions.map((edition) => edition.publishedAt?.slice(0, 4) ?? "");
-      const availability = canRead ? "Read in Lycium" : canReadAtSource ? "Read at source" : "Details only";
-      const matchesFacets = (!facets.publicationType || item.publicationType === facets.publicationType)
-        && (!facets.academicLevel || item.academicLevel === facets.academicLevel)
-        && (!facets.language || item.language === facets.language)
-        && (!facets.publisher || item.publisher === facets.publisher)
-        && (!facets.author || item.authors.includes(facets.author) || item.editors?.includes(facets.author))
-        && (!facets.license || item.license.name === facets.license)
-        && (!facets.format || formatValues.has(facets.format))
-        && (!facets.year || yearValues.includes(facets.year))
-        && (!facets.availability || availability === facets.availability);
-      const metadataMatch = `${item.title} ${item.subtitle ?? ""} ${item.authors.join(" ")} ${(item.editors ?? []).join(" ")} ${item.publisher} ${item.subjects.join(" ")} ${(item.tags ?? []).join(" ")} ${item.isbn ?? ""} ${(item.externalIdentifiers ?? []).map((identifier) => identifier.value).join(" ")}`
-        .toLowerCase()
-        .includes(normalizedQuery);
-      return subjectMatch && matchesFacets && (!normalizedQuery || metadataMatch || searchPublicationIds.has(item.id));
+      if (activeTab === "my-library" && personalView === "saved" && !favoriteIdSet.has(item.id)) return false;
+      if (activeTab === "my-library" && personalView === "recent" && !recentOrder.has(item.id)) return false;
+      return true;
     });
 
     return [...base].sort((a, b) => {
       if (sortBy === "author") return (a.authors[0] ?? "").localeCompare(b.authors[0] ?? "");
       if (sortBy === "published") {
-        const dateA = catalogEditions[a.id]?.[0]?.publishedAt ?? "";
-        const dateB = catalogEditions[b.id]?.[0]?.publishedAt ?? "";
+        const dateA = preferredLibraryEdition(a, catalogEditions[a.id] ?? [])?.publishedAt ?? "";
+        const dateB = preferredLibraryEdition(b, catalogEditions[b.id] ?? [])?.publishedAt ?? "";
         return dateB.localeCompare(dateA);
       }
       if (sortBy === "recent") {
@@ -194,9 +239,14 @@ export function LibraryCatalogView({
       }
       return a.title.localeCompare(b.title);
     });
-  }, [activeTab, catalogEditions, favoriteIds, facets, normalizedQuery, publications, recentOrder, searchPublicationIds, selectedSubject, sortBy]);
+  }, [activeTab, catalogEditions, favoriteIdSet, facets, normalizedQuery, personalView, publications, recentOrder, searchPublicationIds, selectedSubject, sortBy]);
+  const visibleSearchHits = activeTab === "my-library" ? searchHits.filter(hit =>
+    personalView === "saved" ? favoriteIds.includes(hit.publication.id)
+      : personalView === "recent" ? recentOrder.has(hit.publication.id)
+        : favoriteIds.includes(hit.publication.id) || recentOrder.has(hit.publication.id),
+  ) : searchHits;
   const hasVisibleSearchResults = (searchResultMode !== "passages" && filteredPublications.length > 0)
-    || (searchResultMode !== "publications" && searchHits.length > 0);
+    || (searchResultMode !== "publications" && visibleSearchHits.length > 0);
 
   const allBookmarks = useMemo(() => {
     if (activeTab !== "bookmarks") return [];
@@ -208,13 +258,11 @@ export function LibraryCatalogView({
   }, [activeTab, catalogEditions, publications]);
 
   return (
-    <main id="main-content" className={`library-catalog ${styles.catalog}`} data-view-mode={viewMode}>
+    <main id="main-content" className={`library-catalog ${styles.catalog}`} data-view-mode={viewMode} data-density={density}>
       <div className="library-catalog-inner">
         <header className="library-catalog-heading">
           <div>
-            <span className="library-eyebrow">LYCIUM LIBRARY</span>
-            <h1>Library</h1>
-            <p>Discover open textbooks and learning resources, with clear links to their original sources.</p>
+            <h1>{activeTab === "my-library" ? "My Library" : activeTab === "bookmarks" ? "Bookmarks" : "All publications"}</h1>
           </div>
           <nav className="library-catalog-tabs" aria-label="Library sections">
             <button type="button" aria-pressed={activeTab === "discover"} onClick={() => setActiveTab("discover")}>
@@ -228,6 +276,11 @@ export function LibraryCatalogView({
             </button>
           </nav>
         </header>
+
+        {activeTab === "my-library" && <div className="library-personal-views" role="group" aria-label="Personal library view">
+          {([ ["all", "All personal books"], ["saved", "Saved"], ["recent", "Recently opened"] ] as const).map(([value, label]) =>
+            <button key={value} type="button" aria-pressed={personalView === value} onClick={() => setPersonalView(value)}>{label}</button>)}
+        </div>}
 
         <label className="library-search">
           <Search size={19} />
@@ -248,13 +301,13 @@ export function LibraryCatalogView({
                 <option value="All subjects">All subjects</option>
                 {subjectGroups.map(([group, options]) => (
                   <optgroup key={group} label={group}>
-                    {options.map((subject) => <option key={subject.value} value={subject.value}>{subject.label}</option>)}
+                    {options.map((subject) => <option key={subject} value={subject}>{subject}</option>)}
                   </optgroup>
                 ))}
               </select>
             </label>
             <div className="library-view-controls">
-              {Object.entries(facetOptions).some(([, options]) => options.length > 1) && <details className="library-extra-filters">
+              {Object.entries(facetOptions).some(([, options]) => options.length > 1) && <details ref={filterDetailsRef} className="library-extra-filters">
                 <summary><span>Filters{activeFacetCount ? ` (${activeFacetCount})` : ""}</span><ChevronDown size={14} /></summary>
                 <div className="library-extra-filters-panel">
                   {(Object.keys(facetLabels) as CatalogFacetKey[]).filter((key) => facetOptions[key].length > 1).map((key) => <label key={key}>{facetLabels[key]}<select value={facets[key]} onChange={(event) => setFacets((current) => ({ ...current, [key]: event.target.value }))}><option value="">Any</option>{facetOptions[key].map((value) => <option key={value} value={value}>{value}</option>)}</select></label>)}
@@ -278,20 +331,28 @@ export function LibraryCatalogView({
                   <List size={15} />
                 </button>
               </div>
+              {viewMode === "grid" && <label className="library-sort-select"><span className="sr-only">Grid density</span><select aria-label="Grid density" value={density} onChange={event => setDensity(event.target.value as "comfortable" | "compact")}><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></label>}
             </div>
           </div>
         )}
 
-        {activeTab !== "bookmarks" && !normalizedQuery && readingHistory.length > 0 && (
+        {activeTab !== "bookmarks" && (selectedSubject !== "All subjects" || activeFacetCount > 0) && <div className="library-active-filters" aria-label="Active catalog filters">
+          <span>Active filters</span>
+          {selectedSubject !== "All subjects" && <button type="button" aria-label={`Remove subject filter ${selectedSubject}`} onClick={() => onSelectSubject("All subjects")}>Subject: {selectedSubject} <span aria-hidden="true">×</span></button>}
+          {(Object.keys(facetLabels) as CatalogFacetKey[]).filter(key => facets[key]).map(key => <button type="button" key={key} aria-label={`Remove ${facetLabels[key]} filter`} onClick={() => setFacets(current => ({ ...current, [key]: "" }))}>{facetLabels[key]}: {facets[key]} <span aria-hidden="true">×</span></button>)}
+          <button type="button" className="library-clear-filters" onClick={() => { setFacets(emptyFacets); onSelectSubject("All subjects"); }}>Clear all</button>
+        </div>}
+
+        {activeTab !== "bookmarks" && !(activeTab === "my-library" && personalView === "saved") && !normalizedQuery && readingHistory.length > 0 && (
           <section className="library-reading-shelf" aria-labelledby="library-reading-shelf-title">
             <div className="library-section-heading">
               <h2 id="library-reading-shelf-title">Continue reading</h2>
               <span>Saved on this browser</span>
             </div>
             <div className="library-reading-progress-grid">
-              {readingHistory.map(({ publication: book, edition: bookEdition, position, progress }) => {
+            {readingHistory.slice(0, activeTab === "my-library" && personalView === "recent" ? undefined : 6).map(({ publication: book, edition: bookEdition, position, progress }) => {
                 const authorLine = book.authors.length > 2 ? `${book.authors.slice(0, 2).join(", ")} et al.` : book.authors.join(", ");
-                const cover = book.coverAssetId ? bookEdition.assets.find((asset) => asset.id === book.coverAssetId) : undefined;
+                const cover = publicationCoverAsset(book, catalogEditions[book.id] ?? []) ?? bookEdition.assets.find(asset => asset.id === book.coverAssetId);
                 const lastRead = position.updatedAt
                   ? `Last read ${new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(position.updatedAt))}`
                   : "Saved reading position";
@@ -303,7 +364,9 @@ export function LibraryCatalogView({
                         <span><strong>{book.title}</strong><small>{authorLine || book.subjects[0] || "Open textbook"}</small></span>
                         <ArrowRight size={16} />
                       </button>
-                      <button type="button" className="library-icon-btn" aria-label={`Remove ${book.title} from reading history`} title="Remove from reading history" onClick={() => onRemoveHistory(book.id, bookEdition.id)}>
+                      <button type="button" className="library-icon-btn" aria-label={`Remove ${book.title} from reading history`} title="Remove from reading history" onClick={() => {
+                        if (window.confirm(`Remove ${book.title} from reading history? Its saved reading position will be cleared. Saved books and bookmarks will remain.`)) onRemoveHistory(book.id, bookEdition.id);
+                      }}>
                         <Trash2 size={14} />
                       </button>
                     </div>
@@ -336,34 +399,40 @@ export function LibraryCatalogView({
                 ))}
               </div>
             </div>
-            {searching && <p role="status">Searching Lycium Library…</p>}
-            {searchError && (
+            {searchResultMode !== "publications" && searching && <p role="status">Searching indexed passages…</p>}
+            {searchResultMode !== "publications" && searchError && (
               <div className="library-search-failure" role="alert">
                 <div>
-                  <strong>Library search couldn’t complete.</strong>
+                  <strong>Passage search couldn’t complete.</strong>
                   <p>{searchError}</p>
                 </div>
                 <button onClick={onRetrySearch}>Try again</button>
               </div>
             )}
-            {!searching && !searchError && searchResultMode !== "passages" && filteredPublications.length > 0 && (
-              <div className="library-search-publication-results">
-                {filteredPublications.map((book) => {
-                  const edition = catalogEditions[book.id]?.[0];
-                  const cover = edition && book.coverAssetId ? edition.assets.find((asset) => asset.id === book.coverAssetId) : undefined;
+            {searchResultMode !== "passages" && filteredPublications.length > 0 && (
+              <div className="library-search-publication-results" aria-label={`${filteredPublications.length} publication results`}>
+                <h3>Publications <span>{filteredPublications.length}</span></h3>
+                {filteredPublications.slice(0, visibleCount).map((book) => {
+                  const edition = preferredLibraryEdition(book, catalogEditions[book.id] ?? []);
+                  const cover = publicationCoverAsset(book, catalogEditions[book.id] ?? []);
                   const authorLine = book.authors.length > 2 ? `${book.authors.slice(0, 2).join(", ")} et al.` : book.authors.join(", ");
-                  return <button key={book.id} onClick={() => { const start = edition && (allNodes(edition.content).find((node) => node.kind === "chapter") ?? edition.content[0]); if (edition && start) onOpenPublication(book, edition, start); onQueryChange(""); }}>
-                    {cover ? <img src={libraryAssetUrl(cover.path)} alt="" loading="lazy" /> : <LibrarySearchCoverFallback title={book.title} author={authorLine} subject={book.subjects[0] ?? book.publicationType ?? "Open textbook"} />}
+                  return <button key={book.id} onClick={() => { if (edition) onOpenPublication(book, edition); onQueryChange(""); }}>
+                    <LibraryCoverImage src={cover ? libraryAssetUrl(cover.path) : undefined} fallback={<LibrarySearchCoverFallback title={book.title} author={authorLine} subject={book.subjects[0] ?? book.publicationType ?? "Open textbook"} />} />
                     <span><strong>{book.title}</strong><small>{authorLine || "Author not listed"} · {book.publisher}</small><small>{book.subjects.join(", ")}{edition?.version ? ` · ${edition.version}` : ""}</small></span>
                     <ArrowRight size={15} />
                   </button>;
                 })}
               </div>
             )}
+            {searchResultMode !== "passages" && visibleCount < filteredPublications.length && <div className="library-catalog-pagination">
+              <span>Showing {visibleCount} of {filteredPublications.length} publications</span>
+              <button type="button" onClick={() => setVisibleCount(count => count + CATALOG_PAGE_SIZE)}>Show more publications <ChevronDown size={15} aria-hidden="true" /></button>
+            </div>}
+            {!searching && !searchError && searchResultMode !== "publications" && visibleSearchHits.length > 0 && <h3 className="library-search-group-heading">Passages <span>{visibleSearchHits.length}{searchHasMore ? "+" : ""}</span></h3>}
             {!searching &&
               !searchError &&
               searchResultMode !== "publications" &&
-              searchHits.map((hit) => (
+              visibleSearchHits.map((hit) => (
                 <div className="library-search-result" key={hit.passage.id}>
                   <button
                     onClick={() => {
@@ -379,7 +448,8 @@ export function LibraryCatalogView({
                       <SearchSnippet hit={hit} />
                     </small>
                   </button>
-                  {hit.edition.originalDocumentPath && hit.passage.sourcePage && (
+                  <small className={styles.passageAttribution}>{hit.passage.attribution || hit.passage.license?.attribution || hit.publication.license.attribution}</small>
+                  {resolveEditionDocumentSource(hit.edition) && hit.passage.sourcePage && (
                     <button
                       className="library-search-pdf-link"
                       onClick={() => {
@@ -392,7 +462,7 @@ export function LibraryCatalogView({
                   )}
                 </div>
               ))}
-            {!searching && !searchError && !hasVisibleSearchResults && (
+            {(searchResultMode === "publications" || (!searching && !searchError)) && !hasVisibleSearchResults && (
               <p className="library-search-no-results">No publication or passage matches. Try another term or subject.</p>
             )}
             {searchHasMore && searchResultMode !== "publications" && (
@@ -400,7 +470,7 @@ export function LibraryCatalogView({
                 {searching ? "Loading…" : "Show more passage results"}
               </button>
             )}
-            {searchResultMode !== "publications" && searchHits.length > 0 && <p className="library-search-scope">Full-text results cover indexed passages, not every publication in the catalog.</p>}
+            {searchResultMode !== "publications" && visibleSearchHits.length > 0 && <p className="library-search-scope">Full-text results cover indexed passages, not every publication in the catalog.</p>}
           </section>
         )}
 
@@ -459,6 +529,7 @@ export function LibraryCatalogView({
                 <span>Choose All results to see matching publications.</span>
               </div>
             ) : filteredPublications.length ? (
+              <>
               <div
                 className={`${viewMode === "list" ? "library-book-list" : "library-book-grid"} ${
                   viewMode === "grid" && filteredPublications.length === 1
@@ -468,11 +539,10 @@ export function LibraryCatalogView({
                       : ""
                 }`}
               >
-                {filteredPublications.map((book) => {
-                  const bookEdition = catalogEditions[book.id]?.[0];
+                {filteredPublications.slice(0, visibleCount).map((book) => {
+                  const bookEdition = preferredLibraryEdition(book, catalogEditions[book.id] ?? []);
                   if (!bookEdition) return null;
-                  const startNode = allNodes(bookEdition.content).find((node) => node.kind === "chapter") ?? bookEdition.content[0];
-                  const cover = book.coverAssetId ? bookEdition.assets.find((asset) => asset.id === book.coverAssetId) : undefined;
+                  const cover = publicationCoverAsset(book, catalogEditions[book.id] ?? []) ?? bookEdition.assets.find(asset => asset.id === book.coverAssetId);
                   const authorLine = book.authors.length > 2 ? `${book.authors.slice(0, 2).join(", ")} et al.` : book.authors.join(", ");
                   const subject = book.subjects[0] ?? "Lycium Library";
                   const documentSource = resolveEditionDocumentSource(bookEdition);
@@ -493,28 +563,32 @@ export function LibraryCatalogView({
                   return (
                     <article className="library-book-card" key={book.id}>
                       <button
+                        type="button"
                         className="library-book-open"
-                        onClick={() => onOpenPublication(book, bookEdition, startNode)}
+                        onClick={() => onOpenPublication(book, bookEdition)}
                         aria-label={`${availability}: ${book.title}, by ${authorLine || "author not listed"}`}
                       >
-                        <div className="library-book-model">
+                        <span className="library-book-model">
                           <span className="library-book-pages" aria-hidden="true" />
-                          <div className={`library-book-cover ${cover ? "has-cover-image" : `is-fallback ${coverTone}`}`}>
-                            {cover ? (
-                              <img src={libraryAssetUrl(cover.path)} alt="" loading="lazy" />
-                            ) : (
+                          <span className={`library-book-cover ${cover ? "has-cover-image" : `is-fallback ${coverTone}`}`}>
+                            <LibraryCoverImage src={cover ? libraryAssetUrl(cover.path) : undefined} fallback={
                               <>
                                 <span className="library-cover-subject">{subject}</span>
                                 <strong className="library-cover-title">{book.title}</strong>
                                 <small>{book.publisher}</small>
                               </>
-                            )}
-                          </div>
-                        </div>
-                        <div className="library-book-info">
+                            } />
+                          </span>
+                        </span>
+                        <span className="library-book-info">
                           <strong>{book.title}</strong>
                           <span>{authorLine || "Author not listed"}</span>
-                        </div>
+                          {viewMode === "list" && <span className="library-book-bibliography">
+                            {[book.publisher, (bookEdition.publishedAt ?? book.publishedAt)?.slice(0, 4), subject,
+                              bookEdition.externalSource?.format?.toUpperCase() ?? (bookEdition.originalDocumentPath ? "PDF" : undefined),
+                            ].filter(Boolean).join(" · ")}
+                          </span>}
+                        </span>
                       </button>
                       <div className="library-book-card-actions">
                         <span className="library-book-format-label">{availability}</span>
@@ -536,17 +610,27 @@ export function LibraryCatalogView({
                           >
                             <Info size={14} />
                           </button>
+                          <LibraryPublicationActions publication={book} edition={bookEdition} onRead={() => onOpenPublication(book, bookEdition)} />
                         </div>
                       </div>
                     </article>
                   );
                 })}
               </div>
+              {visibleCount < filteredPublications.length && (
+                <div className="library-catalog-pagination">
+                  <span>Showing {visibleCount} of {filteredPublications.length} titles</span>
+                  <button type="button" onClick={() => setVisibleCount((count) => count + CATALOG_PAGE_SIZE)}>
+                    Show more titles <ChevronDown size={15} aria-hidden="true" />
+                  </button>
+                </div>
+              )}
+              </>
             ) : (
               <div className="library-empty">
                 <BookOpen size={24} />
-                <strong>{activeTab === "my-library" ? "Your library is empty" : "No matching books"}</strong>
-                <span>{activeTab === "my-library" ? "Save books with the heart icon to find them here." : "Try a different search or subject."}</span>
+                <strong>{activeTab === "my-library" && personalView === "recent" ? "No recently opened books" : activeTab === "my-library" ? "Your library is empty" : "No matching books"}</strong>
+                <span>{activeTab === "my-library" && personalView === "recent" ? "Books you open will appear here." : activeTab === "my-library" ? "Save books with the heart icon to find them here." : "Try a different search or subject."}</span>
               </div>
             )}
           </section>

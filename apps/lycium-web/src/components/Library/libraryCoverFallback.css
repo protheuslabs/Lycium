@@ -11,11 +11,59 @@
 }
 
 .library-book-cover.is-fallback {
-  gap: 1rem;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .5rem;
   padding: clamp(1rem, 2vw, 1.4rem);
   background-image:
     linear-gradient(180deg, rgb(255 255 255 / 52%), transparent 34%),
     linear-gradient(145deg, #f5f2eb, #e8e3d8 72%, #dcd6ca);
+}
+
+.library-book-grid .library-book-cover.is-fallback .library-cover-title {
+  position: static;
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  transform: none;
+  font-size: clamp(1rem, 1.5vw, 1.3rem);
+  overflow-wrap: normal;
+}
+
+.library-book-grid .library-book-cover.is-fallback > small {
+  margin-top: 0;
+  overflow-wrap: anywhere;
+}
+
+.library-book-list .library-book-cover.is-fallback {
+  box-sizing: border-box;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0;
+  padding: 8px 6px 8px 9px;
+  text-align: left;
+}
+
+.library-book-list .library-cover-subject,
+.library-book-list .library-book-cover.is-fallback > small {
+  display: none;
+}
+
+.library-book-list .library-cover-title,
+.library-book-list .library-book-cover.is-fallback > strong {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  font-size: 8px;
+  line-height: 1.08;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 .library-book-cover.is-fallback::before {

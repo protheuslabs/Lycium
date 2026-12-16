@@ -1,5 +1,14 @@
 # Library Maturation Status - 2026-12-13
 
+## UI verification checkpoint
+
+- Discover and publication detail browser tests passed at 1920, 1440, 1024, 768 and 390 px in light and dark themes.
+- Catalog grid/list, My Library and subject screenshots are captured by `e2e/library-catalog-visual.spec.ts` at 1440 and 390 px in both themes; overflow checks passed.
+- The PDF browser workflow covers text selection, navigation, zoom, fullscreen, and continuous, single-page and spread layouts.
+- Native PDF outlines are resolved through PDF.js; catalog contents remain the fallback. Personal highlights and notes have a searchable cross-publication view.
+- Production read-only query found three registered covers. Their URLs returned image responses; this is not evidence of cover coverage for the remaining catalog. Cover attribution is exposed on the detail page.
+- The web production build and TypeScript checks passed locally. This does not establish deployment or full production reader acceptance.
+
 This is a measured checkpoint for the Library maturation pass. Counts below describe the hosted collection, not local fixtures or candidate manifests.
 
 ## Hosted baseline

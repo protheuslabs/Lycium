@@ -5,6 +5,7 @@ import { ArrowLeft, BookOpen, Check, FolderPlus, Trash2 } from "lucide-react";
 import type { LibraryEdition, LibraryPublication } from "@lycium/contracts";
 import TopBar from "../TopBar/TopBar";
 import LibrarySectionNavigation from "./LibrarySectionNavigation";
+import { loadLibraryCatalogManifest } from "./libraryCatalogManifest";
 import { libraryAssetUrl, libraryRepository } from "./libraryRepository";
 import {
   createLibraryCollection,
@@ -17,6 +18,7 @@ import {
 import "./libraryCollections.css";
 
 const basePath = (process.env.NEXT_PUBLIC_LYCIUM_BASE_PATH ?? "/Lycium").replace(/\/$/, "");
+const PICKER_PAGE_SIZE = 48;
 
 function coverUrl(publication: LibraryPublication, editions: LibraryEdition[] = []) {
   const cover = publication.coverAssetId
@@ -29,9 +31,11 @@ export default function LibraryCollectionsPage() {
   const [publications, setPublications] = useState<LibraryPublication[]>([]);
   const [editionsByPublication, setEditionsByPublication] = useState<Record<string, LibraryEdition[]>>({});
   const [collections, setCollections] = useState<LibraryCollection[]>([]);
+  const [isCatalogLoading, setIsCatalogLoading] = useState(true);
   const [selectedCollectionId, setSelectedCollectionId] = useState("");
   const [pendingPublicationId, setPendingPublicationId] = useState("");
   const [search, setSearch] = useState("");
+  const [visibleCount, setVisibleCount] = useState(PICKER_PAGE_SIZE);
   const [newName, setNewName] = useState("");
   const [renameValue, setRenameValue] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -39,15 +43,35 @@ export default function LibraryCollectionsPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    let active = true;
+    let hasCatalog = false;
     setCollections(loadLibraryCollections());
     setPendingPublicationId(new URLSearchParams(window.location.search).get("publication") ?? "");
+
+    const applyCatalog = (records: LibraryPublication[], editions: Record<string, LibraryEdition[]>) => {
+      if (!active) return;
+      hasCatalog = true;
+      setPublications(records);
+      setEditionsByPublication(editions);
+      setError("");
+      setIsCatalogLoading(false);
+    };
+
+    void loadLibraryCatalogManifest()
+      .then((manifest) => applyCatalog(manifest.publications, manifest.editionsByPublication))
+      .catch(() => { /* The repository remains an independent catalog source. */ });
+
     libraryRepository.listPublications()
       .then(async (records) => {
         const editions = await libraryRepository.listEditionsForPublications(records.map((publication) => publication.id));
-        setPublications(records);
-        setEditionsByPublication(editions);
+        applyCatalog(records, editions);
       })
-      .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : "The Library catalog could not be loaded."));
+      .catch((cause: unknown) => {
+        if (!active || hasCatalog) return;
+        setError(cause instanceof Error ? cause.message : "The Library catalog could not be loaded.");
+        setIsCatalogLoading(false);
+      });
+    return () => { active = false; };
   }, []);
 
   useEffect(() => {
@@ -167,12 +191,13 @@ export default function LibraryCollectionsPage() {
         </div>
 
         <section className="library-collection-picker">
-          <div className="library-collection-picker-heading"><div><h2>Add publications</h2><p>Search the available Library catalog.</p></div><label><span className="visually-hidden">Search publications to add</span><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search title, author, or subject" /></label></div>
-          <ul>{filteredPublications.map((publication) => {
+          <div className="library-collection-picker-heading"><div><h2>Add publications</h2><p>Search the available Library catalog.</p></div><label><span className="visually-hidden">Search publications to add</span><input type="search" value={search} onChange={(event) => { setSearch(event.target.value); setVisibleCount(PICKER_PAGE_SIZE); }} placeholder="Search title, author, or subject" /></label></div>
+          <ul>{filteredPublications.slice(0, visibleCount).map((publication) => {
             const included = selectedCollection?.publicationIds.includes(publication.id) ?? false;
             return <li key={publication.id}><a href={`${basePath}/library/publication?publication=${encodeURIComponent(publication.id)}`}><strong>{publication.title}</strong><span>{publication.authors.join(", ")} · {publication.publisher}</span></a><button type="button" onClick={() => handleMembership(publication.id, !included)} disabled={!selectedCollection || included}>{included ? <><Check size={15} /> Added</> : "Add"}</button></li>;
           })}</ul>
-          {!filteredPublications.length && <p className="library-collection-empty-note">No publications match this search.</p>}
+          {visibleCount < filteredPublications.length && <div className="library-catalog-pagination"><span>Showing {visibleCount} of {filteredPublications.length} publications</span><button type="button" onClick={() => setVisibleCount(count => count + PICKER_PAGE_SIZE)}>Show more publications</button></div>}
+          {isCatalogLoading ? <p className="library-collection-empty-note">Loading publications…</p> : !filteredPublications.length && <p className="library-collection-empty-note">No publications match this search.</p>}
         </section>
       </main>
       </div>

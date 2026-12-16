@@ -47,3 +47,33 @@
   flex: 1 1 auto;
   min-width: 0;
 }
+
+.catalog :global(.library-catalog-pagination) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 24px 0;
+  color: var(--lycium-color-text-muted);
+  font-size: 14px;
+}
+
+.catalog :global(.library-catalog-pagination button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--lycium-color-border);
+  border-radius: 8px;
+  background: var(--lycium-color-surface-raised);
+  color: var(--lycium-color-text);
+  cursor: pointer;
+}
+
+.catalog :global(.library-catalog-pagination button:focus-visible) {
+  outline: 2px solid var(--lycium-color-focus);
+  outline-offset: 2px;
+}
+.passageAttribution { display: block; color: var(--lycium-color-text-muted); font-size: .75rem; line-height: 1.4; }

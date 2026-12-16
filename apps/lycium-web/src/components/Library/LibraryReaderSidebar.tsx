@@ -9,6 +9,17 @@ import { LibraryBookmarksPanel } from "./LibraryBookmarksPanel";
 import { SearchSnippet } from "./LibraryWorkspaceContent";
 import { renderPdfThumbnail, subscribePdfThumbnailSource } from "./libraryPdfThumbnails";
 import "./libraryPdfThumbnails.css";
+import type { PdfOutlineEntry } from "./libraryPdfOutline";
+
+function PdfOutlineItems({ entries, currentPage, onSelect }: { entries: PdfOutlineEntry[]; currentPage: number; onSelect: (page: number) => void }) {
+  return <>{entries.map((entry, index) => <div className="library-toc-group" key={`${entry.page}:${index}`}>
+    {entry.children.length ? <details>
+      <summary>{entry.title}</summary>
+      <button className={`library-toc-item ${currentPage === entry.page ? "is-active" : ""}`} onClick={() => onSelect(entry.page)}>Go to page {entry.page}</button>
+      <div className="library-toc-subgroup"><PdfOutlineItems entries={entry.children} currentPage={currentPage} onSelect={onSelect}/></div>
+    </details> : <button className={`library-toc-item ${currentPage === entry.page ? "is-active" : ""}`} onClick={() => onSelect(entry.page)}>{entry.title}</button>}
+  </div>)}</>;
+}
 
 export type ReaderSidebarTab = "contents" | "thumbnails" | "bookmarks" | "search" | "notes";
 
@@ -96,6 +107,7 @@ export function LibraryReaderSidebar({
   searching,
   onOpenSearchHit,
   notesSlot,
+  pdfOutline,
 }: {
   activeTab: ReaderSidebarTab;
   onTabChange: (tab: ReaderSidebarTab) => void;
@@ -120,6 +132,7 @@ export function LibraryReaderSidebar({
   searching: boolean;
   onOpenSearchHit: (hit: LibrarySearchHit) => void;
   notesSlot?: React.ReactNode;
+  pdfOutline: PdfOutlineEntry[];
 }) {
   const [matchIndex, setMatchIndex] = useState(0);
 
@@ -155,7 +168,9 @@ export function LibraryReaderSidebar({
       {activeTab === "contents" && (
         <div className="library-sidebar-pane">
           <h2>Contents</h2>
-          {continuousSectionExcerpt
+          {hasOriginalPdf && pdfOutline.length > 0
+            ? <PdfOutlineItems entries={pdfOutline} currentPage={currentPage} onSelect={onSelectPage}/>
+            : continuousSectionExcerpt
             ? boundedReadingNodes.map((node) => (
                 <button className={`library-toc-item is-child ${node.id === sectionId ? "is-active" : ""}`} key={node.id} onClick={() => onOpenNode(node)}>
                   {node.title}

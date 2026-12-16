@@ -41,6 +41,7 @@
     "@tiptap/starter-kit": "3.30.3",
     "@xyflow/react": "^13.0.3",
     "dompurify": "^3.5.1",
+    "epubjs": "0.3.93",
     "fflate": "0.8.3",
     "function-plot": "^1.26.0",
     "katex": "^0.19.1",

@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BookOpen, ExternalLink, Heart, X } from "lucide-react";
 import type { LibraryEdition, LibraryPublication } from "@lycium/contracts";
 import { libraryAssetUrl } from "./libraryRepository";
 import { hasNormalizedContent, resolveEditionDocumentSource } from "./documentSourceResolver";
-import { getLibraryEditionOptionLabel, uniqueLibraryEditionOptions } from "./libraryEditionOptions";
+import { getLibraryEditionOptionLabel, uniqueLibraryEditionOptions, publicationCoverAsset } from "./libraryEditionOptions";
+import { LibraryCoverImage } from "./LibraryCoverImage";
 
 export function LibraryBookInfoModal({
   publication,
@@ -25,11 +26,20 @@ export function LibraryBookInfoModal({
   onClose: () => void;
 }) {
   const [selectedEditionId, setSelectedEditionId] = useState(editions[0]?.id ?? "");
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    dialog.showModal();
+    return () => {
+      if (dialog.open) dialog.close();
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
+    };
+  }, []);
   const activeEdition = editions.find((ed) => ed.id === selectedEditionId) ?? editions[0];
   const editionOptions = uniqueLibraryEditionOptions(editions);
-  const coverAsset = publication.coverAssetId
-    ? activeEdition?.assets.find((asset) => asset.id === publication.coverAssetId)
-    : undefined;
+  const coverAsset = publicationCoverAsset(publication, editions);
   const coverUrl = coverAsset ? libraryAssetUrl(coverAsset.path) : "";
   const pageCount = activeEdition?.importReport.sourcePageCount;
   const resolvedDoc = activeEdition ? resolveEditionDocumentSource(activeEdition) : null;
@@ -40,16 +50,16 @@ export function LibraryBookInfoModal({
   ];
 
   return (
-    <div
-      className="library-modal-backdrop"
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      ref={dialogRef}
+      className="library-info-dialog"
       aria-label={`About ${publication.title}`}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      onKeyDown={(e) => {
-        if (e.key === "Escape") onClose();
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
       }}
     >
       <div className="library-modal-card">
@@ -59,14 +69,12 @@ export function LibraryBookInfoModal({
 
         <div className="library-modal-body">
           <div className="library-modal-cover">
-            {coverUrl ? (
-              <img src={coverUrl} alt={`${publication.title} cover`} />
-            ) : (
+            <LibraryCoverImage src={coverUrl} alt={`${publication.title} cover`} lazy={false} fallback={
               <div className="library-cover-fallback">
                 <BookOpen size={28} />
                 <span>{publication.title}</span>
               </div>
-            )}
+            } />
           </div>
 
           <div className="library-modal-details">
@@ -162,6 +170,6 @@ export function LibraryBookInfoModal({
           </div>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

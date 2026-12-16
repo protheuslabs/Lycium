@@ -6,6 +6,8 @@ import type { LibraryContentNode,LibraryEdition,LibraryPublication } from "@lyci
 import type { LibrarySearchHit } from "@lycium/data-access";
 import LibraryPdfViewer from "./LibraryPdfViewer";
 import { libraryAssetUrl,libraryRepository } from "./libraryRepository";
+import { searchLibraryScope } from "./libraryScopedSearch";
+import type { PdfOutlineEntry } from "./libraryPdfOutline";
 import { loadLibraryCatalogManifest } from "./libraryCatalogManifest";
 import { browserPathForRoute } from "../../utils/courseRouting";
 import "./library.css";
@@ -33,8 +35,11 @@ import { LibraryCatalogView } from "./LibraryCatalogView";
 import { loadFavoritePublicationIds, removeFromReadingHistory, toggleFavoritePublication } from "./libraryPersonalStore";
 import { LibraryReaderSidebar, type ReaderSidebarTab } from "./LibraryReaderSidebar";
 import { LibraryAudioPlayer } from "./LibraryAudioPlayer";
+import dynamic from "next/dynamic";
+const LibraryEpubReader = dynamic(() => import("./LibraryEpubReader"), { ssr: false, loading: () => <p role="status">Loading EPUB reader…</p> });
+import { useNarrationHighlight } from "./libraryNarrationHighlight";
 import { LibraryAnnotationsPanel } from "./LibraryAnnotationsPanel";
-import { addEditionAnnotation, listEditionAnnotations, removeEditionAnnotation, updateEditionAnnotationNote, type LibraryAnnotation } from "./libraryAnnotations";
+import { addEditionAnnotation, listEditionAnnotations, removeEditionAnnotation, updateEditionAnnotationColor, updateEditionAnnotationNote, type LibraryAnnotation } from "./libraryAnnotations";
 import { hasNormalizedContent, resolveEditionDocumentSource } from "./documentSourceResolver";
 
 
@@ -61,6 +66,7 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
   const [selectedSubject, setSelectedSubject] = useState("All subjects");
   const [query, setQuery] = useState("");
   const [searchHits, setSearchHits] = useState<LibrarySearchHit[]>([]);
+  const [searchScope, setSearchScope] = useState<string[] | null>(null);
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState("");
   const [searchHasMore, setSearchHasMore] = useState(false);
@@ -77,11 +83,21 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
   const [prefsOpen, setPrefsOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
+  const [manualShareLink, setManualShareLink] = useState("");
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
   const [sidebarTab, setSidebarTab] = useState<ReaderSidebarTab>("contents");
+  const [pdfOutline, setPdfOutline] = useState<PdfOutlineEntry[]>([]);
   const [audioOpen, setAudioOpen] = useState(false);
+  const [narratedSentence, setNarratedSentence] = useState("");
+  const [pdfNarration, setPdfNarration] = useState<{ text: string; page: number } | null>(null);
+  const [epubNarration, setEpubNarration] = useState<{ editionId: string; text: string } | null>(null);
+  const [epubLocation, setEpubLocation] = useState("");
+  const [epubTarget, setEpubTarget] = useState("");
+  const handlePdfText = useCallback((text: string, page: number) => setPdfNarration({ text, page }), []);
   const [annotations, setAnnotations] = useState<LibraryAnnotation[]>([]);
+  const [annotationFocus, setAnnotationFocus] = useState<{ id: string; request: number } | null>(null);
   const readerSearchInputRef = useRef<HTMLInputElement | null>(null);
+  const annotationLinkApplied = useRef(false);
   const [contentsOpen, setContentsOpen] = useState(true);
   const [sidebarPreferenceKey, setSidebarPreferenceKey] = useState("");
   const sidebarPreferenceLoadedKey = useRef("");
@@ -91,11 +107,21 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
   const [readingMode, setReadingMode] = useState<"normalized" | "original">("normalized");
   const [pdfPageNumber, setPdfPageNumber] = useState(1);
   const readingPaneRef = useRef<HTMLElement | null>(null);
+  useNarrationHighlight(readingPaneRef, readingMode === "normalized" ? narratedSentence : "");
   const scrollDrivenSectionRef = useRef(false);
   const initialSearchParamsRef = useRef<URLSearchParams | null>(null);
   const readerCompletedRef = useRef(false);
   const deepLinkAppliedRef = useRef(false);
   const readerOpen = Boolean(sectionId);
+  useEffect(() => {
+    const id = initialSearchParamsRef.current?.get("annotation");
+    if (!id || annotationLinkApplied.current || !annotations.some(item => item.id === id)) return;
+    annotationLinkApplied.current = true;
+    setAnnotationFocus({ id, request: Date.now() });
+    setSidebarTab("notes");
+    setContentsOpen(true);
+  }, [annotations]);
+  useEffect(() => { setPdfOutline([]); }, [edition?.id, readingMode]);
   const publication = publications.find(item => item.id === publicationId) ?? null;
   const nodes = useMemo(() => allNodes(toc), [toc]);
   const selectedNode = nodes.find(node => node.id === sectionId) ?? null;
@@ -147,27 +173,34 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
     initialSearchParamsRef.current = params;
     let live = true;
     const loadCatalog = async () => {
-      try {
-        let items: LibraryPublication[];
-        let loadedEditions: Record<string, LibraryEdition[]>;
-        try {
-          items = await libraryRepository.listPublications();
-          loadedEditions = await libraryRepository.listEditionsForPublications(items.map(item => item.id));
-        } catch {
-          const manifest = await loadLibraryCatalogManifest();
-          items = manifest.publications;
-          loadedEditions = manifest.editionsByPublication;
-        }
-        if (!live) return;
+      let applied = false;
+      let primaryApplied = false;
+      const apply = (items: LibraryPublication[], loadedEditions: Record<string, LibraryEdition[]>, primary: boolean) => {
+        if (!live || (!primary && primaryApplied)) return;
+        applied = true;
+        if (primary) primaryApplied = true;
         setPublications(items);
         setCatalogEditions(loadedEditions);
         const requested = embedConfig?.publicationId ?? params.get("book");
         setPublicationId(items.some(item => item.id === requested) ? requested! : items[0]?.id ?? "");
         setLoadError("");
-      } catch (error) {
-        if (live) setLoadError(error instanceof Error ? error.message : "Library catalog could not be loaded.");
-      } finally {
-        if (live) setLoading(false);
+        setLoading(false);
+      };
+      const request = (async () => {
+        const items = await libraryRepository.listPublications();
+        const editions = await libraryRepository.listEditionsForPublications(items.map(item => item.id));
+        apply(items, editions, true);
+      })();
+      let timeout: ReturnType<typeof setTimeout>;
+      const primary = Promise.race([request, new Promise<never>((_, reject) => {
+        timeout = setTimeout(() => reject(new Error("Library catalog request timed out.")), 12000);
+      })]).finally(() => clearTimeout(timeout));
+      const fallback = loadLibraryCatalogManifest().then(manifest => apply(manifest.publications, manifest.editionsByPublication, false));
+      const results = await Promise.allSettled([primary, fallback]);
+      if (live && !applied) {
+        const failure = results.find(result => result.status === "rejected");
+        setLoadError(failure?.status === "rejected" && failure.reason instanceof Error ? failure.reason.message : "Library catalog could not be loaded.");
+        setLoading(false);
       }
     };
     void loadCatalog();
@@ -194,7 +227,7 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
       return [{ publication: book, edition: bookEdition, position, progress }];
     }));
     history.sort((a, b) => Date.parse(b.position.updatedAt ?? "1970-01-01T00:00:00.000Z") - Date.parse(a.position.updatedAt ?? "1970-01-01T00:00:00.000Z"));
-    setReadingHistory(history.slice(0, 6));
+    setReadingHistory(history);
   }, [catalogEditions, publications, readerOpen]);
 
   useEffect(() => {
@@ -221,16 +254,20 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
 
   useEffect(() => {
     if (!query.trim()) { setSearchHits([]); setSearching(false); setSearchHasMore(false); setSearchError(""); return; }
+    if (!readerOpen && searchResultMode === "publications") {
+      setSearchHits([]); setSearching(false); setSearchHasMore(false); setSearchError("");
+      return;
+    }
     let live = true;
     setSearching(true);
     setSearchError("");
     const timer = window.setTimeout(() => {
       const limit = readerOpen && edition ? 16 : 32;
-      const search = readerOpen && edition ? libraryRepository.searchPublication(edition.id, query, limit) : libraryRepository.searchLibrary(query, {}, limit);
+      const search = readerOpen && edition ? libraryRepository.searchPublication(edition.id, query, limit) : searchLibraryScope(libraryRepository, query, searchScope, 0, limit);
       search.then(hits => { if (live) { setSearchHits(hits); setSearchHasMore(hits.length === limit); } }).catch(error => { if (live) { setSearchHits([]); setSearchHasMore(false); setSearchError(error instanceof Error ? error.message : "Search is temporarily unavailable. Please try again."); } }).finally(() => { if (live) setSearching(false); });
     }, 180);
     return () => { live = false; window.clearTimeout(timer); };
-  }, [edition, query, readerOpen, searchAttempt]);
+  }, [edition, query, readerOpen, searchAttempt, searchResultMode, searchScope]);
 
   const loadMoreSearch = async () => {
     if (!searchHasMore || searching || !query.trim()) return;
@@ -240,7 +277,7 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
     try {
       const more = readerOpen && edition
         ? await libraryRepository.searchPublication(edition.id, query, limit, searchHits.length)
-        : await libraryRepository.searchLibrary(query, { offset: searchHits.length }, limit);
+        : await searchLibraryScope(libraryRepository, query, searchScope, searchHits.length, limit);
       setSearchHits(current => [...current, ...more]);
       setSearchHasMore(more.length === limit);
     } catch {
@@ -256,6 +293,14 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
     if (deepLinkAppliedRef.current) return;
     const params = initialSearchParamsRef.current;
     if (params?.get("book") === publication.id) {
+      const cfi = params.get("cfi");
+      if (cfi?.startsWith("epubcfi(") && edition && resolveEditionDocumentSource(edition)?.format === "epub") {
+        setSectionId(nodes[0]?.id ?? "__original_epub__");
+        setReadingMode("original");
+        setEpubTarget(cfi);
+        deepLinkAppliedRef.current = true;
+        return;
+      }
       const requested = params.get("section");
       const requestedPage = Number(params.get("page"));
       const requestedMode = params.get("mode");
@@ -334,7 +379,8 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
     setAnnotations(listEditionAnnotations(publication.id, edition.id));
   }, [publication?.id, edition?.id, nodes]);
 
-  const bookmark = Boolean(isLocationBookmarked(bookmarks, readingMode, sectionId, pdfPageNumber));
+  const isEpub = edition && resolveEditionDocumentSource(edition)?.format === "epub";
+  const bookmark = Boolean(isLocationBookmarked(bookmarks, readingMode, sectionId, isEpub ? undefined : pdfPageNumber, isEpub ? epubLocation : undefined));
 
   useEffect(() => {
     if (!readerOpen || !publication || !edition) return;
@@ -429,9 +475,13 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
       if (saved) {
         const position = JSON.parse(saved) as { sectionId?: unknown; pageNumber?: unknown; readingMode?: unknown; fontScale?: unknown };
         const savedNode = allNodes(content).find(item => item.id === position.sectionId);
-        if (savedNode) target = savedNode;
-        if (typeof position.pageNumber === "number" && Number.isFinite(position.pageNumber) && position.pageNumber > 0) restoredPage = Math.floor(position.pageNumber);
-        if (position.readingMode === "normalized" || (position.readingMode === "original" && bookEdition.originalDocumentPath)) restoredMode = position.readingMode;
+        if (!node) {
+          if (savedNode) target = savedNode;
+          if (typeof position.pageNumber === "number" && Number.isFinite(position.pageNumber) && position.pageNumber > 0) restoredPage = Math.floor(position.pageNumber);
+          if (position.readingMode === "normalized" || (position.readingMode === "original" && bookEdition.originalDocumentPath)) restoredMode = position.readingMode;
+        } else if (hasNormalizedContent(bookEdition)) {
+          restoredMode = "normalized";
+        }
         if (typeof position.fontScale === "number" && Number.isFinite(position.fontScale)) setFontScale(Math.max(.85, Math.min(1.5, position.fontScale)));
       }
     } catch { /* Older or unavailable local reading state is ignored. */ }
@@ -455,8 +505,9 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
     const result = toggleLocationBookmark(publication.id, edition.id, {
       mode: readingMode,
       sectionId,
-      pageNumber: readingMode === "original" ? pdfPageNumber : undefined,
-      sectionTitle: selectedNode?.title,
+      pageNumber: readingMode === "original" && !isEpub ? pdfPageNumber : undefined,
+      epubCfi: readingMode === "original" && isEpub ? epubLocation : undefined,
+      sectionTitle: isEpub ? "EPUB location" : selectedNode?.title,
     });
     setBookmarks(result.bookmarks);
   };
@@ -464,7 +515,10 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
     deepLinkAppliedRef.current = true;
     setSectionId(bm.sectionId);
     setFocusAnchor("");
-    if (bm.mode === "original" && edition?.originalDocumentPath) {
+    if (bm.epubCfi) {
+      setReadingMode("original");
+      setEpubTarget(bm.epubCfi);
+    } else if (bm.mode === "original" && edition?.originalDocumentPath) {
       setReadingMode("original");
       setPdfPageNumber(bm.pageNumber ?? 1);
     } else {
@@ -495,14 +549,19 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
     url.searchParams.set("edition", edition.id);
     if (sectionId) url.searchParams.set("section", sectionId);
     url.searchParams.set("mode", readingMode);
-    if (readingMode === "original") url.searchParams.set("page", String(pdfPageNumber));
-    else url.searchParams.delete("page");
+    if (readingMode === "original" && isEpub && epubLocation) {
+      url.searchParams.set("cfi", epubLocation);
+      url.searchParams.delete("page");
+    } else if (readingMode === "original") { url.searchParams.set("page", String(pdfPageNumber)); url.searchParams.delete("cfi"); }
+    else { url.searchParams.delete("page"); url.searchParams.delete("cfi"); }
     try {
       await navigator.clipboard.writeText(url.toString());
+      setManualShareLink("");
       setLinkCopied(true);
       window.setTimeout(() => setLinkCopied(false), 1800);
     } catch {
       setLinkCopied(false);
+      setManualShareLink(url.toString());
     }
   };
   const toggleFullscreen = async () => {
@@ -592,7 +651,7 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
         <button className="library-back-button" onClick={closeReader}><ArrowLeft size={16}/> Library</button>
         <strong>{publication.title}</strong>
         {embedConfig && <a className="library-open-full" href={`${browserPathForRoute("/library")}?book=${encodeURIComponent(publication.id)}${edition ? `&edition=${encodeURIComponent(edition.id)}` : ""}`} target="_blank" rel="noreferrer">Open full publication <ExternalLink size={13}/></a>}
-        {edition.originalDocumentPath && hasNormalizedContent(edition) && <div className="library-reader-mode" role="group" aria-label="Reading mode"><button aria-pressed={readingMode === "normalized"} onClick={() => setReadingMode("normalized")}>Text</button><button aria-pressed={readingMode === "original"} onClick={() => setReadingMode("original")}>Original PDF</button></div>}
+        {edition.originalDocumentPath && hasNormalizedContent(edition) && <div className="library-reader-mode" role="group" aria-label="Reading mode"><button aria-pressed={readingMode === "normalized"} onClick={() => setReadingMode("normalized")}>Text</button><button aria-pressed={readingMode === "original"} onClick={() => setReadingMode("original")}>Original {resolveEditionDocumentSource(edition)?.format === "epub" ? "EPUB" : "PDF"}</button></div>}
         <div className="library-reader-actions">
           <button aria-label={contentsOpen ? "Hide table of contents" : "Show table of contents"} title={contentsOpen ? "Hide table of contents" : "Show table of contents"} onClick={() => setContentsOpen(value => !value)}>{contentsOpen ? <PanelLeftClose size={16}/> : <PanelLeftOpen size={16}/>}</button>
           <label className="library-search-small"><Search size={15}/><input ref={readerSearchInputRef} aria-label="Search this book" placeholder="Search this book (/)" value={query} onChange={event => setQuery(event.target.value)}/></label>
@@ -601,14 +660,18 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
             <button aria-label="Increase text size" title="Increase text size (+)" onClick={() => updateReadingPrefs({ fontScale: Math.min(1.5, Number((readingPrefs.fontScale + .1).toFixed(2))) })}><Type size={18}/><span>+</span></button>
             <button aria-label="Reading preferences" title="Reading preferences" aria-expanded={prefsOpen} onClick={() => { setPrefsOpen(v => !v); setBookmarksOpen(false); }}><SlidersHorizontal size={15}/></button>
           </>}
-          <button aria-label={bookmark ? "Remove bookmark" : "Bookmark this location"} title={bookmark ? "Remove bookmark" : "Bookmark this location"} aria-pressed={bookmark} onClick={toggleBookmark}><Bookmark size={16} fill={bookmark ? "currentColor" : "none"}/></button>
+          <button aria-label={bookmark ? "Remove bookmark" : "Bookmark this location"} title={bookmark ? "Remove bookmark" : "Bookmark this location"} aria-pressed={bookmark} disabled={Boolean(isEpub && readingMode === "original" && !epubLocation)} onClick={toggleBookmark}><Bookmark size={16} fill={bookmark ? "currentColor" : "none"}/></button>
           <button aria-label="Manage bookmarks" title="Manage bookmarks" aria-expanded={bookmarksOpen} onClick={() => { setBookmarksOpen(v => !v); setPrefsOpen(false); }}><span>{bookmarks.length}</span></button>
           <button aria-label={linkCopied ? "Link copied" : "Copy direct link"} title={linkCopied ? "Link copied" : "Copy direct link"} onClick={() => void copyShareLink()}>{linkCopied ? <Check size={15}/> : <Link2 size={15}/>}</button>
           <button aria-label="Read aloud" title="Read aloud" aria-pressed={audioOpen} onClick={() => setAudioOpen(v => !v)}><Volume2 size={15}/></button>
           <button aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen reading"} title={isFullscreen ? "Exit fullscreen (f)" : "Fullscreen reading (f)"} aria-pressed={isFullscreen} onClick={() => void toggleFullscreen()}>{isFullscreen ? <Minimize2 size={15}/> : <Maximize2 size={15}/>}</button>
         </div>
       </header>
-      {audioOpen && <LibraryAudioPlayer section={sectionContent ?? selectedNode} onClose={() => setAudioOpen(false)} />}
+      {manualShareLink && <div className="library-reader-share-fallback" role="status">
+        <label>Copy this reading link <input readOnly value={manualShareLink} onFocus={event => event.currentTarget.select()} autoFocus /></label>
+        <button type="button" onClick={() => setManualShareLink("")}>Close</button>
+      </div>}
+      {audioOpen && <LibraryAudioPlayer section={sectionContent ?? selectedNode} pageText={readingMode === "original" ? resolveEditionDocumentSource(edition)?.format === "epub" ? epubNarration?.editionId === edition.id ? epubNarration.text : "" : pdfNarration?.page === pdfPageNumber ? pdfNarration.text : "" : undefined} pageNumber={resolveEditionDocumentSource(edition)?.format === "epub" ? undefined : pdfPageNumber} onSentence={setNarratedSentence} onClose={() => setAudioOpen(false)} />}
       {bookmarksOpen && (
         <LibraryBookmarksPanel
           bookmarks={bookmarks}
@@ -641,6 +704,7 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
       <div className="library-reader-body" aria-busy={sectionLoading}>
         {contentsOpen && (
           <LibraryReaderSidebar
+            pdfOutline={pdfOutline}
             activeTab={sidebarTab}
             onTabChange={setSidebarTab}
             toc={toc}
@@ -671,19 +735,26 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
                 publicationTitle={publication.title}
                 onAdd={(input) => setAnnotations(addEditionAnnotation(publication.id, edition.id, input))}
                 onUpdateNote={(id, note) => setAnnotations(updateEditionAnnotationNote(publication.id, edition.id, id, note))}
+                onUpdateColor={(id, color) => setAnnotations(updateEditionAnnotationColor(publication.id, edition.id, id, color))}
                 onRemove={(id) => setAnnotations(removeEditionAnnotation(publication.id, edition.id, id))}
                 onNavigate={(ann) => {
+                  if (ann.epubCfi) {
+                    setReadingMode("original");
+                    setAnnotationFocus({ id: ann.id, request: Date.now() });
+                    return;
+                  }
                   setSectionId(ann.sectionId);
                   if (ann.pageNumber && edition.originalDocumentPath) {
                     setReadingMode("original");
                     setPdfPageNumber(ann.pageNumber);
+                    setAnnotationFocus({ id: ann.id, request: Date.now() });
                   }
                 }}
               />
             }
           />
         )}
-        {sectionLoading && sectionId !== "__original_pdf__" ? <article className="library-reading-pane library-reading-skeleton" aria-label="Loading reading section"><Skeleton height=".8rem" width="22%"/><Skeleton height="2rem" width="70%"/><SkeletonText lines={7}/><SkeletonImage ratio="16 / 8"/><span className="sr-only" role="status">Loading section</span></article> : readingMode === "original" && resolveEditionDocumentSource(edition)?.kind === "federated" ? <article className="library-reading-pane library-federated-document"><div className="library-content-column"><div className="library-reading-kicker">EXTERNAL DOCUMENT · {publication.subjects.join(" / ")}</div><h1>{publication.title}</h1><p className="library-reader-meta">This edition is hosted by {resolveEditionDocumentSource(edition)?.provider}. The provider does not permit embedded reading, so the document opens directly at its source.</p><a className="library-source-page-link" href={`${resolveEditionDocumentSource(edition)!.url.split("#", 1)[0]}#page=${pdfPageNumber}`} target="_blank" rel="noreferrer">Open PDF at page {pdfPageNumber} <ExternalLink size={15}/></a><div className="library-attribution"><span>Source and license</span><p>{publication.license.attribution}</p><a href={publication.license.url} target="_blank" rel="noreferrer">{publication.license.name}</a><p><a href={edition.sourceUrl} target="_blank" rel="noreferrer">Open the publisher record <ExternalLink size={14}/></a></p></div></div></article> : readingMode === "original" && resolveEditionDocumentSource(edition) ? <LibraryPdfViewer key={edition.id} source={resolveEditionDocumentSource(edition)!.url} pageNumber={pdfPageNumber} onPageChange={handlePdfPageChange} startPage={embedConfig?.mode === "excerpt" ? embedConfig.startPdfPage : undefined} endPage={embedConfig?.mode === "excerpt" ? embedConfig.endPdfPage : undefined} preferenceKey={`lycium-library-pdf-view:v1:${publication.id}:${edition.id}`} label={publication.title} disableRange={resolveEditionDocumentSource(edition)?.disableRange}/> : continuousSectionExcerpt ? <article ref={readingPaneRef} className="library-reading-pane library-assigned-excerpt" onScroll={updateActiveExcerptSection} style={{ "--library-reading-scale": readingPrefs.fontScale, "--library-reading-line-height": readingPrefs.lineHeight, "--library-reading-max-width": columnWidthMaxCh(readingPrefs.columnWidth) } as React.CSSProperties}>
+        {sectionLoading && sectionId !== "__original_pdf__" ? <article className="library-reading-pane library-reading-skeleton" aria-label="Loading reading section"><Skeleton height=".8rem" width="22%"/><Skeleton height="2rem" width="70%"/><SkeletonText lines={7}/><SkeletonImage ratio="16 / 8"/><span className="sr-only" role="status">Loading section</span></article> : readingMode === "original" && resolveEditionDocumentSource(edition)?.kind === "federated" ? <article className="library-reading-pane library-federated-document"><div className="library-content-column"><div className="library-reading-kicker">EXTERNAL DOCUMENT · {publication.subjects.join(" / ")}</div><h1>{publication.title}</h1><p className="library-reader-meta">This edition is hosted by {resolveEditionDocumentSource(edition)?.provider}. The provider does not permit embedded reading, so the document opens directly at its source.</p><a className="library-source-page-link" href={`${resolveEditionDocumentSource(edition)!.url.split("#", 1)[0]}#page=${pdfPageNumber}`} target="_blank" rel="noreferrer">Open PDF at page {pdfPageNumber} <ExternalLink size={15}/></a><div className="library-attribution"><span>Source and license</span><p>{publication.license.attribution}</p><a href={publication.license.url} target="_blank" rel="noreferrer">{publication.license.name}</a><p><a href={edition.sourceUrl} target="_blank" rel="noreferrer">Open the publisher record <ExternalLink size={14}/></a></p></div></div></article> : readingMode === "original" && resolveEditionDocumentSource(edition)?.format === "epub" ? <LibraryEpubReader targetCfi={epubTarget} onLocation={cfi => { setEpubLocation(cfi); setEpubTarget(""); }} narratedSentence={narratedSentence} onPageText={text => setEpubNarration({ editionId: edition.id, text })} annotations={annotations} annotationFocus={annotationFocus} onHighlight={(epubCfi, quote) => setAnnotations(addEditionAnnotation(publication.id, edition.id, { sectionId: "__epub__", epubCfi, quote, note: "", color: "yellow" }))} source={resolveEditionDocumentSource(edition)!.url} editionId={edition.id}/> : readingMode === "original" && resolveEditionDocumentSource(edition) ? <LibraryPdfViewer narratedSentence={narratedSentence} onPageText={handlePdfText} onOutline={setPdfOutline} annotationFocus={annotationFocus} annotations={annotations} key={edition.id} source={resolveEditionDocumentSource(edition)!.url} pageNumber={pdfPageNumber} onPageChange={handlePdfPageChange} startPage={embedConfig?.mode === "excerpt" ? embedConfig.startPdfPage : undefined} endPage={embedConfig?.mode === "excerpt" ? embedConfig.endPdfPage : undefined} preferenceKey={`lycium-library-pdf-view:v1:${publication.id}:${edition.id}`} label={publication.title} disableRange={resolveEditionDocumentSource(edition)?.disableRange}/> : continuousSectionExcerpt ? <article ref={readingPaneRef} className="library-reading-pane library-assigned-excerpt" onScroll={updateActiveExcerptSection} style={{ "--library-reading-scale": readingPrefs.fontScale, "--library-reading-line-height": readingPrefs.lineHeight, "--library-reading-max-width": columnWidthMaxCh(readingPrefs.columnWidth) } as React.CSSProperties}>
           <div className="library-content-column">
             {boundedReadingNodes.map(node => {
               const content = sectionContents[node.id];
@@ -717,6 +788,7 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
 
   return (
     <LibraryCatalogView
+      onSearchScopeChange={setSearchScope}
       publications={publications}
       catalogEditions={catalogEditions}
       readingHistory={readingHistory}
@@ -748,7 +820,10 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
         setExpanded((bookEdition.content ?? []).filter(n => n.kind === "chapter").map(n => n.id));
         deepLinkAppliedRef.current = true;
         setSectionId(bm.sectionId);
-        if (bm.mode === "original" && bookEdition.originalDocumentPath) {
+        if (bm.epubCfi) {
+          setReadingMode("original");
+          setEpubTarget(bm.epubCfi);
+        } else if (bm.mode === "original" && bookEdition.originalDocumentPath) {
           setReadingMode("original");
           setPdfPageNumber(bm.pageNumber ?? 1);
         } else {

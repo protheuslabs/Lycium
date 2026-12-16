@@ -87,8 +87,24 @@ export function createStaticLibraryRepository(fetcher: Fetcher = fetch, manifest
       return (await Promise.all(ids.map(getEdition))).filter((item): item is LibraryEdition => item !== null);
     },
     async listEditionsForPublications(publicationIds) {
-      const groups = await Promise.all(publicationIds.map(async id => [id, await this.listEditions(id)] as const));
-      return Object.fromEntries(groups);
+      const manifest = await getManifest();
+      const requested = new Set(publicationIds);
+      const byPublication = new Map<string, string[]>();
+      for (const edition of manifest.editions) {
+        if (!requested.has(edition.publicationId)) continue;
+        const ids = byPublication.get(edition.publicationId) ?? [];
+        ids.push(edition.id);
+        byPublication.set(edition.publicationId, ids);
+      }
+      const publications = new Map(manifest.publications.map(item => [item.id, item]));
+      const entries = await Promise.all(publicationIds.map(async id => {
+        const available = byPublication.get(id) ?? [];
+        const allowed = new Set(available);
+        const ordered = [...new Set([...(publications.get(id)?.editionIds ?? []), ...available])].filter(key => allowed.has(key));
+        const editions = await Promise.all(ordered.map(getEdition));
+        return [id, editions.filter((item): item is LibraryEdition => item !== null)] as const;
+      }));
+      return Object.fromEntries(entries);
     },
     async getTableOfContents(editionId) { return (await getEdition(editionId))?.content ?? []; },
     async getSection(sectionId) {
