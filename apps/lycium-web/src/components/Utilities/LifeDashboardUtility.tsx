@@ -2,100 +2,73 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import "./lifeDashboardRefinements.css";
 
 const STORAGE_KEY = "lycium_life_dashboard_v1";
+const DEFAULT_FOCUS = "Finish weekly priorities";
+const DEFAULT_PRIORITIES = ["", "", ""];
+type DashboardState = { focus: string; priorities: string[]; energy: number; completed: boolean[]; date: string };
+
+function todayKey() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
 
 export function LifeDashboardUtility() {
-  const [focus, setFocus] = useState("Finish weekly priorities");
-  const [priorities, setPriorities] = useState(["", "", ""]);
+  const [focus, setFocus] = useState(DEFAULT_FOCUS);
+  const [priorities, setPriorities] = useState(DEFAULT_PRIORITIES);
   const [energy, setEnergy] = useState(4);
+  const [completed, setCompleted] = useState([false, false, false]);
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
-        const p = JSON.parse(saved);
-        if (typeof p.focus === "string") setFocus(p.focus);
-        if (Array.isArray(p.priorities) && p.priorities.length === 3) setPriorities(p.priorities);
-        if (typeof p.energy === "number") setEnergy(p.energy);
+        const parsed = JSON.parse(saved) as Partial<DashboardState>;
+        const isToday = !parsed.date || parsed.date === todayKey();
+        if (isToday && typeof parsed.focus === "string") setFocus(parsed.focus);
+        if (isToday && Array.isArray(parsed.priorities) && parsed.priorities.length === 3 && parsed.priorities.every((item) => typeof item === "string")) setPriorities(parsed.priorities);
+        if (isToday && typeof parsed.energy === "number" && parsed.energy >= 1 && parsed.energy <= 5) setEnergy(parsed.energy);
+        if (isToday && Array.isArray(parsed.completed) && parsed.completed.length === 3) setCompleted(parsed.completed.map(Boolean));
       }
-    } catch {
-      // ignore
-    }
+    } catch { /* Optional local state */ }
+    setHydrated(true);
   }, []);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ focus, priorities, energy }));
-    } catch {
-      // ignore
-    }
-  }, [focus, priorities, energy]);
+    if (!hydrated) return;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ focus, priorities, energy, completed, date: todayKey() } satisfies DashboardState)); } catch { /* Optional local state */ }
+  }, [focus, priorities, energy, completed, hydrated]);
+
+  const completedCount = completed.filter(Boolean).length;
 
   return (
-    <div className="space-y-6">
-      <div className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
-            Today&apos;s Main Focus
-          </label>
-          <input
-            type="text"
-            value={focus}
-            onChange={(e) => setFocus(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-medium dark:border-slate-700 dark:bg-slate-800"
-          />
-        </div>
+    <div className="life-dashboard">
+      <section className="life-dashboard-top">
+        <label className="life-dashboard-focus"><span>Today&apos;s main focus</span><input type="text" value={focus} onChange={(event) => setFocus(event.target.value)} /></label>
+        <label className="life-dashboard-energy"><span>Energy check-in <strong>{energy}/5</strong></span><input aria-label={`Energy level ${energy} out of 5`} type="range" min={1} max={5} value={energy} onChange={(event) => setEnergy(Number(event.target.value))} /><span className="life-dashboard-energy-scale"><span>Low</span><span>High</span></span></label>
+      </section>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
-            Energy / Mood Check-in ({energy}/5)
-          </label>
-          <input
-            type="range"
-            min={1}
-            max={5}
-            value={energy}
-            onChange={(e) => setEnergy(parseInt(e.target.value, 10))}
-            className="mt-2 w-full"
-          />
-        </div>
-      </div>
-
-      <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-        <h3 className="mb-3 text-sm font-semibold text-slate-900 dark:text-white">Top 3 Priorities</h3>
-        <div className="space-y-2">
-          {priorities.map((val, idx) => (
-            <input
-              key={idx}
-              type="text"
-              placeholder={`Priority #${idx + 1}...`}
-              value={val}
-              onChange={(e) => {
-                const next = [...priorities];
-                next[idx] = e.target.value;
-                setPriorities(next);
-              }}
-              className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
-            />
+      <section className="life-dashboard-priorities">
+        <header><div><h3>Top 3 priorities</h3><p>Mark each one as you finish it.</p></div><strong>{completedCount}/3 complete</strong></header>
+        <div className="life-dashboard-priority-list">
+          {priorities.map((value, index) => (
+            <div className={`life-dashboard-priority${completed[index] ? " is-complete" : ""}`} key={index}>
+              <input aria-label={`Complete priority ${index + 1}`} type="checkbox" checked={completed[index]} onChange={(event) => setCompleted((items) => items.map((item, itemIndex) => itemIndex === index ? event.target.checked : item))} />
+              <input aria-label={`Priority ${index + 1}`} type="text" placeholder={`Priority ${index + 1}`} value={value} onChange={(event) => setPriorities((items) => items.map((item, itemIndex) => itemIndex === index ? event.target.value : item))} />
+            </div>
           ))}
         </div>
-      </div>
+        <div className="life-dashboard-progress" role="progressbar" aria-label="Daily priorities completed" aria-valuemin={0} aria-valuemax={3} aria-valuenow={completedCount}><i style={{ width: `${(completedCount / 3) * 100}%` }} /></div>
+      </section>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Link href="/tools/planner" className="rounded-xl border border-slate-200 bg-white p-4 text-sm font-medium hover:border-indigo-400 dark:border-slate-800 dark:bg-slate-900">
-          Planner Studio →
-        </Link>
-        <Link href="/utilities/pomodoro-timer" className="rounded-xl border border-slate-200 bg-white p-4 text-sm font-medium hover:border-indigo-400 dark:border-slate-800 dark:bg-slate-900">
-          Pomodoro Timer →
-        </Link>
-        <Link href="/utilities/weekly-budget" className="rounded-xl border border-slate-200 bg-white p-4 text-sm font-medium hover:border-indigo-400 dark:border-slate-800 dark:bg-slate-900">
-          Weekly Budget →
-        </Link>
-        <Link href="/utilities/habit-tracker" className="rounded-xl border border-slate-200 bg-white p-4 text-sm font-medium hover:border-indigo-400 dark:border-slate-800 dark:bg-slate-900">
-          Habit Tracker →
-        </Link>
-      </div>
+      <nav className="life-dashboard-links" aria-label="Quick links">
+        <Link href="/tools/planner">Planner Studio <span aria-hidden="true">→</span></Link>
+        <Link href="/utilities/pomodoro-timer">Pomodoro Timer <span aria-hidden="true">→</span></Link>
+        <Link href="/utilities/weekly-budget">Weekly Budget <span aria-hidden="true">→</span></Link>
+        <Link href="/utilities/habit-tracker">Habit Tracker <span aria-hidden="true">→</span></Link>
+      </nav>
     </div>
   );
 }

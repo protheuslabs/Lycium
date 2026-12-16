@@ -1,0 +1,24 @@
+.workload-planner{display:grid;gap:14px;color:var(--lycium-color-text)}
+.workload-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--lycium-color-border);border-radius:11px;background:var(--lycium-color-surface)}
+.workload-summary>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.8rem}
+.workload-summary label{font-size:.78rem;font-weight:650}
+.workload-summary input{width:76px}
+.workload-form{display:grid;grid-template-columns:minmax(150px,1fr) 100px 92px auto;gap:8px}
+.workload-form input,.workload-form select,.workload-summary input,.workload-hours input{min-width:0;min-height:38px;padding:7px 9px;border:1px solid var(--lycium-color-border);border-radius:8px;background:var(--lycium-color-surface);color:var(--lycium-color-text);font:inherit;font-size:.8rem}
+.workload-form button{min-height:38px;padding:7px 14px;border:0;border-radius:8px;background:var(--lycium-color-accent);color:white;font-weight:700;cursor:pointer}
+.workload-form button:disabled{opacity:.5;cursor:not-allowed}
+.workload-planner>.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.workload-day{min-width:0;padding:12px;border:1px solid var(--lycium-color-border);border-radius:11px;background:var(--lycium-color-surface)}
+.workload-day.is-overloaded{border-color:#ef7777;background:color-mix(in srgb,#ef7777 8%,var(--lycium-color-surface))}
+.workload-day>div:first-child{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px}
+.workload-day-bar{height:7px;margin-bottom:10px;overflow:hidden;border-radius:99px;background:var(--lycium-color-surface-raised)}
+.workload-day-bar>div{height:100%;border-radius:inherit;background:var(--lycium-color-accent)}
+.workload-day.is-overloaded .workload-day-bar>div{background:#e45d5d}
+.workload-day ul{display:grid;gap:5px;margin:0;padding:0;list-style:none}
+.workload-day li{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;font-size:.74rem}
+.workload-day li>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.workload-hours input{width:64px;min-height:30px;padding:4px 6px;font-size:.72rem;font-variant-numeric:tabular-nums}
+.workload-day li button{border:0;background:transparent;color:var(--lycium-color-text-muted);font-size:1rem;cursor:pointer}
+.workload-day li button:hover{color:#d84a4a}
+@media(max-width:850px){.workload-planner>.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.workload-form{grid-template-columns:minmax(0,1fr) 88px}.workload-form input:first-child{grid-column:1/-1}.workload-form button{grid-column:1/-1}.workload-planner>.grid{grid-template-columns:1fr}.workload-summary{align-items:flex-start;padding:10px}.workload-summary>div{width:100%}}
