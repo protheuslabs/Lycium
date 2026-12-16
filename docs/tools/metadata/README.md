@@ -163,6 +163,8 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Image Metadata Viewer & Stripper](image-metadata.md) | utility | General | Standard | Metadata-free PNG/JPEG/WebP export and responsive preview; browser review pending |
 | [JSON Studio](json-studio.md) | utility | General | Standard | Local JSON file import and responsive structure inspection; browser review pending |
 | [Markdown Editor](markdown-editor.md) | utility | Study & Teaching | Standard | Selection-aware Markdown toolbar and responsive source/preview; browser review pending |
+| [Job Application Tracker](job-tracker.md) | utility | Business & Finance | Standard | Follow-up dates, stage filters, and CSV export; browser review pending |
+| [Text Expander](text-expander.md) | utility | Study & Teaching | Standard | Collision-safe shortcuts and JSON snippet export; browser review pending |
 | [Decision Matrix](decision-matrix.md) | utility | Study & Teaching | Standard | partial workflow review |
 | [Dice & Probability Simulator](dice-simulator.md) | utility | General | Standard | partial workflow review |
 | [Financial Modeling Studio](financial-modeling.md) | utility | Business & Finance | Expanded | monthly multi-stream cash scenarios with IndexedDB persistence; desktop/mobile browser workflows verified |
