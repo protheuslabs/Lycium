@@ -164,6 +164,7 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Image to PDF](image-to-pdf.md) | utility | General | Standard | reorder and preview image pages |
 | [File Converter](file-converter.md) | utility | General | Standard | explicit conversion and quality controls |
 | [OCR Scanner](ocr-scanner.md) | utility | General | Standard | editable text export and responsive preview |
+| [Batch File Renamer](batch-renamer.md) | utility | General | Standard | scoped refinement |
 | [PDF to Image](pdf-to-image.md) | utility | General | Standard | selectable page ranges and resolution; responsive PNG previews |
 | [QR Code Scanner](qr-scanner.md) | utility | General | Standard | drag/drop intake and individual decoded-result actions; local layout reviewed |
 | [File Checksum Calculator](file-checksum.md) | utility | General | Standard | local JSON/sidecar verification, drag/drop file selection, and responsive hash comparison; desktop/mobile browser checks passed |
