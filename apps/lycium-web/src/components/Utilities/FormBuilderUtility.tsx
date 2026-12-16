@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import "./formBuilderRefinements.css";
 
 interface FormField {
   id: string;
@@ -17,12 +18,13 @@ export function FormBuilderUtility() {
   ]);
   const [label, setLabel] = useState("");
   const [type, setType] = useState<FormField["type"]>("text");
+  const [required, setRequired] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const addField = (e: React.FormEvent) => {
     e.preventDefault();
     if (!label.trim()) return;
-    setFields((prev) => [...prev, { id: crypto.randomUUID(), label: label.trim(), type, required: false }]);
+    setFields((prev) => [...prev, { id: crypto.randomUUID(), label: label.trim(), type, required }]);
     setLabel("");
   };
 
@@ -33,9 +35,10 @@ export function FormBuilderUtility() {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+    <div className="form-builder">
+      <div className="form-builder-titlebar">
         <input
+          aria-label="Form title"
           type="text"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
@@ -46,7 +49,7 @@ export function FormBuilderUtility() {
         </button>
       </div>
 
-      <form onSubmit={addField} className="flex flex-wrap gap-2">
+      <form onSubmit={addField} className="form-builder-add">
         <input type="text" placeholder="Field label..." value={label} onChange={(e) => setLabel(e.target.value)} className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" />
         <select value={type} onChange={(e) => setType(e.target.value as FormField["type"])} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900">
           <option value="text">Text</option>
@@ -55,21 +58,22 @@ export function FormBuilderUtility() {
           <option value="textarea">Textarea</option>
           <option value="checkbox">Checkbox</option>
         </select>
+        <label className="form-builder-required"><input type="checkbox" checked={required} onChange={(event) => setRequired(event.target.checked)} /> Required</label>
         <button type="submit" className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">Add Field</button>
       </form>
 
-      <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+      <div className="form-builder-preview">
         <h3 className="text-sm font-semibold">{title} (Preview)</h3>
         {fields.map((f) => (
-          <div key={f.id} className="flex items-center justify-between gap-3">
-            <div className="flex-1">
-              <label className="mb-1 block text-xs text-slate-500">{f.label}</label>
+          <div key={f.id} className="form-builder-field">
+            <div>
+              <label className="mb-1 block text-xs text-slate-500">{f.label}{f.required && <span aria-label="required"> *</span>}</label>
               {f.type === "textarea" ? (
-                <textarea rows={2} className="w-full rounded border border-slate-300 bg-slate-50 p-2 text-sm dark:border-slate-700 dark:bg-slate-800" />
+                <textarea required={f.required} rows={2} className="w-full rounded border border-slate-300 bg-slate-50 p-2 text-sm dark:border-slate-700 dark:bg-slate-800" />
               ) : f.type === "checkbox" ? (
-                <input type="checkbox" />
+                <input type="checkbox" required={f.required} />
               ) : (
-                <input type={f.type} className="w-full rounded border border-slate-300 bg-slate-50 px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-800" />
+                <input required={f.required} type={f.type} className="w-full rounded border border-slate-300 bg-slate-50 px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-800" />
               )}
             </div>
             <button type="button" onClick={() => setFields((prev) => prev.filter((x) => x.id !== f.id))} className="text-xs text-slate-400 hover:text-rose-500">×</button>

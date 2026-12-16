@@ -155,6 +155,8 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [Idea Incubator](idea-incubator.md) | utility | Study & Teaching | Standard | Stage filters and counts with impact/effort ranking; browser review pending |
 | [API Studio](api-studio.md) | utility | General | Standard | Cancellable HTTP requests, response headers, and copyable body; browser review pending |
 | [JSON Schema Validator](json-schema.md) | utility | General | Standard | JSON formatting controls and responsive schema/data editors; browser review pending |
+| [Form Builder](form-builder.md) | utility | General | Standard | Required-field configuration and responsive live form preview; browser review pending |
+| [Subtitle Editor](subtitle-editor.md) | utility | General | Standard | Validated chronological SRT cue editing and responsive layout; browser review pending |
 | [Decision Matrix](decision-matrix.md) | utility | Study & Teaching | Standard | partial workflow review |
 | [Dice & Probability Simulator](dice-simulator.md) | utility | General | Standard | partial workflow review |
 | [Financial Modeling Studio](financial-modeling.md) | utility | Business & Finance | Expanded | monthly multi-stream cash scenarios with IndexedDB persistence; desktop/mobile browser workflows verified |
