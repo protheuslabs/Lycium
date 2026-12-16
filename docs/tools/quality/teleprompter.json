@@ -16,7 +16,7 @@
       "evidence": ["apps/lycium-web/e2e/teleprompter-refinement.spec.ts", "docs/tools/metadata/teleprompter.md#2026-12-16-scoped-refinement"],
       "createdAt": "2026-12-16",
       "updatedAt": "2026-12-16",
-      "resolvedInCommit": null
+      "resolvedInCommit": "0e162769"
     }
   ],
   "history": []
