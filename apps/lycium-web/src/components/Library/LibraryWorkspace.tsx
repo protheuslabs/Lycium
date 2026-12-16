@@ -117,14 +117,15 @@ export default function LibraryWorkspace({ embedConfig, onProgress, onComplete }
 
   useEffect(() => {
     if (!readerOpen || !publication || !edition) return;
-    const key = `lycium-library-reader:v1:${publication.id}:${edition.id}`;
+    const compactViewport = window.matchMedia("(max-width: 640px)").matches;
+    const key = `lycium-library-reader:v1:${publication.id}:${edition.id}:${compactViewport ? "compact" : "wide"}`;
     try {
       const saved = localStorage.getItem(key);
       const preferences = saved ? JSON.parse(saved) as { contentsOpen?: unknown } : null;
       if (typeof preferences?.contentsOpen === "boolean") setContentsOpen(preferences.contentsOpen);
-      else if (window.matchMedia("(max-width: 640px)").matches) setContentsOpen(false);
+      else if (compactViewport) setContentsOpen(false);
     } catch {
-      if (window.matchMedia("(max-width: 640px)").matches) setContentsOpen(false);
+      if (compactViewport) setContentsOpen(false);
     }
     sidebarPreferenceLoadedKey.current = key;
     setSidebarPreferenceKey(key);

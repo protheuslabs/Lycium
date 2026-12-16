@@ -2,10 +2,10 @@
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { ArrowLeft, BookOpen, Check, FolderPlus, Trash2 } from "lucide-react";
-import type { LibraryPublication } from "@lycium/contracts";
+import type { LibraryEdition, LibraryPublication } from "@lycium/contracts";
 import TopBar from "../TopBar/TopBar";
 import LibrarySectionNavigation from "./LibrarySectionNavigation";
-import { libraryRepository } from "./libraryRepository";
+import { libraryAssetUrl, libraryRepository } from "./libraryRepository";
 import {
   createLibraryCollection,
   deleteLibraryCollection,
@@ -18,8 +18,16 @@ import "./libraryCollections.css";
 
 const basePath = (process.env.NEXT_PUBLIC_LYCIUM_BASE_PATH ?? "/Lycium").replace(/\/$/, "");
 
+function coverUrl(publication: LibraryPublication, editions: LibraryEdition[] = []) {
+  const cover = publication.coverAssetId
+    ? editions.flatMap((edition) => edition.assets).find((asset) => asset.id === publication.coverAssetId)
+    : undefined;
+  return cover ? libraryAssetUrl(cover.path) : "";
+}
+
 export default function LibraryCollectionsPage() {
   const [publications, setPublications] = useState<LibraryPublication[]>([]);
+  const [editionsByPublication, setEditionsByPublication] = useState<Record<string, LibraryEdition[]>>({});
   const [collections, setCollections] = useState<LibraryCollection[]>([]);
   const [selectedCollectionId, setSelectedCollectionId] = useState("");
   const [pendingPublicationId, setPendingPublicationId] = useState("");
@@ -34,7 +42,11 @@ export default function LibraryCollectionsPage() {
     setCollections(loadLibraryCollections());
     setPendingPublicationId(new URLSearchParams(window.location.search).get("publication") ?? "");
     libraryRepository.listPublications()
-      .then(setPublications)
+      .then(async (records) => {
+        const editions = await libraryRepository.listEditionsForPublications(records.map((publication) => publication.id));
+        setPublications(records);
+        setEditionsByPublication(editions);
+      })
       .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : "The Library catalog could not be loaded."));
   }, []);
 
@@ -54,7 +66,11 @@ export default function LibraryCollectionsPage() {
   const pendingPublication = publicationById.get(pendingPublicationId);
   const filteredPublications = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
-    return publications.filter((publication) => !query || [publication.title, ...publication.authors, publication.publisher, ...publication.subjects].join(" ").toLocaleLowerCase().includes(query));
+    return publications.filter((publication) => !query || [
+      publication.title, publication.subtitle, publication.description, publication.publisher, publication.isbn,
+      ...(publication.externalIdentifiers ?? []).map((identifier) => identifier.value),
+      ...(publication.authors ?? []), ...(publication.subjects ?? []), ...(publication.tags ?? []),
+    ].filter(Boolean).join(" ").toLocaleLowerCase().includes(query));
   }, [publications, search]);
 
   const handleCreate = (event: FormEvent<HTMLFormElement>) => {
@@ -143,7 +159,8 @@ export default function LibraryCollectionsPage() {
               {selectedCollection.publicationIds.length ? <ul className="library-collection-books">{selectedCollection.publicationIds.map((id) => {
                 const publication = publicationById.get(id);
                 if (!publication) return null;
-                return <li key={id}><a href={`${basePath}/library/publication?publication=${encodeURIComponent(id)}`}><BookOpen size={17} /><span><strong>{publication.title}</strong><small>{publication.authors.join(", ")}</small></span></a><button type="button" onClick={() => handleMembership(id, false)} aria-label={`Remove ${publication.title} from ${selectedCollection.name}`}><Trash2 size={15} /></button></li>;
+                const cover = coverUrl(publication, editionsByPublication[id]);
+                return <li key={id}><a href={`${basePath}/library/publication?publication=${encodeURIComponent(id)}`}>{cover ? <img src={cover} alt="" loading="lazy" /> : <BookOpen size={17} />}<span><strong>{publication.title}</strong><small>{publication.authors.join(", ")}</small></span></a><button type="button" onClick={() => handleMembership(id, false)} aria-label={`Remove ${publication.title} from ${selectedCollection.name}`}><Trash2 size={15} /></button></li>;
               })}</ul> : <div className="library-collection-empty"><BookOpen size={24} /><p>This collection is empty.</p><span>Choose a publication below to add it.</span></div>}
             </> : <div className="library-collection-empty"><FolderPlus size={25} /><p>Your reading lists start here.</p><span>Create a collection above, then add publications to it.</span></div>}
           </section>

@@ -1,10 +1,12 @@
 import type { LibraryCitation, LibraryContentNode, LibraryEdition, LibraryLicense, LibraryPassage, LibraryPublication } from "@lycium/contracts";
 import type { LibraryRepository, LibrarySearchFilters, LibrarySearchHit } from "@lycium/data-access";
+import { loadLibraryCatalogManifest } from "./libraryCatalogManifest";
 
 type Row = Record<string, unknown>;
 type Fetcher = typeof fetch;
 const REST_PAGE_SIZE = 500;
 const FILTER_BATCH_SIZE = 100;
+const REQUEST_TIMEOUT_MS = 8_000;
 
 export type SupabaseLibraryConfig = {
   url: string;
@@ -116,10 +118,12 @@ function mapPassage(row: Row): LibraryPassage {
 export function createSupabaseLibraryRepository(config: SupabaseLibraryConfig): LibraryRepository {
   const root = config.url.replace(/\/$/, "");
   const fetcher = config.fetcher ?? fetch;
+  let localCatalogPromise: ReturnType<typeof loadLibraryCatalogManifest> | undefined;
+  const loadLocalCatalog = () => localCatalogPromise ??= loadLibraryCatalogManifest();
   if (!/^https?:\/\//i.test(root) || !config.publishableKey.trim()) throw new Error("Supabase Library mode requires a valid project URL and publishable key.");
 
   async function request<T>(path: string, init?: RequestInit): Promise<T> {
-    const response = await fetcher(`${root}/rest/v1/${path}`, {
+    const response = await fetchWithTimeout(`${root}/rest/v1/${path}`, {
       ...init,
       headers: { apikey: config.publishableKey, Authorization: `Bearer ${config.publishableKey}`, Accept: "application/json", ...(init?.body ? { "Content-Type": "application/json" } : {}), ...init?.headers },
     });
@@ -130,11 +134,24 @@ export function createSupabaseLibraryRepository(config: SupabaseLibraryConfig): 
     return response.json() as Promise<T>;
   }
 
+  async function fetchWithTimeout(url: string, init: RequestInit): Promise<Response> {
+    const timeoutController = new AbortController();
+    const timeoutId = setTimeout(() => timeoutController.abort(), REQUEST_TIMEOUT_MS);
+    const signal = init.signal
+      ? AbortSignal.any([init.signal, timeoutController.signal])
+      : timeoutController.signal;
+    try {
+      return await fetcher(url, { ...init, signal });
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+
   async function get(table: string, query: Record<string, string>): Promise<Row[]> {
     const rows: Row[] = [];
     let start = 0;
     while (true) {
-      const response = await fetcher(`${root}/rest/v1/${table}?${new URLSearchParams(query)}`, {
+      const response = await fetchWithTimeout(`${root}/rest/v1/${table}?${new URLSearchParams(query)}`, {
         headers: {
           apikey: config.publishableKey,
           Authorization: `Bearer ${config.publishableKey}`,
@@ -177,29 +194,44 @@ export function createSupabaseLibraryRepository(config: SupabaseLibraryConfig): 
   const getAssets = (editionIds: string[]) => getByIds("library_assets", { select: assetColumns, access_level: "eq.public", order: "edition_id.asc,id.asc" }, "edition_id", editionIds);
   const listEditionRecordsForPublications = async (publicationIds: string[]) => {
     if (!publicationIds.length) return {};
-    const editionPages = await Promise.all(chunks(publicationIds, FILTER_BATCH_SIZE).map(batch => getEditions({ publication_id: `in.(${batch.join(",")})` })));
-    const editionRows = editionPages.flat();
-    const ids = editionRows.map(row => string(row, "id"));
-    const [nodeRows, assetRows] = await Promise.all([getNodes(ids, false), getAssets(ids)]);
-    return Object.fromEntries(publicationIds.map(publicationId => [publicationId, editionRows.filter(row => row.publication_id === publicationId).map(row => mapEdition(row, nodeRows.filter(node => node.edition_id === row.id), assetRows.filter(asset => asset.edition_id === row.id)))]));
+    try {
+      const editionPages = await Promise.all(chunks(publicationIds, FILTER_BATCH_SIZE).map(batch => getEditions({ publication_id: `in.(${batch.join(",")})` })));
+      const editionRows = editionPages.flat();
+      const ids = editionRows.map(row => string(row, "id"));
+      const [nodeRows, assetRows] = await Promise.all([getNodes(ids, false), getAssets(ids)]);
+      return Object.fromEntries(publicationIds.map(publicationId => [publicationId, editionRows.filter(row => row.publication_id === publicationId).map(row => mapEdition(row, nodeRows.filter(node => node.edition_id === row.id), assetRows.filter(asset => asset.edition_id === row.id)))]));
+    } catch {
+      const catalog = await loadLocalCatalog();
+      return Object.fromEntries(publicationIds.map(publicationId => [publicationId, catalog.editionsByPublication[publicationId] ?? []]));
+    }
   };
   const listEditionRecords = async (publicationId: string) => (await listEditionRecordsForPublications([publicationId]))[publicationId] ?? [];
 
   return {
     async listPublications(filters = {}) {
-      const rows = await get("library_publications", { select: publicationColumns, status: "eq.published", order: "title.asc,id.asc" });
-      const ids = rows.map(row => string(row, "id"));
-      const editionPages = await Promise.all(chunks(ids, FILTER_BATCH_SIZE).map(batch => get("library_editions", { select: "id,publication_id,is_current,status", publication_id: `in.(${batch.join(",")})`, status: "eq.published", order: "is_current.desc,id.asc" })));
-      const editions = editionPages.flat();
-      return rows.filter(row => !filters.subject || strings(row, "subjects").some(subject => subject.toLowerCase() === filters.subject!.toLowerCase()))
-        .map(row => mapPublication(row, editions.filter(edition => edition.publication_id === row.id).map(edition => string(edition, "id"))));
+      try {
+        const rows = await get("library_publications", { select: publicationColumns, status: "eq.published", order: "title.asc,id.asc" });
+        const ids = rows.map(row => string(row, "id"));
+        const editionPages = await Promise.all(chunks(ids, FILTER_BATCH_SIZE).map(batch => get("library_editions", { select: "id,publication_id,is_current,status", publication_id: `in.(${batch.join(",")})`, status: "eq.published", order: "is_current.desc,id.asc" })));
+        const editions = editionPages.flat();
+        return rows.filter(row => !filters.subject || strings(row, "subjects").some(subject => subject.toLowerCase() === filters.subject!.toLowerCase()))
+          .map(row => mapPublication(row, editions.filter(edition => edition.publication_id === row.id).map(edition => string(edition, "id"))));
+      } catch {
+        const catalog = await loadLocalCatalog();
+        return catalog.publications.filter(publication => !filters.subject || publication.subjects.some(subject => subject.toLowerCase() === filters.subject!.toLowerCase()));
+      }
     },
     async getPublication(publicationId) {
-      const [rows, editions] = await Promise.all([
-        get("library_publications", { select: publicationColumns, id: `eq.${publicationId}`, status: "eq.published", limit: "1" }),
-        get("library_editions", { select: "id,publication_id", publication_id: `eq.${publicationId}`, status: "eq.published", order: "is_current.desc,id.asc" }),
-      ]);
-      return rows[0] ? mapPublication(rows[0], editions.map(row => string(row, "id"))) : null;
+      try {
+        const [rows, editions] = await Promise.all([
+          get("library_publications", { select: publicationColumns, id: `eq.${publicationId}`, status: "eq.published", limit: "1" }),
+          get("library_editions", { select: "id,publication_id", publication_id: `eq.${publicationId}`, status: "eq.published", order: "is_current.desc,id.asc" }),
+        ]);
+        return rows[0] ? mapPublication(rows[0], editions.map(row => string(row, "id"))) : null;
+      } catch {
+        const catalog = await loadLocalCatalog();
+        return catalog.publications.find(publication => publication.id === publicationId) ?? null;
+      }
     },
     listEditions: listEditionRecords,
     listEditionsForPublications: listEditionRecordsForPublications,

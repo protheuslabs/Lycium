@@ -10,6 +10,14 @@
   color: #25313b;
 }
 
+.library-book-cover.is-fallback {
+  gap: 1rem;
+  padding: clamp(1rem, 2vw, 1.4rem);
+  background-image:
+    linear-gradient(180deg, rgb(255 255 255 / 52%), transparent 34%),
+    linear-gradient(145deg, #f5f2eb, #e8e3d8 72%, #dcd6ca);
+}
+
 .library-book-cover.is-fallback::before {
   border-right-color: #d1ccc2;
   background: linear-gradient(90deg, rgb(20 30 38 / 10%), rgb(255 255 255 / 55%) 45%, rgb(20 30 38 / 4%));
@@ -39,4 +47,30 @@
 
 .library-cover-rings {
   display: none;
+}
+
+:is(html[data-theme="dark"], body[data-theme="dark"], body.dark, body.dark-mode) .library-book-cover.is-fallback,
+:is(html[data-theme="dark"], body[data-theme="dark"], body.dark, body.dark-mode) .library-book-cover.tone-chemistry,
+:is(html[data-theme="dark"], body[data-theme="dark"], body.dark, body.dark-mode) .library-book-cover.tone-education,
+:is(html[data-theme="dark"], body[data-theme="dark"], body.dark, body.dark-mode) .library-book-cover.tone-library-science,
+:is(html[data-theme="dark"], body[data-theme="dark"], body.dark, body.dark-mode) .library-book-cover.tone-mathematics,
+:is(html[data-theme="dark"], body[data-theme="dark"], body.dark, body.dark-mode) .library-book-cover.tone-reference,
+:is(html[data-theme="dark"], body[data-theme="dark"], body.dark, body.dark-mode) .library-discover-cover.is-typographic {
+    border-color: #4a4d51;
+    color: #f3f1eb;
+    background-color: #292c30;
+    background-image:
+      linear-gradient(180deg, rgb(255 255 255 / 7%), transparent 38%),
+      linear-gradient(145deg, #32363b, #25292d 72%, #1e2226);
+  }
+
+:is(html[data-theme="dark"], body[data-theme="dark"], body.dark, body.dark-mode) .library-cover-subject,
+:is(html[data-theme="dark"], body[data-theme="dark"], body.dark, body.dark-mode) .library-book-cover.is-fallback > small,
+:is(html[data-theme="dark"], body[data-theme="dark"], body.dark, body.dark-mode) .library-discover-cover.is-typographic > small,
+:is(html[data-theme="dark"], body[data-theme="dark"], body.dark, body.dark-mode) .library-discover-cover.is-typographic > span,
+:is(html[data-theme="dark"], body[data-theme="dark"], body.dark, body.dark-mode) .library-book-cover.is-fallback .library-cover-title,
+:is(html[data-theme="dark"], body[data-theme="dark"], body.dark, body.dark-mode) .library-discover-cover.is-typographic > strong,
+:is(html[data-theme="dark"], body[data-theme="dark"], body.dark-mode) .library-book-cover.is-fallback > strong,
+:is(html[data-theme="dark"], body[data-theme="dark"], body.dark-mode) .library-book-cover.is-fallback .library-cover-subject {
+    color: #e4e1d9;
 }

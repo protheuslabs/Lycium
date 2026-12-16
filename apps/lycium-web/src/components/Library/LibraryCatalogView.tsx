@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, Bookmark, BookOpen, ExternalLink, Heart, Info, LayoutGrid, List, Search, Trash2 } from "lucide-react";
+import { ArrowRight, Bookmark, BookOpen, ChevronDown, ExternalLink, Heart, Info, LayoutGrid, List, Search, Trash2 } from "lucide-react";
 import type { LibraryContentNode, LibraryEdition, LibraryPublication } from "@lycium/contracts";
 import type { LibrarySearchHit } from "@lycium/data-access";
 import { libraryAssetUrl } from "./libraryRepository";
@@ -10,6 +10,8 @@ import { SearchSnippet } from "./LibraryWorkspaceContent";
 import type { SavedLibraryPosition } from "./libraryReadingProgress";
 import { listEditionBookmarks, type LibraryBookmark } from "./libraryBookmarks";
 import { LibraryBookInfoModal } from "./LibraryBookInfoModal";
+import { LibrarySearchCoverFallback } from "./LibrarySearchCoverFallback";
+import styles from "./LibraryCatalogView.module.css";
 
 export type CatalogReadingHistoryItem = {
   publication: LibraryPublication;
@@ -21,6 +23,10 @@ export type CatalogReadingHistoryItem = {
 type CatalogTab = "discover" | "my-library" | "bookmarks";
 type CatalogViewMode = "grid" | "list";
 type CatalogSort = "title" | "author" | "published" | "recent";
+type CatalogFacetKey = "publicationType" | "academicLevel" | "language" | "publisher" | "author" | "license" | "format" | "year" | "availability";
+type CatalogFacets = Record<CatalogFacetKey, string>;
+const emptyFacets: CatalogFacets = { publicationType: "", academicLevel: "", language: "", publisher: "", author: "", license: "", format: "", year: "", availability: "" };
+const facetLabels: Record<CatalogFacetKey, string> = { publicationType: "Publication type", academicLevel: "Academic level", language: "Language", publisher: "Publisher", author: "Author or editor", license: "License", format: "Format", year: "Publication year", availability: "Reading availability" };
 
 const allNodes = (nodes: LibraryContentNode[]): LibraryContentNode[] =>
   nodes.flatMap((node) => [node, ...allNodes(node.children ?? [])]);
@@ -78,8 +84,22 @@ export function LibraryCatalogView({
     if (requestedTab === "my-library" || requestedTab === "bookmarks") setActiveTab(requestedTab);
   }, []);
   const [viewMode, setViewMode] = useState<CatalogViewMode>("grid");
+  const [viewPreferenceLoaded, setViewPreferenceLoaded] = useState(false);
   const [sortBy, setSortBy] = useState<CatalogSort>("title");
+  const [facets, setFacets] = useState<CatalogFacets>(emptyFacets);
   const [infoPublication, setInfoPublication] = useState<LibraryPublication | null>(null);
+
+  useEffect(() => {
+    try {
+      const savedView = localStorage.getItem("lycium-library-catalog-view:v1");
+      if (savedView === "grid" || savedView === "list") setViewMode(savedView);
+    } catch { /* Catalog view preference is optional. */ }
+    setViewPreferenceLoaded(true);
+  }, []);
+  useEffect(() => {
+    if (!viewPreferenceLoaded) return;
+    try { localStorage.setItem("lycium-library-catalog-view:v1", viewMode); } catch { /* Catalog view preference is optional. */ }
+  }, [viewMode, viewPreferenceLoaded]);
 
   const normalizedQuery = query.trim().toLowerCase();
   const subjects = ["All subjects", ...new Set(publications.flatMap((item) => item.subjects))];
@@ -96,6 +116,31 @@ export function LibraryCatalogView({
       .map(([group, options]) => [group, options.sort((left, right) => left.label.localeCompare(right.label))] as const);
   }, [publications]);
   const searchPublicationIds = new Set(searchHits.map((hit) => hit.publication.id));
+  const facetOptions = useMemo(() => {
+    const values: Record<CatalogFacetKey, Set<string>> = { publicationType: new Set(), academicLevel: new Set(), language: new Set(), publisher: new Set(), author: new Set(), license: new Set(), format: new Set(), year: new Set(), availability: new Set() };
+    for (const publication of publications) {
+      if (publication.publicationType) values.publicationType.add(publication.publicationType);
+      if (publication.academicLevel) values.academicLevel.add(publication.academicLevel);
+      if (publication.language) values.language.add(publication.language);
+      if (publication.publisher) values.publisher.add(publication.publisher);
+      publication.authors.forEach((author) => { if (author) values.author.add(author); });
+      publication.editors?.forEach((editor) => { if (editor) values.author.add(editor); });
+      if (publication.license.name) values.license.add(publication.license.name);
+      const editions = catalogEditions[publication.id] ?? [];
+      const canRead = editions.some((edition) => hasNormalizedContent(edition) || Boolean(resolveEditionDocumentSource(edition) && resolveEditionDocumentSource(edition)?.kind !== "federated"));
+      const canReadAtSource = editions.some((edition) => resolveEditionDocumentSource(edition)?.kind === "federated");
+      values.availability.add(canRead ? "Read in Lycium" : canReadAtSource ? "Read at source" : "Details only");
+      for (const edition of editions) {
+        const year = edition.publishedAt?.slice(0, 4);
+        if (year && /^\d{4}$/.test(year)) values.year.add(year);
+        if (edition.externalSource?.format) values.format.add(edition.externalSource.format.toUpperCase());
+        if (edition.originalDocumentPath || edition.assets.some((asset) => asset.mediaType === "application/pdf")) values.format.add("PDF");
+        if (edition.assets.some((asset) => asset.mediaType === "application/epub+zip")) values.format.add("EPUB");
+      }
+    }
+    return Object.fromEntries(Object.entries(values).map(([key, set]) => [key, [...set].sort((a, b) => a.localeCompare(b))])) as Record<CatalogFacetKey, string[]>;
+  }, [catalogEditions, publications]);
+  const activeFacetCount = Object.values(facets).filter(Boolean).length + (selectedSubject === "All subjects" ? 0 : 1);
 
   const recentOrder = useMemo(() => {
     const map = new Map<string, number>();
@@ -110,10 +155,29 @@ export function LibraryCatalogView({
         return false;
       }
       const subjectMatch = selectedSubject === "All subjects" || item.subjects.includes(selectedSubject);
-      const metadataMatch = `${item.title} ${item.subtitle ?? ""} ${item.authors.join(" ")} ${item.publisher} ${item.subjects.join(" ")} ${(item.tags ?? []).join(" ")}`
+      const editions = catalogEditions[item.id] ?? [];
+      const canRead = editions.some((edition) => hasNormalizedContent(edition) || Boolean(resolveEditionDocumentSource(edition) && resolveEditionDocumentSource(edition)?.kind !== "federated"));
+      const canReadAtSource = editions.some((edition) => resolveEditionDocumentSource(edition)?.kind === "federated");
+      const formatValues = new Set(editions.flatMap((edition) => [
+        ...(edition.externalSource?.format ? [edition.externalSource.format.toUpperCase()] : []),
+        ...(edition.originalDocumentPath || edition.assets.some((asset) => asset.mediaType === "application/pdf") ? ["PDF"] : []),
+        ...(edition.assets.some((asset) => asset.mediaType === "application/epub+zip") ? ["EPUB"] : []),
+      ]));
+      const yearValues = editions.map((edition) => edition.publishedAt?.slice(0, 4) ?? "");
+      const availability = canRead ? "Read in Lycium" : canReadAtSource ? "Read at source" : "Details only";
+      const matchesFacets = (!facets.publicationType || item.publicationType === facets.publicationType)
+        && (!facets.academicLevel || item.academicLevel === facets.academicLevel)
+        && (!facets.language || item.language === facets.language)
+        && (!facets.publisher || item.publisher === facets.publisher)
+        && (!facets.author || item.authors.includes(facets.author) || item.editors?.includes(facets.author))
+        && (!facets.license || item.license.name === facets.license)
+        && (!facets.format || formatValues.has(facets.format))
+        && (!facets.year || yearValues.includes(facets.year))
+        && (!facets.availability || availability === facets.availability);
+      const metadataMatch = `${item.title} ${item.subtitle ?? ""} ${item.authors.join(" ")} ${(item.editors ?? []).join(" ")} ${item.publisher} ${item.subjects.join(" ")} ${(item.tags ?? []).join(" ")} ${item.isbn ?? ""} ${(item.externalIdentifiers ?? []).map((identifier) => identifier.value).join(" ")}`
         .toLowerCase()
         .includes(normalizedQuery);
-      return subjectMatch && (!normalizedQuery || metadataMatch || searchPublicationIds.has(item.id));
+      return subjectMatch && matchesFacets && (!normalizedQuery || metadataMatch || searchPublicationIds.has(item.id));
     });
 
     return [...base].sort((a, b) => {
@@ -130,7 +194,9 @@ export function LibraryCatalogView({
       }
       return a.title.localeCompare(b.title);
     });
-  }, [activeTab, catalogEditions, favoriteIds, normalizedQuery, publications, recentOrder, searchPublicationIds, selectedSubject, sortBy]);
+  }, [activeTab, catalogEditions, favoriteIds, facets, normalizedQuery, publications, recentOrder, searchPublicationIds, selectedSubject, sortBy]);
+  const hasVisibleSearchResults = (searchResultMode !== "passages" && filteredPublications.length > 0)
+    || (searchResultMode !== "publications" && searchHits.length > 0);
 
   const allBookmarks = useMemo(() => {
     if (activeTab !== "bookmarks") return [];
@@ -142,7 +208,7 @@ export function LibraryCatalogView({
   }, [activeTab, catalogEditions, publications]);
 
   return (
-    <main id="main-content" className="library-catalog">
+    <main id="main-content" className={`library-catalog ${styles.catalog}`} data-view-mode={viewMode}>
       <div className="library-catalog-inner">
         <header className="library-catalog-heading">
           <div>
@@ -188,6 +254,13 @@ export function LibraryCatalogView({
               </select>
             </label>
             <div className="library-view-controls">
+              {Object.entries(facetOptions).some(([, options]) => options.length > 1) && <details className="library-extra-filters">
+                <summary><span>Filters{activeFacetCount ? ` (${activeFacetCount})` : ""}</span><ChevronDown size={14} /></summary>
+                <div className="library-extra-filters-panel">
+                  {(Object.keys(facetLabels) as CatalogFacetKey[]).filter((key) => facetOptions[key].length > 1).map((key) => <label key={key}>{facetLabels[key]}<select value={facets[key]} onChange={(event) => setFacets((current) => ({ ...current, [key]: event.target.value }))}><option value="">Any</option>{facetOptions[key].map((value) => <option key={value} value={value}>{value}</option>)}</select></label>)}
+                  {(activeFacetCount > 0 || selectedSubject !== "All subjects") && <button type="button" onClick={() => { setFacets(emptyFacets); onSelectSubject("All subjects"); }}>Clear filters</button>}
+                </div>
+              </details>}
               <label className="library-sort-select">
                 <span className="sr-only">Sort books</span>
                 <select aria-label="Sort books" value={sortBy} onChange={(e) => setSortBy(e.target.value as CatalogSort)}>
@@ -218,6 +291,7 @@ export function LibraryCatalogView({
             <div className="library-reading-progress-grid">
               {readingHistory.map(({ publication: book, edition: bookEdition, position, progress }) => {
                 const authorLine = book.authors.length > 2 ? `${book.authors.slice(0, 2).join(", ")} et al.` : book.authors.join(", ");
+                const cover = book.coverAssetId ? bookEdition.assets.find((asset) => asset.id === book.coverAssetId) : undefined;
                 const lastRead = position.updatedAt
                   ? `Last read ${new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(position.updatedAt))}`
                   : "Saved reading position";
@@ -225,7 +299,7 @@ export function LibraryCatalogView({
                   <article className="library-reading-progress-card" key={`${book.id}:${bookEdition.id}`}>
                     <div className="library-reading-progress-top">
                       <button type="button" className="library-reading-progress-open" aria-label={`Continue reading ${book.title}`} onClick={() => onOpenPublication(book, bookEdition)}>
-                        <BookOpen size={18} />
+                        {cover ? <img className="library-reading-cover" src={libraryAssetUrl(cover.path)} alt="" loading="lazy" /> : <BookOpen size={18} />}
                         <span><strong>{book.title}</strong><small>{authorLine || book.subjects[0] || "Open textbook"}</small></span>
                         <ArrowRight size={16} />
                       </button>
@@ -274,24 +348,16 @@ export function LibraryCatalogView({
             )}
             {!searching && !searchError && searchResultMode !== "passages" && filteredPublications.length > 0 && (
               <div className="library-search-publication-results">
-                {filteredPublications.map((book) => (
-                  <button
-                    key={book.id}
-                    onClick={() => {
-                      const bookEdition = catalogEditions[book.id]?.[0];
-                      const start = bookEdition && (allNodes(bookEdition.content).find((node) => node.kind === "chapter") ?? bookEdition.content[0]);
-                      if (bookEdition && start) onOpenPublication(book, bookEdition, start);
-                      onQueryChange("");
-                    }}
-                  >
-                    <BookOpen size={17} />
-                    <span>
-                      <strong>{book.title}</strong>
-                      <small>{book.publisher} · {book.subjects.join(", ")}</small>
-                    </span>
+                {filteredPublications.map((book) => {
+                  const edition = catalogEditions[book.id]?.[0];
+                  const cover = edition && book.coverAssetId ? edition.assets.find((asset) => asset.id === book.coverAssetId) : undefined;
+                  const authorLine = book.authors.length > 2 ? `${book.authors.slice(0, 2).join(", ")} et al.` : book.authors.join(", ");
+                  return <button key={book.id} onClick={() => { const start = edition && (allNodes(edition.content).find((node) => node.kind === "chapter") ?? edition.content[0]); if (edition && start) onOpenPublication(book, edition, start); onQueryChange(""); }}>
+                    {cover ? <img src={libraryAssetUrl(cover.path)} alt="" loading="lazy" /> : <LibrarySearchCoverFallback title={book.title} author={authorLine} subject={book.subjects[0] ?? book.publicationType ?? "Open textbook"} />}
+                    <span><strong>{book.title}</strong><small>{authorLine || "Author not listed"} · {book.publisher}</small><small>{book.subjects.join(", ")}{edition?.version ? ` · ${edition.version}` : ""}</small></span>
                     <ArrowRight size={15} />
-                  </button>
-                ))}
+                  </button>;
+                })}
               </div>
             )}
             {!searching &&
@@ -326,7 +392,7 @@ export function LibraryCatalogView({
                   )}
                 </div>
               ))}
-            {!searching && !searchError && !searchHits.length && !filteredPublications.length && (
+            {!searching && !searchError && !hasVisibleSearchResults && (
               <p className="library-search-no-results">No publication or passage matches. Try another term or subject.</p>
             )}
             {searchHasMore && searchResultMode !== "publications" && (
@@ -334,6 +400,7 @@ export function LibraryCatalogView({
                 {searching ? "Loading…" : "Show more passage results"}
               </button>
             )}
+            {searchResultMode !== "publications" && searchHits.length > 0 && <p className="library-search-scope">Full-text results cover indexed passages, not every publication in the catalog.</p>}
           </section>
         )}
 
@@ -371,7 +438,7 @@ export function LibraryCatalogView({
               </div>
             )}
           </section>
-        ) : (
+        ) : !normalizedQuery ? (
           <section aria-labelledby="library-results-heading">
             <div className="library-section-heading">
               <h2 id="library-results-heading">
@@ -483,7 +550,7 @@ export function LibraryCatalogView({
               </div>
             )}
           </section>
-        )}
+        ) : null}
 
         <footer className="library-catalog-footer">
           <span>Reading availability varies by edition. Check each title for its source, formats, and license.</span>

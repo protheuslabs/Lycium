@@ -8,6 +8,7 @@ import LibrarySectionNavigation from "./LibrarySectionNavigation";
 import { libraryAssetUrl, libraryRepository } from "./libraryRepository";
 import { loadFavoritePublicationIds, toggleFavoritePublication } from "./libraryPersonalStore";
 import { hasNormalizedContent, resolveEditionDocumentSource } from "./documentSourceResolver";
+import { getLibraryEditionOptionLabel, uniqueLibraryEditionOptions } from "./libraryEditionOptions";
 import "./libraryPublicationDetail.css";
 
 const basePath = (process.env.NEXT_PUBLIC_LYCIUM_BASE_PATH ?? "/Lycium").replace(/\/$/, "");
@@ -67,6 +68,7 @@ export default function LibraryPublicationDetailPage() {
   const coverAsset = publication?.coverAssetId ? edition?.assets.find((asset) => asset.id === publication.coverAssetId) : undefined;
   const coverUrl = coverAsset ? libraryAssetUrl(coverAsset.path) : "";
   const contents = useMemo(() => flattenNodes(edition?.content ?? []), [edition]);
+  const editionOptions = useMemo(() => uniqueLibraryEditionOptions(editions), [editions]);
   const pageCount = edition?.importReport.sourcePageCount;
   const formats = [
     ...(normalizedAvailable ? ["Digital text"] : []),
@@ -191,7 +193,7 @@ export default function LibraryPublicationDetailPage() {
               </section>
 
               <section className="library-publication-section library-publication-editions">
-                <div className="library-publication-section-heading"><h2>Available editions</h2>{editions.length > 1 && <label>Edition <select value={edition?.id ?? ""} onChange={(event) => setEditionId(event.target.value)}>{editions.map((item) => <option key={item.id} value={item.id}>{item.version}{item.publishedAt ? ` · ${item.publishedAt}` : ""}</option>)}</select></label>}</div>
+                <div className="library-publication-section-heading"><h2>Available editions</h2>{editionOptions.length > 1 && <label>Edition <select value={edition?.id ?? ""} onChange={(event) => setEditionId(event.target.value)}>{editionOptions.map((item) => <option key={item.id} value={item.id}>{getLibraryEditionOptionLabel(item)}</option>)}</select></label>}</div>
                 {edition ? <div className="library-edition-card">
                   <strong>{edition.version}</strong>
                   <span>{formatDate(edition.publishedAt) ?? "Publication date not listed"} · {edition.language}{edition.academicLevel ? ` · ${edition.academicLevel}` : ""}</span>

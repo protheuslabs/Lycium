@@ -64,10 +64,10 @@ export default function LibrarySectionNavigation() {
       .catch(() => setLoadFailed(true));
   }, []);
 
-  const subjectLinks = subjectGroups.map((group) => <section className="library-section-subject-group" key={group.label}>
-    <h3>{group.label}</h3>
+  const subjectLinks = subjectGroups.map((group) => <details className="library-section-subject-group" key={group.label}>
+    <summary><h3>{group.label}</h3><ChevronDown size={14} aria-hidden="true" /></summary>
     {group.subjects.map((subject) => <a key={subject} href={`${basePath}/library/subject?subject=${encodeURIComponent(subject)}`}>{subject}</a>)}
-  </section>);
+  </details>);
 
   return <>
     <aside className="library-section-sidebar" aria-label="Library navigation">

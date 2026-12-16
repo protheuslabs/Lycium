@@ -5,6 +5,7 @@ import { BookOpen, ExternalLink, Heart, X } from "lucide-react";
 import type { LibraryEdition, LibraryPublication } from "@lycium/contracts";
 import { libraryAssetUrl } from "./libraryRepository";
 import { hasNormalizedContent, resolveEditionDocumentSource } from "./documentSourceResolver";
+import { getLibraryEditionOptionLabel, uniqueLibraryEditionOptions } from "./libraryEditionOptions";
 
 export function LibraryBookInfoModal({
   publication,
@@ -25,6 +26,7 @@ export function LibraryBookInfoModal({
 }) {
   const [selectedEditionId, setSelectedEditionId] = useState(editions[0]?.id ?? "");
   const activeEdition = editions.find((ed) => ed.id === selectedEditionId) ?? editions[0];
+  const editionOptions = uniqueLibraryEditionOptions(editions);
   const coverAsset = publication.coverAssetId
     ? activeEdition?.assets.find((asset) => asset.id === publication.coverAssetId)
     : undefined;
@@ -112,13 +114,13 @@ export function LibraryBookInfoModal({
               </div>
             </dl>
 
-            {editions.length > 1 && (
+            {editionOptions.length > 1 && (
               <label className="library-modal-edition-select">
                 <span>Edition</span>
                 <select value={activeEdition?.id ?? ""} onChange={(e) => setSelectedEditionId(e.target.value)}>
-                  {editions.map((ed) => (
+                  {editionOptions.map((ed) => (
                     <option key={ed.id} value={ed.id}>
-                      {ed.version} {ed.publishedAt ? `(${ed.publishedAt})` : ""}
+                      {getLibraryEditionOptionLabel(ed)}
                     </option>
                   ))}
                 </select>

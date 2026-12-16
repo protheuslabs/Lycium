@@ -1,0 +1,41 @@
+.cover {
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 0 36px;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 36px;
+  height: 54px;
+  overflow: hidden;
+  padding: 4px 3px;
+  border: 1px solid var(--lycium-color-border);
+  border-radius: 4px;
+  color: var(--lycium-color-text);
+  background: var(--lycium-color-surface-raised);
+  line-height: 1.1;
+}
+
+.subject,
+.author {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  color: var(--lycium-color-text-muted);
+  font-size: 5px;
+  -webkit-line-clamp: 2;
+}
+
+.subject {
+  color: var(--lycium-color-accent);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.cover strong {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 6px;
+  line-height: 1.15;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}

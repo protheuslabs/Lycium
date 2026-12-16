@@ -6,6 +6,7 @@ import type { LibraryEdition, LibraryPublication } from "@lycium/contracts";
 import TopBar from "../TopBar/TopBar";
 import LibrarySectionNavigation from "./LibrarySectionNavigation";
 import { libraryAssetUrl, libraryRepository } from "./libraryRepository";
+import { uniqueLibraryEditionOptions } from "./libraryEditionOptions";
 import "./librarySubject.css";
 
 const basePath = (process.env.NEXT_PUBLIC_LYCIUM_BASE_PATH ?? "/Lycium").replace(/\/$/, "");
@@ -19,15 +20,18 @@ export default function LibrarySubjectPage() {
 
   useEffect(() => {
     let active = true;
-    const requestedSubject = new URLSearchParams(window.location.search).get("subject")?.trim() ?? "";
+    const params = new URLSearchParams(window.location.search);
+    const requestedSubjects = [...new Set(params.getAll("subject").map((value) => value.trim()).filter(Boolean))];
+    const requestedSubject = params.get("label")?.trim() || requestedSubjects.join(" · ");
     setSubject(requestedSubject);
-    if (!requestedSubject) {
+    if (!requestedSubjects.length) {
       setError("Choose a subject from Library navigation.");
       setLoading(false);
       return () => { active = false; };
     }
-    libraryRepository.listPublications({ subject: requestedSubject })
-      .then(async (records) => {
+    Promise.all(requestedSubjects.map((subject) => libraryRepository.listPublications({ subject })))
+      .then(async (groups) => {
+        const records = [...new Map(groups.flat().map((record) => [record.id, record])).values()];
         const editionGroups = await libraryRepository.listEditionsForPublications(records.map((record) => record.id));
         if (!active) return;
         setPublications(records);
@@ -50,6 +54,7 @@ export default function LibrarySubjectPage() {
       {error ? <p className="library-subject-status" role="alert">{error}</p> : loading ? <div className="library-subject-skeleton" aria-hidden="true"><span /><span /><span /></div> : publications.length ? <div className="library-subject-grid">
         {publications.map((publication) => {
           const editions = editionsByPublication[publication.id] ?? [];
+          const visibleEditionCount = uniqueLibraryEditionOptions(editions).length;
           const coverEdition = editions.find((edition) => edition.assets.some((asset) => asset.id === publication.coverAssetId));
           const cover = publication.coverAssetId ? coverEdition?.assets.find((asset) => asset.id === publication.coverAssetId) : undefined;
           return <article className="library-subject-book" key={publication.id}>
@@ -58,7 +63,7 @@ export default function LibrarySubjectPage() {
             </a>
             <a className="library-subject-title" href={`${basePath}/library/publication?publication=${encodeURIComponent(publication.id)}`}>{publication.title}</a>
             <p>{publication.authors.join(", ") || publication.publisher}</p>
-            <span className="library-subject-availability">{editions.length ? <><BookOpen size={13} /> {editions.length === 1 ? "1 edition" : `${editions.length} editions`}</> : "Details available"}</span>
+            <span className="library-subject-availability">{visibleEditionCount ? <><BookOpen size={13} /> {visibleEditionCount === 1 ? "1 edition" : `${visibleEditionCount} editions`}</> : "Details available"}</span>
           </article>;
         })}
       </div> : <section className="library-subject-empty"><BookOpen size={22} /><p>No publications are currently classified under {subject}.</p><span>Browse all publications to see the rest of the Library.</span><a href={`${basePath}/library?view=catalog`}>View all publications <ExternalLink size={14} /></a></section>}

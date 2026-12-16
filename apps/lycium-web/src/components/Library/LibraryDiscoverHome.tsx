@@ -1,17 +1,19 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, BookOpen, Search } from "lucide-react";
+import { ArrowRight, Bookmark, BookOpen, Search } from "lucide-react";
 import type { LibraryEdition, LibraryPublication } from "@lycium/contracts";
 import { libraryAssetUrl, libraryRepository } from "./libraryRepository";
 import { LibraryBookInfoModal } from "./LibraryBookInfoModal";
 import { loadFavoritePublicationIds, toggleFavoritePublication } from "./libraryPersonalStore";
 import { loadLibraryCatalogManifest } from "./libraryCatalogManifest";
 import { resolveEditionDocumentSource } from "./documentSourceResolver";
+import { readSavedLibraryPosition, readingProgressPercent, type SavedLibraryPosition } from "./libraryReadingProgress";
 import "./libraryDiscover.css";
 import "./libraryCoverFallback.css";
 
 type EditionIndex = Record<string, LibraryEdition[]>;
+type ReadingShelfItem = { publication: LibraryPublication; edition: LibraryEdition; position: SavedLibraryPosition; progress: number };
 
 const basePath = (process.env.NEXT_PUBLIC_LYCIUM_BASE_PATH ?? "/Lycium").replace(/\/$/, "");
 const shelves = [
@@ -22,8 +24,13 @@ const shelves = [
   { id: "humanities", label: "Humanities and social sciences", match: /humanities|history|philosophy|literature|social sciences|psychology|political science/i },
 ];
 
-function publicationSubjects(publication: LibraryPublication) {
-  return [...(publication.subjects ?? []), ...(publication.tags ?? [])].join(" ");
+function subjectShelfUrl(label: string, subjectPattern: RegExp, publications: LibraryPublication[]) {
+  const subjects = [...new Set(publications.flatMap((publication) => publication.subjects ?? []).filter((subject) => subjectPattern.test(subject)))];
+  if (!subjects.length) return `${basePath}/library?view=catalog`;
+  const params = new URLSearchParams();
+  subjects.forEach((subject) => params.append("subject", subject));
+  params.set("label", label);
+  return `${basePath}/library/subject?${params.toString()}`;
 }
 
 function coverFor(publication: LibraryPublication, editions: EditionIndex) {
@@ -31,21 +38,38 @@ function coverFor(publication: LibraryPublication, editions: EditionIndex) {
   return edition?.assets.find((asset) => asset.id === publication.coverAssetId);
 }
 
-function BookTile({ publication, editions, onOpen }: { publication: LibraryPublication; editions: EditionIndex; onOpen: () => void }) {
+function hasContentNode(nodes: LibraryEdition["content"], targetId: string): boolean {
+  return (nodes ?? []).some((node) => node.id === targetId || hasContentNode(node.children ?? [], targetId));
+}
+
+function readableSectionIds(nodes: LibraryEdition["content"]): string[] {
+  return (nodes ?? []).flatMap((node) => [
+    ...(node.contentPath || node.blocks?.length ? [node.id] : []),
+    ...readableSectionIds(node.children ?? []),
+  ]);
+}
+
+function BookTile({ publication, editions, onOpen, progress, isFavorite, onToggleFavorite }: { publication: LibraryPublication; editions: EditionIndex; onOpen: () => void; progress?: number; isFavorite: boolean; onToggleFavorite: () => void }) {
   const cover = coverFor(publication, editions);
   const author = publication.authors.slice(0, 2).join(", ") || publication.publisher;
   return (
-    <button className="library-discover-book" type="button" onClick={onOpen} aria-label={`Open ${publication.title}, by ${author}`}>
-      <span className={`library-discover-cover ${cover ? "has-image" : "is-typographic"}`}>
-        {cover ? <img src={libraryAssetUrl(cover.path)} alt="" loading="lazy" /> : <>
-          <small>{publication.subjects[0] ?? "Open textbook"}</small>
-          <strong>{publication.title}</strong>
-          <span>{publication.publisher}</span>
-        </>}
-      </span>
-      <strong className="library-discover-title">{publication.title}</strong>
-      <span className="library-discover-author">{author}</span>
-    </button>
+    <article className="library-discover-book">
+      <button className="library-discover-book-open" type="button" onClick={onOpen} aria-label={`${progress !== undefined ? "Continue reading" : "Open details for"} ${publication.title}, by ${author}`}>
+        <span className={`library-discover-cover ${cover ? "has-image" : "is-typographic"}`}>
+          {cover ? <img src={libraryAssetUrl(cover.path)} alt="" loading="lazy" /> : <>
+            <small>{publication.subjects[0] ?? "Open textbook"}</small>
+            <strong>{publication.title}</strong>
+            <span>{publication.publisher}</span>
+          </>}
+        </span>
+        <strong className="library-discover-title">{publication.title}</strong>
+        <span className="library-discover-author">{author}</span>
+        {progress !== undefined && <span className="library-discover-progress" aria-label={`${progress}% read`}><span><span style={{ width: `${progress}%` }} /></span><small>{progress}% read</small></span>}
+      </button>
+      <button className="library-discover-save" type="button" aria-label={`${isFavorite ? "Remove" : "Save"} ${publication.title} ${isFavorite ? "from" : "to"} My Library`} aria-pressed={isFavorite} onClick={onToggleFavorite}>
+        <Bookmark size={16} aria-hidden="true" />
+      </button>
+    </article>
   );
 }
 
@@ -58,6 +82,7 @@ export default function LibraryDiscoverHome() {
   const [selectedPublication, setSelectedPublication] = useState<LibraryPublication | null>(null);
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
   const [hasReadingProgress, setHasReadingProgress] = useState(false);
+  const [readingShelf, setReadingShelf] = useState<ReadingShelfItem[]>([]);
 
   useEffect(() => setFavoriteIds(loadFavoritePublicationIds()), []);
 
@@ -93,6 +118,18 @@ export default function LibraryDiscoverHome() {
         if (active) {
           setPublications(books.filter((book) => book.status === "published").sort((a, b) => a.title.localeCompare(b.title)));
           setEditions(editionsByPublication);
+          const readingItems = books.flatMap((book) => (editionsByPublication[book.id] ?? []).flatMap((edition) => {
+            let position: SavedLibraryPosition | null = null;
+            try { position = readSavedLibraryPosition(localStorage.getItem(`lycium-library-position:v1:${book.id}:${edition.id}`)); } catch { /* Local reading history is optional. */ }
+            if (!position) return [];
+            const contentNodes = edition.content ?? [];
+            const originalPdf = position.readingMode === "original" && position.sectionId === "__original_pdf__" && Boolean(resolveEditionDocumentSource(edition));
+            if (!originalPdf && !hasContentNode(contentNodes, position.sectionId)) return [];
+            const sections = readableSectionIds(contentNodes);
+            return [{ publication: book, edition, position, progress: readingProgressPercent(position, sections, edition.importReport.sourcePageCount) }];
+          }));
+          readingItems.sort((a, b) => Date.parse(b.position.updatedAt ?? "") - Date.parse(a.position.updatedAt ?? ""));
+          setReadingShelf(readingItems.slice(0, 8));
           setLoadError("");
         }
       } catch (error) {
@@ -107,8 +144,40 @@ export default function LibraryDiscoverHome() {
 
   const normalizedQuery = query.trim().toLowerCase();
   const results = useMemo(() => publications.filter((book) =>
-    !normalizedQuery || [book.title, book.subtitle, book.publisher, ...(book.authors ?? []), ...(book.subjects ?? []), ...(book.tags ?? [])]
+    !normalizedQuery || [book.title, book.subtitle, book.description, book.publisher, book.isbn,
+      ...(book.externalIdentifiers ?? []).map((identifier) => identifier.value),
+      ...(book.authors ?? []), ...(book.subjects ?? []), ...(book.tags ?? [])]
       .filter(Boolean).join(" ").toLowerCase().includes(normalizedQuery)), [normalizedQuery, publications]);
+  const recentlyAdded = useMemo(() => publications
+    .map((publication) => {
+      const editionTimes = (editions[publication.id] ?? []).map((edition) => {
+        const timestamp = edition.importedAt ?? edition.publishedAt;
+        return timestamp ? Date.parse(timestamp) : Number.NaN;
+      });
+      const publicationTime = publication.publishedAt ? Date.parse(publication.publishedAt) : Number.NaN;
+      const time = Math.max(...[...editionTimes, publicationTime].filter(Number.isFinite));
+      return { publication, time };
+    })
+    .filter((item) => Number.isFinite(item.time))
+    .sort((a, b) => b.time - a.time)
+    .slice(0, 12)
+    .map((item) => item.publication), [editions, publications]);
+  const recentlyAddedForDiscover = useMemo(() => {
+    const readingIds = new Set(readingShelf.map((item) => item.publication.id));
+    return recentlyAdded.filter((book) => !readingIds.has(book.id));
+  }, [readingShelf, recentlyAdded]);
+  const uniqueSubjectShelves = useMemo(() => {
+    const alreadyFeatured = new Set([
+      ...readingShelf.map((item) => item.publication.id),
+      ...recentlyAddedForDiscover.map((book) => book.id),
+    ]);
+    return shelves.flatMap((shelf) => {
+      const matchingBooks = publications.filter((book) => shelf.match.test((book.subjects ?? []).join(" ")));
+      const books = matchingBooks.filter((book) => !alreadyFeatured.has(book.id)).slice(0, 12);
+      books.forEach((book) => alreadyFeatured.add(book.id));
+      return books.length ? [{ shelf, matchingBooks, books }] : [];
+    });
+  }, [publications, readingShelf, recentlyAddedForDiscover]);
   const allBooksUrl = `${basePath}/library?view=catalog`;
   const openBook = (book: LibraryPublication, edition: LibraryEdition) => {
     const source = resolveEditionDocumentSource(edition);
@@ -138,16 +207,6 @@ export default function LibraryDiscoverHome() {
 
   return (
     <main className="library-discover-layout" id="main-content">
-      <aside className="library-discover-nav" aria-label="Library navigation">
-        <div className="library-discover-nav-title">Library</div>
-        <a className="is-active" href="#discover">Discover</a>
-        <a href={allBooksUrl}>All publications</a>
-        <a href={`${allBooksUrl}&tab=my-library`}>My Library</a>
-        <a href={`${allBooksUrl}&tab=bookmarks`}>Bookmarks</a>
-        <div className="library-discover-nav-title">Browse subjects</div>
-        {shelves.map((shelf) => <a key={shelf.id} href={`#shelf-${shelf.id}`}>{shelf.label}</a>)}
-      </aside>
-
       <div className="library-discover-main">
         <header className="library-discover-heading" id="discover">
           <div>
@@ -161,7 +220,7 @@ export default function LibraryDiscoverHome() {
         <label className="library-discover-search">
           <Search size={19} aria-hidden="true" />
           <span className="sr-only">Search publications</span>
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search titles, authors, publishers, and subjects" />
+          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search titles, authors, ISBNs, and subjects" />
           {query && <button type="button" onClick={() => setQuery("")}>Clear</button>}
         </label>
 
@@ -170,22 +229,24 @@ export default function LibraryDiscoverHome() {
         ) : normalizedQuery ? (
           <section className="library-discover-search-results" aria-live="polite">
             <div className="library-discover-section-heading"><div><span>SEARCH</span><h2>{results.length} matching {results.length === 1 ? "publication" : "publications"}</h2></div></div>
-            {results.length ? <div className="library-discover-grid">{results.map((book) => <BookTile key={book.id} publication={book} editions={editions} onOpen={() => setSelectedPublication(book)} />)}</div> : <p className="library-discover-empty-copy">No publications match that search. Try a title, author, or subject.</p>}
+            {results.length ? <div className="library-discover-grid">{results.map((book) => <BookTile key={book.id} publication={book} editions={editions} isFavorite={favoriteIds.includes(book.id)} onToggleFavorite={() => setFavoriteIds(toggleFavoritePublication(book.id))} onOpen={() => setSelectedPublication(book)} />)}</div> : <p className="library-discover-empty-copy">No publications match that search. Try a title, author, or subject.</p>}
           </section>
         ) : (
           <>
-            {shelves.map((shelf) => {
-              const books = publications.filter((book) => shelf.match.test(publicationSubjects(book))).slice(0, 12);
-              if (!books.length) return null;
+            {readingShelf.length > 0 && <section className="library-discover-shelf" id="shelf-continue">
+              <div className="library-discover-section-heading"><div><span>YOUR LIBRARY</span><h2>Continue reading</h2></div><a href={`${allBooksUrl}&tab=my-library`}>My Library <ArrowRight size={15} /></a></div>
+              <div className="library-discover-row">{readingShelf.map((item) => <BookTile key={`${item.publication.id}:${item.edition.id}`} publication={item.publication} editions={editions} progress={item.progress} isFavorite={favoriteIds.includes(item.publication.id)} onToggleFavorite={() => setFavoriteIds(toggleFavoritePublication(item.publication.id))} onOpen={() => openBook(item.publication, item.edition)} />)}</div>
+            </section>}
+            {recentlyAddedForDiscover.length > 0 && <section className="library-discover-shelf" id="shelf-recently-added">
+              <div className="library-discover-section-heading"><div><span>NEW TO THE LIBRARY</span><h2>Recently added</h2></div><a href={allBooksUrl}>View all <ArrowRight size={15} /></a></div>
+              <div className="library-discover-row">{recentlyAddedForDiscover.map((book) => <BookTile key={book.id} publication={book} editions={editions} isFavorite={favoriteIds.includes(book.id)} onToggleFavorite={() => setFavoriteIds(toggleFavoritePublication(book.id))} onOpen={() => setSelectedPublication(book)} />)}</div>
+            </section>}
+            {uniqueSubjectShelves.map(({ shelf, matchingBooks, books }) => {
               return <section className="library-discover-shelf" id={`shelf-${shelf.id}`} key={shelf.id}>
-                <div className="library-discover-section-heading"><div><span>EXPLORE BY SUBJECT</span><h2>{shelf.label}</h2></div><a href={allBooksUrl}>View all <ArrowRight size={15} /></a></div>
-                <div className="library-discover-row">{books.map((book) => <BookTile key={book.id} publication={book} editions={editions} onOpen={() => setSelectedPublication(book)} />)}</div>
+                <div className="library-discover-section-heading"><div><span>EXPLORE BY SUBJECT</span><h2>{shelf.label}</h2></div><a href={subjectShelfUrl(shelf.label, shelf.match, matchingBooks)}>View all <ArrowRight size={15} /></a></div>
+                <div className="library-discover-row">{books.map((book) => <BookTile key={book.id} publication={book} editions={editions} isFavorite={favoriteIds.includes(book.id)} onToggleFavorite={() => setFavoriteIds(toggleFavoritePublication(book.id))} onOpen={() => setSelectedPublication(book)} />)}</div>
               </section>;
             })}
-            <section className="library-discover-shelf" id="shelf-recent">
-              <div className="library-discover-section-heading"><div><span>THE COLLECTION</span><h2>All open textbooks</h2></div><a href={allBooksUrl}>Browse all {publications.length} <ArrowRight size={15} /></a></div>
-              <div className="library-discover-grid">{publications.slice(0, 10).map((book) => <BookTile key={book.id} publication={book} editions={editions} onOpen={() => setSelectedPublication(book)} />)}</div>
-            </section>
           </>
         )}
       </div>
