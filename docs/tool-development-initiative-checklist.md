@@ -6,6 +6,11 @@ This checklist tracks the continuing tool improvement and public distribution wo
 
 ## Audit baseline
 
+### Focused tool refinement — 2026-12-16
+
+- [x] PDF Organizer: split selection now follows the arranged page order and respects pages marked skipped, with an optional range narrowing the selected pages. Page cards now use responsive, stateful styling with clearer included/skipped status and control spacing. Deterministic selection tests, TypeScript, ESLint, and Chromium desktop/mobile browser checks passed; the browser check inspected the downloaded ZIP and confirmed page dimensions/order.
+- [ ] Continue portfolio review with one bounded workflow improvement and one UI improvement per selected tool; avoid treating existing incomplete checkpoints as verified until their outstanding evidence is closed.
+
 ### Large-scale refinement inventory — 2026-12-14
 
 The current source registries contain **172 utilities and 13 Studios (185 unique registered entries)**. After four completed refinement checkpoints, the metadata index has 107 tool rows: 106 refer to registered IDs and `assessments` is an orphan, leaving 79 registered tools without an index row. There are 108 per-tool metadata files (including the orphan), leaving 78 registered tools without a metadata file. There are 105 quality profiles, including the existing orphan schema profile, leaving 81 registered tools without a profile. Registry membership and static routes do not establish that a tool is functional or publicly usable, so registered/discoverable/experimental/retired status still needs route-by-route reconciliation.
