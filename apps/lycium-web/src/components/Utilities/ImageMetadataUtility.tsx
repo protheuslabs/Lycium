@@ -5,12 +5,15 @@ import { Download, Upload, Copy, Check } from "lucide-react";
 import { aspectRatioLabel, MAX_IMAGE_METADATA_PIXELS, validateImageSelection } from "./imageMetadataModel";
 import "./studentUtilities.css";
 import "./dataTransformUtilities.css";
+import "./imageMetadataRefinements.css";
 
 export function ImageMetadataUtility() {
   const [info, setInfo] = useState<{ name: string; type: string; size: number; width: number; height: number; cleanUrl: string } | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [exportFormat, setExportFormat] = useState<"png" | "jpeg" | "webp">("png");
+  const [exportError, setExportError] = useState("");
   useEffect(() => () => { if (info?.cleanUrl) URL.revokeObjectURL(info.cleanUrl); }, [info?.cleanUrl]);
 
   const handleFile = async (file: File | undefined) => {
@@ -39,6 +42,24 @@ export function ImageMetadataUtility() {
 
   const copyMetadata = async () => { if (!info) return; try { await navigator.clipboard.writeText(JSON.stringify({ name: info.name, type: info.type, sizeBytes: info.size, width: info.width, height: info.height, aspectRatio: aspectRatioLabel(info.width, info.height) }, null, 2)); setCopied(true); window.setTimeout(() => setCopied(false), 1200); } catch { setError("Clipboard access is unavailable; use the PNG export instead."); } };
 
+  const downloadCleanImage = async () => {
+    if (!info) return;
+    setExportError("");
+    try {
+      const image = new Image(); image.src = info.cleanUrl; await image.decode();
+      const canvas = document.createElement("canvas"); canvas.width = info.width; canvas.height = info.height;
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Could not create an image canvas in this browser.");
+      if (exportFormat === "jpeg") { context.fillStyle = "#fff"; context.fillRect(0, 0, canvas.width, canvas.height); }
+      context.drawImage(image, 0, 0);
+      const mime = exportFormat === "jpeg" ? "image/jpeg" : `image/${exportFormat}`;
+      const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error(`${exportFormat.toUpperCase()} export is unavailable.`)), mime, 0.92));
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a"); anchor.href = url; anchor.download = `${info.name.replace(/\.[^.]+$/, "")}-clean.${exportFormat === "jpeg" ? "jpg" : exportFormat}`; anchor.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (cause) { setExportError(cause instanceof Error ? cause.message : "Could not export the cleaned image."); }
+  };
+
   return (
     <div className="utility-chemistry image-metadata-workspace">
       <label className="utility-chem-action" style={{ display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
@@ -52,9 +73,8 @@ export function ImageMetadataUtility() {
         <>
           <div className="image-metadata-preview"><img src={info.cleanUrl} alt="Metadata-free preview"/><div className="utility-data-results"><div><span>Dimensions</span><strong>{info.width} × {info.height} px</strong></div><div><span>Aspect ratio</span><strong>{aspectRatioLabel(info.width, info.height)}</strong></div><div><span>Original size / type</span><strong>{(info.size / 1024).toFixed(1)} KB · {info.type}</strong></div></div></div>
           <button type="button" className="utility-chip" onClick={() => void copyMetadata()}>{copied ? <Check size={14}/> : <Copy size={14}/>} {copied ? "Metadata copied" : "Copy metadata JSON"}</button>
-          <a href={info.cleanUrl} download={`${info.name.replace(/\.[^.]+$/, "")}-clean.png`} className="utility-primary-button" style={{ textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 6 }}>
-            <Download size={14} /> Download Metadata-Free PNG
-          </a>
+          <div className="image-metadata-export"><label>Clean export format<select value={exportFormat} onChange={(event) => setExportFormat(event.target.value as typeof exportFormat)}><option value="png">PNG</option><option value="jpeg">JPEG</option><option value="webp">WebP</option></select></label><button type="button" className="utility-primary-button" onClick={() => void downloadCleanImage()}><Download size={14} /> Download cleaned image</button></div>
+          {exportError && <p role="alert">{exportError}</p>}
         </>
       )}
     </div>
