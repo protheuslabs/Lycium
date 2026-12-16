@@ -141,6 +141,8 @@ For a substantial redesign, add a concise `Design reference review` to the exist
 | [QR Code Scanner](qr-scanner.md) | utility | General | Standard | Bounded local image scanning, result export, and responsive controls; browser review pending |
 | [File Checksum Calculator](file-checksum.md) | utility | General | Standard | Downloadable digest manifest and responsive hash comparison; browser review pending |
 | [Image Metadata Viewer & Stripper](image-metadata.md) | utility | General | Standard | Metadata-free PNG/JPEG/WebP export and responsive preview; browser review pending |
+| [JSON Studio](json-studio.md) | utility | General | Standard | Local JSON file import and responsive structure inspection; browser review pending |
+| [Markdown Editor](markdown-editor.md) | utility | Study & Teaching | Standard | Selection-aware Markdown toolbar and responsive source/preview; browser review pending |
 | [Decision Matrix](decision-matrix.md) | utility | Study & Teaching | Standard | partial workflow review |
 | [Dice & Probability Simulator](dice-simulator.md) | utility | General | Standard | partial workflow review |
 | [Financial Modeling Studio](financial-modeling.md) | utility | Business & Finance | Expanded | monthly multi-stream cash scenarios with IndexedDB persistence; desktop/mobile browser workflows verified |

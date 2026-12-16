@@ -1,10 +1,11 @@
 "use client";
 
 import { useMemo, useState, type CSSProperties } from "react";
-import { Check, Copy, Download, Minimize2, Search, Sparkles } from "lucide-react";
+import { Check, Copy, Download, FileUp, Minimize2, Search, Sparkles } from "lucide-react";
 import { findJsonEntries } from "./jsonStudioModel";
 import "./studentUtilities.css";
 import "./jsonStudio.css";
+import "./jsonStudioRefinements.css";
 
 const SAMPLE_JSON = `{
   "app": "Lycium",
@@ -18,6 +19,7 @@ export function JsonStudioUtility() {
   const [copied, setCopied] = useState(false);
   const [query, setQuery] = useState("");
   const [copiedPointer, setCopiedPointer] = useState("");
+  const [importMessage, setImportMessage] = useState("");
 
   const parsed = useMemo(() => {
     try {
@@ -61,9 +63,18 @@ export function JsonStudioUtility() {
     try { await navigator.clipboard.writeText(pointer); setCopiedPointer(pointer); window.setTimeout(() => setCopiedPointer(""), 1300); } catch { setCopiedPointer(""); }
   };
 
+  const importJsonFile = async (file: File | undefined) => {
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) { setImportMessage("Choose a JSON file no larger than 5 MB."); return; }
+    try { setInput(await file.text()); setImportMessage(`Loaded ${file.name}`); }
+    catch { setImportMessage("Could not read this file."); }
+  };
+
   return (
     <div className="utility-chemistry json-studio-workspace">
       <div className="utility-row-actions" style={{ flexWrap: "wrap" }}>
+        <label className="json-studio-import"><FileUp size={14}/> Import JSON<input type="file" accept=".json,application/json" aria-label="Import JSON file" onChange={(event) => { void importJsonFile(event.currentTarget.files?.[0]); event.currentTarget.value = ""; }}/></label>
+        {importMessage && <span className="json-studio-import-message" role="status">{importMessage}</span>}
         <button type="button" className="utility-primary-button" disabled={!parsed.ok} onClick={formatJson}>
           <Sparkles size={14} /> Format
         </button>
