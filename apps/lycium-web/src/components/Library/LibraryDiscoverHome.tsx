@@ -16,6 +16,7 @@ type EditionIndex = Record<string, LibraryEdition[]>;
 type ReadingShelfItem = { publication: LibraryPublication; edition: LibraryEdition; position: SavedLibraryPosition; progress: number };
 
 const basePath = (process.env.NEXT_PUBLIC_LYCIUM_BASE_PATH ?? "/Lycium").replace(/\/$/, "");
+const CATALOG_LOAD_TIMEOUT_MS = 8_000;
 const shelves = [
   { id: "mathematics", label: "Mathematics", match: /mathematics|math(?:ematics)?|statistics|algebra|calculus/i },
   { id: "science", label: "Natural sciences", match: /natural sciences|chemistry|physics|biology|ecology|earth science/i },
@@ -47,6 +48,20 @@ function readableSectionIds(nodes: LibraryEdition["content"]): string[] {
     ...(node.contentPath || node.blocks?.length ? [node.id] : []),
     ...readableSectionIds(node.children ?? []),
   ]);
+}
+
+async function withCatalogLoadTimeout<T>(request: Promise<T>): Promise<T> {
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      request,
+      new Promise<T>((_, reject) => {
+        timeoutId = setTimeout(() => reject(new Error("Remote Library request timed out.")), CATALOG_LOAD_TIMEOUT_MS);
+      }),
+    ]);
+  } finally {
+    if (timeoutId) clearTimeout(timeoutId);
+  }
 }
 
 function BookTile({ publication, editions, onOpen, progress, isFavorite, onToggleFavorite }: { publication: LibraryPublication; editions: EditionIndex; onOpen: () => void; progress?: number; isFavorite: boolean; onToggleFavorite: () => void }) {
@@ -108,8 +123,13 @@ export default function LibraryDiscoverHome() {
         let books: LibraryPublication[];
         let editionsByPublication: EditionIndex;
         try {
-          books = await libraryRepository.listPublications();
-          editionsByPublication = await libraryRepository.listEditionsForPublications(books.map((book) => book.id));
+          const remoteCatalog = await withCatalogLoadTimeout((async () => {
+            const publications = await libraryRepository.listPublications();
+            const publicationEditions = await libraryRepository.listEditionsForPublications(publications.map((book) => book.id));
+            return { publications, publicationEditions };
+          })());
+          books = remoteCatalog.publications;
+          editionsByPublication = remoteCatalog.publicationEditions;
         } catch {
           const manifest = await loadLibraryCatalogManifest();
           books = manifest.publications;
