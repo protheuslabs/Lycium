@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import "./spreadsheetStudio.css";
-import { evaluateSpreadsheetWorkbook, spreadsheetCellKey } from "./spreadsheetStudioModel";
+import { buildCleanSpreadsheetCsv, evaluateSpreadsheetWorkbook, profileSpreadsheetSheet, spreadsheetCellKey } from "./spreadsheetStudioModel";
 
 const COLS = Array.from({ length: 26 }, (_, index) => String.fromCharCode(65 + index));
 const ROWS = 40;
@@ -35,6 +35,11 @@ export function SpreadsheetStudioUtility() {
   const [selectedCell, setSelectedCell] = useState("A1");
   const [saved, setSaved] = useState(true);
   const [hydrated, setHydrated] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [firstRowIsHeader, setFirstRowIsHeader] = useState(true);
+  const [trimText, setTrimText] = useState(false);
+  const [removeBlankRows, setRemoveBlankRows] = useState(true);
+  const [profileExportStatus, setProfileExportStatus] = useState("");
 
   useEffect(() => {
     try {
@@ -60,6 +65,10 @@ export function SpreadsheetStudioUtility() {
   const activeSheet = sheets.find((sheet) => sheet.id === activeSheetId) ?? sheets[0];
   const formula = activeSheet.data[selectedCell] ?? "";
   const evaluatedCells = useMemo(() => evaluateSpreadsheetWorkbook(sheets), [sheets]);
+  const dataProfile = useMemo(
+    () => profileSpreadsheetSheet(activeSheet, evaluatedCells, firstRowIsHeader),
+    [activeSheet, evaluatedCells, firstRowIsHeader],
+  );
   const usedRange = useMemo(() => {
     let lastRow = 1; let lastCol = 0;
     Object.entries(activeSheet.data).forEach(([address, value]) => {
@@ -91,6 +100,17 @@ export function SpreadsheetStudioUtility() {
     const anchor = document.createElement("a"); anchor.href = url; anchor.download = `${activeSheet.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.csv`; anchor.click(); URL.revokeObjectURL(url);
   };
 
+  const exportCleanedCsv = () => {
+    const contents = buildCleanSpreadsheetCsv(activeSheet, evaluatedCells, { firstRowIsHeader, trimText, removeBlankRows });
+    const url = URL.createObjectURL(new Blob([contents], { type: "text/csv;charset=utf-8" }));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `${activeSheet.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-cleaned.csv`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+    setProfileExportStatus("Cleaned CSV exported. Your workbook was not changed.");
+  };
+
   const pasteCells = (event: React.ClipboardEvent<HTMLInputElement>) => {
     const text = event.clipboardData.getData("text/plain");
     if (!text.includes("\t") && !text.includes("\n")) return;
@@ -112,8 +132,32 @@ export function SpreadsheetStudioUtility() {
     <section className="spreadsheet-studio" aria-label="Spreadsheet workspace">
       <header className="spreadsheet-toolbar">
         <div className="spreadsheet-brand"><strong>{activeSheet.name}</strong><span>{saved ? "Saved on this device" : "Saving…"}</span></div>
-        <div className="spreadsheet-actions"><button type="button" onClick={addSheet}>＋ Sheet</button><button type="button" className="primary" onClick={exportCsv}>Export CSV</button></div>
+        <div className="spreadsheet-actions"><button type="button" aria-pressed={profileOpen} onClick={() => setProfileOpen((open) => !open)}>Data profile</button><button type="button" onClick={addSheet}>＋ Sheet</button><button type="button" className="primary" onClick={exportCsv}>Export CSV</button></div>
       </header>
+      {profileOpen && <section className="spreadsheet-profile" aria-label="Dataset profile">
+        <div className="spreadsheet-profile-heading"><div><h2>Data profile</h2><p>{dataProfile.records} data rows · {dataProfile.columns.length} columns · {dataProfile.blankRows} fully blank rows</p></div><button type="button" onClick={() => setProfileOpen(false)} aria-label="Close data profile">×</button></div>
+        <div className="spreadsheet-profile-summary" aria-label="Dataset summary">
+          <div><span>Rows</span><strong>{dataProfile.records}</strong></div>
+          <div><span>Nonblank</span><strong>{dataProfile.records - dataProfile.blankRows}</strong></div>
+          <div><span>Blank rows</span><strong>{dataProfile.blankRows}</strong></div>
+          <div><span>Columns</span><strong>{dataProfile.columns.length}</strong></div>
+        </div>
+        <div className="spreadsheet-profile-options" role="group" aria-label="Cleaning preview options">
+          <label><input type="checkbox" checked={firstRowIsHeader} onChange={(event) => { setFirstRowIsHeader(event.target.checked); setProfileExportStatus(""); }} /> First row contains headers</label>
+          <label><input type="checkbox" checked={trimText} onChange={(event) => { setTrimText(event.target.checked); setProfileExportStatus(""); }} /> Trim surrounding whitespace</label>
+          <label><input type="checkbox" checked={removeBlankRows} onChange={(event) => { setRemoveBlankRows(event.target.checked); setProfileExportStatus(""); }} /> Remove fully blank rows</label>
+        </div>
+        <div className="spreadsheet-profile-table-scroll"><table className="spreadsheet-profile-table">
+          <caption>Column summaries based on calculated cell values</caption>
+          <thead><tr><th>Column</th><th>Type</th><th>Filled</th><th>Missing</th><th>Unique</th><th>Duplicates</th><th>Numeric range / mean</th></tr></thead>
+          <tbody>{dataProfile.columns.map((column) => <tr key={column.address}>
+            <th scope="row"><strong>{column.label}</strong><small>{column.address}</small></th>
+            <td>{column.type}</td><td>{column.populated}</td><td>{column.missing}</td><td>{column.unique}</td><td>{column.duplicates}</td>
+            <td>{column.numeric ? `${column.numeric.min}–${column.numeric.max} · avg ${column.numeric.mean.toFixed(2)}` : "—"}</td>
+          </tr>)}</tbody>
+        </table></div>
+        <div className="spreadsheet-profile-export"><p>Preview settings affect this CSV export only; source cells and formulas remain unchanged.</p><button type="button" className="primary" onClick={exportCleanedCsv}>Export cleaned CSV</button>{profileExportStatus && <span role="status">{profileExportStatus}</span>}</div>
+      </section>}
       <div className="spreadsheet-formula-bar">
         <input aria-label="Cell reference" value={selectedCell} onChange={(event) => { const ref = event.target.value.toUpperCase(); if (parseCellRef(ref)) setSelectedCell(ref); }} />
         <span aria-hidden="true">fx</span>

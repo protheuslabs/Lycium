@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeContrast, generateHarmonyPalette, normalizeHex } from "./colorContrastModel";
+import { computeContrast, generateHarmonyPalette, normalizeHex, simulateColorVision } from "./colorContrastModel";
 
 describe("color contrast model", () => {
   it("normalizes hex codes and computes exact WCAG luminance contrast ratios", () => {
@@ -15,5 +15,16 @@ describe("color contrast model", () => {
   it("generates complementary, triadic, and analogous palettes", () => {
     expect(generateHarmonyPalette("#ff0000", "complementary")).toEqual(["#ff0000", "#00ffff"]);
     expect(generateHarmonyPalette("#ff0000", "triadic")).toHaveLength(3);
+  });
+
+  it("simulates published full-severity color-vision previews in linear sRGB", () => {
+    expect(simulateColorVision("#fff", "protanopia")).toBe("#ffffff");
+    expect(simulateColorVision("#000", "tritanopia")).toBe("#000000");
+    expect(simulateColorVision("#ff0000", "normal")).toBe("#ff0000");
+    expect(simulateColorVision("#ff0000", "protanopia")).not.toBe("#ff0000");
+    const gray = simulateColorVision("#e74c3c", "grayscale");
+    expect(gray.slice(1, 3)).toBe(gray.slice(3, 5));
+    expect(gray.slice(3, 5)).toBe(gray.slice(5, 7));
+    expect(() => simulateColorVision("not-a-color", "deuteranopia")).toThrow("valid 3- or 6-digit hex");
   });
 });
