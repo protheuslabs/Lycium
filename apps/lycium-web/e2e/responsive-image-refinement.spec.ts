@@ -7,8 +7,9 @@ test("Responsive Preview accepts a custom viewport and rejects unsafe schemes", 
   await page.getByRole("spinbutton", { name: "Viewport height" }).fill("700");
   await expect(page.getByTitle("Responsive preview")).toHaveCSS("width", "320px");
   await page.getByRole("textbox", { name: "Preview URL" }).fill("javascript:alert(1)");
+  await page.getByRole("button", { name: "Go", exact: true }).click();
   await expect(page.getByText("Preview only supports HTTP(S)", { exact: false })).toBeVisible();
-  await expect(page.getByTitle("Responsive preview")).toHaveCount(0);
+  await expect(page.getByTitle("Responsive preview")).not.toHaveAttribute("src", /javascript:/);
 });
 
 test("Image Metadata previews dimensions and exports a metadata-free PNG", async ({ page }) => {

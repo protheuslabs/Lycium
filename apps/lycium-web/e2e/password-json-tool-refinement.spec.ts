@@ -27,7 +27,7 @@ test("JSON Studio searches the parsed tree and exposes escaped JSON Pointers", a
   await expect(editor).toHaveValue('{"app":"Lycium","studio":"JSON Studio","features":["format","minify","validate"],"localOnly":true}');
   await editor.fill('{"a/b":{"value":"matched"},"other":1}');
   await page.getByRole("searchbox", { name: "Search JSON structure" }).fill("matched");
-  await expect(page.getByText("1 matching values")).toBeVisible();
+  await expect(page.locator(".json-studio-tree").getByRole("listitem")).toHaveCount(1);
   await expect(page.getByText("/a~1b/value", { exact: true })).toBeVisible();
   await expect(page.locator(".json-studio-tree")).toContainText("matched");
   await page.getByRole("searchbox", { name: "Search JSON structure" }).fill("absent");
