@@ -39,3 +39,9 @@ Implemented and reviewed on 2026-12-07. Four deterministic model tests pass. Pla
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Add a monthly habit-completion heatmap, complementing the existing weekly history and streaks. 2026-12-08 — Added a rolling 35-day completion heatmap panel over existing check-in history with completed-day counts. Dated deterministic month-summary test passes and app TypeScript passes; direct route returns 200, but visual inspection remains pending until browser access is stable.
+
+## 2026-12-16 study tracker refinement
+
+- Added habit renaming while retaining historical check-ins.
+- Habit names now open an inline editor with save and cancel actions.
+- Verification — focused model tests, web typecheck, and desktop/mobile browser edit and reload tests passed.
