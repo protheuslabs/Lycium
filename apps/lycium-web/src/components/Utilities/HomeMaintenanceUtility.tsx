@@ -1,6 +1,9 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { Download, Trash2, Wrench } from "lucide-react";
+import "./studentUtilities.css";
+import "./homeMaintenanceRefinements.css";
 
 interface MaintenanceTask {
   id: string;
@@ -12,13 +15,15 @@ interface MaintenanceTask {
 const STORAGE_KEY = "lycium_home_maintenance_v1";
 
 function todayIso(): string {
-  return new Date().toISOString().slice(0, 10);
+  const today = new Date();
+  return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
 }
 
 function addDays(isoDate: string, days: number): string {
-  const d = new Date(isoDate + "T00:00:00");
-  d.setDate(d.getDate() + days);
-  return d.toISOString().slice(0, 10);
+  const [year, month, day] = isoDate.split("-").map(Number);
+  const date = new Date(Date.UTC(year!, month! - 1, day!));
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
 }
 
 export function HomeMaintenanceUtility() {
@@ -28,6 +33,7 @@ export function HomeMaintenanceUtility() {
   ]);
   const [name, setName] = useState("");
   const [intervalDays, setIntervalDays] = useState("90");
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     try {
@@ -39,15 +45,17 @@ export function HomeMaintenanceUtility() {
     } catch {
       // ignore
     }
+    setHydrated(true);
   }, []);
 
   useEffect(() => {
+    if (!hydrated) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
     } catch {
       // ignore
     }
-  }, [tasks]);
+  }, [tasks, hydrated]);
 
   const addTask = (e: React.FormEvent) => {
     e.preventDefault();
@@ -62,72 +70,82 @@ export function HomeMaintenanceUtility() {
   };
 
   const today = todayIso();
+  const exportSchedule = () => {
+    const quote = (value: string) => `"${(/^\s*[=+\-@]/.test(value) ? `'${value}` : value).replace(/"/g, '""')}"`;
+    const rows = [["Maintenance task", "Interval days", "Last completed", "Next due", "Status"], ...tasks.map((task) => {
+      const due = addDays(task.lastDone, task.intervalDays);
+      return [task.name, String(task.intervalDays), task.lastDone, due, due < today ? "Overdue" : due === today ? "Due today" : "Upcoming"];
+    })];
+    const url = URL.createObjectURL(new Blob([rows.map((row) => row.map(quote).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "lycium-maintenance-schedule.csv";
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+  };
 
   return (
-    <div className="space-y-6">
-        <form onSubmit={addTask} className="flex flex-wrap gap-2">
+    <div className="utility-chemistry home-maintenance">
+        <form onSubmit={addTask} className="home-maintenance-form">
           <input
             type="text"
+            aria-label="Maintenance task name"
             placeholder="Maintenance task (e.g. Clean dryer vent)"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="min-w-[220px] flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
           />
           <input
             type="number"
+            aria-label="Repeat interval in days"
             min={1}
             max={1825}
             value={intervalDays}
             onChange={(e) => setIntervalDays(e.target.value)}
-            className="w-28 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
             placeholder="Days"
           />
           <button
             type="submit"
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+            className="utility-primary-button"
           >
             Add Task
           </button>
         </form>
 
-        <div className="space-y-2">
+        <section className="maintenance-ledger">
+          <header><div><h3><Wrench size={15} /> Maintenance schedule</h3><span>{tasks.length} recurring task{tasks.length === 1 ? "" : "s"}</span></div><button type="button" className="utility-chip" onClick={exportSchedule} disabled={!tasks.length}><Download size={14} /> Export CSV</button></header>
           {tasks.map((t) => {
             const nextDue = addDays(t.lastDone, t.intervalDays);
             const overdue = nextDue < today;
             return (
-              <div
-                key={t.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
-              >
-                <div>
-                  <div className="font-medium text-slate-900 dark:text-white">{t.name}</div>
-                  <div className="mt-1 text-xs text-slate-500">
+              <article key={t.id} className="maintenance-row">
+                <div className="maintenance-task-info">
+                  <strong>{t.name}</strong>
+                  <div>
                     Every {t.intervalDays} days · Last: {t.lastDone} ·{" "}
-                    <span className={overdue ? "font-semibold text-rose-600 dark:text-rose-400" : ""}>
-                      Next due: {nextDue}
-                    </span>
+                    <span className={overdue ? "is-overdue" : nextDue === today ? "is-due" : ""}>Next due: {nextDue}</span>
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="maintenance-actions">
                   <button
                     type="button"
                     onClick={() => markDoneToday(t.id)}
-                    className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
+                    className="utility-chip"
                   >
                     Mark Done Today
                   </button>
                   <button
                     type="button"
                     onClick={() => setTasks((prev) => prev.filter((item) => item.id !== t.id))}
-                    className="text-xs text-slate-400 hover:text-rose-500"
+                    className="maintenance-remove"
+                    aria-label={`Remove ${t.name}`}
                   >
-                    Remove
+                    <Trash2 size={14} />
                   </button>
                 </div>
-              </div>
+              </article>
             );
           })}
-        </div>
+        </section>
       </div>
   );
 }
