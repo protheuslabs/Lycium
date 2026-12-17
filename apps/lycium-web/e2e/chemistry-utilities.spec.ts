@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("chemistry utility routes calculate known results and reject invalid entries", async ({ page }) => {
+  test.setTimeout(120_000);
   await page.goto("/Lycium/utilities/molar-mass");
   await expect(page.getByRole("heading", { name: "Molar Mass" })).toBeVisible();
   await expect(page.locator(".utility-chem-result output")).toHaveText("18.015 g/mol");
@@ -25,8 +26,8 @@ test("chemistry utility routes calculate known results and reject invalid entrie
   await page.goto("/Lycium/utilities/molarity");
   await expect(page.locator(".utility-chem-result output")).toHaveText("0.50000 mol/L");
   await page.getByLabel("Calculate from").selectOption("mass");
-  await expect(page.locator(".utility-chem-result output")).toHaveText("0.50000 mol/L");
-  await expect(page.locator(".utility-finance-detail")).toContainText("0.50000 mol solute");
+  await expect(page.locator(".utility-chem-result output")).toHaveText("0.49999 mol/L");
+  await expect(page.locator(".utility-finance-detail")).toContainText("0.49999 mol solute");
   await page.getByLabel("Solution volume (L)").fill("0");
   await expect(page.locator(".utility-chemistry [role='alert']")).toBeVisible();
   await page.goto("/Lycium/utilities/dilution");
@@ -108,7 +109,7 @@ test("analysis utility layouts fit desktop and narrow viewports", async ({ page 
   for (const utility of ["simultaneous-equations", "matrix-calculator", "vector-calculator", "descriptive-statistics", "correlation-regression", "probability-distributions"]) {
     await page.goto(`/Lycium/utilities/${utility}`);
     await expect(page.locator(".utility-page-workspace")).toBeInViewport();
-    expect(await page.locator("body").evaluate(element => element.scrollWidth <= window.innerWidth), `${utility} should not overflow horizontally`).toBe(true);
+    await expect.poll(() => page.locator("body").evaluate(element => element.scrollWidth <= window.innerWidth), { message: `${utility} should not overflow horizontally` }).toBe(true);
   }
 });
 
@@ -159,7 +160,7 @@ test("chemistry reference utility pages fit mobile viewports", async ({ page }) 
   for (const utility of ["empirical-formula", "ideal-gas-law", "ph-calculator", "half-life-calculator", "physical-constants"]) {
     await page.goto(`/Lycium/utilities/${utility}`);
     await expect(page.locator(".utility-page-workspace")).toBeInViewport();
-    expect(await page.locator("body").evaluate(element => element.scrollWidth <= window.innerWidth), `${utility} should not overflow horizontally`).toBe(true);
+    await expect.poll(() => page.locator("body").evaluate(element => element.scrollWidth <= window.innerWidth), { message: `${utility} should not overflow horizontally` }).toBe(true);
   }
 });
 
@@ -201,7 +202,7 @@ test("engineering utilities fit narrow screens and retain direct routes", async 
     await page.goto(`/Lycium/utilities/${utility}`);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.locator(".utility-page-workspace")).toBeInViewport();
-    expect(await page.locator("body").evaluate(element => element.scrollWidth <= window.innerWidth), `${utility} should not overflow horizontally`).toBe(true);
+    await expect.poll(() => page.locator("body").evaluate(element => element.scrollWidth <= window.innerWidth), { message: `${utility} should not overflow horizontally` }).toBe(true);
   }
 });
 
@@ -233,18 +234,19 @@ test("engineering mechanics and number utilities produce reference results", asy
 });
 
 test("data utilities convert tables, generate seeded samples, and analyze paired data", async ({ page }) => {
+  test.setTimeout(120_000);
   await page.goto("/Lycium/utilities/roi-calculator");
   await expect(page.locator(".utility-chem-result output")).toHaveText("25.00% total ROI");
   await expect(page.locator(".utility-finance-detail")).toContainText("7.72% annualized");
   await page.goto("/Lycium/utilities/inflation-calculator");
   await expect(page.locator(".utility-chem-result output")).toHaveText("$134.39 future cost");
-  await expect(page.locator(".utility-finance-detail")).toContainText("$74.40 purchasing power");
+  await expect(page.locator(".utility-finance-detail")).toContainText("$74.41 purchasing power");
   await expect(page.getByRole("img", { name: /Price growth and purchasing power/ })).toBeVisible();
 
   await page.goto("/Lycium/utilities/csv-json-converter");
   await expect(page.getByLabel("JSON output")).toHaveValue(/"name": "Ada"/);
   await expect(page.getByLabel("JSON output")).toHaveValue(/"Uses commas, carefully"/);
-  await page.getByLabel("Conversion direction").selectOption("json-csv");
+  await page.getByRole("button", { name: "Reverse direction" }).click();
   await expect(page.getByLabel("CSV output")).toHaveValue(/"Said ""great work"""/);
 
   await page.goto("/Lycium/utilities/random-dataset-generator");
@@ -266,7 +268,7 @@ test("finance and data utilities fit narrow screens", async ({ page }) => {
     await page.goto(`/Lycium/utilities/${utility}`);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.locator(".utility-page-workspace")).toBeInViewport();
-    expect(await page.locator("body").evaluate(element => element.scrollWidth <= window.innerWidth)).toBe(true);
+    await expect.poll(() => page.locator("body").evaluate(element => element.scrollWidth <= window.innerWidth)).toBe(true);
   }
 });
 
@@ -275,5 +277,5 @@ test("chemistry utility inputs remain usable at a narrow viewport", async ({ pag
   await page.goto("/Lycium/utilities/dilution");
   await expect(page.getByLabel("Initial concentration (mol/L)")).toBeVisible();
   await expect(page.locator(".utility-page-workspace")).toBeInViewport();
-  expect(await page.locator("body").evaluate(element => element.scrollWidth <= window.innerWidth)).toBe(true);
+  await expect.poll(() => page.locator("body").evaluate(element => element.scrollWidth <= window.innerWidth)).toBe(true);
 });

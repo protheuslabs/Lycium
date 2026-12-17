@@ -17,6 +17,7 @@ type CatalogCourseGridProps = {
   publishingCourseKey: string | null;
   onOpenCourse: (course: CourseEntry) => void;
   onOpenInfo: (course: CourseEntry) => void;
+  onOpenSourceGaps: (course: CourseEntry) => void;
   onOpenSettings: () => void;
   onRetryGenerate: () => void;
   onSearchPrerequisite: (query: string) => void;
@@ -36,6 +37,7 @@ export default function CatalogCourseGrid({
   publishingCourseKey,
   onOpenCourse,
   onOpenInfo,
+  onOpenSourceGaps,
   onOpenSettings,
   onRetryGenerate,
   onSearchPrerequisite,
@@ -106,6 +108,7 @@ export default function CatalogCourseGrid({
           visibleCourse={visibleCourse}
           onOpenCourse={onOpenCourse}
           onOpenInfo={onOpenInfo}
+          onOpenSourceGaps={onOpenSourceGaps}
           onSearchPrerequisite={onSearchPrerequisite}
           isPublishing={publishingCourseKey === visibleCourse.course.key}
           selectionMode={selectionMode?.kind === "cluster"}

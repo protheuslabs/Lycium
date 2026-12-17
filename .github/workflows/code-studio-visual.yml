@@ -30,5 +30,13 @@ jobs:
       - name: Install Chromium
         run: pnpm --filter @lycium/web exec playwright install chromium
 
+      - name: Build production browser test server
+        env:
+          NEXT_PUBLIC_LYCIUM_BASE_PATH: /Lycium
+          LYCIUM_NEXT_DIST_DIR: .next-e2e-build
+        run: pnpm --filter @lycium/web build
+
       - name: Check Code Studio visual baselines
+        env:
+          LYCIUM_E2E_PRODUCTION: "1"
         run: pnpm --filter @lycium/web exec playwright test e2e/code-studio-visual.spec.ts e2e/code-studio-lecture-demo.spec.ts --project=chromium --project=mobile-chrome

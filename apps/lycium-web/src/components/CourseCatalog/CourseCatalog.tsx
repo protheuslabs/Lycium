@@ -309,6 +309,7 @@ export default function CourseCatalog({
                 publishingCourseKey={publishingCourseKey}
                 onOpenCourse={onOpenCourse}
                 onOpenInfo={setInfoCourse}
+                onOpenSourceGaps={setSourceGapCourse}
                 onOpenSettings={() => onOpenSettings()}
                 onRetryGenerate={onRetryGenerateCourse}
                 onSearchPrerequisite={catalogControls.handlePrerequisiteSearch}

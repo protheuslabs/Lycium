@@ -23,7 +23,7 @@ export function todayFocusSeconds(sessions: FocusSession[], now: number) {
   return sessions.filter(session => session.phase === "focus" && new Date(session.endedAt).toLocaleDateString("en-CA") === day).reduce((sum, session) => sum + session.seconds, 0);
 }
 export function completePomodoroState(current: PomodoroState, now: number, sessionId: string): PomodoroState | null {
-  if (!current.running || focusRemaining(current, now) > 0) return null;
+  if (!current.running || current.mode === "flow" || current.mode === "stopwatch" || focusRemaining(current, now) > 0) return null;
   const duration = current.mode === "countdown" ? current.countdownMinutes * 60 : current.mode === "pomodoro" ? current.durations[current.phase] * 60 : current.elapsed + Math.floor((now - current.anchor) / 1000);
   const task = current.tasks.find(item => !item.done);
   const session: FocusSession = { id: sessionId, mode: current.mode, phase: current.phase, startedAt: now - duration * 1000, endedAt: now, seconds: Math.max(0, duration), task: task?.title ?? "" };

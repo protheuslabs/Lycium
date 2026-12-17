@@ -429,6 +429,7 @@ export function DatabaseStudioUtility() {
             onRefresh={() => void refreshSchema()}
             onClose={() => setSidebarOpen(false)}
             onOpenTable={(table) => {
+              if (window.matchMedia("(max-width: 640px)").matches) setSidebarOpen(false);
               const sql = buildTableSelectSql(table.schema, table.name);
               setTableFilterColumn(table.columns[0]?.name ?? "");
               setTableFilterValue("");

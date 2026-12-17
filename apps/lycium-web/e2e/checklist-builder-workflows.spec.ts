@@ -13,7 +13,7 @@ test("adding a template retains existing checked items through reload", async ({
   await toggle.press("Space");
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Add template: Exam Prep" }).click();
-  await expect(page.getByText("1 / 5 completed")).toBeVisible();
+  await expect(page.getByText("1 of 5 complete")).toBeVisible();
   await page.reload();
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("button", { name: "Toggle Review syllabus topics" })).toHaveAttribute("aria-pressed", "false");

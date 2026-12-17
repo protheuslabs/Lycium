@@ -15,6 +15,19 @@ function lectureFixture() {
 }
 
 async function mountLecture(page: import("@playwright/test").Page, presentationDocument = lectureFixture(), permissions = { allowInteraction: false, allowAssistance: false }, theme: "light" | "dark" = "light") {
+  // Keep narration pending while timeline interaction is tested, without downloading a model.
+  await page.addInitScript(() => {
+    const NativeWorker = window.Worker;
+    window.Worker = class extends NativeWorker {
+      constructor(url: string | URL, options?: WorkerOptions) {
+        super(url, options);
+        if (options?.name === "lycium-kokoro-narration") {
+          this.terminate();
+          this.postMessage = () => {};
+        }
+      }
+    };
+  });
   await page.request.get("/Lycium/embed/slideshow?layout=responsive");
   await page.goto("/Lycium/");
   await page.evaluate(({ presentationDocument, permissions, theme }) => {
@@ -61,20 +74,23 @@ test("five chapter timeline seeks by pointer and keyboard without replacing a st
   await expect(lecture.getByLabel("Choose chapter")).toHaveValue("2");
   await expect(atom.getByRole("application", { name: "Atomic construction canvas" })).toBeVisible();
   await lecture.locator(".course-slideshow").press("k");
-  await expect(lecture.getByRole("button", { name: "Pause narration" })).toBeVisible();
+  await expect(lecture.getByRole("button", { name: /Pause lecture|Buffering narration/ })).toBeVisible();
   const stage = lecture.locator(".course-slideshow-stage");
-  await stage.click({ position: { x: 10, y: 10 } });
-  await expect(lecture.getByRole("button", { name: "Play narration" })).toBeVisible();
+  await stage.dispatchEvent("click");
+  await expect(lecture.getByRole("button", { name: "Play lecture" })).toBeVisible();
   const feedback = stage.locator(".course-playback-feedback");
   await expect(feedback).toBeVisible();
-  const [stageBox, feedbackBox] = await Promise.all([stage.boundingBox(), feedback.boundingBox()]);
-  expect(stageBox && feedbackBox).not.toBeNull();
-  expect(Math.abs((feedbackBox!.x + feedbackBox!.width / 2) - (stageBox!.x + stageBox!.width / 2))).toBeLessThan(3);
-  expect(Math.abs((feedbackBox!.y + feedbackBox!.height / 2) - (stageBox!.y + stageBox!.height / 2))).toBeLessThan(3);
+  const centerOffset = await feedback.evaluate(node => {
+    const feedbackRect = node.getBoundingClientRect();
+    const stageRect = node.parentElement!.getBoundingClientRect();
+    return { x: Math.abs(feedbackRect.x + feedbackRect.width / 2 - stageRect.x - stageRect.width / 2), y: Math.abs(feedbackRect.y + feedbackRect.height / 2 - stageRect.y - stageRect.height / 2) };
+  });
+  expect(centerOffset.x).toBeLessThan(3);
+  expect(centerOffset.y).toBeLessThan(3);
   await lecture.locator(".course-slideshow").press("Space");
-  await expect(lecture.getByRole("button", { name: "Pause narration" })).toBeVisible();
+  await expect(lecture.getByRole("button", { name: /Pause lecture|Buffering narration/ })).toBeVisible();
   await lecture.locator(".course-slideshow").press("Space");
-  await expect(lecture.getByRole("button", { name: "Play narration" })).toBeVisible();
+  await expect(lecture.getByRole("button", { name: "Play lecture" })).toBeVisible();
   expect(await atom.locator("body").evaluate(node => node.ownerDocument.defaultView!.performance.timeOrigin)).toBe(timeOrigin);
   await slider.focus();
   await page.keyboard.press("End");
@@ -88,7 +104,7 @@ test("touch pointer seek can select a later chapter", async ({ page }) => {
   const lecture = await mountLecture(page);
   const slider = lecture.getByRole("slider", { name: "Lecture position" });
   const bounds = await slider.evaluate(node => { const rect = node.getBoundingClientRect(); return { left: rect.left, width: rect.width, top: rect.top, height: rect.height }; });
-  await slider.dispatchEvent("pointerup", { clientX: bounds.left + bounds.width * .78, clientY: bounds.top + bounds.height / 2, pointerType: "touch" });
+  await slider.dispatchEvent("pointerup", { clientX: bounds.left + bounds.width * .85, clientY: bounds.top + bounds.height / 2, pointerType: "touch" });
   await expect(lecture.getByLabel("Choose chapter")).toHaveValue("4");
 });
 
@@ -151,7 +167,7 @@ test("transcript overlays the full-width slide viewport without resizing or cove
   await expect(lecture.getByRole("button", { name: "Turn captions off" })).toHaveAttribute("aria-pressed", "true");
   const before = await stage.boundingBox();
   expect(before).not.toBeNull();
-  await lecture.getByRole("button", { name: "Transcript" }).click();
+  await lecture.getByRole("button", { name: "Show transcript" }).click();
   await expect(transcript).toBeVisible();
   const stageWithTranscript = await stage.boundingBox();
   expect(stageWithTranscript?.width).toBe(before!.width);
@@ -190,7 +206,7 @@ test("transcript overlays the full-width slide viewport without resizing or cove
   expect(timelineBounds!.x).toBeCloseTo(stageBounds!.x, 0);
   expect(timelineBounds!.width).toBeCloseTo(stageBounds!.width, 0);
   const previous = await primary.getByRole("button", { name: "Previous chapter" }).boundingBox();
-  const play = await primary.getByRole("button", { name: "Play narration" }).boundingBox();
+  const play = await primary.getByRole("button", { name: "Play lecture" }).boundingBox();
   const next = await primary.getByRole("button", { name: "Next chapter" }).boundingBox();
   expect(previous && play && next).toBeTruthy();
   expect(previous!.x).toBeLessThan(play!.x);
@@ -201,9 +217,9 @@ test("transcript overlays the full-width slide viewport without resizing or cove
   const toolbar = lecture.locator(".course-lecture-toolbar");
   await expect(lecture.getByRole("button", { name: "Enter fullscreen" })).toBeVisible();
   await lecture.getByRole("button", { name: "Enter fullscreen" }).click();
-  await expect.poll(() => lecture.evaluate(node => node.ownerDocument.fullscreenElement === node)).toBe(true);
+  await expect.poll(() => lecture.locator(".course-slideshow").evaluate(node => node.ownerDocument.fullscreenElement === node)).toBe(true);
   await lecture.getByRole("button", { name: "Exit fullscreen" }).click();
-  await expect.poll(() => lecture.evaluate(node => node.ownerDocument.fullscreenElement === node)).toBe(false);
+  await expect.poll(() => lecture.locator(".course-slideshow").evaluate(node => node.ownerDocument.fullscreenElement === node)).toBe(false);
   for (const viewport of [{ width: 768, height: 1024 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport);
     const [bar, left, right] = await Promise.all([toolbar.boundingBox(), primary.boundingBox(), secondary.boundingBox()]);
@@ -241,7 +257,7 @@ test("a clipped Slideshow video routes local timeline seeks to the existing play
   await expect(video).toHaveJSProperty("controls", false);
   await lecture.getByRole("button", { name: "Play lecture" }).click();
   await expect(video).toHaveJSProperty("paused", false);
-  await lecture.getByRole("button", { name: "Pause lecture" }).click();
+  await lecture.getByRole("button", { name: /Pause lecture|Buffering narration/ }).click();
   await expect(video).toHaveJSProperty("paused", true);
   await lecture.getByRole("combobox", { name: "Playback speed" }).selectOption("1.25");
   await expect.poll(() => video.evaluate(node => (node as HTMLVideoElement).playbackRate)).toBe(1.25);
@@ -325,7 +341,7 @@ test("video completion advances through a native scene and stale media events ca
   await expect(lecture.getByLabel("Choose chapter")).toHaveValue("1");
   const atom = lecture.frameLocator('iframe[title="Embedded Atom Studio"]');
   await expect(atom.getByRole("application", { name: "Atomic construction canvas" })).toBeVisible();
-  await expect(lecture.getByRole("button", { name: "Play narration" })).toBeVisible();
+  await expect(lecture.getByRole("button", { name: "Play lecture" })).toBeVisible();
   await page.evaluate(() => {
     const slideshow = (window as Window & { __lectureFrame?: HTMLIFrameElement }).__lectureFrame;
     const nested = slideshow?.contentDocument?.querySelector<HTMLIFrameElement>('iframe[title="Opening clip"]');
@@ -362,8 +378,8 @@ test("lecture playback remains passive when the embedding parent allows applicat
   const atom = lecture.frameLocator('iframe[title="Embedded Atom Studio"]');
   await expect(atom.getByRole("application", { name: "Atomic construction canvas" })).toBeVisible();
   await expect(lecture.getByRole("button", { name: /Explore|Resume lecture/ })).toHaveCount(0);
-  await lecture.getByRole("button", { name: "Play narration" }).evaluate(node => (node as HTMLButtonElement).click());
-  await expect(lecture.getByRole("button", { name: "Pause narration" })).toBeVisible();
+  await lecture.getByRole("button", { name: "Play lecture" }).evaluate(node => (node as HTMLButtonElement).click());
+  await expect(lecture.getByRole("button", { name: /Pause lecture|Buffering narration/ })).toBeVisible();
   await expect(atom.getByRole("button", { name: "Add proton" })).toBeDisabled();
   await atom.getByRole("button", { name: "Add proton" }).evaluate(node => (node as HTMLButtonElement).click());
   await expect(atom.getByRole("complementary").getByText("Unknown element", { exact: true })).toBeVisible();

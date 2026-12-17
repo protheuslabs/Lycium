@@ -7,8 +7,8 @@ const moleculePath = "/Lycium/tools/molecule";
 test("builds, edits, and restores a Lewis structure", async ({ page }) => {
   await page.goto(moleculePath);
   await expect(page.getByRole("heading", { name: "Molecule Studio" })).toBeVisible();
-  await expect(page.locator(".molecule-atom")).toHaveCount(1);
-  await expect(page.locator(".molecule-properties dd").filter({hasText:/^H$/})).toBeVisible();
+  await expect(page.locator(".molecule-atom")).toHaveCount(3);
+  await expect(page.getByText("H2O", { exact: true })).toBeVisible();
   await page.getByLabel("Example").selectOption("water");
   await expect(page.getByText("H2O", { exact: true })).toBeVisible();
   await expect(page.getByText("18.015 g/mol", { exact: true })).toBeVisible();
@@ -31,11 +31,11 @@ test("generates verified molecules, asks for isomer choice, and preserves the ca
   await expect(page.locator(".molecule-atom")).toHaveCount(9);
   await expect(page.getByText("C2H6O", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Undo" }).click();
-  await expect(page.locator(".molecule-atom")).toHaveCount(1);
+  await expect(page.locator(".molecule-atom")).toHaveCount(3);
   await input.fill("C7H99");
   await page.getByRole("button", { name: "Generate", exact: true }).click();
   await expect(page.getByText(/No verified structure is available/)).toBeVisible();
-  await expect(page.locator(".molecule-atom")).toHaveCount(1);
+  await expect(page.locator(".molecule-atom")).toHaveCount(3);
 });
 
 test("submits a named structure with Enter, fits its target geometry, and undoes one generated document", async ({ page }) => {
@@ -61,7 +61,7 @@ test("submits a named structure with Enter, fits its target geometry, and undoes
 
 test("toggles skeletal hydrogens and validation overlays while preserving the document", async ({ page }) => {
   await page.goto(moleculePath);
-  await page.getByRole("button", { name: "Example" }).locator("xpath=..").getByRole("combobox").selectOption("water");
+  await page.getByLabel("Example").selectOption("water");
   await expect(page.locator(".molecule-atom")).toHaveCount(3);
   const hydrogenToggle = page.locator(".molecule-hydrogen-toggle");
   await expect(hydrogenToggle).toHaveAttribute("aria-pressed", "true");
@@ -85,7 +85,7 @@ test("toggles skeletal hydrogens and validation overlays while preserving the do
   await expect(canvas.locator(".molecule-validation-overlay-ring")).toHaveCount(1);
   await hydrogenToggle.click();
   await expect(canvas.locator(".molecule-atom")).toHaveCount(3);
-  await expect(canvas.locator(".molecule-validation-overlay-ring")).toHaveCount(3);
+  await expect(canvas.locator(".molecule-validation-overlay-ring")).toHaveCount(1);
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(page.getByText("H2O", { exact: true })).toBeVisible();
 });

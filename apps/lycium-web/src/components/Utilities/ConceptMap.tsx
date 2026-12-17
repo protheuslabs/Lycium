@@ -36,8 +36,8 @@ function flowEdgesFor(map: ConceptMapData): Edge[] {
 
 export function ConceptMapUtility() {
   const [map, setMap] = useState(EMPTY_CONCEPT_MAP);
-  const [mapEntries, setMapEntries] = useState<MapEntry[]>(() => readMapsIndex());
-  const [activeMapId, setActiveMapId] = useState<string>(() => readMapsIndex()[0]?.id ?? "");
+  const [mapEntries, setMapEntries] = useState<MapEntry[]>([]);
+  const [activeMapId, setActiveMapId] = useState<string>("");
   const [newMapTitle, setNewMapTitle] = useState(""), [renameDraft, setRenameDraft] = useState("");
   const [loaded, setLoaded] = useState(false);
   const [selectedId, setSelectedId] = useState("root");
@@ -47,6 +47,17 @@ export function ConceptMapUtility() {
   const [linkSource, setLinkSource] = useState("root"); const [linkTarget, setLinkTarget] = useState(""); const [linkLabel, setLinkLabel] = useState(""); const [error, setError] = useState("");
   useEffect(() => {
     const entries = readMapsIndex();
+    // Migrate the original single-map storage into the named map collection.
+    if (!entries.length) {
+      let initial = EMPTY_CONCEPT_MAP;
+      try { initial = normalizeConceptMap(JSON.parse(localStorage.getItem(STORAGE_KEY) || "null")); } catch { /* Start with an empty map. */ }
+      const id = newId();
+      try {
+        localStorage.setItem(mapStorageKey(id), JSON.stringify(initial));
+        entries.push({ id, title: initial.title });
+        writeMapsIndex(entries);
+      } catch { /* Local storage may be unavailable. */ }
+    }
     const activeId = entries[0]?.id ?? "";
     const activeMap = activeId ? readMapById(activeId) : EMPTY_CONCEPT_MAP;
     setMapEntries(entries); setActiveMapId(activeId); setMap(activeMap); setSelectedId(activeMap.nodes[0]!.id); setParentId(activeMap.nodes[0]!.id); setLinkSource(activeMap.nodes[0]!.id);

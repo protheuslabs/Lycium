@@ -770,3 +770,8 @@
   .cp-console-filters { flex-wrap: wrap; }
   .cp-console-filters input[type="search"] { width: 100px; }
 }
+
+/* Touch layouts use panel tabs. Thin split handles must not cover panel actions. */
+@media (max-width: 760px) {
+  .lycium-dockview-theme .dv-sash { pointer-events: none; }
+}

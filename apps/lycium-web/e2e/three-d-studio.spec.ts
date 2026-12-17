@@ -6,6 +6,7 @@ test.use({ launchOptions: { args: ["--enable-webgl", "--use-gl=angle", "--use-an
 test("the shared 3D viewport serves an independent scene consumer",async({page},testInfo)=>{
   test.setTimeout(90_000);
   test.skip(testInfo.project.name!=="chromium","The independent shared-viewport fixture uses desktop Chromium WebGL.");
+  test.skip(process.env.LYCIUM_E2E_PRODUCTION === "1", "The development-only fixture is not served in production.");
   const pageErrors:string[]=[];page.on("pageerror",error=>pageErrors.push(error.message));
   await page.goto("/Lycium/dev/three-d-framework",{waitUntil:"domcontentloaded"});
   await expect(page.getByText("Independent scientific visualization consumer")).toBeVisible();
@@ -122,7 +123,8 @@ test("3D Studio creates, edits, saves, and imports real scene geometry", async (
     buffer: glb,
   });
   await expect(page.getByRole("status").filter({ hasText: "Imported" })).toBeVisible({ timeout: 20_000 });
-  await expect(page.locator(".lycium-3d-statusbar")).toContainText("3 objects");
+  await expect(page.locator(".lycium-3d-statusbar")).toContainText("4 objects");
+  await expect(page.locator(".lycium-3d-tree-select").filter({ hasText: "Box" })).toBeVisible();
   await expect(page.locator(".lycium-3d-webgl-error")).toHaveCount(0);
   expect(pageErrors).toEqual([]);
 });

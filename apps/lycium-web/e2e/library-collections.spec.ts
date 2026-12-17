@@ -11,17 +11,16 @@ test("browse a saved publication collection from the Library navigation", async 
     }]));
   });
 
-  await page.goto("/Lycium/library/");
-  await expect(page.getByRole("heading", { name: "Library", exact: true })).toBeVisible();
+  await page.goto("/Lycium/library/?view=catalog");
+  await expect(page.getByRole("heading", { name: "All publications", exact: true })).toBeVisible();
   if (testInfo.project.name === "mobile-chrome") {
-    await page.getByRole("button", { name: "Browse subjects" }).click();
+    await page.getByRole("button", { name: "Library navigation" }).click();
+    await page.getByRole("navigation", { name: "Library navigation" }).getByRole("link", { name: "Collections" }).click();
+  } else {
+    await page.getByRole("complementary", { name: "Library navigation" }).getByRole("link", { name: "Collections" }).click();
   }
-
-  const navigation = page.getByRole("complementary", { name: "Library browsing" });
-  const collection = navigation.locator("details").filter({ hasText: "Science reading list" });
-  await expect(collection).toBeVisible();
-  await collection.locator("summary").click();
-  await collection.getByRole("link", { name: "General Chemistry" }).click();
+  await expect(page.getByRole("heading", { name: "Science reading list" })).toBeVisible();
+  await page.locator(".library-collection-content").getByRole("link", { name: /General Chemistry/ }).click();
   await expect(page).toHaveURL(/publication=louis-general-chemistry-science-majors/);
   await expect(page.getByRole("heading", { name: "General Chemistry", exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);

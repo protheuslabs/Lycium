@@ -339,16 +339,17 @@ test.beforeEach(async ({ page }) => {
 
 test("program requirement source warnings open the source-gap modal", async ({ page }) => {
   await seedProgramRequirementSourceGapCourse(page);
-  await page.goto("/Lycium/catalog");
+  await page.goto("/Lycium/studio");
   await page.getByRole("searchbox", { name: "Search courses" }).fill("Computing Systems Foundations");
-  await page.locator(".course-card").filter({ hasText: "Computing Systems Foundations" }).first().click();
+  await page.locator(".course-card").filter({ hasText: "Computing Systems Foundations" }).getByRole("button", { name: "Add sources" }).click();
 
   const dialog = page.getByRole("dialog").first();
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText("Sources needed");
   const readiness = dialog.getByLabel("Generation readiness");
   await expect(readiness).toContainText("Needs sources");
-  await expect(readiness).toContainText("0/3");
+  await expect(readiness).toContainText("0/2");
+  await expect(readiness).toContainText("Evidence0");
   await expect(readiness).toContainText("operating systems");
   await expect(readiness).toContainText("computer architecture");
   await expect(page.getByLabel("Source URL")).toBeVisible();
@@ -404,9 +405,9 @@ test("source-gap modal resumes API-backed draft with uploaded files", async ({ p
     });
   });
 
-  await page.goto("/Lycium/catalog");
+  await page.goto("/Lycium/studio");
   await page.getByRole("searchbox", { name: "Search courses" }).fill("E2E Source Gap Resume Files Course");
-  await page.locator(".course-card").filter({ hasText: "E2E Source Gap Resume Files Course" }).first().click();
+  await page.locator(".course-card").filter({ hasText: "E2E Source Gap Resume Files Course" }).getByRole("button", { name: "Add sources" }).click();
 
   const dialog = page.getByRole("dialog", { name: "E2E Source Gap Resume Files Course" });
   await expect(dialog).toBeVisible();
@@ -427,11 +428,12 @@ test("source-gap modal resumes API-backed draft with uploaded files", async ({ p
 
 test("section refresh is blocked for non API-backed course pages", async ({ page }) => {
   await seedNonApiBackedCourse(page);
-  await page.goto("/Lycium/catalog");
+  await page.goto("/Lycium/studio");
   await page.getByRole("searchbox", { name: "Search courses" }).fill("E2E Non API Refresh Course");
   await page.locator(".course-card").filter({ hasText: "E2E Non API Refresh Course" }).first().click();
   await expect(page.locator(".content-view")).toBeVisible();
 
+  await page.getByRole("button", { name: "Cancel course edits" }).click();
   const refreshButton = page.getByRole("button", { name: "Why section refresh is unavailable" });
   await expect(refreshButton).toBeVisible();
   await expect(refreshButton).toHaveAttribute("title", /API-backed course snapshots/);
@@ -446,14 +448,16 @@ test("section refresh is blocked for non API-backed course pages", async ({ page
 test("section refresh is blocked when the active model is unverified", async ({ page }) => {
   await mockUnverifiedAiConnection(page);
   await seedRefreshableCourse(page);
-  await page.goto("/Lycium/catalog");
+  await page.goto("/Lycium/studio");
   await openSiteSettings(page);
   await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
   await expect(page.getByText("Ollama Local is saved but not verified yet.")).toBeVisible();
   await page.getByRole("button", { name: /close settings/i }).click();
+  await page.getByRole("link", { name: "Open Studio" }).click();
   await page.getByRole("searchbox", { name: "Search courses" }).fill("E2E Refreshable Course");
   await page.locator(".course-card").filter({ hasText: "E2E Refreshable Course" }).first().click();
 
+  await page.getByRole("button", { name: "Cancel course edits" }).click();
   const refreshButton = page.getByRole("button", { name: "Why section refresh is unavailable" });
   await expect(refreshButton).toBeVisible();
   await expect(refreshButton).toHaveAttribute("title", /saved but not connected/);
@@ -469,14 +473,16 @@ test("section refresh is blocked when the active model is unverified", async ({ 
 test("section refresh modal opens when an API-backed course and verified model are available", async ({ page }) => {
   await mockVerifiedAiConnection(page);
   await seedRefreshableCourse(page);
-  await page.goto("/Lycium/catalog");
+  await page.goto("/Lycium/studio");
   await openSiteSettings(page);
   await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
-  await expect(page.locator(".settings-key-preview").getByText("http://localhost:11434")).toBeVisible();
+  await expect(page.locator(".settings-key-row").getByText("Ollama Local", { exact: false })).toBeVisible();
   await page.getByRole("button", { name: /close settings/i }).click();
+  await page.getByRole("link", { name: "Open Studio" }).click();
   await page.getByRole("searchbox", { name: "Search courses" }).fill("E2E Refreshable Course");
   await page.locator(".course-card").filter({ hasText: "E2E Refreshable Course" }).first().click();
 
+  await page.getByRole("button", { name: "Cancel course edits" }).click();
   const refreshButton = page.getByRole("button", { name: "Refresh this section with AI" });
   await expect(refreshButton).toBeEnabled();
   await refreshButton.click();

@@ -34,7 +34,7 @@ test("presentation playback supports keyboard navigation, fade transitions, and 
 test("live presentation keeps authored native tools operable", async ({ page }) => {
   await page.goto("/Lycium/tools/slideshow");
   await page.getByRole("button", { name: /Blank presentation/ }).click();
-  await page.locator(".slideshow-insert-menu summary").click();
+  await page.locator(".slideshow-insert-menu summary").filter({ hasText: "Instrument" }).click();
   await page.locator(".slideshow-insert-menu").getByRole("button", { name: "Atom Studio", exact: true }).click();
   await page.getByRole("button", { name: "Present from beginning" }).click();
 
@@ -48,7 +48,7 @@ test("live presentation keeps authored native tools operable", async ({ page }) 
 test("Slideshow editor creates read-only Reaction play cues from sentence scripts", async ({ page }) => {
   await page.goto("/Lycium/tools/slideshow");
   await page.getByRole("button", { name: /Blank presentation/ }).click();
-  await page.locator(".slideshow-insert-menu summary").click();
+  await page.locator(".slideshow-insert-menu summary").filter({ hasText: "Instrument" }).click();
   await page.locator(".slideshow-insert-menu").getByRole("button", { name: "Reaction Studio", exact: true }).click();
   await page.evaluate(() => {
     const api = (window as Window & { lyciumSlideshow?: { getDocument(): { slides: { id: string }[] }; execute(command: unknown): unknown } }).lyciumSlideshow!;

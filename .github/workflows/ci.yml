@@ -83,6 +83,22 @@ jobs:
       - name: Verify GitHub Pages export
         run: pnpm verify:pages-export
 
+      - name: Build production server for browser tests
+        env:
+          NEXT_PUBLIC_LYCIUM_BASE_PATH: /Lycium
+          LYCIUM_NEXT_DIST_DIR: .next-e2e-build
+        run: pnpm --filter @lycium/web build
+
+      - name: Archive browser test server
+        run: tar -czf /tmp/lycium-e2e-server.tar.gz --exclude=.next-e2e-build/cache -C apps/lycium-web .next-e2e-build
+
+      - name: Upload browser test server
+        uses: actions/upload-artifact@v4
+        with:
+          name: lycium-e2e-server
+          path: /tmp/lycium-e2e-server.tar.gz
+          retention-days: 1
+
   web-e2e:
     needs: web-build
     runs-on: ubuntu-24.04
@@ -110,7 +126,23 @@ jobs:
       - name: Install browser for E2E tests
         run: pnpm --filter @lycium/web exec playwright install --with-deps chromium
 
+      - name: Download production browser test server
+        uses: actions/download-artifact@v4
+        with:
+          name: lycium-e2e-server
+          path: /tmp/lycium-e2e-server
+
+      - name: Prepare production browser test server
+        run: |
+          tar -xzf /tmp/lycium-e2e-server/lycium-e2e-server.tar.gz -C apps/lycium-web
+          cd apps/lycium-web
+          node scripts/prepare-ocr-assets.mjs
+          node scripts/sync-contract-schemas.mjs
+          node scripts/prepare-code-studio-types.mjs
+
       - name: Run web E2E shard ${{ matrix.shard }}/8
+        env:
+          LYCIUM_E2E_PRODUCTION: "1"
         run: pnpm --filter @lycium/web exec playwright test --shard=${{ matrix.shard }}/8 --reporter=list
 
       # Public repo: retain only the known synthetic utility fixtures, not arbitrary traces.

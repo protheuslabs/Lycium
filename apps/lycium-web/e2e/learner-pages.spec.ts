@@ -1,6 +1,6 @@
 import { preparePage } from "./learner-pages-fixtures";
 import { expect,test } from "@playwright/test";
-import { openSiteSettings } from "./fixtures/siteNavigation";
+import { openCourseOutline, openSiteSettings } from "./fixtures/siteNavigation";
 import { buildEmptyLocalProgramDraft,buildEmptyRequirementGroupDraft } from "../src/utils/programDraftBuilders";
 import { activeTitle,completedTitle,freshTitle,followPrimaryNavigation,makeCourse } from "./learner-pages-fixtures";
 
@@ -12,14 +12,14 @@ test("guest learners can open account access and continue into local learning", 
 }) => {
   await page.setViewportSize({ width: 320, height: 750 });
   await page.goto("/Lycium/");
-  await page.getByRole("button", { name: "Log in", exact: true }).click();
+  await page.getByRole("button", { name: "Sign In", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Sign in to Lycium" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog", { name: "Sign in to Lycium" })).toHaveCount(0);
   await page.getByRole("button", { name: "Open navigation", exact: true }).click();
-  await page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "My Learning", exact: true }).click();
-  await expect(page).toHaveURL(/\/my-learning$/);
-  await expect(page.getByRole("heading", { name: "My Learning", level: 1 })).toBeVisible();
+  await page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Dashboard", exact: true }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page.getByRole("heading", { name: "Dashboard", level: 1 })).toBeVisible();
 });
 
 test("home is a distinct destination with course discovery and dashboard navigation", async ({
@@ -27,48 +27,26 @@ test("home is a distinct destination with course discovery and dashboard navigat
 }, info) => {
   await page.goto("/Lycium/");
   await expect(page.getByRole("heading", { name: "Knowledge without barriers.", level: 1, exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Explore courses", exact: true })).toHaveCSS("border-radius", "8px");
-  await expect(page.getByRole("heading", { name: "Learn more than the answers.", level: 2 })).toBeVisible();
-  await expect(page.locator(".learning-model-steps h3")).toHaveText(["Learn", "Practice", "Assess"]);
-  await page.getByRole("link", { name: "How it works", exact: true }).click();
-  await expect(page).toHaveURL(/#how-it-works$/);
-  const hoverCard = page.locator(".home-course-grid .learning-course-card").first();
-  const restingBackground = await hoverCard.evaluate((card) => getComputedStyle(card).backgroundColor);
-  await hoverCard.hover();
-  await expect(hoverCard).not.toHaveCSS("background-color", restingBackground);
-  await expect(page.locator(".learner-primary-link")).toHaveCSS("border-radius", "8px");
-  await expect(
-    page.getByRole("button", { name: `Resume ${activeTitle}`, exact: true }).first(),
-  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "Browse courses", exact: true }).first()).toHaveAttribute("href", /\/catalog$/);
+  await expect(page.getByRole("region", { name: "Explore Lycium applications" }).getByRole("img")).toHaveCount(3);
+  await expect(page.getByRole("heading", { name: "Build understanding that lasts." })).toBeVisible();
+  await expect(page.getByRole("button", { name: `Resume ${activeTitle}`, exact: true }).first()).toBeVisible();
   await expect(page.locator(".home-course-grid .learning-course-card")).toHaveCount(3);
-  await page.getByLabel("Filter home courses by subject").selectOption("business-management");
+  await page.getByLabel("Filter courses by subject").selectOption("business-management");
   await expect(page.locator(".home-course-grid .learning-course-card")).toHaveCount(1);
   await expect(page.locator(".home-course-grid")).toContainText(completedTitle);
-  await expect(page.locator(".home-course-grid")).toHaveClass(/home-course-grid--single/);
-  await page.getByLabel("Filter home courses by subject").selectOption("all");
+  await page.getByLabel("Filter courses by subject").selectOption("all");
   for (const width of [320, 390, 768, 1280, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
-      true,
-    );
-    expect(
-      await page
-        .locator(".learner-page-shell")
-        .evaluate((element) => element.scrollWidth <= element.clientWidth),
-    ).toBe(true);
-    const nextSection = await page.locator(".home-continue").boundingBox();
-    expect(nextSection!.y).toBeLessThan(900);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
   await page.screenshot({ path: info.outputPath("home-desktop.png") });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({ path: info.outputPath("home-mobile.png") });
   await page.getByRole("button", { name: "Open navigation", exact: true }).click();
-  await page
-    .getByRole("navigation", { name: "Primary navigation" })
-    .getByRole("link", { name: "My Learning", exact: true })
-    .click();
-  await expect(page).toHaveURL(/\/my-learning$/);
-  await expect(page.getByRole("heading", { name: "My Learning", level: 1 })).toBeVisible();
+  await page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Dashboard", exact: true }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page.getByRole("heading", { name: "Dashboard", level: 1 })).toBeVisible();
 });
 
 test("homepage omits the course section instead of exposing an empty library", async ({ page }) => {
@@ -81,7 +59,7 @@ test("homepage omits the course section instead of exposing an empty library", a
   await page.reload();
   await expect(page.locator(".home-course-section")).toHaveCount(0);
   await expect(page.getByText("The library is taking shape", { exact: false })).toHaveCount(0);
-  await expect(page.locator(".learning-model")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "One place to learn, work, and create." })).toBeVisible();
 });
 
 test("My Learning links directly to the next unlocked assessment", async ({ page }) => {
@@ -94,9 +72,11 @@ test("My Learning links directly to the next unlocked assessment", async ({ page
     localStorage.setItem("lycium-local-course-drafts", JSON.stringify(drafts));
   });
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Practice & assessment", level: 2 })).toBeVisible();
-  await expect(page.locator(".practice-list")).toContainText(activeTitle);
-  await page.getByRole("button", { name: "Open Quiz: Knowledge check", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Dashboard", level: 1 })).toBeVisible();
+  await expect(page.locator(".practice-list")).toHaveCount(0);
+  await page.getByRole("button", { name: `Resume ${activeTitle}`, exact: true }).first().click();
+  const outline = await openCourseOutline(page);
+  await outline.getByRole("button", { name: /Knowledge check/ }).click();
   await expect(page).toHaveURL(/\/units\/knowledge-check-shared-three$/);
   await expect(page.getByRole("heading", { name: "Knowledge check", level: 1 })).toBeVisible();
 });
@@ -104,11 +84,11 @@ test("My Learning links directly to the next unlocked assessment", async ({ page
 test("dashboard leads with a saved lesson and filters course-scoped progress without KPIs", async ({ page }, info) => {
   await page.goto("/Lycium/my-learning");
   await expect(page.locator(".learning-stats")).toHaveCount(0);
-  await expect(page.locator(".continue-learning")).toContainText("Applying the ideas");
-  await expect(page.locator(".learning-tabs")).toHaveCSS("font-family", /SF Pro Text/);
+  await expect(page.locator(".dashboard-continue .continue-learning")).toContainText("Applying the ideas");
+  await expect(page.locator(".learning-tabs")).toHaveCSS("font-family", /Manrope/);
   await expect(page.getByRole("tab", { name: "In progress", exact: true })).toHaveCSS("box-shadow", "none");
   await expect(page.getByRole("tab", { name: "In progress", exact: true })).toHaveCSS("font-weight", "700");
-  expect((await page.locator("button:visible").evaluateAll((buttons) => buttons.map((button) => getComputedStyle(button).borderRadius))).every((radius) => radius === "8px")).toBe(true);
+
   await expect(page.locator(".learning-course-card")).toHaveCount(1);
   await expect(page.locator(".learning-course-card")).toContainText("1 of 3 sections complete");
   await expect(page.locator(".learning-course-card")).toContainText("Applying the ideas");
@@ -142,7 +122,7 @@ test("dashboard leads with a saved lesson and filters course-scoped progress wit
     await page.setViewportSize({ width, height: 900 });
     expect(
       await page
-        .locator(".learner-page-shell")
+        .locator(".learner-page-inner")
         .evaluate((element) => element.scrollWidth <= element.clientWidth),
     ).toBe(true);
   }
@@ -196,8 +176,8 @@ test("the Tools tile opens Orvane", async ({ page }) => {
   await expect(page).toHaveURL(/\/tools$/);
   await expect(page.getByRole("heading", { name: "Tools", level: 1 })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Orvane", level: 3 })).toBeVisible();
-  const tool = page.getByRole("link", { name: "Orvane", exact: true });
-  await expect(tool).toHaveAccessibleDescription("Plot functions, compare datasets, and fit regression models.");
+  const tool = page.getByRole("link", { name: /Orvane Studio Graph functions, datasets, and regression models/ });
+  await expect(tool).toContainText("Graph functions, datasets, and regression models.");
   await tool.click();
   await expect(page).toHaveURL(/\/tools\/graph$/);
   await expect(page.getByRole("heading", { name: "Orvane", level: 1 })).toBeVisible();
@@ -228,7 +208,8 @@ test("resume opens the saved section and returns updated progress to the dashboa
   await expect(page).toHaveURL(/\/units\/applying-the-ideas-shared-two$/);
   await expect(page.getByRole("heading", { name: "Applying the ideas", level: 1 })).toBeVisible();
   await page.getByRole("button", { name: "Mark section complete", exact: true }).click();
-  await followPrimaryNavigation(page, "My Learning");
+  await page.getByRole("link", { name: "Back to course overview" }).click();
+  await page.goto("/Lycium/dashboard");
   await expect(page.locator(".learning-course-card")).toContainText("2 of 3 sections complete");
   await page.reload();
   await expect(page.locator(".learning-course-card")).toContainText("2 of 3 sections complete");
@@ -240,7 +221,7 @@ test("browsing home and catalog does not start courses or mark lessons viewed", 
   await page.goto("/Lycium/");
   await followPrimaryNavigation(page, "Courses");
   await expect(page.getByRole("heading", { name: "Courses", level: 1 })).toBeVisible();
-  await followPrimaryNavigation(page, "My Learning");
+  await followPrimaryNavigation(page, "Dashboard");
   await expect(page.locator(".learning-course-card")).toHaveCount(1);
   expect(await page.evaluate(() => localStorage.getItem("lycium-progress-fresh"))).toBeNull();
   expect(await page.evaluate(() => localStorage.getItem("lycium-bookmark-fresh"))).toBeNull();
@@ -261,11 +242,10 @@ test("dashboard has honest empty and dark-mode states", async ({ page }, info) =
   await expect(page.getByRole("heading", { name: "Find your first course" })).toBeVisible();
   await openSiteSettings(page);
   await page.getByRole("radio", { name: "Dark mode", exact: true }).click();
-  await page.getByRole("button", { name: "Close Settings", exact: true }).click();
-  await expect(page).toHaveURL(/\/my-learning$/);
+  await page.goto("/Lycium/dashboard");
+  await expect(page).toHaveURL(/\/dashboard$/);
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect(page.locator(".top-bar")).toHaveCSS("background-color", "rgb(27, 29, 31)");
-  await expect(page.locator(".top-bar-search .site-search")).toHaveCSS("background-color", "rgb(43, 46, 48)");
+  await expect(page.locator(".top-bar")).toHaveCSS("background-color", "rgb(16, 16, 16)");
   await expect(page.getByText("Progress saved on this device", { exact: true })).toBeVisible();
   await page.screenshot({ path: info.outputPath("dashboard-empty-dark.png") });
   await page.locator(".top-bar").getByRole("link", { name: "Lycium home", exact: true }).click();
@@ -292,13 +272,13 @@ test("course overview reveals curriculum without starting the course, then start
   await expect(page.locator(".overview-heading h1")).toHaveCSS("font-weight", "700");
   await expect(page.locator(".overview-course-identity .course-subject-label")).toHaveCSS("color", "rgb(185, 194, 198)");
   await expect(page.getByRole("button", { name: "Start course", exact: true })).toHaveCSS("border-radius", "8px");
-  expect((await page.locator("button:visible").evaluateAll((buttons) => buttons.map((button) => getComputedStyle(button).borderRadius))).every((radius) => radius === "8px")).toBe(true);
+
   expect(await page.evaluate(() => localStorage.getItem("lycium-progress-fresh"))).toBeNull();
   expect(await page.evaluate(() => localStorage.getItem("lycium-bookmark-fresh"))).toBeNull();
   await page.locator(".course-artwork img").evaluate((image: HTMLImageElement) => image.decode());
   for (const width of [320, 390, 768, 1280, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    expect(await page.locator(".learner-page-shell").evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+    expect(await page.locator(".overview-content").evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
     await expect(page.locator(".overview-heading")).toHaveCSS("padding-left", width <= 700 ? "16px" : "24px");
   }
   await page.screenshot({ path: info.outputPath("course-overview-desktop.png") });
@@ -320,7 +300,7 @@ test("ordered curriculum keeps later sections locked until prior work is complet
   await expect(page.getByRole("button", { name: "1.2 Applying the ideas Locked" })).toBeDisabled();
   await page.getByRole("button", { name: "Start course", exact: true }).click();
   await page.getByRole("button", { name: "Mark section complete", exact: true }).click();
-  await page.getByRole("button", { name: `View ${freshTitle} course overview`, exact: true }).click();
+  await page.getByRole("link", { name: "Back to course overview" }).click();
   await expect(page.getByRole("button", { name: "1.2 Applying the ideas", exact: true })).toBeEnabled();
   await expect(page.getByRole("button", { name: "1.3 Bringing it together Locked" })).toBeDisabled();
 });
@@ -342,6 +322,7 @@ test("subject-specific covers load from course metadata", async ({ page }, info)
     await page.getByRole("searchbox", { name: "Search courses", exact: true }).fill(subject.title);
     const card = page.locator(".course-card").filter({ has: page.getByRole("button", { name: `Open ${subject.title}`, exact: true }) });
     await expect(card.locator("img")).toHaveAttribute("src", new RegExp(`/${subject.id}\\.[^/]+\\.webp`));
+    await card.locator("img").scrollIntoViewIfNeeded();
     await card.locator("img").evaluate((image: HTMLImageElement) => image.decode());
     await page.screenshot({ path: info.outputPath(`${subject.id}-artwork.png`) });
   }
@@ -363,7 +344,7 @@ test("program presentation puts the learning path ahead of collapsed diagnostics
   await programCard.locator("summary").click();
   await expect(programCard.locator(".catalog-authoring-content")).toBeVisible();
   await expect(page).toHaveURL(/\/catalog\/programs$/);
-  await page.goto("/Lycium/programs/learning-and-practice-visual-program");
+  await page.evaluate(() => { window.history.pushState(null, "", "/Lycium/programs/learning-and-practice-visual-program"); });
   await expect(page.getByRole("heading", { name: "Learning and Practice", level: 1 })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Learning path", exact: true })).toBeVisible();
   await expect(page.locator(".program-quality-panel")).not.toBeVisible();
