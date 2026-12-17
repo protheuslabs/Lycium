@@ -8,7 +8,7 @@
   "findings": [
     {
       "id": "portfolio-2026-12-17",
-      "title": "Existing import supports CSV/TSV and duplicate detection. Further bulk editing remains to be verified.",
+      "title": "Bulk find/replace across filtered cards, preserving identities and review schedules",
       "severity": "medium",
       "effort": "m",
       "affectedDimensions": [
@@ -16,12 +16,13 @@
         "usability",
         "interoperability"
       ],
-      "status": "open",
+      "status": "resolved",
       "evidence": [
         "docs/tools/metadata/flashcards.md#2026-12-17-portfolio-consolidation"
       ],
       "createdAt": "2026-12-17",
-      "updatedAt": "2026-12-17"
+      "updatedAt": "2026-12-17",
+      "resolvedInCommit": "32d88743"
     }
   ],
   "history": []

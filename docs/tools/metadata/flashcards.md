@@ -81,3 +81,7 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 ## 2026-12-17 portfolio consolidation
 
 Existing import supports CSV/TSV and duplicate detection. Further bulk editing remains to be verified.
+
+## 2026-12-17 bulk editing
+
+Added case-sensitive find/replace across filtered cards, retaining IDs and review schedules. Empty card sides are skipped.

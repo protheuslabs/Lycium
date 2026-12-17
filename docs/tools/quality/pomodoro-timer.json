@@ -8,7 +8,7 @@
   "findings": [
     {
       "id": "portfolio-2026-12-17",
-      "title": "Existing timer supports configurable intervals, sounds and session history. Open-ended sessions remain to be checked.",
+      "title": "Existing timer supports configurable intervals, sounds, session history and open-ended modes.",
       "severity": "medium",
       "effort": "m",
       "affectedDimensions": [
@@ -16,7 +16,7 @@
         "usability",
         "interoperability"
       ],
-      "status": "open",
+      "status": "deferred",
       "evidence": [
         "docs/tools/metadata/pomodoro-timer.md#2026-12-17-portfolio-consolidation"
       ],
