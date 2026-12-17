@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { BookOpen, ExternalLink, Heart, Pencil, Plus, Trash2, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { BookOpen, ExternalLink, Heart, X } from "lucide-react";
 import type { LibraryEdition, LibraryPublication } from "@lycium/contracts";
 import { libraryAssetUrl } from "./libraryRepository";
 import { hasNormalizedContent, resolveEditionDocumentSource } from "./documentSourceResolver";
-import { browserPathForRoute } from "../../utils/courseRouting";
-import { createLibraryCollection, deleteLibraryCollection, loadLibraryCollections, renameLibraryCollection, setLibraryCollectionMembership, type LibraryCollection } from "./libraryPersonalStore";
-import collectionStyles from "./libraryCollections.module.css";
+import { getLibraryEditionOptionLabel, uniqueLibraryEditionOptions, publicationCoverAsset } from "./libraryEditionOptions";
+import { LibraryCoverImage } from "./LibraryCoverImage";
 
 export function LibraryBookInfoModal({
   publication,
@@ -27,63 +26,40 @@ export function LibraryBookInfoModal({
   onClose: () => void;
 }) {
   const [selectedEditionId, setSelectedEditionId] = useState(editions[0]?.id ?? "");
-  const [collections, setCollections] = useState<LibraryCollection[]>([]);
-  const [newCollectionName, setNewCollectionName] = useState("");
-  const [collectionError, setCollectionError] = useState("");
-  const [editingCollectionId, setEditingCollectionId] = useState("");
-  const [renameValue, setRenameValue] = useState("");
-  const [deleteCollectionId, setDeleteCollectionId] = useState("");
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    dialog.showModal();
+    return () => {
+      if (dialog.open) dialog.close();
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
+    };
+  }, []);
   const activeEdition = editions.find((ed) => ed.id === selectedEditionId) ?? editions[0];
-  const coverAsset = publication.coverAssetId
-    ? activeEdition?.assets.find((asset) => asset.id === publication.coverAssetId)
-    : undefined;
+  const editionOptions = uniqueLibraryEditionOptions(editions);
+  const coverAsset = publicationCoverAsset(publication, editions);
   const coverUrl = coverAsset ? libraryAssetUrl(coverAsset.path) : "";
   const pageCount = activeEdition?.importReport.sourcePageCount;
   const resolvedDoc = activeEdition ? resolveEditionDocumentSource(activeEdition) : null;
+  const canReadInLycium = activeEdition && (hasNormalizedContent(activeEdition) || Boolean(resolvedDoc && resolvedDoc.kind !== "federated"));
   const formats = [
     ...(activeEdition && hasNormalizedContent(activeEdition) ? ["Normalized Text"] : []),
     ...(resolvedDoc ? [resolvedDoc.kind === "federated" ? "Read at source" : resolvedDoc.kind === "external_http" ? "External PDF" : "Original PDF"] : []),
   ];
 
-  useEffect(() => setCollections(loadLibraryCollections()), []);
-
-  const addCollection = () => {
-    const name = newCollectionName.trim();
-    if (!name) { setCollectionError("Enter a collection name."); return; }
-    if (collections.some(collection => collection.name.toLocaleLowerCase() === name.toLocaleLowerCase())) {
-      setCollectionError("A collection with that name already exists.");
-      return;
-    }
-    const created = createLibraryCollection(name);
-    if (!created) { setCollectionError("The collection could not be saved in this browser."); return; }
-    setCollections(loadLibraryCollections());
-    setNewCollectionName("");
-    setCollectionError("");
-  };
-
-  const saveCollectionName = (collection: LibraryCollection) => {
-    const name = renameValue.trim();
-    if (!name) { setCollectionError("Enter a collection name."); return; }
-    if (collections.some(item => item.id !== collection.id && item.name.toLocaleLowerCase() === name.toLocaleLowerCase())) {
-      setCollectionError("A collection with that name already exists.");
-      return;
-    }
-    setCollections(renameLibraryCollection(collection.id, name));
-    setEditingCollectionId("");
-    setCollectionError("");
-  };
-
   return (
-    <div
-      className="library-modal-backdrop"
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      ref={dialogRef}
+      className="library-info-dialog"
       aria-label={`About ${publication.title}`}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      onKeyDown={(e) => {
-        if (e.key === "Escape") onClose();
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
       }}
     >
       <div className="library-modal-card">
@@ -93,14 +69,12 @@ export function LibraryBookInfoModal({
 
         <div className="library-modal-body">
           <div className="library-modal-cover">
-            {coverUrl ? (
-              <img src={coverUrl} alt={`${publication.title} cover`} />
-            ) : (
+            <LibraryCoverImage src={coverUrl} alt={`${publication.title} cover`} lazy={false} fallback={
               <div className="library-cover-fallback">
                 <BookOpen size={28} />
                 <span>{publication.title}</span>
               </div>
-            )}
+            } />
           </div>
 
           <div className="library-modal-details">
@@ -148,13 +122,13 @@ export function LibraryBookInfoModal({
               </div>
             </dl>
 
-            {editions.length > 1 && (
+            {editionOptions.length > 1 && (
               <label className="library-modal-edition-select">
                 <span>Edition</span>
                 <select value={activeEdition?.id ?? ""} onChange={(e) => setSelectedEditionId(e.target.value)}>
-                  {editions.map((ed) => (
+                  {editionOptions.map((ed) => (
                     <option key={ed.id} value={ed.id}>
-                      {ed.version} {ed.publishedAt ? `(${ed.publishedAt})` : ""}
+                      {getLibraryEditionOptionLabel(ed)}
                     </option>
                   ))}
                 </select>
@@ -163,34 +137,8 @@ export function LibraryBookInfoModal({
 
             <p className="library-modal-attribution">{publication.license.attribution}</p>
 
-            <section className={collectionStyles.panel} aria-label="Publication collections">
-              <div className={collectionStyles.heading}><strong>Collections</strong><span>Organize this publication in your browser</span></div>
-              <form className={collectionStyles.create} onSubmit={event => { event.preventDefault(); addCollection(); }}>
-                <input aria-label="New collection name" value={newCollectionName} onChange={event => { setNewCollectionName(event.target.value); setCollectionError(""); }} placeholder="Create a collection" maxLength={80}/>
-                <button type="submit" aria-label="Create collection"><Plus size={16}/><span>Create</span></button>
-              </form>
-              {collectionError && <p className={collectionStyles.error} role="status">{collectionError}</p>}
-              {collections.length ? <ul className={collectionStyles.list}>
-                {collections.map(collection => <li key={collection.id}>
-                  {editingCollectionId === collection.id ? <form className={collectionStyles.rename} onSubmit={event => { event.preventDefault(); saveCollectionName(collection); }}>
-                    <input aria-label={`Rename ${collection.name}`} autoFocus value={renameValue} maxLength={80} onChange={event => { setRenameValue(event.target.value); setCollectionError(""); }}/>
-                    <button type="submit">Save</button><button type="button" onClick={() => setEditingCollectionId("")}>Cancel</button>
-                  </form> : <>
-                    <label className={collectionStyles.membership}>
-                      <input type="checkbox" checked={collection.publicationIds.includes(publication.id)} onChange={event => setCollections(setLibraryCollectionMembership(collection.id, publication.id, event.target.checked))}/>
-                      <span>{collection.name}</span><small>{collection.publicationIds.length}</small>
-                    </label>
-                    <div className={collectionStyles.actions}>
-                      <button type="button" aria-label={`Rename ${collection.name}`} onClick={() => { setEditingCollectionId(collection.id); setRenameValue(collection.name); setCollectionError(""); }}><Pencil size={14}/></button>
-                      {deleteCollectionId === collection.id ? <><button type="button" onClick={() => setDeleteCollectionId("")}>Keep</button><button type="button" className={collectionStyles.deleteConfirm} onClick={() => { setCollections(deleteLibraryCollection(collection.id)); setDeleteCollectionId(""); }}>Delete</button></> : <button type="button" aria-label={`Delete ${collection.name}`} onClick={() => setDeleteCollectionId(collection.id)}><Trash2 size={14}/></button>}
-                    </div>
-                  </>}
-                </li>)}
-              </ul> : <p className={collectionStyles.empty}>No collections yet. Create one to organize your reading.</p>}
-            </section>
-
             <div className="library-modal-actions">
-              {activeEdition && (
+              {activeEdition && (resolvedDoc || hasNormalizedContent(activeEdition)) && (
                 <button
                   type="button"
                   className="library-primary-btn"
@@ -199,7 +147,8 @@ export function LibraryBookInfoModal({
                     onClose();
                   }}
                 >
-                  <BookOpen size={15} /> {hasReadingProgress ? "Continue Reading" : "Read"}
+                  {canReadInLycium ? <BookOpen size={15} /> : <ExternalLink size={15} />}
+                  {canReadInLycium ? (hasReadingProgress ? "Continue Reading" : "Read in Lycium") : "Read at source"}
                 </button>
               )}
               <button
@@ -211,13 +160,16 @@ export function LibraryBookInfoModal({
                 <Heart size={15} fill={isFavorite ? "currentColor" : "none"} />
                 {isFavorite ? "Saved in My Library" : "Save to My Library"}
               </button>
-              <a className="library-secondary-btn" href={`${browserPathForRoute("/library")}?publication=${encodeURIComponent(publication.id)}`}>
-                Publication details <ExternalLink size={14} />
+              <a
+                className="library-secondary-btn library-detail-page-link"
+                href={`${(process.env.NEXT_PUBLIC_LYCIUM_BASE_PATH ?? "/Lycium").replace(/\/$/, "")}/library/publication?publication=${encodeURIComponent(publication.id)}`}
+              >
+                Full publication details
               </a>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

@@ -1,34 +1,21 @@
-import { describe, expect, it, vi } from "vitest";
-import { resolveLibraryPdfOutline } from "./libraryPdfOutline";
+import { describe, expect, it } from "vitest";
+import type { PDFDocumentProxy } from "pdfjs-dist";
+import { readPdfOutline } from "./libraryPdfOutline";
 
-describe("resolveLibraryPdfOutline", () => {
-  it("resolves named and page-reference destinations while retaining hierarchy", async () => {
-    const document = {
-      getOutline: vi.fn().mockResolvedValue([
-        { title: "Chapter One", dest: "chapter-one", items: [{ title: "A section", dest: [{ num: 2, gen: 0 }] }] },
-      ]),
-      getDestination: vi.fn().mockResolvedValue([{ num: 0, gen: 0 }]),
-      getPageIndex: vi.fn().mockImplementation((reference: { num: number }) => Promise.resolve(reference.num)),
-    };
-
-    await expect(resolveLibraryPdfOutline(document as never, 20)).resolves.toEqual([
-      { title: "Chapter One", page: 1, children: [{ title: "A section", page: 3, children: [] }] },
-    ]);
-  });
-
-  it("keeps unresolved headings and rejects destinations outside the document", async () => {
-    const document = {
-      getOutline: vi.fn().mockResolvedValue([
-        { title: "Unavailable", dest: "missing" },
-        { title: "Outside", dest: [{ num: 30, gen: 0 }] },
-      ]),
-      getDestination: vi.fn().mockRejectedValue(new Error("not found")),
-      getPageIndex: vi.fn().mockResolvedValue(30),
-    };
-
-    await expect(resolveLibraryPdfOutline(document as never, 20)).resolves.toEqual([
-      { title: "Unavailable", page: null, children: [] },
-      { title: "Outside", page: null, children: [] },
+describe("PDF outline", () => {
+  it("resolves named and referenced destinations and respects excerpt bounds", async () => {
+    const pdf = {
+      getOutline: async () => [
+        { title: "Outside", dest: [0], items: [
+          { title: "Chapter", dest: "chapter", items: [{ title: "Section", dest: [{ num: 7 }], items: [] }] },
+        ] },
+        { title: "Broken", dest: "missing", items: [] },
+      ],
+      getDestination: async (name: string) => name === "chapter" ? [2] : null,
+      getPageIndex: async () => 3,
+    } as unknown as PDFDocumentProxy;
+    expect(await readPdfOutline(pdf, 2, 5)).toEqual([
+      { title: "Chapter", page: 3, children: [{ title: "Section", page: 4, children: [] }] },
     ]);
   });
 });
