@@ -387,7 +387,7 @@ function App({ initialPath }: AppProps = {}) {
   });
 
   return (
-    <div className="app-root">
+    <div className="app-root" inert={!clientMounted}>
       {!(viewRoute.kind === "course" && viewRoute.unitSlug) && <TopBar onOpenSettings={routeToSettings} onOpenCatalog={routeToHome} currentPage={viewRoute.kind} auth={courseAuthoringAuth} />}
 
       {viewRoute.kind === "tools" ? (
