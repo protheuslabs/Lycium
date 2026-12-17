@@ -26,10 +26,10 @@ export function DistractionLogUtility() {
     setHydrated(true);
   }, []);
 
-  useEffect(() => {
-    if (!hydrated) return;
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch { /* Optional */ }
-  }, [items, hydrated]);
+  const saveItems = (next: Distraction[]) => {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* Optional */ }
+    setItems(next);
+  };
 
   const sevenDaysAgo = new Date();
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
@@ -60,7 +60,7 @@ export function DistractionLogUtility() {
         onSubmit={(e) => {
           e.preventDefault();
           if (!note.trim()) return;
-          setItems((curr) => [{ id: crypto.randomUUID(), note: note.trim(), category, loggedAt: new Date().toISOString() }, ...curr]);
+          saveItems([{ id: crypto.randomUUID(), note: note.trim(), category, loggedAt: new Date().toISOString() }, ...items]);
           setNote("");
         }}
         className="utility-row-actions"
@@ -88,12 +88,12 @@ export function DistractionLogUtility() {
             <div key={d.id} className="utility-list-row">
               <span><strong>[{d.category}]</strong> {d.note}</span>
               <button type="button" className="utility-chip" aria-label={`Edit ${d.note}`} onClick={() => setEditing({ ...d })}><Pencil size={12}/></button>
-              <button type="button" className="utility-chip" aria-label={`Remove ${d.note}`} onClick={() => setItems((curr) => curr.filter((i) => i.id !== d.id))}>
+              <button type="button" className="utility-chip" aria-label={`Remove ${d.note}`} onClick={() => saveItems(items.filter((i) => i.id !== d.id))}>
                 <Trash2 size={12} />
               </button>
               {editing?.id === d.id && <form className="planner-inline-edit" onSubmit={event => {
                 event.preventDefault(); if (!editing.note.trim()) return;
-                setItems(current => current.map(item => item.id === editing.id ? { ...editing, note: editing.note.trim() } : item)); setEditing(null);
+                saveItems(items.map(item => item.id === editing.id ? { ...editing, note: editing.note.trim() } : item)); setEditing(null);
               }}><label>Note<input required maxLength={200} value={editing.note} onChange={event => setEditing({ ...editing, note: event.target.value })}/></label>
                 <label>Category<select value={editing.category} onChange={event => setEditing({ ...editing, category: event.target.value as Distraction["category"] })}>{["Phone", "Social", "Noise", "Fatigue", "Other"].map(category => <option key={category}>{category}</option>)}</select></label>
                 <button type="submit">Save entry</button><button type="button" onClick={() => setEditing(null)}>Cancel</button>
