@@ -21,7 +21,11 @@ export function RandomPickerUtility() {
   const makeGroups = () => {
     if (!items.length) return;
     setPicked(null);
-    const shuffled = [...items].sort(() => Math.random() - 0.5);
+    const shuffled = [...items];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j]!, shuffled[i]!];
+    }
     const size = Math.max(2, groupSize);
     const res: string[][] = [];
     for (let i = 0; i < shuffled.length; i += size) {
@@ -34,7 +38,7 @@ export function RandomPickerUtility() {
     <div className="utility-chemistry">
       <label className="utility-chem-field">
         <span>Choices or names (one per line)</span>
-        <textarea rows={5} value={raw} onChange={(e) => setRaw(e.target.value)} />
+        <textarea rows={5} value={raw} onChange={(e) => { setRaw(e.target.value); setPicked(null); setGroups([]); }} />
       </label>
 
       <div className="utility-row-actions" style={{ flexWrap: "wrap" }}>
@@ -48,7 +52,11 @@ export function RandomPickerUtility() {
         <button type="button" className="utility-chip" disabled={items.length < 2} onClick={makeGroups}>Split into groups</button>
       </div>
 
-      {picked && <div className="utility-verdict is-pass">Selected: <strong>{picked}</strong></div>}
+      {picked && <div className="utility-verdict is-pass">Selected: <strong>{picked}</strong> <button type="button" className="utility-chip" onClick={() => {
+        const lines = raw.split(/\n+/).map(s => s.trim()).filter(Boolean);
+        const index = lines.indexOf(picked); if (index >= 0) lines.splice(index, 1);
+        setRaw(lines.join("\n")); setPicked(null); setGroups([]);
+      }}>Remove selected</button></div>}
       {groups.length > 0 && (
         <div className="utility-subgrid">
           {groups.map((g, idx) => (

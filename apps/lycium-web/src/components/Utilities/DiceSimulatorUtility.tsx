@@ -72,6 +72,7 @@ export function DiceSimulatorUtility() {
           {lastRoll.target !== null && <strong className={summary.total + lastRoll.modifier >= lastRoll.target ? "is-success" : "is-short"}>{summary.total + lastRoll.modifier >= lastRoll.target ? `Success · meets target ${lastRoll.target}` : `Below target ${lastRoll.target}`}</strong>}
         </div>
       </section>}
+      {lastRoll && summary && <button type="button" className="utility-chip" onClick={() => void navigator.clipboard.writeText(`${lastRoll.values.join(" + ")} ${lastRoll.modifier < 0 ? "−" : "+"} ${Math.abs(lastRoll.modifier)} = ${summary.total + lastRoll.modifier}`)}>Copy roll calculation</button>}
       {frequency.frequencies.length > 0 && <section className="dice-history"><div className="utility-row-actions"><strong>Recent d{sides} results</strong><button type="button" className="utility-chip" onClick={() => setHistory([])}>Clear history</button></div><small>{sameDieHistory.length} dice across up to 10 rolls</small><div className="dice-frequency-list">{frequency.frequencies.map(({ face, count: occurrences }) => <div key={face}><span>d{sides} · {face}</span><meter min="0" max={sameDieHistory.length} value={occurrences} aria-label={`Face ${face}: ${occurrences} times`}/><strong>{occurrences}</strong></div>)}</div></section>}
     </div>
   );

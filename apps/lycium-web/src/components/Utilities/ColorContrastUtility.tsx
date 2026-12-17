@@ -8,6 +8,7 @@ import "./colorContrastRefinements.css";
 
 export function ColorContrastUtility() {
   const [fg, setFg] = useState("#0f172a");
+  const [previewText, setPreviewText] = useState("The quick brown fox jumps over the lazy dog");
   const [bg, setBg] = useState("#f8fafc");
   const [mode, setMode] = useState<HarmonyMode>("analogous");
   const [visionMode, setVisionMode] = useState<ColorVisionMode>("normal");
@@ -62,7 +63,7 @@ export function ColorContrastUtility() {
         </div>
         <div className="contrast-preview" data-vision-mode={visionMode} style={{ backgroundColor: simulateColorVision(safeBg, visionMode), color: simulateColorVision(safeFg, visionMode) }}>
           <div className="contrast-preview-heading"><strong>Live readability preview · {visionLabel}</strong><output aria-live="polite">{report.ratio.toFixed(2)}:1 actual</output></div>
-          <p>The quick brown fox jumps over the lazy dog</p><span>Preview only. WCAG status cards below use the original selected colors.</span>
+          <p>{previewText}</p><span>Preview only. WCAG status cards below use the original selected colors.</span>
         </div>
         <section className="contrast-results" aria-label="WCAG contrast results">
           <div className={`contrast-result${report.aaNormal ? " is-pass" : " is-fail"}`}><span>AA · normal text</span><strong>{report.aaNormal ? "Pass" : "Fail"}<small>4.5:1 required</small></strong></div>
@@ -77,6 +78,7 @@ export function ColorContrastUtility() {
         <button type="button" className="utility-chip" disabled={!safeFg || !safeBg} onClick={() => { if (safeFg && safeBg) { setFg(safeBg); setBg(safeFg); setCopied(""); } }}>Swap fg/bg</button>
       </div>
 
+      <label className="utility-chem-field"><span>Preview text</span><input value={previewText} onChange={e => setPreviewText(e.target.value)}/></label>
       <div className="utility-swatch-grid" aria-label={`Palette colors · ${visionLabel} preview`}>{palette.map((hex, index) => <article key={`${hex}-${index}`} className="contrast-swatch-card"><button type="button" className="contrast-swatch-apply" onClick={() => { setFg(hex); setCopied(""); }} aria-label={`Use ${hex} as foreground color`} aria-pressed={safeFg === hex}><span className="contrast-swatch-pair"><span style={{ backgroundColor: hex }}/>{visionMode !== "normal" && <span style={{ backgroundColor: simulateColorVision(hex, visionMode) }}/>}</span><code>{hex}</code><small>{visionMode === "normal" ? "Original color" : `Original → ${visionLabel}`}</small></button><button type="button" className="contrast-swatch-copy" onClick={() => void copySwatch(hex)} aria-label={`Copy ${hex}`} title={`Copy ${hex}`}><Copy size={14}/></button></article>)}</div>
 
       <div className="utility-row-actions"><button type="button" className="utility-chem-action" disabled={!report} onClick={() => void copyCssVars()}>Copy CSS variables</button><button type="button" className="utility-chip" disabled={!report} onClick={() => void copyContrastReport()}>Copy contrast report</button>{copied && <span role="status" style={{ fontSize: ".78rem" }}>{copied}</span>}</div>
