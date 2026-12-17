@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   code-size:
-    runs-on: macos-15
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -26,7 +26,7 @@ jobs:
         run: node --test scripts/check-loc.test.mjs
 
   web-build:
-    runs-on: macos-15
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -85,7 +85,7 @@ jobs:
 
   web-e2e:
     needs: web-build
-    runs-on: macos-15
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       max-parallel: 4
@@ -108,7 +108,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Install browser for E2E tests
-        run: pnpm --filter @lycium/web exec playwright install chromium
+        run: pnpm --filter @lycium/web exec playwright install --with-deps chromium
 
       - name: Run web E2E shard ${{ matrix.shard }}/8
         run: pnpm --filter @lycium/web exec playwright test --shard=${{ matrix.shard }}/8 --reporter=list
@@ -128,7 +128,7 @@ jobs:
   web-and-contracts:
     if: ${{ always() }}
     needs: [web-build, web-e2e]
-    runs-on: macos-15
+    runs-on: ubuntu-latest
     steps:
       - name: Require build and all browser shards
         run: |
@@ -136,7 +136,7 @@ jobs:
           test "${{ needs.web-e2e.result }}" = "success"
 
   api:
-    runs-on: macos-15
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -202,7 +202,7 @@ jobs:
             --require-excluded
 
   source-index:
-    runs-on: macos-15
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -219,7 +219,7 @@ jobs:
         run: cd services/source-index && pytest -q
 
   workers:
-    runs-on: macos-15
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
