@@ -233,7 +233,11 @@ export function DockableWorkbench({ id, layoutStorageKey, definitions, presets, 
       // so split panes remain usable and their controls cannot overlap sashes.
       if (definition && window.matchMedia("(max-width: 760px)").matches) {
         const active = apiRef.current?.activePanel;
-        if (active) catalogTargetGroup.current = active.group.id;
+        if (active) {
+          catalogTargetGroup.current = active.group.id;
+          const existing = apiRef.current?.panels.find(panel => (panel.params as WorkbenchPanelParams).type === definition.id);
+          if (existing && existing.group.id !== active.group.id) existing.api.moveTo({ group: active.group, position: "center" });
+        }
       }
       if (definition) openDefinition(definition);
     };

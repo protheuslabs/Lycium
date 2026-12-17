@@ -38,7 +38,7 @@ export default function CatalogCourseCard({ visibleCourse, onOpenCourse, onOpenI
 
   const footer = requiresPrerequisites && !selectionMode ? (
     <button className="course-tile-command course-card-requires-button" type="button" onClick={() => setIsPrerequisiteModalOpen(true)}>{requiredCourseLabel}<ArrowRight size={18} aria-hidden="true" /></button>
-  ) : lifecycle.needsSourceInput && !selectionMode ? (
+  ) : course.source === "local" && course.status === "needs_sources" && lifecycle.needsSourceInput && !selectionMode ? (
     <button className="course-tile-command" type="button" onClick={() => onOpenSourceGaps(course)}>Add sources<ArrowRight size={18} aria-hidden="true" /></button>
   ) : lifecycle.status === "failed" && !selectionMode ? (
     <button className="course-tile-command" type="button" disabled={isPublishing} onClick={() => onOpenInfo(course)}>{isPublishing ? "Publishing..." : lifecycle.actionLabel}<ArrowRight size={18} aria-hidden="true" /></button>
