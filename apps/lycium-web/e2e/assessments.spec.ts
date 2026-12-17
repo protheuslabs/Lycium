@@ -57,7 +57,7 @@ test("the public SAT library grades an original section sampler and shows explan
   await expect(page.getByRole("heading", { name: "Skill review" })).toBeVisible();
   const skill = attempt.form.questions[0].skill;
   const skillCount = attempt.form.questions.filter((question: { skill: string }) => question.skill === skill).length;
-  const skillRow = page.locator(".exam-prep-skill-row").filter({ hasText: skill });
+  const skillRow = page.locator(".exam-prep-skill-row").filter({ has: page.getByText(skill, { exact: true }) });
   await expect(skillRow).toContainText(`${skillCount}/${skillCount} correct`);
 });
 
