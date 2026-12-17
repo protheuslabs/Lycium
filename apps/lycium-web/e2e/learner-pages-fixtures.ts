@@ -8,6 +8,10 @@ export const completedTitle = "Understanding Economic Decisions";
 export const freshTitle = "A New Subject to Explore";
 
 export async function followPrimaryNavigation(page: Page, name: string) {
+  if (name === "Dashboard" && await page.locator(".top-bar-dashboard").isVisible()) {
+    await page.locator(".top-bar-dashboard").click();
+    return;
+  }
   const menu = page.getByRole("button", { name: "Open navigation", exact: true });
   if (await menu.isVisible()) await menu.click();
   await page.getByRole("navigation", { name: "Primary navigation", exact: true }).getByRole("link", { name, exact: true }).click();

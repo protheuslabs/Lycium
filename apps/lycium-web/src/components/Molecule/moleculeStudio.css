@@ -14,6 +14,7 @@
 .molecule-compound-generator { display:flex; align-items:center; gap:.35rem; font-size:.72rem; color:var(--lycium-color-text-muted); }
 .molecule-compound-generator label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .molecule-compound-generator input { width:10.5rem; min-width:0; min-height:2.2rem; padding:.35rem .55rem; border:1px solid var(--lycium-color-border); border-radius:.4rem; color:var(--lycium-color-text); background:var(--lycium-color-control-surface); font:inherit; }
+.molecule-studio:has(.molecule-compound-choices) { grid-template-rows:auto auto minmax(0, 1fr) auto; }
 .molecule-compound-choices { display:flex; flex-wrap:wrap; gap:.45rem; padding:.45rem .7rem; border-bottom:1px solid var(--lycium-color-border); }
 .molecule-compound-choices button { display:grid; gap:.15rem; padding:.45rem .65rem; border:1px solid var(--lycium-color-border); border-radius:.4rem; color:var(--lycium-color-text); background:var(--lycium-color-control-surface); text-align:left; font:600 .76rem/1.25 var(--lycium-font-sans); }
 .molecule-compound-choices small { color:var(--lycium-color-text-muted); font-size:.66rem; font-weight:400; }

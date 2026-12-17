@@ -151,6 +151,19 @@ test("lecture narration reads the slide script, resumes, and advances automatica
   await page.addInitScript(() => {
     type MockUtterance = { text: string; rate: number; volume: number; onend: (() => void) | null; onboundary: ((event: { charIndex: number }) => void) | null };
     const spoken: MockUtterance[] = [];
+    const NativeWorker = window.Worker;
+    window.Worker = class extends NativeWorker {
+      constructor(url: string | URL, options?: WorkerOptions) {
+        super(url, options);
+        if (options?.name === "lycium-kokoro-narration") {
+          this.postMessage = (message: { id?: string }) => {
+            if (message.id) queueMicrotask(() => this.dispatchEvent(new MessageEvent("message", {
+              data: { type: "error", id: message.id, fatal: true, message: "Test device voice fallback" },
+            })));
+          };
+        }
+      }
+    };
     class MockSpeechUtterance {
       rate = 1;
       volume = 1;
@@ -183,15 +196,17 @@ test("lecture narration reads the slide script, resumes, and advances automatica
   const lectureFrame = page.locator('iframe[title="Lecture: Electronic Structure and Periodicity — General Chemistry I"]');
   await expect(lectureFrame).toHaveAttribute("src", /build=/);
   await lecture.getByRole("button", { name: "Show transcript" }).click();
-  await expect(lecture.getByRole("slider", { name: "Narration volume" })).toBeVisible();
-  await lecture.getByLabel("Narration speed").selectOption("1.25");
-  const volume = lecture.getByLabel("Narration volume");
+  await lecture.locator(".lecture-narration-volume").hover();
+  await expect(lecture.getByRole("slider", { name: "Playback volume" })).toBeVisible();
+  await lecture.getByLabel("Playback speed").selectOption("1.25");
+  const volume = lecture.getByLabel("Playback volume");
   await volume.evaluate((node: HTMLInputElement) => {
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(node, "0.5");
     node.dispatchEvent(new Event("input", { bubbles: true }));
   });
   await expect(volume).toHaveValue("0.5");
-  await lecture.getByRole("button", { name: "Play narration" }).click();
+  await lecture.getByRole("button", { name: "Play lecture" }).click();
+  await lecture.getByRole("button", { name: "Use device voice" }).click();
   const first = await lecture.locator("body").evaluate(node => (node.ownerDocument.defaultView as Window & { __lectureSpeech: { spoken: Array<{ text: string; rate: number; volume: number }> } }).__lectureSpeech.spoken[0]);
   expect(first.text).toContain("Welcome. Today we will connect the electron arrangements");
   expect(first).toMatchObject({ rate: 1.25, volume: 0.5 });
@@ -201,7 +216,7 @@ test("lecture narration reads the slide script, resumes, and advances automatica
   await lecture.locator("body").evaluate(node => (node.ownerDocument.defaultView as Window & { __lectureSpeech: { finish: () => void } }).__lectureSpeech.finish());
   await expect(lecture.getByLabel("Choose chapter")).toHaveValue("1");
   await expect(lecture.getByLabel(/Transcript for Today’s map: arrangement to properties/)).toContainText("subshell receiving the differentiating electron");
-  await expect(lecture.getByRole("button", { name: "Pause narration" })).toBeVisible();
-  await lecture.getByRole("button", { name: "Pause narration" }).click();
-  await expect(lecture.getByRole("button", { name: "Play narration" })).toBeVisible();
+  await expect(lecture.getByRole("button", { name: "Pause lecture" })).toBeVisible();
+  await lecture.getByRole("button", { name: "Pause lecture" }).click();
+  await expect(lecture.getByRole("button", { name: "Play lecture" })).toBeVisible();
 });

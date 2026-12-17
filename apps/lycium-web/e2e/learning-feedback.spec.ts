@@ -151,7 +151,7 @@ test("per-question feedback appears only after allowed submission and reflows", 
   for (const theme of ["light", "dark"]) {
     await page.evaluate((mode) => localStorage.setItem("lycium-theme-mode", mode), theme);
     await page.reload();
-    await expect(page.locator(".quiz-option--correct-answer > span:last-child").first()).toHaveCSS("color", theme === "dark" ? "rgb(213, 220, 223)" : "rgb(48, 56, 60)");
+    await expect(page.locator(".quiz-option--correct-answer > span:last-child").first()).toHaveCSS("color", theme === "dark" ? "rgb(229, 229, 229)" : "rgb(23, 23, 23)");
     for (const width of [320, 390, 768, 1280]) {
       await page.setViewportSize({ width, height: 900 });
       expect(await page.locator(".course-content-host").evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);

@@ -213,7 +213,7 @@ test("standalone workspace is focused and the functions panel can collapse", asy
   await gotoGraph(page);
   await expectCurves(page, 2);
   await expect(page.getByRole("heading", { name: "Orvane", exact: true })).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Primary navigation", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Primary navigation", exact: true })).toBeVisible();
   await expect(page.getByRole("contentinfo", { name: "Site footer", exact: true })).toHaveCount(0);
   const functions = page.getByRole("complementary", { name: "Functions", exact: true });
   await page.getByRole("button", { name: "Hide functions panel", exact: true }).click();
@@ -248,7 +248,7 @@ test("editing preserves zoom and invalid functions do not break valid curves", a
 
 test("functions can be added, edited, and removed", async ({ page }) => {
   await page.goto("/Lycium/tools");
-  await page.getByRole("link", { name: /Orvane/ }).click();
+  await page.locator('.tools-tile[href$="/tools/graph"]').click();
   await expect(page).toHaveURL(new RegExp(`${graphPath}$`));
   await expectCurves(page, 2);
   await page.getByLabel("Add graph element").click();

@@ -129,10 +129,7 @@ test("formatted equation editing uses the math keyboard and plots the result", a
   await expectCurves(page, 2);
   await expect.poll(() => expressionValue(page, 1)).toContain("x^2");
   await expect(page.getByRole("button", { name: /Use plain text for Function/ })).toHaveCount(0);
-  const keyboard = field.getByRole("button", { name: /Toggle Virtual Keyboard/ });
-  await expect(keyboard).toBeVisible();
   await field.click();
-  if (!(await page.evaluate(() => window.mathVirtualKeyboard.visible))) await keyboard.click();
   await expect.poll(() => page.evaluate(() => window.mathVirtualKeyboard.visible)).toBe(true);
 });
 

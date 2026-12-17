@@ -18,8 +18,8 @@ test("chrome-free Periodic Table embed preserves a logical viewport and accepts 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
 });
 
-test("a cross-origin public embed does not send learner state to its parent", async ({ page }) => {
-  const port = new URL(page.url()).port || "5001";
+test("a cross-origin public embed does not send learner state to its parent", async ({ page, baseURL }) => {
+  const port = new URL(baseURL!).port;
   await page.goto(`http://127.0.0.1:${port}/Lycium/`);
   await page.setContent(`<iframe title="Third-party Periodic Table" src="http://localhost:${port}/Lycium/embed/periodic-table/"></iframe>`);
   await page.evaluate(() => {
