@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "relationship-manager",
+  "tier": "simple-utility",
+  "referenceDoc": "docs/tools/metadata/relationship-manager.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [
+    {
+      "id": "relationship-manager-followup-20261216",
+      "title": "Compact contact editing updates names, relationships and notes without changing check-in dates.",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/relationship-manager.md#2026-12-16-utility-follow-up"
+      ],
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "resolvedInCommit": null
+    }
+  ],
+  "history": []
+}

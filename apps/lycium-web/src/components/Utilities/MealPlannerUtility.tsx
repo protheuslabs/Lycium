@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Download, Plus, Trash2 } from "lucide-react";
+import { Check, Download, Plus, RotateCcw, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
 import "./mealPlannerRefinements.css";
 
@@ -15,6 +15,7 @@ export function MealPlannerUtility() {
   const [itemDraft, setItemDraft] = useState("");
   const [hydrated, setHydrated] = useState(false);
   const [exportStatus, setExportStatus] = useState("");
+  const [cleared, setCleared] = useState<GroceryItem[]>([]);
 
   useEffect(() => {
     try {
@@ -47,12 +48,12 @@ export function MealPlannerUtility() {
   const purchasedCount = groceries.filter((item) => item.done).length;
 
   return (
-    <div className="utility-chemistry meal-planner">
+    <div className="utility-chemistry meal-planner" inert={!hydrated}>
       <section className="meal-week-grid" aria-label="Weekly meal plan">
         {DAYS.map((day) => (
           <label key={day} className="utility-chem-field">
             <span>{day}</span>
-            <input placeholder="Dinner / meal…" value={meals[day] ?? ""} onChange={(e) => setMeals((curr) => ({ ...curr, [day]: e.target.value }))} />
+            <input disabled={!hydrated} placeholder="Dinner / meal…" value={meals[day] ?? ""} onChange={(e) => setMeals((curr) => ({ ...curr, [day]: e.target.value }))} />
           </label>
         ))}
       </section>
@@ -68,13 +69,13 @@ export function MealPlannerUtility() {
         }}
         className="utility-row-actions meal-grocery-form"
       >
-        <input aria-label="Grocery item" placeholder="Add grocery item…" value={itemDraft} onChange={(e) => setItemDraft(e.target.value)} style={{ flex: 1 }} />
+        <input disabled={!hydrated} aria-label="Grocery item" placeholder="Add grocery item…" value={itemDraft} onChange={(e) => setItemDraft(e.target.value)} style={{ flex: 1 }} />
         <button type="submit" className="utility-primary-button"><Plus size={14} /> Add</button>
       </form>
 
       {groceries.length > 0 && (
         <section className="meal-grocery-list">
-          <header><div><h3>Grocery checklist</h3><span>{purchasedCount} of {groceries.length} gathered</span></div><button type="button" className="utility-chip" onClick={() => setGroceries((current) => current.filter((item) => !item.done))} disabled={!purchasedCount}>Clear gathered</button></header>
+          <header><div><h3>Grocery checklist</h3><span>{purchasedCount} of {groceries.length} gathered</span></div><button type="button" className="utility-chip" onClick={() => { setCleared(groceries.filter(item => item.done)); setGroceries(current => current.filter(item => !item.done)); }} disabled={!purchasedCount}>Clear gathered</button></header>
           <div className="meal-grocery-progress" role="progressbar" aria-label="Grocery items gathered" aria-valuemin={0} aria-valuemax={groceries.length} aria-valuenow={purchasedCount}><span style={{ width: `${(purchasedCount / groceries.length) * 100}%` }} /></div>
           {groceries.map((g) => (
             <div key={g.id} className={`meal-grocery-row${g.done ? " is-done" : ""}`}>
@@ -89,6 +90,7 @@ export function MealPlannerUtility() {
           ))}
         </section>
       )}
+      {cleared.length > 0 && <button type="button" className="utility-chip" onClick={() => { setGroceries(current => [...current, ...cleared.filter(item => !current.some(existing => existing.id === item.id))]); setCleared([]); }}><RotateCcw size={14}/> Undo clearing groceries</button>}
       {exportStatus && <p role="status">{exportStatus}</p>}
     </div>
   );

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "routine-builder",
+  "tier": "simple-utility",
+  "referenceDoc": "docs/tools/metadata/routine-builder.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [
+    {
+      "id": "routine-builder-followup-20261216",
+      "title": "Inline step editing updates duration while retaining completion and order.",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/routine-builder.md#2026-12-16-utility-follow-up"
+      ],
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "resolvedInCommit": null
+    }
+  ],
+  "history": []
+}

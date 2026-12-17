@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "meal-planner",
+  "tier": "simple-utility",
+  "referenceDoc": "docs/tools/metadata/meal-planner.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [
+    {
+      "id": "meal-planner-followup-20261216",
+      "title": "Undo restores the most recently cleared gathered groceries.",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/meal-planner.md#2026-12-16-utility-follow-up"
+      ],
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "resolvedInCommit": null
+    }
+  ],
+  "history": []
+}

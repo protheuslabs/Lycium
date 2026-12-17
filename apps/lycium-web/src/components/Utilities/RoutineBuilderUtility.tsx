@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowUp, Check, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
 import "./routineBuilderRefinements.css";
+import "./plannerEditing.css";
 
 type RoutineStep = { id: string; title: string; minutes: number; done: boolean };
 const STORAGE_KEY = "lycium-routine-builder-v1";
@@ -16,6 +17,7 @@ export function RoutineBuilderUtility() {
   const [title, setTitle] = useState("");
   const [minutes, setMinutes] = useState("10");
   const [hydrated, setHydrated] = useState(false);
+  const [editing, setEditing] = useState<RoutineStep | null>(null);
 
   useEffect(() => {
     try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) setSteps(JSON.parse(raw) as RoutineStep[]); } catch { /* Optional */ }
@@ -39,7 +41,7 @@ export function RoutineBuilderUtility() {
   });
 
   return (
-    <div className="utility-chemistry">
+    <div className="utility-chemistry" inert={!hydrated}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -50,7 +52,7 @@ export function RoutineBuilderUtility() {
         className="utility-row-actions routine-builder-form"
         style={{ flexWrap: "wrap" }}
       >
-        <input aria-label="Routine step" placeholder="Add routine step…" value={title} onChange={(e) => setTitle(e.target.value)} style={{ flex: 1 }} />
+        <input disabled={!hydrated} aria-label="Routine step" placeholder="Add routine step…" value={title} onChange={(e) => setTitle(e.target.value)} style={{ flex: 1 }} />
         <input type="number" min={1} aria-label="Minutes" value={minutes} onChange={(e) => setMinutes(e.target.value)} style={{ width: 68 }} />
         <button type="submit" className="utility-primary-button"><Plus size={14} /> Add</button>
       </form>
@@ -69,10 +71,17 @@ export function RoutineBuilderUtility() {
             </button>
             <span className="routine-step-title">{s.title}</span>
             <small>{s.minutes} min</small>
-            <div className="routine-step-actions"><button type="button" className="routine-order" aria-label={`Move ${s.title} up`} disabled={index === 0} onClick={() => moveStep(s.id, -1)}><ArrowUp size={14} /></button><button type="button" className="routine-order" aria-label={`Move ${s.title} down`} disabled={index === steps.length - 1} onClick={() => moveStep(s.id, 1)}><ArrowDown size={14} /></button>
+            <div className="routine-step-actions"><button type="button" className="routine-order" aria-label={`Edit ${s.title}`} onClick={() => setEditing({ ...s })}><Pencil size={13}/></button><button type="button" className="routine-order" aria-label={`Move ${s.title} up`} disabled={index === 0} onClick={() => moveStep(s.id, -1)}><ArrowUp size={14} /></button><button type="button" className="routine-order" aria-label={`Move ${s.title} down`} disabled={index === steps.length - 1} onClick={() => moveStep(s.id, 1)}><ArrowDown size={14} /></button>
             <button type="button" className="routine-remove" aria-label={`Remove ${s.title}`} onClick={() => setSteps((curr) => curr.filter((i) => i.id !== s.id))}>
               <Trash2 size={12} />
             </button></div>
+            {editing?.id === s.id && <form className="planner-inline-edit" onSubmit={event => {
+              event.preventDefault(); if (!editing.title.trim() || !Number.isInteger(editing.minutes) || editing.minutes < 1) return;
+              setSteps(current => current.map(step => step.id === editing.id ? { ...step, title: editing.title.trim(), minutes: editing.minutes } : step)); setEditing(null);
+            }}><label>Step title<input required value={editing.title} onChange={event => setEditing({ ...editing, title: event.target.value })}/></label>
+              <label>Minutes<input required type="number" min={1} step={1} value={editing.minutes} onChange={event => setEditing({ ...editing, minutes: Number(event.target.value) })}/></label>
+              <button type="submit">Save step</button><button type="button" onClick={() => setEditing(null)}>Cancel</button>
+            </form>}
           </article>
         ))}
       </section>

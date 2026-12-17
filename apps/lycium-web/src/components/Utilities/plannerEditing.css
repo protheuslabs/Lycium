@@ -50,3 +50,27 @@
   .maintenance-row:has(.planner-inline-edit) { align-items: stretch; }
   .maintenance-row > .planner-inline-edit { flex: 0 0 auto; }
 }
+.routine-step:has(.planner-inline-edit), .poll-option:has(.planner-inline-edit),
+.relationship-card:has(.planner-inline-edit) { flex-wrap: wrap; }
+.routine-step > .planner-inline-edit { grid-column: 1 / -1; }
+.family-organizer > form { align-items: center; }
+.family-organizer > form :is(input, select) {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 36px;
+  padding: 6px 9px;
+  border: 1px solid var(--lycium-color-border);
+  border-radius: 7px;
+  background: var(--lycium-color-surface);
+  color: var(--lycium-color-text);
+}
+.family-organizer .utility-list-row > label { flex: 1 1 180px; min-width: 0; flex-wrap: wrap; }
+.relationship-card > .planner-inline-edit, .poll-option > .planner-inline-edit {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+@media (max-width: 480px) {
+  .relationship-card:has(.planner-inline-edit), .poll-option:has(.planner-inline-edit) { align-items: stretch; }
+  .relationship-card > .planner-inline-edit, .poll-option > .planner-inline-edit { flex: 0 0 auto; }
+}
