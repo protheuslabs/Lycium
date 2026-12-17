@@ -393,7 +393,7 @@ function App({ initialPath }: AppProps = {}) {
       {viewRoute.kind === "tools" ? (
         <ToolsPage />
       ) : viewRoute.kind === "library" ? (
-        currentPath.split("?", 1)[0].replace(/\/$/, "").endsWith("/library") && !currentPath.includes("view=catalog") ? (
+        currentPath.split("?", 1)[0].replace(/\/$/, "").endsWith("/library") && !/[?&](?:view=catalog(?:&|$)|book=)/.test(currentPath) ? (
           <LibraryDiscoverHome />
         ) : (
           <LibraryWorkspace />
@@ -412,7 +412,7 @@ function App({ initialPath }: AppProps = {}) {
         <CourseCatalog
           studioMode={viewRoute.kind === "studio"}
           isLoadingCourses={courseLoad.loading && courses.length === 0}
-          courses={courses}
+          courses={routeCourses}
           programs={programs}
           catalogView={viewRoute.kind === "home" ? viewRoute.catalogView ?? null : null}
           catalogProgramId={selectedCatalogProgram?.id ?? null}

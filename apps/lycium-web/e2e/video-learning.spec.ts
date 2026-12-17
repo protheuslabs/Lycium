@@ -45,9 +45,10 @@ test("native video resumes with transcripts, captions, and course-scoped notes",
         ] }],
       },
     }]));
-  }, "/test-video.webm");
-  await page.route("**/test-video.webm", (route) => route.fulfill({ contentType: "video/webm", body: Buffer.from(videoUrl.split(",")[1], "base64") }));
+  }, "https://media.example.test/test-video.webm");
+  await page.route("**/test-video.webm", (route) => route.fulfill({ contentType: "video/webm", headers: { "access-control-allow-origin": "*" }, body: Buffer.from(videoUrl.split(",")[1], "base64") }));
   await page.goto("/Lycium/catalog");
+  await page.reload();
   await page.getByRole("button", { name: "Open Video learning", exact: true }).click();
   await page.getByRole("button", { name: "Start course", exact: true }).click();
   const video = page.locator("video");

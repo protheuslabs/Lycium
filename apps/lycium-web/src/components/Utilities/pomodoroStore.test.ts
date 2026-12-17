@@ -12,6 +12,8 @@ describe("shared focus timer calculations", () => {
     const flow = { ...DEFAULT_FOCUS_STATE, mode: "flow" as const, running: true, anchor: 5_000, elapsed: 90 };
     expect(focusRemaining(flow, 15_000)).toBe(100);
     expect(focusRemaining({ ...flow, mode: "stopwatch" }, 15_000)).toBe(100);
+    expect(completePomodoroState({ ...flow, elapsed: 0 }, 5_000, "early")).toBeNull();
+    expect(completePomodoroState({ ...flow, mode: "stopwatch", elapsed: 0 }, 5_000, "early")).toBeNull();
   });
 
   it("counts down from a configurable countdown duration", () => {

@@ -6,15 +6,17 @@ for (const theme of ["light", "dark"] as const) {
     await page.goto("/Lycium/tools/");
 
     await expect.poll(() => page.evaluate(() => document.documentElement.getAttribute("data-theme"))).toBe(theme);
-    await expect(page.getByRole("heading", { name: "Everything you need to study." })).toBeVisible();
-    await expect(page.getByRole("searchbox", { name: "Search tools" })).toBeVisible();
-    const popularTools = page.getByRole("navigation", { name: "Popular study tools" });
-    await expect(popularTools.getByRole("link")).toHaveCount(9);
-    for (const label of ["Focus Timer", "Flashcards", "Graphing Calculator", "Molecule Studio", "GPA Calculator", "Equation Balancer", "Periodic Table", "Study Radio", "Scientific Calculator"]) {
-      await expect(popularTools.getByRole("link", { name: label })).toBeVisible();
-    }
-    await expect(page.getByText("Free · No account required for public tools")).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Explore tools" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Powerful tools for whatever you're working on." })).toBeVisible();
+    const search = page.getByRole("searchbox", { name: "Search tools" });
+    await expect(search).toBeVisible();
+    const featured = page.locator(".tools-featured-track");
+    await expect(featured).toBeVisible();
+    await expect(featured.getByRole("link", { name: /Orvane/ })).toHaveAttribute("href", /tools\/graph/);
+    await expect(page.getByRole("group", { name: "Filter by tool type" }).getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
+    await search.fill("Periodic Table");
+    await expect(page.getByRole("link", { name: /Periodic Table/ }).first()).toHaveAttribute("href", /tools\/periodic-table/);
+    await search.clear();
+    await expect(featured).toBeVisible();
 
     const viewport = await page.evaluate(() => ({ width: innerWidth, documentWidth: document.documentElement.scrollWidth }));
     expect(viewport.documentWidth).toBeLessThanOrEqual(viewport.width);

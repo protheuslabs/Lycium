@@ -59,12 +59,13 @@ const checks: Record<string, (tool: Locator) => Promise<void>> = {
     await expect(tool.getByText(/eligible hourly start time/).first()).toBeVisible();
   },
   "text-diff": async tool => {
-    await tool.getByRole("textbox",{name:"Original"}).fill("Alpha\nBeta\nGamma");
-    await tool.getByRole("textbox",{name:"Modified"}).fill("Inserted\nAlpha\nGamma");
+    await tool.getByRole("textbox",{name:"Original text"}).fill("Alpha\nBeta\nGamma");
+    await tool.getByRole("textbox",{name:"Modified text"}).fill("Inserted\nAlpha\nGamma");
     await expect(tool.getByText("1 added · 1 removed",{exact:true})).toBeVisible();
-    await expect(tool.getByText("Unchanged · 1 / 2",{exact:true})).toBeVisible();
+    await expect(tool.locator(".text-diff-row.is-unchanged")).toHaveCount(2);
+    await expect(tool.locator(".text-diff-row.is-unchanged")).toHaveText([/Alpha/, /Gamma/]);
     await tool.getByRole("checkbox",{name:"Show changes only"}).check();
-    await expect(tool.getByText(/Unchanged ·/)).toHaveCount(0);
+    await expect(tool.locator(".text-diff-row.is-unchanged")).toHaveCount(0);
     await expect(tool.getByText("Inserted",{exact:true})).toBeVisible();
   },
 };

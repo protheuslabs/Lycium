@@ -15,9 +15,14 @@ test("AI artifact authoring requires sign-in while local document creation stays
   let authoringRequests = 0;
   page.on("request", request => { if (request.url().includes("/v1/authoring/")) authoringRequests += 1; });
   await page.goto("/Lycium/assessments", { waitUntil: "domcontentloaded" });
+  const navigationButton = page.getByRole("button", { name: "Open navigation" });
+  const mobileNavigation = await navigationButton.isVisible();
+  if (mobileNavigation) await navigationButton.click();
   await expect(page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Assessments" })).toHaveAttribute("aria-current", "page");
+  if (mobileNavigation) await page.keyboard.press("Escape");
   await expect(page.locator(".app-root.assessment-workspace > .top-bar")).toBeVisible();
   await expect(page.getByRole("button", { name: "Generate assessment with AI" })).toBeDisabled();
+  await expect(page.getByLabel("Loading assessments")).toHaveCount(0);
   await page.getByRole("button", { name: "New assessment" }).click();
   await expect(page.getByLabel("Assessment title")).toBeVisible();
   expect(authoringRequests).toBe(0);
@@ -50,8 +55,10 @@ test("the public SAT library grades an original section sampler and shows explan
   await expect(page.getByText(attempt.form.questions[0].explanation)).toBeVisible();
   await page.getByRole("button", { name: "Back to library" }).click();
   await expect(page.getByRole("heading", { name: "Skill review" })).toBeVisible();
-  const linearSkillRow = page.locator(".exam-prep-skill-row").filter({ hasText: "linear-equations-in-one-variable" });
-  await expect(linearSkillRow).toContainText("1/1 correct");
+  const skill = attempt.form.questions[0].skill;
+  const skillCount = attempt.form.questions.filter((question: { skill: string }) => question.skill === skill).length;
+  const skillRow = page.locator(".exam-prep-skill-row").filter({ has: page.getByText(skill, { exact: true }) });
+  await expect(skillRow).toContainText(`${skillCount}/${skillCount} correct`);
 });
 
 test("a learner completes the full SAT preview, recovers it, reviews results, and starts targeted practice", async ({ page }, testInfo) => {
@@ -142,12 +149,12 @@ test("an interrupted section sampler restores answers and displayed option order
   await page.locator(".exam-prep-product").first().getByRole("button", { name: /Math.*Original skill sampler/ }).click();
   await expect(page.getByRole("heading", { name: "SAT Math practice" })).toBeVisible();
 
-  const firstQuestion = page.locator(".exam-prep-question").first();
+  const firstQuestion = page.locator(".exam-prep-question").filter({ has: page.locator('fieldset input[type=radio]') }).first();
   const questionId = await firstQuestion.getAttribute("data-question-id");
   const displayedOptions = await firstQuestion.locator("fieldset label span").allTextContents();
   const chosenOption = firstQuestion.locator("fieldset input[type=radio]").nth(1);
   const chosenOptionId = await chosenOption.getAttribute("value");
-  if (!questionId || !chosenOptionId) throw new Error("The first practice question must expose stable question and option IDs.");
+  if (!questionId || !chosenOptionId) throw new Error("The selected practice question must expose stable question and option IDs.");
   await chosenOption.check();
 
   await page.reload({ waitUntil: "domcontentloaded" });

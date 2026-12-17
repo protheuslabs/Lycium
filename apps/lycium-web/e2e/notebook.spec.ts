@@ -18,12 +18,12 @@ test("Notebook finds and edits lesson notes, creates personal notes, and persist
   const editor = notebook.locator(".lycium-notebook-rich-editor .tiptap");
   await expect(editor).toContainText("Existing lesson notes about atomic structure.");
   await editor.fill("Edited from Notebook; still linked to the course lesson.");
-  await notebook.getByLabel("Note format").selectOption("cornell");
+  await notebook.getByLabel("Note format", { exact: true }).selectOption("cornell");
   await expect(notebook.getByText(/Separate key cues/)).toBeVisible();
 
   await notebook.getByRole("button", { name: "New note" }).click();
   await notebook.getByLabel("Note title").fill("Exam review");
-  await notebook.getByLabel("Note format").selectOption("active-recall");
+  await notebook.getByLabel("Note format", { exact: true }).selectOption("active-recall");
   await editor.fill("## Questions\n\nWhat is an isotope?");
   const saved = await page.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith("lycium-lesson-note-notebook-") && !key.endsWith(":metadata")).map(key => ({ key, value: localStorage.getItem(key), metadata: localStorage.getItem(`${key}:metadata`) })));
   expect(saved).toHaveLength(1);
@@ -40,7 +40,7 @@ test("Notebook finds and edits lesson notes, creates personal notes, and persist
   await page.getByRole("button", { name: "Quick Tools" }).click();
   const quickTools = page.getByRole("dialog", { name: "Quick Tools" });
   await quickTools.getByRole("textbox", { name: "Search utilities" }).fill("Notebook");
-  await quickTools.getByRole("button", { name: "Open Notebook" }).click();
+  await quickTools.getByRole("button", { name: "Open Notebook", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Notebook" }).locator(".lycium-notebook")).toBeVisible();
 
   await page.goto("/Lycium/utilities/notebook");
@@ -82,15 +82,15 @@ test("Notebook formats selections as headings and creates an editable flashcard"
   await editor.fill("Atomic number identifies an element.");
   await editor.press("ControlOrMeta+a");
   await notebook.getByRole("button", { name: "Heading 2" }).click();
-  await expect(editor.getByRole("heading", { level: 2 })).toHaveText("Atomic number identifies an element.");
-  await editor.getByRole("heading", { level: 2 }).press("ControlOrMeta+a");
+  await expect(editor.getByRole("heading", { level: 2, name: "Atomic number identifies an element." })).toHaveText("Atomic number identifies an element.");
+  await editor.getByRole("heading", { level: 2, name: "Atomic number identifies an element." }).press("ControlOrMeta+a");
   await notebook.getByRole("button", { name: "Use selection as flashcard prompt" }).click();
   await expect(notebook.getByLabel("Flashcard front")).toHaveValue("Atomic number identifies an element.");
   await notebook.getByLabel("Flashcard back").fill("The number of protons in an element's nucleus.");
   await notebook.getByRole("button", { name: "Add to Flashcards" }).click();
   await expect(notebook.getByRole("status")).toHaveText("Flashcard saved to your local Flashcards library.");
   await page.goto("/Lycium/tools/flashcards");
-  await expect(page.getByText("Notebook flashcards", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Notebook flashcards", exact: true })).toBeVisible();
   await expect(page.getByText("Atomic number identifies an element.", { exact: true })).toBeVisible();
 });
 
@@ -101,5 +101,5 @@ test("Notebook renders editable inline math and saves portable LaTeX Markdown", 
   await notebook.getByRole("button", { name: "Insert inline equation" }).click();
   const equation = notebook.locator(".lycium-notebook-inline-math math-field");
   await expect(equation).toHaveAttribute("aria-label", "Inline equation");
-  await expect.poll(() => page.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith("lycium-lesson-note-notebook-") && !key.endsWith(":metadata")).map(key => localStorage.getItem(key) || ""))).toContain("$x = y$");
+  await expect.poll(() => page.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith("lycium-lesson-note-notebook-") && !key.endsWith(":metadata")).map(key => localStorage.getItem(key) || "") )).toEqual(expect.arrayContaining([expect.stringContaining("$x = y$")]));
 });

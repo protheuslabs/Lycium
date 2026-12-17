@@ -237,6 +237,17 @@ export default function SpeechStudioSidebar({
               : "Automatic mode requires a usable WebGPU adapter and reports errors rather than switching to a different voice path."}
           </p>
         </details>
+        <label className="tts-private-toggle">
+          <input
+            type="checkbox"
+            checked={settings.saveDraft}
+            onChange={event => onUpdateSettings({ saveDraft: event.target.checked })}
+          />
+          <span>
+            <strong>Save this draft on this device</strong>
+            <small>Off by default. Saved text remains in this browser until you clear it.</small>
+          </span>
+        </label>
       </section>
 
       <section className="tts-panel tts-generate-panel">
@@ -321,17 +332,6 @@ export default function SpeechStudioSidebar({
           </p>
         )}
 
-        <label className="tts-private-toggle">
-          <input
-            type="checkbox"
-            checked={settings.saveDraft}
-            onChange={event => onUpdateSettings({ saveDraft: event.target.checked })}
-          />
-          <span>
-            <strong>Save this draft on this device</strong>
-            <small>Off by default. Saved text remains in this browser until you clear it.</small>
-          </span>
-        </label>
       </section>
 
       <div className="tts-privacy-note">

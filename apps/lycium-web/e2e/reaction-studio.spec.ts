@@ -92,13 +92,25 @@ test("plays, pauses, resumes, replays, and resets the mapped water example", asy
   const fixtureName = `reaction-water-${testInfo.project.name}`;
   await page.screenshot({ path: join(fixtureDirectory, `${fixtureName}-resting.png`), fullPage: true });
   await expect(page.locator(".reaction-quantity-controls input").first()).toHaveValue("5");
+  // Observe the transient transform before playback starts, even when CI is slow.
+  await page.evaluate(() => {
+    const state = window as Window & { mappedTransformAtomCount?: number };
+    const observer = new MutationObserver(() => {
+      const element = document.querySelector(".reaction-mapped-water[data-phase='transform']");
+      if (element) {
+        state.mappedTransformAtomCount = element.querySelectorAll(".reaction-map-atom").length;
+        observer.disconnect();
+      }
+    });
+    observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-phase"] });
+  });
   await page.getByLabel("Reaction playback speed").selectOption("1.5");
   await page.getByRole("button", { name: "Play reaction" }).click();
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
   await page.getByRole("button", { name: "Pause" }).click();
   await expect(page.getByRole("button", { name: "Resume" })).toBeVisible();
   await page.getByRole("button", { name: "Resume" }).click();
-  await expect(page.locator(".reaction-mapped-water[data-phase='transform'] .reaction-map-atom")).toHaveCount(6, { timeout: 4000 });
+  await expect.poll(() => page.evaluate(() => (window as Window & { mappedTransformAtomCount?: number }).mappedTransformAtomCount)).toBe(6);
   await expect(page.getByText("2 complete reaction batches.")).toBeVisible({ timeout: 6000 });
   await page.screenshot({ path: join(fixtureDirectory, `${fixtureName}-transformed.png`), fullPage: true });
   await expect(page.locator(".reaction-inventory-group").first()).toContainText("× 1");

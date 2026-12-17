@@ -1,3 +1,4 @@
+import { openCourseOutline } from "./fixtures/siteNavigation";
 import { preparePage } from "./catalog-fixtures";
 import { expect,test } from "@playwright/test";
 import { openSiteSettings } from "./fixtures/siteNavigation";
@@ -16,7 +17,7 @@ test("manual course creation opens a blank editable draft", async ({ page }) => 
   await expect(page).toHaveURL(/\/Lycium\/courses\//);
   await expect(page.locator(".course-name")).toHaveText("Untitled course");
   await expect(page.getByRole("button", { name: "Edit course" })).toBeVisible();
-  await expect(page.locator(".sidebar")).toContainText("1.1");
+  await expect(await openCourseOutline(page)).toContainText("1.1");
 });
 
 test("under-sourced AI creation remains openable with an incomplete-sources notice", async ({ page }) => {
@@ -89,7 +90,8 @@ test("catalog loads, exposes create flow, and opens a course", async ({ page }) 
   await expect(firstCourse).toBeVisible();
   await firstCourse.click();
   await page.getByRole("button", { name: "Start course", exact: true }).click();
-  await expect(page.locator(".sidebar")).toBeVisible();
+  await expect(await openCourseOutline(page)).toBeVisible();
+  if (await page.getByRole("button", { name: "Close course outline" }).isVisible()) await page.getByRole("button", { name: "Close course outline" }).click();
   await expect(page.locator(".content-view")).toBeVisible();
 });
 

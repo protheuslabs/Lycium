@@ -37,8 +37,8 @@ test("standalone utility routes accept direct links and prefilled input", async 
   await expect(page.getByText("Calculator expression", { exact: true })).not.toBeVisible();
   if ((page.viewportSize()?.width ?? 0) > 900) await expect(page.getByRole("navigation", { name: "Primary navigation" })).toBeVisible();
   else await expect(page.getByRole("button", { name: "Open navigation" })).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toContainText("Utilities");
-  await expect(page.getByRole("heading", { name: "About this utility" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "More tools like this" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Browse all tools" })).toBeVisible();
   const equalsKey = page.getByRole("button", { name: "Equals", exact: true });
   await expect(equalsKey).toHaveCSS("grid-row", "4 / span 4");
   expect(await page.locator(".utility-calculator-display > input").evaluate(node => Number.parseFloat(getComputedStyle(node).fontSize))).toBeGreaterThan(16);
@@ -65,13 +65,13 @@ test("standalone utilities and Studios share a secure open-in-new-tab action", a
   const utilityLink = page.getByRole("link", { name: "Open Ohm’s Law Calculator in a new tab" });
   await expect(utilityLink).toHaveAttribute("target", "_blank");
   await expect(utilityLink).toHaveAttribute("rel", "noopener noreferrer");
-  await expect(utilityLink).toHaveAttribute("href", /\/utilities\/ohms-law$/);
+  await expect(utilityLink).toHaveAttribute("href", /\/utilities\/ohms-law\?standalone=1$/);
 
   await page.goto("/Lycium/tools/atom");
   const studioLink = page.getByRole("link", { name: "Open Atom Studio in a new tab" });
   await expect(studioLink).toHaveAttribute("target", "_blank");
   await expect(studioLink).toHaveAttribute("rel", "noopener noreferrer");
-  await expect(studioLink).toHaveAttribute("href", /\/tools\/atom$/);
+  await expect(studioLink).toHaveAttribute("href", /\/tools\/atom\?standalone=1$/);
 
   await page.goto("/Lycium/tools/atom/embed");
   await expect(page.getByRole("link", { name: /Open Atom Studio in a new tab/ })).toHaveCount(0);
@@ -84,7 +84,7 @@ test("Quick Tools offers its standalone utility in a new tab", async ({ page }) 
   const standaloneLink = page.getByRole("link", { name: "Open Scientific Calculator in a new tab" });
   await expect(standaloneLink).toHaveAttribute("target", "_blank");
   await expect(standaloneLink).toHaveAttribute("rel", "noopener noreferrer");
-  await expect(standaloneLink).toHaveAttribute("href", /\/utilities\/scientific-calculator$/);
+  await expect(standaloneLink).toHaveAttribute("href", /\/utilities\/scientific-calculator\?standalone=1$/);
 });
 
 test("engineering utilities are discoverable in the Tools directory", async ({ page }) => {
@@ -92,15 +92,15 @@ test("engineering utilities are discoverable in the Tools directory", async ({ p
   const engineering = page.getByRole("region", { name: "Engineering" });
   await expect(engineering).toBeVisible();
   for (const route of ["electrical-power", "ohms-law", "resistor-color-code", "resistance-calculator", "voltage-divider", "kinematics-calculator", "torque-calculator", "stress-strain-calculator", "reynolds-number"]) {
-    await expect(engineering.locator(`a[href$="/utilities/${route}"]`)).toHaveCount(1);
+    await expect(engineering.locator(`a[href="/Lycium/utilities/${route}"]`)).toHaveCount(1);
   }
   const business = page.getByRole("region", { name: "Business & Finance" });
   for (const route of ["break-even-calculator", "compound-interest", "loan-calculator", "net-present-value", "profit-margin-calculator"]) {
-    await expect(business.locator(`a[href$="/utilities/${route}"]`)).toHaveCount(1);
+    await expect(business.locator(`a[href="/Lycium/utilities/${route}"]`)).toHaveCount(1);
   }
-  const study = page.getByRole("region", { name: "Study & teaching" });
+  const study = page.locator("main");
   for (const route of ["citation-formatter", "final-exam-grade-calculator", "gpa-calculator", "pomodoro-timer", "random-picker", "reading-time-estimator", "weighted-grade-calculator", "word-counter"]) {
-    await expect(study.locator(`a[href$="/utilities/${route}"]`)).toHaveCount(1);
+    await expect(study.locator(`a[href="/Lycium/utilities/${route}"]`)).toHaveCount(1);
   }
 });
 

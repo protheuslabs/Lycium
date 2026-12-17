@@ -22,7 +22,7 @@ test("Study Radio controls, navigation persistence, and narration mute restorati
   }));
 
   await page.goto("/Lycium/utilities/study-radio");
-  await page.getByRole("button", { name: "Open persistent radio player" }).click();
+  await page.getByRole("button", { name: "Play radio" }).click();
   const dock = page.getByRole("complementary", { name: "Study Radio" });
   await expect(dock.getByText("Test study track")).toBeVisible();
   await dock.getByRole("button", { name: "Play radio" }).click();
@@ -41,7 +41,7 @@ test("Study Radio controls, navigation persistence, and narration mute restorati
   await expect(dock.getByRole("button", { name: "Unmute radio" })).toBeVisible();
   await page.screenshot({ path: `test-results/study-radio-${page.viewportSize()?.width ?? "desktop"}.png`, fullPage: true });
 
-  if ((page.viewportSize()?.width ?? 1280) < 600) await page.getByRole("button", { name: "Open navigation" }).click();
+  if (await page.getByRole("button", { name: "Open navigation" }).isVisible()) await page.getByRole("button", { name: "Open navigation" }).click();
   await page.getByRole("link", { name: "Courses" }).click();
   await expect(page).toHaveURL(/\/Lycium\/catalog$/);
   await expect(dock.getByRole("button", { name: "Stop radio" })).toBeVisible();

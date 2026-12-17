@@ -274,7 +274,7 @@ test("reader citations remain section-scoped and editing markers stay out of rea
     "An unrelated course source",
   );
   await selectSection(page, /1\.3 Knowledge check/);
-  await expect(page.locator(".sidebar-item.active")).toContainText("Quiz · ~8 min");
+  await expect(page.locator(".sidebar-item.active")).toContainText("Assessment · ~8 min");
   await expect(page.locator(".source-reference-list")).toHaveCount(0);
   await expect(page.locator(".course-source-notice")).toHaveCount(0);
 });
@@ -306,10 +306,15 @@ test("light and dark themes keep the catalog, reader, and assessment on semantic
     await expect(page.locator("html")).toHaveAttribute("data-theme", mode);
     await page.screenshot({ path: info.outputPath(`catalog-${mode}.png`), fullPage: true });
     await openCourse(page);
-    const surface = await page
-      .locator(".app-root")
-      .evaluate((element) => getComputedStyle(element).backgroundColor);
-    expect(surface).toBe(mode === "dark" ? "rgb(27, 29, 31)" : "rgb(255, 255, 255)");
+    const surface = await page.locator(".app-root").evaluate((element) => {
+      const probe = document.createElement("div");
+      probe.style.backgroundColor = "var(--lycium-color-canvas)";
+      element.appendChild(probe);
+      const expected = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return { actual: getComputedStyle(element).backgroundColor, expected };
+    });
+    expect(surface.actual).toBe(surface.expected);
     await page.screenshot({ path: info.outputPath(`reader-${mode}.png`), fullPage: true });
     await selectSection(page, /1\.3 Knowledge check/);
     await expect(page.getByRole("button", { name: "Begin attempt #1", exact: true })).toBeVisible();

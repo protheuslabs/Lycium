@@ -127,13 +127,14 @@ test("course authoring adds and saves a native Atom Studio activity", async ({ p
   await createBlankManualCourse(page);
   await addBlock(page, "Interactive tool", "Build carbon-14 and explain what changed.");
   await expect(page.getByRole("region", { name: "Atom Studio activity" })).toBeVisible();
-  await expect(page.locator(".atom-studio")).toBeVisible();
-  await page.getByRole("button", { name: "Add neutron" }).click();
+  const atom = page.frameLocator('iframe[title="Atom Studio activity"]');
+  await expect(atom.getByRole("application", { name: "Atomic construction canvas" })).toBeVisible();
+  await atom.getByRole("button", { name: "Add neutron" }).click();
   await expect(page.getByText(/Your atom: 6 protons, 7 neutrons, 6 electrons\. Mass number 13; charge 0\./)).toBeVisible();
   await page.getByLabel("Activity assistance").selectOption("assessment");
   await expect(page.getByText(/Your atom:/)).toHaveCount(0);
   await page.getByLabel("Activity instrument").selectOption("periodic-table");
-  await expect(page.getByRole("grid", { name: "Periodic table of elements" })).toBeVisible();
+  await expect(page.frameLocator('iframe[title="Periodic Table activity"]').getByRole("grid", { name: "Periodic table of elements" })).toBeVisible();
   await page.getByRole("button", { name: "Save course edits" }).click();
 
   const savedToolActivity = await page.evaluate(() => {
@@ -146,10 +147,10 @@ test("course authoring adds and saves a native Atom Studio activity", async ({ p
 test("course authoring embeds a referenced Slideshow and saves its stable reference", async ({ page }) => {
   await createBlankManualCourse(page);
   await addBlock(page, "Slideshow", "chemistry-atomic-structure-demo");
-  await expect(page.getByRole("region", { name: "Course slideshow" })).toBeVisible();
-  await expect(page.getByRole("img", { name: "Atoms: the architecture of matter" })).toBeVisible();
-  await page.getByRole("button", { name: "Next slide" }).click();
-  await expect(page.getByRole("img", { name: "A map for today" })).toBeVisible();
+  const lecture = page.frameLocator('iframe[src*="/embed/slideshow"]');
+  await expect(lecture.getByRole("heading", { name: /Atomic/i }).first()).toBeVisible();
+  await lecture.getByRole("button", { name: "Next chapter" }).click();
+  await expect(lecture.getByLabel("Choose chapter")).toHaveValue("1");
   await page.getByRole("button", { name: "Save course edits" }).click();
 
   const savedPresentationRef = await page.evaluate(() => {

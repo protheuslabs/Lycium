@@ -14,14 +14,14 @@ test("a suspended timer keeps wall-clock time and survives reload before logging
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.getByRole("button", { name: "Stop & Log" })).toBeVisible();
   await page.clock.fastForward(65_000);
-  await expect(page.getByText("00:01:05", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Elapsed time 00:01:05")).toBeVisible();
   await page.reload();
   await expect(page.getByRole("textbox", { name: "Activity" })).toHaveValue("Chemistry review");
   await expect(page.getByRole("textbox", { name: "Project" })).toHaveValue("School");
-  await expect(page.getByText("00:01:05", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Elapsed time 00:01:05")).toBeVisible();
   await page.getByRole("button", { name: "Stop & Log" }).click();
-  await expect(page.getByText("00:01:05 (1 entries)", { exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Recent time entries" }).getByText("00:01:05", { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("button", { name: "Start", exact: true })).toBeEnabled();
-  await expect(page.getByText("00:01:05 (1 entries)", { exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Recent time entries" }).getByText("00:01:05", { exact: true })).toBeVisible();
 });

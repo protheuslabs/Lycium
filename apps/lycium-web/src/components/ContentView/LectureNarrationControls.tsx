@@ -379,6 +379,10 @@ const LectureNarrationControls = forwardRef<LecturePlaybackHandle, Props>(functi
     if (!supported) { setMessage("Generated audio playback is not supported in this browser."); return false; }
     if (playing) {
       playbackActive.current = false;
+      // Retire pending playback continuations while allowing generated audio to remain cached.
+      requestSequence.current += 1;
+      initialBufferPending.current = false;
+      setBuffering(false);
       setPlaying(false);
       audioRef.current?.pause();
       window.speechSynthesis?.pause();

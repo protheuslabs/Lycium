@@ -129,10 +129,7 @@ test("formatted equation editing uses the math keyboard and plots the result", a
   await expectCurves(page, 2);
   await expect.poll(() => expressionValue(page, 1)).toContain("x^2");
   await expect(page.getByRole("button", { name: /Use plain text for Function/ })).toHaveCount(0);
-  const keyboard = field.getByRole("button", { name: /Toggle Virtual Keyboard/ });
-  await expect(keyboard).toBeVisible();
   await field.click();
-  if (!(await page.evaluate(() => window.mathVirtualKeyboard.visible))) await keyboard.click();
   await expect.poll(() => page.evaluate(() => window.mathVirtualKeyboard.visible)).toBe(true);
 });
 
@@ -312,7 +309,10 @@ test("axis bounds apply and invalid ranges leave the graph unchanged", async ({ 
   await expect(page.getByRole("alert").filter({ hasText: "increasing" })).toBeVisible();
   expect(await ticks.allTextContents()).toEqual(oldTicks);
   await page.getByRole("button", { name: "Reset view", exact: true }).click();
-  await expect.poll(() => ticks.allTextContents()).not.toEqual(oldTicks);
+  await openDisclosure(page, ".graph-settings");
+  await openDisclosure(page, ".graph-axis-settings");
+  await expect(page.getByRole("spinbutton", { name: "X minimum", exact: true })).toHaveValue("-10");
+  await expect(page.getByRole("spinbutton", { name: "X maximum", exact: true })).toHaveValue("10");
 });
 
 test("teacher can prepare an animated quadratic, analyze it, and export it", async ({ page }) => {

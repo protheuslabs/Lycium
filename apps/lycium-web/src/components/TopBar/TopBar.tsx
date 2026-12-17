@@ -65,7 +65,7 @@ export default function TopBar({ onOpenCatalog, onOpenSettings, currentPage, aut
           <div className="top-bar-actions">
             <SiteSearch />
             {isReleaseVisible("dashboard") && <Link href={DASHBOARD_PATH} className="top-bar-dashboard top-bar-nav-link" aria-current={currentPage === "learning" ? "page" : undefined}>Dashboard</Link>}
-            {auth?.session?.email && <QuickToolsLauncher className="top-bar-tool" />}
+            {(auth?.session?.email || currentPage === "tools") && <QuickToolsLauncher className="top-bar-tool" />}
             {auth && !auth.restoring && <SiteOptions onOpenSettings={onOpenSettings} auth={auth} />}
           </div>
         </div>

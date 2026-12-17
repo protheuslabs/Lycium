@@ -24,7 +24,9 @@ test("Reference Manager saves searchable sources and formats them locally", asyn
   await manager.getByLabel("Add selection to collection").selectOption({ label: "Research project" });
   await manager.getByRole("button", { name: "Add", exact: true }).click();
   await expect(manager.getByLabel("Filter collection")).toContainText("Research project · 1");
-  await page.getByLabel("Bibliography export format").selectOption("RIS");
+  // Bulk export is available when at least one reference is selected.
+  await manager.getByLabel("Select Notes on the Analytical Engine").check();
+  await manager.getByLabel("Bibliography export format").selectOption("RIS");
   const bibliographyDownload = page.waitForEvent("download");
   await manager.getByRole("button", { name: "Export" }).click();
   expect((await bibliographyDownload).suggestedFilename()).toMatch(/\.ris$/);
