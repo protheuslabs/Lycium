@@ -5,8 +5,9 @@ test("inserts the shared Periodic Table renderer into a slide", async ({ page },
   await page.goto("/Lycium/tools/slideshow");
   await page.getByRole("button", { name: /Blank presentation/ }).click();
   await page.getByText("Instrument", { exact: true }).click();
-  await page.getByRole("button", { name: "Periodic Table" }).click();
-  await expect(page.locator(".slideshow-slide [role=grid]")).toBeVisible();
+  await page.getByRole("button", { name: "Periodic Table", exact: true }).first().click();
+  await page.getByRole("button", { name: "Present", exact: true }).click();
+  await expect(page.frameLocator('iframe[title="Embedded Periodic Table"]').getByRole("grid", { name: "Periodic table of elements" })).toBeVisible();
 });
 
 test("selects an element in an interactive Periodic Table nested in a slide", async ({ page }, testInfo) => {
@@ -16,7 +17,7 @@ test("selects an element in an interactive Periodic Table nested in a slide", as
   await page.goto("/Lycium/tools/slideshow");
   await page.getByRole("button", { name: /Blank presentation/ }).click();
   await page.getByText("Instrument", { exact: true }).click();
-  await page.getByRole("button", { name: "Periodic Table" }).click();
+  await page.getByRole("button", { name: "Periodic Table", exact: true }).first().click();
   // Embedded applications intentionally don't receive pointer events in the editor
   // preview, where clicks must select and move the slide object. Verify learner input
   // in playback, where the nested application has its normal interaction permissions.
@@ -33,11 +34,11 @@ test("embeds an interactive Molecule Studio with stateful learner interaction", 
   await page.goto("/Lycium/tools/slideshow");
   await page.getByRole("button", { name: /Blank presentation/ }).click();
   await page.getByText("Instrument", { exact: true }).click();
-  await page.getByRole("button", { name: "Molecule Studio" }).click();
+  await page.getByRole("button", { name: "Molecule Studio", exact: true }).click();
   await page.getByRole("button", { name: "Present", exact: true }).click();
   const molecule = page.frameLocator('iframe[title="Embedded Molecule Studio"]');
   await expect(molecule.getByRole("application", { name: "Molecule construction canvas" })).toBeVisible();
-  await expect(molecule.getByRole("heading", { name: "Molecule Studio" })).toHaveCount(0);
+  await expect(molecule.getByRole("heading", { name: "Molecule Studio", exact: true })).toHaveCount(0);
   await molecule.getByRole("button", { name: "C", exact: true }).click();
   const canvas = molecule.getByRole("application", { name: "Molecule construction canvas" });
   await canvas.click({ position: { x: 470, y: 270 } });
@@ -62,7 +63,7 @@ test("creates and opens the complete chemistry demonstration lecture", async ({ 
   await page.goto("/Lycium/tools/slideshow");
   await page.getByRole("button", { name: /Atomic structure lecture/ }).click();
   await expect(page.getByRole("textbox", { name: "Presentation title" })).toHaveValue("Atomic Structure: From Nuclei to Ions");
-  await expect(page.locator(".slideshow-thumb")).toHaveCount(15);
+  await expect(page.locator(".slideshow-thumb")).toHaveCount(17);
   await page.getByRole("button", { name: "Present from beginning" }).click();
   await expect(page.locator(".slideshow-present-slide")).toHaveAttribute("aria-label", "Atoms: the architecture of matter");
 });
