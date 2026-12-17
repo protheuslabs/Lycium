@@ -469,6 +469,3318 @@
       "publicationStatus": "published",
       "stimulusId": "act-science-cup-insulation",
       "stimulusRevision": 1
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-008",
+      "revision": 1,
+      "familyId": "act-sci-008-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "interpretation-of-data",
+      "skillId": "interpret-data",
+      "learningObjectives": [
+        "interpret data"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 70,
+      "stimulusId": "act-science-release2-stimulus-01",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which cup lost the least heat, assuming the water masses were equal?",
+        "options": [
+          {
+            "id": "act-sci-008@1:option-1",
+            "text": "Paper"
+          },
+          {
+            "id": "act-sci-008@1:option-2",
+            "text": "None"
+          },
+          {
+            "id": "act-sci-008@1:option-3",
+            "text": "All lost equal heat"
+          },
+          {
+            "id": "act-sci-008@1:option-4",
+            "text": "Foil"
+          }
+        ],
+        "answerOptionId": "act-sci-008@1:option-4",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-008@1:option-1",
+            "rationale": "This choice does not follow from the measurements or comparison described. The foil-covered cup cooled by 18°C, the smallest decrease."
+          },
+          {
+            "optionId": "act-sci-008@1:option-2",
+            "rationale": "This choice does not follow from the measurements or comparison described. The foil-covered cup cooled by 18°C, the smallest decrease."
+          },
+          {
+            "optionId": "act-sci-008@1:option-3",
+            "rationale": "This choice does not follow from the measurements or comparison described. The foil-covered cup cooled by 18°C, the smallest decrease."
+          }
+        ]
+      },
+      "solution": "The foil-covered cup cooled by 18°C, the smallest decrease.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original scenario and question authored for Lycium."
+      },
+      "authoring": {
+        "createdAt": "2026-12-17T00:00:00Z",
+        "authorId": "codex-science-author",
+        "batchId": "act-science-release2"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "science-rule-check-v1",
+            "reviewerType": "automated",
+            "action": "independent-solve",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "Deterministic scenario checks in assessmentScienceReview.test.ts."
+          },
+          {
+            "reviewer": "codex-science-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "AI review of wording, reasoning and distractors; no human approval."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-009",
+      "revision": 1,
+      "familyId": "act-sci-009-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "interpretation-of-data",
+      "skillId": "quantitative-reasoning",
+      "learningObjectives": [
+        "quantitative reasoning"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 70,
+      "stimulusId": "act-science-release2-stimulus-01",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "How many degrees did the paper-covered water cool?",
+        "options": [
+          {
+            "id": "act-sci-009@1:option-1",
+            "text": "33°C"
+          },
+          {
+            "id": "act-sci-009@1:option-2",
+            "text": "55°C"
+          },
+          {
+            "id": "act-sci-009@1:option-3",
+            "text": "25°C"
+          },
+          {
+            "id": "act-sci-009@1:option-4",
+            "text": "22°C"
+          }
+        ],
+        "answerOptionId": "act-sci-009@1:option-3",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-009@1:option-1",
+            "rationale": "This choice does not follow from the measurements or comparison described. Subtract the final temperature from the initial temperature: 80 − 55 = 25°C."
+          },
+          {
+            "optionId": "act-sci-009@1:option-2",
+            "rationale": "This choice does not follow from the measurements or comparison described. Subtract the final temperature from the initial temperature: 80 − 55 = 25°C."
+          },
+          {
+            "optionId": "act-sci-009@1:option-4",
+            "rationale": "This choice does not follow from the measurements or comparison described. Subtract the final temperature from the initial temperature: 80 − 55 = 25°C."
+          }
+        ]
+      },
+      "solution": "Subtract the final temperature from the initial temperature: 80 − 55 = 25°C.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original scenario and question authored for Lycium."
+      },
+      "authoring": {
+        "createdAt": "2026-12-17T00:00:00Z",
+        "authorId": "codex-science-author",
+        "batchId": "act-science-release2"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "science-rule-check-v1",
+            "reviewerType": "automated",
+            "action": "independent-solve",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "Deterministic scenario checks in assessmentScienceReview.test.ts."
+          },
+          {
+            "reviewer": "codex-science-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "AI review of wording, reasoning and distractors; no human approval."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-010",
+      "revision": 1,
+      "familyId": "act-sci-010-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "scientific-investigation",
+      "skillId": "experimental-design",
+      "learningObjectives": [
+        "experimental design"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 70,
+      "stimulusId": "act-science-release2-stimulus-01",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which change would best test whether covering alone affects cooling?",
+        "options": [
+          {
+            "id": "act-sci-010@1:option-1",
+            "text": "Measure each cup after a different time."
+          },
+          {
+            "id": "act-sci-010@1:option-2",
+            "text": "Repeat with equal water volumes and identical cups, varying only the covering."
+          },
+          {
+            "id": "act-sci-010@1:option-3",
+            "text": "Use a larger cup only for foil."
+          },
+          {
+            "id": "act-sci-010@1:option-4",
+            "text": "Start the uncovered cup at a lower temperature."
+          }
+        ],
+        "answerOptionId": "act-sci-010@1:option-2",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-010@1:option-1",
+            "rationale": "This choice does not follow from the measurements or comparison described. Holding cup size, volume, starting temperature and time constant isolates the covering."
+          },
+          {
+            "optionId": "act-sci-010@1:option-3",
+            "rationale": "This choice does not follow from the measurements or comparison described. Holding cup size, volume, starting temperature and time constant isolates the covering."
+          },
+          {
+            "optionId": "act-sci-010@1:option-4",
+            "rationale": "This choice does not follow from the measurements or comparison described. Holding cup size, volume, starting temperature and time constant isolates the covering."
+          }
+        ]
+      },
+      "solution": "Holding cup size, volume, starting temperature and time constant isolates the covering.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original scenario and question authored for Lycium."
+      },
+      "authoring": {
+        "createdAt": "2026-12-17T00:00:00Z",
+        "authorId": "codex-science-author",
+        "batchId": "act-science-release2"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "science-rule-check-v1",
+            "reviewerType": "automated",
+            "action": "independent-solve",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "Deterministic scenario checks in assessmentScienceReview.test.ts."
+          },
+          {
+            "reviewer": "codex-science-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "AI review of wording, reasoning and distractors; no human approval."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-011",
+      "revision": 1,
+      "familyId": "act-sci-011-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "interpretation-of-data",
+      "skillId": "interpret-data",
+      "learningObjectives": [
+        "interpret data"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 70,
+      "stimulusId": "act-science-release2-stimulus-02",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which condition produced the largest increase in cell count?",
+        "options": [
+          {
+            "id": "act-sci-011@1:option-1",
+            "text": "12 hours/day"
+          },
+          {
+            "id": "act-sci-011@1:option-2",
+            "text": "8 hours/day"
+          },
+          {
+            "id": "act-sci-011@1:option-3",
+            "text": "4 hours/day"
+          },
+          {
+            "id": "act-sci-011@1:option-4",
+            "text": "All increased equally"
+          }
+        ],
+        "answerOptionId": "act-sci-011@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-011@1:option-2",
+            "rationale": "This choice does not follow from the measurements or comparison described. The 12-hour culture increased by 160 cells/mL, compared with 120 and 40."
+          },
+          {
+            "optionId": "act-sci-011@1:option-3",
+            "rationale": "This choice does not follow from the measurements or comparison described. The 12-hour culture increased by 160 cells/mL, compared with 120 and 40."
+          },
+          {
+            "optionId": "act-sci-011@1:option-4",
+            "rationale": "This choice does not follow from the measurements or comparison described. The 12-hour culture increased by 160 cells/mL, compared with 120 and 40."
+          }
+        ]
+      },
+      "solution": "The 12-hour culture increased by 160 cells/mL, compared with 120 and 40.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original scenario and question authored for Lycium."
+      },
+      "authoring": {
+        "createdAt": "2026-12-17T00:00:00Z",
+        "authorId": "codex-science-author",
+        "batchId": "act-science-release2"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "science-rule-check-v1",
+            "reviewerType": "automated",
+            "action": "independent-solve",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "Deterministic scenario checks in assessmentScienceReview.test.ts."
+          },
+          {
+            "reviewer": "codex-science-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "AI review of wording, reasoning and distractors; no human approval."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-012",
+      "revision": 1,
+      "familyId": "act-sci-012-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "interpretation-of-data",
+      "skillId": "quantitative-reasoning",
+      "learningObjectives": [
+        "quantitative reasoning"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 70,
+      "stimulusId": "act-science-release2-stimulus-02",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "What was the increase in the 8-hour culture?",
+        "options": [
+          {
+            "id": "act-sci-012@1:option-1",
+            "text": "220 cells/mL"
+          },
+          {
+            "id": "act-sci-012@1:option-2",
+            "text": "80 cells/mL"
+          },
+          {
+            "id": "act-sci-012@1:option-3",
+            "text": "320 cells/mL"
+          },
+          {
+            "id": "act-sci-012@1:option-4",
+            "text": "120 cells/mL"
+          }
+        ],
+        "answerOptionId": "act-sci-012@1:option-4",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-012@1:option-1",
+            "rationale": "This choice does not follow from the measurements or comparison described. The increase is 220 − 100 = 120 cells/mL."
+          },
+          {
+            "optionId": "act-sci-012@1:option-2",
+            "rationale": "This choice does not follow from the measurements or comparison described. The increase is 220 − 100 = 120 cells/mL."
+          },
+          {
+            "optionId": "act-sci-012@1:option-3",
+            "rationale": "This choice does not follow from the measurements or comparison described. The increase is 220 − 100 = 120 cells/mL."
+          }
+        ]
+      },
+      "solution": "The increase is 220 − 100 = 120 cells/mL.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original scenario and question authored for Lycium."
+      },
+      "authoring": {
+        "createdAt": "2026-12-17T00:00:00Z",
+        "authorId": "codex-science-author",
+        "batchId": "act-science-release2"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "science-rule-check-v1",
+            "reviewerType": "automated",
+            "action": "independent-solve",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "Deterministic scenario checks in assessmentScienceReview.test.ts."
+          },
+          {
+            "reviewer": "codex-science-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "AI review of wording, reasoning and distractors; no human approval."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-013",
+      "revision": 1,
+      "familyId": "act-sci-013-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "evaluating-scientific-arguments-and-models-with-evidence",
+      "skillId": "evaluate-evidence",
+      "learningObjectives": [
+        "evaluate evidence"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 70,
+      "stimulusId": "act-science-release2-stimulus-02",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which conclusion is supported by these results?",
+        "options": [
+          {
+            "id": "act-sci-013@1:option-1",
+            "text": "Light exposure has no association with growth."
+          },
+          {
+            "id": "act-sci-013@1:option-2",
+            "text": "Twelve hours is the best possible exposure for all algae."
+          },
+          {
+            "id": "act-sci-013@1:option-3",
+            "text": "Across the tested conditions, longer light exposure was associated with greater growth."
+          },
+          {
+            "id": "act-sci-013@1:option-4",
+            "text": "Growth will double for every additional four hours of light."
+          }
+        ],
+        "answerOptionId": "act-sci-013@1:option-3",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-013@1:option-1",
+            "rationale": "This choice does not follow from the measurements or comparison described. The observed counts rise across the tested conditions. The data do not establish an optimum beyond that range."
+          },
+          {
+            "optionId": "act-sci-013@1:option-2",
+            "rationale": "This choice does not follow from the measurements or comparison described. The observed counts rise across the tested conditions. The data do not establish an optimum beyond that range."
+          },
+          {
+            "optionId": "act-sci-013@1:option-4",
+            "rationale": "This choice does not follow from the measurements or comparison described. The observed counts rise across the tested conditions. The data do not establish an optimum beyond that range."
+          }
+        ]
+      },
+      "solution": "The observed counts rise across the tested conditions. The data do not establish an optimum beyond that range.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original scenario and question authored for Lycium."
+      },
+      "authoring": {
+        "createdAt": "2026-12-17T00:00:00Z",
+        "authorId": "codex-science-author",
+        "batchId": "act-science-release2"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "science-rule-check-v1",
+            "reviewerType": "automated",
+            "action": "independent-solve",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "Deterministic scenario checks in assessmentScienceReview.test.ts."
+          },
+          {
+            "reviewer": "codex-science-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "AI review of wording, reasoning and distractors; no human approval."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-014",
+      "revision": 1,
+      "familyId": "act-sci-014-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "interpretation-of-data",
+      "skillId": "interpret-data",
+      "learningObjectives": [
+        "interpret data"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 70,
+      "stimulusId": "act-science-release2-stimulus-03",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "What happens to acceleration when mass doubles from 1 kg to 2 kg?",
+        "options": [
+          {
+            "id": "act-sci-014@1:option-1",
+            "text": "It falls to zero."
+          },
+          {
+            "id": "act-sci-014@1:option-2",
+            "text": "It halves."
+          },
+          {
+            "id": "act-sci-014@1:option-3",
+            "text": "It doubles."
+          },
+          {
+            "id": "act-sci-014@1:option-4",
+            "text": "It stays the same."
+          }
+        ],
+        "answerOptionId": "act-sci-014@1:option-2",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-014@1:option-1",
+            "rationale": "This choice does not follow from the measurements or comparison described. Acceleration changes from 6 to 3 m/s² as mass doubles at constant net force."
+          },
+          {
+            "optionId": "act-sci-014@1:option-3",
+            "rationale": "This choice does not follow from the measurements or comparison described. Acceleration changes from 6 to 3 m/s² as mass doubles at constant net force."
+          },
+          {
+            "optionId": "act-sci-014@1:option-4",
+            "rationale": "This choice does not follow from the measurements or comparison described. Acceleration changes from 6 to 3 m/s² as mass doubles at constant net force."
+          }
+        ]
+      },
+      "solution": "Acceleration changes from 6 to 3 m/s² as mass doubles at constant net force.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original scenario and question authored for Lycium."
+      },
+      "authoring": {
+        "createdAt": "2026-12-17T00:00:00Z",
+        "authorId": "codex-science-author",
+        "batchId": "act-science-release2"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "science-rule-check-v1",
+            "reviewerType": "automated",
+            "action": "independent-solve",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "Deterministic scenario checks in assessmentScienceReview.test.ts."
+          },
+          {
+            "reviewer": "codex-science-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "AI review of wording, reasoning and distractors; no human approval."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-015",
+      "revision": 1,
+      "familyId": "act-sci-015-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "interpretation-of-data",
+      "skillId": "quantitative-reasoning",
+      "learningObjectives": [
+        "quantitative reasoning"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 70,
+      "stimulusId": "act-science-release2-stimulus-03",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "What net force is implied for the 3 kg cart by its acceleration?",
+        "options": [
+          {
+            "id": "act-sci-015@1:option-1",
+            "text": "6 N"
+          },
+          {
+            "id": "act-sci-015@1:option-2",
+            "text": "2 N"
+          },
+          {
+            "id": "act-sci-015@1:option-3",
+            "text": "1 N"
+          },
+          {
+            "id": "act-sci-015@1:option-4",
+            "text": "9 N"
+          }
+        ],
+        "answerOptionId": "act-sci-015@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-015@1:option-2",
+            "rationale": "This choice does not follow from the measurements or comparison described. Using F = ma, 3 kg × 2 m/s² = 6 N."
+          },
+          {
+            "optionId": "act-sci-015@1:option-3",
+            "rationale": "This choice does not follow from the measurements or comparison described. Using F = ma, 3 kg × 2 m/s² = 6 N."
+          },
+          {
+            "optionId": "act-sci-015@1:option-4",
+            "rationale": "This choice does not follow from the measurements or comparison described. Using F = ma, 3 kg × 2 m/s² = 6 N."
+          }
+        ]
+      },
+      "solution": "Using F = ma, 3 kg × 2 m/s² = 6 N.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original scenario and question authored for Lycium."
+      },
+      "authoring": {
+        "createdAt": "2026-12-17T00:00:00Z",
+        "authorId": "codex-science-author",
+        "batchId": "act-science-release2"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "science-rule-check-v1",
+            "reviewerType": "automated",
+            "action": "independent-solve",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "Deterministic scenario checks in assessmentScienceReview.test.ts."
+          },
+          {
+            "reviewer": "codex-science-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "AI review of wording, reasoning and distractors; no human approval."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-016",
+      "revision": 1,
+      "familyId": "act-sci-016-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "evaluating-scientific-arguments-and-models-with-evidence",
+      "skillId": "model-prediction",
+      "learningObjectives": [
+        "model prediction"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 70,
+      "stimulusId": "act-science-release2-stimulus-03",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "If the same net force acts on a 6 kg cart, what acceleration does the pattern predict?",
+        "options": [
+          {
+            "id": "act-sci-016@1:option-1",
+            "text": "12 m/s²"
+          },
+          {
+            "id": "act-sci-016@1:option-2",
+            "text": "3 m/s²"
+          },
+          {
+            "id": "act-sci-016@1:option-3",
+            "text": "6 m/s²"
+          },
+          {
+            "id": "act-sci-016@1:option-4",
+            "text": "1 m/s²"
+          }
+        ],
+        "answerOptionId": "act-sci-016@1:option-4",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-016@1:option-1",
+            "rationale": "This choice does not follow from the measurements or comparison described. At 6 N, a = F/m = 6/6 = 1 m/s²."
+          },
+          {
+            "optionId": "act-sci-016@1:option-2",
+            "rationale": "This choice does not follow from the measurements or comparison described. At 6 N, a = F/m = 6/6 = 1 m/s²."
+          },
+          {
+            "optionId": "act-sci-016@1:option-3",
+            "rationale": "This choice does not follow from the measurements or comparison described. At 6 N, a = F/m = 6/6 = 1 m/s²."
+          }
+        ]
+      },
+      "solution": "At 6 N, a = F/m = 6/6 = 1 m/s².",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original scenario and question authored for Lycium."
+      },
+      "authoring": {
+        "createdAt": "2026-12-17T00:00:00Z",
+        "authorId": "codex-science-author",
+        "batchId": "act-science-release2"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "science-rule-check-v1",
+            "reviewerType": "automated",
+            "action": "independent-solve",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "Deterministic scenario checks in assessmentScienceReview.test.ts."
+          },
+          {
+            "reviewer": "codex-science-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "AI review of wording, reasoning and distractors; no human approval."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-017",
+      "revision": 1,
+      "familyId": "act-sci-017-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "interpretation-of-data",
+      "skillId": "interpret-data",
+      "learningObjectives": [
+        "interpret data"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 70,
+      "stimulusId": "act-science-release2-stimulus-04",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "At which temperature did the water dissolve the most salt?",
+        "options": [
+          {
+            "id": "act-sci-017@1:option-1",
+            "text": "30°C"
+          },
+          {
+            "id": "act-sci-017@1:option-2",
+            "text": "All temperatures equally"
+          },
+          {
+            "id": "act-sci-017@1:option-3",
+            "text": "50°C"
+          },
+          {
+            "id": "act-sci-017@1:option-4",
+            "text": "10°C"
+          }
+        ],
+        "answerOptionId": "act-sci-017@1:option-3",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-017@1:option-1",
+            "rationale": "This choice does not follow from the measurements or comparison described. The largest measured dissolved mass was 42 g at 50°C."
+          },
+          {
+            "optionId": "act-sci-017@1:option-2",
+            "rationale": "This choice does not follow from the measurements or comparison described. The largest measured dissolved mass was 42 g at 50°C."
+          },
+          {
+            "optionId": "act-sci-017@1:option-4",
+            "rationale": "This choice does not follow from the measurements or comparison described. The largest measured dissolved mass was 42 g at 50°C."
+          }
+        ]
+      },
+      "solution": "The largest measured dissolved mass was 42 g at 50°C.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original scenario and question authored for Lycium."
+      },
+      "authoring": {
+        "createdAt": "2026-12-17T00:00:00Z",
+        "authorId": "codex-science-author",
+        "batchId": "act-science-release2"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "science-rule-check-v1",
+            "reviewerType": "automated",
+            "action": "independent-solve",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "Deterministic scenario checks in assessmentScienceReview.test.ts."
+          },
+          {
+            "reviewer": "codex-science-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "AI review of wording, reasoning and distractors; no human approval."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-018",
+      "revision": 1,
+      "familyId": "act-sci-018-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "interpretation-of-data",
+      "skillId": "quantitative-reasoning",
+      "learningObjectives": [
+        "quantitative reasoning"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 70,
+      "stimulusId": "act-science-release2-stimulus-04",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "How much more salt dissolved at 50°C than at 10°C?",
+        "options": [
+          {
+            "id": "act-sci-018@1:option-1",
+            "text": "21 g"
+          },
+          {
+            "id": "act-sci-018@1:option-2",
+            "text": "11 g"
+          },
+          {
+            "id": "act-sci-018@1:option-3",
+            "text": "73 g"
+          },
+          {
+            "id": "act-sci-018@1:option-4",
+            "text": "6 g"
+          }
+        ],
+        "answerOptionId": "act-sci-018@1:option-2",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-018@1:option-1",
+            "rationale": "This choice does not follow from the measurements or comparison described. The difference is 42 − 31 = 11 g."
+          },
+          {
+            "optionId": "act-sci-018@1:option-3",
+            "rationale": "This choice does not follow from the measurements or comparison described. The difference is 42 − 31 = 11 g."
+          },
+          {
+            "optionId": "act-sci-018@1:option-4",
+            "rationale": "This choice does not follow from the measurements or comparison described. The difference is 42 − 31 = 11 g."
+          }
+        ]
+      },
+      "solution": "The difference is 42 − 31 = 11 g.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original scenario and question authored for Lycium."
+      },
+      "authoring": {
+        "createdAt": "2026-12-17T00:00:00Z",
+        "authorId": "codex-science-author",
+        "batchId": "act-science-release2"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "science-rule-check-v1",
+            "reviewerType": "automated",
+            "action": "independent-solve",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "Deterministic scenario checks in assessmentScienceReview.test.ts."
+          },
+          {
+            "reviewer": "codex-science-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "AI review of wording, reasoning and distractors; no human approval."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-019",
+      "revision": 1,
+      "familyId": "act-sci-019-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "scientific-investigation",
+      "skillId": "experimental-design",
+      "learningObjectives": [
+        "experimental design"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 70,
+      "stimulusId": "act-science-release2-stimulus-04",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Why was the water mass kept constant?",
+        "options": [
+          {
+            "id": "act-sci-019@1:option-1",
+            "text": "To compare salt solubility at different temperatures on the same basis."
+          },
+          {
+            "id": "act-sci-019@1:option-2",
+            "text": "To ensure all salt crystals had the same shape."
+          },
+          {
+            "id": "act-sci-019@1:option-3",
+            "text": "To prevent any salt from dissolving."
+          },
+          {
+            "id": "act-sci-019@1:option-4",
+            "text": "To measure the boiling point of salt."
+          }
+        ],
+        "answerOptionId": "act-sci-019@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-019@1:option-2",
+            "rationale": "This choice does not follow from the measurements or comparison described. Equal water masses make the dissolved masses directly comparable."
+          },
+          {
+            "optionId": "act-sci-019@1:option-3",
+            "rationale": "This choice does not follow from the measurements or comparison described. Equal water masses make the dissolved masses directly comparable."
+          },
+          {
+            "optionId": "act-sci-019@1:option-4",
+            "rationale": "This choice does not follow from the measurements or comparison described. Equal water masses make the dissolved masses directly comparable."
+          }
+        ]
+      },
+      "solution": "Equal water masses make the dissolved masses directly comparable.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original scenario and question authored for Lycium."
+      },
+      "authoring": {
+        "createdAt": "2026-12-17T00:00:00Z",
+        "authorId": "codex-science-author",
+        "batchId": "act-science-release2"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "science-rule-check-v1",
+            "reviewerType": "automated",
+            "action": "independent-solve",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "Deterministic scenario checks in assessmentScienceReview.test.ts."
+          },
+          {
+            "reviewer": "codex-science-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "AI review of wording, reasoning and distractors; no human approval."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-020",
+      "revision": 1,
+      "familyId": "act-sci-020-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "interpretation-of-data",
+      "skillId": "quantitative-reasoning",
+      "learningObjectives": [
+        "quantitative reasoning"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 70,
+      "stimulusId": "act-science-release2-stimulus-05",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "What is the period of one swing for the 100 cm pendulum?",
+        "options": [
+          {
+            "id": "act-sci-020@1:option-1",
+            "text": "20 s"
+          },
+          {
+            "id": "act-sci-020@1:option-2",
+            "text": "10 s"
+          },
+          {
+            "id": "act-sci-020@1:option-3",
+            "text": "200 s"
+          },
+          {
+            "id": "act-sci-020@1:option-4",
+            "text": "2 s"
+          }
+        ],
+        "answerOptionId": "act-sci-020@1:option-4",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-020@1:option-1",
+            "rationale": "This choice does not follow from the measurements or comparison described. Twenty seconds for ten swings gives 20/10 = 2 seconds per swing."
+          },
+          {
+            "optionId": "act-sci-020@1:option-2",
+            "rationale": "This choice does not follow from the measurements or comparison described. Twenty seconds for ten swings gives 20/10 = 2 seconds per swing."
+          },
+          {
+            "optionId": "act-sci-020@1:option-3",
+            "rationale": "This choice does not follow from the measurements or comparison described. Twenty seconds for ten swings gives 20/10 = 2 seconds per swing."
+          }
+        ]
+      },
+      "solution": "Twenty seconds for ten swings gives 20/10 = 2 seconds per swing.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original scenario and question authored for Lycium."
+      },
+      "authoring": {
+        "createdAt": "2026-12-17T00:00:00Z",
+        "authorId": "codex-science-author",
+        "batchId": "act-science-release2"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "science-rule-check-v1",
+            "reviewerType": "automated",
+            "action": "independent-solve",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "Deterministic scenario checks in assessmentScienceReview.test.ts."
+          },
+          {
+            "reviewer": "codex-science-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "AI review of wording, reasoning and distractors; no human approval."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-021",
+      "revision": 1,
+      "familyId": "act-sci-021-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "interpretation-of-data",
+      "skillId": "interpret-data",
+      "learningObjectives": [
+        "interpret data"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 70,
+      "stimulusId": "act-science-release2-stimulus-05",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which pendulum had the longest period?",
+        "options": [
+          {
+            "id": "act-sci-021@1:option-1",
+            "text": "100 cm"
+          },
+          {
+            "id": "act-sci-021@1:option-2",
+            "text": "All had equal periods"
+          },
+          {
+            "id": "act-sci-021@1:option-3",
+            "text": "225 cm"
+          },
+          {
+            "id": "act-sci-021@1:option-4",
+            "text": "25 cm"
+          }
+        ],
+        "answerOptionId": "act-sci-021@1:option-3",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-021@1:option-1",
+            "rationale": "This choice does not follow from the measurements or comparison described. The longest pendulum took 30 seconds for ten swings, the largest period."
+          },
+          {
+            "optionId": "act-sci-021@1:option-2",
+            "rationale": "This choice does not follow from the measurements or comparison described. The longest pendulum took 30 seconds for ten swings, the largest period."
+          },
+          {
+            "optionId": "act-sci-021@1:option-4",
+            "rationale": "This choice does not follow from the measurements or comparison described. The longest pendulum took 30 seconds for ten swings, the largest period."
+          }
+        ]
+      },
+      "solution": "The longest pendulum took 30 seconds for ten swings, the largest period.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original scenario and question authored for Lycium."
+      },
+      "authoring": {
+        "createdAt": "2026-12-17T00:00:00Z",
+        "authorId": "codex-science-author",
+        "batchId": "act-science-release2"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "science-rule-check-v1",
+            "reviewerType": "automated",
+            "action": "independent-solve",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "Deterministic scenario checks in assessmentScienceReview.test.ts."
+          },
+          {
+            "reviewer": "codex-science-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "AI review of wording, reasoning and distractors; no human approval."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-022",
+      "revision": 1,
+      "familyId": "act-sci-022-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "evaluating-scientific-arguments-and-models-with-evidence",
+      "skillId": "evaluate-evidence",
+      "learningObjectives": [
+        "evaluate evidence"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 70,
+      "stimulusId": "act-science-release2-stimulus-05",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which proposed relationship fits these measurements?",
+        "options": [
+          {
+            "id": "act-sci-022@1:option-1",
+            "text": "The period is independent of length."
+          },
+          {
+            "id": "act-sci-022@1:option-2",
+            "text": "The period is proportional to the square root of length."
+          },
+          {
+            "id": "act-sci-022@1:option-3",
+            "text": "The period is proportional to length."
+          },
+          {
+            "id": "act-sci-022@1:option-4",
+            "text": "The period is inversely proportional to length."
+          }
+        ],
+        "answerOptionId": "act-sci-022@1:option-2",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-022@1:option-1",
+            "rationale": "This choice does not follow from the measurements or comparison described. Multiplying length by four from 25 to 100 cm doubles the period; multiplying by nine triples it."
+          },
+          {
+            "optionId": "act-sci-022@1:option-3",
+            "rationale": "This choice does not follow from the measurements or comparison described. Multiplying length by four from 25 to 100 cm doubles the period; multiplying by nine triples it."
+          },
+          {
+            "optionId": "act-sci-022@1:option-4",
+            "rationale": "This choice does not follow from the measurements or comparison described. Multiplying length by four from 25 to 100 cm doubles the period; multiplying by nine triples it."
+          }
+        ]
+      },
+      "solution": "Multiplying length by four from 25 to 100 cm doubles the period; multiplying by nine triples it.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original scenario and question authored for Lycium."
+      },
+      "authoring": {
+        "createdAt": "2026-12-17T00:00:00Z",
+        "authorId": "codex-science-author",
+        "batchId": "act-science-release2"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "science-rule-check-v1",
+            "reviewerType": "automated",
+            "action": "independent-solve",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "Deterministic scenario checks in assessmentScienceReview.test.ts."
+          },
+          {
+            "reviewer": "codex-science-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "AI review of wording, reasoning and distractors; no human approval."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-023",
+      "revision": 1,
+      "familyId": "act-sci-023-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "scientific-investigation",
+      "skillId": "experimental-design",
+      "learningObjectives": [
+        "experimental design"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 70,
+      "stimulusId": "act-science-release2-stimulus-06",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which group is the no-fertilizer control?",
+        "options": [
+          {
+            "id": "act-sci-023@1:option-1",
+            "text": "A"
+          },
+          {
+            "id": "act-sci-023@1:option-2",
+            "text": "B"
+          },
+          {
+            "id": "act-sci-023@1:option-3",
+            "text": "C"
+          },
+          {
+            "id": "act-sci-023@1:option-4",
+            "text": "Both B and C"
+          }
+        ],
+        "answerOptionId": "act-sci-023@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-023@1:option-2",
+            "rationale": "This choice does not follow from the measurements or comparison described. Group A received zero fertilizer."
+          },
+          {
+            "optionId": "act-sci-023@1:option-3",
+            "rationale": "This choice does not follow from the measurements or comparison described. Group A received zero fertilizer."
+          },
+          {
+            "optionId": "act-sci-023@1:option-4",
+            "rationale": "This choice does not follow from the measurements or comparison described. Group A received zero fertilizer."
+          }
+        ]
+      },
+      "solution": "Group A received zero fertilizer.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original scenario and question authored for Lycium."
+      },
+      "authoring": {
+        "createdAt": "2026-12-17T00:00:00Z",
+        "authorId": "codex-science-author",
+        "batchId": "act-science-release2"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "science-rule-check-v1",
+            "reviewerType": "automated",
+            "action": "independent-solve",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "Deterministic scenario checks in assessmentScienceReview.test.ts."
+          },
+          {
+            "reviewer": "codex-science-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "AI review of wording, reasoning and distractors; no human approval."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-024",
+      "revision": 1,
+      "familyId": "act-sci-024-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "interpretation-of-data",
+      "skillId": "quantitative-reasoning",
+      "learningObjectives": [
+        "quantitative reasoning"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 70,
+      "stimulusId": "act-science-release2-stimulus-06",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "How much greater was the mean height in B than in A?",
+        "options": [
+          {
+            "id": "act-sci-024@1:option-1",
+            "text": "24 cm"
+          },
+          {
+            "id": "act-sci-024@1:option-2",
+            "text": "42 cm"
+          },
+          {
+            "id": "act-sci-024@1:option-3",
+            "text": "1 cm"
+          },
+          {
+            "id": "act-sci-024@1:option-4",
+            "text": "6 cm"
+          }
+        ],
+        "answerOptionId": "act-sci-024@1:option-4",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-024@1:option-1",
+            "rationale": "This choice does not follow from the measurements or comparison described. The difference in mean height is 24 − 18 = 6 cm."
+          },
+          {
+            "optionId": "act-sci-024@1:option-2",
+            "rationale": "This choice does not follow from the measurements or comparison described. The difference in mean height is 24 − 18 = 6 cm."
+          },
+          {
+            "optionId": "act-sci-024@1:option-3",
+            "rationale": "This choice does not follow from the measurements or comparison described. The difference in mean height is 24 − 18 = 6 cm."
+          }
+        ]
+      },
+      "solution": "The difference in mean height is 24 − 18 = 6 cm.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original scenario and question authored for Lycium."
+      },
+      "authoring": {
+        "createdAt": "2026-12-17T00:00:00Z",
+        "authorId": "codex-science-author",
+        "batchId": "act-science-release2"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "science-rule-check-v1",
+            "reviewerType": "automated",
+            "action": "independent-solve",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "Deterministic scenario checks in assessmentScienceReview.test.ts."
+          },
+          {
+            "reviewer": "codex-science-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "AI review of wording, reasoning and distractors; no human approval."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-025",
+      "revision": 1,
+      "familyId": "act-sci-025-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "evaluating-scientific-arguments-and-models-with-evidence",
+      "skillId": "evaluate-evidence",
+      "learningObjectives": [
+        "evaluate evidence"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 70,
+      "stimulusId": "act-science-release2-stimulus-06",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which additional information would best help assess variation within each group?",
+        "options": [
+          {
+            "id": "act-sci-025@1:option-1",
+            "text": "The color of the pots only"
+          },
+          {
+            "id": "act-sci-025@1:option-2",
+            "text": "The total number of leaves in group A only"
+          },
+          {
+            "id": "act-sci-025@1:option-3",
+            "text": "The individual plant heights and number of plants per group"
+          },
+          {
+            "id": "act-sci-025@1:option-4",
+            "text": "The gardener's preferred fertilizer brand"
+          }
+        ],
+        "answerOptionId": "act-sci-025@1:option-3",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-025@1:option-1",
+            "rationale": "This choice does not follow from the measurements or comparison described. Individual measurements and group sizes reveal spread and help judge reliability."
+          },
+          {
+            "optionId": "act-sci-025@1:option-2",
+            "rationale": "This choice does not follow from the measurements or comparison described. Individual measurements and group sizes reveal spread and help judge reliability."
+          },
+          {
+            "optionId": "act-sci-025@1:option-4",
+            "rationale": "This choice does not follow from the measurements or comparison described. Individual measurements and group sizes reveal spread and help judge reliability."
+          }
+        ]
+      },
+      "solution": "Individual measurements and group sizes reveal spread and help judge reliability.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original scenario and question authored for Lycium."
+      },
+      "authoring": {
+        "createdAt": "2026-12-17T00:00:00Z",
+        "authorId": "codex-science-author",
+        "batchId": "act-science-release2"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "science-rule-check-v1",
+            "reviewerType": "automated",
+            "action": "independent-solve",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "Deterministic scenario checks in assessmentScienceReview.test.ts."
+          },
+          {
+            "reviewer": "codex-science-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "AI review of wording, reasoning and distractors; no human approval."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-026",
+      "revision": 1,
+      "familyId": "act-sci-026-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "interpretation-of-data",
+      "skillId": "interpret-data",
+      "learningObjectives": [
+        "interpret data"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 70,
+      "stimulusId": "act-science-release2-stimulus-07",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which surface yielded the least sediment?",
+        "options": [
+          {
+            "id": "act-sci-026@1:option-1",
+            "text": "All yielded the same amount"
+          },
+          {
+            "id": "act-sci-026@1:option-2",
+            "text": "Mulch"
+          },
+          {
+            "id": "act-sci-026@1:option-3",
+            "text": "Bare soil"
+          },
+          {
+            "id": "act-sci-026@1:option-4",
+            "text": "Grass cover"
+          }
+        ],
+        "answerOptionId": "act-sci-026@1:option-2",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-026@1:option-1",
+            "rationale": "This choice does not follow from the measurements or comparison described. Mulch yielded 8 g, the smallest measured sediment mass."
+          },
+          {
+            "optionId": "act-sci-026@1:option-3",
+            "rationale": "This choice does not follow from the measurements or comparison described. Mulch yielded 8 g, the smallest measured sediment mass."
+          },
+          {
+            "optionId": "act-sci-026@1:option-4",
+            "rationale": "This choice does not follow from the measurements or comparison described. Mulch yielded 8 g, the smallest measured sediment mass."
+          }
+        ]
+      },
+      "solution": "Mulch yielded 8 g, the smallest measured sediment mass.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original scenario and question authored for Lycium."
+      },
+      "authoring": {
+        "createdAt": "2026-12-17T00:00:00Z",
+        "authorId": "codex-science-author",
+        "batchId": "act-science-release2"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "science-rule-check-v1",
+            "reviewerType": "automated",
+            "action": "independent-solve",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "Deterministic scenario checks in assessmentScienceReview.test.ts."
+          },
+          {
+            "reviewer": "codex-science-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "AI review of wording, reasoning and distractors; no human approval."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-027",
+      "revision": 1,
+      "familyId": "act-sci-027-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "interpretation-of-data",
+      "skillId": "quantitative-reasoning",
+      "learningObjectives": [
+        "quantitative reasoning"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 70,
+      "stimulusId": "act-science-release2-stimulus-07",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "How much less sediment did grass cover yield than bare soil?",
+        "options": [
+          {
+            "id": "act-sci-027@1:option-1",
+            "text": "18 g"
+          },
+          {
+            "id": "act-sci-027@1:option-2",
+            "text": "12 g"
+          },
+          {
+            "id": "act-sci-027@1:option-3",
+            "text": "22 g"
+          },
+          {
+            "id": "act-sci-027@1:option-4",
+            "text": "42 g"
+          }
+        ],
+        "answerOptionId": "act-sci-027@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-027@1:option-2",
+            "rationale": "This choice does not follow from the measurements or comparison described. Subtract 12 g from 30 g to get 18 g."
+          },
+          {
+            "optionId": "act-sci-027@1:option-3",
+            "rationale": "This choice does not follow from the measurements or comparison described. Subtract 12 g from 30 g to get 18 g."
+          },
+          {
+            "optionId": "act-sci-027@1:option-4",
+            "rationale": "This choice does not follow from the measurements or comparison described. Subtract 12 g from 30 g to get 18 g."
+          }
+        ]
+      },
+      "solution": "Subtract 12 g from 30 g to get 18 g.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original scenario and question authored for Lycium."
+      },
+      "authoring": {
+        "createdAt": "2026-12-17T00:00:00Z",
+        "authorId": "codex-science-author",
+        "batchId": "act-science-release2"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "science-rule-check-v1",
+            "reviewerType": "automated",
+            "action": "independent-solve",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "Deterministic scenario checks in assessmentScienceReview.test.ts."
+          },
+          {
+            "reviewer": "codex-science-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "AI review of wording, reasoning and distractors; no human approval."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-028",
+      "revision": 1,
+      "familyId": "act-sci-028-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "scientific-investigation",
+      "skillId": "experimental-design",
+      "learningObjectives": [
+        "experimental design"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 70,
+      "stimulusId": "act-science-release2-stimulus-07",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which follow-up isolates the effect of slope?",
+        "options": [
+          {
+            "id": "act-sci-028@1:option-1",
+            "text": "Vary both surface and slope together."
+          },
+          {
+            "id": "act-sci-028@1:option-2",
+            "text": "Use more water only on the steep tray."
+          },
+          {
+            "id": "act-sci-028@1:option-3",
+            "text": "Measure sediment for different durations."
+          },
+          {
+            "id": "act-sci-028@1:option-4",
+            "text": "Use the same surface and vary only the slope across trays."
+          }
+        ],
+        "answerOptionId": "act-sci-028@1:option-4",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-028@1:option-1",
+            "rationale": "This choice does not follow from the measurements or comparison described. Changing only slope permits a direct comparison of its effect."
+          },
+          {
+            "optionId": "act-sci-028@1:option-2",
+            "rationale": "This choice does not follow from the measurements or comparison described. Changing only slope permits a direct comparison of its effect."
+          },
+          {
+            "optionId": "act-sci-028@1:option-3",
+            "rationale": "This choice does not follow from the measurements or comparison described. Changing only slope permits a direct comparison of its effect."
+          }
+        ]
+      },
+      "solution": "Changing only slope permits a direct comparison of its effect.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original scenario and question authored for Lycium."
+      },
+      "authoring": {
+        "createdAt": "2026-12-17T00:00:00Z",
+        "authorId": "codex-science-author",
+        "batchId": "act-science-release2"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "science-rule-check-v1",
+            "reviewerType": "automated",
+            "action": "independent-solve",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "Deterministic scenario checks in assessmentScienceReview.test.ts."
+          },
+          {
+            "reviewer": "codex-science-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "AI review of wording, reasoning and distractors; no human approval."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-029",
+      "revision": 1,
+      "familyId": "act-sci-029-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "interpretation-of-data",
+      "skillId": "interpret-data",
+      "learningObjectives": [
+        "interpret data"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 70,
+      "stimulusId": "act-science-release2-stimulus-08",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "What current was measured with the 3 Ω resistor?",
+        "options": [
+          {
+            "id": "act-sci-029@1:option-1",
+            "text": "6 A"
+          },
+          {
+            "id": "act-sci-029@1:option-2",
+            "text": "0.5 A"
+          },
+          {
+            "id": "act-sci-029@1:option-3",
+            "text": "2 A"
+          },
+          {
+            "id": "act-sci-029@1:option-4",
+            "text": "3 A"
+          }
+        ],
+        "answerOptionId": "act-sci-029@1:option-3",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-029@1:option-1",
+            "rationale": "This choice does not follow from the measurements or comparison described. The row for 3 Ω lists 2 A."
+          },
+          {
+            "optionId": "act-sci-029@1:option-2",
+            "rationale": "This choice does not follow from the measurements or comparison described. The row for 3 Ω lists 2 A."
+          },
+          {
+            "optionId": "act-sci-029@1:option-4",
+            "rationale": "This choice does not follow from the measurements or comparison described. The row for 3 Ω lists 2 A."
+          }
+        ]
+      },
+      "solution": "The row for 3 Ω lists 2 A.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original scenario and question authored for Lycium."
+      },
+      "authoring": {
+        "createdAt": "2026-12-17T00:00:00Z",
+        "authorId": "codex-science-author",
+        "batchId": "act-science-release2"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "science-rule-check-v1",
+            "reviewerType": "automated",
+            "action": "independent-solve",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "Deterministic scenario checks in assessmentScienceReview.test.ts."
+          },
+          {
+            "reviewer": "codex-science-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "AI review of wording, reasoning and distractors; no human approval."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-030",
+      "revision": 1,
+      "familyId": "act-sci-030-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "interpretation-of-data",
+      "skillId": "quantitative-reasoning",
+      "learningObjectives": [
+        "quantitative reasoning"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 70,
+      "stimulusId": "act-science-release2-stimulus-08",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "If resistance increases from 2 Ω to 6 Ω, how does current change?",
+        "options": [
+          {
+            "id": "act-sci-030@1:option-1",
+            "text": "It remains constant."
+          },
+          {
+            "id": "act-sci-030@1:option-2",
+            "text": "It becomes one-third as large."
+          },
+          {
+            "id": "act-sci-030@1:option-3",
+            "text": "It triples."
+          },
+          {
+            "id": "act-sci-030@1:option-4",
+            "text": "It halves."
+          }
+        ],
+        "answerOptionId": "act-sci-030@1:option-2",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-030@1:option-1",
+            "rationale": "This choice does not follow from the measurements or comparison described. Current falls from 3 A to 1 A, one-third of its original value."
+          },
+          {
+            "optionId": "act-sci-030@1:option-3",
+            "rationale": "This choice does not follow from the measurements or comparison described. Current falls from 3 A to 1 A, one-third of its original value."
+          },
+          {
+            "optionId": "act-sci-030@1:option-4",
+            "rationale": "This choice does not follow from the measurements or comparison described. Current falls from 3 A to 1 A, one-third of its original value."
+          }
+        ]
+      },
+      "solution": "Current falls from 3 A to 1 A, one-third of its original value.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original scenario and question authored for Lycium."
+      },
+      "authoring": {
+        "createdAt": "2026-12-17T00:00:00Z",
+        "authorId": "codex-science-author",
+        "batchId": "act-science-release2"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "science-rule-check-v1",
+            "reviewerType": "automated",
+            "action": "independent-solve",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "Deterministic scenario checks in assessmentScienceReview.test.ts."
+          },
+          {
+            "reviewer": "codex-science-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "AI review of wording, reasoning and distractors; no human approval."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-031",
+      "revision": 1,
+      "familyId": "act-sci-031-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "evaluating-scientific-arguments-and-models-with-evidence",
+      "skillId": "model-prediction",
+      "learningObjectives": [
+        "model prediction"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 70,
+      "stimulusId": "act-science-release2-stimulus-08",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "At the same voltage, what current does the pattern predict for 12 Ω?",
+        "options": [
+          {
+            "id": "act-sci-031@1:option-1",
+            "text": "0.5 A"
+          },
+          {
+            "id": "act-sci-031@1:option-2",
+            "text": "2 A"
+          },
+          {
+            "id": "act-sci-031@1:option-3",
+            "text": "6 A"
+          },
+          {
+            "id": "act-sci-031@1:option-4",
+            "text": "12 A"
+          }
+        ],
+        "answerOptionId": "act-sci-031@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-031@1:option-2",
+            "rationale": "This choice does not follow from the measurements or comparison described. Using I = V/R gives 6/12 = 0.5 A."
+          },
+          {
+            "optionId": "act-sci-031@1:option-3",
+            "rationale": "This choice does not follow from the measurements or comparison described. Using I = V/R gives 6/12 = 0.5 A."
+          },
+          {
+            "optionId": "act-sci-031@1:option-4",
+            "rationale": "This choice does not follow from the measurements or comparison described. Using I = V/R gives 6/12 = 0.5 A."
+          }
+        ]
+      },
+      "solution": "Using I = V/R gives 6/12 = 0.5 A.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original scenario and question authored for Lycium."
+      },
+      "authoring": {
+        "createdAt": "2026-12-17T00:00:00Z",
+        "authorId": "codex-science-author",
+        "batchId": "act-science-release2"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "science-rule-check-v1",
+            "reviewerType": "automated",
+            "action": "independent-solve",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "Deterministic scenario checks in assessmentScienceReview.test.ts."
+          },
+          {
+            "reviewer": "codex-science-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "AI review of wording, reasoning and distractors; no human approval."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-032",
+      "revision": 1,
+      "familyId": "act-sci-032-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "interpretation-of-data",
+      "skillId": "interpret-data",
+      "learningObjectives": [
+        "interpret data"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 70,
+      "stimulusId": "act-science-release2-stimulus-09",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which site had the highest measured oxygen concentration?",
+        "options": [
+          {
+            "id": "act-sci-032@1:option-1",
+            "text": "Middle"
+          },
+          {
+            "id": "act-sci-032@1:option-2",
+            "text": "Lower"
+          },
+          {
+            "id": "act-sci-032@1:option-3",
+            "text": "All were equal"
+          },
+          {
+            "id": "act-sci-032@1:option-4",
+            "text": "Upper"
+          }
+        ],
+        "answerOptionId": "act-sci-032@1:option-4",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-032@1:option-1",
+            "rationale": "This choice does not follow from the measurements or comparison described. The upper site measured 10 mg/L, the highest value in the table."
+          },
+          {
+            "optionId": "act-sci-032@1:option-2",
+            "rationale": "This choice does not follow from the measurements or comparison described. The upper site measured 10 mg/L, the highest value in the table."
+          },
+          {
+            "optionId": "act-sci-032@1:option-3",
+            "rationale": "This choice does not follow from the measurements or comparison described. The upper site measured 10 mg/L, the highest value in the table."
+          }
+        ]
+      },
+      "solution": "The upper site measured 10 mg/L, the highest value in the table.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original scenario and question authored for Lycium."
+      },
+      "authoring": {
+        "createdAt": "2026-12-17T00:00:00Z",
+        "authorId": "codex-science-author",
+        "batchId": "act-science-release2"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "science-rule-check-v1",
+            "reviewerType": "automated",
+            "action": "independent-solve",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "Deterministic scenario checks in assessmentScienceReview.test.ts."
+          },
+          {
+            "reviewer": "codex-science-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "AI review of wording, reasoning and distractors; no human approval."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-033",
+      "revision": 1,
+      "familyId": "act-sci-033-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "interpretation-of-data",
+      "skillId": "quantitative-reasoning",
+      "learningObjectives": [
+        "quantitative reasoning"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 70,
+      "stimulusId": "act-science-release2-stimulus-09",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "What was the difference in oxygen between the upper and lower sites?",
+        "options": [
+          {
+            "id": "act-sci-033@1:option-1",
+            "text": "10 mg/L"
+          },
+          {
+            "id": "act-sci-033@1:option-2",
+            "text": "17 mg/L"
+          },
+          {
+            "id": "act-sci-033@1:option-3",
+            "text": "3 mg/L"
+          },
+          {
+            "id": "act-sci-033@1:option-4",
+            "text": "7 mg/L"
+          }
+        ],
+        "answerOptionId": "act-sci-033@1:option-3",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-033@1:option-1",
+            "rationale": "This choice does not follow from the measurements or comparison described. The difference is 10 − 7 = 3 mg/L."
+          },
+          {
+            "optionId": "act-sci-033@1:option-2",
+            "rationale": "This choice does not follow from the measurements or comparison described. The difference is 10 − 7 = 3 mg/L."
+          },
+          {
+            "optionId": "act-sci-033@1:option-4",
+            "rationale": "This choice does not follow from the measurements or comparison described. The difference is 10 − 7 = 3 mg/L."
+          }
+        ]
+      },
+      "solution": "The difference is 10 − 7 = 3 mg/L.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original scenario and question authored for Lycium."
+      },
+      "authoring": {
+        "createdAt": "2026-12-17T00:00:00Z",
+        "authorId": "codex-science-author",
+        "batchId": "act-science-release2"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "science-rule-check-v1",
+            "reviewerType": "automated",
+            "action": "independent-solve",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "Deterministic scenario checks in assessmentScienceReview.test.ts."
+          },
+          {
+            "reviewer": "codex-science-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "AI review of wording, reasoning and distractors; no human approval."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-034",
+      "revision": 1,
+      "familyId": "act-sci-034-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "evaluating-scientific-arguments-and-models-with-evidence",
+      "skillId": "evaluate-evidence",
+      "learningObjectives": [
+        "evaluate evidence"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 70,
+      "stimulusId": "act-science-release2-stimulus-09",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Why can these measurements alone not establish that temperature caused the oxygen differences?",
+        "options": [
+          {
+            "id": "act-sci-034@1:option-1",
+            "text": "A difference of 3 mg/L proves causation."
+          },
+          {
+            "id": "act-sci-034@1:option-2",
+            "text": "Other conditions may differ among sites, and each site was measured only once."
+          },
+          {
+            "id": "act-sci-034@1:option-3",
+            "text": "Oxygen concentration cannot be measured in water."
+          },
+          {
+            "id": "act-sci-034@1:option-4",
+            "text": "The sites all had the same temperature."
+          }
+        ],
+        "answerOptionId": "act-sci-034@1:option-2",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-034@1:option-1",
+            "rationale": "This choice does not follow from the measurements or comparison described. Site conditions such as flow and biological activity were not controlled; repeat measurements would strengthen evidence."
+          },
+          {
+            "optionId": "act-sci-034@1:option-3",
+            "rationale": "This choice does not follow from the measurements or comparison described. Site conditions such as flow and biological activity were not controlled; repeat measurements would strengthen evidence."
+          },
+          {
+            "optionId": "act-sci-034@1:option-4",
+            "rationale": "This choice does not follow from the measurements or comparison described. Site conditions such as flow and biological activity were not controlled; repeat measurements would strengthen evidence."
+          }
+        ]
+      },
+      "solution": "Site conditions such as flow and biological activity were not controlled; repeat measurements would strengthen evidence.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original scenario and question authored for Lycium."
+      },
+      "authoring": {
+        "createdAt": "2026-12-17T00:00:00Z",
+        "authorId": "codex-science-author",
+        "batchId": "act-science-release2"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "science-rule-check-v1",
+            "reviewerType": "automated",
+            "action": "independent-solve",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "Deterministic scenario checks in assessmentScienceReview.test.ts."
+          },
+          {
+            "reviewer": "codex-science-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "AI review of wording, reasoning and distractors; no human approval."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-035",
+      "revision": 1,
+      "familyId": "act-sci-035-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "evaluating-scientific-arguments-and-models-with-evidence",
+      "skillId": "conflicting-viewpoints",
+      "learningObjectives": [
+        "conflicting viewpoints"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 70,
+      "stimulusId": "act-science-release2-stimulus-10",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which observation directly challenges Model B?",
+        "options": [
+          {
+            "id": "act-sci-035@1:option-1",
+            "text": "The pole is 5 m tall in both months."
+          },
+          {
+            "id": "act-sci-035@1:option-2",
+            "text": "The June shadow is shorter."
+          },
+          {
+            "id": "act-sci-035@1:option-3",
+            "text": "The class measured at noon."
+          },
+          {
+            "id": "act-sci-035@1:option-4",
+            "text": "The pole casts a shadow."
+          }
+        ],
+        "answerOptionId": "act-sci-035@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-035@1:option-2",
+            "rationale": "This choice does not follow from the measurements or comparison described. The measured height is unchanged, contrary to the proposed shortening."
+          },
+          {
+            "optionId": "act-sci-035@1:option-3",
+            "rationale": "This choice does not follow from the measurements or comparison described. The measured height is unchanged, contrary to the proposed shortening."
+          },
+          {
+            "optionId": "act-sci-035@1:option-4",
+            "rationale": "This choice does not follow from the measurements or comparison described. The measured height is unchanged, contrary to the proposed shortening."
+          }
+        ]
+      },
+      "solution": "The measured height is unchanged, contrary to the proposed shortening.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original scenario and question authored for Lycium."
+      },
+      "authoring": {
+        "createdAt": "2026-12-17T00:00:00Z",
+        "authorId": "codex-science-author",
+        "batchId": "act-science-release2"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "science-rule-check-v1",
+            "reviewerType": "automated",
+            "action": "independent-solve",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "Deterministic scenario checks in assessmentScienceReview.test.ts."
+          },
+          {
+            "reviewer": "codex-science-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "AI review of wording, reasoning and distractors; no human approval."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-036",
+      "revision": 1,
+      "familyId": "act-sci-036-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "scientific-investigation",
+      "skillId": "experimental-design",
+      "learningObjectives": [
+        "experimental design"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 70,
+      "stimulusId": "act-science-release2-stimulus-10",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which measurement would most directly test Model A?",
+        "options": [
+          {
+            "id": "act-sci-036@1:option-1",
+            "text": "The pole's paint color in June"
+          },
+          {
+            "id": "act-sci-036@1:option-2",
+            "text": "The pole's distance from the school"
+          },
+          {
+            "id": "act-sci-036@1:option-3",
+            "text": "The number of students in the class"
+          },
+          {
+            "id": "act-sci-036@1:option-4",
+            "text": "The Sun's elevation angle at noon in both months"
+          }
+        ],
+        "answerOptionId": "act-sci-036@1:option-4",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-036@1:option-1",
+            "rationale": "This choice does not follow from the measurements or comparison described. Model A predicts a higher solar elevation angle in June."
+          },
+          {
+            "optionId": "act-sci-036@1:option-2",
+            "rationale": "This choice does not follow from the measurements or comparison described. Model A predicts a higher solar elevation angle in June."
+          },
+          {
+            "optionId": "act-sci-036@1:option-3",
+            "rationale": "This choice does not follow from the measurements or comparison described. Model A predicts a higher solar elevation angle in June."
+          }
+        ]
+      },
+      "solution": "Model A predicts a higher solar elevation angle in June.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original scenario and question authored for Lycium."
+      },
+      "authoring": {
+        "createdAt": "2026-12-17T00:00:00Z",
+        "authorId": "codex-science-author",
+        "batchId": "act-science-release2"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "science-rule-check-v1",
+            "reviewerType": "automated",
+            "action": "independent-solve",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "Deterministic scenario checks in assessmentScienceReview.test.ts."
+          },
+          {
+            "reviewer": "codex-science-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "AI review of wording, reasoning and distractors; no human approval."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-037",
+      "revision": 1,
+      "familyId": "act-sci-037-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "evaluating-scientific-arguments-and-models-with-evidence",
+      "skillId": "conflicting-viewpoints",
+      "learningObjectives": [
+        "conflicting viewpoints"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 70,
+      "stimulusId": "act-science-release2-stimulus-10",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which conclusion follows from the observations?",
+        "options": [
+          {
+            "id": "act-sci-037@1:option-1",
+            "text": "Model B is confirmed by the unchanged pole height."
+          },
+          {
+            "id": "act-sci-037@1:option-2",
+            "text": "Neither model concerns shadow length."
+          },
+          {
+            "id": "act-sci-037@1:option-3",
+            "text": "The observations favor Model A over Model B."
+          },
+          {
+            "id": "act-sci-037@1:option-4",
+            "text": "Both models are equally supported."
+          }
+        ],
+        "answerOptionId": "act-sci-037@1:option-3",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-037@1:option-1",
+            "rationale": "This choice does not follow from the measurements or comparison described. The unchanged pole height conflicts with B, while a higher Sun could explain a shorter shadow."
+          },
+          {
+            "optionId": "act-sci-037@1:option-2",
+            "rationale": "This choice does not follow from the measurements or comparison described. The unchanged pole height conflicts with B, while a higher Sun could explain a shorter shadow."
+          },
+          {
+            "optionId": "act-sci-037@1:option-4",
+            "rationale": "This choice does not follow from the measurements or comparison described. The unchanged pole height conflicts with B, while a higher Sun could explain a shorter shadow."
+          }
+        ]
+      },
+      "solution": "The unchanged pole height conflicts with B, while a higher Sun could explain a shorter shadow.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original scenario and question authored for Lycium."
+      },
+      "authoring": {
+        "createdAt": "2026-12-17T00:00:00Z",
+        "authorId": "codex-science-author",
+        "batchId": "act-science-release2"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "science-rule-check-v1",
+            "reviewerType": "automated",
+            "action": "independent-solve",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "Deterministic scenario checks in assessmentScienceReview.test.ts."
+          },
+          {
+            "reviewer": "codex-science-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "AI review of wording, reasoning and distractors; no human approval."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-038",
+      "revision": 1,
+      "familyId": "act-sci-038-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "evaluating-scientific-arguments-and-models-with-evidence",
+      "skillId": "conflicting-viewpoints",
+      "learningObjectives": [
+        "conflicting viewpoints"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 70,
+      "stimulusId": "act-science-release2-stimulus-11",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "What makes the original comparison unable to distinguish the models?",
+        "options": [
+          {
+            "id": "act-sci-038@1:option-1",
+            "text": "Neither light nor water differed."
+          },
+          {
+            "id": "act-sci-038@1:option-2",
+            "text": "Both light exposure and water amount differed."
+          },
+          {
+            "id": "act-sci-038@1:option-3",
+            "text": "Only light exposure differed."
+          },
+          {
+            "id": "act-sci-038@1:option-4",
+            "text": "Only water amount differed."
+          }
+        ],
+        "answerOptionId": "act-sci-038@1:option-2",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-038@1:option-1",
+            "rationale": "This choice does not follow from the measurements or comparison described. The two factors changed together, so either could contribute to the height difference."
+          },
+          {
+            "optionId": "act-sci-038@1:option-3",
+            "rationale": "This choice does not follow from the measurements or comparison described. The two factors changed together, so either could contribute to the height difference."
+          },
+          {
+            "optionId": "act-sci-038@1:option-4",
+            "rationale": "This choice does not follow from the measurements or comparison described. The two factors changed together, so either could contribute to the height difference."
+          }
+        ]
+      },
+      "solution": "The two factors changed together, so either could contribute to the height difference.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original scenario and question authored for Lycium."
+      },
+      "authoring": {
+        "createdAt": "2026-12-17T00:00:00Z",
+        "authorId": "codex-science-author",
+        "batchId": "act-science-release2"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "science-rule-check-v1",
+            "reviewerType": "automated",
+            "action": "independent-solve",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "Deterministic scenario checks in assessmentScienceReview.test.ts."
+          },
+          {
+            "reviewer": "codex-science-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "AI review of wording, reasoning and distractors; no human approval."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-039",
+      "revision": 1,
+      "familyId": "act-sci-039-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "scientific-investigation",
+      "skillId": "experimental-design",
+      "learningObjectives": [
+        "experimental design"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 70,
+      "stimulusId": "act-science-release2-stimulus-11",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which experiment best distinguishes the two explanations?",
+        "options": [
+          {
+            "id": "act-sci-039@1:option-1",
+            "text": "Vary light and water independently across otherwise identical pots."
+          },
+          {
+            "id": "act-sci-039@1:option-2",
+            "text": "Give only the brighter pots more water again."
+          },
+          {
+            "id": "act-sci-039@1:option-3",
+            "text": "Measure just the tallest seedling."
+          },
+          {
+            "id": "act-sci-039@1:option-4",
+            "text": "Change pot size and soil together with light."
+          }
+        ],
+        "answerOptionId": "act-sci-039@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-039@1:option-2",
+            "rationale": "This choice does not follow from the measurements or comparison described. A factorial comparison separates the effects of light and water."
+          },
+          {
+            "optionId": "act-sci-039@1:option-3",
+            "rationale": "This choice does not follow from the measurements or comparison described. A factorial comparison separates the effects of light and water."
+          },
+          {
+            "optionId": "act-sci-039@1:option-4",
+            "rationale": "This choice does not follow from the measurements or comparison described. A factorial comparison separates the effects of light and water."
+          }
+        ]
+      },
+      "solution": "A factorial comparison separates the effects of light and water.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original scenario and question authored for Lycium."
+      },
+      "authoring": {
+        "createdAt": "2026-12-17T00:00:00Z",
+        "authorId": "codex-science-author",
+        "batchId": "act-science-release2"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "science-rule-check-v1",
+            "reviewerType": "automated",
+            "action": "independent-solve",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "Deterministic scenario checks in assessmentScienceReview.test.ts."
+          },
+          {
+            "reviewer": "codex-science-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "AI review of wording, reasoning and distractors; no human approval."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-040",
+      "revision": 1,
+      "familyId": "act-sci-040-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "evaluating-scientific-arguments-and-models-with-evidence",
+      "skillId": "evaluate-evidence",
+      "learningObjectives": [
+        "evaluate evidence"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 70,
+      "stimulusId": "act-science-release2-stimulus-11",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "If equal-water plants grow taller under brighter light, which model gains support?",
+        "options": [
+          {
+            "id": "act-sci-040@1:option-1",
+            "text": "Model B only"
+          },
+          {
+            "id": "act-sci-040@1:option-2",
+            "text": "Neither model can be evaluated"
+          },
+          {
+            "id": "act-sci-040@1:option-3",
+            "text": "Both models equally"
+          },
+          {
+            "id": "act-sci-040@1:option-4",
+            "text": "Model A"
+          }
+        ],
+        "answerOptionId": "act-sci-040@1:option-4",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-040@1:option-1",
+            "rationale": "This choice does not follow from the measurements or comparison described. A height difference with water held equal supports a contribution from light."
+          },
+          {
+            "optionId": "act-sci-040@1:option-2",
+            "rationale": "This choice does not follow from the measurements or comparison described. A height difference with water held equal supports a contribution from light."
+          },
+          {
+            "optionId": "act-sci-040@1:option-3",
+            "rationale": "This choice does not follow from the measurements or comparison described. A height difference with water held equal supports a contribution from light."
+          }
+        ]
+      },
+      "solution": "A height difference with water held equal supports a contribution from light.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original scenario and question authored for Lycium."
+      },
+      "authoring": {
+        "createdAt": "2026-12-17T00:00:00Z",
+        "authorId": "codex-science-author",
+        "batchId": "act-science-release2"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "science-rule-check-v1",
+            "reviewerType": "automated",
+            "action": "independent-solve",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "Deterministic scenario checks in assessmentScienceReview.test.ts."
+          },
+          {
+            "reviewer": "codex-science-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "AI review of wording, reasoning and distractors; no human approval."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-041",
+      "revision": 1,
+      "familyId": "act-sci-041-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "scientific-investigation",
+      "skillId": "experimental-design",
+      "learningObjectives": [
+        "experimental design"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 70,
+      "stimulusId": "act-science-release2-stimulus-12",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which comparison best isolates the effect of yeast at 10 g of sugar?",
+        "options": [
+          {
+            "id": "act-sci-041@1:option-1",
+            "text": "5 g with yeast versus 10 g with yeast"
+          },
+          {
+            "id": "act-sci-041@1:option-2",
+            "text": "0 g with yeast versus 10 g without yeast"
+          },
+          {
+            "id": "act-sci-041@1:option-3",
+            "text": "10 g with yeast versus 10 g without yeast"
+          },
+          {
+            "id": "act-sci-041@1:option-4",
+            "text": "0 g with yeast versus 5 g with yeast"
+          }
+        ],
+        "answerOptionId": "act-sci-041@1:option-3",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-041@1:option-1",
+            "rationale": "This choice does not follow from the measurements or comparison described. Both compared mixtures contain 10 g of sugar, so yeast presence is the differing factor."
+          },
+          {
+            "optionId": "act-sci-041@1:option-2",
+            "rationale": "This choice does not follow from the measurements or comparison described. Both compared mixtures contain 10 g of sugar, so yeast presence is the differing factor."
+          },
+          {
+            "optionId": "act-sci-041@1:option-4",
+            "rationale": "This choice does not follow from the measurements or comparison described. Both compared mixtures contain 10 g of sugar, so yeast presence is the differing factor."
+          }
+        ]
+      },
+      "solution": "Both compared mixtures contain 10 g of sugar, so yeast presence is the differing factor.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original scenario and question authored for Lycium."
+      },
+      "authoring": {
+        "createdAt": "2026-12-17T00:00:00Z",
+        "authorId": "codex-science-author",
+        "batchId": "act-science-release2"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "science-rule-check-v1",
+            "reviewerType": "automated",
+            "action": "independent-solve",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "Deterministic scenario checks in assessmentScienceReview.test.ts."
+          },
+          {
+            "reviewer": "codex-science-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "AI review of wording, reasoning and distractors; no human approval."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-042",
+      "revision": 1,
+      "familyId": "act-sci-042-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "interpretation-of-data",
+      "skillId": "quantitative-reasoning",
+      "learningObjectives": [
+        "quantitative reasoning"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 70,
+      "stimulusId": "act-science-release2-stimulus-12",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "How much more gas did the 10 g yeast mixture produce than the 5 g yeast mixture?",
+        "options": [
+          {
+            "id": "act-sci-042@1:option-1",
+            "text": "43 mL"
+          },
+          {
+            "id": "act-sci-042@1:option-2",
+            "text": "7 mL"
+          },
+          {
+            "id": "act-sci-042@1:option-3",
+            "text": "25 mL"
+          },
+          {
+            "id": "act-sci-042@1:option-4",
+            "text": "18 mL"
+          }
+        ],
+        "answerOptionId": "act-sci-042@1:option-2",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-042@1:option-1",
+            "rationale": "This choice does not follow from the measurements or comparison described. Subtract 18 mL from 25 mL to obtain 7 mL."
+          },
+          {
+            "optionId": "act-sci-042@1:option-3",
+            "rationale": "This choice does not follow from the measurements or comparison described. Subtract 18 mL from 25 mL to obtain 7 mL."
+          },
+          {
+            "optionId": "act-sci-042@1:option-4",
+            "rationale": "This choice does not follow from the measurements or comparison described. Subtract 18 mL from 25 mL to obtain 7 mL."
+          }
+        ]
+      },
+      "solution": "Subtract 18 mL from 25 mL to obtain 7 mL.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original scenario and question authored for Lycium."
+      },
+      "authoring": {
+        "createdAt": "2026-12-17T00:00:00Z",
+        "authorId": "codex-science-author",
+        "batchId": "act-science-release2"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "science-rule-check-v1",
+            "reviewerType": "automated",
+            "action": "independent-solve",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "Deterministic scenario checks in assessmentScienceReview.test.ts."
+          },
+          {
+            "reviewer": "codex-science-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "AI review of wording, reasoning and distractors; no human approval."
+          }
+        ]
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-question",
+      "version": 1,
+      "id": "act-sci-043",
+      "revision": 1,
+      "familyId": "act-sci-043-family",
+      "framework": "ACT",
+      "frameworkVersion": "enhanced-2025",
+      "subject": "science",
+      "section": "science",
+      "domain": "evaluating-scientific-arguments-and-models-with-evidence",
+      "skillId": "evaluate-evidence",
+      "learningObjectives": [
+        "evaluate evidence"
+      ],
+      "knowledgeConceptIds": [],
+      "difficulty": {
+        "authorEstimate": "developing"
+      },
+      "estimatedSeconds": 70,
+      "stimulusId": "act-science-release2-stimulus-12",
+      "stimulusRevision": 1,
+      "interaction": {
+        "type": "single-choice",
+        "prompt": "Which statement is supported by the table?",
+        "options": [
+          {
+            "id": "act-sci-043@1:option-1",
+            "text": "The 10 g yeast mixture produced more gas than the 0 g yeast mixture."
+          },
+          {
+            "id": "act-sci-043@1:option-2",
+            "text": "Every additional 5 g of sugar added exactly 18 mL of gas."
+          },
+          {
+            "id": "act-sci-043@1:option-3",
+            "text": "Sugar alone produced 25 mL of gas."
+          },
+          {
+            "id": "act-sci-043@1:option-4",
+            "text": "The experiment proves that unlimited sugar increases gas production."
+          }
+        ],
+        "answerOptionId": "act-sci-043@1:option-1",
+        "distractorRationales": [
+          {
+            "optionId": "act-sci-043@1:option-2",
+            "rationale": "This choice does not follow from the measurements or comparison described. The observed values are 25 mL and 2 mL. The increments differ, and larger sugar amounts were not tested."
+          },
+          {
+            "optionId": "act-sci-043@1:option-3",
+            "rationale": "This choice does not follow from the measurements or comparison described. The observed values are 25 mL and 2 mL. The increments differ, and larger sugar amounts were not tested."
+          },
+          {
+            "optionId": "act-sci-043@1:option-4",
+            "rationale": "This choice does not follow from the measurements or comparison described. The observed values are 25 mL and 2 mL. The increments differ, and larger sugar amounts were not tested."
+          }
+        ]
+      },
+      "solution": "The observed values are 25 mL and 2 mL. The increments differ, and larger sugar amounts were not tested.",
+      "commonMisconceptions": [],
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original",
+        "notes": "Original scenario and question authored for Lycium."
+      },
+      "authoring": {
+        "createdAt": "2026-12-17T00:00:00Z",
+        "authorId": "codex-science-author",
+        "batchId": "act-science-release2"
+      },
+      "review": {
+        "status": "independently-checked",
+        "history": [
+          {
+            "reviewer": "science-rule-check-v1",
+            "reviewerType": "automated",
+            "action": "independent-solve",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "Deterministic scenario checks in assessmentScienceReview.test.ts."
+          },
+          {
+            "reviewer": "codex-science-editorial",
+            "reviewerType": "ai-editorial",
+            "action": "editorial-approval",
+            "at": "2026-12-17T00:00:00Z",
+            "notes": "AI review of wording, reasoning and distractors; no human approval."
+          }
+        ]
+      },
+      "publicationStatus": "published"
     }
   ],
   "stimuli": [
@@ -528,6 +3840,431 @@
         "kind": "original",
         "rights": "lycium-original",
         "sourceReference": "Original table and experiment authored for Lycium."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "act-science-release2-stimulus-01",
+      "revision": 1,
+      "framework": "ACT",
+      "kind": "table",
+      "title": "Cooling cups",
+      "content": {
+        "description": "Students poured 200 mL of water at 80°C into identical cups. They measured water temperature after 10 minutes. Room temperature was 22°C.",
+        "rows": [
+          [
+            "Cup covering",
+            "Initial °C",
+            "Final °C"
+          ],
+          [
+            "None",
+            "80",
+            "48"
+          ],
+          [
+            "Paper",
+            "80",
+            "55"
+          ],
+          [
+            "Foil",
+            "80",
+            "62"
+          ]
+        ]
+      },
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original"
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "act-science-release2-stimulus-02",
+      "revision": 1,
+      "framework": "ACT",
+      "kind": "table",
+      "title": "Algae under lamps",
+      "content": {
+        "description": "Equal starting cultures were grown for five days under lamps of the same color. The researchers counted cells per milliliter.",
+        "rows": [
+          [
+            "Light hours/day",
+            "Day 0",
+            "Day 5"
+          ],
+          [
+            "4",
+            "100",
+            "140"
+          ],
+          [
+            "8",
+            "100",
+            "220"
+          ],
+          [
+            "12",
+            "100",
+            "260"
+          ]
+        ]
+      },
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original"
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "act-science-release2-stimulus-03",
+      "revision": 1,
+      "framework": "ACT",
+      "kind": "table",
+      "title": "Loaded carts",
+      "content": {
+        "description": "A motor pulls each cart with the same net force. Students measure acceleration on a level track.",
+        "rows": [
+          [
+            "Cart mass (kg)",
+            "Net force (N)",
+            "Acceleration (m/s²)"
+          ],
+          [
+            "1",
+            "6",
+            "6"
+          ],
+          [
+            "2",
+            "6",
+            "3"
+          ],
+          [
+            "3",
+            "6",
+            "2"
+          ]
+        ]
+      },
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original"
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "act-science-release2-stimulus-04",
+      "revision": 1,
+      "framework": "ACT",
+      "kind": "table",
+      "title": "Salt in water",
+      "content": {
+        "description": "A class measured the maximum mass of salt that dissolved in 100 g of water at each temperature. Each mixture was stirred until no more salt dissolved.",
+        "rows": [
+          [
+            "Temperature (°C)",
+            "Water mass (g)",
+            "Salt dissolved (g)"
+          ],
+          [
+            "10",
+            "100",
+            "31"
+          ],
+          [
+            "30",
+            "100",
+            "36"
+          ],
+          [
+            "50",
+            "100",
+            "42"
+          ]
+        ]
+      },
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original"
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "act-science-release2-stimulus-05",
+      "revision": 1,
+      "framework": "ACT",
+      "kind": "table",
+      "title": "Pendulum timing",
+      "content": {
+        "description": "Students released a pendulum from the same small angle. They measured the time for ten complete swings at each string length.",
+        "rows": [
+          [
+            "Length (cm)",
+            "Swings",
+            "Time (s)"
+          ],
+          [
+            "25",
+            "10",
+            "10"
+          ],
+          [
+            "100",
+            "10",
+            "20"
+          ],
+          [
+            "225",
+            "10",
+            "30"
+          ]
+        ]
+      },
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original"
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "act-science-release2-stimulus-06",
+      "revision": 1,
+      "framework": "ACT",
+      "kind": "table",
+      "title": "Fertilizer trial",
+      "content": {
+        "description": "A gardener tested fertilizer on bean plants. All plants were the same variety. The table lists the conditions and mean height after three weeks.",
+        "rows": [
+          [
+            "Group",
+            "Fertilizer (g/pot)",
+            "Mean height (cm)"
+          ],
+          [
+            "A",
+            "0",
+            "18"
+          ],
+          [
+            "B",
+            "5",
+            "24"
+          ],
+          [
+            "C",
+            "10",
+            "25"
+          ]
+        ]
+      },
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original"
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "act-science-release2-stimulus-07",
+      "revision": 1,
+      "framework": "ACT",
+      "kind": "table",
+      "title": "Erosion trays",
+      "content": {
+        "description": "Researchers poured the same volume of water over sloped soil trays. The slope and soil mass were identical. They dried and weighed the sediment collected.",
+        "rows": [
+          [
+            "Surface",
+            "Water (mL)",
+            "Sediment (g)"
+          ],
+          [
+            "Bare soil",
+            "500",
+            "30"
+          ],
+          [
+            "Grass cover",
+            "500",
+            "12"
+          ],
+          [
+            "Mulch",
+            "500",
+            "8"
+          ]
+        ]
+      },
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original"
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "act-science-release2-stimulus-08",
+      "revision": 1,
+      "framework": "ACT",
+      "kind": "table",
+      "title": "Simple circuits",
+      "content": {
+        "description": "A student connects a resistor to a regulated 6 V supply. The current is measured for three resistances.",
+        "rows": [
+          [
+            "Resistance (Ω)",
+            "Voltage (V)",
+            "Current (A)"
+          ],
+          [
+            "2",
+            "6",
+            "3"
+          ],
+          [
+            "3",
+            "6",
+            "2"
+          ],
+          [
+            "6",
+            "6",
+            "1"
+          ]
+        ]
+      },
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original"
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "act-science-release2-stimulus-09",
+      "revision": 1,
+      "framework": "ACT",
+      "kind": "table",
+      "title": "Stream oxygen",
+      "content": {
+        "description": "Field teams measured dissolved oxygen in a stream at three sites on the same morning. Temperature and oxygen were measured once at each site.",
+        "rows": [
+          [
+            "Site",
+            "Water °C",
+            "Oxygen (mg/L)"
+          ],
+          [
+            "Upper",
+            "12",
+            "10"
+          ],
+          [
+            "Middle",
+            "16",
+            "8"
+          ],
+          [
+            "Lower",
+            "20",
+            "7"
+          ]
+        ]
+      },
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original"
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "act-science-release2-stimulus-10",
+      "revision": 1,
+      "framework": "ACT",
+      "kind": "passage",
+      "title": "Two explanations for a shadow",
+      "content": "At noon, a class observes that a flagpole's shadow is shorter in June than in December. Model A attributes the seasonal change to the Sun appearing higher in the sky in June. Model B attributes it to the flagpole becoming shorter in June. The class confirms that the pole is 5 m tall in both months.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original"
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "act-science-release2-stimulus-11",
+      "revision": 1,
+      "framework": "ACT",
+      "kind": "passage",
+      "title": "Two explanations for plant growth",
+      "content": "A researcher observes that seedlings near a window are taller than seedlings farther away. Model A proposes that light intensity caused the difference. Model B proposes that the near-window pots received more water. The researcher discovers that the near-window pots received 100 mL daily and the far pots received 60 mL daily.",
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original"
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "format": "lycium-assessment-stimulus",
+      "version": 1,
+      "id": "act-science-release2-stimulus-12",
+      "revision": 1,
+      "framework": "ACT",
+      "kind": "table",
+      "title": "Yeast and sugar",
+      "content": {
+        "description": "Students mixed equal amounts of yeast and water at 30°C. They added different sugar masses and collected gas for 20 minutes. A no-yeast mixture was included.",
+        "rows": [
+          [
+            "Sugar (g)",
+            "Yeast present",
+            "Gas (mL)"
+          ],
+          [
+            "0",
+            "Yes",
+            "2"
+          ],
+          [
+            "5",
+            "Yes",
+            "18"
+          ],
+          [
+            "10",
+            "Yes",
+            "25"
+          ],
+          [
+            "10",
+            "No",
+            "0"
+          ]
+        ]
+      },
+      "provenance": {
+        "kind": "original",
+        "rights": "lycium-original"
       },
       "publicationStatus": "published"
     },

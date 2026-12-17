@@ -115,3 +115,23 @@ seed and parameters. Import validates the snapshot against the immutable
 published family revision. Learners enter numeric answers and receive
 deterministic feedback after checking. This editor currently pins one instance
 per task; it does not generate a new instance for each course attempt.
+
+## ACT Science and Writing
+
+The second Science release adds 36 original fixed questions across 12
+stimuli. The bank now contains 43 Science questions and supports an optional
+40-question, 40-minute section after the ACT core. A separate deterministic
+scenario check derives or evaluates answers from the stimulus measurements and
+experimental controls. Editorial review is AI-assisted. No independent-agent
+or human editorial review is claimed for this batch.
+
+The publication command permits this specific evidence type with
+`--allow-automated-reviewed`. It requires a separate automated solution
+check and editorial review record. Run
+`assessmentScienceReview.test.ts` as part of the contracts test suite when
+changing the batch. The source batch remains available for provenance.
+
+The separate ACT Writing release contains 20 original, AI-editorial-reviewed
+prompts. Learners can start a 40-minute essay, return to a saved draft and
+review the rubric after submission or expiration. Drafts are device-local.
+Writing is unscored and does not contribute to objective raw accuracy.
