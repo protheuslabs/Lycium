@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Download, Trash2 } from "lucide-react";
+import { Download, Pencil, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
 import "./relationshipManagerRefinements.css";
+import "./plannerEditing.css";
 
 interface Contact {
   id: string;
@@ -28,6 +29,7 @@ export function RelationshipManagerUtility() {
   const [relation, setRelation] = useState("Friend");
   const [notes, setNotes] = useState("");
   const [hydrated, setHydrated] = useState(false);
+  const [editing, setEditing] = useState<Contact | null>(null);
 
   useEffect(() => {
     try {
@@ -78,11 +80,11 @@ export function RelationshipManagerUtility() {
   };
 
   return (
-    <div className="utility-chemistry relationship-manager">
+    <div className="utility-chemistry relationship-manager" inert={!hydrated}>
       <form onSubmit={addContact} className="relationship-form">
         <input
           type="text"
-          aria-label="Contact name"
+          disabled={!hydrated} aria-label="Contact name"
           placeholder="Name..."
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -124,6 +126,7 @@ export function RelationshipManagerUtility() {
               >
                 Checked In Today
               </button>
+              <button type="button" className="utility-chip" aria-label={`Edit ${c.name}`} onClick={() => setEditing({ ...c })}><Pencil size={13}/></button>
               <button
                 type="button"
                 onClick={() => setContacts((prev) => prev.filter((x) => x.id !== c.id))}
@@ -133,6 +136,14 @@ export function RelationshipManagerUtility() {
                 <Trash2 size={14} />
               </button>
             </div>
+            {editing?.id === c.id && <form className="planner-inline-edit" onSubmit={event => {
+              event.preventDefault(); if (!editing.name.trim()) return;
+              setContacts(current => current.map(contact => contact.id === editing.id ? { ...editing, name: editing.name.trim(), relation: editing.relation.trim() || "Contact" } : contact)); setEditing(null);
+            }}><label>Name<input required value={editing.name} onChange={event => setEditing({ ...editing, name: event.target.value })}/></label>
+              <label>Relationship<input value={editing.relation} onChange={event => setEditing({ ...editing, relation: event.target.value })}/></label>
+              <label>Notes<input value={editing.notes} onChange={event => setEditing({ ...editing, notes: event.target.value })}/></label>
+              <button type="submit">Save contact</button><button type="button" onClick={() => setEditing(null)}>Cancel</button>
+            </form>}
           </article>
         ))}
       </section>

@@ -29,7 +29,7 @@ Use stable capability IDs in the matrix and quality findings. Status values: `im
 ## Prioritized improvement backlog
 
 1. **P1 — Mobile document search (implemented in this opening batch):** restore access to the existing in-book search control below 480px without taking permanent toolbar space.
-2. **P1 — Search quality and reliability:** verify hosted search scope, ranking, stable page/section destinations, pagination behavior, and retry/empty states with representative catalog queries.
+2. **P1 — Search quality and reliability:** the public search RPC timeout is resolved and one indexed edition is browser-searchable; continue validating broad query classes, relevance, stable page/section destinations, pagination behavior, and retry/empty states.
 3. **P1 — Reader performance/accessibility:** measure initial and long-document render cost; review keyboard/text-layer navigation, page status announcements, focus order, and failure recovery.
 4. **P2 — Annotation resilience and portability:** test quote/page anchors when changing sections or editions, storage failure behavior, and clear export/backup paths. Keep annotations as sidecar data; do not mutate original PDF assets.
 5. **P2 — Read-aloud continuity:** review actual browser voice availability, selection-vs-section behavior, pause/resume semantics, and text-following feedback; do not select a new TTS provider/model without a decision.
@@ -87,3 +87,25 @@ These are documented product capabilities and interaction patterns from official
 - Whether the Library embeds the existing Speech Studio service, uses browser speech, or supports both; voice/model, offline behavior, and audio-progress semantics remain open.
 - Whether annotation or reading state in a course assignment is personal learner data, course evidence, or both; define completion separately from mastery.
 - Which imported/derived formats become first-class beyond the existing PDF and structured edition paths. Preserve source rights and provenance for each asset.
+
+## Implementation reference review — 2026-12-14
+
+This is an implementation review, not a claim of having used every competing product hands-on. The actual Lycium hosted catalog and search result path were inspected in a browser. External interaction notes below are based on official product documentation and repository materials.
+
+### Adopted or already integrated
+
+- **Mozilla PDF.js / `pdfjs-dist`:** retain the existing PDF rendering integration rather than introducing another PDF engine. The upstream project provides an embeddable browser viewer and prebuilt `pdfjs-dist`; upstream license is Apache-2.0. Review the exact installed package version and bundled dependency notices when changing the dependency, and preserve the upstream license/NOTICE materials. [PDF.js repository](https://github.com/mozilla/pdf.js), [PDF.js Apache-2.0 license](https://github.com/mozilla/pdf.js/blob/master/LICENSE).
+- **PostgreSQL full-text search:** retain the existing `tsvector`/GIN and `search_library` RPC path. The 2026-12-14 performance change keeps that primitive and splits passage, node-title, and publication-metadata matching into indexed candidates. It does not add an external search service or embedding dependency.
+
+### Reference-only or deferred
+
+- **Zotero Reader:** keep as the leading workflow reference for location-linked PDF annotations, source-grounded notes, and search scope. The built-in reader stores annotations in Zotero's own database, while Lycium keeps annotations as separate local sidecar records. Do not copy Zotero implementation code: the `zotero/reader` repository package declares AGPL-3.0, so any future source reuse would require a separate compatibility and compliance review. [Zotero Reader documentation](https://www.zotero.org/support/pdf_reader), [reader package manifest](https://github.com/zotero/reader/blob/master/package.json), [Zotero source license](https://github.com/zotero/zotero/blob/main/COPYING).
+- **epub.js:** a plausible future EPUB renderer, not adopted. The upstream `futurepress/epub.js` release page lists v0.3.88; its repository license is a BSD-style three-clause license. Before adopting, audit that tagged source and the full dependency tree, confirm current maintenance and browser/iframe/CSP behavior, then test EPUB CFI anchors against Lycium's sidecar annotation model. [epub.js releases](https://github.com/futurepress/epub.js/releases), [epub.js license](https://github.com/futurepress/epub.js/blob/master/license).
+- **Apple Books:** retain as a storefront and library-workflow benchmark, not an implementation dependency. Official guidance describes Library groupings for current/desired reading, collections, and imported books/PDFs. Lycium should adapt the compact cover-first shelves and personal-library organization patterns without copying artwork or implying equivalent purchase/catalog rights. [Apple Books user guide](https://support.apple.com/en-asia/guide/iphone/iphc1af7c57/ios).
+
+### Product findings from the live Library
+
+- The hosted Library exposes title/author/subject search, publication and passage result modes, and page-labeled passage actions. The 2026-12-14 `writing knowledge transfer` browser check initially returned a Supabase 500 due to Postgres `57014`; after the indexed-candidate RPC update, the same anonymous-role query completed in about 0.35 seconds and returned relevant pages.
+- The test also exposed a truncation bug in rendered search highlights and a federated-reader action that did not carry a PDF page fragment. Local fixes are in the workspace but are not deployed yet; the hosted UI therefore still needs a normal release before these presentation fixes can be counted as complete.
+- The result routes to the existing federated source experience when embedding is unavailable. This is an honest external-reading path, not internally hosted PDF rendering. Preserve that distinction in availability labels and reporting.
+- The current catalog still presents a flat set of 63 books; it does not yet deliver the requested editorial shelves, compact navigation, authentic covers at scale, or bookstore-level information hierarchy. These remain learner-facing P0 work, not completed by the search/index checkpoint.

@@ -5,6 +5,19 @@
   "referenceDoc": "docs/tools/metadata/pdf-organizer.md",
   "status": "unevaluated",
   "current": null,
-  "findings": [],
+  "findings": [
+    {
+      "id": "split-honor-page-order-and-keep-state",
+      "title": "Make split output follow current page order and skip state",
+      "severity": "high",
+      "effort": "s",
+      "affectedDimensions": ["functionality", "usability", "reliability"],
+      "status": "resolved",
+      "evidence": ["apps/lycium-web/src/runtime/pdfMutation.test.ts", "apps/lycium-web/e2e/pdf-organizer-refinement.spec.ts"],
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "resolvedInCommit": "6530b4a3"
+    }
+  ],
   "history": []
 }

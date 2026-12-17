@@ -31,6 +31,17 @@ describe("static Lycium Library repository", () => {
     expect(source.passageId).toBe(atomicStructure?.passage.id);
   });
 
+  it("loads the current published production catalog as an offline preview without importing book binaries", async () => {
+    const repository = createStaticLibraryRepository(localFetch, "catalog-preview.json");
+    const publications = await repository.listPublications();
+    expect(publications).toHaveLength(63);
+    expect(publications.every(publication => publication.status === "published")).toBe(true);
+    const editions = await repository.listEditionsForPublications(publications.map(publication => publication.id));
+    expect(Object.keys(editions)).toHaveLength(63);
+    expect(Object.values(editions).every(records => records.length === 1 && records[0]?.content.length === 0)).toBe(true);
+    expect(publications.some(publication => publication.coverAssetId)).toBe(true);
+  });
+
   it("lazy-loads section text from a Lycium-hosted JSON shard and searches electron configuration", async () => {
     const repository = createStaticLibraryRepository(localFetch);
     const edition = (await repository.listEditions("louis-general-chemistry-science-majors"))[0]!;

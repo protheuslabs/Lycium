@@ -133,6 +133,29 @@ export function parsePageRanges(expression: string, pageCount: number): number[]
   return indices;
 }
 
+export type PdfOrganizedPageSelection = {
+  pageIndex: number;
+  included: boolean;
+};
+
+/** Resolve the split selection from the current arranged order, intersected with the optional 1-based range filter. */
+export function resolveOrganizedPdfPageSelection(
+  pages: readonly PdfOrganizedPageSelection[],
+  rangeExpression: string,
+  pageCount: number,
+): number[] {
+  const range = rangeExpression.trim()
+    ? new Set(parsePageRanges(rangeExpression, pageCount))
+    : null;
+  const selected = pages
+    .filter(page => page.included && (!range || range.has(page.pageIndex)))
+    .map(page => page.pageIndex);
+  if (!selected.length) {
+    throw new PdfInspectionError("range", "The range contains no included pages. Keep at least one page in the selected range.");
+  }
+  return selected;
+}
+
 export async function inspectPdfBytes(bytes: Uint8Array, name = "document.pdf"): Promise<PdfDocumentInspection> {
   const { doc, hasSignatures } = await openValidatedPdf(bytes, name, true);
   const pages = doc.getPages().map((page, pageIndex) => {

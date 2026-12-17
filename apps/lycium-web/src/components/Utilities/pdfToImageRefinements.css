@@ -1,0 +1,18 @@
+.pdf-image-workspace { display: grid; gap: 14px; min-width: 0; }
+.pdf-image-upload { position: relative; display: flex; align-items: center; gap: 12px; padding: 16px; border: 1px dashed var(--border, #8796a8); border-radius: 10px; cursor: pointer; }
+.pdf-image-upload:focus-within { outline: 2px solid var(--accent, #478ee6); outline-offset: 2px; }
+.pdf-image-upload input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.pdf-image-upload span, .pdf-image-card span { display: grid; gap: 3px; min-width: 0; overflow-wrap: anywhere; }
+.pdf-image-workspace small { opacity: .75; font-size: .8rem; }
+.pdf-image-settings { display: grid; grid-template-columns: minmax(100px, 2fr) minmax(100px, 1fr) auto; align-items: end; gap: 10px; }
+.pdf-image-settings label { display: grid; gap: 5px; font-size: .85rem; }
+.pdf-image-settings input, .pdf-image-settings select, .pdf-image-settings button { min-width: 0; padding: 8px 10px; border: 1px solid var(--border, #8796a8); border-radius: 7px; color: inherit; background: transparent; }
+.pdf-image-settings button, .pdf-image-card a { display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+.pdf-image-settings > small { grid-column: 1 / -1; }
+.pdf-image-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 12px; }
+.pdf-image-card { overflow: hidden; border: 1px solid var(--border, #8796a8); border-radius: 9px; }
+.pdf-image-card img { display: block; width: 100%; height: 180px; object-fit: contain; background: #e5e7eb; }
+.pdf-image-card > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px; }
+.pdf-image-card a { font-size: .8rem; }
+.pdf-image-error { color: #dc5353; }
+@media (max-width: 600px) { .pdf-image-settings { grid-template-columns: 1fr 1fr; } .pdf-image-settings button { grid-column: 1 / -1; } }

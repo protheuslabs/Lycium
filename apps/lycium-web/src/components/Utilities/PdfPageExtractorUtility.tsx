@@ -1,69 +1,65 @@
 "use client";
 
-import { useState } from "react";
-import { Download, Upload } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Download, FileStack } from "lucide-react";
 import { inspectPdfBytes, parsePageRanges, splitPdfDocument } from "../../runtime/pdfMutation";
-import "./studentUtilities.css";
 
 export function PdfPageExtractorUtility() {
-  const [fileInfo, setFileInfo] = useState<{ name: string; bytes: Uint8Array; pages: number } | null>(null);
-  const [ranges, setRanges] = useState("1-2");
-  const [status, setStatus] = useState("");
+  const [file, setFile] = useState<{ name: string; bytes: Uint8Array; pages: number } | null>(null);
+  const [range, setRange] = useState("1");
+  const [result, setResult] = useState<{ url: string; count: number } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  useEffect(() => () => { if (result) URL.revokeObjectURL(result.url); }, [result]);
 
-  const handleUpload = async (file: File | undefined) => {
-    if (!file) return;
+  const load = async (next: File | undefined) => {
+    if (!next) return;
+    setFile(null); setResult(null); setError(""); setBusy(true);
     try {
-      const bytes = new Uint8Array(await file.arrayBuffer());
-      const info = await inspectPdfBytes(bytes, file.name);
-      setFileInfo({ name: file.name, bytes, pages: info.pageCount });
-      setStatus(`Loaded ${file.name} (${info.pageCount} pages).`);
-    } catch (err) {
-      setStatus(err instanceof Error ? err.message : "Could not read PDF.");
-    }
+      const bytes = new Uint8Array(await next.arrayBuffer());
+      const info = await inspectPdfBytes(bytes, next.name);
+      setFile({ name: next.name, bytes, pages: info.pageCount }); setRange("1");
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not read PDF."); }
+    finally { setBusy(false); }
   };
+
+  let indices: number[] = [];
+  let rangeError = "";
+  if (file) {
+    try { indices = parsePageRanges(range, file.pages); }
+    catch (cause) { rangeError = cause instanceof Error ? cause.message : "Invalid page range."; }
+  }
 
   const extract = async () => {
-    if (!fileInfo) return;
+    if (!file || rangeError || !indices.length) return;
+    setBusy(true); setError(""); setResult(null);
     try {
-      const indices = parsePageRanges(ranges, fileInfo.pages);
-      if (!indices.length) { setStatus("No valid pages in range."); return; }
       const [out] = await splitPdfDocument(
-        { name: fileInfo.name, bytes: fileInfo.bytes, allowUnsignedDerivative: true },
+        { name: file.name, bytes: file.bytes, allowUnsignedDerivative: true },
         [{ label: "extracted.pdf", pageIndices: indices }],
       );
-      if (!out) return;
+      if (!out) throw new Error("No PDF was produced.");
       const blob = new Blob([new Uint8Array(out.bytes)], { type: "application/pdf" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${fileInfo.name.replace(/\.pdf$/i, "")}-extracted.pdf`;
-      a.click();
-      URL.revokeObjectURL(url);
-      setStatus(`Extracted ${indices.length} page(s).`);
-    } catch (err) {
-      setStatus(err instanceof Error ? err.message : "Extraction failed.");
-    }
+      setResult({ url: URL.createObjectURL(blob), count: indices.length });
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Extraction failed."); }
+    finally { setBusy(false); }
   };
 
-  return (
-    <div className="utility-chemistry">
-      <label className="utility-chem-action" style={{ display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
-        <Upload size={15} /> Select PDF
-        <input type="file" accept="application/pdf,.pdf" hidden onChange={(e) => void handleUpload(e.target.files?.[0])} />
+  return <div className="grid gap-4">
+    <label className="grid cursor-pointer gap-2 rounded-xl border border-dashed p-4">
+      <span className="flex items-center gap-2 font-medium"><FileStack size={18}/> Select PDF</span>
+      <small>Extract selected pages locally.</small>
+      <input type="file" accept="application/pdf,.pdf" disabled={busy} onChange={(event) => { void load(event.target.files?.[0]); event.currentTarget.value = ""; }}/>
+    </label>
+    {file && <div className="grid gap-3 rounded-xl border p-4">
+      <div className="grid gap-1"><strong className="break-all">{file.name}</strong><small>{file.pages} pages</small></div>
+      <label className="grid gap-1 text-sm">Pages to extract
+        <input className="rounded-lg border bg-transparent p-2" value={range} disabled={busy} placeholder="1-3, 5" onChange={(event) => { setRange(event.target.value); setResult(null); }}/>
       </label>
-
-      {fileInfo && (
-        <>
-          <label className="utility-chem-field">
-            <span>Pages to extract (e.g. 1-3, 5)</span>
-            <input value={ranges} onChange={(e) => setRanges(e.target.value)} />
-          </label>
-          <button type="button" className="utility-primary-button" onClick={() => void extract()}>
-            <Download size={14} /> Extract Pages
-          </button>
-        </>
-      )}
-      {status && <small role="status">{status}</small>}
-    </div>
-  );
+      <small>{rangeError || `${indices.length} selected · use ranges such as 1-3, 5`}</small>
+      <button type="button" disabled={busy || !!rangeError || !indices.length} onClick={() => void extract()} className="justify-self-start rounded-lg bg-indigo-600 px-4 py-2 text-sm text-white disabled:opacity-50">{busy ? "Working…" : "Extract pages"}</button>
+      {result && <a href={result.url} download={`${file.name.replace(/\.pdf$/i, "")}-extracted.pdf`} className="inline-flex items-center gap-2 text-sm"><Download size={16}/> Download {result.count} pages</a>}
+    </div>}
+    {error && <p role="alert" className="text-sm text-rose-500">{error}</p>}
+  </div>;
 }

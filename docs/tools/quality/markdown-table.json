@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "markdown-table",
+  "tier": "standard-utility",
+  "referenceDoc": "docs/tools/metadata/markdown-table.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [
+    {
+      "id": "scoped-refinement-20261216",
+      "title": "Added column alignment and safe escaping of Markdown pipes, backslashes and line breaks.",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "responsiveness"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/markdown-table.md#2026-12-16-scoped-refinement"
+      ],
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "resolvedInCommit": "82aaa55c"
+    }
+  ],
+  "history": []
+}

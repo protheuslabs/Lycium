@@ -11,62 +11,53 @@ export type LibraryCollection = {
 
 export function loadLibraryCollections(): LibraryCollection[] {
   try {
-    const raw = localStorage.getItem(COLLECTIONS_KEY);
-    if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
+    const parsed: unknown = JSON.parse(localStorage.getItem(COLLECTIONS_KEY) ?? "[]");
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter((item): item is LibraryCollection => {
-      if (!item || typeof item !== "object") return false;
-      const record = item as Record<string, unknown>;
-      return typeof record.id === "string" && typeof record.name === "string" && Array.isArray(record.publicationIds)
-        && typeof record.createdAt === "string" && typeof record.updatedAt === "string";
-    })
-      .map(item => ({ ...item, publicationIds: item.publicationIds.filter((id): id is string => typeof id === "string") }));
+    return parsed.filter((item): item is LibraryCollection => Boolean(
+      item && typeof item === "object" &&
+      typeof item.id === "string" && typeof item.name === "string" &&
+      Array.isArray(item.publicationIds) &&
+      item.publicationIds.every((id: unknown) => typeof id === "string") &&
+      typeof item.createdAt === "string" && typeof item.updatedAt === "string",
+    ));
   } catch {
     return [];
   }
 }
 
 function saveLibraryCollections(collections: LibraryCollection[]): LibraryCollection[] {
-  try { localStorage.setItem(COLLECTIONS_KEY, JSON.stringify(collections)); } catch { /* Personal collections are optional. */ }
-  if (typeof window !== "undefined") window.dispatchEvent(new Event("lycium-library-collections-changed"));
+  try { localStorage.setItem(COLLECTIONS_KEY, JSON.stringify(collections)); } catch { /* Browser storage is optional. */ }
   return collections;
 }
 
-export function createLibraryCollection(name: string): LibraryCollection | null {
-  const normalized = name.trim();
-  if (!normalized) return null;
-  const existing = loadLibraryCollections();
-  if (existing.some(collection => collection.name.toLocaleLowerCase() === normalized.toLocaleLowerCase())) return null;
-  const timestamp = new Date().toISOString();
+export function createLibraryCollection(name: string): LibraryCollection[] {
+  const normalizedName = name.trim();
+  if (!normalizedName) return loadLibraryCollections();
+  const now = new Date().toISOString();
   const id = typeof crypto !== "undefined" && "randomUUID" in crypto
-    ? `library-collection-${crypto.randomUUID()}`
-    : `library-collection-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
-  const collection = { id, name: normalized, publicationIds: [], createdAt: timestamp, updatedAt: timestamp };
-  saveLibraryCollections([collection, ...existing]);
-  return collection;
+    ? crypto.randomUUID()
+    : `collection-${Date.now().toString(36)}`;
+  return saveLibraryCollections([{ id, name: normalizedName, publicationIds: [], createdAt: now, updatedAt: now }, ...loadLibraryCollections()]);
 }
 
 export function renameLibraryCollection(collectionId: string, name: string): LibraryCollection[] {
-  const normalized = name.trim();
-  if (!normalized) return loadLibraryCollections();
-  const collections = loadLibraryCollections();
-  if (collections.some(collection => collection.id !== collectionId && collection.name.toLocaleLowerCase() === normalized.toLocaleLowerCase())) return collections;
-  return saveLibraryCollections(collections.map(collection => collection.id === collectionId
-    ? { ...collection, name: normalized, updatedAt: new Date().toISOString() }
+  const normalizedName = name.trim();
+  if (!normalizedName) return loadLibraryCollections();
+  return saveLibraryCollections(loadLibraryCollections().map((collection) => collection.id === collectionId
+    ? { ...collection, name: normalizedName, updatedAt: new Date().toISOString() }
     : collection));
 }
 
 export function deleteLibraryCollection(collectionId: string): LibraryCollection[] {
-  return saveLibraryCollections(loadLibraryCollections().filter(collection => collection.id !== collectionId));
+  return saveLibraryCollections(loadLibraryCollections().filter((collection) => collection.id !== collectionId));
 }
 
 export function setLibraryCollectionMembership(collectionId: string, publicationId: string, included: boolean): LibraryCollection[] {
-  return saveLibraryCollections(loadLibraryCollections().map(collection => {
+  return saveLibraryCollections(loadLibraryCollections().map((collection) => {
     if (collection.id !== collectionId) return collection;
     const publicationIds = included
-      ? [...new Set([publicationId, ...collection.publicationIds])]
-      : collection.publicationIds.filter(id => id !== publicationId);
+      ? [...new Set([...collection.publicationIds, publicationId])]
+      : collection.publicationIds.filter((id) => id !== publicationId);
     return { ...collection, publicationIds, updatedAt: new Date().toISOString() };
   }));
 }

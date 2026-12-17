@@ -1,5 +1,5 @@
 .top-bar { position: relative; z-index: 10; flex: 0 0 var(--lycium-topbar-height); min-height: var(--lycium-topbar-height); background: var(--lycium-color-canvas); color: var(--lycium-color-text); border-bottom: 1px solid var(--lycium-color-border); }
-.top-bar-inner { display: flex; align-items: center; gap: clamp(1rem, 2.5vw, 2.25rem); width: 100%; height: 100%; max-width: 1440px; margin-inline: auto; padding-inline: clamp(.75rem, 2.25vw, 2.0625rem); }
+.top-bar-inner { display: flex; align-items: center; gap: clamp(1rem, 2.5vw, 2.25rem); width: 100%; height: 100%; max-width: 1440px; margin-inline: auto; padding-inline: var(--lycium-header-gutter); }
 .top-bar-title { flex: 0 0 auto; color: var(--lycium-color-text); font-family: var(--lycium-font-brand); font-size: 1.2rem; font-weight: 800; letter-spacing: .035em; line-height: 1; text-decoration: none; }
 .top-bar-title:hover { color: var(--lycium-color-text); text-decoration: none; }
 .top-bar-title-compact { display: none; }

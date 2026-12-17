@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "digital-declutter",
+  "tier": "simple-utility",
+  "referenceDoc": "docs/tools/metadata/digital-declutter.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [
+    {
+      "id": "digital-declutter-cleanup-20261216",
+      "title": "Added a compact undo action after removing completed tasks. Restored tasks retain their completion status.",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/digital-declutter.md#2026-12-16-cleanup-follow-up"
+      ],
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "resolvedInCommit": null
+    }
+  ],
+  "history": []
+}

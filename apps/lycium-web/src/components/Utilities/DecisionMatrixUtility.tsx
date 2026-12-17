@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Plus, Trash2, Trophy } from "lucide-react";
+import { Download, Plus, Trash2, Trophy } from "lucide-react";
 import { decisionScaleValue, scoreDecisionOptions, type DecisionCriterion, type DecisionOption } from "./decisionMatrixModel";
 import "./studentUtilities.css";
 
@@ -19,6 +19,14 @@ export function DecisionMatrixUtility() {
   const ranked = useMemo(() => scoreDecisionOptions(criteria, options), [criteria, options]);
   const leader = ranked[0];
   const leaders = criteria.length && leader ? ranked.filter(row => row.weightedScore === leader.weightedScore) : [];
+  const exportScores = () => {
+    const cell = (value: string) => `"${(/^\s*[=+\-@]/.test(value) ? `'${value}` : value).replace(/"/g, '""')}"`;
+    const rows = [["Option", ...criteria.map(c => `${c.name} (weight ${c.weight})`), "Weighted score", "Maximum", "Percent"],
+      ...ranked.map(({ option, weightedScore, maxPossible, percent }) => [option.name, ...criteria.map(c => String(option.scores[c.id] ?? 0)), String(weightedScore), String(maxPossible), String(percent)])];
+    const url = URL.createObjectURL(new Blob([rows.map(row => row.map(cell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a"); link.href = url; link.download = "decision-matrix.csv"; link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
 
   return (
     <div className="utility-chemistry" style={{ gridTemplateColumns: "minmax(0, 1fr)", minWidth: 0 }}>
@@ -114,13 +122,13 @@ export function DecisionMatrixUtility() {
         </table>
       </div>
 
-      <button
+      <div className="utility-row-actions" style={{ flexWrap: "wrap" }}><button
         type="button"
         className="utility-chem-action"
         onClick={() => setOptions((curr) => [...curr, { id: `o${Date.now()}`, name: `Option ${curr.length + 1}`, scores: {} }])}
       >
         <Plus size={14} /> Add Option
-      </button>
+      </button><button type="button" className="utility-chip" disabled={!criteria.length || !options.length} onClick={exportScores}><Download size={14}/> Export CSV</button></div>
 
       {!criteria.length && <p role="status">Add a criterion to compare the options.</p>}
       {leader && leaders.length > 0 && (

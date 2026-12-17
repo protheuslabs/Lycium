@@ -5,6 +5,25 @@
   "referenceDoc": "docs/tools/metadata/subscription-budget.md",
   "status": "unevaluated",
   "current": null,
-  "findings": [],
+  "findings": [
+    {
+      "id": "compact-followup-20261216",
+      "title": "Persisted the impulse-cost input alongside the audit and handled missing or invalid return and work-hour inputs.",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "responsiveness"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/subscription-budget.md#2026-12-16-compact-workflow-follow-up"
+      ],
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "resolvedInCommit": null
+    }
+  ],
   "history": []
 }

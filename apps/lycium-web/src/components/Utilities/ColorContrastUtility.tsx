@@ -2,7 +2,7 @@
 
 import { useId, useMemo, useState } from "react";
 import { Copy } from "lucide-react";
-import { computeContrast, generateHarmonyPalette, normalizeHex, type HarmonyMode } from "./colorContrastModel";
+import { computeContrast, generateHarmonyPalette, normalizeHex, simulateColorVision, type ColorVisionMode, type HarmonyMode } from "./colorContrastModel";
 import "./studentUtilities.css";
 import "./colorContrastRefinements.css";
 
@@ -10,6 +10,7 @@ export function ColorContrastUtility() {
   const [fg, setFg] = useState("#0f172a");
   const [bg, setBg] = useState("#f8fafc");
   const [mode, setMode] = useState<HarmonyMode>("analogous");
+  const [visionMode, setVisionMode] = useState<ColorVisionMode>("normal");
   const [copied, setCopied] = useState("");
 
   const validationId = useId();
@@ -17,6 +18,14 @@ export function ColorContrastUtility() {
   const safeBg = normalizeHex(bg);
   const report = useMemo(() => safeFg && safeBg ? computeContrast(safeFg, safeBg) : null, [safeFg, safeBg]);
   const palette = useMemo(() => safeFg ? generateHarmonyPalette(safeFg, mode) : [], [safeFg, mode]);
+  const visionModes: Array<{ id: ColorVisionMode; label: string }> = [
+    { id: "normal", label: "Normal" },
+    { id: "protanopia", label: "Protan" },
+    { id: "deuteranopia", label: "Deutan" },
+    { id: "tritanopia", label: "Tritan" },
+    { id: "grayscale", label: "Grayscale" },
+  ];
+  const visionLabel = visionModes.find((item) => item.id === visionMode)?.label ?? "Normal";
 
   const copyCssVars = async () => {
     if (!safeFg || !safeBg) return;
@@ -43,12 +52,20 @@ export function ColorContrastUtility() {
 
       {!report && <p id={validationId} role="status">Enter a valid 3- or 6-digit hex color for {!safeFg && !safeBg ? "both colors" : !safeFg ? "the foreground" : "the background"}.</p>}
       {report && safeFg && safeBg && <>
-        <div className="contrast-preview" style={{ backgroundColor: safeBg, color: safeFg }}><div className="contrast-preview-heading"><strong>Live readability preview</strong><output aria-live="polite">{report.ratio.toFixed(2)}:1</output></div><p>The quick brown fox jumps over the lazy dog</p><span>Body text contrast sample · {safeFg} on {safeBg}</span></div>
-        <div className="contrast-results" aria-label="WCAG contrast results">
+        <div className="contrast-vision-controls" role="group" aria-label="Color vision preview">
+          <div><strong>Color vision preview</strong><span>Approximate simulation; not an accessibility verdict.</span></div>
+          <div className="contrast-vision-options">{visionModes.map((item) => <button key={item.id} type="button" aria-pressed={visionMode === item.id} onClick={() => setVisionMode(item.id)}>{item.label}</button>)}</div>
+        </div>
+        <div className="contrast-preview" data-vision-mode={visionMode} style={{ backgroundColor: simulateColorVision(safeBg, visionMode), color: simulateColorVision(safeFg, visionMode) }}>
+          <div className="contrast-preview-heading"><strong>Live readability preview · {visionLabel}</strong><output aria-live="polite">{report.ratio.toFixed(2)}:1 actual</output></div>
+          <p>The quick brown fox jumps over the lazy dog</p><span>Preview only. WCAG status cards below use the original selected colors.</span>
+        </div>
+        <section className="contrast-results" aria-label="WCAG contrast results">
           <div className={`contrast-result${report.aaNormal ? " is-pass" : " is-fail"}`}><span>AA · normal text</span><strong>{report.aaNormal ? "Pass" : "Fail"}<small>4.5:1 required</small></strong></div>
           <div className={`contrast-result${report.aaLarge ? " is-pass" : " is-fail"}`}><span>AA · large text</span><strong>{report.aaLarge ? "Pass" : "Fail"}<small>3:1 required</small></strong></div>
           <div className={`contrast-result${report.aaaNormal ? " is-pass" : " is-fail"}`}><span>AAA · normal text</span><strong>{report.aaaNormal ? "Pass" : "Fail"}<small>7:1 required</small></strong></div>
-        </div>
+          <div className={`contrast-result${report.aaaLarge ? " is-pass" : " is-fail"}`}><span>AAA · large text</span><strong>{report.aaaLarge ? "Pass" : "Fail"}<small>4.5:1 required</small></strong></div>
+        </section>
       </>}
 
       <div className="utility-chip-row" role="group" aria-label="Palette harmony">
@@ -56,7 +73,7 @@ export function ColorContrastUtility() {
         <button type="button" className="utility-chip" disabled={!safeFg || !safeBg} onClick={() => { if (safeFg && safeBg) { setFg(safeBg); setBg(safeFg); setCopied(""); } }}>Swap fg/bg</button>
       </div>
 
-      <div className="utility-swatch-grid">{palette.map((hex, index) => <article key={`${hex}-${index}`} className="contrast-swatch-card"><button type="button" className="contrast-swatch-apply" onClick={() => { setFg(hex); setCopied(""); }} aria-label={`Use ${hex} as foreground color`} aria-pressed={safeFg === hex}><span style={{ backgroundColor: hex }}/><code>{hex}</code><small>Use as text</small></button><button type="button" className="contrast-swatch-copy" onClick={() => void copySwatch(hex)} aria-label={`Copy ${hex}`} title={`Copy ${hex}`}><Copy size={14}/></button></article>)}</div>
+      <div className="utility-swatch-grid" aria-label={`Palette colors · ${visionLabel} preview`}>{palette.map((hex, index) => <article key={`${hex}-${index}`} className="contrast-swatch-card"><button type="button" className="contrast-swatch-apply" onClick={() => { setFg(hex); setCopied(""); }} aria-label={`Use ${hex} as foreground color`} aria-pressed={safeFg === hex}><span className="contrast-swatch-pair"><span style={{ backgroundColor: hex }}/>{visionMode !== "normal" && <span style={{ backgroundColor: simulateColorVision(hex, visionMode) }}/>}</span><code>{hex}</code><small>{visionMode === "normal" ? "Original color" : `Original → ${visionLabel}`}</small></button><button type="button" className="contrast-swatch-copy" onClick={() => void copySwatch(hex)} aria-label={`Copy ${hex}`} title={`Copy ${hex}`}><Copy size={14}/></button></article>)}</div>
 
       <div className="utility-row-actions"><button type="button" className="utility-chem-action" disabled={!report} onClick={() => void copyCssVars()}>Copy CSS variables</button><button type="button" className="utility-chip" disabled={!report} onClick={() => void copyContrastReport()}>Copy contrast report</button>{copied && <span role="status" style={{ fontSize: ".78rem" }}>{copied}</span>}</div>
     </div>

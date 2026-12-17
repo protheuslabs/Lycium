@@ -39,3 +39,9 @@ Implemented and reviewed on 2026-12-07. Three deterministic model tests pass. Pl
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Add intermediate milestones that users can mark complete while working toward larger goals. 2026-12-08 — Added per-goal milestone management (add, complete, remove) with a dated deterministic test covering isolation from other goals, invalid input, and removal; app TypeScript passes. Direct route returns 200, but rendered inspection remains pending until browser access is stable.
+
+## 2026-12-16 study tracker refinement
+
+- Added goal editing for title, target, unit and due date while preserving milestones and clamping progress. Fixed milestone ID collisions after deletion.
+- Goal editing now opens a compact inline form with save and cancel actions.
+- Verification — focused model tests, web typecheck, and desktop/mobile browser edit and reload tests passed.

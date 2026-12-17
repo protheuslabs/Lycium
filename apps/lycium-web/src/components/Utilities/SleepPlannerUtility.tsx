@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import "./studentUtilities.css";
 import "./sleepPlannerRefinements.css";
 
@@ -18,6 +18,9 @@ export function SleepPlannerUtility() {
   const [timeStr, setTimeStr] = useState("07:00");
   const [fallAsleepMin, setFallAsleepMin] = useState(15);
   const [cycleLengthMin, setCycleLengthMin] = useState(90);
+  const [minimumHours, setMinimumHours] = useState("all");
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => { setHydrated(true); }, []);
 
   const cycles = useMemo(() => {
     const [hh, mm] = timeStr.split(":").map((n) => parseInt(n, 10) || 0);
@@ -34,6 +37,7 @@ export function SleepPlannerUtility() {
         cycles: count,
         hours: (sleepMin / 60).toFixed(1),
         time: formatTime(targetMin),
+        day: targetMin < 0 ? "Previous day" : targetMin >= 1440 ? "Next day" : "Same day",
         recommended: count === 5 || count === 6,
       };
     });
@@ -45,6 +49,7 @@ export function SleepPlannerUtility() {
           <div className="sleep-mode" role="group" aria-label="Sleep calculation direction">
             <button
               type="button"
+              disabled={!hydrated}
               aria-pressed={mode === "wake"}
               onClick={() => setMode("wake")}
               className={mode === "wake" ? "is-active" : ""}
@@ -53,6 +58,7 @@ export function SleepPlannerUtility() {
             </button>
             <button
               type="button"
+              disabled={!hydrated}
               aria-pressed={mode === "bed"}
               onClick={() => setMode("bed")}
               className={mode === "bed" ? "is-active" : ""}
@@ -80,6 +86,7 @@ export function SleepPlannerUtility() {
           <label className="utility-chem-field"><span>Assumed sleep-cycle length (minutes)</span><input aria-label="Assumed sleep-cycle length" type="number" min={70} max={110} step={5} value={cycleLengthMin} onChange={(event) => setCycleLengthMin(Math.min(110, Math.max(70, parseInt(event.target.value, 10) || 90)))} /></label>
         </div>
 
+        <label className="sleep-duration-filter"><span>Minimum estimated duration</span><select disabled={!hydrated} value={minimumHours} onChange={event => setMinimumHours(event.target.value)}><option value="all">Show all durations</option><option value="6">6 hours</option><option value="7">7 hours</option><option value="8">8 hours</option></select></label>
         <p className="sleep-estimate-note">Sleep cycles vary between people and across nights. Times below are estimates based on the cycle length you selected, not guaranteed sleep outcomes.</p>
 
         <section className="sleep-recommendations">
@@ -87,12 +94,12 @@ export function SleepPlannerUtility() {
             {mode === "wake" ? "Estimated bedtimes" : "Estimated wake-up times"}
           </h3>
           <div className="sleep-cycle-grid">
-            {cycles.map((c) => (
+            {cycles.filter(c => minimumHours === "all" || Number(c.hours) >= Number(minimumHours)).map((c) => (
               <div
                 key={c.cycles}
                 className={`sleep-cycle-card${c.recommended ? " is-recommended" : ""}`}
               >
-                <strong>{c.time}</strong>
+                <strong>{c.time}</strong><span>{c.day}</span>
                 <span>{c.cycles} cycles · {c.hours} hours estimated</span>
                 {c.recommended && (
                   <span className="sleep-recommended-badge">
@@ -102,6 +109,7 @@ export function SleepPlannerUtility() {
               </div>
             ))}
           </div>
+          {!cycles.some(c => minimumHours === "all" || Number(c.hours) >= Number(minimumHours)) && <p>No estimates meet this duration. Try a lower minimum.</p>}
         </section>
       </div>
   );

@@ -7,6 +7,19 @@ import type { LibrarySearchHit } from "@lycium/data-access";
 import type { LibraryBookmark } from "./libraryBookmarks";
 import { LibraryBookmarksPanel } from "./LibraryBookmarksPanel";
 import { SearchSnippet } from "./LibraryWorkspaceContent";
+import { renderPdfThumbnail, subscribePdfThumbnailSource } from "./libraryPdfThumbnails";
+import "./libraryPdfThumbnails.css";
+import type { PdfOutlineEntry } from "./libraryPdfOutline";
+
+function PdfOutlineItems({ entries, currentPage, onSelect }: { entries: PdfOutlineEntry[]; currentPage: number; onSelect: (page: number) => void }) {
+  return <>{entries.map((entry, index) => <div className="library-toc-group" key={`${entry.page}:${index}`}>
+    {entry.children.length ? <details>
+      <summary>{entry.title}</summary>
+      <button className={`library-toc-item ${currentPage === entry.page ? "is-active" : ""}`} onClick={() => onSelect(entry.page)}>Go to page {entry.page}</button>
+      <div className="library-toc-subgroup"><PdfOutlineItems entries={entry.children} currentPage={currentPage} onSelect={onSelect}/></div>
+    </details> : <button className={`library-toc-item ${currentPage === entry.page ? "is-active" : ""}`} onClick={() => onSelect(entry.page)}>{entry.title}</button>}
+  </div>)}</>;
+}
 
 export type ReaderSidebarTab = "contents" | "thumbnails" | "bookmarks" | "search" | "notes";
 
@@ -14,13 +27,16 @@ function LazyPdfThumbnail({
   pageNumber,
   active,
   onSelect,
+  source,
 }: {
   pageNumber: number;
   active: boolean;
   onSelect: (page: number) => void;
+  source: string;
 }) {
   const ref = useRef<HTMLButtonElement | null>(null);
   const [visible, setVisible] = useState(false);
+  const [thumbnail, setThumbnail] = useState("");
 
   useEffect(() => {
     const el = ref.current;
@@ -41,6 +57,17 @@ function LazyPdfThumbnail({
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    if (!visible || !source) return;
+    let live = true;
+    const load = () => void renderPdfThumbnail(source, pageNumber).then(image => {
+      if (live && image) setThumbnail(image);
+    });
+    load();
+    const unsubscribe = subscribePdfThumbnailSource(source, load);
+    return () => { live = false; unsubscribe(); };
+  }, [pageNumber, source, visible]);
+
   return (
     <button
       ref={ref}
@@ -50,7 +77,7 @@ function LazyPdfThumbnail({
       aria-current={active ? "page" : undefined}
       onClick={() => onSelect(pageNumber)}
     >
-      <div className="library-thumb-preview">{visible ? <span>p. {pageNumber}</span> : <span>…</span>}</div>
+      <div className="library-thumb-preview">{thumbnail ? <img src={thumbnail} alt="" loading="lazy"/> : <span>{visible ? `p. ${pageNumber}` : "…"}</span>}</div>
       <small>{pageNumber}</small>
     </button>
   );
@@ -70,6 +97,7 @@ export function LibraryReaderSidebar({
   totalPages,
   currentPage,
   onSelectPage,
+  originalPdfSource,
   bookmarks,
   onNavigateBookmark,
   onRenameBookmark,
@@ -79,6 +107,7 @@ export function LibraryReaderSidebar({
   searching,
   onOpenSearchHit,
   notesSlot,
+  pdfOutline,
 }: {
   activeTab: ReaderSidebarTab;
   onTabChange: (tab: ReaderSidebarTab) => void;
@@ -93,6 +122,7 @@ export function LibraryReaderSidebar({
   totalPages: number;
   currentPage: number;
   onSelectPage: (page: number) => void;
+  originalPdfSource?: string;
   bookmarks: LibraryBookmark[];
   onNavigateBookmark: (bm: LibraryBookmark) => void;
   onRenameBookmark: (id: string, title: string) => void;
@@ -102,6 +132,7 @@ export function LibraryReaderSidebar({
   searching: boolean;
   onOpenSearchHit: (hit: LibrarySearchHit) => void;
   notesSlot?: React.ReactNode;
+  pdfOutline: PdfOutlineEntry[];
 }) {
   const [matchIndex, setMatchIndex] = useState(0);
 
@@ -137,7 +168,9 @@ export function LibraryReaderSidebar({
       {activeTab === "contents" && (
         <div className="library-sidebar-pane">
           <h2>Contents</h2>
-          {continuousSectionExcerpt
+          {hasOriginalPdf && pdfOutline.length > 0
+            ? <PdfOutlineItems entries={pdfOutline} currentPage={currentPage} onSelect={onSelectPage}/>
+            : continuousSectionExcerpt
             ? boundedReadingNodes.map((node) => (
                 <button className={`library-toc-item is-child ${node.id === sectionId ? "is-active" : ""}`} key={node.id} onClick={() => onOpenNode(node)}>
                   {node.title}
@@ -181,7 +214,7 @@ export function LibraryReaderSidebar({
           <h2>Pages ({totalPages})</h2>
           <div className="library-thumb-grid">
             {Array.from({ length: Math.max(1, totalPages) }, (_, i) => i + 1).map((page) => (
-              <LazyPdfThumbnail key={page} pageNumber={page} active={page === currentPage} onSelect={onSelectPage} />
+              <LazyPdfThumbnail key={page} pageNumber={page} active={page === currentPage} onSelect={onSelectPage} source={originalPdfSource ?? ""} />
             ))}
           </div>
         </div>

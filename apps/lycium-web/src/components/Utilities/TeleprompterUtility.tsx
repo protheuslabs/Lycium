@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { FlipHorizontal2, Maximize2, Pause, Play, RotateCcw } from "lucide-react";
 import "./studentUtilities.css";
+import "./teleprompterRefinements.css";
 
 const SAMPLE_SCRIPT = `Welcome to your presentation.
 Speak clearly, maintain a steady pace, and pause briefly between key ideas.
@@ -26,13 +27,31 @@ export function TeleprompterUtility() {
       const dt = (now - last) / 1000;
       last = now;
       if (scrollerRef.current) {
-        scrollerRef.current.scrollTop += speed * dt;
+        const scroller = scrollerRef.current;
+        scroller.scrollTop += speed * dt;
+        if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2) setPlaying(false);
       }
       rafId = requestAnimationFrame(step);
     };
     rafId = requestAnimationFrame(step);
     return () => cancelAnimationFrame(rafId);
   }, [playing, speed]);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const target = event.target;
+      if (target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(target.tagName) || ["button", "link"].includes(target.getAttribute("role") ?? ""))) return;
+      if (event.code === "Space" && !event.repeat) {
+        event.preventDefault();
+        setPlaying(current => !current);
+      } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+        event.preventDefault();
+        setSpeed(current => Math.max(10, Math.min(140, current + (event.key === "ArrowUp" ? 5 : -5))));
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   return (
     <div className="utility-chemistry">
@@ -62,31 +81,18 @@ export function TeleprompterUtility() {
         </label>
       </div>
 
-      <div
-        ref={stageRef}
-        style={{
-          background: "#090d14",
-          color: "#f8fafc",
-          borderRadius: 10,
-          border: "1px solid var(--lycium-color-border)",
-          overflow: "hidden",
-        }}
-      >
+      <div ref={stageRef} className="teleprompter-stage">
         <div
           ref={scrollerRef}
-          style={{
-            height: 240,
-            overflowY: "auto",
-            padding: "2rem 1.5rem",
-            fontSize: `${fontSize}px`,
-            lineHeight: 1.5,
-            whiteSpace: "pre-wrap",
-            transform: mirrored ? "scaleX(-1)" : undefined,
-          }}
+          className="teleprompter-scroll-area"
+          style={{ fontSize: `${fontSize}px`, transform: mirrored ? "scaleX(-1)" : undefined }}
         >
           {script}
         </div>
+        <div className="teleprompter-reading-guide" aria-hidden="true" />
       </div>
+
+      <small className="teleprompter-keyboard-hint">Space: play/pause · ↑/↓: adjust speed · keyboard controls pause while you edit text</small>
 
       <label className="utility-chem-field">
         <span>Script</span>

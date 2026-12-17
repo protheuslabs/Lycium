@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Download, Trash2, Wrench } from "lucide-react";
+import { Download, Pencil, Trash2, Wrench } from "lucide-react";
 import "./studentUtilities.css";
 import "./homeMaintenanceRefinements.css";
+import "./plannerEditing.css";
 
 interface MaintenanceTask {
   id: string;
@@ -34,6 +35,7 @@ export function HomeMaintenanceUtility() {
   const [name, setName] = useState("");
   const [intervalDays, setIntervalDays] = useState("90");
   const [hydrated, setHydrated] = useState(false);
+  const [editing, setEditing] = useState<MaintenanceTask | null>(null);
 
   useEffect(() => {
     try {
@@ -85,9 +87,10 @@ export function HomeMaintenanceUtility() {
   };
 
   return (
-    <div className="utility-chemistry home-maintenance">
+    <div className="utility-chemistry home-maintenance" inert={!hydrated}>
         <form onSubmit={addTask} className="home-maintenance-form">
           <input
+            disabled={!hydrated}
             type="text"
             aria-label="Maintenance task name"
             placeholder="Maintenance task (e.g. Clean dryer vent)"
@@ -133,6 +136,7 @@ export function HomeMaintenanceUtility() {
                   >
                     Mark Done Today
                   </button>
+                  <button disabled={!hydrated} type="button" className="maintenance-remove" aria-label={`Edit ${t.name}`} onClick={() => setEditing({ ...t })}><Pencil size={14}/></button>
                   <button
                     type="button"
                     onClick={() => setTasks((prev) => prev.filter((item) => item.id !== t.id))}
@@ -142,6 +146,15 @@ export function HomeMaintenanceUtility() {
                     <Trash2 size={14} />
                   </button>
                 </div>
+                {editing?.id === t.id && <form className="planner-inline-edit" onSubmit={event => {
+                  event.preventDefault();
+                  if (!editing.name.trim() || !Number.isInteger(editing.intervalDays) || editing.intervalDays < 1 || editing.intervalDays > 1825 || !/^\d{4}-\d{2}-\d{2}$/.test(editing.lastDone) || editing.lastDone > today) return;
+                  setTasks(current => current.map(item => item.id === editing.id ? { ...editing, name: editing.name.trim() } : item)); setEditing(null);
+                }}><label>Task name<input required maxLength={150} value={editing.name} onChange={event => setEditing({ ...editing, name: event.target.value })}/></label>
+                  <label>Interval days<input required type="number" min={1} max={1825} step={1} value={editing.intervalDays} onChange={event => setEditing({ ...editing, intervalDays: Number(event.target.value) })}/></label>
+                  <label>Last completed<input required type="date" max={today} value={editing.lastDone} onChange={event => setEditing({ ...editing, lastDone: event.target.value })}/></label>
+                  <button type="submit">Save schedule</button><button type="button" onClick={() => setEditing(null)}>Cancel</button>
+                </form>}
               </article>
             );
           })}

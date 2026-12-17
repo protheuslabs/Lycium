@@ -34,3 +34,9 @@ Keep a browser-local list of books, update the current page, and review completi
 
 - No reading-session history, Library integration, reminders, or multi-device sync.
 - Inspect populated standalone and Quick Tools views in light/dark themes and keyboard-only use before updating review status or maturity.
+
+## 2026-12-16 scoped refinement
+
+- Added inline editing of book titles, page counts and target dates.
+- Placed editing controls within each responsive book card.
+- Targeted ESLint checked; full TypeScript check was stopped under resource contention. Browser interaction remains unverified.

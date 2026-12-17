@@ -17,6 +17,13 @@ export function removeStudyGoal(data: StudyGoalData, id: string): StudyGoalData 
   return { goals: data.goals.filter(goal => goal.id !== id) };
 }
 
+export function editStudyGoal(data: StudyGoalData, id: string, fields: Pick<StudyGoal, "title" | "target" | "unit" | "dueDate">): StudyGoalData {
+  const title = fields.title.trim(), unit = fields.unit.trim();
+  if (!title || title.length > 100 || !unit || unit.length > 30 || !Number.isFinite(fields.target) || fields.target <= 0) return data;
+  return { goals: data.goals.map(goal => goal.id === id
+    ? { ...goal, ...fields, title, unit, current: Math.min(goal.current, fields.target) } : goal) };
+}
+
 export function studyGoalProgress(goal: StudyGoal) {
   return Math.min(100, Math.round(goal.current / goal.target * 100));
 }
@@ -28,7 +35,12 @@ export function isStudyGoalComplete(goal: StudyGoal) {
 export function addGoalMilestone(data: StudyGoalData, id: string, title: string): StudyGoalData {
   const cleaned = title.trim();
   if (!cleaned || cleaned.length > 80) return data;
-  return { goals: data.goals.map(goal => goal.id === id ? { ...goal, milestones: [...goal.milestones ?? [], { id: `${goal.id}-${goal.milestones?.length ?? 0}`, title: cleaned, complete: false }] } : goal) };
+  return { goals: data.goals.map(goal => {
+    if (goal.id !== id) return goal;
+    let index = goal.milestones?.length ?? 0;
+    while (goal.milestones?.some(item => item.id === `${goal.id}-${index}`)) index++;
+    return { ...goal, milestones: [...goal.milestones ?? [], { id: `${goal.id}-${index}`, title: cleaned, complete: false }] };
+  }) };
 }
 
 export function removeGoalMilestone(data: StudyGoalData, goalId: string, milestoneId: string): StudyGoalData {

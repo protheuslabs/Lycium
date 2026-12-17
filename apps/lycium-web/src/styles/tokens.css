@@ -20,8 +20,8 @@
   --lycium-content-max: 84rem;
   --lycium-content-gap: 1.5rem;
   --lycium-page-gutter: 1.5rem;
-  --lycium-header-gutter: 1rem;
-  --lycium-footer-gutter: 1rem;
+  --lycium-header-gutter: 5px;
+  --lycium-footer-gutter: 5px;
   --lycium-page-title-size: 2.25rem;
   --lycium-tool-padding-inline: clamp(1rem, 2.5vw, 2.5rem);
   --lycium-tool-padding-block: clamp(.75rem, 1.5vw, 1.25rem);

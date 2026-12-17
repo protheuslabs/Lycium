@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Trash2 } from "lucide-react";
+import { RotateCcw, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
 import "./digitalDeclutterRefinements.css";
 
@@ -28,6 +28,7 @@ export function DigitalDeclutterUtility() {
   const [task, setTask] = useState("");
   const [areaFilter, setAreaFilter] = useState("All");
   const [hydrated, setHydrated] = useState(false);
+  const [removed, setRemoved] = useState<DeclutterTask[]>([]);
 
   useEffect(() => {
     try {
@@ -65,11 +66,12 @@ export function DigitalDeclutterUtility() {
   const visibleTasks = areaFilter === "All" ? tasks : tasks.filter((item) => item.area === areaFilter);
 
   return (
-    <div className="utility-chemistry digital-declutter">
-      <section className="declutter-summary"><div><strong>Declutter progress</strong><span>{completed} of {tasks.length} tasks · {pct}%</span></div><div className="declutter-progress" role="progressbar" aria-label="Declutter progress" aria-valuemin={0} aria-valuemax={tasks.length || 1} aria-valuenow={completed}><span style={{ width: `${pct}%` }} /></div><button type="button" className="utility-chip" onClick={() => setTasks((current) => current.filter((item) => !item.done))} disabled={!completed}>Remove completed</button></section>
+    <div className="utility-chemistry digital-declutter" inert={!hydrated}>
+      <section className="declutter-summary"><div><strong>Declutter progress</strong><span>{completed} of {tasks.length} tasks · {pct}%</span></div><div className="declutter-progress" role="progressbar" aria-label="Declutter progress" aria-valuemin={0} aria-valuemax={tasks.length || 1} aria-valuenow={completed}><span style={{ width: `${pct}%` }} /></div><button type="button" className="utility-chip" onClick={() => { setRemoved(tasks.filter(item => item.done)); setTasks(current => current.filter(item => !item.done)); }} disabled={!completed}>Remove completed</button>{removed.length > 0 && <button type="button" className="utility-chip" onClick={() => { setTasks(current => [...current, ...removed.filter(item => !current.some(existing => existing.id === item.id))]); setRemoved([]); }}><RotateCcw size={14}/> Undo removal</button>}</section>
 
       <form onSubmit={addTask} className="declutter-add-form">
         <input
+          disabled={!hydrated}
           type="text"
           aria-label="Digital area"
           placeholder="Area (e.g. Google Drive)"
@@ -77,6 +79,7 @@ export function DigitalDeclutterUtility() {
           onChange={(e) => setArea(e.target.value)}
         />
         <input
+          disabled={!hydrated}
           type="text"
           aria-label="Declutter task"
           placeholder="Declutter action..."
@@ -95,6 +98,7 @@ export function DigitalDeclutterUtility() {
             <label>
               <input
                 type="checkbox"
+                disabled={!hydrated}
                 checked={t.done}
                 onChange={() => setTasks((prev) => prev.map((x) => (x.id === t.id ? { ...x, done: !x.done } : x)))}
               />

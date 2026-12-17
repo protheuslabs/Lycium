@@ -19,6 +19,16 @@ describe("passwordGeneratorModel", () => {
     expect(/[0O1lI]/.test(pw)).toBe(false);
   });
 
+  it("requires every selected character set when enabled and adjusts its entropy estimate", () => {
+    const opts = { ...DEFAULT_PASSWORD_OPTIONS, length: 4, requireEachSet: true };
+    const secret = generateSecret(opts);
+    expect(/[A-Z]/.test(secret)).toBe(true);
+    expect(/[a-z]/.test(secret)).toBe(true);
+    expect(/\d/.test(secret)).toBe(true);
+    expect(Array.from("!@#$%^&*()-_=+[]{};:,.<>?").some(char => secret.includes(char))).toBe(true);
+    expect(estimateEntropyBits(opts)).toBeLessThan(estimateEntropyBits({ ...opts, requireEachSet: false }));
+  });
+
   it("throws when no character set is selected", () => {
     expect(() =>
       generateSecret({

@@ -1,68 +1,61 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
+import { Files, Upload } from "lucide-react";
+import { formatByteSize } from "./fileChecksumModel";
 
-interface FileEntry {
-  name: string;
-  size: number;
-  hash: string;
-}
+type FileEntry = { name: string; size: number; hash: string };
 
 async function sha256Hex(file: File): Promise<string> {
-  const buf = await file.arrayBuffer();
-  const digest = await crypto.subtle.digest("SHA-256", buf);
-  return Array.from(new Uint8Array(digest))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
+  const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 export function DuplicateFileFinderUtility() {
   const [groups, setGroups] = useState<FileEntry[][]>([]);
-  const [scannedCount, setScannedCount] = useState(0);
-  const [busy, setBusy] = useState(false);
+  const [count, setCount] = useState(0);
+  const [progress, setProgress] = useState<number | null>(null);
+  const [error, setError] = useState("");
 
-  const handleFiles = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files ?? []);
-    if (files.length === 0) return;
-    setBusy(true);
-    setScannedCount(files.length);
-
-    const byHash = new Map<string, FileEntry[]>();
-    for (const f of files) {
-      const hash = await sha256Hex(f);
-      const list = byHash.get(hash) ?? [];
-      list.push({ name: f.name, size: f.size, hash });
-      byHash.set(hash, list);
-    }
-
-    setGroups(Array.from(byHash.values()).filter((g) => g.length > 1));
-    setBusy(false);
+  const scan = async (selection: FileList | null) => {
+    const files = Array.from(selection ?? []);
+    if (!files.length) return;
+    setGroups([]); setCount(files.length); setError(""); setProgress(0);
+    try {
+      const sizeCounts = new Map<number, number>();
+      files.forEach((file) => sizeCounts.set(file.size, (sizeCounts.get(file.size) ?? 0) + 1));
+      if (files.some((file) => file.size > 256 * 1024 * 1024 && (sizeCounts.get(file.size) ?? 0) > 1)) {
+        throw new Error("Matching-size files must be at most 256 MiB for in-browser hashing.");
+      }
+      const byHash = new Map<string, FileEntry[]>();
+      for (let index = 0; index < files.length; index++) {
+        const file = files[index]!;
+        if ((sizeCounts.get(file.size) ?? 0) > 1) {
+          const hash = await sha256Hex(file);
+          const key = `${file.size}:${hash}`;
+          byHash.set(key, [...(byHash.get(key) ?? []), { name: file.name, size: file.size, hash }]);
+        }
+        setProgress(index + 1);
+      }
+      setGroups(Array.from(byHash.values()).filter((group) => group.length > 1));
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not hash the selected files.");
+    } finally { setProgress(null); }
   };
 
-  return (
-    <div className="space-y-4">
-      <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-        <label className="mb-2 block text-sm font-medium">Select multiple files to check for exact SHA-256 duplicates</label>
-        <input type="file" multiple onChange={handleFiles} className="text-sm" />
-        {scannedCount > 0 && !busy && (
-          <p className="mt-2 text-xs text-slate-500">
-            Scanned {scannedCount} file(s) · Found {groups.length} duplicate group(s)
-          </p>
-        )}
-      </div>
-
-      {busy && <p className="text-sm text-slate-500">Hashing files locally...</p>}
-
-      {groups.map((group) => (
-        <div key={group[0].hash} className="rounded-xl border border-amber-300 bg-amber-50/40 p-4 text-sm dark:border-amber-900/60 dark:bg-amber-950/20">
-          <div className="mb-2 text-xs font-mono text-slate-500">SHA-256: {group[0].hash.slice(0, 16)}… ({group[0].size} B)</div>
-          <ul className="list-disc pl-5 space-y-1">
-            {group.map((item, idx) => (
-              <li key={idx}>{item.name}</li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </div>
-  );
+  return <div className="grid gap-4">
+    <label className="grid cursor-pointer gap-2 rounded-xl border border-dashed p-4">
+      <span className="flex items-center gap-2 font-medium"><Upload size={17}/> Select files to compare</span>
+      <small>Exact matches are checked locally using SHA-256.</small>
+      <input type="file" multiple disabled={progress !== null} onChange={(event) => { void scan(event.target.files); event.currentTarget.value = ""; }}/>
+    </label>
+    {progress !== null && <p role="status">Checking {progress} of {count} files…</p>}
+    {error && <p role="alert" className="text-sm text-rose-500">{error}</p>}
+    {count > 0 && progress === null && !error && <p role="status" className="text-sm">Scanned {count} files · {groups.length} duplicate groups</p>}
+    <div className="grid gap-3">{groups.map((group) => <article key={group[0]!.hash} className="min-w-0 rounded-xl border p-3">
+      <div className="mb-2 flex items-center gap-2 text-sm"><Files size={16}/><strong>{group.length} matching files</strong><span>{formatByteSize(group[0]!.size)}</span></div>
+      <code className="block break-all text-xs opacity-70">{group[0]!.hash}</code>
+      <ul className="mt-2 grid gap-1 text-sm">{group.map((file, index) => <li key={index} className="break-all">{file.name}</li>)}</ul>
+    </article>)}</div>
+  </div>;
 }

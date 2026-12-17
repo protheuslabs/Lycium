@@ -14,6 +14,6 @@ test("Dice Simulator displays individual values and recent frequency", async ({ 
   await page.goto("/Lycium/utilities/dice-simulator");
   await expect(page.getByRole("heading", { name: /Dice.*Probability/i })).toBeVisible();
   await page.getByRole("button", { name: "Roll 2d20" }).click();
-  await expect(page.getByRole("region", { name: "Latest dice roll" })).toBeVisible();
+  await expect(page.getByRole("status", { name: "Latest dice roll" })).toBeVisible();
   await expect(page.getByText("2 dice across up to 10 rolls")).toBeVisible();
 });

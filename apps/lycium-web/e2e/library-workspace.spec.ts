@@ -28,7 +28,8 @@ test("licensed original PDF mode is local, selectable, paginated, and zoomable",
   });
   await page.route("**/library-data/test-fixtures/library-reader-fixture.pdf", route => route.fulfill({ status: 200, contentType: "application/pdf", body: fixture }));
   await page.goto("/Lycium/library/");
-  await page.getByRole("button", { name: "Open General Chemistry" }).click();
+  await page.getByRole("button", { name: /Open details for General Chemistry/ }).first().click();
+  await page.getByRole("dialog", { name: "About General Chemistry" }).getByRole("button", { name: "Read in Lycium" }).click();
   await page.getByRole("button", { name: "Original PDF", exact: true }).click();
   await expect(page.getByRole("region", { name: "Original PDF: General Chemistry" })).toBeVisible();
   await expect(page.getByText("Lycium Library PDF viewer fixture").first()).toBeVisible();
@@ -51,9 +52,29 @@ test("licensed original PDF mode is local, selectable, paginated, and zoomable",
   await expect.poll(() => page.evaluate(() => window.getSelection()?.toString() ?? "")).not.toBe("");
   await page.getByRole("spinbutton", { name: "PDF page number" }).fill("2");
   await expect(page.getByText("Second page of the licensed test fixture")).toBeVisible();
+  const pdfFrame = page.getByRole("region", { name: "Scrollable original document pages" });
+  await pdfFrame.focus();
+  await page.keyboard.press("Home");
+  await expect(page.getByRole("spinbutton", { name: "PDF page number" })).toHaveValue("1");
+  await page.keyboard.press("End");
+  await expect(page.getByRole("spinbutton", { name: "PDF page number" })).toHaveValue("2");
+  await page.getByRole("button", { name: "Enter PDF fullscreen" }).click();
+  await expect(page.getByRole("button", { name: "Exit PDF fullscreen" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Exit PDF fullscreen" }).click();
+  await expect(page.getByRole("button", { name: "Enter PDF fullscreen" })).toBeVisible();
   await page.getByRole("button", { name: "Zoom in original PDF" }).click();
   await expect(page.getByRole("combobox", { name: "PDF sizing" })).toHaveValue("custom");
   await expect(page.getByLabel("PDF zoom percentage")).toBeVisible();
+  await page.getByLabel("PDF layout").selectOption("single");
+  await expect(page.locator(".library-pdf-page[data-pdf-page]")).toHaveCount(1);
+  await expect.poll(() => page.evaluate(() => Object.keys(localStorage)
+    .filter(key => key.startsWith("lycium-library-pdf-view:v1:"))
+    .some(key => JSON.parse(localStorage.getItem(key) ?? "{}").singlePage === true))).toBe(true);
+  await page.getByRole("button", { name: "Previous PDF page" }).click();
+  await expect(page.getByRole("spinbutton", { name: "PDF page number" })).toHaveValue("1");
+  await page.getByLabel("PDF layout").selectOption("spread");
+  await expect(page.locator(".library-pdf-page-list")).toHaveClass(/is-spread/);
+  await page.getByLabel("PDF layout").selectOption("continuous");
   await page.getByRole("button", { name: "Text", exact: true }).click();
   await page.locator(".library-source-page-link").first().click();
   await expect(page.getByRole("spinbutton", { name: "PDF page number" })).toHaveValue("2");
@@ -61,8 +82,8 @@ test("licensed original PDF mode is local, selectable, paginated, and zoomable",
   await page.getByRole("textbox", { name: "Search this book" }).fill("iodine mass number");
   await page.locator(".library-search-pdf-link").first().click();
   await expect(page.getByRole("spinbutton", { name: "PDF page number" })).toHaveValue("2");
-  await page.getByRole("button", { name: "Library" }).click();
-  await page.getByRole("button", { name: "Open General Chemistry" }).click();
+  await page.getByRole("button", { name: "Library", exact: true }).click();
+  await page.getByRole("button", { name: "Continue reading General Chemistry", exact: true }).click();
   await expect(page.getByRole("spinbutton", { name: "PDF page number" })).toHaveValue("2");
   await expect(page.getByRole("combobox", { name: "PDF sizing" })).toHaveValue("custom");
   await expect(page.getByLabel("PDF zoom percentage")).toBeVisible();

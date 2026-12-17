@@ -6,13 +6,14 @@ import { zipSync } from "fflate";
 import {
   inspectPdfBytes,
   mergePdfDocuments,
-  parsePageRanges,
+  resolveOrganizedPdfPageSelection,
   splitPdfDocument,
   transformPdfPages,
   type PdfDocumentInspection,
   type PdfPageOperation,
 } from "../../runtime/pdfMutation";
 import "./studentUtilities.css";
+import "./pdfOrganizer.css";
 
 type LoadedPdf = {
   id: string;
@@ -161,9 +162,7 @@ export function PdfOrganizerUtility() {
     setError("");
     try {
       const step = Math.max(1, Number(splitEveryN) || 1);
-      const activeIndices = rangeText.trim()
-        ? parsePageRanges(rangeText, organizeDoc.info.pageCount)
-        : pages.filter(p => p.included).map(p => p.pageIndex);
+      const activeIndices = resolveOrganizedPdfPageSelection(pages, rangeText, organizeDoc.info.pageCount);
       const groups: Array<{ label: string; pageIndices: number[] }> = [];
       for (let i = 0; i < activeIndices.length; i += step) {
         const chunk = activeIndices.slice(i, i + step);
@@ -271,9 +270,10 @@ export function PdfOrganizerUtility() {
           {organizeDoc && (
             <>
               <div className="utility-subgrid">
-                <label className="utility-chem-field"><span>Range filter (e.g. 1-3, 5)</span><input value={rangeText} onChange={e => setRangeText(e.target.value)} /></label>
+                <label className="utility-chem-field"><span>Page range filter (e.g. 1-3, 5)</span><input value={rangeText} onChange={e => setRangeText(e.target.value)} /></label>
                 <label className="utility-chem-field"><span>Pages per split file</span><input inputMode="numeric" value={splitEveryN} onChange={e => setSplitEveryN(e.target.value)} /></label>
               </div>
+              <small className="pdf-organizer-range-help">Split uses kept pages in their current order; this range narrows that list.</small>
               <div className="utility-row-actions" style={{ flexWrap: "wrap" }}>
                 <span className="utility-note"><strong>{pages.filter(p => p.included).length}</strong> of {pages.length} pages included</span>
                 <button type="button" className="utility-chip" disabled={!undoStack.length} onClick={undoPages}><Undo2 size={13} /> Undo</button>
@@ -286,11 +286,11 @@ export function PdfOrganizerUtility() {
                   </>
                 )}
               </div>
-              <div className="utility-swatch-grid">
+              <div className="utility-swatch-grid pdf-organizer-page-grid">
                 {pages.map((tile, idx) => (
                   <div
                     key={`${tile.pageIndex}-${idx}`}
-                    className="utility-swatch-card"
+                    className={`utility-swatch-card pdf-organizer-page-card${tile.included ? "" : " is-skipped"}${selectedPositions.includes(idx) ? " is-selected" : ""}`}
                     draggable
                     onDragStart={() => setDragIndex(idx)}
                     onDragOver={(e) => e.preventDefault()}
@@ -298,17 +298,21 @@ export function PdfOrganizerUtility() {
                       if (dragIndex !== null) movePage(dragIndex, idx);
                       setDragIndex(null);
                     }}
-                    style={{ opacity: tile.included ? 1 : 0.45, outline: selectedPositions.includes(idx) ? "2px solid var(--lycium-color-accent)" : undefined }}
                   >
-                    {tile.thumbUrl && <img src={tile.thumbUrl} alt={`Page ${tile.pageIndex + 1}`} style={{ width: "100%", borderRadius: 4, transform: `rotate(${tile.rotationDelta}deg)` }} />}
-                    <label style={{ display: "flex", alignItems: "center", gap: 4, fontSize: "0.78rem" }}>
+                    <div className="pdf-organizer-page-preview" style={{ aspectRatio: `${tile.widthPt} / ${tile.heightPt}` }}>
+                      {tile.thumbUrl ? <img src={tile.thumbUrl} alt={`Preview of page ${tile.pageIndex + 1}`} style={{ transform: `rotate(${tile.rotationDelta}deg)` }} /> : <span>Page {tile.pageIndex + 1}</span>}
+                    </div>
+                    <div className="pdf-organizer-page-heading">
+                      <label>
                       <input type="checkbox" checked={selectedPositions.includes(idx)} onChange={() => setSelectedPositions(curr => curr.includes(idx) ? curr.filter(p => p !== idx) : [...curr, idx])} />
-                      <strong>Page {tile.pageIndex + 1}</strong> ({tile.rotationDelta}°)
-                    </label>
-                    <div className="utility-row-actions">
+                      <strong>Page {tile.pageIndex + 1}</strong>
+                      </label>
+                      <span>{tile.included ? "Included" : "Skipped"} · {tile.rotationDelta}°</span>
+                    </div>
+                    <div className="utility-row-actions pdf-organizer-page-actions">
                       <button type="button" className="utility-chip" disabled={idx === 0} aria-label={`Move page ${tile.pageIndex + 1} left`} onClick={() => movePage(idx, idx - 1)}><ArrowLeft size={12} /></button>
                       <button type="button" className="utility-chip" disabled={idx === pages.length - 1} aria-label={`Move page ${tile.pageIndex + 1} right`} onClick={() => movePage(idx, idx + 1)}><ArrowRight size={12} /></button>
-                      <button type="button" className="utility-chip" onClick={() => commitPages(curr => curr.map((t, i) => (i === idx ? { ...t, included: !t.included } : t)))}>{tile.included ? "Keep" : "Skip"}</button>
+                      <button type="button" className="utility-chip" onClick={() => commitPages(curr => curr.map((t, i) => (i === idx ? { ...t, included: !t.included } : t)))}>{tile.included ? "Skip" : "Include"}</button>
                       <button type="button" className="utility-chip" aria-label={`Duplicate page ${tile.pageIndex + 1}`} onClick={() => commitPages(curr => [...curr.slice(0, idx + 1), { ...tile }, ...curr.slice(idx + 1)])}><Copy size={12} /></button>
                       <button type="button" className="utility-chip" aria-label={`Rotate page ${tile.pageIndex + 1}`} onClick={() => commitPages(curr => curr.map((t, i) => (i === idx ? { ...t, rotationDelta: ((t.rotationDelta + 90) % 360) as 0 | 90 | 180 | 270 } : t)))}><RotateCw size={12} /></button>
                     </div>

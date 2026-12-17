@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "screenshot-studio",
+  "tier": "standard-utility",
+  "referenceDoc": "docs/tools/metadata/screenshot-studio.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [
+    {
+      "id": "scoped-refinement-20261216",
+      "title": "Added optional shadow rendering and image-size validation.",
+      "severity": "medium",
+      "effort": "s",
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "responsiveness"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/screenshot-studio.md#2026-12-16-scoped-refinement"
+      ],
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "resolvedInCommit": "f1a996ab"
+    }
+  ],
+  "history": []
+}

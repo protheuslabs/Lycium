@@ -1,40 +1,17 @@
-export type LibrarySubjectGroup = { label: string; subjects: string[] };
+export const librarySubjectCategories = [
+  { label: "Mathematics", match: /math|algebra|calculus|statistics|probability|geometry|arithmetic|discrete/i },
+  { label: "Library & information science", match: /library|information science|archiv/i },
+  { label: "Engineering", match: /engineer|electrical|mechanical|civil|materials|robotics/i },
+  { label: "Computer science", match: /computer|programming|software|data science|database|algorithm|network|operating system|artificial intelligence/i },
+  { label: "Health sciences", match: /health|medicine|nursing|pharmacy|clinical/i },
+  { label: "Natural sciences", match: /chem|biology|physics|earth|geology|astronomy|natural science|life science|physical science|anatomy/i },
+  { label: "Business & economics", match: /business|econom|account|finance|management|marketing/i },
+  { label: "Literature", match: /literature|poetry|fiction|literary/i },
+  { label: "Social sciences", match: /sociology|social science|psychology|anthropology|political science/i },
+  { label: "Humanities", match: /humanit|history|philosophy|education|linguistics/i },
+] as const;
 
-const TAXONOMY: Array<{ label: string; terms: string[] }> = [
-  { label: "Mathematics & statistics", terms: ["algebra", "calculus", "mathematics", "statistics", "geometry", "discrete math", "linear algebra"] },
-  { label: "Natural sciences", terms: ["biology", "biochemistry", "chemistry", "earth science", "physics", "zoology", "botany"] },
-  { label: "Engineering", terms: ["engineering", "circuits", "mechanical", "civil engineering", "electrical engineering"] },
-  { label: "Computer science", terms: ["computer science", "programming", "software", "database", "algorithm", "computing"] },
-  { label: "Business & economics", terms: ["business", "economics", "accounting", "finance", "management"] },
-  { label: "Health sciences", terms: ["health", "medicine", "nursing", "public health"] },
-  { label: "Education", terms: ["education", "teaching", "pedagogy", "curriculum"] },
-  { label: "Environmental studies", terms: ["environment", "ecology", "conservation", "sustainability"] },
-  { label: "Law", terms: ["law", "legal", "jurisprudence"] },
-  { label: "Library & information science", terms: ["library science", "information science", "librarianship", "archives"] },
-  { label: "Arts & music", terms: ["arts", "music", "visual art", "performing art"] },
-  { label: "Humanities", terms: ["humanities", "history", "philosophy", "religion", "ethics"] },
-  { label: "Social sciences", terms: ["social science", "psychology", "sociology", "political science", "anthropology"] },
-  { label: "Literature & language", terms: ["literature", "language", "writing", "english", "communication"] },
-];
-
-export function groupLibrarySubjects(subjectLists: readonly (readonly string[])[]): LibrarySubjectGroup[] {
-  const subjects = [...new Set(subjectLists.flat().map(subject => subject.trim()).filter(Boolean))]
-    .sort((left, right) => left.localeCompare(right));
-  const buckets = new Map<string, string[]>(TAXONOMY.map(group => [group.label, []]));
-  const unclassified: string[] = [];
-
-  for (const subject of subjects) {
-    const normalized = subject.toLocaleLowerCase();
-    const group = TAXONOMY.find(candidate => candidate.terms.some(term => normalized.includes(term)));
-    if (group) buckets.get(group.label)!.push(subject);
-    else unclassified.push(subject);
-  }
-
-  return [
-    ...TAXONOMY.flatMap(group => {
-      const values = buckets.get(group.label)!;
-      return values.length ? [{ label: group.label, subjects: values }] : [];
-    }),
-    ...(unclassified.length ? [{ label: "Other subjects", subjects: unclassified }] : []),
-  ];
+/** Map a source subject without rewriting its original bibliographic label. */
+export function librarySubjectCategory(subject: string): string {
+  return librarySubjectCategories.find(category => category.match.test(subject))?.label ?? "Other subjects";
 }

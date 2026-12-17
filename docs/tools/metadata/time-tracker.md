@@ -30,3 +30,9 @@ Evaluate editable entries and simultaneous-tab behavior; not assessed here. No c
 ### Quality dimensions and limits
 
 Reliability, functionality, and mobile usability. Labels, history and active timer are saved only in this browser. Cross-tab behavior, export and accessibility beyond the tested controls remain unverified. No competitive parity assigned.
+
+## 2026-12-16 study tracker refinement
+
+- Added correction of session activity, project and duration. Daily totals now allocate sessions crossing midnight to the correct local days.
+- Session actions and inline editing are grouped in each history row.
+- Verification — focused model tests, web typecheck, and desktop/mobile browser edit and reload tests passed.

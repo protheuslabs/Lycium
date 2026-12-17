@@ -6,7 +6,7 @@ subject: "Data & Analysis"
 route: /utilities/spreadsheet-studio
 priority: studio
 review_status: reviewed
-last_substantive_review: 2026-12-14
+last_substantive_review: 2026-12-16
 maturity: unassessed
 ---
 
@@ -37,6 +37,7 @@ The current implementation provides a bounded 26-column grid, multi-sheet editin
 | Circular dependency and invalid-reference reporting | implemented | `#CIRC!`, `#REF!`, `#DIV/0!`, `#VALUE!`, `#NAME?`, `#NUM!`, and `#ERROR!`; range formulas propagate errors and the model is covered deterministically. |
 | Local persistence | partial | Existing localStorage document format is retained; autosave/reopen is covered by an E2E case, pending browser execution. Large workbooks and storage-failure recovery remain unverified. |
 | CSV export | partial | Exports evaluated active-sheet values. CSV import and workbook-preserving XLSX interchange are not implemented. |
+| Dataset profile and safe CSV cleanup | initial | Deterministic profile reports inferred text/number/boolean types, missing and duplicate counts, unique values, numeric range/mean, and blank rows from calculated cell values. Optional trim and blank-row removal apply only to a separate CSV export; source cells/formulas are unchanged. |
 | Full spreadsheet parity and visual quality | unassessed | No broad Excel/Sheets comparative or accessibility review has been completed. |
 
 ## Open-source implementation review — 2026-12-14
@@ -47,6 +48,11 @@ The current implementation provides a bounded 26-column grid, multi-sheet editin
 - [Univer](https://github.com/dream-num/univer): Apache-2.0 core with a much broader spreadsheet/editor surface; its comparison documentation describes formula integration through HyperFormula and separately licensed commercial capabilities. **Not adopted:** replacing the existing small editor would be a disproportionate UI migration and does not remove the formula licensing constraint.
 
 The present scope needs only a small, non-executable expression grammar over Lycium's existing data model. The parser is limited to the exposed arithmetic, references, ranges, and tested functions; it does not call `eval` or `Function`. Reassess a mature workbook engine before adding XLSX interoperability, large-range recalculation, or advanced Excel compatibility.
+
+## Improvement history — 2026-12-16
+
+- Added a collapsible dataset profile with inferred column types, filled/missing/unique/duplicate counts, and numeric range/mean. Added explicit header, trim-whitespace, and remove-blank-row options for a separate cleaned CSV export. These calculations use evaluated local values; no external upload or source mutation occurs. This first slice does not include charts or broad distribution analysis.
+- Verified deterministic profile/export model coverage, focused Spreadsheet Studio browser flows in Chromium desktop and mobile projects, and TypeScript typechecking. The profile panel and controls were visually inspected in the local browser at desktop size; mobile layout is covered by the mobile browser project.
 
 ## Next capabilities
 

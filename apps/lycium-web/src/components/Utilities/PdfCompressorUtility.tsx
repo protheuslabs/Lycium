@@ -1,75 +1,51 @@
 "use client";
 
-import React, { useState } from "react";
+import { useEffect, useState } from "react";
+import { Download, FileDown } from "lucide-react";
 import { PDFDocument } from "pdf-lib";
-
-function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-}
+import { formatByteSize } from "./fileChecksumModel";
 
 export function PdfCompressorUtility() {
-  const [fileName, setFileName] = useState("");
-  const [originalSize, setOriginalSize] = useState<number | null>(null);
-  const [compressedSize, setCompressedSize] = useState<number | null>(null);
-  const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [result, setResult] = useState<{ url: string; size: number } | null>(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  useEffect(() => () => { if (result) URL.revokeObjectURL(result.url); }, [result]);
 
-  const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+  const optimize = async () => {
     if (!file) return;
-    setBusy(true);
-    setError(null);
-    setDownloadUrl(null);
-    setFileName(file.name);
-    setOriginalSize(file.size);
-
+    setBusy(true); setError(""); setResult(null);
     try {
-      const bytes = await file.arrayBuffer();
-      const srcDoc = await PDFDocument.load(bytes, { ignoreEncryption: true });
-      const outDoc = await PDFDocument.create();
-      const pages = await outDoc.copyPages(srcDoc, srcDoc.getPageIndices());
-      pages.forEach((p) => outDoc.addPage(p));
-      const outBytes = await outDoc.save({ useObjectStreams: true });
-      const blob = new Blob([new Uint8Array(outBytes)], { type: "application/pdf" });
-      setCompressedSize(blob.size);
-      setDownloadUrl(URL.createObjectURL(blob));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to optimize PDF.");
-    } finally {
-      setBusy(false);
-    }
+      if (file.size > 100 * 1024 * 1024) throw new Error("Choose a PDF no larger than 100 MiB.");
+      const pdf = await PDFDocument.load(await file.arrayBuffer());
+      const bytes = await pdf.save({ useObjectStreams: true });
+      const blob = new Blob([new Uint8Array(bytes)], { type: "application/pdf" });
+      setResult({ url: URL.createObjectURL(blob), size: blob.size });
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not optimize this PDF."); }
+    finally { setBusy(false); }
   };
 
-  return (
-    <div className="space-y-4">
-      <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-        <label className="mb-2 block text-sm font-medium">Select a PDF to optimize locally</label>
-        <input type="file" accept="application/pdf" onChange={handleFile} className="text-sm" />
-      </div>
-
-      {busy && <p className="text-sm text-slate-500">Optimizing PDF structure...</p>}
-      {error && <p className="text-sm text-rose-500">{error}</p>}
-
-      {downloadUrl && originalSize !== null && compressedSize !== null && (
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <div className="text-sm">
-            <div className="font-medium">{fileName}</div>
-            <div className="text-xs text-slate-500">
-              Original: {formatBytes(originalSize)} → Optimized: {formatBytes(compressedSize)}
-            </div>
-          </div>
-          <a
-            href={downloadUrl}
-            download={`optimized-${fileName || "document.pdf"}`}
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
-          >
-            Download PDF
-          </a>
-        </div>
-      )}
-    </div>
-  );
+  const change = file && result ? Math.round((1 - result.size / file.size) * 100) : null;
+  return <div className="grid gap-4">
+    <label className="grid cursor-pointer gap-2 rounded-xl border border-dashed p-4">
+      <span className="flex items-center gap-2 font-medium"><FileDown size={18}/> Select a PDF</span>
+      <small>Local structural optimization · up to 100 MiB</small>
+      <input type="file" accept="application/pdf,.pdf" disabled={busy} onChange={(event) => {
+        const next = event.target.files?.[0];
+        if (next) { setFile(next); setResult(null); setError(""); }
+        event.currentTarget.value = "";
+      }}/>
+    </label>
+    <p className="text-sm opacity-75">Rewrites PDF object streams. Embedded images are not recompressed, and some files may grow.</p>
+    {file && <div className="grid gap-2 rounded-xl border p-4">
+      <strong className="break-all">{file.name}</strong>
+      <span className="text-sm">Original: {formatByteSize(file.size)}</span>
+      <button type="button" disabled={busy} onClick={() => void optimize()} className="justify-self-start rounded-lg bg-indigo-600 px-4 py-2 text-sm text-white disabled:opacity-50">{busy ? "Optimizing…" : "Optimize PDF"}</button>
+    </div>}
+    {error && <p role="alert" className="text-sm text-rose-500">{error}</p>}
+    {file && result && <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4">
+      <div className="grid gap-1"><strong>Optimized: {formatByteSize(result.size)}</strong><small>{change === null ? "" : change >= 0 ? `${change}% smaller` : `${-change}% larger`}</small></div>
+      <a href={result.url} download={`optimized-${file.name}`} className="inline-flex items-center gap-2 text-sm"><Download size={16}/> Download PDF</a>
+    </div>}
+  </div>;
 }
