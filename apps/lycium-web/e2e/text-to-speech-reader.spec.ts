@@ -17,5 +17,5 @@ test("Speech Studio preserves scripts and settings without downloading a model",
   await expect(voice).toHaveValue(initialVoice);
   await page.reload();
   await expect(script).toHaveValue("Listen to this short passage about atoms and molecules.");
-  await expect.poll(() => workspace.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
+  await expect.poll(() => page.locator("body").evaluate(node => node.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
