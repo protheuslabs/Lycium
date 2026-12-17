@@ -29,6 +29,8 @@ export type ApplicationQualityProfile = {
   /** Deprecated compatibility field; numeric self-ratings never affect visibility. */
   score?: number;
   profileId?: string;
+  /** Strategic evidence reference, excluded from publication decisions. */
+  primitiveValueRef?: string;
 };
 
 export type ReleaseMetadata = {
