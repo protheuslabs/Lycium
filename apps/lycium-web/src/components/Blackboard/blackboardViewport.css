@@ -131,3 +131,31 @@
 @media (max-width: 560px) {
   .blackboard .blackboard-toolbar { top: 3.9rem; max-width: calc(100% - .7rem); }
 }
+
+/* Keep every drawing tool reachable when the rail is narrower than its contents. */
+.blackboard .blackboard-toolbar {
+  justify-content: flex-start;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.blackboard .blackboard-toolbar button {
+  flex: 0 0 2.25rem;
+  width: 2.25rem;
+  height: 2.25rem;
+}
+@media (max-width: 900px) {
+  .blackboard .blackboard-commandbar {
+    overflow-x: auto;
+    justify-content: flex-start;
+  }
+  .blackboard .blackboard-commandbar > * { flex-shrink: 0; }
+  .blackboard .blackboard-canvas-options > label:first-child,
+  .blackboard .blackboard-snapshot-select { display: flex; }
+}
+@media (max-width: 560px) {
+  .blackboard .blackboard-history button:nth-child(-n+4),
+  .blackboard .blackboard-canvas-options .blackboard-snap,
+  .blackboard .blackboard-canvas-options > button:not(.blackboard-snap) {
+    display: grid !important;
+  }
+}
