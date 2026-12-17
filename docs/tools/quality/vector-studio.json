@@ -63,5 +63,6 @@
       "resolvedInCommit": "480be28f"
     }
   ],
-  "history": []
+  "history": [],
+  "primitiveValueRef": "docs/tools/primitive-value/assessments.json#vector-studio"
 }

@@ -61,6 +61,8 @@ jobs:
       - name: Check generated contract docs
         run: pnpm check:docs
 
+      - name: Validate Primitive Value evidence and portfolio report
+        run: node scripts/report-primitive-value.mjs --check
       - name: Typecheck web app
         run: pnpm --filter @lycium/web typecheck
 

@@ -8,6 +8,7 @@ import { TOOL_REGISTRY, type ToolClassification } from "./toolRegistry";
 import { TOOL_CATEGORIES, resolveToolCategory, resolveToolTags, type ToolCategoryId } from "./toolCategories";
 import { APPLICATION_RELEASE_METADATA, applicationStatus, filterApplications, getPublicationRecommendation, isReleaseVisible, type ApplicationCatalogSurface } from "../../releaseVisibility";
 import ToolPreview from "./ToolPreview";
+import PrimitiveValueReview from "./PrimitiveValueReview";
 
 type CategoryFilter = "all" | ToolCategoryId;
 type ListingFilter = "all" | ToolClassification;
@@ -77,6 +78,7 @@ export default function ToolsPage() {
           <input type="search" aria-label="Search tools" placeholder="Find a tool…" value={query} onChange={event => setQuery(event.target.value)} />
         </label>
 
+        {catalogView === "development" && <PrimitiveValueReview />}
         {catalogView === "development" && <details className="tools-publication-review">
           <summary>Publication review recommendations ({TOOL_REGISTRY.length})</summary>
           <p>Recommendations are evidence prompts for human review. They never change publication status automatically.</p>
