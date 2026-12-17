@@ -61,3 +61,18 @@ describe("standalone assessment document", () => {
     expect(() => parseAssessmentDocument({ ...valid, tasks: [{ ...task, requirements: { surprisingRule: true } }] })).toThrow(/supported deterministic requirements/);
   });
 });
+
+describe("generated assessment tasks", () => {
+  it("preserves the published revision and rejects altered snapshots", async () => {
+    const { generateProceduralQuestion } = await import("./proceduralPractice");
+    const question = generateProceduralQuestion("sat-solve-linear-equation", 42, 1);
+    const document = {
+      format: "lycium-assessment", version: 1, id: "generated-test", revision: 1, title: "Generated test", description: "",
+      grading: "graded", passingScore: 70, completionPolicy: "all_tasks",
+      tasks: [{ id: "generated", type: "generated", title: "Linear equation", instructions: "Enter a number.", question }],
+    };
+    expect(parseAssessmentDocument(JSON.parse(JSON.stringify(document)))).toEqual(document);
+    expect(() => parseAssessmentDocument({ ...document, tasks: [{ ...document.tasks[0], question: { ...question, answer: 123456 } }] })).toThrow(/does not match/);
+    expect(() => generateProceduralQuestion("sat-solve-linear-equation", 42, 999)).toThrow(/Unknown/);
+  });
+});

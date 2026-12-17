@@ -24,6 +24,173 @@
           {
             "type": "object",
             "additionalProperties": false,
+            "required": [
+              "id",
+              "type",
+              "title",
+              "instructions",
+              "question"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "type": {
+                "const": "generated"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "instructions": {
+                "type": "string",
+                "minLength": 1
+              },
+              "question": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "revision",
+                  "familyId",
+                  "framework",
+                  "frameworkVersion",
+                  "section",
+                  "domain",
+                  "skill",
+                  "difficulty",
+                  "type",
+                  "prompt",
+                  "answer",
+                  "tolerance",
+                  "explanation",
+                  "procedural",
+                  "provenance"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "familyId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "framework": {
+                    "enum": [
+                      "sat",
+                      "act"
+                    ]
+                  },
+                  "frameworkVersion": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "section": {
+                    "enum": [
+                      "sat-math",
+                      "act-math"
+                    ]
+                  },
+                  "domain": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "skill": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "difficulty": {
+                    "enum": [
+                      "foundation",
+                      "developing",
+                      "challenging"
+                    ]
+                  },
+                  "type": {
+                    "const": "numeric-entry"
+                  },
+                  "prompt": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "answer": {
+                    "type": "number"
+                  },
+                  "tolerance": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "explanation": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "procedural": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "familyId",
+                      "familyRevision",
+                      "seed",
+                      "values"
+                    ],
+                    "properties": {
+                      "familyId": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "familyRevision": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "seed": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 4294967295
+                      },
+                      "values": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": [
+                            "number",
+                            "string"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "provenance": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "kind",
+                      "rights",
+                      "reviewStatus"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "const": "original"
+                      },
+                      "rights": {
+                        "const": "lycium-original"
+                      },
+                      "reviewStatus": {
+                        "const": "deterministic-checked"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
             "required": ["id", "type", "title", "instructions", "data"],
             "properties": {
               "id": { "type": "string", "minLength": 1 },

@@ -138,7 +138,7 @@ def _staged_quiz_messages(
             "role": "system",
             "content": (
                 f"{load_behavioral_contract('module_quiz_assessment')}\n\n"
-                "Return one JSON object for one coherent Apply activity. Use supported Assessment V1 task types (quiz, atom, response, reader, video) as appropriate, but ordinary course assignments must not combine different activity types in one section: the course workflow will split heterogeneous task groups into independently navigable sections. Keep multiple questions or exercises of the same activity type together. "
+                "Return one JSON object for one coherent Apply activity. Use supported Assessment V1 task types (quiz, generated, atom, response, reader, video) as appropriate. Use a generated task only when a validated published generator snapshot is supplied; never invent one. Ordinary course assignments must not combine different activity types in one section: the course workflow will split heterogeneous task groups into independently navigable sections. Keep multiple questions or exercises of the same activity type together. "
                 "Keep written response, reading, and video activities ungraded unless an implemented deterministic grader exists. Native-tool tasks must use the registered tool's validated initial document and supported deterministic requirements. "
                 "Return the complete validated Assessment V1 document only as the assessmentDocument working artifact; the course wrapper will contain only its versioned reference. "
                 "Assess only what the actual supplied instructional artifacts teach. When project, lab, simulation, portfolio, or submission grading is required, use the existing project-section workflow instead."
