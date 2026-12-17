@@ -1,3 +1,4 @@
+import { projectPath, projectDirectories, transferProjectPath, writeProjectText, createProjectDirectory, removeProjectPath } from "./codeStudioFilesystem";
 import type { SandboxProject } from "../components/Utilities/codePlaygroundHelpers";
 import type { TerminalCommandBackend, TerminalExecutionResult, TerminalSessionRecord } from "./terminalSessionService";
 
@@ -28,34 +29,10 @@ function tokenize(command: string): string[] {
   return result;
 }
 
-export function resolveProjectPath(path: string, cwd = "/"): string {
-  const initial = path.startsWith("/") ? [] : cwd.split("/").filter(Boolean);
-  const segments = path.startsWith("/") ? path.split("/") : [...initial, ...path.split("/")];
-  const resolved: string[] = [];
-  for (const segment of segments) {
-    if (!segment || segment === ".") continue;
-    if (segment === "..") {
-      if (!resolved.length) throw new Error("Path must stay inside the project.");
-      resolved.pop();
-    } else if (segment.includes("\0")) throw new Error("Path contains an invalid character.");
-    else resolved.push(segment);
-  }
-  return `/${resolved.join("/")}`;
-}
+export const resolveProjectPath = projectPath;
 
 function projectFolders(project: SandboxProject): Set<string> {
-  const folders = new Set(["/"]);
-  for (const folder of project.folders ?? []) {
-    const absolute = resolveProjectPath(folder);
-    folders.add(absolute);
-    const parts = absolute.split("/").filter(Boolean);
-    for (let index = 1; index < parts.length; index++) folders.add(`/${parts.slice(0, index).join("/")}`);
-  }
-  for (const file of project.files) {
-    const parts = file.name.split("/").filter(Boolean);
-    for (let index = 1; index < parts.length; index++) folders.add(`/${parts.slice(0, index).join("/")}`);
-  }
-  return folders;
+  return projectDirectories(project);
 }
 
 function relativeToRoot(path: string): string { return path.replace(/^\//, ""); }
@@ -66,11 +43,7 @@ function languageForPath(path: string): SandboxProject["files"][number]["lang"] 
   return name.endsWith(".html") || name.endsWith(".htm") ? "html" : name.endsWith(".css") ? "css" : "js";
 }
 
-function withFolders(project: SandboxProject, folders: Set<string>): SandboxProject {
-  return { ...project, folders: [...folders].filter((folder) => folder !== "/").map(relativeToRoot).sort() };
-}
-
-export function executeBrowserFilesystemCommand(command: string, session: Readonly<TerminalSessionRecord>, context: BrowserTerminalContext): BrowserTerminalResult {
+function executeSingleCommand(command: string, session: Readonly<TerminalSessionRecord>, context: BrowserTerminalContext, stdin: string[] = []): BrowserTerminalResult {
   const args = tokenize(command);
   const [name, ...parameters] = args;
   if (!name) return { cwd: session.cwd, output: [] };
@@ -87,7 +60,8 @@ export function executeBrowserFilesystemCommand(command: string, session: Readon
         "Browser project commands (operate only on this project's virtual files):",
         "  ls [path] · pwd · cd [path] · mkdir [-p] path · touch path",
         "  cat path · cp source destination · mv source destination · rm [-r] path",
-        "  clear · help",
+        "  find [path] · grep text [file] · head/tail [-n count] [file] · echo text",
+        "  Text pipes (|), output redirection (> or >>), clear · help",
         "This is not an operating-system shell. npm, network, and process commands are not available.",
       ]);
     case "pwd": return output([cwd]);
@@ -118,21 +92,10 @@ export function executeBrowserFilesystemCommand(command: string, session: Readon
     }
     case "mkdir": {
       const recursive = parameters[0] === "-p";
-      const paths = parameters.filter((parameter) => parameter !== "-p");
+      const paths = parameters.filter(parameter => parameter !== "-p");
       if (!paths.length) throw new Error("mkdir: missing path.");
-      for (const path of paths) {
-        const absolute = target(path);
-        if (absolute === "/") continue;
-        if (!recursive && folders.has(absolute)) throw new Error(`mkdir: directory already exists: ${path}`);
-        const parent = parentPath(absolute);
-        if (!recursive && !folders.has(parent)) throw new Error(`mkdir: parent directory does not exist: ${parent}`);
-        if (recursive) {
-          const parts = absolute.split("/").filter(Boolean);
-          for (let index = 1; index <= parts.length; index++) folders.add(`/${parts.slice(0, index).join("/")}`);
-        } else folders.add(absolute);
-      }
-      project = withFolders(project, folders);
-      return output(paths.map((path) => `created ${path}`), cwd, true);
+      for (const path of paths) project = createProjectDirectory(project, target(path), recursive);
+      return output(paths.map(path => "created " + path), cwd, true);
     }
     case "touch": {
       if (!parameters.length) throw new Error("touch: missing path.");
@@ -155,64 +118,110 @@ export function executeBrowserFilesystemCommand(command: string, session: Readon
         return file.content.split("\n");
       }));
     }
+    case "echo": return output([parameters.join(" ")]);
+    case "find": {
+      if (parameters.length > 1) throw new Error("find: expected at most one project path.");
+      const root = target(parameters[0] ?? ".");
+      if (!folders.has(root) && !fileAt(root)) throw new Error("find: path does not exist.");
+      const paths = [...folders, ...project.files.map(file => "/" + file.name)];
+      return output(paths.filter(path => path === root || path.startsWith(root === "/" ? "/" : root + "/")).sort());
+    }
+    case "grep": {
+      if (parameters.length < 1 || parameters.length > 2) throw new Error("grep: expected text and optional file.");
+      const file = parameters[1] ? fileAt(target(parameters[1])) : undefined;
+      if (parameters[1] && !file) throw new Error("grep: file does not exist.");
+      if (file?.content.startsWith("data:")) throw new Error("grep: binary file.");
+      return output((file ? file.content.split("\n") : stdin).filter(line => line.includes(parameters[0])));
+    }
+    case "head":
+    case "tail": {
+      let count = 10;
+      const paths = [...parameters];
+      if (paths[0] === "-n") {
+        if (!/^\d+$/.test(paths[1] ?? "")) throw new Error(name + ": invalid line count.");
+        count = Math.min(Number(paths[1]), 100000);
+        paths.splice(0, 2);
+      }
+      if (paths.length > 1) throw new Error(name + ": expected at most one file.");
+      const file = paths[0] ? fileAt(target(paths[0])) : undefined;
+      if (paths[0] && !file) throw new Error(name + ": file does not exist.");
+      if (file?.content.startsWith("data:")) throw new Error(name + ": binary file.");
+      const lines = file ? file.content.split("\n") : stdin;
+      return output(name === "head" ? lines.slice(0, count) : count ? lines.slice(-count) : []);
+    }
     case "cp":
     case "mv": {
       if (parameters.length !== 2) throw new Error(`${name}: expected source and destination paths.`);
       const source = target(parameters[0]);
-      const destinationInput = target(parameters[1]);
-      if (folders.has(source)) throw new Error(`${name}: directory operations are not supported; use mkdir or move files individually.`);
-      const sourceFile = fileAt(source);
-      if (!sourceFile) throw new Error(`${name}: no such file: ${parameters[0]}`);
-      const destination = folders.has(destinationInput) ? `${destinationInput === "/" ? "" : destinationInput}/${basename(source)}` : destinationInput;
-      if (folders.has(destination)) throw new Error(`${name}: destination is a directory.`);
-      if (!folders.has(parentPath(destination))) throw new Error(`${name}: destination directory does not exist.`);
-      if (fileAt(destination)) throw new Error(`${name}: destination already exists: ${parameters[1]}`);
-      if (name === "cp") project = { ...project, files: [...project.files, { ...sourceFile, id: crypto.randomUUID(), name: relativeToRoot(destination) }] };
-      else project = {
-        ...project,
-        entryFile: project.entryFile === sourceFile.name ? relativeToRoot(destination) : project.entryFile,
-        files: project.files.map((file) => file.id === sourceFile.id ? { ...file, name: relativeToRoot(destination), lang: languageForPath(destination) } : file),
-      };
-      return output([`${name === "cp" ? "copied" : "moved"} ${parameters[0]} → ${parameters[1]}`], cwd, true);
+      const input = target(parameters[1]);
+      const destination = folders.has(input) ? projectPath(basename(source), input) : input;
+      project = transferProjectPath(project, source, destination, name === "cp" ? "copy" : "move");
+      const nextCwd = name === "mv" && (cwd === source || cwd.startsWith(source + "/"))
+        ? destination + cwd.slice(source.length) : cwd;
+      return output([`${name === "cp" ? "copied" : "moved"} ${parameters[0]} → ${parameters[1]}`], nextCwd, true);
     }
     case "rm": {
       const recursive = parameters[0] === "-r" || parameters[0] === "-rf";
-      const path = parameters.find((parameter) => !parameter.startsWith("-"));
-      if (!path) throw new Error("rm: missing path.");
-      const absolute = target(path);
-      if (absolute === "/") throw new Error("rm: refusing to remove the project root.");
-      if (fileAt(absolute)) {
-        if (project.files.length <= 1) throw new Error("rm: a project must keep at least one file.");
-        const files = project.files.filter((file) => `/${file.name}` !== absolute);
-        const removedName = relativeToRoot(absolute);
-        project = {
-          ...project,
-          files,
-          entryFile: project.entryFile === removedName ? (files.find((file) => file.lang === "js" && !file.content.startsWith("data:")) ?? files.find((file) => !file.content.startsWith("data:")))?.name : project.entryFile,
-        };
-        return output([`removed ${path}`], cwd, true);
+      const paths = recursive ? parameters.slice(1) : parameters;
+      if (!paths.length) throw new Error("rm: missing path.");
+      let nextCwd = cwd;
+      for (const path of paths) {
+        const absolute = target(path);
+        project = removeProjectPath(project, absolute, recursive);
+        if (nextCwd === absolute || nextCwd.startsWith(absolute + "/")) nextCwd = parentPath(absolute);
       }
-      if (!folders.has(absolute)) throw new Error(`rm: no such file or directory: ${path}`);
-      const descendants = project.files.some((file) => `/${file.name}`.startsWith(`${absolute}/`)) || [...folders].some((folder) => folder !== absolute && folder.startsWith(`${absolute}/`));
-      if (descendants && !recursive) throw new Error(`rm: directory is not empty: ${path}; use rm -r to remove its contents.`);
-      if (recursive) {
-        const files = project.files.filter((file) => !`/${file.name}`.startsWith(`${absolute}/`));
-        if (!files.length) throw new Error("rm: a project must keep at least one file.");
-        project = {
-          ...project,
-          files,
-          entryFile: project.entryFile?.startsWith(`${relativeToRoot(absolute)}/`)
-            ? (files.find((file) => file.lang === "js" && !file.content.startsWith("data:")) ?? files.find((file) => !file.content.startsWith("data:")))?.name
-            : project.entryFile,
-        };
-        for (const folder of [...folders]) if (folder === absolute || folder.startsWith(`${absolute}/`)) folders.delete(folder);
-        project = withFolders(project, folders);
-      } else { folders.delete(absolute); project = withFolders(project, folders); }
-      const nextCwd = cwd === absolute || cwd.startsWith(`${absolute}/`) ? parentPath(absolute) : cwd;
-      return output([`removed ${path}`], nextCwd, true);
+      return output(paths.map(path => "removed " + path), nextCwd, true);
     }
     default: throw new Error(`${name}: command not available in the browser project environment. Type help for supported commands.`);
   }
+}
+
+/** A small project-text pipeline. Operators inside quotes remain literal. */
+export function executeBrowserFilesystemCommand(command: string, session: Readonly<TerminalSessionRecord>, context: BrowserTerminalContext): BrowserTerminalResult {
+  const segments: string[] = [];
+  const operators: string[] = [];
+  let quote = "", escaped = false, start = 0;
+  for (let i = 0; i < command.length; i++) {
+    const ch = command[i];
+    if (escaped) { escaped = false; continue; }
+    if (ch === "\\" && quote !== "'") { escaped = true; continue; }
+    if (quote) { if (ch === quote) quote = ""; continue; }
+    if (ch === "'" || ch === '"') { quote = ch; continue; }
+    if (ch !== "|" && ch !== ">") continue;
+    segments.push(command.slice(start, i).trim());
+    const operator = ch === ">" && command[i + 1] === ">" ? ">>" : ch;
+    operators.push(operator);
+    if (operator === ">>") i++;
+    start = i + 1;
+  }
+  segments.push(command.slice(start).trim());
+  if (!operators.length) return executeSingleCommand(command, session, context);
+  if (segments.some(segment => !segment) || operators.some((op, i) => op !== "|" && i !== operators.length - 1)) {
+    throw new Error("Invalid pipeline or redirection.");
+  }
+  let project = context.project, cwd = session.cwd, lines: string[] = [], changed = false;
+  for (let i = 0; i < segments.length; i++) {
+    const previous = operators[i - 1];
+    if (previous === ">" || previous === ">>") {
+      const paths = tokenize(segments[i]);
+      if (paths.length !== 1) throw new Error("Redirection requires one file path.");
+      const path = projectPath(paths[0], cwd);
+      const existing = project.files.find(file => "/" + file.name === path);
+      const text = lines.join("\n") + (lines.length ? "\n" : "");
+      project = writeProjectText(project, path, (previous === ">>" ? existing?.content ?? "" : "") + text);
+      changed = true;
+      lines = [];
+      break;
+    }
+    if ((operators[i] === "|" || previous === "|") && !/^(echo|cat|grep|head|tail|find)(?:\s|$)/.test(segments[i])) {
+      throw new Error("Only text commands can be piped.");
+    }
+    const result = executeSingleCommand(segments[i], { ...session, cwd }, { project }, lines);
+    if (result.project) { project = result.project; changed = true; }
+    cwd = result.cwd ?? cwd;
+    lines = result.output;
+  }
+  return { cwd, output: lines, ...(changed ? { project } : {}) };
 }
 
 export const browserFilesystemBackend: TerminalCommandBackend<BrowserTerminalContext> = {

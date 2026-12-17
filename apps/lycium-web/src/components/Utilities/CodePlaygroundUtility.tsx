@@ -7,6 +7,8 @@ import { deleteProjectSnapshots, loadProjectSnapshots, loadSandboxProjects, save
 import "./codePlayground.css";
 import { CodeStudioEditor } from "./CodeStudioEditor";
 import { CodeStudioDiffReview } from "./CodeStudioDiffReview";
+import { CodeStudioExecutionHistory, type CodeStudioExecution } from "../../runtime/codeStudioExecutions";
+import { transferProjectPath, projectPath, createProjectDirectory, writeProjectText } from "../../runtime/codeStudioFilesystem";
 import { CODE_STUDIO_CAPABILITIES, MAX_PREVIEW_SESSION_MS, MAX_PREVIEW_SOURCE_BYTES } from "./codeStudioCapabilities";
 import { analyzeProjectImports, type ProjectLanguageDiagnostic } from "./codeStudioLanguageIntelligence";
 import { analyzeCodeStudioProject, findCodeStudioDefinition } from "./codeStudioTypecheckClient";
@@ -158,7 +160,15 @@ export function CodePlaygroundUtility() {
   const [previewFullscreen, setPreviewFullscreen] = useState(false);
   const [runKey, setRunKey] = useState(0);
   const [runProject, setRunProject] = useState<SandboxProject | null>(() => projects[0]);
-  const [previewStopped, setPreviewStopped] = useState(false);
+  const [previewStopped, setPreviewStoppedState] = useState(false);
+  const executionHistory = useRef(new CodeStudioExecutionHistory(MAX_PREVIEW_SESSION_MS, MAX_PREVIEW_SOURCE_BYTES));
+  const executionId = useRef("");
+  const [executions, setExecutions] = useState<CodeStudioExecution[]>([]);
+  const refreshExecutions = useCallback(() => setExecutions(executionHistory.current.list()), []);
+  const setPreviewStopped = useCallback((stopped: boolean, reason = "user stopped") => {
+    if (stopped) { executionHistory.current.stop(reason); refreshExecutions(); }
+    setPreviewStoppedState(stopped);
+  }, [refreshExecutions]);
   const [srcDoc, setSrcDoc] = useState("about:blank");
   const [blobUrls, setBlobUrls] = useState<string[]>([]);
   const [previewPath, setPreviewPath] = useState("/");
@@ -380,7 +390,10 @@ export function CodePlaygroundUtility() {
           ? mapCompiledSourceLocation(previewSourceMapRef.current, Number(e.data.line), Number(e.data.column) || 1)
           : null;
         const fileName = mapped?.fileName ?? generatedFileName;
-        setLogs((prev) => [...prev.slice(-49), { level: e.data.level, text: e.data.text, line: mapped?.line ?? e.data.line, fileName, time }]);
+        const entry: ConsoleEntry = { level: e.data.level === "error" || e.data.level === "warn" ? e.data.level : "log", text: String(e.data.text ?? "").slice(0, 16000), line: mapped?.line ?? e.data.line, fileName, time };
+        executionHistory.current.append(entry);
+        refreshExecutions();
+        setLogs((prev) => [...prev.slice(-49), entry]);
       }
     };
     window.addEventListener("message", onMessage);
@@ -441,6 +454,9 @@ export function CodePlaygroundUtility() {
   useEffect(() => {
     let cancelled = false;
     const startedAt = performance.now();
+    const id = executionHistory.current.start(previewProject);
+    executionId.current = id;
+    refreshExecutions();
     const addBuildOutput = (entry: BuildOutputEntry) => setBuildOutput((previous) => [...previous.slice(-199), entry]);
     const timestamp = () => new Date().toLocaleTimeString([], { hour12: false });
     setBuildState("building");
@@ -457,6 +473,8 @@ export function CodePlaygroundUtility() {
         setBlobUrls(generated.blobUrls);
         setNetworkEntries([]);
         setInspectionResult(null);
+        executionHistory.current.transition(id, "ready");
+        refreshExecutions();
         setBuildState("complete");
         addBuildOutput({ level: "info", text: `Build completed in ${Math.round(performance.now() - startedAt)} ms.`, time: timestamp() });
       } catch (error) {
@@ -465,6 +483,8 @@ export function CodePlaygroundUtility() {
         previewSourceMapRef.current = undefined;
         const location = message.match(/(?:^|\n)([^:\n]+\.(?:tsx?|jsx)):(\d+):/);
         addBuildOutput({ level: "error", text: message, time: timestamp(), fileName: location?.[1], line: location ? Number(location[2]) : undefined });
+        executionHistory.current.transition(id, "failed", message);
+        refreshExecutions();
         setBuildState("failed");
         setLogs((previous) => [...previous.slice(-49), {
           level: "error",
@@ -477,12 +497,12 @@ export function CodePlaygroundUtility() {
       }
     })();
     return () => { cancelled = true; };
-  }, [previewProject, sessionToken]);
+  }, [previewProject, runKey, sessionToken, refreshExecutions, setPreviewStopped]);
 
   useEffect(() => {
     if (previewStopped || !srcDoc || srcDoc === "about:blank") return;
     runtimeLimitRef.current = window.setTimeout(() => {
-      setPreviewStopped(true);
+      setPreviewStopped(true, "duration limit");
       setLogs((previous) => [...previous.slice(-49), { level: "warn", text: "Preview stopped after its 30-minute session limit. Run it again to continue.", time: new Date().toLocaleTimeString([], { hour12: false }) }]);
     }, MAX_PREVIEW_SESSION_MS);
     return () => { if (runtimeLimitRef.current !== null) window.clearTimeout(runtimeLimitRef.current); };
@@ -632,32 +652,28 @@ export function CodePlaygroundUtility() {
 
   const commitNewFile = () => {
     const trimmed = newFileName.trim();
-    if (trimmed) {
-      const name = trimmed.includes(".") ? trimmed : `${trimmed}.js`;
-      const id = `${Date.now()}-${name}`;
-      const parts = name.split("/");
-      const folder = parts.length > 1 ? parts.slice(0, -1).join("/") : null;
-      const folderPaths = folder ? parts.slice(0, -1).map((_, index) => parts.slice(0, index + 1).join("/")) : [];
-      updateProject((proj) => ({
-        ...proj,
-        folders: folder ? [...new Set([...(proj.folders ?? []), ...folderPaths])] : proj.folders,
-        files: [...proj.files, { id, name, lang: inferLang(name), content: "" }],
-      }));
-      setActiveFileId(id);
-    }
-    setCreatingFile(false);
-    setNewFileName("");
+    if (!trimmed) return;
+    try {
+      const name = projectPath(trimmed.includes(".") ? trimmed : trimmed + ".js").slice(1);
+      if (activeProject.files.some(file => file.name === name)) throw new Error("File already exists.");
+      const parent = name.split("/").slice(0, -1).join("/");
+      const prepared = parent ? createProjectDirectory(activeProject, parent, true) : activeProject;
+      const next = writeProjectText(prepared, name, "");
+      updateProject(() => next);
+      setActiveFileId(next.files.find(file => file.name === name)!.id);
+      setCreatingFile(false);
+      setNewFileName("");
+    } catch (error) { window.alert(error instanceof Error ? error.message : "Invalid file path."); }
   };
 
   const commitNewFolder = () => {
-    const folder = newFolderName.trim().replace(/^\/+|\/+$/g, "");
-    if (folder && !(activeProject.folders ?? []).includes(folder)) {
-      const segments = folder.split("/");
-      const folderPaths = segments.map((_, index) => segments.slice(0, index + 1).join("/"));
-      updateProject((proj) => ({ ...proj, folders: [...new Set([...(proj.folders ?? []), ...folderPaths])] }));
-    }
-    setCreatingFolder(false);
-    setNewFolderName("");
+    if (!newFolderName.trim()) return;
+    try {
+      const next = createProjectDirectory(activeProject, newFolderName.trim(), true);
+      updateProject(() => next);
+      setCreatingFolder(false);
+      setNewFolderName("");
+    } catch (error) { window.alert(error instanceof Error ? error.message : "Invalid folder path."); }
   };
 
   const removeFile = (id: string) => {
@@ -689,52 +705,32 @@ export function CodePlaygroundUtility() {
   };
 
   const duplicateFolder = (folder: string) => {
-    const parent = folder.includes("/") ? folder.slice(0, folder.lastIndexOf("/")) : "";
+    const parent = folder.includes("/") ? folder.slice(0, folder.lastIndexOf("/")) + "/" : "";
     const leaf = folder.split("/").at(-1) ?? folder;
-    const base = parent ? `${parent}/` : "";
-    const existingFolders = activeProject.folders ?? [];
-    let suffix = 2;
-    let destination = `${base}${leaf} copy`;
-    while (existingFolders.includes(destination) || files.some((file) => file.name === destination)) destination = `${base}${leaf} copy ${suffix++}`;
-    const copiedFolders = existingFolders.filter((path) => path === folder || path.startsWith(`${folder}/`)).map((path) => `${destination}${path.slice(folder.length)}`);
-    const copiedFiles = files.filter((file) => file.name.startsWith(`${folder}/`)).map((file) => ({ ...file, id: crypto.randomUUID(), name: `${destination}${file.name.slice(folder.length)}` }));
-    setUndoProject(structuredClone(activeProject));
-    updateProject((project) => ({ ...project, folders: [...new Set([...(project.folders ?? []), destination, ...copiedFolders])], files: [...project.files, ...copiedFiles] }));
+    const existing = new Set([...files.map(file => file.name), ...(activeProject.folders ?? [])]);
+    let destination = parent + leaf + " copy", suffix = 2;
+    while (existing.has(destination)) destination = parent + leaf + " copy " + suffix++;
+    transferInExplorer(folder, destination, "copy");
+  };
+
+  const transferInExplorer = (source: string, destination: string, mode: "copy" | "move") => {
+    try {
+      const next = transferProjectPath(activeProject, source, destination, mode);
+      if (next === activeProject) return;
+      setUndoProject(structuredClone(activeProject));
+      updateProject(() => next);
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : "Could not move project path.");
+    }
   };
 
   const moveFileToFolder = (fileId: string, folder: string) => {
-    const file = files.find((candidate) => candidate.id === fileId);
-    if (!file) return;
-    const leaf = file.name.split("/").at(-1) ?? file.name;
-    const nextName = folder ? `${folder}/${leaf}` : leaf;
-    if (nextName === file.name) return;
-    if (files.some((candidate) => candidate.name === nextName)) {
-      window.alert(`A file named "${nextName}" already exists.`);
-      return;
-    }
-    const folderSegments = folder.split("/").filter(Boolean);
-    const folders = folderSegments.map((_, index) => folderSegments.slice(0, index + 1).join("/"));
-    setUndoProject(structuredClone(activeProject));
-    updateProject((project) => ({ ...project, entryFile: project.entryFile === file.name ? nextName : project.entryFile, folders: [...new Set([...(project.folders ?? []), ...folders])], files: project.files.map((candidate) => candidate.id === file.id ? { ...candidate, name: nextName } : candidate) }));
+    const file = files.find(candidate => candidate.id === fileId);
+    if (file) transferInExplorer(file.name, projectPath(file.name.split("/").at(-1) ?? file.name, "/" + folder), "move");
   };
 
   const moveFolderToFolder = (source: string, destinationParent: string) => {
-    if (source === destinationParent || destinationParent.startsWith(`${source}/`)) return;
-    const leaf = source.split("/").at(-1) ?? source;
-    const destination = destinationParent ? `${destinationParent}/${leaf}` : leaf;
-    if (destination === source) return;
-    const existingFolders = activeProject.folders ?? [];
-    if (existingFolders.some((folder) => folder === destination || folder.startsWith(`${destination}/`)) || files.some((file) => file.name === destination)) {
-      window.alert(`A file or folder named "${destination}" already exists.`);
-      return;
-    }
-    setUndoProject(structuredClone(activeProject));
-    updateProject((project) => ({
-      ...project,
-      entryFile: project.entryFile?.startsWith(`${source}/`) ? `${destination}${project.entryFile.slice(source.length)}` : project.entryFile,
-      folders: (project.folders ?? []).map((folder) => folder === source || folder.startsWith(`${source}/`) ? `${destination}${folder.slice(source.length)}` : folder),
-      files: project.files.map((file) => file.name.startsWith(`${source}/`) ? { ...file, name: `${destination}${file.name.slice(source.length)}` } : file),
-    }));
+    transferInExplorer(source, projectPath(source.split("/").at(-1) ?? source, "/" + destinationParent), "move");
   };
 
   const commitNewPkg = () => {
@@ -1071,7 +1067,7 @@ export function CodePlaygroundUtility() {
   }, []);
   const suspendInactivePreview = React.useCallback(() => {
     if (previewStopped) return;
-    setPreviewStopped(true);
+    setPreviewStopped(true, "inactivity limit");
     setLogs((previous) => [...previous.slice(-49), { level: "warn", text: "Preview suspended after being inactive for 10 minutes. Run it again to resume.", time: new Date().toLocaleTimeString([], { hour12: false }) }]);
   }, [previewStopped]);
 
@@ -1180,13 +1176,19 @@ export function CodePlaygroundUtility() {
           <button type="button" className="cs-panel-overflow-item" onClick={() => setPreviewFullscreen((fullscreen) => !fullscreen)}>{previewFullscreen ? <Minimize2 size={13} /> : <Maximize2 size={13} />}{previewFullscreen ? "Exit fullscreen" : "Fullscreen preview"}</button>
         </PanelOverflowMenu>
       </PanelToolbar>
-      <div className="cp-preview-wrap" style={{ background: previewDark ? "#101010" : "#e5e5e5" }}><iframe ref={iframeRef} key={runKey} title="Code Studio Preview" sandbox="allow-scripts" srcDoc={previewStopped ? "about:blank" : srcDoc} className="cp-iframe" style={{ width: viewport }} /></div>
+      <div className="cp-preview-wrap" style={{ background: previewDark ? "#101010" : "#e5e5e5" }}>{!previewStopped && <iframe ref={iframeRef} key={runKey} title="Code Studio Preview" sandbox="allow-scripts" srcDoc={srcDoc} className="cp-iframe" style={{ width: viewport }} onLoad={() => { executionHistory.current.transition(executionId.current, "running"); refreshExecutions(); }} />}</div>
       {previewStopped && <div className="cp-preview-stopped"><span>Preview stopped · Run to resume</span><button type="button" className="cp-btn cp-btn-primary" onClick={triggerRun}><Play size={13} />Run preview</button></div>}
     </div></PreviewInactivityGuard>;
 
     if (type === "debug-console") return <CodeStudioDebugConsole entries={logs} clearOnRun={clearOnRun} onClearOnRunChange={setClearOnRun} onClear={() => setLogs([])} onOpenLocation={openConsoleLocation} onCommand={submitDebugCommand} />;
 
-    if (type === "build-output") return <CodeStudioBuildOutput entries={buildOutput} buildState={buildState} onClear={() => setBuildOutput([])} onOpenLocation={(entry) => openConsoleLocation({ ...entry, level: "error" })} />;
+    if (type === "build-output") return <><CodeStudioBuildOutput entries={buildOutput} buildState={buildState} onClear={() => setBuildOutput([])} onOpenLocation={(entry) => openConsoleLocation({ ...entry, level: "error" })} />
+      <details className="cp-history-panel"><summary>Execution history ({executions.length})</summary>
+        {executions.map(record => <details key={record.id}><summary>{new Date(record.startedAt).toLocaleTimeString()} · {record.entryPoint} · {record.state}</summary>
+          <p>{record.id} · {record.reason ?? record.environment}</p>{record.error && <p>{record.error}</p>}
+          {record.output.map((entry, index) => <pre key={index}>{entry.level}: {entry.text}</pre>)}
+        </details>)}
+      </details></>;
 
     if (type === "problems") return <CodeStudioProblemsPanel problems={problems} serviceError={languageServiceError} />;
 

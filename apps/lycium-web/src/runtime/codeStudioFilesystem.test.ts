@@ -1,0 +1,46 @@
+import { describe, expect, it } from "vitest";
+import type { SandboxProject } from "../components/Utilities/codePlaygroundHelpers";
+import { createProjectDirectory, projectPath, removeProjectPath, transferProjectPath, writeProjectText } from "./codeStudioFilesystem";
+
+const project: SandboxProject = {
+  id: "p", name: "Test", packages: [], entryFile: "src/main.ts", folders: ["src", "src/empty", "assets"],
+  files: [
+    { id: "main", name: "src/main.ts", lang: "js", content: "export const n = 1" },
+    { id: "asset", name: "assets/image.png", lang: "js", content: "data:image/png;base64,AA==" },
+  ],
+};
+describe("project filesystem", () => {
+  it("normalizes paths and rejects traversal and ambiguous separators", () => {
+    expect(projectPath("../main.ts", "/src")).toBe("/main.ts");
+    expect(() => projectPath("../../secret", "/src")).toThrow();
+    expect(() => projectPath("a\\b")).toThrow();
+    expect(() => projectPath("a\0b")).toThrow();
+  });
+  it("moves complete trees with stable identities and entrypoints", () => {
+    const moved = transferProjectPath(project, "src", "assets/source", "move");
+    expect(moved.entryFile).toBe("assets/source/main.ts");
+    expect(moved.folders).toContain("assets/source/empty");
+    expect(moved.files.find(file => file.id === "main")?.name).toBe("assets/source/main.ts");
+    expect(project.entryFile).toBe("src/main.ts");
+  });
+  it("copies binary files and empty folders without overwriting", () => {
+    const copied = transferProjectPath(project, "assets", "backup", "copy");
+    expect(copied.files.find(file => file.name === "backup/image.png")?.content).toContain("data:image/png");
+    expect(copied.files.find(file => file.name === "backup/image.png")?.id).not.toBe("asset");
+    expect(() => transferProjectPath(project, "src", "src/nested", "move")).toThrow();
+    expect(() => transferProjectPath(project, "src", "assets", "copy")).toThrow();
+  });
+  it("validates compound writes and deletes before changing the input", () => {
+    expect(() => createProjectDirectory(project, "src/main.ts/nested", true)).toThrow();
+    const made = createProjectDirectory(project, "src/generated/deep", true);
+    const written = writeProjectText(made, "src/generated/deep/out.txt", "result");
+    expect(written.files.some(file => file.name.endsWith("out.txt"))).toBe(true);
+    expect(() => writeProjectText(project, "assets/image.png", "bad")).toThrow();
+    expect(() => removeProjectPath(project, "src")).toThrow();
+    const removed = removeProjectPath(project, "src", true);
+    expect(removed.entryFile).toBeUndefined();
+    expect(removed.files).toHaveLength(1);
+    expect(() => removeProjectPath(removed, "assets", true)).toThrow();
+    expect(() => removeProjectPath(project, "/", true)).toThrow();
+  });
+});
