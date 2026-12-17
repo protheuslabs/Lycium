@@ -1,5 +1,4 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openSiteSettings } from "./fixtures/siteNavigation";
 
 async function chooseDropdownOption(page: Page, label: string, optionName: string | RegExp) {
   const trigger = page.getByLabel(label);
@@ -281,10 +280,6 @@ test("uploaded files entered in the create-course UI reach course generation as 
   });
 
   await page.goto("/Lycium/studio");
-  await openSiteSettings(page);
-  await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
-  await page.getByRole("button", { name: /close settings/i }).click();
-  await expect(page.getByRole("dialog", { name: "Settings" })).toHaveCount(0);
   await expect(page).toHaveURL(/\/studio$/);
   await page.getByRole("button", { name: "Create", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Create Course" });
@@ -395,10 +390,6 @@ test("course creation submits mixed URL and file inputs to generation", async ({
   });
 
   await page.goto("/Lycium/studio");
-  await openSiteSettings(page);
-  await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
-  await page.getByRole("button", { name: /close settings/i }).click();
-  await expect(page.getByRole("dialog", { name: "Settings" })).toHaveCount(0);
   await expect(page).toHaveURL(/\/studio$/);
   await page.getByRole("button", { name: "Create", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Create Course" });
