@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Download, Plus, Trash2, Trophy } from "lucide-react";
+import { Copy, Download, Plus, Trash2, Trophy } from "lucide-react";
 import { decisionScaleValue, scoreDecisionOptions, type DecisionCriterion, type DecisionOption } from "./decisionMatrixModel";
 import "./studentUtilities.css";
 
@@ -90,6 +90,7 @@ export function DecisionMatrixUtility() {
                         value={opt.name}
                         onChange={(e) => setOptions((curr) => curr.map((o) => (o.id === opt.id ? { ...o, name: e.target.value } : o)))}
                       />
+                      <button type="button" className="utility-chip" aria-label={`Duplicate ${opt.name}`} onClick={() => setOptions(curr => [...curr, { id: crypto.randomUUID(), name: `${opt.name} copy`, scores: { ...opt.scores } }])}><Copy size={13}/></button>
                       <button type="button" className="decision-remove-option" aria-label={`Remove ${opt.name || `option ${index + 1}`}`} onClick={() => setOptions((curr) => curr.filter((option) => option.id !== opt.id))}>
                         <Trash2 size={13} />
                       </button>

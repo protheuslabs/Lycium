@@ -26,3 +26,16 @@ Repository-wide metadata and quality checks report pre-existing missing profiles
 - Floor Plan supports drawing connected orthogonal walls on the canvas. Spreadsheet Studio preserves and edits number formats through SheetJS; unsupported formulas remain visible as errors and are retained for export. Rich cell styling remains limited.
 - Audio Studio adds non-destructive stationary-noise reduction for source files up to 60 seconds and optional noise-reduced spectrum inspection. The first 200 ms supplies the noise profile. Playback and WAV export use the same processing. FFT.js 4.0.4 is MIT licensed, reviewed at [upstream revision](https://github.com/indutny/fft.js/tree/f8be92e1369f684da3e121e4c5b7fbcc8d50f868).
 - Notebook variable inspection uses the live Python kernel and bounded dataframe previews. JavaScript variable inspection is not supported.
+
+## Ten utility refinements
+
+- Barcode Generator supports optional Code 39 modulo-43 checksums.
+- Cron Builder can refresh upcoming runs and display them in UTC.
+- JSON Schema Validator can copy its structured validation report.
+- Dice Simulator can repeat a roll with its original settings.
+- Batch Renamer can change filename stem case while preserving extensions.
+- Color Contrast can select the higher-contrast black or white foreground.
+- File Checksum can clear the current file and its results.
+- Decision Matrix can duplicate an option with its scores.
+- Expense Splitter can duplicate an expense into the editable form.
+- Random Picker can copy generated groups for sharing.

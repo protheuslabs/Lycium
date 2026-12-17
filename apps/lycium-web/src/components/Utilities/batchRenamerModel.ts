@@ -7,7 +7,7 @@ function safeFilenamePart(value: string): string {
   }).join("").replace(/^\.+$/, "").slice(0, 120);
 }
 
-export function buildRenamePlan(names: readonly string[], prefix: string, find: string, replacement: string): RenameEntry[] {
+export function buildRenamePlan(names: readonly string[], prefix: string, find: string, replacement: string, casing: "original" | "lower" | "upper" = "original"): RenameEntry[] {
   if (names.length > 500) throw new Error("Rename up to 500 files at once.");
   const safePrefix = safeFilenamePart(prefix);
   const safeReplacement = safeFilenamePart(replacement);
@@ -17,7 +17,8 @@ export function buildRenamePlan(names: readonly string[], prefix: string, find: 
     const base = hasExtension ? originalName.slice(0, dot) : originalName;
     const extension = hasExtension ? originalName.slice(dot) : "";
     const renamed = find ? base.split(find).join(safeReplacement) : base;
-    return { originalName, nextName: `${safePrefix}${safeFilenamePart(renamed)}-${index + 1}${safeFilenamePart(extension)}` };
+    const adjusted = casing === "lower" ? renamed.toLowerCase() : casing === "upper" ? renamed.toUpperCase() : renamed;
+    return { originalName, nextName: `${safePrefix}${safeFilenamePart(adjusted)}-${index + 1}${safeFilenamePart(extension)}` };
   });
   const namesSet = new Set(plan.map(entry => entry.nextName.toLocaleLowerCase()));
   if (namesSet.size !== plan.length) throw new Error("The rename rules produce duplicate filenames. Change the prefix or replacement.");

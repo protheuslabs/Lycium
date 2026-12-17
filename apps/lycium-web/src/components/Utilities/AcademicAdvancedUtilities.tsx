@@ -134,6 +134,7 @@ export function RandomPickerUtility() {
   const [groupSize, setGroupSize] = useState("2");
   const [balanced, setBalanced] = useState(true);
   const [groups, setGroups] = useState<string[][]>([]);
+  const [groupCopyStatus, setGroupCopyStatus] = useState("");
 
   const entries = useMemo(() => parsePickerEntries(input), [input]);
   const usedSet = useMemo(() => new Set(drawnIndices), [drawnIndices]);
@@ -168,7 +169,7 @@ export function RandomPickerUtility() {
   };
 
   return <div className="utility-chemistry">
-    <Field label="Entries (one per line, or separated by commas/semicolons)" value={input} onChange={value => { setInput(value); setDrawnIndices([]); setPicked(""); setGroups([]); setWheelDeg(0); setError(""); }} multiline/>
+    <Field label="Entries (one per line, or separated by commas/semicolons)" value={input} onChange={value => { setInput(value); setDrawnIndices([]); setPicked(""); setGroups([]); setGroupCopyStatus(""); setWheelDeg(0); setError(""); }} multiline/>
     <div className="utility-picker-options">
       <label className="utility-inline-check">
         <input type="checkbox" checked={withoutReplacement} onChange={event => { setWithoutReplacement(event.target.checked); setDrawnIndices([]); setError(""); }}/>
@@ -204,8 +205,16 @@ export function RandomPickerUtility() {
         <label className="utility-chem-field"><span>Maximum group size</span><input type="number" min={2} max={12} step={1} value={groupSize} onChange={event => { setGroupSize(event.target.value); setGroups([]); }}/></label>
         <label className="utility-inline-check"><input type="checkbox" checked={balanced} onChange={event => { setBalanced(event.target.checked); setGroups([]); }}/> Balance sizes</label>
         <button type="button" className="utility-chip" disabled={entries.length < 2 || !Number.isInteger(Number(groupSize)) || Number(groupSize) < 2 || Number(groupSize) > 12}
-          onClick={() => { setPicked(""); setError(""); setGroups(groupEntries(shuffleEntries(entries), Number(groupSize), balanced)); }}>Split into groups</button>
+          onClick={() => { setPicked(""); setError(""); setGroupCopyStatus(""); setGroups(groupEntries(shuffleEntries(entries), Number(groupSize), balanced)); }}>Split into groups</button>
       </div>
+      {groups.length > 0 && <button type="button" className="utility-chip" onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(groups.map((group, index) => `Group ${index + 1}: ${group.join(", ")}`).join("\n"));
+          setError("");
+          setGroupCopyStatus("Groups copied.");
+        } catch { setGroupCopyStatus("Clipboard unavailable."); }
+      }}>Copy groups</button>}
+      {groupCopyStatus && <small role="status">{groupCopyStatus}</small>}
       {groups.length > 0 && <div className="grid gap-2 sm:grid-cols-2" aria-live="polite">{groups.map((group, index) => <div key={index} className="utility-list-card"><strong>Group {index + 1} · {group.length}</strong><ul>{group.map((entry, i) => <li key={i}>{entry}</li>)}</ul></div>)}</div>}
       <small>Groups use the full entry list, independently of the draw pool.</small>
     </section>

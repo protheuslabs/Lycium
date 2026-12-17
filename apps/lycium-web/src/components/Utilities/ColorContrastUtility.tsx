@@ -33,6 +33,9 @@ export function ColorContrastUtility() {
     try { await navigator.clipboard.writeText(lines); setCopied("Copied CSS variables!"); } catch { setCopied("Clipboard unavailable."); }
   };
 
+  const blackContrast = safeBg ? computeContrast("#000000", safeBg).ratio : 0;
+  const whiteContrast = safeBg ? computeContrast("#ffffff", safeBg).ratio : 0;
+  const recommended = blackContrast >= whiteContrast ? "#000000" : "#ffffff";
   const copyContrastReport = async () => {
     if (!report || !safeFg || !safeBg) return;
     const text = [`Foreground ${safeFg} on background ${safeBg}: ${report.ratio.toFixed(2)}:1`, `WCAG AA normal: ${report.aaNormal ? "Pass" : "Fail"}`, `WCAG AA large: ${report.aaLarge ? "Pass" : "Fail"}`, `WCAG AAA normal: ${report.aaaNormal ? "Pass" : "Fail"}`].join("\n");
@@ -50,6 +53,7 @@ export function ColorContrastUtility() {
         <div className="utility-chem-field"><span>Background</span><div className="utility-row-actions"><input type="color" aria-label="Background color picker" value={safeBg ?? "#f8fafc"} onChange={event => { setBg(event.target.value); setCopied(""); }} style={{ width: 46, padding: 2 }}/><input aria-label="Background hex" value={bg} aria-invalid={!safeBg} aria-describedby={!safeBg ? validationId : undefined} onChange={event => { setBg(event.target.value); setCopied(""); }}/></div></div>
       </div>
 
+      {safeBg && <button type="button" className="utility-chip" onClick={() => { setFg(recommended); setCopied(""); }}>Use best black/white text · {recommended}</button>}
       {!report && <p id={validationId} role="status">Enter a valid 3- or 6-digit hex color for {!safeFg && !safeBg ? "both colors" : !safeFg ? "the foreground" : "the background"}.</p>}
       {report && safeFg && safeBg && <>
         <div className="contrast-vision-controls" role="group" aria-label="Color vision preview">
