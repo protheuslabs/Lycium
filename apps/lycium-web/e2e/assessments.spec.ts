@@ -320,3 +320,19 @@ test("ACT Science can be included and Writing drafts recover", async ({ page }) 
   await page.getByRole("button", { name: "Submit essay and review rubric" }).click();
   await expect(page.getByText("Self-review rubric")).toBeVisible();
 });
+
+test("authors and learners can use carried-forward multipart credit", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/Lycium/assessments", { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: "New assessment" }).click();
+  await page.getByRole("button", { name: "Remove", exact: true }).click();
+  await page.getByRole("button", { name: "Multipart problem" }).click();
+  await page.getByRole("button", { name: "Save draft" }).click();
+  await expect(page.getByRole("status").last()).toContainText("Saved revision");
+  await page.getByRole("button", { name: "Preview", exact: true }).click();
+  const answers = page.getByLabel("Numeric answer");
+  await answers.nth(0).fill("2");
+  await answers.nth(1).fill("10");
+  await page.getByRole("button", { name: "Check multipart answers" }).click();
+  await expect(page.getByText(/method-credit/)).toBeVisible();
+});
