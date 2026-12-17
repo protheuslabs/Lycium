@@ -34,6 +34,8 @@ test("existing tables can be altered visually", async ({ page }) => {
   await expect(page.locator(".database-studio-ddl-preview")).toContainText('ADD COLUMN "email" TEXT');
   await page.getByRole("button", { name: "Apply changes" }).click();
   await page.getByRole("button", { name: "Close schema designer" }).click();
+  const expandExplorer = page.getByRole("button", { name: "Expand database explorer" });
+  if (await expandExplorer.isVisible()) await expandExplorer.click();
   await page.getByRole("button", { name: "Open data from public.students" }).click();
   await expect(page.locator(".database-studio-results-grid")).toContainText("email");
 });

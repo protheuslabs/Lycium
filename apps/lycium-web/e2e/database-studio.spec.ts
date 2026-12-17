@@ -44,6 +44,8 @@ test("relational databases execute SQL, enforce constraints, support table edits
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect(page.locator(".database-studio-query-error")).toContainText(/foreign key/i);
 
+  const expandExplorer = page.getByRole("button", { name: "Expand database explorer" });
+  if (await expandExplorer.isVisible()) await expandExplorer.click();
   await page.getByRole("button", { name: "Open data from public.students" }).click();
   await expect(page.locator(".database-studio-results-grid")).toContainText("Grace");
   await page.getByLabel("Filter column").selectOption("name");
@@ -95,6 +97,7 @@ test("relational databases execute SQL, enforce constraints, support table edits
   });
   await expect(page.getByRole("option", { name: "restored-database" })).toBeAttached({ timeout: 60_000 });
   await expect(page.getByText("PostgreSQL is ready.", { exact: false })).toBeVisible({ timeout: 60_000 });
+  if (await expandExplorer.isVisible()) await expandExplorer.click();
   await page.getByRole("button", { name: "Open data from public.students" }).click();
   await expect(page.locator(".database-studio-results-grid")).toContainText("Ada");
 });
