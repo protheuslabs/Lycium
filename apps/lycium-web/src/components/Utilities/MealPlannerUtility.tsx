@@ -16,6 +16,7 @@ export function MealPlannerUtility() {
   const [hydrated, setHydrated] = useState(false);
   const [exportStatus, setExportStatus] = useState("");
   const [cleared, setCleared] = useState<GroceryItem[]>([]);
+  const [alphabetical, setAlphabetical] = useState(false);
 
   useEffect(() => {
     try {
@@ -77,7 +78,8 @@ export function MealPlannerUtility() {
         <section className="meal-grocery-list">
           <header><div><h3>Grocery checklist</h3><span>{purchasedCount} of {groceries.length} gathered</span></div><button type="button" className="utility-chip" onClick={() => { setCleared(groceries.filter(item => item.done)); setGroceries(current => current.filter(item => !item.done)); }} disabled={!purchasedCount}>Clear gathered</button></header>
           <div className="meal-grocery-progress" role="progressbar" aria-label="Grocery items gathered" aria-valuemin={0} aria-valuemax={groceries.length} aria-valuenow={purchasedCount}><span style={{ width: `${(purchasedCount / groceries.length) * 100}%` }} /></div>
-          {groceries.map((g) => (
+          <button type="button" className="utility-chip" aria-pressed={alphabetical} onClick={() => setAlphabetical(value => !value)}>Alphabetical order</button>
+          {(alphabetical ? [...groceries].sort((a, b) => a.name.localeCompare(b.name)) : groceries).map((g) => (
             <div key={g.id} className={`meal-grocery-row${g.done ? " is-done" : ""}`}>
               <button type="button" className="meal-grocery-toggle" aria-label={`Mark ${g.name} ${g.done ? "not gathered" : "gathered"}`} aria-pressed={g.done} onClick={() => setGroceries((curr) => curr.map((i) => (i.id === g.id ? { ...i, done: !i.done } : i)))}>
                 <Check size={12} />

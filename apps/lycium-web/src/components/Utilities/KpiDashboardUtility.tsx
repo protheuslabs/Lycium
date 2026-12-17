@@ -44,6 +44,7 @@ export function KpiDashboardUtility() {
       return <article key={k.id} className="utility-list-card">
         <div className="utility-row-actions" style={{ justifyContent: "space-between" }}><strong>{k.name}</strong><button className="utility-chip" type="button" aria-label={`Remove ${k.name}`} onClick={() => setKpis(items => items.filter(item => item.id !== k.id))}><Trash2 size={14}/></button></div>
         <div className="utility-row-actions"><strong>{k.current} / {k.target} {k.unit}</strong><small>{percent}%</small></div>
+        <small>{k.current >= k.target ? `${(k.current - k.target).toLocaleString()} ${k.unit} above target` : `${(k.target - k.current).toLocaleString()} ${k.unit} remaining`}</small>
         <progress aria-label={`${k.name} progress`} value={Math.min(100, percent)} max={100}/>
         <div className="grid gap-2 sm:grid-cols-2">
           {(["current", "target"] as const).map(field => <label key={field} className="utility-chem-field"><span>{field === "current" ? "Update current" : "Update target"}</span><input type="number" step="any" min={field === "target" ? "0.000001" : "0"} value={k[field]} onChange={e => { const value = e.target.valueAsNumber; if (Number.isFinite(value) && (field === "target" ? value > 0 : value >= 0)) setKpis(items => items.map(item => item.id === k.id ? { ...item, [field]: value } : item)); }}/></label>)}

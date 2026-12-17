@@ -1,5 +1,7 @@
 "use client";
 
+import { matchesUtilitySearch, UtilityListSearch } from "./UtilityListSearch";
+
 import { useEffect, useState } from "react";
 import { Check, Download, Pencil, Plus, Trash2 } from "lucide-react";
 import { editGift, type GiftItem } from "./plannerEdits";
@@ -10,6 +12,7 @@ import "./plannerEditing.css";
 const STORAGE_KEY = "lycium-gift-planner-v1";
 
 export function GiftPlannerUtility() {
+  const [listQuery, setListQuery] = useState("");
   const [gifts, setGifts] = useState<GiftItem[]>([]);
   const [hydrated, setHydrated] = useState(false);
   const [editing, setEditing] = useState<GiftItem | null>(null);
@@ -67,7 +70,8 @@ export function GiftPlannerUtility() {
       {gifts.length > 0 && (
         <section className="gift-ledger">
           <h3>Gift ideas <span>{gifts.length}</span></h3>
-          {gifts.map((g) => (
+          <UtilityListSearch value={listQuery} onChange={setListQuery} count={gifts.filter(item => matchesUtilitySearch(listQuery, item.recipient, item.idea)).length} label="Gift ideas search"/>
+          {gifts.filter(item => matchesUtilitySearch(listQuery, item.recipient, item.idea)).map((g) => (
             <div key={g.id} className={`utility-list-row gift-row${g.bought ? " is-bought" : ""}`}>
               <button type="button" className="utility-chip" aria-label={`Mark ${g.idea} ${g.bought ? "not purchased" : "purchased"}`} aria-pressed={g.bought} onClick={() => setGifts((curr) => curr.map((i) => (i.id === g.id ? { ...i, bought: !i.bought } : i)))}>
                 <Check size={12} />

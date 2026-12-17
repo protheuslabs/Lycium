@@ -22,6 +22,7 @@ export function EventPlannerUtility() {
   ]);
   const [newTask, setNewTask] = useState("");
   const [newGuest, setNewGuest] = useState("");
+  const [rsvpFilter, setRsvpFilter] = useState<Guest["rsvp"] | "All">("All");
   const [hydrated, setHydrated] = useState(false);
   const [editing, setEditing] = useState<{ kind: "task" | "guest"; id: string; value: string } | null>(null);
 
@@ -165,8 +166,9 @@ export function EventPlannerUtility() {
               Add
             </button>
           </form>
+          <label className="utility-chem-field"><span>Filter by RSVP</span><select value={rsvpFilter} onChange={event => setRsvpFilter(event.target.value as typeof rsvpFilter)}>{(["All", "Invited", "Going", "Maybe", "Declined"] as const).map(value => <option key={value}>{value}</option>)}</select></label>
           <ul className="event-list">
-            {guests.map((g) => (
+            {guests.filter(g => rsvpFilter === "All" || g.rsvp === rsvpFilter).map((g) => (
               <li key={g.id} className="event-list-row">
                 <span>{g.name}</span>
                 <div>

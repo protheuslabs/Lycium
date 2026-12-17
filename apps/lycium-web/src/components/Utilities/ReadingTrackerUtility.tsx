@@ -1,5 +1,7 @@
 "use client";
 
+import { matchesUtilitySearch, UtilityListSearch } from "./UtilityListSearch";
+
 import { useEffect, useState } from "react";
 import { BookOpen, Pencil, Plus, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
@@ -20,6 +22,7 @@ function requiredDailyPages(book: BookProgress): number | null {
 }
 
 export function ReadingTrackerUtility() {
+  const [listQuery, setListQuery] = useState("");
   const [books, setBooks] = useState<BookProgress[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [title, setTitle] = useState("");
@@ -56,7 +59,8 @@ export function ReadingTrackerUtility() {
 
       {books.length > 0 && (
         <div className="reading-tracker-list" aria-label="Reading list">
-          {books.map((b) => {
+          <UtilityListSearch value={listQuery} onChange={setListQuery} count={books.filter(item => matchesUtilitySearch(listQuery, item.title)).length} label="Books search"/>
+          {books.filter(item => matchesUtilitySearch(listQuery, item.title)).map((b) => {
             const pct = Math.min(100, Math.round((b.currentPage / Math.max(1, b.totalPages)) * 100));
             const pace = requiredDailyPages(b);
             const finishDate = b.targetDate ? new Date(`${b.targetDate}T00:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "";

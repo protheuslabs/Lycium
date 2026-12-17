@@ -1,5 +1,7 @@
 "use client";
 
+import { matchesUtilitySearch, UtilityListSearch } from "./UtilityListSearch";
+
 import React, { useEffect, useState } from "react";
 import { RotateCcw, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
@@ -23,6 +25,7 @@ const DEFAULT_TASKS: DeclutterTask[] = [
 const STORAGE_KEY = "lycium_digital_declutter_v1";
 
 export function DigitalDeclutterUtility() {
+  const [listQuery, setListQuery] = useState("");
   const [tasks, setTasks] = useState<DeclutterTask[]>(DEFAULT_TASKS);
   const [area, setArea] = useState("");
   const [task, setTask] = useState("");
@@ -93,7 +96,8 @@ export function DigitalDeclutterUtility() {
 
       <section className="declutter-list">
         <div className="utility-chip-row" role="group" aria-label="Filter tasks by area">{areas.map((value) => <button key={value} type="button" className="utility-chip" aria-pressed={areaFilter === value} onClick={() => setAreaFilter(value)}>{value}</button>)}</div>
-        {visibleTasks.map((t) => (
+        <UtilityListSearch value={listQuery} onChange={setListQuery} count={visibleTasks.filter(item => matchesUtilitySearch(listQuery, item.task, item.area)).length} label="Declutter tasks search"/>
+          {visibleTasks.filter(item => matchesUtilitySearch(listQuery, item.task, item.area)).map((t) => (
           <article key={t.id} className={`declutter-task${t.done ? " is-done" : ""}`}>
             <label>
               <input

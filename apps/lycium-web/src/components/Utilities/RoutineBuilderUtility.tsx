@@ -57,7 +57,7 @@ export function RoutineBuilderUtility() {
         <button type="submit" className="utility-primary-button"><Plus size={14} /> Add</button>
       </form>
 
-      <section className="routine-summary"><div><span>Routine duration</span><strong>{totalMin} min</strong></div><div><span>Steps complete</span><strong>{doneCount} / {steps.length}</strong></div><div className="routine-progress" role="progressbar" aria-label="Routine completion" aria-valuemin={0} aria-valuemax={steps.length || 1} aria-valuenow={doneCount}><span style={{ width: `${steps.length ? (doneCount / steps.length) * 100 : 0}%` }} /></div><button type="button" className="utility-chip" onClick={() => setSteps((curr) => curr.map((s) => ({ ...s, done: false })))} disabled={!doneCount}>
+      <section className="routine-summary"><div><span>Routine duration</span><strong>{totalMin} min</strong></div><div><span>Time remaining</span><strong>{steps.filter(step => !step.done).reduce((sum, step) => sum + step.minutes, 0)} min left</strong></div><div><span>Steps complete</span><strong>{doneCount} / {steps.length}</strong></div><div className="routine-progress" role="progressbar" aria-label="Routine completion" aria-valuemin={0} aria-valuemax={steps.length || 1} aria-valuenow={doneCount}><span style={{ width: `${steps.length ? (doneCount / steps.length) * 100 : 0}%` }} /></div><button type="button" className="utility-chip" onClick={() => setSteps((curr) => curr.map((s) => ({ ...s, done: false })))} disabled={!doneCount}>
           <RotateCcw size={12} /> Reset
         </button>
       </section>
