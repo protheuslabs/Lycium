@@ -76,7 +76,7 @@ def _validate_generated_assessment_document(value: dict) -> str | None:
     tasks = value.get("tasks")
     if not isinstance(tasks, list) or not 1 <= len(tasks) <= 100:
         return "Generated Assessment must contain 1–100 tasks."
-    supported = {"quiz", "atom", "response", "reader", "video"}
+    supported = {"quiz", "generated", "atom", "response", "reader", "video"}
     for index, task in enumerate(tasks, start=1):
         if not isinstance(task, dict) or task.get("type") not in supported:
             return f"Generated Assessment task {index} uses an unsupported task type."
@@ -84,6 +84,14 @@ def _validate_generated_assessment_document(value: dict) -> str | None:
             return f"Generated Assessment task {index} is missing an id, title, or instructions."
         if task["type"] == "quiz" and not isinstance(task.get("data"), dict):
             return f"Generated Assessment quiz task {index} requires a quiz payload."
+        if task["type"] == "generated":
+            question = task.get("question")
+            snapshot = question.get("procedural") if isinstance(question, dict) else None
+            if (not isinstance(snapshot, dict) or not isinstance(snapshot.get("familyId"), str)
+                or type(snapshot.get("familyRevision")) is not int or snapshot["familyRevision"] < 1
+                or type(snapshot.get("seed")) is not int or not 0 <= snapshot["seed"] <= 4294967295
+                or question.get("type") != "numeric-entry" or not isinstance(question.get("answer"), (float, int))):
+                return f"Generated Assessment task {index} requires a published numeric question snapshot."
         if task["type"] == "atom" and (not isinstance(task.get("initialDocument"), dict) or not isinstance(task.get("requirements"), dict)):
             return f"Generated Assessment Atom Studio task {index} requires an initial document and deterministic requirements."
         if task["type"] == "response" and not (isinstance(task.get("prompt"), str) and task["prompt"].strip()):
@@ -106,7 +114,7 @@ def _course_assessment_reference(section: dict, *, plan: dict, module_id: str, m
     composition = metadata.get("assessmentComposition") if isinstance(metadata.get("assessmentComposition"), dict) else {}
     integrated = composition.get("mode") == "integrated" and isinstance(composition.get("rationale"), str) and len(composition["rationale"].strip()) >= 30
     groups = [tasks] if len(task_types) <= 1 or integrated else [[task for task in tasks if task["type"] == task_type] for task_type in task_types]
-    labels = {"reader": "Assigned reading", "atom": "Practical", "response": "Written assignment", "quiz": "Knowledge check", "video": "Assigned video"}
+    labels = {"generated": "Generated mathematics practice", "reader": "Assigned reading", "atom": "Practical", "response": "Written assignment", "quiz": "Knowledge check", "video": "Assigned video"}
     pedagogical_intent = str(section.get("pedagogicalIntent") or metadata.get("pedagogicalIntent") or section.get("sectionType") or "").strip().lower()
     if pedagogical_intent not in {"assignment", "assessment"}:
         # Compatibility for older producers that supplied only the assessment
@@ -124,7 +132,7 @@ def _course_assessment_reference(section: dict, *, plan: dict, module_id: str, m
         if error:
             raise ValueError(error)
         group_intent = "assignment" if group_document["grading"] == "ungraded" else pedagogical_intent
-        if group_intent == "assessment" and task_type not in {"quiz", "atom"}:
+        if group_intent == "assessment" and task_type not in {"quiz", "generated", "atom"}:
             raise ValueError("An Assessment experience requires a task with implemented scoring; use Assignment for ungraded or unsupported work.")
         is_split = len(groups) > 1
         section_id = f"{section.get('id') or module_id}-{task_type}" if is_split else str(section.get("id") or f"{module_id}-apply")

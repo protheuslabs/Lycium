@@ -11,9 +11,12 @@ export type ProceduralSnapshot = {
   values: Record<string, number | string>;
 };
 
-const latestFamilies = new Map<string, (typeof proceduralReleases)[number]["families"][number]>();
+type PublishedFamily = (typeof proceduralReleases)[number]["families"][number];
+const latestFamilies = new Map<string, PublishedFamily>();
+const familyRevisions = new Map<string, PublishedFamily>();
 for (const release of proceduralReleases) {
   for (const entry of release.families) {
+    familyRevisions.set(`${entry.definition.id}@${entry.revision}`, entry);
     const previous = latestFamilies.get(entry.definition.id);
     if (!previous || entry.revision > previous.revision) latestFamilies.set(entry.definition.id, entry);
   }
@@ -23,15 +26,16 @@ export const proceduralFamilies = [...latestFamilies.values()].map(entry => ({
   compiled: compileProblemType(entry.definition),
 }));
 
-export function generateProceduralQuestion(familyId: string, seed: number): ExamQuestion {
-  const entry = proceduralFamilies.find(item => item.definition.id === familyId);
+export function generateProceduralQuestion(familyId: string, seed: number, revision?: number): ExamQuestion {
+  const entry = revision === undefined ? proceduralFamilies.find(item => item.definition.id === familyId) : familyRevisions.get(`${familyId}@${revision}`);
   if (!entry) throw new Error("Unknown published question family.");
-  const instance = generateConversionProblem(entry.compiled, seed);
+  const compiled = "compiled" in entry ? entry.compiled as ReturnType<typeof compileProblemType> : compileProblemType(entry.definition);
+  const instance = generateConversionProblem(compiled, seed);
   const interaction = instance.interactions[0];
   if (instance.interactions.length !== 1 || interaction?.type !== "numeric") {
     throw new Error("This family does not support numeric assessment practice.");
   }
-  const alignment = entry.compiled.metadata?.assessment;
+  const alignment = compiled.metadata?.assessment;
   if (!alignment || !["sat-math", "act-math"].includes(alignment.section)) throw new Error("Invalid mathematics alignment.");
   if (interaction.precision.type !== "decimal-places") throw new Error("Unsupported precision.");
   const digits = interaction.precision.digits;
@@ -40,7 +44,7 @@ export function generateProceduralQuestion(familyId: string, seed: number): Exam
     if (value === undefined) throw new Error(`Unknown template value: ${key}`);
     return typeof value === "number" ? String(Number(value.toPrecision(10))) : value;
   });
-  const solution = entry.compiled.metadata?.workedSolution;
+  const solution = compiled.metadata?.workedSolution;
   if (!solution) throw new Error("A published family requires a worked solution.");
   const snapshot: ProceduralSnapshot = { familyId, familyRevision: entry.revision, seed, values: instance.values };
   return {

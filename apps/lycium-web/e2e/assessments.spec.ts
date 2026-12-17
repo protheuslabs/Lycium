@@ -280,3 +280,19 @@ test("generated mathematics practice saves and restores exact instances", async 
   const fresh = await page.evaluate(() => JSON.parse(localStorage.getItem("lycium-exam-prep-active-v1:anonymous")!));
   expect(fresh.form.id).not.toBe(before.form.id);
 });
+
+test("authors can preview and grade a published generated task", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/Lycium/assessments", { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: "New assessment" }).click();
+  await page.getByRole("button", { name: "Generated question" }).click();
+  await expect(page.getByLabel("Question family")).toBeVisible();
+  await page.getByRole("button", { name: "Preview another instance" }).click();
+  await expect(page.getByText("Worked solution:", { exact: false })).toBeVisible();
+  await page.getByRole("button", { name: "Save draft" }).click();
+  await expect(page.getByRole("status").last()).toContainText("Saved revision");
+  await page.getByRole("button", { name: "Preview", exact: true }).click();
+  await page.getByLabel("Numeric answer").fill("0");
+  await page.getByRole("button", { name: "Check answer" }).click();
+  await expect(page.getByText(/Review your answer|Correct\./)).toBeVisible();
+});
