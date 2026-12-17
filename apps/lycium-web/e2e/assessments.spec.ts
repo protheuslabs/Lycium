@@ -149,12 +149,12 @@ test("an interrupted section sampler restores answers and displayed option order
   await page.locator(".exam-prep-product").first().getByRole("button", { name: /Math.*Original skill sampler/ }).click();
   await expect(page.getByRole("heading", { name: "SAT Math practice" })).toBeVisible();
 
-  const firstQuestion = page.locator(".exam-prep-question").first();
+  const firstQuestion = page.locator(".exam-prep-question").filter({ has: page.locator('fieldset input[type=radio]') }).first();
   const questionId = await firstQuestion.getAttribute("data-question-id");
   const displayedOptions = await firstQuestion.locator("fieldset label span").allTextContents();
   const chosenOption = firstQuestion.locator("fieldset input[type=radio]").nth(1);
   const chosenOptionId = await chosenOption.getAttribute("value");
-  if (!questionId || !chosenOptionId) throw new Error("The first practice question must expose stable question and option IDs.");
+  if (!questionId || !chosenOptionId) throw new Error("The selected practice question must expose stable question and option IDs.");
   await chosenOption.check();
 
   await page.reload({ waitUntil: "domcontentloaded" });

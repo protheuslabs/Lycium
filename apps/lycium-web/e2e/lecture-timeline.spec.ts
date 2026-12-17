@@ -80,10 +80,13 @@ test("five chapter timeline seeks by pointer and keyboard without replacing a st
   await expect(lecture.getByRole("button", { name: "Play lecture" })).toBeVisible();
   const feedback = stage.locator(".course-playback-feedback");
   await expect(feedback).toBeVisible();
-  const [stageBox, feedbackBox] = await Promise.all([stage.boundingBox(), feedback.boundingBox()]);
-  expect(stageBox && feedbackBox).not.toBeNull();
-  expect(Math.abs((feedbackBox!.x + feedbackBox!.width / 2) - (stageBox!.x + stageBox!.width / 2))).toBeLessThan(3);
-  expect(Math.abs((feedbackBox!.y + feedbackBox!.height / 2) - (stageBox!.y + stageBox!.height / 2))).toBeLessThan(3);
+  const centerOffset = await feedback.evaluate(node => {
+    const feedbackRect = node.getBoundingClientRect();
+    const stageRect = node.parentElement!.getBoundingClientRect();
+    return { x: Math.abs(feedbackRect.x + feedbackRect.width / 2 - stageRect.x - stageRect.width / 2), y: Math.abs(feedbackRect.y + feedbackRect.height / 2 - stageRect.y - stageRect.height / 2) };
+  });
+  expect(centerOffset.x).toBeLessThan(3);
+  expect(centerOffset.y).toBeLessThan(3);
   await lecture.locator(".course-slideshow").press("Space");
   await expect(lecture.getByRole("button", { name: /Pause lecture|Buffering narration/ })).toBeVisible();
   await lecture.locator(".course-slideshow").press("Space");

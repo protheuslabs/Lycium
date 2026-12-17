@@ -412,7 +412,7 @@ function App({ initialPath }: AppProps = {}) {
         <CourseCatalog
           studioMode={viewRoute.kind === "studio"}
           isLoadingCourses={courseLoad.loading && courses.length === 0}
-          courses={courses}
+          courses={routeCourses}
           programs={programs}
           catalogView={viewRoute.kind === "home" ? viewRoute.catalogView ?? null : null}
           catalogProgramId={selectedCatalogProgram?.id ?? null}

@@ -213,7 +213,9 @@ test("standalone workspace is focused and the functions panel can collapse", asy
   await gotoGraph(page);
   await expectCurves(page, 2);
   await expect(page.getByRole("heading", { name: "Orvane", exact: true })).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Primary navigation", exact: true })).toBeVisible();
+  await expect(page.locator(".top-bar")).toBeVisible();
+  const navigation = page.getByRole("navigation", { name: "Primary navigation", exact: true });
+  if (!(await navigation.isVisible())) await expect(page.getByRole("button", { name: "Open navigation" })).toBeVisible();
   await expect(page.getByRole("contentinfo", { name: "Site footer", exact: true })).toHaveCount(0);
   const functions = page.getByRole("complementary", { name: "Functions", exact: true });
   await page.getByRole("button", { name: "Hide functions panel", exact: true }).click();

@@ -82,8 +82,8 @@ test("Notebook formats selections as headings and creates an editable flashcard"
   await editor.fill("Atomic number identifies an element.");
   await editor.press("ControlOrMeta+a");
   await notebook.getByRole("button", { name: "Heading 2" }).click();
-  await expect(editor.getByRole("heading", { level: 2 })).toHaveText("Atomic number identifies an element.");
-  await editor.getByRole("heading", { level: 2 }).press("ControlOrMeta+a");
+  await expect(editor.getByRole("heading", { level: 2, name: "Atomic number identifies an element." })).toHaveText("Atomic number identifies an element.");
+  await editor.getByRole("heading", { level: 2, name: "Atomic number identifies an element." }).press("ControlOrMeta+a");
   await notebook.getByRole("button", { name: "Use selection as flashcard prompt" }).click();
   await expect(notebook.getByLabel("Flashcard front")).toHaveValue("Atomic number identifies an element.");
   await notebook.getByLabel("Flashcard back").fill("The number of protons in an element's nucleus.");

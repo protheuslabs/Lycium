@@ -12,6 +12,7 @@ type CatalogCourseCardProps = {
   visibleCourse: CatalogVisibleCourse;
   onOpenCourse: (course: CourseEntry) => void;
   onOpenInfo: (course: CourseEntry) => void;
+  onOpenSourceGaps: (course: CourseEntry) => void;
   onSearchPrerequisite: (query: string) => void;
   isPublishing: boolean;
   selected?: boolean;
@@ -19,7 +20,7 @@ type CatalogCourseCardProps = {
   onToggleSelect?: (courseKey: string) => void;
 };
 
-export default function CatalogCourseCard({ visibleCourse, onOpenCourse, onOpenInfo, onSearchPrerequisite, isPublishing, selected = false, selectionMode = false, onToggleSelect }: CatalogCourseCardProps) {
+export default function CatalogCourseCard({ visibleCourse, onOpenCourse, onOpenInfo, onOpenSourceGaps, onSearchPrerequisite, isPublishing, selected = false, selectionMode = false, onToggleSelect }: CatalogCourseCardProps) {
   const { course, courseProgress, bookmarkedSection, hasCourseActivity, unmetPrerequisites, requirementContexts } = visibleCourse;
   const [isPrerequisiteModalOpen, setIsPrerequisiteModalOpen] = useState(false);
   const hasMounted = useClientMounted();
@@ -37,6 +38,8 @@ export default function CatalogCourseCard({ visibleCourse, onOpenCourse, onOpenI
 
   const footer = requiresPrerequisites && !selectionMode ? (
     <button className="course-tile-command course-card-requires-button" type="button" onClick={() => setIsPrerequisiteModalOpen(true)}>{requiredCourseLabel}<ArrowRight size={18} aria-hidden="true" /></button>
+  ) : lifecycle.needsSourceInput && !selectionMode ? (
+    <button className="course-tile-command" type="button" onClick={() => onOpenSourceGaps(course)}>Add sources<ArrowRight size={18} aria-hidden="true" /></button>
   ) : lifecycle.status === "failed" && !selectionMode ? (
     <button className="course-tile-command" type="button" disabled={isPublishing} onClick={() => onOpenInfo(course)}>{isPublishing ? "Publishing..." : lifecycle.actionLabel}<ArrowRight size={18} aria-hidden="true" /></button>
   ) : (

@@ -229,6 +229,12 @@ export function DockableWorkbench({ id, layoutStorageKey, definitions, presets, 
       const type = (event as CustomEvent<unknown>).detail;
       if (typeof type !== "string") return;
       const definition = definitions.find((candidate) => candidate.id === type);
+      // On small screens, open requested panels as tabs in the active group
+      // so split panes remain usable and their controls cannot overlap sashes.
+      if (definition && window.matchMedia("(max-width: 760px)").matches) {
+        const active = apiRef.current?.activePanel;
+        if (active) catalogTargetGroup.current = active.group.id;
+      }
       if (definition) openDefinition(definition);
     };
     window.addEventListener("lycium-workbench-open-panel", onOpenPanel);
