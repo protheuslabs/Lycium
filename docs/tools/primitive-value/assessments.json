@@ -1,0 +1,587 @@
+[
+  {
+    "toolId": "code-playground",
+    "assessedAt": "2026-12-17",
+    "confidence": "low",
+    "realized": {
+      "computing": 4,
+      "applicability": 4,
+      "composition": 4,
+      "effort": 4,
+      "programmability": 3,
+      "portability": 3,
+      "strategy": 4
+    },
+    "potential": {
+      "computing": 5,
+      "applicability": 5,
+      "composition": 5,
+      "effort": 5,
+      "programmability": 5,
+      "portability": 4,
+      "strategy": 5
+    },
+    "rationale": "Browser project execution, compilation and language services compose into a development workbench. Execution remains browser-only.",
+    "opportunities": [
+      "Managed execution and stronger project-wide agent permissions",
+      "Python project execution using the existing notebook runtime"
+    ],
+    "limitations": [
+      "Source review only; independent runtime verification remains pending."
+    ],
+    "capabilities": [
+      {
+        "id": "CS-FS",
+        "description": "Project, command and cwd to updated project and output",
+        "category": "Computing and execution",
+        "owner": "code-playground",
+        "paths": [
+          "apps/lycium-web/src/components/Utilities/codePlaygroundHelpers.ts",
+          "apps/lycium-web/src/runtime/browserFilesystemTerminal.ts"
+        ],
+        "interfaces": [
+          "executeBrowserFilesystemCommand",
+          "resolveProjectPath"
+        ],
+        "contract": "Project, command and cwd to updated project and output",
+        "runtime": "Browser",
+        "dependencies": [],
+        "origin": "internal",
+        "state": "implemented locally",
+        "evidence": [
+          "apps/lycium-web/src/components/Utilities/codePlaygroundHelpers.ts",
+          "apps/lycium-web/src/runtime/browserFilesystemTerminal.ts"
+        ],
+        "limitations": [
+          "Project model is coupled to Studio file records."
+        ],
+        "consumers": [
+          "code-playground"
+        ],
+        "potentialConsumers": [
+          "Managed execution and stronger project-wide agent permissions",
+          "Python project execution using the existing notebook runtime"
+        ],
+        "portability": "Project model is coupled to Studio file records."
+      },
+      {
+        "id": "CS-BUILD",
+        "description": "Project files to bundled preview and source map",
+        "category": "Computing and execution",
+        "owner": "code-playground",
+        "paths": [
+          "apps/lycium-web/src/components/Utilities/codePlaygroundCompiler.ts"
+        ],
+        "interfaces": [
+          "compile preview"
+        ],
+        "contract": "Project files to bundled preview and source map",
+        "runtime": "Browser WASM",
+        "dependencies": [
+          "esbuild-wasm",
+          "source-map-js"
+        ],
+        "origin": "dependency",
+        "state": "implemented locally",
+        "evidence": [
+          "apps/lycium-web/src/components/Utilities/codePlaygroundCompiler.ts"
+        ],
+        "limitations": [
+          "Requires browser WASM and CDN for external modules."
+        ],
+        "consumers": [
+          "code-playground"
+        ],
+        "potentialConsumers": [
+          "Managed execution and stronger project-wide agent permissions",
+          "Python project execution using the existing notebook runtime"
+        ],
+        "portability": "Requires browser WASM and CDN for external modules."
+      },
+      {
+        "id": "CS-TYPES",
+        "description": "Project sources to diagnostics and navigation results",
+        "category": "Computing and execution",
+        "owner": "code-playground",
+        "paths": [
+          "apps/lycium-web/src/components/Utilities/codeStudioTypeScriptService.ts",
+          "apps/lycium-web/src/components/Utilities/codeStudioTypecheck.worker.ts"
+        ],
+        "interfaces": [
+          "TypeScript language service"
+        ],
+        "contract": "Project sources to diagnostics and navigation results",
+        "runtime": "Web Worker",
+        "dependencies": [
+          "typescript"
+        ],
+        "origin": "dependency",
+        "state": "implemented locally",
+        "evidence": [
+          "apps/lycium-web/src/components/Utilities/codeStudioTypeScriptService.ts",
+          "apps/lycium-web/src/components/Utilities/codeStudioTypecheck.worker.ts"
+        ],
+        "limitations": [
+          "External packages have limited declarations."
+        ],
+        "consumers": [
+          "code-playground"
+        ],
+        "potentialConsumers": [
+          "Managed execution and stronger project-wide agent permissions",
+          "Python project execution using the existing notebook runtime"
+        ],
+        "portability": "External packages have limited declarations."
+      },
+      {
+        "id": "CS-DEMO",
+        "description": "Project snapshots to lecture demonstration artifact",
+        "category": "Interface and rendering",
+        "owner": "code-playground",
+        "paths": [
+          "apps/lycium-web/src/runtime/codeStudioLectureDemo.ts",
+          "apps/lycium-web/src/components/Utilities/CodePlaygroundUtility.tsx"
+        ],
+        "interfaces": [
+          "buildCodeStudioLectureDemo"
+        ],
+        "contract": "Project snapshots to lecture demonstration artifact",
+        "runtime": "Browser",
+        "dependencies": [],
+        "origin": "integration",
+        "state": "implemented locally",
+        "evidence": [
+          "apps/lycium-web/src/runtime/codeStudioLectureDemo.ts",
+          "apps/lycium-web/src/components/Utilities/CodePlaygroundUtility.tsx"
+        ],
+        "limitations": [
+          "Published artifacts require Slideshow integration."
+        ],
+        "consumers": [
+          "code-playground",
+          "slideshow"
+        ],
+        "potentialConsumers": [
+          "Managed execution and stronger project-wide agent permissions",
+          "Python project execution using the existing notebook runtime"
+        ],
+        "portability": "Published artifacts require Slideshow integration."
+      }
+    ]
+  },
+  {
+    "toolId": "database-studio",
+    "assessedAt": "2026-12-17",
+    "confidence": "low",
+    "realized": {
+      "computing": 4,
+      "applicability": 4,
+      "composition": 4,
+      "effort": 4,
+      "programmability": 3,
+      "portability": 3,
+      "strategy": 4
+    },
+    "potential": {
+      "computing": 5,
+      "applicability": 5,
+      "composition": 4,
+      "effort": 5,
+      "programmability": 4,
+      "portability": 4,
+      "strategy": 5
+    },
+    "rationale": "Local SQL execution and persistent databases offer reusable data infrastructure. Browser storage and engine constraints apply.",
+    "opportunities": [
+      "Expose bounded query handoffs to data-oriented applications"
+    ],
+    "limitations": [
+      "Source review only; independent runtime verification remains pending."
+    ],
+    "capabilities": [
+      {
+        "id": "DB-PG",
+        "description": "Project identifier to database session and backup",
+        "category": "Storage and data",
+        "owner": "database-studio",
+        "paths": [
+          "apps/lycium-web/src/runtime/pgliteDatabaseClient.ts",
+          "apps/lycium-web/src/runtime/pgliteDatabase.worker.ts"
+        ],
+        "interfaces": [
+          "openPGliteDatabaseProject",
+          "exportPGliteDatabaseProject"
+        ],
+        "contract": "Project identifier to database session and backup",
+        "runtime": "Browser worker",
+        "dependencies": [
+          "PGlite"
+        ],
+        "origin": "dependency",
+        "state": "implemented locally",
+        "evidence": [
+          "apps/lycium-web/src/runtime/pgliteDatabaseClient.ts",
+          "apps/lycium-web/src/runtime/pgliteDatabase.worker.ts"
+        ],
+        "limitations": [
+          "PostgreSQL subset supported by PGlite; browser storage quotas apply."
+        ],
+        "consumers": [
+          "database-studio"
+        ],
+        "potentialConsumers": [
+          "Expose bounded query handoffs to data-oriented applications"
+        ],
+        "portability": "PostgreSQL subset supported by PGlite; browser storage quotas apply."
+      },
+      {
+        "id": "DB-SCHEMA",
+        "description": "Validated schema changes to SQL",
+        "category": "Storage and data",
+        "owner": "database-studio",
+        "paths": [
+          "apps/lycium-web/src/components/Utilities/databaseStudioModel.ts"
+        ],
+        "interfaces": [
+          "buildTableAlterDdl"
+        ],
+        "contract": "Validated schema changes to SQL",
+        "runtime": "TypeScript",
+        "dependencies": [],
+        "origin": "internal",
+        "state": "implemented locally",
+        "evidence": [
+          "apps/lycium-web/src/components/Utilities/databaseStudioModel.ts"
+        ],
+        "limitations": [
+          "DDL support depends on modeled column operations."
+        ],
+        "consumers": [
+          "database-studio"
+        ],
+        "potentialConsumers": [
+          "Expose bounded query handoffs to data-oriented applications"
+        ],
+        "portability": "DDL support depends on modeled column operations."
+      }
+    ]
+  },
+  {
+    "toolId": "notebook-studio",
+    "assessedAt": "2026-12-17",
+    "confidence": "low",
+    "realized": {
+      "computing": 4,
+      "applicability": 4,
+      "composition": 4,
+      "effort": 4,
+      "programmability": 3,
+      "portability": 3,
+      "strategy": 4
+    },
+    "potential": {
+      "computing": 5,
+      "applicability": 5,
+      "composition": 5,
+      "effort": 5,
+      "programmability": 4,
+      "portability": 4,
+      "strategy": 5
+    },
+    "rationale": "Notebook kernels provide Python and JavaScript execution with isolated worker messaging. Runtime packages are constrained.",
+    "opportunities": [
+      "Share Python worker integration with Code Studio"
+    ],
+    "limitations": [
+      "Source review only; independent runtime verification remains pending."
+    ],
+    "capabilities": [
+      {
+        "id": "NB-PY",
+        "description": "Cell requests to output and kernel status",
+        "category": "Computing and execution",
+        "owner": "notebook-studio",
+        "paths": [
+          "apps/lycium-web/src/components/Utilities/notebookKernelSandbox.ts"
+        ],
+        "interfaces": [
+          "buildNotebookKernelWorkerSource"
+        ],
+        "contract": "Cell requests to output and kernel status",
+        "runtime": "Browser worker",
+        "dependencies": [
+          "Pyodide"
+        ],
+        "origin": "integration",
+        "state": "implemented locally",
+        "evidence": [
+          "apps/lycium-web/src/components/Utilities/notebookKernelSandbox.ts"
+        ],
+        "limitations": [
+          "Requires runtime download; worker execution is not native process execution."
+        ],
+        "consumers": [
+          "notebook-studio"
+        ],
+        "potentialConsumers": [
+          "Share Python worker integration with Code Studio"
+        ],
+        "portability": "Requires runtime download; worker execution is not native process execution."
+      },
+      {
+        "id": "NB-DOC",
+        "description": "Notebook documents to validated persistent workspace",
+        "category": "Storage and data",
+        "owner": "notebook-studio",
+        "paths": [
+          "apps/lycium-web/src/components/Utilities/notebookModel.ts",
+          "apps/lycium-web/src/components/Utilities/notebookStorage.ts"
+        ],
+        "interfaces": [
+          "notebook model and storage"
+        ],
+        "contract": "Notebook documents to validated persistent workspace",
+        "runtime": "Browser",
+        "dependencies": [],
+        "origin": "internal",
+        "state": "implemented locally",
+        "evidence": [
+          "apps/lycium-web/src/components/Utilities/notebookModel.ts",
+          "apps/lycium-web/src/components/Utilities/notebookStorage.ts"
+        ],
+        "limitations": [
+          "Bounded notebook size and browser storage."
+        ],
+        "consumers": [
+          "notebook-studio"
+        ],
+        "potentialConsumers": [
+          "Share Python worker integration with Code Studio"
+        ],
+        "portability": "Bounded notebook size and browser storage."
+      }
+    ]
+  },
+  {
+    "toolId": "spreadsheet-studio",
+    "assessedAt": "2026-12-17",
+    "confidence": "low",
+    "realized": {
+      "computing": 3,
+      "applicability": 3,
+      "composition": 3,
+      "effort": 3,
+      "programmability": 2,
+      "portability": 3,
+      "strategy": 3
+    },
+    "potential": {
+      "computing": 4,
+      "applicability": 4,
+      "composition": 4,
+      "effort": 4,
+      "programmability": 3,
+      "portability": 4,
+      "strategy": 3
+    },
+    "rationale": "Formula evaluation and interchange are useful data capabilities, currently centered on grid documents.",
+    "opportunities": [
+      "Expose validated transformations for data workflows"
+    ],
+    "limitations": [
+      "Source review only; independent runtime verification remains pending."
+    ],
+    "capabilities": [
+      {
+        "id": "SS-FORMULA",
+        "description": "Cell formulas and sheet references to computed values or errors",
+        "category": "Knowledge and reasoning",
+        "owner": "spreadsheet-studio",
+        "paths": [
+          "apps/lycium-web/src/components/Utilities/spreadsheetStudioModel.ts"
+        ],
+        "interfaces": [
+          "formula evaluation"
+        ],
+        "contract": "Cell formulas and sheet references to computed values or errors",
+        "runtime": "TypeScript",
+        "dependencies": [],
+        "origin": "internal",
+        "state": "implemented locally",
+        "evidence": [
+          "apps/lycium-web/src/components/Utilities/spreadsheetStudioModel.ts"
+        ],
+        "limitations": [
+          "Supports a defined formula subset."
+        ],
+        "consumers": [
+          "spreadsheet-studio"
+        ],
+        "potentialConsumers": [
+          "Expose validated transformations for data workflows"
+        ],
+        "portability": "Supports a defined formula subset."
+      },
+      {
+        "id": "SS-IO",
+        "description": "Grid documents to and from portable formats",
+        "category": "Storage and data",
+        "owner": "spreadsheet-studio",
+        "paths": [
+          "apps/lycium-web/src/components/Utilities/spreadsheetInterchange.ts"
+        ],
+        "interfaces": [
+          "spreadsheet interchange"
+        ],
+        "contract": "Grid documents to and from portable formats",
+        "runtime": "Browser",
+        "dependencies": [],
+        "origin": "internal",
+        "state": "implemented locally",
+        "evidence": [
+          "apps/lycium-web/src/components/Utilities/spreadsheetInterchange.ts"
+        ],
+        "limitations": [
+          "Format fidelity varies."
+        ],
+        "consumers": [
+          "spreadsheet-studio"
+        ],
+        "potentialConsumers": [
+          "Expose validated transformations for data workflows"
+        ],
+        "portability": "Format fidelity varies."
+      }
+    ]
+  },
+  {
+    "toolId": "api-studio",
+    "assessedAt": "2026-12-17",
+    "confidence": "low",
+    "realized": {
+      "computing": 3,
+      "applicability": 3,
+      "composition": 3,
+      "effort": 2,
+      "programmability": 2,
+      "portability": 3,
+      "strategy": 3
+    },
+    "potential": {
+      "computing": 4,
+      "applicability": 4,
+      "composition": 4,
+      "effort": 4,
+      "programmability": 4,
+      "portability": 4,
+      "strategy": 4
+    },
+    "rationale": "Request inspection and cancellation support API workflows within browser network restrictions.",
+    "opportunities": [
+      "Extract a request contract when a second consumer needs it"
+    ],
+    "limitations": [
+      "Source review only; independent runtime verification remains pending."
+    ],
+    "capabilities": [
+      {
+        "id": "API-HTTP",
+        "description": "Request configuration to HTTP response and status",
+        "category": "Communication",
+        "owner": "api-studio",
+        "paths": [
+          "apps/lycium-web/src/components/Utilities/ApiStudioUtility.tsx"
+        ],
+        "interfaces": [
+          "request editor"
+        ],
+        "contract": "Request configuration to HTTP response and status",
+        "runtime": "Browser",
+        "dependencies": [
+          "Fetch API"
+        ],
+        "origin": "internal",
+        "state": "implemented locally",
+        "evidence": [
+          "apps/lycium-web/src/components/Utilities/ApiStudioUtility.tsx"
+        ],
+        "limitations": [
+          "CORS and browser restrictions apply; requests may have external effects."
+        ],
+        "consumers": [
+          "api-studio"
+        ],
+        "potentialConsumers": [
+          "Extract a request contract when a second consumer needs it"
+        ],
+        "portability": "CORS and browser restrictions apply; requests may have external effects."
+      }
+    ]
+  },
+  {
+    "toolId": "vector-studio",
+    "assessedAt": "2026-12-17",
+    "confidence": "low",
+    "realized": {
+      "computing": 3,
+      "applicability": 4,
+      "composition": 3,
+      "effort": 4,
+      "programmability": 2,
+      "portability": 3,
+      "strategy": 3
+    },
+    "potential": {
+      "computing": 4,
+      "applicability": 4,
+      "composition": 4,
+      "effort": 4,
+      "programmability": 3,
+      "portability": 4,
+      "strategy": 4
+    },
+    "rationale": "Vector documents and canvas operations are useful to multiple design tools, with Fabric supplying rendering.",
+    "opportunities": [
+      "Improve portable scene interchange"
+    ],
+    "limitations": [
+      "Source review only; independent runtime verification remains pending."
+    ],
+    "capabilities": [
+      {
+        "id": "VEC-DOC",
+        "description": "Vector document to validated document",
+        "category": "Interface and rendering",
+        "owner": "vector-studio",
+        "paths": [
+          "apps/lycium-web/src/components/Utilities/vectorStudioModel.ts",
+          "apps/lycium-web/src/components/Utilities/vectorStudioStorage.ts"
+        ],
+        "interfaces": [
+          "createVectorDocument",
+          "parseVectorDocument"
+        ],
+        "contract": "Vector document to validated document",
+        "runtime": "Browser",
+        "dependencies": [],
+        "origin": "internal",
+        "state": "implemented locally",
+        "evidence": [
+          "apps/lycium-web/src/components/Utilities/vectorStudioModel.ts",
+          "apps/lycium-web/src/components/Utilities/vectorStudioStorage.ts"
+        ],
+        "limitations": [
+          "Document schema and canvas integration constrain portability."
+        ],
+        "consumers": [
+          "vector-studio",
+          "ui-designer"
+        ],
+        "potentialConsumers": [
+          "Improve portable scene interchange"
+        ],
+        "portability": "Document schema and canvas integration constrain portability."
+      }
+    ]
+  }
+]

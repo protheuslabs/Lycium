@@ -8,6 +8,7 @@ import { TOOL_REGISTRY, type ToolClassification } from "./toolRegistry";
 import { TOOL_CATEGORIES, resolveToolCategory, resolveToolTags, type ToolCategoryId } from "./toolCategories";
 import { APPLICATION_RELEASE_METADATA, applicationStatus, filterApplications, getPublicationRecommendation, isApplicationFeatureable, isReleaseVisible, type ApplicationCatalogSurface } from "../../releaseVisibility";
 import ToolPreview from "./ToolPreview";
+import PrimitiveValueReview from "./PrimitiveValueReview";
 
 type CategoryFilter = "all" | ToolCategoryId;
 type ListingFilter = "all" | ToolClassification;
@@ -93,6 +94,7 @@ export default function ToolsPage() {
           <a href="https://github.com/protheuslabs/Lycium/issues" target="_blank" rel="noopener noreferrer">Give feedback</a></>}
           {catalogView === "experimental" && <p>Early-access applications may have limitations.</p>}
         </div>
+        {catalogView === "development" && <PrimitiveValueReview />}
         {catalogView === "development" && <details className="tools-publication-review">
           <summary>Publication review recommendations ({TOOL_REGISTRY.length})</summary>
           <p>Recommendations are evidence prompts for human review. They never change publication status automatically.</p>

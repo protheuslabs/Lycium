@@ -92,21 +92,29 @@ test("licensed original PDF mode is local, selectable, paginated, and zoomable",
 test("embedded structured reading flows through only its assigned section range", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "chromium", "Run the structured excerpt workflow once in Chromium.");
   test.setTimeout(60_000);
-  await page.goto("/Lycium/");
-  await page.evaluate(() => {
-    document.body.innerHTML = '<iframe id="reader-host" title="Test reader host" src="/Lycium/embed/library-reader?build=development" style="display:block;width:100%;height:560px;border:0"></iframe>';
-  });
-  await expect(page.locator("#reader-host")).toBeVisible();
-  await expect(page.frameLocator("#reader-host").locator(".lycium-embed-page")).toBeVisible();
+  // A static same-origin host avoids React hydration replacing the test iframe.
+  await page.route("**/Lycium/reader-test-host", route => route.fulfill({
+    contentType: "text/html", body: "<!doctype html><html><body></body></html>",
+  }));
+  await page.goto("/Lycium/reader-test-host");
   await page.evaluate(() => new Promise<void>(resolve => {
+    const frame = document.createElement("iframe");
+    frame.id = "reader-host";
+    frame.title = "Test reader host";
+    frame.style.cssText = "display:block;width:100%;height:560px;border:0";
     const onMessage = (event: MessageEvent) => {
-      if (event.data?.type === "ready" && event.data?.applicationId === "library-reader") {
+      if (event.source === frame.contentWindow && event.origin === window.location.origin &&
+          event.data?.type === "ready" && event.data?.applicationId === "library-reader") {
         window.removeEventListener("message", onMessage);
         resolve();
       }
     };
     window.addEventListener("message", onMessage);
+    frame.src = "/Lycium/embed/library-reader?build=development";
+    document.body.append(frame);
   }));
+  await expect(page.locator("#reader-host")).toBeVisible();
+  await expect(page.frameLocator("#reader-host").locator(".lycium-embed-page")).toBeVisible();
   const reference = await page.evaluate(async () => {
     const manifest = await (await fetch("/Lycium/library-data/manifest.json")).json();
     const publication = manifest.publications.find((item: { id: string }) => item.id === "louis-general-chemistry-science-majors");
