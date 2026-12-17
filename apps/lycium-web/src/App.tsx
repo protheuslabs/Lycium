@@ -393,7 +393,7 @@ function App({ initialPath }: AppProps = {}) {
       {viewRoute.kind === "tools" ? (
         <ToolsPage />
       ) : viewRoute.kind === "library" ? (
-        currentPath.split("?", 1)[0].replace(/\/$/, "").endsWith("/library") && !currentPath.includes("view=catalog") ? (
+        currentPath.split("?", 1)[0].replace(/\/$/, "").endsWith("/library") && !/[?&](?:view=catalog(?:&|$)|book=)/.test(currentPath) ? (
           <LibraryDiscoverHome />
         ) : (
           <LibraryWorkspace />

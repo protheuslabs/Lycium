@@ -7,7 +7,7 @@ async function openReview(page: Page) {
   await page.clock.setFixedTime(time);
   await page.goto(path);
   await page.getByRole("button", { name: "Try a chemistry sample" }).click();
-  await page.getByRole("button", { name: "Daily review", exact: true }).click();
+  await page.getByRole("navigation", { name: "Study mode" }).getByRole("button", { name: "Review", exact: true }).click();
 }
 async function reveal(page: Page) { await page.getByRole("button", { name: "Reveal answer", exact: true }).click(); }
 async function stored(page: Page) {
@@ -41,7 +41,7 @@ test("reviews with all four ratings, persists due dates, and keeps casual study 
   await reveal(page); await page.getByRole("button", { name: /^Know it/ }).click();
   const casual = await stored(page);
   expect(casual.schedules).toEqual(state.schedules);
-  await page.getByRole("button", { name: "Daily review", exact: true }).click();
+  await page.getByRole("navigation", { name: "Study mode" }).getByRole("button", { name: "Review", exact: true }).click();
   await expect(review.locator(".fc-review-counts")).toContainText("0Due now");
   await page.clock.setFixedTime(new Date("2026-11-23T12:01:00.000Z"));
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
@@ -63,7 +63,7 @@ test("defaults to twenty new cards and supports a due-only round", async ({ page
     localStorage.setItem("lycium-flashcards-v1", JSON.stringify({ version: 1, decks: [deck], history: {} }));
   });
   await page.goto(path);
-  await page.getByRole("button", { name: "Daily review", exact: true }).click();
+  await page.getByRole("navigation", { name: "Study mode" }).getByRole("button", { name: "Review", exact: true }).click();
   await expect(page.getByLabel("New cards per review round")).toHaveValue("20");
   await page.getByLabel("New cards per review round").selectOption("0");
   await expect(page.getByRole("button", { name: "Start review", exact: true })).toBeDisabled();
@@ -83,16 +83,17 @@ test("backs up and restores schedules, stars, and history without silent replace
   await reveal(page); await page.getByRole("button", { name: /^Good/ }).click();
   await expect(page.locator(".fc-study-toolbar")).toContainText("1 reviewed");
   const before = await stored(page);
-  await page.getByText("File", { exact: true }).click();
+  await page.getByLabel("Download", { exact: true }).click();
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Back up library", exact: true }).click();
   const file = await download, backupPath = await file.path();
   expect(backupPath).toBeTruthy();
   const buffer = await readFile(backupPath!);
+  await page.getByLabel("Download", { exact: true }).click();
   await page.getByLabel("Restore library backup", { exact: true }).setInputFiles({ name: "invalid.json", mimeType: "application/json", buffer: Buffer.from('{"wrong":true}') });
   await expect(page.getByRole("status").filter({ hasText: "Choose a Lycium library backup" })).toBeVisible();
   expect((await stored(page)).schedules).toEqual(before.schedules);
-  await page.getByRole("button", { name: "Edit cards" }).click();
+  await page.getByRole("button", { name: "Edit deck" }).click();
   await page.getByLabel("Deck actions", { exact: true }).click();
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Delete deck", exact: true }).click();

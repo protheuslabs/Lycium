@@ -27,8 +27,8 @@ test("licensed original PDF mode is local, selectable, paginated, and zoomable",
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(index) });
   });
   await page.route("**/library-data/test-fixtures/library-reader-fixture.pdf", route => route.fulfill({ status: 200, contentType: "application/pdf", body: fixture }));
-  await page.goto("/Lycium/library/");
-  await page.getByRole("button", { name: /Open details for General Chemistry/ }).first().click();
+  await page.goto("/Lycium/library/?view=catalog");
+  await page.getByRole("button", { name: "Book info for General Chemistry" }).click();
   await page.getByRole("dialog", { name: "About General Chemistry" }).getByRole("button", { name: "Read in Lycium" }).click();
   await page.getByRole("button", { name: "Original PDF", exact: true }).click();
   await expect(page.getByRole("region", { name: "Original PDF: General Chemistry" })).toBeVisible();
@@ -136,8 +136,10 @@ test("embedded structured reading flows through only its assigned section range"
   await expect.poll(() => reader.locator(".library-toc-item.is-active").textContent()).toMatch(/^3\.4 /);
   const readingPane = reader.locator(".library-assigned-excerpt");
   await expect.poll(() => readingPane.evaluate(node => node.scrollHeight > node.clientHeight)).toBe(true);
-  await readingPane.hover();
-  await page.mouse.wheel(0, 20_000);
+  for (const section of await reader.locator(".library-assigned-section").all()) {
+    await expect(section.locator(".library-content-block").first()).toBeAttached();
+  }
+  await readingPane.evaluate(pane => { pane.scrollTop = pane.scrollHeight; });
   await expect.poll(() => reader.locator(".library-toc-item.is-active").textContent()).toMatch(/^3\.5 /);
   await expect(reader.locator(".library-assigned-section")).toHaveCount(2);
 });
@@ -153,8 +155,9 @@ test("Library reads and searches the Lycium-hosted textbook without its publishe
   await page.goto("/Lycium/");
   await page.getByRole("link", { name: "Library", exact: true }).click();
   await expect(page).toHaveURL(/\/Lycium\/library\/?$/);
-  await expect(page.getByRole("heading", { name: "Library", exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Open General Chemistry" })).toBeVisible();
+  await page.getByRole("complementary", { name: "Library navigation" }).getByRole("link", { name: "All publications" }).click();
+  await expect(page.getByRole("heading", { name: "All publications", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Read in Lycium: General Chemistry/ })).toBeVisible();
 
   await page.getByRole("searchbox", { name: "Search books, topics, authors, and subjects" }).fill("iodine mass number");
   await expect(page.getByRole("heading", { name: /Results for/ })).toBeVisible();
@@ -174,7 +177,7 @@ test("Library reads and searches the Lycium-hosted textbook without its publishe
   await expect(page.getByRole("link", { name: /View original PDF stored by Lycium/ })).toHaveCount(0);
   await expect(page.locator(".library-reading-pane").getByText(/Figure 2\.13/).first()).toBeVisible();
   await expect(page.getByRole("link", { name: "Original source record" })).toHaveAttribute("href", "https://louis.pressbooks.pub/chemistry1/");
-  await page.getByRole("button", { name: "Bookmark this section" }).click();
+  await page.getByRole("button", { name: "Bookmark this location" }).click();
   await expect(page.getByRole("button", { name: "Remove bookmark" })).toHaveAttribute("aria-pressed", "true");
   await page.goto(`/Lycium/library/?book=louis-general-chemistry-science-majors&section=${encodeURIComponent(atomicSectionId!)}`);
   await expect(page.getByRole("heading", { name: "2.3 Atomic Structure and Symbolism" })).toBeVisible();
@@ -202,8 +205,8 @@ test("Library reads and searches the Lycium-hosted textbook without its publishe
   expect(libraryRequests.some(path => /\/assets\/louis-[a-f0-9]{64}-r4-figure-/.test(path))).toBe(true);
 
   await page.evaluate(() => localStorage.clear());
-  await page.goto("/Lycium/library/");
-  await expect(page.getByRole("heading", { name: "Library", exact: true })).toBeVisible();
+  await page.goto("/Lycium/library/?view=catalog");
+  await expect(page.getByRole("heading", { name: "All publications", exact: true })).toBeVisible();
   await page.getByRole("searchbox", { name: "Search books, topics, authors, and subjects" }).fill("Creative Commons Attribution");
   await expect(page.getByRole("heading", { name: /Results for/ })).toBeVisible();
   await page.getByRole("button", { name: /Copyright.*MacEwan Open Textbook Authoring Guide Copyright/ }).first().click();
@@ -216,8 +219,8 @@ test("Library reads and searches the Lycium-hosted textbook without its publishe
 
 test("Library shows locally saved reading progress and resumes the saved section", async ({ page }) => {
   await page.addInitScript(() => { if (!localStorage.getItem("lycium-theme-mode")) localStorage.setItem("lycium-theme-mode", "dark"); });
-  await page.goto("/Lycium/library/");
-  await expect(page.getByRole("heading", { name: "Library", exact: true })).toBeVisible();
+  await page.goto("/Lycium/library/?view=catalog");
+  await expect(page.getByRole("heading", { name: "All publications", exact: true })).toBeVisible();
   const saved = await page.evaluate(async () => {
     const manifest = await (await fetch("/Lycium/library-data/manifest.json")).json();
     const publication = manifest.publications.find((item: { id: string }) => item.id === "louis-general-chemistry-science-majors");
@@ -249,7 +252,7 @@ test("Library shows locally saved reading progress and resumes the saved section
 
 test("historical section URLs resolve to and retain their original edition", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "chromium", "Run the historical edition deep-link check once.");
-  await page.goto("/Lycium/library/");
+  await page.goto("/Lycium/library/?view=catalog");
   const historic = await page.evaluate(async () => {
     const manifest = await (await fetch("/Lycium/library-data/manifest.json")).json();
     const publication = manifest.publications.find((item: { id: string }) => item.id === "louis-general-chemistry-science-majors");
@@ -268,8 +271,8 @@ test("historical section URLs resolve to and retain their original edition", asy
 
 test("Library catalog keeps portrait covers and readable cards on mobile", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "mobile-chrome", "Mobile catalog layout is verified in the mobile Chromium project.");
-  await page.goto("/Lycium/library/");
-  await expect(page.getByRole("heading", { name: "Library", exact: true })).toBeVisible();
+  await page.goto("/Lycium/library/?view=catalog");
+  await expect(page.getByRole("heading", { name: "All publications", exact: true })).toBeVisible();
   const cards = page.locator(".library-book-card");
   await expect(cards.first()).toBeVisible();
   const layout = await page.evaluate(() => {
@@ -288,14 +291,13 @@ test("Library catalog keeps portrait covers and readable cards on mobile", async
   expect(layout.coverRatio).toBeCloseTo(2 / 3, 1);
   const firstCard = cards.first();
   await expect(firstCard.locator(".library-book-info > *")).toHaveCount(2);
-  const orbitGeometry = await firstCard.locator(".library-cover-rings i").evaluateAll(nodes => nodes.map(node => {
-    const bounds = node.getBoundingClientRect();
-    return { ratio: bounds.width / bounds.height, transform: getComputedStyle(node).transform };
-  }));
-  expect(orbitGeometry).toHaveLength(3);
-  expect(orbitGeometry[0]!.ratio).toBeGreaterThan(1.8);
-  expect(orbitGeometry[1]!.transform).not.toBe("none");
-  expect(orbitGeometry[2]!.transform).not.toBe(orbitGeometry[1]!.transform);
-  await cards.getByRole("button", { name: "Open General Chemistry" }).click();
-  await expect(page.getByRole("button", { name: "Library" })).toBeVisible();
+  const cover = firstCard.locator(".library-book-cover");
+  await expect(cover).toBeVisible();
+  await expect.poll(() => cover.evaluate(node => {
+    const image = node.querySelector("img");
+    return image ? image.complete && image.naturalWidth > 0 : Boolean(node.querySelector(".library-cover-title")) && getComputedStyle(node, "::before").width === "10px";
+  })).toBe(true);
+  await expect(firstCard.locator(".library-book-info strong")).toHaveText("General Chemistry");
+  await firstCard.getByRole("button", { name: /Read in Lycium: General Chemistry/ }).click();
+  await expect(page.getByRole("button", { name: "Library", exact: true })).toBeVisible();
 });
