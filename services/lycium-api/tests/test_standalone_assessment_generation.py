@@ -162,3 +162,19 @@ def test_quality_evaluation_rejects_unjustified_mixed_tasks_in_new_course_sectio
     course["modules"][0]["sections"][0]["metadata"] = {"assessmentComposition": {"mode": "integrated", "rationale": "Learners read and respond to one integrated evidence case."}}
     report = _eval_assessment(course)
     assert not any("heterogeneous Assessment tasks" in finding["message"] for finding in report["findings"])
+
+
+def test_generated_task_requires_versioned_numeric_snapshot():
+    document = {
+        "format": "lycium-assessment", "version": 1, "id": "test-generated", "revision": 1,
+        "title": "Generated practice", "description": "", "grading": "graded", "passingScore": 70,
+        "completionPolicy": "all_tasks",
+        "tasks": [{"id": "generated-1", "type": "generated", "title": "Linear equation",
+                   "instructions": "Enter a number.", "question": {
+                       "type": "numeric-entry", "answer": 3,
+                       "procedural": {"familyId": "sat-solve-linear-equation", "familyRevision": 1, "seed": 42}
+                   }}],
+    }
+    assert _validate_generated_assessment_document(document) is None
+    document["tasks"][0]["question"]["procedural"]["seed"] = -1
+    assert "snapshot" in (_validate_generated_assessment_document(document) or "")

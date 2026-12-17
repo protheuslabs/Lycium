@@ -279,7 +279,7 @@ def _artifact_only_section_error(section: dict[str, Any], *, expected_type: str,
             error = _validate_generated_assessment_document(snapshot)
             if error:
                 return error
-            if section.get("sectionType") == "assessment" and (snapshot.get("grading") != "graded" or not any(isinstance(task, dict) and task.get("type") in {"quiz", "atom"} for task in snapshot.get("tasks", []))):
+            if section.get("sectionType") == "assessment" and (snapshot.get("grading") != "graded" or not any(isinstance(task, dict) and task.get("type") in {"quiz", "generated", "atom"} for task in snapshot.get("tasks", []))):
                 return "Assessment experiences require an evaluative artifact with implemented scoring; use Assignment for practice or ungraded work."
         elif not isinstance(block.get("assessmentRef"), str) or not block.get("assessmentRef") or type(block.get("assessmentVersion")) is not int or block["assessmentVersion"] < 1:
             return "Assessment artifact requires a document snapshot or a versioned artifact reference."

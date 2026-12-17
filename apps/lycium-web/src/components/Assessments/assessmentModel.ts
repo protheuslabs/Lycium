@@ -1,3 +1,5 @@
+import { generateProceduralQuestion } from "./proceduralPractice";
+import type { ExamQuestion } from "./examPrepBank";
 import type { QuizPayload } from "../Quiz/quizTypes";
 import { normalizePayload } from "../Quiz/quizNormalization";
 import { gradeAtomicDocument, type AtomicRequirements } from "../Atom/atomicValidation";
@@ -8,6 +10,7 @@ export type AssessmentReaderReference = NonNullable<EmbedConfig["libraryReferenc
 export type AssessmentVideoReference = NonNullable<EmbedConfig["videoReference"]>;
 
 export type AssessmentTask =
+  | { id: string; type: "generated"; title: string; instructions: string; question: ExamQuestion }
   | { id: string; type: "quiz"; title: string; instructions: string; data: QuizPayload }
   | { id: string; type: "atom"; title: string; instructions: string; initialDocument: AtomicDocument; requirements: AtomicRequirements }
   | { id: string; type: "response"; title: string; instructions: string; prompt: string; required: boolean }
@@ -46,13 +49,25 @@ export function parseAssessmentDocument(value: unknown): AssessmentDocument {
   const tasks = raw.tasks.map((taskValue, index): AssessmentTask => {
     if (!taskValue || typeof taskValue !== "object" || Array.isArray(taskValue)) throw new Error(`Task ${index + 1} is invalid.`);
     const task = taskValue as Record<string, unknown>;
-    const allowedTaskKeys = task.type === "quiz" ? ["id", "type", "title", "instructions", "data"]
+    const allowedTaskKeys = task.type === "generated" ? ["id", "type", "title", "instructions", "question"] : task.type === "quiz" ? ["id", "type", "title", "instructions", "data"]
       : task.type === "atom" ? ["id", "type", "title", "instructions", "initialDocument", "requirements"]
       : task.type === "response" ? ["id", "type", "title", "instructions", "prompt", "required"]
       : task.type === "reader" || task.type === "video" ? ["id", "type", "title", "instructions", "reference", "required"] : [];
     if (!allowedTaskKeys.length || Object.keys(task).some(key => !allowedTaskKeys.includes(key))) throw new Error(`Task ${index + 1} contains unsupported properties.`);
     if (typeof task.id !== "string" || !task.id.trim() || ids.has(task.id) || typeof task.title !== "string" || !task.title.trim() || typeof task.instructions !== "string" || !task.instructions.trim()) throw new Error(`Task ${index + 1} needs a unique ID, title, and instructions.`);
     ids.add(task.id);
+    if (task.type === "generated") {
+      const question = task.question as ExamQuestion | undefined;
+      const snapshot = question?.procedural;
+      if (!snapshot || typeof snapshot.familyId !== "string" || !Number.isInteger(snapshot.familyRevision) ||
+          !Number.isInteger(snapshot.seed)) throw new Error(`Generated task ${index + 1} needs a valid family revision and seed.`);
+      const canonical = generateProceduralQuestion(snapshot.familyId, snapshot.seed, snapshot.familyRevision);
+      const stable = (value: unknown): string => JSON.stringify(value, (_key, item: unknown) =>
+        item && typeof item === "object" && !Array.isArray(item)
+          ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => a.localeCompare(b))) : item);
+      if (stable(question) !== stable(canonical)) throw new Error(`Generated task ${index + 1} does not match its published revision.`);
+      return { id: task.id, type: "generated", title: task.title, instructions: task.instructions, question: canonical };
+    }
     if (task.type === "quiz") {
       if (!task.data || typeof task.data !== "object") throw new Error(`Quiz task ${index + 1} has no question data.`);
       const data = task.data as QuizPayload, questions = normalizePayload(data);

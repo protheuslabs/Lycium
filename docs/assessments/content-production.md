@@ -105,3 +105,13 @@ evidence and advancing revisions, writes a new immutable release and updates
 the learner index. Add independent formula checks for every new family,
 run the tests, and refresh the public manifests with the assessment bank
 publication workflow. Never edit a previously released family in place.
+
+## Authoring generated tasks
+
+The standalone assessment editor can add a published generated mathematics
+question, select its family, inspect its solution and preview another seed.
+The saved assessment stores the exact rendered question and its family revision,
+seed and parameters. Import validates the snapshot against the immutable
+published family revision. Learners enter numeric answers and receive
+deterministic feedback after checking. This editor currently pins one instance
+per task; it does not generate a new instance for each course attempt.
