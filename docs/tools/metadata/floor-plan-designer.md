@@ -72,3 +72,8 @@ Deterministic tests cover unit conversion, room area, snap placement, containmen
 - [RoomSketcher Browser Plan Guide](https://help.roomsketcher.com/hc/en-us/articles/40244952177437-How-Do-I-Draw-My-Floor-Plan-in-the-Browser) — browser workflow reference.
 - [Sweet Home 3D license](https://www.sweethome3d.com/license/) — GPL reuse boundary; no code or assets copied.
 - [Fabric.js pinned source](https://github.com/fabricjs/fabric.js/tree/ce64f450bad811750cb5a75aa749fc1502c644be/src) — existing MIT canvas dependency reviewed as an alternative.
+
+
+## 2026-12-17 portfolio consolidation
+
+Added orthogonal wall segments, enclosed-region detection and area calculation. Segment entry uses coordinates in meters.

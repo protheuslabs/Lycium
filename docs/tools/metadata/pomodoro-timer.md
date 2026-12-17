@@ -67,3 +67,8 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 
 - Flocus's product pages describe custom focus modes and a visual focus environment. Its anonymous focus route was inspected, with onboarding limiting full workspace access. Lycium's change therefore implements the concrete fullscreen layout candidate, not an assumed feature-parity claim.
 - Remaining acceptance: verify multiple simultaneous timer instances and fullscreen use from Quick Tools. The focused regression suite verifies Quick Tools discovery/usability separately; fullscreen behavior is verified on standalone route. This batch does not advance the tool's competitive maturity rating.
+
+
+## 2026-12-17 portfolio consolidation
+
+Existing timer supports configurable intervals, sounds and session history. Open-ended sessions remain to be checked.

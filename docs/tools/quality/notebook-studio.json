@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0.0",
+  "toolId": "notebook-studio",
+  "tier": "studio",
+  "referenceDoc": "docs/tools/metadata/notebook-studio.md",
+  "status": "unevaluated",
+  "current": null,
+  "findings": [
+    {
+      "id": "portfolio-2026-12-17",
+      "title": "Added Python variable inspection and sortable/filterable dataframe previews using the existing kernel. JavaScript variable inspection remains unsupported.",
+      "severity": "medium",
+      "effort": "m",
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "interoperability"
+      ],
+      "status": "open",
+      "evidence": [
+        "docs/tools/metadata/notebook-studio.md#2026-12-17-portfolio-consolidation"
+      ],
+      "createdAt": "2026-12-17",
+      "updatedAt": "2026-12-17"
+    }
+  ],
+  "history": []
+}

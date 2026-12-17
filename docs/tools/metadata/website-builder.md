@@ -57,3 +57,8 @@ The editor uses a custom recursive `SiteNode` model with IndexedDB project persi
 - **Change:** package all page outputs plus the editable project in one ZIP and add standalone versioned project JSON import/export with structural and path validation; page navigation also resolves correctly from nested export directories.
 - **Verification:** desktop Chromium and Pixel 7 browser coverage verifies template switching, site-name/token edits, four-page ZIP contents (including duplicate page names with unique export paths), project JSON roundtrip, IndexedDB persistence/reload, legacy migration, and horizontal overflow. The batch checklist records test results and the cold-compile timeout followed by passing warmed runs.
 - **Remaining limitations:** custom responsive overrides and canvas/export parity, nested drag-and-drop behavior, authored image asset packaging, and multiple independent projects in the UI remain incomplete. No claim of Webflow/Figma parity is made.
+
+
+## 2026-12-17 portfolio consolidation
+
+Added mobile style overrides shared by canvas and exported CSS. Full nested drag/reparent parity remains unverified.

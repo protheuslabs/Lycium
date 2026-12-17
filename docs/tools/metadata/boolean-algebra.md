@@ -37,3 +37,8 @@ Inspect responsive truth table layout at 375px width and light/dark themes.
 Added truth-table CSV export, switch reset and a keyboard-accessible scroll region.
 
 TypeScript and targeted tests checked. Picker grouping and checklist filtering were verified in the local browser; other browser interactions remain pending.
+
+
+## 2026-12-17 portfolio consolidation
+
+Added Gray-code Karnaugh maps, selectable minterms and connected expression diagrams. Existing minimization remains in use.

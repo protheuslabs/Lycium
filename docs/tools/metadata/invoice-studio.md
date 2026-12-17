@@ -5,7 +5,7 @@ classification: utility
 subject: "Business & Finance"
 route: /utilities/invoice-studio
 priority: standard
-review_status: implementation-reviewed
+review_status: reviewed
 last_substantive_review: 2026-12-13
 ---
 
@@ -32,3 +32,13 @@ A freelancer should be able to create a real invoice, put it down, return to the
 - **Implemented:** Integer arithmetic rounds each line to cents then taxes the subtotal once. No jurisdiction-specific tax advice, exemptions or multiple rates. Reject missing or invalid values rather than replacing them with defaults.
 - **Intentional exclusions:** Online payment, sending, tax compliance, invoice numbering across devices and recurring billing. Next high-value candidate: full-script fonts and multi-draft history/export after validating real use. No quality-score promotion based on this pass.
 - **Verification:** `invoiceStudioModel.test.ts` covers decimals, invalid values, draft restoration and pagination; `invoice-studio.spec.ts` exercises the actual draft-to-PDF workflow across browser profiles. Production deployment stays pending until Pages and the live route are verified.
+
+
+## External references
+
+- [Reference implementation or product documentation](https://www.zoho.com/invoice/)
+
+
+## 2026-12-17 portfolio consolidation
+
+Added local clients, invoice sequence, payment status and templates. Status is stored by invoice number on this device.

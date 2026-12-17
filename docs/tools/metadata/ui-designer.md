@@ -48,3 +48,8 @@ The first UI-specific release provides desktop (1280×800), tablet (768×1024), 
 - [Fabric.js 7.4.0 source](https://github.com/fabricjs/fabric.js/tree/ce64f450bad811750cb5a75aa749fc1502c644be/src) — MIT canvas implementation shared with Vector Studio.
 - [Penpot user guide](https://help.penpot.app/user-guide/) — open-source product documentation reference; live product interaction was not independently reviewed in this pass.
 - [Figma Design](https://www.figma.com/design/) — product reference, not a parity claim.
+
+
+## 2026-12-17 portfolio consolidation
+
+Added reusable master/instance groups with explicit synchronization and horizontal/vertical arrangement. Nested frames remain limited to grouped objects.

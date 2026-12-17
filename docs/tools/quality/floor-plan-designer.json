@@ -11,9 +11,16 @@
       "title": "Replace generic draggable rectangles with measured rooms, openings, furniture, and saved plans",
       "severity": "high",
       "effort": "l",
-      "affectedDimensions": ["functionality", "reliability", "interoperability"],
+      "affectedDimensions": [
+        "functionality",
+        "reliability",
+        "interoperability"
+      ],
       "status": "resolved",
-      "evidence": ["apps/lycium-web/src/components/Utilities/floorPlanModel.ts", "apps/lycium-web/e2e/floor-plan-designer.spec.ts"],
+      "evidence": [
+        "apps/lycium-web/src/components/Utilities/floorPlanModel.ts",
+        "apps/lycium-web/e2e/floor-plan-designer.spec.ts"
+      ],
       "createdAt": "2026-12-14",
       "updatedAt": "2026-12-14",
       "resolvedInCommit": null
@@ -23,9 +30,14 @@
       "title": "Add editable connected walls, openings along walls, and multi-room area topology",
       "severity": "high",
       "effort": "l",
-      "affectedDimensions": ["functionality", "usability"],
+      "affectedDimensions": [
+        "functionality",
+        "usability"
+      ],
       "status": "open",
-      "evidence": ["docs/tools/metadata/floor-plan-designer.md#capability-audit"],
+      "evidence": [
+        "docs/tools/metadata/floor-plan-designer.md#capability-audit"
+      ],
       "createdAt": "2026-12-14",
       "updatedAt": "2026-12-14",
       "resolvedInCommit": null
@@ -35,12 +47,35 @@
       "title": "Add canvas pan/zoom and validate standalone SVG and print output across browsers",
       "severity": "medium",
       "effort": "m",
-      "affectedDimensions": ["usability", "interoperability"],
+      "affectedDimensions": [
+        "usability",
+        "interoperability"
+      ],
       "status": "open",
-      "evidence": ["docs/tools/metadata/floor-plan-designer.md#remaining-limitations"],
+      "evidence": [
+        "docs/tools/metadata/floor-plan-designer.md#remaining-limitations"
+      ],
       "createdAt": "2026-12-14",
       "updatedAt": "2026-12-14",
       "resolvedInCommit": null
+    },
+    {
+      "id": "portfolio-2026-12-17",
+      "title": "Added orthogonal wall segments, enclosed-region detection and area calculation. Segment entry uses coordinates in meters.",
+      "severity": "medium",
+      "effort": "m",
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "interoperability"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/floor-plan-designer.md#2026-12-17-portfolio-consolidation"
+      ],
+      "createdAt": "2026-12-17",
+      "updatedAt": "2026-12-17",
+      "resolvedInCommit": "480be28f"
     }
   ],
   "history": []

@@ -11,9 +11,16 @@
       "title": "Replace the static single-revenue calculator with saved multi-input monthly scenarios",
       "severity": "high",
       "effort": "l",
-      "affectedDimensions": ["functionality", "reliability", "interoperability"],
+      "affectedDimensions": [
+        "functionality",
+        "reliability",
+        "interoperability"
+      ],
       "status": "resolved",
-      "evidence": ["apps/lycium-web/src/components/Utilities/financialModelingModel.ts", "apps/lycium-web/e2e/financial-modeling.spec.ts"],
+      "evidence": [
+        "apps/lycium-web/src/components/Utilities/financialModelingModel.ts",
+        "apps/lycium-web/e2e/financial-modeling.spec.ts"
+      ],
       "createdAt": "2026-12-14",
       "updatedAt": "2026-12-14",
       "resolvedInCommit": null
@@ -23,9 +30,14 @@
       "title": "Add linked profit-and-loss, balance-sheet, debt, tax, and receivables schedules only after validation requirements are established",
       "severity": "high",
       "effort": "l",
-      "affectedDimensions": ["functionality", "reliability"],
+      "affectedDimensions": [
+        "functionality",
+        "reliability"
+      ],
       "status": "open",
-      "evidence": ["docs/tools/metadata/financial-modeling.md#capability-audit"],
+      "evidence": [
+        "docs/tools/metadata/financial-modeling.md#capability-audit"
+      ],
       "createdAt": "2026-12-14",
       "updatedAt": "2026-12-14",
       "resolvedInCommit": null
@@ -35,12 +47,35 @@
       "title": "Obtain independent review of forecasting assumptions, terminology, and interpretation",
       "severity": "medium",
       "effort": "m",
-      "affectedDimensions": ["reliability", "usability"],
+      "affectedDimensions": [
+        "reliability",
+        "usability"
+      ],
       "status": "open",
-      "evidence": ["docs/tools/metadata/financial-modeling.md#verification"],
+      "evidence": [
+        "docs/tools/metadata/financial-modeling.md#verification"
+      ],
       "createdAt": "2026-12-14",
       "updatedAt": "2026-12-14",
       "resolvedInCommit": null
+    },
+    {
+      "id": "portfolio-2026-12-17",
+      "title": "Added fixed-rate loan amortization and funding/debt service in cash projections.",
+      "severity": "medium",
+      "effort": "m",
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "interoperability"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/financial-modeling.md#2026-12-17-portfolio-consolidation"
+      ],
+      "createdAt": "2026-12-17",
+      "updatedAt": "2026-12-17",
+      "resolvedInCommit": "480be28f"
     }
   ],
   "history": []

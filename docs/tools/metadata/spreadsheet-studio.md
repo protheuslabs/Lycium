@@ -69,3 +69,10 @@ The present scope needs only a small, non-executable expression grammar over Lyc
 - [HyperFormula licensing](https://handsontable.com/docs/hyperformula/guide/licensing.html) — formula-engine licensing decision.
 - [`hot-formula-parser`](https://github.com/handsontable/formula-parser) — archived MIT parser evaluated and rejected for new production integration.
 - [`@formulajs/formulajs`](https://github.com/formulajs/formulajs) — maintained MIT function library evaluated; not a workbook evaluator.
+
+
+## 2026-12-17 portfolio consolidation
+
+Added CSV and XLSX interchange with SheetJS CE 0.20.3, including supported formulas. Formatting and unsupported formulas are not preserved.
+
+SheetJS CE 0.20.3 is Apache-2.0, pinned to the official release tarball. The browser loads it only for interchange.

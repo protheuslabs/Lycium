@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "toolId": "form-builder",
-  "tier": "standard-utility",
+  "tier": "advanced-utility",
   "referenceDoc": "docs/tools/metadata/form-builder.md",
   "status": "unevaluated",
   "current": null,
@@ -23,6 +23,24 @@
       "createdAt": "2026-12-16",
       "updatedAt": "2026-12-16",
       "resolvedInCommit": "d2ae7410"
+    },
+    {
+      "id": "portfolio-2026-12-17",
+      "title": "Added conditional visibility, validation, local submissions and CSV export.",
+      "severity": "medium",
+      "effort": "m",
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "interoperability"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/form-builder.md#2026-12-17-portfolio-consolidation"
+      ],
+      "createdAt": "2026-12-17",
+      "updatedAt": "2026-12-17",
+      "resolvedInCommit": "480be28f"
     }
   ],
   "history": []

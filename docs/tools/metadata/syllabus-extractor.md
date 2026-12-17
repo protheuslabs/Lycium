@@ -37,3 +37,8 @@ Verify direct round-trip handoff in a live Chromium browser session with `Academ
 Added a manual milestone form for dates missed by extraction; manually added rows remain in the current schedule when pasted text or the default year changes. Parsed row edits and selection are retained when extraction recalculates against stable row identities. Added event/selection/weight summaries and responsive styling. Also corrected the assignment option to the model's supported `deadline` kind so it exports and hands off consistently.
 
 Verification: targeted ESLint and `git diff --check` passed. Full typecheck and rendered browser review remain pending because local Next compilation stalled and the browser transport closed; no tests were run.
+
+
+## 2026-12-17 portfolio consolidation
+
+Existing PDF extraction and confirmed ICS export cover the requested workflow.

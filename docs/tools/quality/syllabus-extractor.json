@@ -5,6 +5,24 @@
   "referenceDoc": "docs/tools/metadata/syllabus-extractor.md",
   "status": "unevaluated",
   "current": null,
-  "findings": [],
+  "findings": [
+    {
+      "id": "portfolio-2026-12-17",
+      "title": "Existing PDF extraction and confirmed ICS export cover the requested workflow.",
+      "severity": "medium",
+      "effort": "m",
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "interoperability"
+      ],
+      "status": "deferred",
+      "evidence": [
+        "docs/tools/metadata/syllabus-extractor.md#2026-12-17-portfolio-consolidation"
+      ],
+      "createdAt": "2026-12-17",
+      "updatedAt": "2026-12-17"
+    }
+  ],
   "history": []
 }

@@ -10,7 +10,7 @@ import type { UtilityComponentProps } from "./utilityRegistry";
 import "./vectorStudio.css";
 
 type EditorTool = "select" | "pan" | "rect" | "ellipse" | "triangle" | "line" | "arrow" | "text" | "freehand";
-type FabricSelection = FabricObject & { id?: string; name?: string; text?: string; fill?: string; stroke?: string; strokeWidth?: number; opacity?: number };
+type FabricSelection = FabricObject & { id?: string; name?: string; text?: string; fill?: string; stroke?: string; strokeWidth?: number; opacity?: number; componentKey?: string; componentRole?: "master" | "instance" };
 type SaveState = "loading" | "saved" | "saving" | "error";
 
 const TOOL_LABELS: Record<EditorTool, string> = { select: "Select", pan: "Pan", rect: "Rectangle", ellipse: "Ellipse", triangle: "Polygon", line: "Line", arrow: "Arrow", text: "Text", freehand: "Freehand" };
@@ -83,7 +83,7 @@ export function VectorStudioUtility(props?: UtilityComponentProps & { variant?: 
     if (snapshotTimerRef.current !== null) return;
     snapshotTimerRef.current = window.setTimeout(() => {
       snapshotTimerRef.current = null;
-      const next = JSON.stringify(canvas.toObject(["id", "name"]));
+      const next = JSON.stringify(canvas.toObject(["id", "name", "componentKey", "componentRole"]));
       if (historyRef.current.at(-1) === next) return;
       historyRef.current = [...historyRef.current.slice(-99), next];
       futureRef.current = [];
@@ -99,7 +99,7 @@ export function VectorStudioUtility(props?: UtilityComponentProps & { variant?: 
     if (saveTimerRef.current !== null) window.clearTimeout(saveTimerRef.current);
     setSaveState("saving");
     saveTimerRef.current = window.setTimeout(() => {
-      const updated = { ...documentRef.current, canvas: canvas.toObject(["id", "name"]) };
+      const updated = { ...documentRef.current, canvas: canvas.toObject(["id", "name", "componentKey", "componentRole"]) };
       saveQueueRef.current = saveQueueRef.current.then(async () => {
         const saved = await saveVectorDocument(updated);
         if (revision !== saveRevisionRef.current) return;
@@ -178,7 +178,7 @@ export function VectorStudioUtility(props?: UtilityComponentProps & { variant?: 
         documentRef.current = initial; setProject(initial);
         if (existing?.canvas) await canvas.loadFromJSON(existing.canvas);
         if (!existing) await saveVectorDocument(initial);
-        historyRef.current = [JSON.stringify(canvas.toObject(["id", "name"]))];
+        historyRef.current = [JSON.stringify(canvas.toObject(["id", "name", "componentKey", "componentRole"]))];
         setSaveState("saved");
         refreshSelection();
       } catch (error) {
@@ -328,8 +328,8 @@ export function VectorStudioUtility(props?: UtilityComponentProps & { variant?: 
     const canvas = canvasRef.current;
     if (!canvas) return;
     const objects = canvas.getActiveObjects();
-    const copies = await Promise.all(objects.map((object) => object.clone(["id", "name"])));
-    copyRef.current = copies.map((object) => JSON.stringify(object.toObject(["id", "name"])));
+    const copies = await Promise.all(objects.map((object) => object.clone(["id", "name", "componentKey", "componentRole"])));
+    copyRef.current = copies.map((object) => JSON.stringify(object.toObject(["id", "name", "componentKey", "componentRole"])));
   }, []);
   const pasteSelection = useCallback(async () => {
     const canvas = canvasRef.current;
@@ -343,6 +343,35 @@ export function VectorStudioUtility(props?: UtilityComponentProps & { variant?: 
     canvas.requestRenderAll(); refreshSelection();
   }, [refreshSelection]);
   const duplicateSelection = useCallback(async () => { await copySelection(); await pasteSelection(); }, [copySelection, pasteSelection]);
+
+  function defineComponent() {
+    if (!selected || selected.type !== "group" || !canvasRef.current) return;
+    selected.set({ componentKey: selected.componentKey ?? crypto.randomUUID(), componentRole: "master" });
+    canvasRef.current.requestRenderAll(); writeHistory(); refreshSelection();
+  }
+  async function insertComponent() {
+    const canvas = canvasRef.current;
+    if (!canvas || !selected || selected.componentRole !== "master") return;
+    const instance = await selected.clone(["id", "name", "componentKey", "componentRole"]) as FabricSelection;
+    instance.set({ id: crypto.randomUUID(), componentRole: "instance", left: (selected.left ?? 0) + 24, top: (selected.top ?? 0) + 24 });
+    canvas.add(instance); canvas.setActiveObject(instance); canvas.requestRenderAll(); writeHistory(); refreshSelection();
+  }
+  async function syncComponent() {
+    const canvas = canvasRef.current;
+    if (!canvas || !selected || selected.componentRole !== "master" || !selected.componentKey) return;
+    const instances = canvas.getObjects().filter(o => (o as FabricSelection).componentKey === selected.componentKey && (o as FabricSelection).componentRole === "instance") as FabricSelection[];
+    const replacements = await Promise.all(instances.map(async old => {
+      const copy = await selected.clone(["id", "name", "componentKey", "componentRole"]) as FabricSelection;
+      copy.set({ id: old.id, componentRole: "instance", left: old.left, top: old.top, angle: old.angle, scaleX: old.scaleX, scaleY: old.scaleY });
+      return { old, copy };
+    }));
+    for (const { old, copy } of replacements) {
+      const index = canvas.getObjects().indexOf(old);
+      if (index < 0) continue;
+      canvas.remove(old); canvas.insertAt(index, copy); copy.setCoords();
+    }
+    canvas.requestRenderAll(); writeHistory(); refreshSelection();
+  }
 
   const updateSelected = (property: "fill" | "stroke" | "strokeWidth" | "opacity" | "left" | "top" | "scaleX" | "scaleY", value: string | number) => {
     if (!selected || !canvasRef.current) return;
@@ -364,8 +393,8 @@ export function VectorStudioUtility(props?: UtilityComponentProps & { variant?: 
     const canvas = canvasRef.current; if (!canvas) return;
     const next = createVectorDocument({ kind: variant, title: variant === "ui" ? "Untitled interface" : "Untitled vector design" }); documentRef.current = next; setProject(next);
     restoringRef.current = true; canvas.clear(); canvas.backgroundColor = "#fff"; canvas.requestRenderAll(); restoringRef.current = false;
-    historyRef.current = [JSON.stringify(canvas.toObject(["id", "name"]))]; futureRef.current = [];
-    await saveVectorDocument({ ...next, canvas: canvas.toObject(["id", "name"]) }).then((saved) => { documentRef.current = saved; setProject(saved); setProjects((current) => [saved, ...current]); setSaveState("saved"); });
+    historyRef.current = [JSON.stringify(canvas.toObject(["id", "name", "componentKey", "componentRole"]))]; futureRef.current = [];
+    await saveVectorDocument({ ...next, canvas: canvas.toObject(["id", "name", "componentKey", "componentRole"]) }).then((saved) => { documentRef.current = saved; setProject(saved); setProjects((current) => [saved, ...current]); setSaveState("saved"); });
     refreshSelection();
   };
 
@@ -373,7 +402,7 @@ export function VectorStudioUtility(props?: UtilityComponentProps & { variant?: 
     const next = await getVectorDocument(id); const canvas = canvasRef.current;
     if (!next || !canvas) return;
     restoringRef.current = true; await canvas.loadFromJSON(next.canvas); restoringRef.current = false;
-    documentRef.current = next; setProject(next); historyRef.current = [JSON.stringify(canvas.toObject(["id", "name"]))]; futureRef.current = [];
+    documentRef.current = next; setProject(next); historyRef.current = [JSON.stringify(canvas.toObject(["id", "name", "componentKey", "componentRole"]))]; futureRef.current = [];
     refreshSelection(); setSaveState("saved");
   };
 
@@ -399,12 +428,12 @@ export function VectorStudioUtility(props?: UtilityComponentProps & { variant?: 
       if (input.kind !== variant) throw new Error(`Open this ${input.kind === "ui" ? "UI Designer" : "Vector Studio"} project in its matching workspace.`);
       const imported = { ...input, id: crypto.randomUUID(), title: `${input.title} copy`, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
       restoringRef.current = true; await canvas.loadFromJSON(imported.canvas); restoringRef.current = false;
-      documentRef.current = { ...imported, canvas: canvas.toObject(["id", "name"]) }; setProject(documentRef.current);
-      await saveVectorDocument(documentRef.current); historyRef.current = [JSON.stringify(canvas.toObject(["id", "name"]))]; refreshSelection(); setSaveState("saved");
+      documentRef.current = { ...imported, canvas: canvas.toObject(["id", "name", "componentKey", "componentRole"]) }; setProject(documentRef.current);
+      await saveVectorDocument(documentRef.current); historyRef.current = [JSON.stringify(canvas.toObject(["id", "name", "componentKey", "componentRole"]))]; refreshSelection(); setSaveState("saved");
     } catch (error) { setNotice(error instanceof Error ? error.message : "Could not open this vector project."); }
   };
 
-  const exportDocument = () => downloadBlob(new Blob([JSON.stringify({ ...documentRef.current, canvas: canvasRef.current?.toObject(["id", "name"]) }, null, 2)], { type: "application/json" }), vectorFileName(project.title, "json"));
+  const exportDocument = () => downloadBlob(new Blob([JSON.stringify({ ...documentRef.current, canvas: canvasRef.current?.toObject(["id", "name", "componentKey", "componentRole"]) }, null, 2)], { type: "application/json" }), vectorFileName(project.title, "json"));
   const exportSvg = () => { const canvas = canvasRef.current; if (!canvas) return; downloadBlob(new Blob([canvas.toSVG()], { type: "image/svg+xml;charset=utf-8" }), vectorFileName(project.title, "svg")); };
   const exportPng = () => { const canvas = canvasRef.current; if (!canvas) return; const url = canvas.toDataURL({ format: "png", multiplier: 2 }); const link = document.createElement("a"); link.href = url; link.download = vectorFileName(project.title, "png"); link.click(); };
 
@@ -475,6 +504,12 @@ export function VectorStudioUtility(props?: UtilityComponentProps & { variant?: 
         <aside className="vector-panel vector-inspector" aria-label="Properties"><div className="vector-panel-heading"><strong>Properties</strong></div>{variant === "ui" && selected?.name?.startsWith("[ui] ") && <div className="vector-inspector-fields"><label>Component text<textarea aria-label="Component text" rows={3} value={uiTextObject?.text ?? ""} onChange={(event) => updateUiText(event.target.value)}/></label>{uiSurfaceObject && <label>Surface color<input aria-label="Surface color" type="color" value={typeof uiSurfaceObject.fill === "string" && /^#[\da-f]{6}$/i.test(uiSurfaceObject.fill) ? uiSurfaceObject.fill : "#ffffff"} onChange={(event) => updateUiSurface(event.target.value)}/></label>}</div>}{selected ? <div className="vector-inspector-fields"><label>Fill<input aria-label="Fill color" type="color" value={typeof selected.fill === "string" && /^#[\da-f]{6}$/i.test(selected.fill) ? selected.fill : "#ffffff"} onChange={(event) => updateSelected("fill", event.target.value)}/></label><label>Stroke<input aria-label="Stroke color" type="color" value={typeof selected.stroke === "string" && /^#[\da-f]{6}$/i.test(selected.stroke) ? selected.stroke : "#263f59"} onChange={(event) => updateSelected("stroke", event.target.value)}/></label><label>Stroke width<input aria-label="Stroke width" type="number" min="0" max="30" value={selected.strokeWidth ?? 0} onChange={(event) => updateSelected("strokeWidth", Number(event.target.value))}/></label><label>Opacity<input aria-label="Opacity" type="range" min="0" max="1" step="0.05" value={selected.opacity ?? 1} onChange={(event) => updateSelected("opacity", Number(event.target.value))}/></label><label>X<input aria-label="Object X" type="number" value={Math.round(selected.left ?? 0)} onChange={(event) => updateSelected("left", Number(event.target.value))}/></label><label>Y<input aria-label="Object Y" type="number" value={Math.round(selected.top ?? 0)} onChange={(event) => updateSelected("top", Number(event.target.value))}/></label></div> : <p className="vector-inspector-empty">Select an object to edit its appearance and position.</p>}
           {selected?.type === "path" && <div className="vector-layer-controls"><button type="button" onClick={() => void togglePathEditing()}>{editingPath ? "Finish node editing" : "Edit path nodes"}</button><button type="button" onClick={() => void closePath()}>Toggle closed path</button></div>}
           {variant === "ui" && selected && ["group", "activeSelection"].includes(selected.type) && <div className="vector-layer-controls"><button type="button" onClick={() => void duplicateSelection()}>Duplicate component</button><button type="button" onClick={() => void arrangeFrame("horizontal")}>Horizontal layout</button><button type="button" onClick={() => void arrangeFrame("vertical")}>Vertical layout</button></div>}
+          {variant === "ui" && selected?.type === "group" && <div className="vector-layer-controls">
+            {selected.componentRole === "master" ? <><button type="button" onClick={() => void insertComponent()}>Insert instance</button>
+              <button type="button" onClick={() => void syncComponent()}>Update instances</button></> :
+              selected.componentRole === "instance" ? <span>Linked component instance</span> :
+                <button type="button" onClick={defineComponent}>Create reusable component</button>}
+          </div>}
           {selected?.type === "activeSelection" && <button type="button" onClick={groupSelection}><Group size={15}/> Group selection</button>}
           {selected?.type === "group" && <button type="button" onClick={groupSelection}><Ungroup size={15}/> Ungroup</button>}
           {selected && <div className="vector-layer-controls"><button type="button" onClick={() => reorderLayer("up")}><ArrowUp size={14}/> Forward</button><button type="button" onClick={() => reorderLayer("down")}><ArrowDown size={14}/> Backward</button><button type="button" onClick={removeSelection}><Trash2 size={14}/> Delete</button></div>}

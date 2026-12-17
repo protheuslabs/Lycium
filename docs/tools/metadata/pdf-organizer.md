@@ -40,3 +40,8 @@ Lets students merge multi-file lab packets, reorder or rotate pages, filter rang
 ## Next review
 
 Test real uploaded coursework PDFs (including rotated, multi-page, encrypted, and signed files) in live Chromium.
+
+
+## 2026-12-17 portfolio consolidation
+
+Existing multi-document selection, reorder and undo were retained. Browser regression coverage remains to be extended.

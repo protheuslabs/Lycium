@@ -11,9 +11,15 @@
       "title": "Replace executable formula evaluation and prevent silent invalid-reference coercion",
       "severity": "high",
       "effort": "m",
-      "affectedDimensions": ["functionality", "reliability"],
+      "affectedDimensions": [
+        "functionality",
+        "reliability"
+      ],
       "status": "resolved",
-      "evidence": ["apps/lycium-web/src/components/Utilities/spreadsheetStudioModel.ts", "apps/lycium-web/src/components/Utilities/spreadsheetStudioModel.test.ts"],
+      "evidence": [
+        "apps/lycium-web/src/components/Utilities/spreadsheetStudioModel.ts",
+        "apps/lycium-web/src/components/Utilities/spreadsheetStudioModel.test.ts"
+      ],
       "createdAt": "2026-12-14",
       "updatedAt": "2026-12-14",
       "resolvedInCommit": "5f29a3cb"
@@ -23,12 +29,36 @@
       "title": "Add import, undo, multi-cell editing, and evaluate interoperable workbook support",
       "severity": "medium",
       "effort": "l",
-      "affectedDimensions": ["functionality", "usability", "interoperability"],
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "interoperability"
+      ],
       "status": "open",
-      "evidence": ["docs/tools/metadata/spreadsheet-studio.md#next-capabilities"],
+      "evidence": [
+        "docs/tools/metadata/spreadsheet-studio.md#next-capabilities"
+      ],
       "createdAt": "2026-12-14",
       "updatedAt": "2026-12-14",
       "resolvedInCommit": null
+    },
+    {
+      "id": "portfolio-2026-12-17",
+      "title": "Added CSV and XLSX interchange with SheetJS CE 0.20.3, including supported formulas. Formatting and unsupported formulas are not preserved.",
+      "severity": "medium",
+      "effort": "m",
+      "affectedDimensions": [
+        "functionality",
+        "usability",
+        "interoperability"
+      ],
+      "status": "resolved",
+      "evidence": [
+        "docs/tools/metadata/spreadsheet-studio.md#2026-12-17-portfolio-consolidation"
+      ],
+      "createdAt": "2026-12-17",
+      "updatedAt": "2026-12-17",
+      "resolvedInCommit": "480be28f"
     }
   ],
   "history": []

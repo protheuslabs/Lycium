@@ -15,7 +15,7 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   webServer: {
-    command: `node scripts/prepare-code-studio-types.mjs && NEXT_PUBLIC_LYCIUM_BASE_PATH=/Lycium LYCIUM_NEXT_DIST_DIR=.next-e2e-${e2ePort} corepack pnpm exec next dev --webpack --hostname 127.0.0.1 --port ${e2ePort}`,
+    command: `node scripts/prepare-ocr-assets.mjs && node scripts/prepare-code-studio-types.mjs && NEXT_PUBLIC_LYCIUM_BASE_PATH=/Lycium LYCIUM_NEXT_DIST_DIR=.next-e2e-${e2ePort} corepack pnpm exec next dev --webpack --hostname 127.0.0.1 --port ${e2ePort}`,
     url: `http://localhost:${e2ePort}${e2eReadyPath}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
