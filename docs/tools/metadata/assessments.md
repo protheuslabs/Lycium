@@ -24,8 +24,8 @@ The Assessment Library offers untimed SAT/ACT section samplers and can assemble 
 - Review evidence: 170 independent-agent plus AI-editorial reviewed, 66 legacy-unverified, six awaiting editorial review, zero human editorial approvals.
 - Section counts: SAT Reading and Writing 60, SAT Math 44; ACT English 50, Math 45, Reading 36, optional Science 7.
 - Current release forms: one nonadaptive SAT preview and one Enhanced ACT core preview. Neither includes official score estimates; ACT Science and Writing are not in the timed form.
-- Procedural math: 76 candidate families are adapted from the existing Practice Engine, but zero are published or counted as reviewed families or generated release items.
-- Verification completed: focused form/timing and inventory tests (15 passed); TypeScript check passed; desktop Chromium SAT and ACT core acceptance passed. Full mobile review, static production build, and deployment remain pending.
+- Procedural math: 76 candidate definitions remain in the source batches. Twelve curated families are published across 11 skills, with 1,200 representative instances checked against independent formulas. AI editorial review is recorded; human approval and empirical difficulty calibration remain outstanding. Generated practice is available in the library and matching skill-review actions.
+- Verification for the procedural checkpoint includes focused formula and snapshot tests, TypeScript, a production server build, and desktop and mobile Chromium generated-practice recovery and review. Production deployment verification is tracked separately.
 
 ## Open-source implementation decision
 
@@ -39,6 +39,6 @@ See [the assessment research record](../../assessments/library-research.md#open-
 
 1. Run browser acceptance for start, answer, flag, navigation, refresh recovery, module submission, completion report, question review, and targeted practice.
 2. Deploy the nonadaptive forms after acceptance and verify the actual production routes and static question assets.
-3. Review and integrate procedural Practice Engine families; reach 40 optional Science questions and review original Writing prompts.
+3. Expand the reviewed procedural release beyond 12 families, integrate generation into authoring and timed sections, reach 40 optional Science questions, and review original Writing prompts.
 4. Implement an explicitly approximate, versioned two-stage SAT routing simulation.
 5. Expand human editorial review, then collect representative responses before considering calibrated scoring.

@@ -12,6 +12,7 @@ export type ExamQuestion = {
   id: string; revision: number; familyId: string; framework: ExamFramework; frameworkVersion?: string; section: ExamSectionId;
   domain: string; skill: string; difficulty: "foundation" | "developing" | "challenging"; type: "single-choice" | "numeric-entry";
   stimulusId?: string; stimulusRevision?: number; prompt: string; options?: string[]; optionIds?: string[]; optionOrderPolicy?: "randomize" | "fixed";
+  procedural?: { familyId: string; familyRevision: number; seed: number; values: Record<string, number | string> };
   answer: number; tolerance?: number; explanation: string; publicationStatus?: "published" | "retired" | "draft";
   provenance: { kind: "original"; rights: string; reviewStatus: "deterministic-checked" | "editorial-review-needed" | "legacy-unverified" };
 };

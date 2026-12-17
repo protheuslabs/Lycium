@@ -10,6 +10,7 @@ import { loadExamPrepManifest, loadExamSection } from "./assessmentBankRepositor
 import FullLengthExamPlayer from "./FullLengthExamPlayer";
 import { createFullLengthExamForm, examModulePlans, startFullLengthExam, type FullLengthExamRun } from "./fullLengthExam";
 import type { ExamQuestion, ExamStimulus } from "./examPrepBank";
+import { createProceduralPractice, proceduralFamilies } from "./proceduralPractice";
 
 type FormState = ReturnType<typeof createSectionForm>;
 type SavedPractice = { form: FormState; responses: Record<string, string>; startedAt: string; submittedAt?: string };
@@ -141,7 +142,23 @@ export default function ExamPrepLibrary() {
     return () => { current = false; };
   }, [auth.session?.accessToken, currentHistoryKey]);
 
+  const startGenerated = (familyId: string) => {
+    try {
+      const seed = crypto.getRandomValues(new Uint32Array(1))[0]!;
+      const form = createProceduralPractice(familyId, seed);
+      const next: SavedPractice = { form, responses: {}, startedAt: new Date().toISOString() };
+      localStorage.setItem(currentActiveKey, JSON.stringify(next));
+      setActive(next); setMessage("");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Generated practice could not be started."); }
+  };
+
+  const generatedFamilyFor = (framework: ExamFramework, section: ExamSectionId, skill: string) =>
+    proceduralFamilies.find(({ definition }) => definition.assessment?.framework.toLowerCase() === framework &&
+      definition.assessment.section === section && definition.assessment.skillId === skill)?.definition.id;
+
   const start = async (framework: ExamFramework, section: ExamSectionId, targetedSkillId?: string) => {
+    const family = targetedSkillId && generatedFamilyFor(framework, section, targetedSkillId);
+    if (family) { startGenerated(family); return; }
     setLoadingSection(true);
     try {
       const exposureKey = seenKey(userId, framework, section);
@@ -243,7 +260,7 @@ export default function ExamPrepLibrary() {
       setHistoryCount(savedHistory.length);
     } catch { setMessage("Your result is visible here, but this device could not save local history."); }
     setActive(completed);
-    if (auth.session && hostedSupabaseLearnerRecordsRepository) {
+    if (!("proceduralFamilyId" in completed.form) && auth.session && hostedSupabaseLearnerRecordsRepository) {
       try {
         const assessmentId = `lycium-${completed.form.framework}-${completed.form.section}-sampler`;
         const previous = await hostedSupabaseLearnerRecordsRepository.listStandaloneAssessmentAttempts(assessmentId, 1, "practice", auth.session.accessToken);
@@ -251,6 +268,8 @@ export default function ExamPrepLibrary() {
         await hostedSupabaseLearnerRecordsRepository.saveStandaloneAssessmentAttempt({ id: crypto.randomUUID(), assessment_id: assessmentId, assessment_revision: 1, activity_id: "practice", attempt_number: attemptNumber, score, max_score: answers.length, score_percent: score / answers.length * 100, response: record, submitted_at: submittedAt }, auth.session.accessToken);
         setMessage("Practice result saved to your account and this device. This is raw practice accuracy, not an official exam score.");
       } catch { setMessage("Practice result saved on this device. Account sync is unavailable; this is raw practice accuracy, not an official exam score."); }
+    } else if ("proceduralFamilyId" in completed.form) {
+      setMessage("Generated practice and its exact question instances are saved on this device. Account sync is not available for generated practice yet.");
     } else setMessage("Practice result saved on this device. Sign in to keep account history across devices. This is raw practice accuracy, not an official exam score.");
     setSaving(false);
   };
@@ -272,10 +291,17 @@ export default function ExamPrepLibrary() {
         <article className="exam-prep-product"><div><span className="exam-prep-mark">SAT</span><h3>Digital SAT</h3><p>Reading and Writing plus Math, aligned to current section domains. Untimed four-question samplers are available now.</p></div><div className="exam-prep-sections">{sat.map(item => <button key={item.section} type="button" disabled={loadingSection || !bankManifest} onClick={() => void start(item.framework, item.section)}><span><strong>{item.title}</strong><small>{item.subtitle} · {inventoryCountFor(item.framework, item.section)} in bank</small></span><ArrowRight size={17}/></button>)}</div></article>
         <article className="exam-prep-product"><div><span className="exam-prep-mark act-mark">ACT</span><h3>Enhanced ACT</h3><p>English, Mathematics, Reading, optional Science, and optional Writing practice from original questions and shared stimuli.</p></div><div className="exam-prep-sections">{act.map(item => <button key={item.section} type="button" disabled={loadingSection || !bankManifest} onClick={() => void start(item.framework, item.section)}><span><strong>{item.title}</strong><small>{item.subtitle} · {inventoryCountFor(item.framework, item.section)} in bank</small></span><ArrowRight size={17}/></button>)}<button type="button" onClick={() => setWritingMode(true)}><span><strong>Writing (optional)</strong><small>Original essay prompt · rubric self-review · unscored</small></span><ArrowRight size={17}/></button></div></article>
       </div>
+      <section className="exam-prep-history" aria-labelledby="generated-practice-title">
+        <h3 id="generated-practice-title">Generated mathematics practice</h3>
+        <p className="exam-prep-feedback">Choose a skill to generate four fresh numeric questions. Results and drafts are saved on this device.</p>
+        {proceduralFamilies.map(({ definition }) => <button type="button" key={definition.id} onClick={() => startGenerated(definition.id)}>
+          <span><strong>{definition.title}</strong><small>{definition.assessment?.framework} · {definition.topic}</small></span><ArrowRight size={16}/>
+        </button>)}
+      </section>
       {message && <p className="exam-prep-feedback" role="status">{message}</p>}
       {history.length > 0 && <section className="exam-prep-history" aria-labelledby="exam-prep-history-title"><h3 id="exam-prep-history-title">Recent practice</h3>{history.slice(0, 5).map((item, index) => { const correct = item.score ?? item.form.questions.filter(question => gradeExamResponse(question, item.responses[question.id] ?? "", item.form.displayedOptionIdsByQuestionId?.[question.id])).length; const maximum = item.maxScore ?? item.form.questions.length; return <button type="button" key={`${item.form.id}:${item.submittedAt}:${index}`} disabled={loadingSection} onClick={() => void openHistory(item)}><span><strong>{item.form.title}</strong><small>{new Date(item.submittedAt).toLocaleString()}</small></span><b>{correct}/{maximum}</b><ArrowRight size={16}/></button>; })}</section>}
-      {skillProgress.length > 0 && <section className="exam-prep-history" aria-labelledby="exam-prep-skill-review-title"><h3 id="exam-prep-skill-review-title">Skill review</h3><p className="exam-prep-feedback">Accuracy from your saved sampler answers. Small samples are descriptive, not an ability estimate.</p>{skillProgress.slice(0, 8).map(item => { const sectionTitle = examSectionCatalog.find(section => section.framework === item.framework && section.section === item.section)?.title ?? item.section; return <div className="exam-prep-skill-row" key={`${item.framework}:${item.section}:${item.skill}`}><span><strong>{item.skill}</strong><small>{item.framework.toUpperCase()} {sectionTitle} · {item.correct}/{item.attempted} correct</small></span><button type="button" disabled={loadingSection} onClick={() => void start(item.framework, item.section, item.skill)}>Practice skill</button></div>; })}</section>}
-      <p className="exam-prep-limit"><BookOpenCheck size={16}/> Section samplers are available while the reviewed inventory for full-length forms is produced. The release target is one nonadaptive Digital SAT and one Enhanced ACT core form; the 500/750 fixed-question inventory goals are later expansion targets. Lycium will report raw practice results, not official score estimates. {historyCount ? `${historyCount} sampler result${historyCount === 1 ? "" : "s"} saved on this device.` : "Results remain private."}</p>
+      {skillProgress.length > 0 && <section className="exam-prep-history" aria-labelledby="exam-prep-skill-review-title"><h3 id="exam-prep-skill-review-title">Skill review</h3><p className="exam-prep-feedback">Accuracy from your saved sampler answers. Small samples are descriptive, not an ability estimate.</p>{skillProgress.slice(0, 8).map(item => { const sectionTitle = examSectionCatalog.find(section => section.framework === item.framework && section.section === item.section)?.title ?? item.section; return <div className="exam-prep-skill-row" key={`${item.framework}:${item.section}:${item.skill}`}><span><strong>{item.skill}</strong><small>{item.framework.toUpperCase()} {sectionTitle} · {item.correct}/{item.attempted} correct</small></span><button type="button" disabled={loadingSection} onClick={() => { const family = generatedFamilyFor(item.framework, item.section, item.skill); if (family) startGenerated(family); else void start(item.framework, item.section, item.skill); }}>Practice skill</button></div>; })}</section>}
+      <p className="exam-prep-limit"><BookOpenCheck size={16}/> Full-length nonadaptive SAT and ACT core previews are available. The 500/750 fixed-question inventory goals are later expansion targets. Lycium reports raw practice results, not official score estimates. {historyCount ? `${historyCount} sampler result${historyCount === 1 ? "" : "s"} saved on this device.` : "Results remain private."}</p>
     </> : writingMode ? <div className="exam-prep-session">
       <div className="exam-prep-session-toolbar"><button type="button" onClick={() => { setWritingMode(false); setWritingSaved(false); }}><ArrowLeft size={16}/> Assessment Library</button><span>ACT Writing · Optional · Untimed</span></div>
       <h3>Essay practice</h3><p className="exam-prep-session-description">Draft your response, then use the rubric to review it. Lycium does not assign an automated essay score.</p>
@@ -289,11 +315,11 @@ export default function ExamPrepLibrary() {
           <div className="exam-prep-question-heading"><span>Question {index + 1} of {active.form.questions.length}</span><span>{question.domain} · {question.skill}</span></div>
           {stimulus && <aside className="exam-prep-stimulus"><strong>{stimulus.title}</strong><p>{stimulus.body}</p>{stimulus.rows && <table><tbody>{stimulus.rows.map((row, rowIndex) => <tr key={rowIndex}>{row.map((cell, cellIndex) => rowIndex === 0 ? <th key={cellIndex}>{cell}</th> : <td key={cellIndex}>{cell}</td>)}</tr>)}</tbody></table>}</aside>}
           <p className="exam-prep-prompt">{question.prompt}</p>
-          {question.type === "single-choice" ? <fieldset disabled={Boolean(active.submittedAt)}><legend>Choose one answer</legend>{(active.form.displayedOptionIdsByQuestionId?.[question.id] ?? question.optionIds!).map((optionId, optionIndex) => { const sourceIndex = question.optionIds!.indexOf(optionId); const option = question.options![sourceIndex]!; return <label key={optionId} className={active.submittedAt && getCorrectExamOptionId(question) === optionId ? "is-correct-answer" : ""}><input type="radio" name={question.id} value={optionId} checked={active.responses[question.id] === optionId || (!active.form.displayedOptionIdsByQuestionId?.[question.id] && active.responses[question.id] === String(sourceIndex))} onChange={event => answer(question.id, event.target.value)}/><span>{String.fromCharCode(65 + optionIndex)}. {option}</span></label>; })}</fieldset> : <label className="exam-prep-numeric"><span>Your answer</span><input type="number" step="any" inputMode="decimal" disabled={Boolean(active.submittedAt)} value={active.responses[question.id] ?? ""} onChange={event => answer(question.id, event.target.value)}/></label>}
+          {question.type === "single-choice" ? <fieldset disabled={Boolean(active.submittedAt)}><legend>Choose one answer</legend>{(active.form.displayedOptionIdsByQuestionId?.[question.id] ?? question.optionIds!).map((optionId, optionIndex) => { const sourceIndex = question.optionIds!.indexOf(optionId); const option = question.options![sourceIndex]!; return <label key={optionId} className={active.submittedAt && getCorrectExamOptionId(question) === optionId ? "is-correct-answer" : ""}><input type="radio" name={question.id} value={optionId} checked={active.responses[question.id] === optionId || (!active.form.displayedOptionIdsByQuestionId?.[question.id] && active.responses[question.id] === String(sourceIndex))} onChange={event => answer(question.id, event.target.value)}/><span>{String.fromCharCode(65 + optionIndex)}. {option}</span></label>; })}</fieldset> : <label className="exam-prep-numeric"><span>Your answer</span><input type={question.procedural ? "text" : "number"} step="any" inputMode={question.procedural ? "text" : "decimal"} disabled={Boolean(active.submittedAt)} value={active.responses[question.id] ?? ""} onChange={event => answer(question.id, event.target.value)}/></label>}
           {active.submittedAt && <div className={result[index]?.correct ? "exam-prep-explanation correct" : "exam-prep-explanation incorrect"}><strong>{result[index]?.correct ? "Correct" : "Review this answer"}</strong>{!result[index]?.correct && <><p>Correct answer: {question.type === "single-choice" ? question.options![question.optionIds!.indexOf(getCorrectExamOptionId(question)!)] : question.answer}</p><button type="button" onClick={() => void start(active.form.framework, active.form.section, question.skill)}>Practice {question.skill}</button></>}<p>{question.explanation}</p></div>}
         </article>;
       })}
-      {!active.submittedAt ? <button className="exam-prep-submit" type="button" disabled={saving} onClick={() => void submit()}>{saving ? "Saving result…" : "Submit sampler"}</button> : <div className="exam-prep-summary"><h4>Practice result: {correctCount} of {result.length}</h4><p>Raw accuracy: {Math.round(correctCount / result.length * 100)}%. This is not an official or calibrated exam score.</p><p role="status">{active.form.notice}</p><div><button type="button" onClick={() => start(active.form.framework, active.form.section)}><RotateCcw size={16}/> Try this section again</button><button type="button" onClick={close}>Back to library <ArrowRight size={16}/></button></div></div>}
+      {!active.submittedAt ? <button className="exam-prep-submit" type="button" disabled={saving} onClick={() => void submit()}>{saving ? "Saving result…" : "Submit sampler"}</button> : <div className="exam-prep-summary"><h4>Practice result: {correctCount} of {result.length}</h4><p>Raw accuracy: {Math.round(correctCount / result.length * 100)}%. This is not an official or calibrated exam score.</p><p role="status">{active.form.notice}</p><div><button type="button" onClick={() => { if ("proceduralFamilyId" in active.form && typeof active.form.proceduralFamilyId === "string") startGenerated(active.form.proceduralFamilyId); else void start(active.form.framework, active.form.section); }}><RotateCcw size={16}/> Practice again</button><button type="button" onClick={close}>Back to library <ArrowRight size={16}/></button></div></div>}
       {!active.submittedAt && <p className="exam-prep-fresh-notice">{active.form.notice}</p>}
       <p className="exam-prep-feedback" role="status">{message}</p>
     </div> : null}

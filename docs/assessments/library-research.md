@@ -67,3 +67,21 @@ Rechecked against official product documentation on 2026-12-12:
 ## Ongoing content workflow
 
 Author questions in versioned JSON under `assessment-bank/v1/questions/`, with batch validation and publication described in [content production workflow](content-production.md). `examPrepBank.ts` adapts those JSON records for unit tests; the learner library lazy-loads the public section chunk after the student selects it. Retain retired revisions and pin stimulus revisions in attempts. Structural validation does not upgrade review state or prove that an answer is correct.
+
+## Procedural release follow-up — 2026-12-17
+
+The existing Practice Engine already provides deterministic generation and
+numeric validation. The following source inspection informed the decision to
+reuse it for the first published families.
+
+| Implementation | Source inspection and decision |
+| --- | --- |
+| [Numbas number entry](https://github.com/numbas/Numbas/blob/master/marking_scripts/numberentry.jme) | Apache-2.0 repository. The marking script distinguishes fractions from decimal input and checks notation. Lycium uses its existing numeric grader with restricted fraction parsing. A separate symbolic runtime would require a security and browser compatibility review. |
+| [STACK grading controller](https://github.com/maths/moodle-qtype_stack/blob/master/api/controller/GradingController.php) | GPL-3.0 repository. The controller exposes grading through the Moodle/PHP stack. Its computer algebra integration is relevant to future expression equivalence, with server deployment and licensing implications. No code copied. |
+| [PrairieLearn grading tests](https://github.com/PrairieLearn/PrairieLearn/blob/master/apps/grader-host/src/lib/gradingResultMessage.test.ts) | Repository has mixed licensing, including AGPL community code. The inspected test covers serialization of grading feedback. Its hosted grader architecture is useful for future executable tasks but adds execution infrastructure unnecessary for numeric practice. |
+| [WeBWorK](https://github.com/openwebwork/webwork2) | Repository license and dependencies require component-level review before reuse. Existing Lycium seeded authoring handles the current parameterized numeric tasks without a Perl server. |
+| [Moodle](https://github.com/moodle/moodle), [H5P](https://github.com/h5p/h5p-php-library), [Open edX ORA](https://github.com/openedx/edx-ora2), [TAO](https://github.com/oat-sa/package-tao) | Repository license declarations are GPL-3.0, GPL-3.0, AGPL-3.0 and GPL-2.0 respectively. These platform components require separate deployment or content-type review. Retain native assessment delivery and evaluate a narrowly scoped exchange adapter when needed. |
+
+These are repository-level declarations. No third-party source or runtime
+dependency was introduced. A future import requires pinned file-level and
+transitive license, security, maintenance and deployment review.
