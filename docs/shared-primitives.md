@@ -125,8 +125,8 @@ Substantial shared primitives must remain:
 
 ### `SVC-13` — Timed Assessment Attempt and Results Model
 - **Location:** `apps/lycium-web/src/components/Assessments/fullLengthExam.ts`; blueprint inputs in `docs/assessments/blueprints/`; grading and inventory in `examPrepEngine.ts`
-- **API:** Deterministic blueprint module assembly, seeded question and answer ordering, serializable attempt state, timestamp-based section deadlines, interruption-safe transitions, per-question/module time accounting, and raw skill/domain results in the shared player.
-- **Consumers:** Assessment Library SAT and Enhanced ACT full-length preview forms; the model can support later blueprint-backed formal assessments without tying the state transitions to React.
+- **API:** Deterministic blueprint module assembly, seeded question and answer ordering, serializable attempt state, timestamp-based section deadlines, interruption-safe transitions, per-question/module time accounting, raw skill/domain results in the shared player, revision-pinned generated questions, and weighted multipart grading with explicit carried-forward policies in `multipartGrading.ts`.
+- **Consumers:** Assessment Library SAT and Enhanced ACT forms, generated mathematics practice, and the standalone assessment editor and player.
 - **Dependencies:** Existing Assessment question bank, blueprint contracts, and math/grading engine; no new runtime dependency.
 - **Runtime:** Browser-local attempt snapshot in `localStorage`; timers derive from absolute deadlines so refresh and background throttling do not extend a section.
 - **Tests:** `fullLengthExam.test.ts` covers blueprint counts, deterministic non-duplicate assembly, module timing, breaks, question time accounting, and overdue background transitions.
