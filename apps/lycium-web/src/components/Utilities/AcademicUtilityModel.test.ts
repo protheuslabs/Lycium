@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateGpa, calculateWeightedGrade, combineGpaPeriods, countText, estimateDuration, estimateReadingAndSpeaking, requiredFinalExamScore } from "./AcademicUtilityModel";
+import { calculateGpa, calculateWeightedGrade, combineGpaPeriods, countText, keywordFrequencies, estimateDuration, estimateReadingAndSpeaking, requiredFinalExamScore } from "./AcademicUtilityModel";
 
 describe("GPA calculation", () => {
   it("supports credit weighting and selectable grade scales", () => {
@@ -43,6 +43,16 @@ describe("text counts and time estimates", () => {
   it("counts Unicode words, characters, sentences, and paragraphs", () => {
     expect(countText("Café molecules.\n\nAtoms—ions!")).toEqual({ words: 4, characters: 28, charactersWithoutSpaces: 25, sentences: 2, paragraphs: 2 });
   });
+  it("ranks the same words it counts, ignoring apostrophe style and accent encoding", () => {
+    const text = "Don’t don't 'DON’T' co-op co-op Café Cafe\u0301 3.14 the";
+    expect(countText(text).words).toBe(9);
+    expect(keywordFrequencies(text, true)).toEqual([
+      ["don't", 3], ["café", 2], ["co-op", 2], ["3.14", 1],
+    ]);
+    expect(keywordFrequencies(text, false)).toContainEqual(["the", 1]);
+    expect(countText("word--word")).toMatchObject({ words: 2 });
+  });
+
   it("estimates reading and speaking durations and validates rates", () => {
     expect(estimateDuration(1000, 200)).toEqual({ minutes: 5, seconds: 300, display: "5 min 0 sec" });
     expect(estimateDuration(1000, 125).display).toBe("8 min 0 sec");

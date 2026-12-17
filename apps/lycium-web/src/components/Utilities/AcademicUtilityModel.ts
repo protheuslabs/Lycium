@@ -41,8 +41,22 @@ export function requiredFinalExamScore(targetPercent: number, currentPercent: nu
   return score;
 }
 
+function textWords(text: string) {
+  return text.match(/[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?:(?:['’_-][\p{L}\p{N}]|[.,][\p{N}])[\p{L}\p{M}\p{N}]*)*/gu) ?? [];
+}
+
+export function keywordFrequencies(text: string, excludeCommon: boolean) {
+  const common = new Set(["a", "an", "and", "are", "as", "at", "be", "by", "for", "from", "in", "is", "it", "of", "on", "or", "that", "the", "this", "to", "was", "were", "will", "with"]);
+  const frequencies = new Map<string, number>();
+  for (const token of textWords(text)) {
+    const word = token.normalize("NFKC").replaceAll("’", "'").toLowerCase();
+    if (!excludeCommon || !common.has(word)) frequencies.set(word, (frequencies.get(word) ?? 0) + 1);
+  }
+  return [...frequencies].sort(([a, left], [b, right]) => right - left || a.localeCompare(b)).slice(0, 12);
+}
+
 export function countText(text: string) {
-  const words = text.match(/[\p{L}\p{N}][\p{L}\p{M}\p{N}'’_-]*(?:[.,][\p{N}]+)*/gu) ?? [];
+  const words = textWords(text);
   const sentences = text.trim() ? (text.trim().match(/[^.!?]+(?:[.!?]+|$)/g) ?? []).filter(value => /[\p{L}\p{N}]/u.test(value)).length : 0;
   const paragraphs = text.trim() ? text.trim().split(/\n\s*\n/).filter(value => value.trim()).length : 0;
   const characters = [...text];

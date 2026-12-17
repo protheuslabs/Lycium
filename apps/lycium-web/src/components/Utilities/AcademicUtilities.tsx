@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { calculateGpa, calculateWeightedGrade, countText, estimateReadingAndSpeaking, requiredFinalExamScore, combineGpaPeriods } from "./AcademicUtilityModel";
+import { calculateGpa, calculateWeightedGrade, countText, keywordFrequencies, estimateReadingAndSpeaking, requiredFinalExamScore, combineGpaPeriods } from "./AcademicUtilityModel";
 import type { GradeScale } from "./AcademicUtilityModel";
 
 function Input({ label, value, onChange, type = "text" }: { label: string; value: string; onChange: (value: string) => void; type?: "text" | "number" }) { return <label className="utility-chem-field"><span>{label}</span><input type={type} inputMode={type === "number" ? "decimal" : undefined} value={value} onChange={event => onChange(event.target.value)}/></label>; }
@@ -32,10 +32,8 @@ export function FinalExamGradeUtility() {
 
 export function WordCounterUtility() {
   const [text, setText] = useState(""), [excludeCommon, setExcludeCommon] = useState(false); const counts = countText(text);
-  const common=new Set(["a","an","and","are","as","at","be","by","for","from","in","is","it","of","on","or","that","the","this","to","was","were","will","with"]);
-  const frequencies=new Map<string,number>();for(const word of text.normalize("NFKC").toLocaleLowerCase().match(/[\p{L}\p{N}']+/gu)??[]){if(excludeCommon&&common.has(word))continue;frequencies.set(word,(frequencies.get(word)??0)+1)}
-  const keywords=[...frequencies].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,12);
-  return <div className="utility-chemistry"><label className="utility-chem-field"><span>Text</span><textarea aria-label="Text to count" rows={8} value={text} onChange={event => setText(event.target.value)}/></label><div className="utility-word-counts" aria-live="polite">{Object.entries({ Words: counts.words, Characters: counts.characters, "Characters without spaces": counts.charactersWithoutSpaces, Sentences: counts.sentences, Paragraphs: counts.paragraphs }).map(([label,value])=><div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div><section className="utility-keyword-frequency"><h3>Keyword frequency</h3><label><input type="checkbox" checked={excludeCommon} onChange={event=>setExcludeCommon(event.target.checked)}/> Exclude common words</label>{keywords.length?<ol>{keywords.map(([word,count])=><li key={word}><span>{word}</span><strong>{count}</strong></li>)}</ol>:<p>Enter text to see repeated words.</p>}</section><small>Counts Unicode letters and numbers as words; sentence boundaries are estimated from terminal punctuation. Keyword counts normalize capitalization and keep apostrophes within words.</small></div>;
+  const keywords = keywordFrequencies(text, excludeCommon);
+  return <div className="utility-chemistry"><label className="utility-chem-field"><span>Text</span><textarea aria-label="Text to count" rows={8} value={text} onChange={event => setText(event.target.value)}/></label><div className="utility-word-counts" aria-live="polite">{Object.entries({ Words: counts.words, Characters: counts.characters, "Characters without spaces": counts.charactersWithoutSpaces, Sentences: counts.sentences, Paragraphs: counts.paragraphs }).map(([label,value])=><div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div><section className="utility-keyword-frequency"><h3>Keyword frequency</h3><label><input type="checkbox" checked={excludeCommon} onChange={event=>setExcludeCommon(event.target.checked)}/> Exclude common words</label>{keywords.length?<ol>{keywords.map(([word,count])=><li key={word}><span>{word}</span><strong>{count}</strong></li>)}</ol>:<p>Enter text to see repeated words.</p>}</section><small>Counts Unicode letters and numbers as words; sentence boundaries are estimated from terminal punctuation. Keyword counts ignore capitalization and group straight and curly apostrophes. Hyphenated terms stay together.</small></div>;
 }
 
 export function ReadingTimeUtility() {

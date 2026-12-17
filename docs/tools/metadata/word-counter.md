@@ -60,3 +60,11 @@ Inspect the actual desktop and mobile tool, light and dark themes, primary inter
 These user-supplied proposals are candidates, not verified gaps. Audit the current implementation and workflow before scheduling each change.
 
 - [x] Add keyword-frequency analysis with optional exclusion of a visible, bounded list of common words. Matching is case-normalized, apostrophes remain in tokens, and the top 12 terms sort by frequency then alphabetically. Verified on desktop/mobile.
+
+### 2026-12-17: Match the keyword list to the word count
+
+- [WordCounter](https://wordcounter.net/) (direct benchmark): live totals and ranked keywords support editing a draft in place. Lycium should not split one repeated word into different rows because a pasted draft uses typographic apostrophes.
+- [WordCount.com Word Frequency](https://wordcount.com/word-frequency) (workflow reference): its live table shows counts next to terms and documents how hyphenated words and apostrophes are treated. Lycium now uses one set of word boundaries for both totals and ranked terms; accent encoding and apostrophe style normalize only when grouping.
+- Implementation: reuse Lycium's existing Unicode tokenizer in `AcademicUtilityModel.ts`; no new dependency or copied source. Dictionary segmentation for unspaced scripts and phrase-frequency analysis remain out of scope. The tool still processes text locally without saving it.
+- Regression fixture: mixed apostrophe styles, composed and decomposed accents, hyphenated terms and decimal values; the total and ranked rows must agree.
+- Verified locally: 13 academic model tests, web TypeScript, and the full Word Counter route in Next development mode on desktop Chromium and Pixel 7. Not yet deployed.
