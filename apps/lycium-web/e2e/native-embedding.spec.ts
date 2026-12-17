@@ -36,6 +36,7 @@ test("a cross-origin public embed does not send learner state to its parent", as
   });
   const externalFrame = page.frameLocator('iframe[title="Third-party Periodic Table"]');
   const sodium = externalFrame.getByRole("grid", { name: "Periodic table of elements" }).getByLabel("Sodium, atomic number 11");
+  await expect(externalFrame.getByRole("grid", { name: "Periodic table of elements" }).getByLabel("Chlorine, atomic number 17")).toHaveAttribute("aria-pressed", "true");
   await expect(sodium).toBeVisible();
   await sodium.click();
   await expect(sodium).toHaveAttribute("aria-pressed", "true");
