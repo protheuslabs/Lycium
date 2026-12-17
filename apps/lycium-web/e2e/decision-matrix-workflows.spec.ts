@@ -15,7 +15,7 @@ test("bounded inputs, true ties, and an empty matrix are not misleading", async 
   await score.fill("6");
   await page.getByRole("spinbutton", { name: "Option A Quality" }).fill("9");
   await page.getByRole("spinbutton", { name: "Option A Speed" }).fill("8");
-  await expect(page.locator(".decision-leader-summary")).toContainText("Tied for highest score");
+  await expect(page.locator(".decision-leader-summary")).toContainText("Tied for top choice");
   await expect(page.locator(".decision-leader-summary")).toContainText("Option A, Option B");
   const tableBounds = await page.getByRole("region", { name: "Decision score table" }).boundingBox();
   expect(tableBounds).not.toBeNull();

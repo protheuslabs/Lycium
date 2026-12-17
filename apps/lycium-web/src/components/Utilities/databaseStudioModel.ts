@@ -12,7 +12,7 @@ export type SchemaDesignerColumn = {
   primaryKey: boolean;
   required: boolean;
   identity: boolean;
-  reference?: { schema?: string; table: string; column: string };
+  reference?: { schema?: string; table: string; column: string; group?: string };
 };
 
 export type SchemaDesignerTable = { id: string; name: string; columns: SchemaDesignerColumn[] };
@@ -78,7 +78,7 @@ export function buildSchemaDesignerDdl(tables: readonly SchemaDesignerTable[], e
       const existing = existingSchema?.tables.find(t => t.schema === (ref.schema ?? "public") && t.name === ref.table);
       const keys = (target?.columns ?? existing?.columns ?? []).filter(c => c.primaryKey).map(c => c.name);
       if (keys.length > 1) {
-        const key = JSON.stringify([ref.schema ?? "public", ref.table]);
+        const key = JSON.stringify([ref.schema ?? "public", ref.table, ref.group?.trim() || "default"]);
         const group = compositeTargets.get(key) ?? { required: keys, selected: [] };
         group.selected.push(ref.column);
         compositeTargets.set(key, group);
@@ -114,7 +114,7 @@ export function buildSchemaDesignerDdl(tables: readonly SchemaDesignerTable[], e
       const target = (ref.schema ?? "public") === "public" ? tables.find(t => t.name === ref.table) : undefined;
       const existing = existingSchema?.tables.find(t => t.schema === (ref.schema ?? "public") && t.name === ref.table);
       const composite = (target?.columns ?? existing?.columns ?? []).filter(c => c.primaryKey).length > 1;
-      const key = composite ? JSON.stringify([ref.schema ?? "public", ref.table]) : column.id;
+      const key = composite ? JSON.stringify([ref.schema ?? "public", ref.table, ref.group?.trim() || "default"]) : column.id;
       groups.set(key, [...(groups.get(key) ?? []), column]);
     }
     return [...groups.values()].map(columns => {
@@ -169,4 +169,43 @@ export function buildDeleteRowSql(schema: string, table: string, keys: readonly 
   if (!keys.length) throw new Error("Deleting requires a primary key.");
   const whereClause = keys.map((column, index) => `${quotePostgresIdentifier(column)} IS NOT DISTINCT FROM $${index + 1}`).join(" AND ");
   return `DELETE FROM ${quotePostgresIdentifier(schema)}.${quotePostgresIdentifier(table)} WHERE ${whereClause};`;
+}
+
+export type TableColumnChange = { originalName?: string; name: string; type?: DatabaseColumnType; required: boolean };
+
+export function buildTableAlterDdl(table: DatabaseSchemaSnapshot["tables"][number], columns: readonly TableColumnChange[]): string {
+  if (table.kind !== "table") throw new Error("Only tables can be altered.");
+  const original = new Map(table.columns.map(column => [column.name, column]));
+  const names = new Set<string>();
+  const usedOriginal = new Set<string>();
+  for (const column of columns) {
+    const name = column.name.trim();
+    if (!name || names.has(name)) throw new Error("Column names must be nonempty and unique.");
+    names.add(name);
+    if (column.originalName) {
+      if (!original.has(column.originalName) || usedOriginal.has(column.originalName)) throw new Error("Invalid original column.");
+      usedOriginal.add(column.originalName);
+    }
+    if (column.type && !DATABASE_COLUMN_TYPES.includes(column.type)) throw new Error("Unsupported column type.");
+    if (!column.originalName && !column.type) throw new Error("New columns need a type.");
+  }
+  if (usedOriginal.size !== original.size) throw new Error("Removing columns is not supported here.");
+  const target = `${quotePostgresIdentifier(table.schema)}.${quotePostgresIdentifier(table.name)}`;
+  const statements: string[] = [];
+  for (const column of columns) {
+    const old = column.originalName ? original.get(column.originalName) : undefined;
+    const name = column.name.trim();
+    const quoted = quotePostgresIdentifier(name);
+    if (!old) {
+      statements.push(`ALTER TABLE ${target} ADD COLUMN ${quoted} ${column.type}${column.required ? " NOT NULL" : ""};`);
+      continue;
+    }
+    if (name !== old.name) {
+      if (original.has(name)) throw new Error("Rename to a name not already used by another column.");
+      statements.push(`ALTER TABLE ${target} RENAME COLUMN ${quotePostgresIdentifier(old.name)} TO ${quoted};`);
+    }
+    if (column.type && column.type.toLowerCase() !== old.dataType.toLowerCase()) statements.push(`ALTER TABLE ${target} ALTER COLUMN ${quoted} TYPE ${column.type};`);
+    if (column.required !== !old.nullable) statements.push(`ALTER TABLE ${target} ALTER COLUMN ${quoted} ${column.required ? "SET" : "DROP"} NOT NULL;`);
+  }
+  return statements.join("\n");
 }

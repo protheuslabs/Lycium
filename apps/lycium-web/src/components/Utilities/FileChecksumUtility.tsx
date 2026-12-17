@@ -63,7 +63,7 @@ export function FileChecksumUtility() {
         <input type="file" hidden disabled={busy} aria-label="Select file to hash" onChange={(e) => { void handleFile(e.target.files?.[0]); e.currentTarget.value = ""; }} />
       </label>
 
-      {fileName && <div className="checksum-file-summary"><strong>{fileName}</strong>{busy && <span role="status">Hashing locally…</span>}</div>}
+      {fileName && <div className="checksum-file-summary"><strong>{fileName}</strong>{busy && <span role="status">Hashing locally…</span>}<button type="button" className="utility-chip" disabled={busy} onClick={() => { setFileName(""); setHashes(null); setExpected(""); setFileInfo(null); setError(""); setManifestStatus(""); setCopied(""); }}>Clear file</button></div>}
       {error && <p role="alert">{error}</p>}
 
       {hashes && (

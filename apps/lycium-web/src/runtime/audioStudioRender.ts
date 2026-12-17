@@ -1,3 +1,4 @@
+import { reduceStationaryNoise } from "./audioNoiseReduction";
 import { audioFramesAtTimeUs, audioTimeUsFromFrames, audioClipDurationUs, getAudioProjectDurationUs, type AudioClip, type AudioEffect, type AudioProject, type AudioTrack } from "./audioStudioModel";
 
 export type DecodedAudioSamples = { sampleRate: number; channels: readonly Float32Array[] };
@@ -189,11 +190,15 @@ export async function renderAudioProjectWav(
   const activeClips = project.clips.filter(clip => activeTracks.has(clip.trackId) && clip.positionUs + audioClipDurationUs(clip) > startUs && clip.positionUs < endUs);
   const effectMemory = new Map<string, FilterMemory[][]>();
   const normalizations = new Map<string, number>();
+  const clipSources = new Map<string, DecodedAudioSamples>();
   for (const clip of activeClips) {
     const source = assets.get(clip.assetId);
     if (!source) throw new Error(`Original audio for “${clip.name}” is unavailable. Restore the project archive or reimport the source.`);
     if (source.channels.length < 1 || source.channels.length > 2) throw new Error(`“${clip.name}” has ${source.channels.length} channels; WAV export currently supports mono and stereo source audio.`);
-    if (enabledEffects(clip.effects, "normalize").length) normalizations.set(clip.id, normalizerGain(clip, clip.effects, source));
+    const denoise = clip.effects.find(effect => effect.enabled && effect.kind === "noise-reduction");
+    const processed = denoise?.kind === "noise-reduction" ? reduceStationaryNoise(source, denoise.strength) : source;
+    clipSources.set(clip.id, processed);
+    if (enabledEffects(clip.effects, "normalize").length) normalizations.set(clip.id, normalizerGain(clip, clip.effects, processed));
   }
   const parts: BlobPart[] = [wavHeader.buffer as ArrayBuffer];
   let peak = 0;
@@ -210,7 +215,7 @@ export async function renderAudioProjectWav(
         const track = activeTracks.get(clip.trackId)!;
         const state = effectMemory.get(clip.id) ?? [...Array(2)].map(() => [] as FilterMemory[]);
         effectMemory.set(clip.id, state);
-        addClipToBlock(left, right, blockStart, sampleRate, blockRegionStart, clip, track, assets.get(clip.assetId)!, project.masterVolume, state, normalizations.get(clip.id) ?? 1);
+        addClipToBlock(left, right, blockStart, sampleRate, blockRegionStart, clip, track, clipSources.get(clip.id)!, project.masterVolume, state, normalizations.get(clip.id) ?? 1);
       }
       const encoded = encodePcm16(left, right);
       parts.push(encoded.bytes.buffer.slice(encoded.bytes.byteOffset, encoded.bytes.byteOffset + encoded.bytes.byteLength) as ArrayBuffer);

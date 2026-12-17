@@ -23,3 +23,10 @@ describe("spreadsheet interchange", () => {
     expect(() => readWorkbookSheets(book, XLSX.utils.decode_cell)).toThrow(/limit/);
   });
 });
+
+it("round trips number formats through XLSX", () => {
+  const book = writeWorkbookSheets([{ id: "s", name: "Data", data: { A1: "0.25" }, numberFormats: { A1: "0.00%" } }]);
+  const encoded = XLSX.write(book, { type: "array", bookType: "xlsx" });
+  const sheets = readWorkbookSheets(XLSX.read(encoded, { type: "array", cellNF: true }), XLSX.utils.decode_cell);
+  expect(sheets[0]?.numberFormats?.A1).toBe("0.00%");
+});

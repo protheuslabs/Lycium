@@ -114,3 +114,22 @@ test("Audio Studio records microphone input into an editable clip", async ({ pag
   await expect(page.getByText("Saved locally")).toBeVisible({ timeout: 10_000 });
   expect(pageErrors).toEqual([]);
 });
+
+test("Audio Studio applies and persists stationary noise reduction", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/Lycium/utilities/audio-editor");
+  await expect(page.locator(".audio-studio")).toHaveAttribute("aria-busy", "false", { timeout: 30_000 });
+  await page.locator('input[type="file"][accept*=".wav"]').setInputFiles({ name: "noise.wav", mimeType: "audio/wav", buffer: makeSineWav() });
+  await expect(page.locator(".audio-studio-clip")).toHaveCount(1);
+  await page.getByLabel("Reduce stationary noise").check();
+  await page.getByLabel("Include noise reduction").check();
+  await page.getByRole("button", { name: "Analyze playhead" }).click();
+  await expect(page.getByRole("img", { name: "Frequency magnitude in decibels" })).toBeVisible();
+  await page.getByRole("button", { name: "Play", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Pause", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Pause", exact: true }).click();
+  await expect(page.getByText("Saved locally")).toBeVisible({ timeout: 10_000 });
+  await page.reload();
+  await page.locator(".audio-studio-clip").click();
+  await expect(page.getByLabel("Reduce stationary noise")).toBeChecked();
+});

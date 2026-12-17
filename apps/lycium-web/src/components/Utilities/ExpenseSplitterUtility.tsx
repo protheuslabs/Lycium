@@ -180,6 +180,7 @@ export function ExpenseSplitterUtility() {
                 <span><strong>{exp.title}</strong> · paid by {payer} (${exp.amount.toFixed(2)}{exp.taxTipPercent ? ` + ${exp.taxTipPercent}%` : ""})</span>
                 <div className="utility-row-actions">
                   <button type="button" className="utility-chip" onClick={() => startEdit(exp)}>Edit</button>
+                  <button type="button" className="utility-chip" onClick={() => { startEdit(exp); setEditingId(null); setTitle(`${exp.title} copy`); }}>Duplicate</button>
                   <button type="button" className="utility-chip" onClick={() => setExpenses(curr => curr.filter(item => item.id !== exp.id))}>Remove</button>
                 </div>
               </div>

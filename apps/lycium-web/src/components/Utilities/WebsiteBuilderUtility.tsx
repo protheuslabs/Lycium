@@ -9,6 +9,7 @@ import {
   createStarterProject,
   createUniquePageSlug,
   makeNode,
+  moveWebsiteNode,
   parseWebsiteProject,
   serializeWebsiteProject,
   type NodeKind,
@@ -272,19 +273,18 @@ export function WebsiteBuilderUtility() {
           e.stopPropagation();
           setDragNodeId(node.id);
         }}
-        onDragOver={(e) => e.preventDefault()}
+        onDragEnd={() => setDragNodeId(null)}
+        onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); }}
         onDrop={(e) => {
           e.stopPropagation();
           if (!dragNodeId || dragNodeId === node.id) return;
-          const dragged = findNode(activePage.nodes, dragNodeId);
-          if (!dragged) return;
-          const without = removeNodeInTree(activePage.nodes, dragNodeId);
-          const idx = without.findIndex((n) => n.id === node.id);
-          if (idx >= 0) {
-            const next = [...without];
-            next.splice(idx, 0, dragged);
-            commitProject({ ...project, pages: project.pages.map((p) => (p.id === activePage.id ? { ...p, nodes: next } : p)) });
-          }
+          e.preventDefault();
+          const rect = e.currentTarget.getBoundingClientRect();
+          const fraction = (e.clientY - rect.top) / Math.max(rect.height, 1);
+          const container = ["section", "container", "grid"].includes(node.kind);
+          const position = container && fraction > 0.25 && fraction < 0.75 ? "inside" : fraction < 0.5 ? "before" : "after";
+          const next = moveWebsiteNode(activePage.nodes, dragNodeId, node.id, position);
+          if (next !== activePage.nodes) commitProject({ ...project, pages: project.pages.map(p => p.id === activePage.id ? { ...p, nodes: next } : p) });
           setDragNodeId(null);
         }}
         onClick={(e) => {
@@ -317,6 +317,17 @@ export function WebsiteBuilderUtility() {
     if (node.kind === "image") return wrap(<img src={node.src} alt="" style={{ maxWidth: "100%", height: "auto", ...inlineStyle }} />);
     return wrap(<hr style={{ border: "none", borderTop: "1px solid #e2e2e5", margin: "16px 0" }} />);
   };
+
+  const moveSelectedNode = (target: string) => {
+    if (!selectedId) return;
+    const next = moveWebsiteNode(activePage.nodes, selectedId, target === "root" ? null : target, target === "root" ? "root" : "inside");
+    if (next !== activePage.nodes) commitProject({ ...project, pages: project.pages.map(p => p.id === activePage.id ? { ...p, nodes: next } : p) });
+  };
+  const containers = (nodes: SiteNode[], parent = ""): Array<{ id: string; label: string }> => nodes.flatMap(n => {
+    if (n.id === selectedId) return [];
+    const label = parent ? `${parent} / ${n.kind}` : n.kind;
+    return [...(["section", "container", "grid"].includes(n.kind) ? [{ id: n.id, label: `${label} · ${n.id.slice(0, 6)}` }] : []), ...containers(n.children ?? [], label)];
+  });
 
   const renderNodeList = (nodes: SiteNode[]) => nodes.map(renderCanvasNode);
 
@@ -421,7 +432,13 @@ export function WebsiteBuilderUtility() {
         <div className="ws-canvas-area">
           {mode !== "preview" && (
             <div className="ws-canvas-scroll" onClick={() => setSelectedId(null)}>
-              <div className="ws-site-frame" style={{ width: viewport, fontFamily: project.tokens.font, background: project.tokens.bg, color: project.tokens.text, "--site-primary": project.tokens.primary } as React.CSSProperties}>
+              <div className="ws-site-frame" onDragOver={e => e.preventDefault()} onDrop={e => {
+                e.preventDefault();
+                if (!dragNodeId) return;
+                const next = moveWebsiteNode(activePage.nodes, dragNodeId, null, "root");
+                if (next !== activePage.nodes) commitProject({ ...project, pages: project.pages.map(p => p.id === activePage.id ? { ...p, nodes: next } : p) });
+                setDragNodeId(null);
+              }} style={{ width: viewport, fontFamily: project.tokens.font, background: project.tokens.bg, color: project.tokens.text, "--site-primary": project.tokens.primary } as React.CSSProperties}>
                 <header className="ws-site-header">
                   <strong>{project.name}</strong>
                   <nav>
@@ -454,6 +471,10 @@ export function WebsiteBuilderUtility() {
           {rightTab === "design" && selectedNode ? (
             <div className="ws-inspector-fields" style={{ display: "flex", flexDirection: "column", gap: "10px", fontSize: "12px" }}>
               <strong style={{ textTransform: "capitalize" }}>{selectedNode.kind}</strong>
+              <label>Move into<select aria-label="Move into container" value="" onChange={e => moveSelectedNode(e.target.value)}>
+                <option value="" disabled>Choose destination</option><option value="root">Page root</option>
+                {containers(activePage.nodes).map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
+              </select></label>
               {selectedNode.text !== undefined && (
                 <label>Text<textarea rows={2} value={selectedNode.text} onChange={(e) => commitProject({ ...project, pages: project.pages.map((p) => (p.id === activePage.id ? { ...p, nodes: updateNodeInTree(p.nodes, selectedNode.id, (n) => ({ ...n, text: e.target.value })) } : p)) })} style={{ width: "100%", marginTop: "4px", background: "#1c1c1c", color: "#fff", border: "1px solid #303030", borderRadius: "4px", padding: "6px" }} /></label>
               )}

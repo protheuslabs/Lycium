@@ -451,6 +451,7 @@ export function useAudioStudioController() {
     let effect: AudioEffect;
     if (kind === "gain") effect = existing?.kind === "gain" ? { ...existing, enabled } : { id: makeId("effect"), kind, gain: 1, enabled };
     else if (kind === "lowpass" || kind === "highpass") effect = existing?.kind === kind ? { ...existing, enabled } : { id: makeId("effect"), kind, frequencyHz: kind === "lowpass" ? 8_000 : 120, enabled };
+    else if (kind === "noise-reduction") effect = existing?.kind === kind ? { ...existing, enabled } : { id: makeId("effect"), kind, strength: .65, enabled };
     else if (kind === "normalize") effect = existing?.kind === kind ? { ...existing, enabled } : { id: makeId("effect"), kind, targetPeak: .9, enabled };
     else effect = existing?.kind === "reverse" ? { ...existing, enabled } : { id: makeId("effect"), kind: "reverse", enabled };
     const effects = existing ? selectedClip.effects.map(item => item.id === existing.id ? effect : item) : [...selectedClip.effects, effect];

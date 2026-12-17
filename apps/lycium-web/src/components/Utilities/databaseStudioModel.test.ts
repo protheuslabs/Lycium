@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildCreateTableSql,
+  buildTableAlterDdl,
   buildDeleteRowSql,
   buildTableFilterSql,
   buildInsertRowSql,
@@ -97,4 +98,22 @@ it("requires and emits complete composite foreign keys", () => {
   const child = { id: "c", name: "child", columns: [key("id"), ref("b"), ref("a")] };
   expect(buildSchemaDesignerDdl([parent, child])).toContain('FOREIGN KEY ("a", "b") REFERENCES "public"."parent" ("a", "b")');
   expect(() => buildSchemaDesignerDdl([parent, { ...child, columns: child.columns.slice(0, 2) }])).toThrow(/composite/);
+});
+
+it("keeps distinct composite relationships to the same table separate", () => {
+  const key = (name: string) => ({ id: name, name, type: "INTEGER" as const, primaryKey: true, required: true, identity: false });
+  const ref = (name: string, column: string, group: string) => ({ ...key(name), primaryKey: false, reference: { table: "parent", column, group } });
+  const ddl = buildSchemaDesignerDdl([
+    { id: "p", name: "parent", columns: [key("a"), key("b")] },
+    { id: "c", name: "child", columns: [key("id"), ref("a1", "a", "first"), ref("b1", "b", "first"), ref("a2", "a", "second"), ref("b2", "b", "second")] },
+  ]);
+  expect(ddl).toContain('FOREIGN KEY ("a1", "b1")');
+  expect(ddl).toContain('FOREIGN KEY ("a2", "b2")');
+});
+
+it("previews safe alterations without dropping existing columns", () => {
+  const table = { schema: "public", name: "items", kind: "table" as const, columns: [{ name: "name", dataType: "text", nullable: true, primaryKey: false, foreignKey: false }] };
+  expect(buildTableAlterDdl(table, [{ originalName: "name", name: 'display"name', required: true }, { name: "count", type: "INTEGER", required: false }])).toContain('RENAME COLUMN "name" TO "display""name"');
+  expect(buildTableAlterDdl(table, [{ originalName: "name", name: "name", required: true }])).toContain('ALTER COLUMN "name" SET NOT NULL');
+  expect(() => buildTableAlterDdl(table, [])).toThrow(/Removing/);
 });

@@ -9,6 +9,7 @@ export interface SpreadsheetSheet {
   id: string;
   name: string;
   data: Record<string, string>;
+  numberFormats?: Record<string, string>;
 }
 
 type Token =

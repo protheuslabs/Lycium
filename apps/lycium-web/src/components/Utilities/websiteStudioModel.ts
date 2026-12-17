@@ -361,3 +361,30 @@ export function compilePageHtml(project: WebsiteProject, page: SitePage): string
 </body>
 </html>`;
 }
+
+export type WebsiteDropPosition = "before" | "inside" | "after" | "root";
+
+export function moveWebsiteNode(nodes: SiteNode[], sourceId: string, targetId: string | null, position: WebsiteDropPosition): SiteNode[] {
+  const find = (items: SiteNode[], id: string): SiteNode | undefined => {
+    for (const item of items) {
+      if (item.id === id) return item;
+      const child = find(item.children ?? [], id);
+      if (child) return child;
+    }
+  };
+  const source = find(nodes, sourceId);
+  if (!source || (position !== "root" && (!targetId || targetId === sourceId || find(source.children ?? [], targetId)))) return nodes;
+  const target = targetId ? find(nodes, targetId) : undefined;
+  if (position !== "root" && (!target || (position === "inside" && !["section", "container", "grid"].includes(target.kind)))) return nodes;
+  const remove = (items: SiteNode[]): SiteNode[] => items.filter(item => item.id !== sourceId).map(item => item.children ? { ...item, children: remove(item.children) } : item);
+  const remaining = remove(nodes);
+  if (position === "root") return [...remaining, source];
+  const insert = (items: SiteNode[]): SiteNode[] => items.flatMap(item => {
+    if (item.id === targetId) {
+      if (position === "inside") return [{ ...item, children: [...(item.children ?? []), source] }];
+      return position === "before" ? [source, item] : [item, source];
+    }
+    return [item.children ? { ...item, children: insert(item.children) } : item];
+  });
+  return insert(remaining);
+}
