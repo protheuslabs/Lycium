@@ -1,3 +1,4 @@
+import { parseMultipartDefinition, type MultipartDefinition } from "./multipartGrading";
 import { generateProceduralQuestion } from "./proceduralPractice";
 import type { ExamQuestion } from "./examPrepBank";
 import type { QuizPayload } from "../Quiz/quizTypes";
@@ -10,6 +11,7 @@ export type AssessmentReaderReference = NonNullable<EmbedConfig["libraryReferenc
 export type AssessmentVideoReference = NonNullable<EmbedConfig["videoReference"]>;
 
 export type AssessmentTask =
+  | { id: string; type: "multipart"; title: string; instructions: string; definition: MultipartDefinition }
   | { id: string; type: "generated"; title: string; instructions: string; question: ExamQuestion }
   | { id: string; type: "quiz"; title: string; instructions: string; data: QuizPayload }
   | { id: string; type: "atom"; title: string; instructions: string; initialDocument: AtomicDocument; requirements: AtomicRequirements }
@@ -49,13 +51,14 @@ export function parseAssessmentDocument(value: unknown): AssessmentDocument {
   const tasks = raw.tasks.map((taskValue, index): AssessmentTask => {
     if (!taskValue || typeof taskValue !== "object" || Array.isArray(taskValue)) throw new Error(`Task ${index + 1} is invalid.`);
     const task = taskValue as Record<string, unknown>;
-    const allowedTaskKeys = task.type === "generated" ? ["id", "type", "title", "instructions", "question"] : task.type === "quiz" ? ["id", "type", "title", "instructions", "data"]
+    const allowedTaskKeys = task.type === "multipart" ? ["id", "type", "title", "instructions", "definition"] : task.type === "generated" ? ["id", "type", "title", "instructions", "question"] : task.type === "quiz" ? ["id", "type", "title", "instructions", "data"]
       : task.type === "atom" ? ["id", "type", "title", "instructions", "initialDocument", "requirements"]
       : task.type === "response" ? ["id", "type", "title", "instructions", "prompt", "required"]
       : task.type === "reader" || task.type === "video" ? ["id", "type", "title", "instructions", "reference", "required"] : [];
     if (!allowedTaskKeys.length || Object.keys(task).some(key => !allowedTaskKeys.includes(key))) throw new Error(`Task ${index + 1} contains unsupported properties.`);
     if (typeof task.id !== "string" || !task.id.trim() || ids.has(task.id) || typeof task.title !== "string" || !task.title.trim() || typeof task.instructions !== "string" || !task.instructions.trim()) throw new Error(`Task ${index + 1} needs a unique ID, title, and instructions.`);
     ids.add(task.id);
+    if (task.type === "multipart") return { id: task.id, type: "multipart", title: task.title, instructions: task.instructions, definition: parseMultipartDefinition(task.definition) };
     if (task.type === "generated") {
       const question = task.question as ExamQuestion | undefined;
       const snapshot = question?.procedural;
