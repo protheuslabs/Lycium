@@ -71,4 +71,4 @@ These user-supplied proposals are candidates, not verified gaps. Audit the curre
 
 ## 2026-12-17 portfolio consolidation
 
-Existing timer supports configurable intervals, sounds and session history. Open-ended sessions remain to be checked.
+Existing timer supports configurable intervals, sounds, session history, Flowmodoro and stopwatch modes. The shared timer tests cover count-up behavior.

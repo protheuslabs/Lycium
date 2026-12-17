@@ -20,7 +20,7 @@ Repository-wide metadata and quality checks report pre-existing missing profiles
 
 ## Remaining work
 
-- Flashcard bulk editing and open-ended Pomodoro sessions need further verification or implementation.
+- Flashcards now supports bulk find/replace across filtered cards. Pomodoro already supports Flowmodoro and stopwatch modes, covered by timer unit tests.
 - UI frames are grouped objects with explicit component synchronization, not a full nested layout system. Website nested drag/reparent behavior needs browser verification.
 - Database schema alterations still use SQL. Composite references currently group by target table, so multiple distinct composite relationships to the same target need an explicit grouping UI.
 - Floor-plan segments use coordinate entry and support orthogonal geometry. Spreadsheet formatting and unsupported formulas are not preserved.
