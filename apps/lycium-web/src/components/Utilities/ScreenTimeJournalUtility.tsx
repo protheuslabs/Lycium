@@ -1,5 +1,7 @@
 "use client";
 
+import { matchesUtilitySearch, UtilityListSearch } from "./UtilityListSearch";
+
 import React, { useEffect, useState } from "react";
 import { Download, Pencil, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
@@ -21,6 +23,7 @@ function localDate(date = new Date()): string {
 }
 
 export function ScreenTimeJournalUtility() {
+  const [listQuery, setListQuery] = useState("");
   const [logs, setLogs] = useState<ScreenLog[]>([]);
   const [app, setApp] = useState("");
   const [category, setCategory] = useState<ScreenLog["category"]>("Social");
@@ -124,7 +127,8 @@ export function ScreenTimeJournalUtility() {
         {filteredLogs.length === 0 && (
           <p className="screen-time-empty">No screen time entries in this period.</p>
         )}
-        {filteredLogs.map((l) => (
+        <UtilityListSearch value={listQuery} onChange={setListQuery} count={filteredLogs.filter(item => matchesUtilitySearch(listQuery, item.app, item.category)).length} label="Usage entries search"/>
+          {filteredLogs.filter(item => matchesUtilitySearch(listQuery, item.app, item.category)).map((l) => (
           <article key={l.id} className="screen-time-row">
             <div><strong>{l.app}</strong><span>{l.category} · {l.date}</span></div>
             <div><strong>{l.minutes}m</strong>

@@ -1,5 +1,7 @@
 "use client";
 
+import { matchesUtilitySearch, UtilityListSearch } from "./UtilityListSearch";
+
 import React, { useEffect, useState } from "react";
 import { Download, Pencil, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
@@ -22,6 +24,7 @@ function todayIso(): string {
 }
 
 export function RelationshipManagerUtility() {
+  const [listQuery, setListQuery] = useState("");
   const [contacts, setContacts] = useState<Contact[]>([
     { id: "1", name: "Jordan", relation: "Friend", lastContact: todayIso(), notes: "Catch up over coffee" },
   ]);
@@ -110,7 +113,8 @@ export function RelationshipManagerUtility() {
 
       <section className="relationship-ledger">
         <header><div><h3>Contacts</h3><span>{contacts.length} saved</span></div><button type="button" className="utility-chip" onClick={exportContacts} disabled={!contacts.length}><Download size={14} /> Export CSV</button></header>
-        {contacts.map((c) => (
+        <UtilityListSearch value={listQuery} onChange={setListQuery} count={contacts.filter(item => matchesUtilitySearch(listQuery, item.name, item.relation, item.notes)).length} label="Contacts search"/>
+          {contacts.filter(item => matchesUtilitySearch(listQuery, item.name, item.relation, item.notes)).map((c) => (
           <article key={c.id} className="relationship-card">
             <div className="relationship-info">
               <div><strong>{c.name}</strong><span>{c.relation}</span></div>

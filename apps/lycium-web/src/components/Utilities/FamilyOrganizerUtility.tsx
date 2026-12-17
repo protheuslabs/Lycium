@@ -1,5 +1,7 @@
 "use client";
 
+import { matchesUtilitySearch, UtilityListSearch } from "./UtilityListSearch";
+
 import React, { useEffect, useState } from "react";
 import { Pencil } from "lucide-react";
 import "./studentUtilities.css";
@@ -16,6 +18,7 @@ interface FamilyItem {
 const STORAGE_KEY = "lycium_family_organizer_v1";
 
 export function FamilyOrganizerUtility() {
+  const [listQuery, setListQuery] = useState("");
   const [items, setItems] = useState<FamilyItem[]>([
     { id: "1", title: "Grocery run", assignee: "Alex", category: "Shopping", done: false },
     { id: "2", title: "Soccer practice 4 PM", assignee: "Sam", category: "Schedule", done: false },
@@ -93,7 +96,8 @@ export function FamilyOrganizerUtility() {
       </form>
 
       <div className="space-y-2">
-        {items.map((item) => (
+        <UtilityListSearch value={listQuery} onChange={setListQuery} count={items.filter(item => matchesUtilitySearch(listQuery, item.title, item.assignee, item.category)).length} label="Family items search"/>
+          {items.filter(item => matchesUtilitySearch(listQuery, item.title, item.assignee, item.category)).map((item) => (
           <div
             key={item.id}
             className="utility-list-row"

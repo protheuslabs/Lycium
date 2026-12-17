@@ -18,6 +18,7 @@ export function DistractionLogUtility() {
   const [note, setNote] = useState("");
   const [category, setCategory] = useState<Distraction["category"]>("Phone");
   const [range, setRange] = useState<"7" | "all">("7");
+  const [ledgerCategory, setLedgerCategory] = useState<Distraction["category"] | "All">("All");
   const [hydrated, setHydrated] = useState(false);
   const [editing, setEditing] = useState<Distraction | null>(null);
 
@@ -83,8 +84,9 @@ export function DistractionLogUtility() {
 
       {items.length > 0 && (
         <section className="distraction-ledger">
-          <h3>Recent entries <span>{filteredItems.length}</span></h3>
-          {filteredItems.map((d) => (
+          <h3>Recent entries <span>{filteredItems.filter(item => ledgerCategory === "All" || item.category === ledgerCategory).length}</span></h3>
+          <label className="utility-chem-field"><span>Entry category</span><select value={ledgerCategory} onChange={event => setLedgerCategory(event.target.value as typeof ledgerCategory)}>{(["All", "Phone", "Social", "Noise", "Fatigue", "Other"] as const).map(value => <option key={value}>{value}</option>)}</select></label>
+          {filteredItems.filter(item => ledgerCategory === "All" || item.category === ledgerCategory).map((d) => (
             <div key={d.id} className="utility-list-row">
               <span><strong>[{d.category}]</strong> {d.note}</span>
               <button type="button" className="utility-chip" aria-label={`Edit ${d.note}`} onClick={() => setEditing({ ...d })}><Pencil size={12}/></button>

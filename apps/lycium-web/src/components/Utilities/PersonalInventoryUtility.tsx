@@ -1,5 +1,7 @@
 "use client";
 
+import { matchesUtilitySearch, UtilityListSearch } from "./UtilityListSearch";
+
 import { useEffect, useState } from "react";
 import { Download, Pencil, Plus, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
@@ -10,6 +12,7 @@ type InventoryItem = { id: string; name: string; value: number; warrantyUntil: s
 const STORAGE_KEY = "lycium-personal-inventory-v1";
 
 export function PersonalInventoryUtility() {
+  const [listQuery, setListQuery] = useState("");
   const [items, setItems] = useState<InventoryItem[]>([]);
   const [name, setName] = useState("");
   const [value, setValue] = useState("100");
@@ -73,7 +76,8 @@ export function PersonalInventoryUtility() {
       {items.length > 0 && (
         <section className="inventory-ledger">
           <h3>Items <span>{items.length}</span></h3>
-          {items.map((item) => (
+          <UtilityListSearch value={listQuery} onChange={setListQuery} count={items.filter(item => matchesUtilitySearch(listQuery, item.name)).length} label="Inventory items search"/>
+          {items.filter(item => matchesUtilitySearch(listQuery, item.name)).map((item) => (
             <div key={item.id} className="utility-list-row">
               <span>
                 <strong>{item.name}</strong>{warrantyStatus(item.warrantyUntil) && <small className={warrantyStatus(item.warrantyUntil) === "Expired" ? "is-expired" : warrantyStatus(item.warrantyUntil)?.startsWith("Expires") ? "is-expiring" : ""}>{warrantyStatus(item.warrantyUntil)}</small>}

@@ -1,5 +1,7 @@
 "use client";
 
+import { matchesUtilitySearch, UtilityListSearch } from "./UtilityListSearch";
+
 import { useEffect, useState } from "react";
 import { Check, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
 import "./studentUtilities.css";
@@ -14,6 +16,7 @@ const TEMPLATES: Record<string, string[]> = {
 const STORAGE_KEY = "lycium-packing-list-v1";
 
 export function PackingListUtility() {
+  const [listQuery, setListQuery] = useState("");
   const [items, setItems] = useState<PackItem[]>([]);
   const [draft, setDraft] = useState("");
   const [hydrated, setHydrated] = useState(false);
@@ -69,7 +72,8 @@ export function PackingListUtility() {
             </button>
           </header>
           <div className="packing-progress-track" role="progressbar" aria-label="Packing progress" aria-valuemin={0} aria-valuemax={items.length} aria-valuenow={packedCount}><span style={{ width: `${items.length ? (packedCount / items.length) * 100 : 0}%` }} /></div>
-          {items.map((item) => (
+          <UtilityListSearch value={listQuery} onChange={setListQuery} count={items.filter(item => matchesUtilitySearch(listQuery, item.name)).length} label="Packing items search"/>
+          {items.filter(item => matchesUtilitySearch(listQuery, item.name)).map((item) => (
             <div key={item.id} className={`packing-item${item.packed ? " is-packed" : ""}`}>
               <button type="button" className="packing-toggle" aria-label={`Mark ${item.name} ${item.packed ? "not packed" : "packed"}`} aria-pressed={item.packed} onClick={() => setItems((curr) => curr.map((i) => (i.id === item.id ? { ...i, packed: !i.packed } : i)))}>
                 <Check size={14} />

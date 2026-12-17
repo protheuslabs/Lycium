@@ -1,5 +1,7 @@
 "use client";
 
+import { matchesUtilitySearch, UtilityListSearch } from "./UtilityListSearch";
+
 import { useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, Check, Pencil, Plus, RotateCcw, Save, Trash2, X } from "lucide-react";
 import "./studentUtilities.css";
@@ -16,6 +18,7 @@ const TEMPLATES: Record<string, string[]> = {
 const STORAGE_KEY = "lycium-checklist-builder-v1";
 
 export function ChecklistBuilderUtility() {
+  const [listQuery, setListQuery] = useState("");
   const [items, setItems] = useState<CheckItem[]>([]);
   const [draft, setDraft] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -97,7 +100,8 @@ export function ChecklistBuilderUtility() {
             {(["all", "open", "done"] as const).map(value => <button key={value} type="button" className="utility-chip" aria-pressed={filter === value} onClick={() => setFilter(value)}>{value === "all" ? "All" : value === "open" ? "Remaining" : "Completed"}</button>)}
           </div>
           <div className="checklist-items" aria-label="Checklist items">
-            {items.filter(item => filter === "all" || (filter === "done" ? item.done : !item.done)).map((item) => (
+            <UtilityListSearch value={listQuery} onChange={setListQuery} count={items.filter(item => filter === "all" || (filter === "done" ? item.done : !item.done)).filter(item => matchesUtilitySearch(listQuery, item.text)).length} label="Checklist search"/>
+          {items.filter(item => filter === "all" || (filter === "done" ? item.done : !item.done)).filter(item => matchesUtilitySearch(listQuery, item.text)).map((item) => (
               <div key={item.id} className={`checklist-item${item.done ? " is-done" : ""}${editingId === item.id ? " is-editing" : ""}`}>
                 <button
                   type="button"

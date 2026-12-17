@@ -1,5 +1,7 @@
 "use client";
 
+import { matchesUtilitySearch, UtilityListSearch } from "./UtilityListSearch";
+
 import React, { useEffect, useState } from "react";
 import { Download, Pencil, Trash2, Wrench } from "lucide-react";
 import "./studentUtilities.css";
@@ -28,6 +30,7 @@ function addDays(isoDate: string, days: number): string {
 }
 
 export function HomeMaintenanceUtility() {
+  const [listQuery, setListQuery] = useState("");
   const [tasks, setTasks] = useState<MaintenanceTask[]>([
     { id: "1", name: "Replace HVAC / Air Filter", intervalDays: 90, lastDone: todayIso() },
     { id: "2", name: "Test Smoke & CO Detectors", intervalDays: 180, lastDone: todayIso() },
@@ -116,7 +119,8 @@ export function HomeMaintenanceUtility() {
 
         <section className="maintenance-ledger">
           <header><div><h3><Wrench size={15} /> Maintenance schedule</h3><span>{tasks.length} recurring task{tasks.length === 1 ? "" : "s"}</span></div><button type="button" className="utility-chip" onClick={exportSchedule} disabled={!tasks.length}><Download size={14} /> Export CSV</button></header>
-          {tasks.map((t) => {
+          <UtilityListSearch value={listQuery} onChange={setListQuery} count={tasks.filter(item => matchesUtilitySearch(listQuery, item.name)).length} label="Maintenance tasks search"/>
+          {tasks.filter(item => matchesUtilitySearch(listQuery, item.name)).map((t) => {
             const nextDue = addDays(t.lastDone, t.intervalDays);
             const overdue = nextDue < today;
             return (
