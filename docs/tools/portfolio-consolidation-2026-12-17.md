@@ -18,11 +18,11 @@ Web tests passed with 941 tests before the final component-instance change. Type
 
 Repository-wide metadata and quality checks report pre-existing missing profiles, invalid tiers and missing reference links outside this batch. Targeted profiles were updated without changing maturity scores.
 
-## Remaining work
+## Follow-up completion
 
-- Flashcards now supports bulk find/replace across filtered cards. Pomodoro already supports Flowmodoro and stopwatch modes, covered by timer unit tests.
-- UI frames are grouped objects with explicit component synchronization, not a full nested layout system. Website nested drag/reparent behavior needs browser verification.
-- Database schema alterations still use SQL. Composite references currently group by target table, so multiple distinct composite relationships to the same target need an explicit grouping UI.
-- Floor-plan segments use coordinate entry and support orthogonal geometry. Spreadsheet formatting and unsupported formulas are not preserved.
-- Audio cleanup currently removes low-frequency rumble, not broadband noise. Python inspection depends on the existing live kernel and dataframe previews are bounded.
-- Additional browser verification is needed for studio editing, full transcript export and live Python execution.
+- UI Designer can wrap objects in frames, nest frames and components, extract children, and synchronize nested component instances. Layout remains an explicit horizontal or vertical operation, not a constraint solver.
+- Website Studio supports nested drag placement, root placement, and an accessible destination selector. Moving a container into its descendants is rejected.
+- Database Studio lets designers name composite relationship groups and preview safe alterations to existing tables. Column deletion remains SQL-only.
+- Floor Plan supports drawing connected orthogonal walls on the canvas. Spreadsheet Studio preserves and edits number formats through SheetJS; unsupported formulas remain visible as errors and are retained for export. Rich cell styling remains limited.
+- Audio Studio adds non-destructive stationary-noise reduction for source files up to 60 seconds and optional noise-reduced spectrum inspection. The first 200 ms supplies the noise profile. Playback and WAV export use the same processing. FFT.js 4.0.4 is MIT licensed, reviewed at [upstream revision](https://github.com/indutny/fft.js/tree/f8be92e1369f684da3e121e4c5b7fbcc8d50f868).
+- Notebook variable inspection uses the live Python kernel and bounded dataframe previews. JavaScript variable inspection is not supported.
