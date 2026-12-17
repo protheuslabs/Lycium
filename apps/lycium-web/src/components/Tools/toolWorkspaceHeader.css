@@ -332,3 +332,14 @@
     gap: 0.25rem;
   }
 }
+
+@media (max-width: 599px) {
+  .tool-workspace-header h1 { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+  .tool-workspace-header h1 > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .tool-workspace-header h1 > svg { flex: 0 0 auto; }
+  .tool-workspace-header .tool-workspace-back { font-size: 0; }
+  .tool-workspace-header.is-compact h1 { flex: 1 1 auto; }
+  .tool-workspace-header.is-compact .tool-workspace-back { font-size: 0; }
+  .tool-workspace-header .tool-open-new-tab { width: 2rem; min-width: 2rem; padding: .35rem; }
+  .tool-workspace-header .tool-open-new-tab span { display: none; }
+}

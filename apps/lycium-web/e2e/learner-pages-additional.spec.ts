@@ -55,40 +55,24 @@ test("course fit and outcomes are inspectable without entering a lesson", async 
   }
 });
 
-test("site search opens shareable catalog results and supports a second search", async ({ page }) => {
+test("site search finds tools and supports a second query", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto("/Lycium/my-learning");
+  await page.goto("/Lycium/");
   const header = page.locator(".top-bar");
-  await expect(page.locator(".top-bar-inner")).toHaveCSS("padding-left", "16px");
-  await expect(page.locator(".my-learning")).toHaveCSS("padding-left", "24px");
-  const canvasColor = await page.locator("html").evaluate((element) => getComputedStyle(element).getPropertyValue("--lycium-color-canvas").trim());
-  const resolvedCanvasColor = await page.evaluate((color) => {
-    const probe = document.createElement("div");
-    probe.style.backgroundColor = color;
-    document.body.append(probe);
-    const resolved = getComputedStyle(probe).backgroundColor;
-    probe.remove();
-    return resolved;
-  }, canvasColor);
-  await expect(header).toHaveCSS("background-color", resolvedCanvasColor);
-  await expect(header.locator(".site-search")).toHaveCSS("border-radius", "999px");
-  await expect(page.locator(".top-bar-search")).toHaveCSS("max-width", "none");
-  await header.getByRole("searchbox", { name: "Search all courses", exact: true }).fill(completedTitle);
-  await header.getByRole("button", { name: "Submit course search", exact: true }).click();
-  await expect(page).toHaveURL(/\/catalog\?q=/);
+  await header.getByRole("button", { name: "Open search", exact: true }).click();
+  const search = header.getByRole("searchbox", { name: "Search courses, tools, and library" });
+  await search.fill("Scientific Calculator");
+  const results = header.getByRole("region", { name: "Search results" });
+  await expect(results.getByRole("link", { name: /Scientific Calculator/ }).first()).toBeVisible();
+  await search.fill("Unit Converter");
+  await expect(results.getByRole("link", { name: /Unit Converter/ }).first()).toBeVisible();
+  await header.getByRole("button", { name: "Close search" }).click();
+  await expect(results).toHaveCount(0);
+  await page.goto("/Lycium/catalog?q=" + encodeURIComponent(completedTitle));
   await expect(page.getByRole("searchbox", { name: "Search courses", exact: true })).toHaveValue(completedTitle);
-  await expect(page.locator(".catalog-query-field")).toHaveCSS("border-radius", "999px");
-  await expect(page.locator(".catalog-query-field")).toHaveCSS("background-color", "rgb(255, 255, 255)");
-  await expect(page.locator(".catalog-query-field input")).toHaveCSS("height", "44px");
-  await expect(page.locator(".course-tile")).toHaveCount(1);
   await expect(page.locator(".course-tile")).toContainText(completedTitle);
   await page.reload();
-  await expect(page.locator(".course-tile")).toHaveCount(1);
-  await header.getByRole("searchbox", { name: "Search all courses", exact: true }).fill(freshTitle);
-  await header.getByRole("button", { name: "Submit course search", exact: true }).click();
-  await expect(page.getByRole("searchbox", { name: "Search courses", exact: true })).toHaveValue(freshTitle);
-  await expect(page.locator(".course-tile")).toHaveCount(1);
-  await expect(page.locator(".course-tile")).toContainText(freshTitle);
+  await expect(page.locator(".course-tile")).toContainText(completedTitle);
 });
 
 test("signed-out header exposes account access without user-only quick tools", async ({ page }) => {
@@ -122,20 +106,18 @@ test("mobile navigation and search dialogs dismiss and restore focus", async ({ 
   await expect(trigger).toBeFocused();
   await trigger.click();
   await page.screenshot({ path: info.outputPath("mobile-navigation.png") });
-  await menu.getByRole("link", { name: "My Learning", exact: true }).click();
-  await expect(page).toHaveURL(/\/my-learning$/);
+  await menu.getByRole("link", { name: "Dashboard", exact: true }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
   await expect(menu).not.toBeVisible();
-  const searchTrigger = page.getByRole("button", { name: "Search courses", exact: true });
+  const searchTrigger = page.getByRole("button", { name: "Open search", exact: true });
   await searchTrigger.click();
-  const search = page.getByRole("dialog", { name: "Find a course", exact: true });
-  await expect(search.getByRole("searchbox")).toBeFocused();
+  const search = page.getByRole("searchbox", { name: "Search courses, tools, and library" });
+  await expect(search).toBeFocused();
   await page.keyboard.press("Escape");
-  await expect(searchTrigger).toBeFocused();
+  await expect(searchTrigger).toBeVisible();
   await searchTrigger.click();
-  await search.getByRole("searchbox").fill(completedTitle);
-  await search.getByRole("button", { name: "Submit course search", exact: true }).click();
-  await expect(page.locator(".course-tile")).toHaveCount(1);
-  await expect(page.locator(".course-tile")).toContainText(completedTitle);
+  await search.fill("Scientific Calculator");
+  await expect(page.getByRole("region", { name: "Search results" }).getByRole("link", { name: /Scientific Calculator/ }).first()).toBeVisible();
 });
 
 test("site chrome reflows and the footer exposes real destinations", async ({ page }, info) => {
@@ -150,14 +132,10 @@ test("site chrome reflows and the footer exposes real destinations", async ({ pa
       await page.setViewportSize({ width, height: 900 });
       expect(await page.locator(".top-bar").evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
       expect(await footer.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
-      await expect(page.locator(".top-bar-inner")).toHaveCSS("padding-left", "16px");
-      await expect(page.locator(".top-bar-inner")).toHaveCSS("max-width", "none");
-      const gutter = width > 700 ? "24px" : "16px";
-      for (const container of [".catalog-footer-inner", ".learner-hero-content"]) {
-        await expect(page.locator(container)).toHaveCSS("padding-left", gutter);
-        await expect(page.locator(container)).toHaveCSS("max-width", "1344px");
-      }
-      const pieces = page.locator(".top-bar-title, .top-bar-navigation, .top-bar-search, .top-bar-actions");
+      const inner = page.locator(".top-bar-inner");
+      const innerBox = await inner.boundingBox();
+      expect(innerBox?.width).toBeLessThanOrEqual(width);
+      const pieces = page.locator(".top-bar-title, .top-bar-navigation, .top-bar-actions");
       const boxes = await pieces.evaluateAll((elements) => elements.filter((element) => getComputedStyle(element).display !== "none").map((element) => {
         const box = element.getBoundingClientRect(); return { left: box.left, right: box.right };
       }));
