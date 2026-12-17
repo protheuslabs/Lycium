@@ -6,7 +6,7 @@ import { TranscriptionStudio } from "./TranscriptionStudio";
 
 export default function TranscriptionStudioWorkspace() {
   return (
-    <StandaloneStudioShell>
+    <StandaloneStudioShell toolId="transcription-studio">
       <div style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0, overflow: "auto" }}>
         <ToolWorkspaceHeader
           title="Transcription Studio"

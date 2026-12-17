@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 
@@ -67,3 +68,5 @@ if (failures.length) {
 } else {
   console.log(`Verified development metadata for ${entries.length} registered tools.`);
 }
+
+execFileSync(process.execPath, ["scripts/generate-tool-maturity.mjs", "--check"], { cwd: root, stdio: "inherit" });

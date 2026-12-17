@@ -1,3 +1,5 @@
+import toolMaturity from "./generated/toolMaturity.json";
+import { PLATFORM_RELEASE_CONFIG, PLATFORM_SECTIONS, resolveApplicationVisibility, sectionAvailable, type DistributionMetadata, type PlatformSection, type VisibilityContext } from "./platformReleasePolicy";
 /** Release maturity is deliberately separate from quality assessment. */
 export const RELEASE_STATUSES = ["Internal", "Experimental", "Preview", "Production", "Flagship"] as const;
 export type ReleaseStatus = (typeof RELEASE_STATUSES)[number];
@@ -20,6 +22,8 @@ export type ApplicationQualityProfile = {
   maturity?: ApplicationMaturity;
   reviewedBy?: "human" | "automated";
   assessedAt?: string;
+  verificationConfidence?: "unverified" | "provisional" | "verified";
+  productionVerifiedAt?: string;
   dimensions?: Partial<Record<ApplicationQualityDimension, {
     state: "unreviewed" | "meets" | "gap";
     evidence: string[];
@@ -39,6 +43,7 @@ export type ReleaseMetadata = {
 };
 
 export type ApplicationReleaseMetadata = {
+  distribution?: DistributionMetadata;
   /** Entries without metadata are grandfathered for compatibility. New entries should explicitly start Incubating. */
   status?: ApplicationPublicationStatus;
   qualityProfile?: ApplicationQualityProfile;
@@ -62,6 +67,19 @@ export const APPLICATION_VISIBILITY_THRESHOLDS: Readonly<Record<Exclude<Applicat
 /** Explicit overrides for applications undergoing a reviewed release transition. */
 export const APPLICATION_RELEASE_METADATA: Readonly<Record<string, ApplicationReleaseMetadata>> = {};
 
+/** Read-only projection of the existing tool metadata, generated from its Markdown front matter. */
+export function getApplicationReleaseMetadata(id: string): ApplicationReleaseMetadata | undefined {
+  const explicit = APPLICATION_RELEASE_METADATA[id];
+  const source = (toolMaturity as Record<string, { maturity: string; reviewDate: string | null; priority: string | null }>)[id];
+  if (!source || explicit?.qualityProfile) return explicit;
+  const maturity = source.maturity as ApplicationMaturity;
+  return { ...explicit, qualityProfile: { state: maturity === "unassessed" ? "unassessed" : "assessed",
+    maturity, ...(source.reviewDate ? { assessedAt: source.reviewDate } : {}) } };
+}
+export function getApplicationPriority(id: string): string | null {
+  return (toolMaturity as Record<string, { priority: string | null }>)[id]?.priority ?? null;
+}
+
 /** Major product surfaces retain their pre-existing defaults until explicitly reviewed. */
 export const SUBSYSTEM_RELEASE_METADATA: Readonly<Record<string, ReleaseMetadata>> = {
   courses: {}, library: {}, practice: {}, assessments: {}, tools: {}, dashboard: {},
@@ -74,7 +92,9 @@ export function isReleaseVisible(
   id: string,
   metadata: Readonly<Record<string, ReleaseMetadata>> = SUBSYSTEM_RELEASE_METADATA,
   showAll = SHOW_ALL_SUBSYSTEMS,
+  context: VisibilityContext = {},
 ): boolean {
+  if ((PLATFORM_SECTIONS as readonly string[]).includes(id) && !sectionAvailable(id as PlatformSection, PLATFORM_RELEASE_CONFIG, context)) return false;
   if (showAll) return true;
   const status = metadata[id]?.status;
   if (!status) return true;
@@ -121,9 +141,21 @@ export function isApplicationVisible(
   id: string,
   surface: ApplicationCatalogSurface,
   metadata: Readonly<Record<string, ApplicationReleaseMetadata>> = APPLICATION_RELEASE_METADATA,
+  context: VisibilityContext = {},
 ): boolean {
-  if (surface === "development") return true;
   const entry = metadata[id];
+  if (surface !== "development" && !sectionAvailable("tools", PLATFORM_RELEASE_CONFIG, context)) return false;
+  // Explicit distribution decisions always use the quality policy. The current
+  // profile preserves legacy discovery until a curated profile is approved.
+  if (entry?.distribution || PLATFORM_RELEASE_CONFIG.profile !== "current") {
+    const visibility = resolveApplicationVisibility(entry ? { ...getApplicationReleaseMetadata(id), ...entry, qualityProfile: entry.qualityProfile ?? getApplicationReleaseMetadata(id)?.qualityProfile } : getApplicationReleaseMetadata(id), PLATFORM_RELEASE_CONFIG, context);
+    if (surface === "development") return visibility.development;
+    if (surface === "experimentalCatalog") return visibility.state === "early-access" && visibility.discoverable;
+    if (!sectionAvailable("tools")) return false;
+    if (PLATFORM_RELEASE_CONFIG.profile === "full-development" && visibility.development) return true;
+    return surface === "search" ? visibility.searchable : surface === "recommendations" ? visibility.recommendable : visibility.discoverable;
+  }
+  if (surface === "development") return true;
   const status = applicationStatus(id, metadata);
   if (STATUS_RANK[status] < STATUS_RANK[APPLICATION_VISIBILITY_THRESHOLDS[surface].minimumStatus]) return false;
   // Explicitly identified critical defects block every public-facing surface, including experimental discovery.
@@ -139,8 +171,9 @@ export function filterApplications<T>(
   getId: (item: T) => string,
   surface: ApplicationCatalogSurface,
   metadata: Readonly<Record<string, ApplicationReleaseMetadata>> = APPLICATION_RELEASE_METADATA,
+  context: VisibilityContext = {},
 ): T[] {
-  return items.filter(item => isApplicationVisible(getId(item), surface, metadata));
+  return items.filter(item => isApplicationVisible(getId(item), surface, metadata, context));
 }
 
 export type PublicationRecommendation = {
@@ -180,4 +213,22 @@ export function getPublicationRecommendation(
       ? [`Evidence supports ${target}; a reviewer must approve the publication change.`]
       : [`Current ${currentStatus} status is consistent with the reviewed maturity.`],
   };
+}
+
+/** Indexing and promotion require explicit approval outside the compatibility profile. */
+export function isApplicationIndexable(id: string): boolean {
+  const entry = APPLICATION_RELEASE_METADATA[id];
+  return isReleaseVisible("tools") && (entry?.distribution || PLATFORM_RELEASE_CONFIG.profile !== "current"
+    ? resolveApplicationVisibility(getApplicationReleaseMetadata(id)).indexable : isApplicationVisible(id, "toolsPage"));
+}
+export function isApplicationFeatureable(id: string): boolean {
+  const entry = APPLICATION_RELEASE_METADATA[id];
+  return isReleaseVisible("tools") && (entry?.distribution || PLATFORM_RELEASE_CONFIG.profile !== "current"
+    ? resolveApplicationVisibility(getApplicationReleaseMetadata(id)).featureable : isApplicationVisible(id, "toolsPage"));
+}
+export function standaloneVisibility(id: string, context: VisibilityContext = {}) {
+  const entry = APPLICATION_RELEASE_METADATA[id];
+  if (!sectionAvailable("tools", PLATFORM_RELEASE_CONFIG, context) && PLATFORM_RELEASE_CONFIG.profile !== "full-development") return { accessible: false, state: "internal" as const };
+  if (!entry?.distribution && PLATFORM_RELEASE_CONFIG.profile === "current") return { accessible: true, state: "public" as const };
+  return resolveApplicationVisibility(getApplicationReleaseMetadata(id), PLATFORM_RELEASE_CONFIG, context);
 }

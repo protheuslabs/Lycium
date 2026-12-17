@@ -7,9 +7,12 @@ import { useSupabaseCourseAuth } from "../../hooks/useSupabaseCourseAuth";
 import { getUtility, UTILITY_REGISTRY } from "./utilityRegistry";
 import type { UnitCategory } from "./utilityModel";
 import ToolWorkspaceHeader from "../Tools/ToolWorkspaceHeader";
+import { ToolAvailabilityNotice, useToolAvailability } from "../Tools/ToolAvailabilityNotice";
+import { filterApplications } from "../../releaseVisibility";
 
 export function UtilityStandalonePage({ utilityId }: { utilityId: string }) {
   const auth = useSupabaseCourseAuth();
+  const availability = useToolAvailability(utilityId);
   const utility = getUtility(utilityId);
   const [ready, setReady] = useState(false);
   const [initialInput, setInitialInput] = useState("");
@@ -24,7 +27,8 @@ export function UtilityStandalonePage({ utilityId }: { utilityId: string }) {
   }, []);
 
   if (!utility) return <div className="utility-page"><TopBar currentPage="tools" auth={auth}/><main className="utility-page-main" id="main-content"><h1>Utility not found</h1><Link href="/tools">Browse tools</Link></main></div>;
-  const related = UTILITY_REGISTRY.filter(item => item.id !== utility.id && item.subject === utility.subject).slice(0, 4);
+  if (!availability.accessible) return <div className="utility-page"><TopBar currentPage="tools" auth={auth}/><ToolAvailabilityNotice {...availability}/></div>;
+  const related = filterApplications(UTILITY_REGISTRY, item => item.id, "recommendations").filter(item => item.id !== utility.id && item.subject === utility.subject).slice(0, 4);
 
   const isFullWorkspace = utility.id === "notebook-studio" || utility.id === "3d-studio" || utility.id === "database-studio" || utility.id === "audio-editor" || utility.id === "job-tracker";
   const pageClass = utility.id === "notebook-studio" ? "utility-page utility-page-notebook" : utility.id === "3d-studio" ? "utility-page utility-page-3d-studio" : utility.id === "database-studio" ? "utility-page utility-page-database-studio" : utility.id === "audio-editor" ? "utility-page utility-page-audio-studio" : "utility-page";

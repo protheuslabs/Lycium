@@ -37,3 +37,7 @@ When onboarding another bot, start with branch and PR access only. Use identical
 Before giving more bots release responsibilities, run this process on an explicitly approved second app with a different stack. Keep the shared contract small: candidate identity, check results, authority, deployment identity and verified user behavior. Keep test runners, release providers, and app-specific checks behind adapters instead of assuming every app uses Lycium's stack.
 
 A pattern goes into the shared primitive catalog only after real reuse justifies it. Record both consumers, their genuinely common interface, local constraints, and independent contract tests. Keep product-specific choices local. Promote a primitive into an InfRing v2 protocol proposal only after independent integrations agree on where the boundary belongs.
+
+## Distribution is a separate milestone
+
+A merged or deployed application is not automatically approved for public discovery. Record actual production verification and human-reviewed maturity evidence, then propose a release decision through the process in [Progressive release visibility](release-visibility.md). Agents may propose a scoped regression suppression with verified production evidence. They must not invent ratings or apply public promotions without the configured approval. Keep the portfolio freeze in force.
