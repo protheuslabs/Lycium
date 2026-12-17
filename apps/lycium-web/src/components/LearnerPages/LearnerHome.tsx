@@ -100,7 +100,7 @@ export default function LearnerHome({ library, onOpenCourse, isLoadingCourses = 
           </div>
           {showTools && <section className="home-showcase-grid" aria-label="Explore Lycium applications">
             {isApplicationVisible("orvane", "recommendations") && <ApplicationPreview capture={homeShowcaseAssets.captures.orvane} className="home-showcase-tile--orvane" />}
-            {isApplicationVisible("pomodoro", "recommendations") && <ApplicationPreview capture={homeShowcaseAssets.captures.pomodoro} className="home-showcase-tile--pomodoro" />}
+            {isApplicationVisible("pomodoro-timer", "recommendations") && <ApplicationPreview capture={homeShowcaseAssets.captures.pomodoro} className="home-showcase-tile--pomodoro" />}
             {isApplicationVisible("molecule", "recommendations") && <ApplicationPreview capture={homeShowcaseAssets.captures.molecule} className="home-showcase-tile--molecule" />}
           </section>}
         </div>
