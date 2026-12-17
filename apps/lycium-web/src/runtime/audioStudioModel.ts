@@ -151,7 +151,7 @@ export function validateAudioProject(project: AudioProject): void {
   for (const track of project.tracks) {
     if (!track.name.trim() || !Number.isSafeInteger(track.order) || track.order < 0 || !Number.isFinite(track.height) || track.height < 56 || track.height > 360 || !Number.isFinite(track.pan) || track.pan < -1 || track.pan > 1) throw new AudioStudioError("INVALID_PROJECT", "Audio track settings are invalid.", { trackId: track.id });
     validGain(track.volume, "Track volume");
-    for (const effect of track.effects) { validateEffect(effect, project.sampleRate); if (effect.kind === "reverse" || effect.kind === "normalize" || effect.kind === "noise-reduction") throw new AudioStudioError("UNSUPPORTED", "Reverse and normalization are clip effects in this version."); }
+    for (const effect of track.effects) { validateEffect(effect, project.sampleRate); if (effect.kind === "reverse" || effect.kind === "normalize" || effect.kind === "noise-reduction") throw new AudioStudioError("UNSUPPORTED", "Reverse, normalization and noise reduction are clip effects in this version."); }
   }
   for (const clip of project.clips) {
     if (!assetIds.has(clip.assetId) || !trackIds.has(clip.trackId)) throw new AudioStudioError("INVALID_PROJECT", "An audio clip references a missing asset or track.", { clipId: clip.id });
@@ -163,7 +163,10 @@ export function validateAudioProject(project: AudioProject): void {
     assertTime(clip.fadeInUs, "Fade-in duration"); assertTime(clip.fadeOutUs, "Fade-out duration");
     const duration = audioClipDurationUs(clip);
     if (clip.fadeInUs + clip.fadeOutUs > duration) throw new AudioStudioError("INVALID_PROJECT", "Fade-in and fade-out cannot exceed the clip duration.", { clipId: clip.id });
-    for (const effect of clip.effects) validateEffect(effect, asset.sampleRate);
+    for (const effect of clip.effects) {
+      validateEffect(effect, asset.sampleRate);
+      if (effect.kind === "noise-reduction" && effect.enabled && asset.durationUs > 60_000_000) throw new AudioStudioError("UNSUPPORTED", "Noise reduction supports source files up to 60 seconds.");
+    }
   }
   for (const marker of project.markers) { assertTime(marker.positionUs, "Marker position"); if (!marker.name.trim()) throw new AudioStudioError("INVALID_PROJECT", "Marker names cannot be empty."); }
 }

@@ -359,16 +359,23 @@ export function VectorStudioUtility(props?: UtilityComponentProps & { variant?: 
   async function syncComponent() {
     const canvas = canvasRef.current;
     if (!canvas || !selected || selected.componentRole !== "master" || !selected.componentKey) return;
-    const instances = canvas.getObjects().filter(o => (o as FabricSelection).componentKey === selected.componentKey && (o as FabricSelection).componentRole === "instance") as FabricSelection[];
-    const replacements = await Promise.all(instances.map(async old => {
-      const copy = await selected.clone(["id", "name", "componentKey", "componentRole"]) as FabricSelection;
-      copy.set({ id: old.id, componentRole: "instance", left: old.left, top: old.top, angle: old.angle, scaleX: old.scaleX, scaleY: old.scaleY });
-      return { old, copy };
-    }));
+    const fabric = await import("fabric");
+    const collect = (objects: FabricObject[]): FabricSelection[] => objects.flatMap(object => {
+      const item = object as FabricSelection;
+      const match = item.componentKey === selected.componentKey && item.componentRole === "instance" ? [item] : [];
+      return object instanceof fabric.Group ? [...match, ...collect(object.getObjects())] : match;
+    });
+    const instances = collect(canvas.getObjects());
+    const replacements = await Promise.all(instances.map(async old => ({
+      old, copy: await selected.clone(["id", "name", "componentKey", "componentRole"]) as FabricSelection,
+    })));
     for (const { old, copy } of replacements) {
-      const index = canvas.getObjects().indexOf(old);
+      const parent = old.group instanceof fabric.Group ? old.group : null;
+      const index = (parent ?? canvas).getObjects().indexOf(old);
       if (index < 0) continue;
-      canvas.remove(old); canvas.insertAt(index, copy); copy.setCoords();
+      if (parent) parent.remove(old); else canvas.remove(old);
+      copy.set({ id: old.id, componentRole: "instance", left: old.left, top: old.top, angle: old.angle, scaleX: old.scaleX, scaleY: old.scaleY });
+      (parent ?? canvas).insertAt(index, copy); copy.setCoords();
     }
     canvas.requestRenderAll(); writeHistory(); refreshSelection();
   }
@@ -485,6 +492,34 @@ export function VectorStudioUtility(props?: UtilityComponentProps & { variant?: 
     }
     group.triggerLayout(); group.setCoords(); canvas.setActiveObject(group); canvas.requestRenderAll(); writeHistory(); refreshSelection();
   };
+  const moveIntoFrame = async (frameId: string) => {
+    const canvas = canvasRef.current, object = canvas?.getActiveObject();
+    const fabric = await import("fabric");
+    const frame = canvas?.getObjects().find(item => (item as FabricSelection).id === frameId);
+    if (!canvas || !object || !frame || object === frame || !(frame instanceof fabric.Group) || object instanceof fabric.ActiveSelection) return;
+    canvas.discardActiveObject();
+    canvas.remove(object);
+    frame.add(object);
+    frame.setCoords(); canvas.setActiveObject(frame); canvas.requestRenderAll(); writeHistory(); refreshSelection();
+  };
+  const extractFromFrame = async (index: number) => {
+    const canvas = canvasRef.current, frame = canvas?.getActiveObject();
+    const fabric = await import("fabric");
+    if (!canvas || !(frame instanceof fabric.Group)) return;
+    const child = frame.getObjects()[index];
+    if (!child) return;
+    canvas.discardActiveObject(); frame.remove(child); canvas.add(child);
+    child.setCoords(); canvas.setActiveObject(child); canvas.requestRenderAll(); writeHistory(); refreshSelection();
+  };
+  const makeFrame = async () => {
+    const canvas = canvasRef.current, object = canvas?.getActiveObject();
+    const fabric = await import("fabric");
+    if (!canvas || !object || object instanceof fabric.ActiveSelection) return;
+    canvas.discardActiveObject(); canvas.remove(object);
+    const frame = new fabric.Group([object], { objectCaching: false });
+    (frame as FabricSelection).id = crypto.randomUUID(); (frame as FabricSelection).name = "Interface frame";
+    canvas.add(frame); canvas.setActiveObject(frame); canvas.requestRenderAll(); writeHistory(); refreshSelection();
+  };
   const groupSelection = () => { const canvas = canvasRef.current; const active = canvas?.getActiveObject() as (FabricSelection & { toGroup?: () => FabricObject; toActiveSelection?: () => FabricObject }) | undefined; if (!canvas || !active) return; if (active.type === "activeSelection") active.toGroup?.(); else if (active.type === "group") active.toActiveSelection?.(); canvas.requestRenderAll(); writeHistory(); refreshSelection(); };
 
   return (
@@ -503,6 +538,21 @@ export function VectorStudioUtility(props?: UtilityComponentProps & { variant?: 
         <div className="vector-canvas-area"><div className="vector-canvas-host" ref={canvasHost}><canvas ref={canvasElement} aria-label="Vector design canvas"/></div></div>
         <aside className="vector-panel vector-inspector" aria-label="Properties"><div className="vector-panel-heading"><strong>Properties</strong></div>{variant === "ui" && selected?.name?.startsWith("[ui] ") && <div className="vector-inspector-fields"><label>Component text<textarea aria-label="Component text" rows={3} value={uiTextObject?.text ?? ""} onChange={(event) => updateUiText(event.target.value)}/></label>{uiSurfaceObject && <label>Surface color<input aria-label="Surface color" type="color" value={typeof uiSurfaceObject.fill === "string" && /^#[\da-f]{6}$/i.test(uiSurfaceObject.fill) ? uiSurfaceObject.fill : "#ffffff"} onChange={(event) => updateUiSurface(event.target.value)}/></label>}</div>}{selected ? <div className="vector-inspector-fields"><label>Fill<input aria-label="Fill color" type="color" value={typeof selected.fill === "string" && /^#[\da-f]{6}$/i.test(selected.fill) ? selected.fill : "#ffffff"} onChange={(event) => updateSelected("fill", event.target.value)}/></label><label>Stroke<input aria-label="Stroke color" type="color" value={typeof selected.stroke === "string" && /^#[\da-f]{6}$/i.test(selected.stroke) ? selected.stroke : "#263f59"} onChange={(event) => updateSelected("stroke", event.target.value)}/></label><label>Stroke width<input aria-label="Stroke width" type="number" min="0" max="30" value={selected.strokeWidth ?? 0} onChange={(event) => updateSelected("strokeWidth", Number(event.target.value))}/></label><label>Opacity<input aria-label="Opacity" type="range" min="0" max="1" step="0.05" value={selected.opacity ?? 1} onChange={(event) => updateSelected("opacity", Number(event.target.value))}/></label><label>X<input aria-label="Object X" type="number" value={Math.round(selected.left ?? 0)} onChange={(event) => updateSelected("left", Number(event.target.value))}/></label><label>Y<input aria-label="Object Y" type="number" value={Math.round(selected.top ?? 0)} onChange={(event) => updateSelected("top", Number(event.target.value))}/></label></div> : <p className="vector-inspector-empty">Select an object to edit its appearance and position.</p>}
           {selected?.type === "path" && <div className="vector-layer-controls"><button type="button" onClick={() => void togglePathEditing()}>{editingPath ? "Finish node editing" : "Edit path nodes"}</button><button type="button" onClick={() => void closePath()}>Toggle closed path</button></div>}
+          {variant === "ui" && selected && selected.type !== "activeSelection" && <div className="vector-layer-controls">
+            <button type="button" onClick={() => void makeFrame()}>Wrap in frame</button>
+            {layers.some(layer => layer.name === "Interface frame" && layer.id !== selected.id) && <label>Move into frame
+              <select aria-label="Move into frame" value="" onChange={event => void moveIntoFrame(event.target.value)}>
+                <option value="" disabled>Choose frame</option>
+                {layers.filter(layer => layer.name === "Interface frame" && layer.id !== selected.id).map(layer => <option key={layer.id} value={layer.id}>{layer.name} · {layer.id?.slice(0, 6)}</option>)}
+              </select>
+            </label>}
+            {selected.name === "Interface frame" && uiChildren.length > 0 && <label>Extract child
+              <select aria-label="Extract frame child" value="" onChange={event => void extractFromFrame(Number(event.target.value))}>
+                <option value="" disabled>Choose child</option>
+                {uiChildren.map((child, i) => <option key={i} value={i}>{child.name ?? child.type} {i + 1}</option>)}
+              </select>
+            </label>}
+          </div>}
           {variant === "ui" && selected && ["group", "activeSelection"].includes(selected.type) && <div className="vector-layer-controls"><button type="button" onClick={() => void duplicateSelection()}>Duplicate component</button><button type="button" onClick={() => void arrangeFrame("horizontal")}>Horizontal layout</button><button type="button" onClick={() => void arrangeFrame("vertical")}>Vertical layout</button></div>}
           {variant === "ui" && selected?.type === "group" && <div className="vector-layer-controls">
             {selected.componentRole === "master" ? <><button type="button" onClick={() => void insertComponent()}>Insert instance</button>
