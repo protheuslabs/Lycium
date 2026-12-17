@@ -196,7 +196,8 @@ test("skill review aggregates restored attempts after question content is unload
   const linearSkillRow = page.locator(".exam-prep-skill-row").filter({ hasText: "linear-equations-in-one-variable" });
   await expect(linearSkillRow).toContainText("1/2 correct");
   await linearSkillRow.getByRole("button", { name: "Practice skill" }).click();
-  await expect(page.getByRole("heading", { name: /linear-equations-in-one-variable skill practice/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Generated practice/ })).toBeVisible();
+  await expect(page.locator(".exam-prep-question")).toHaveCount(4);
 });
 
 test("authors, saves, and completes a standalone Atom Studio practical", async ({ page }) => {
