@@ -22,6 +22,6 @@ Score implementation complexity by behavior and verification, never by line coun
 
 The assessment file records dimensions, capabilities, paths, contracts, runtime, dependencies, consumers, limits and opportunities. A capability may remain application-local. Lifecycle states are descriptive and need not advance sequentially. Planned work never earns realized credit. A dependency provides its own upstream functionality.
 
-Run `node scripts/report-primitive-value.mjs --write` after changes and `--check` to validate the report and evidence paths. The inventory covers registered Studios and utilities. Library, Practice Engine and Assessments are separate product surfaces and require their own source review. The initial audit is preliminary and unreviewed entries remain unassessed.
+Run `node scripts/report-primitive-value.mjs --write` after changes and `--check` to validate the report and evidence paths. The inventory covers registered Studios and utilities plus separately reviewed Library, Practice Engine and Assessments surfaces. The initial audit is preliminary and unreviewed entries remain unassessed.
 
 The development catalog exposes the same assessment records for internal use. The public catalog and release thresholds do not use them.

@@ -1,0 +1,35 @@
+import { describe, expect, it, vi } from "vitest";
+import { CodeStudioAgent, type AgentEnvironment } from "./codeStudioAgent";
+import type { SandboxProject } from "../components/Utilities/codePlaygroundHelpers";
+function setup() {
+  let project: SandboxProject = { id: "p", name: "Test", packages: [], files: [{ id: "f", name: "index.html", lang: "html", content: "hello" }] };
+  const run = vi.fn();
+  const environment: AgentEnvironment = { project: () => project, update: next => { project = next; }, run, stop: vi.fn(),
+    executions: () => [], snapshot: async () => ({}), snapshots: async () => [], restore: async () => ({}) };
+  return { agent: new CodeStudioAgent(), environment, run, project: () => project };
+}
+describe("Code Studio agent permissions", () => {
+  it("denies by default and scopes grants to a project", async () => {
+    const { agent, environment } = setup();
+    expect(await agent.invoke("workspace", {}, environment)).toMatchObject({ ok: false, error: { code: "PERMISSION_DENIED" } });
+    agent.setPermission("other", "read", true);
+    expect((await agent.invoke("workspace", {}, environment)).ok).toBe(false);
+    agent.setPermission("p", "read", true);
+    expect(await agent.invoke("workspace", {}, environment)).toMatchObject({ ok: true, value: { id: "p" } });
+    expect(agent.history()[0].outcome).toBe("allowed");
+  });
+  it("validates writes and requires separate execution and network grants", async () => {
+    const { agent, environment, run, project } = setup();
+    agent.setPermission("p", "write", true);
+    expect((await agent.invoke("write", { path: "../secret", content: "bad" }, environment)).ok).toBe(false);
+    expect((await agent.invoke("write", { path: "index.html", content: "updated" }, environment)).ok).toBe(true);
+    expect(project().files[0].content).toBe("updated");
+    agent.setPermission("p", "execute", true);
+    expect((await agent.invoke("run", {}, environment)).ok).toBe(false);
+    agent.setPermission("p", "network", true);
+    expect((await agent.invoke("run", {}, environment)).ok).toBe(true);
+    expect(run).toHaveBeenCalledOnce();
+    expect((await agent.invoke("delete", { path: "index.html" }, environment)).ok).toBe(false);
+    expect(await agent.invoke("unknown", {}, environment)).toMatchObject({ error: { code: "UNKNOWN_OPERATION" } });
+  });
+});

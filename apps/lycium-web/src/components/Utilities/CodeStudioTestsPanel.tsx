@@ -1,0 +1,36 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import type { SandboxProject } from "./codePlaygroundHelpers";
+import { runStudioTests, type StudioTestResult } from "./codeStudioTests";
+
+export function CodeStudioTestsPanel({ project }: { project: SandboxProject }) {
+  const entries = project.files.filter(file => /(?:\.test|\.spec)\.[cm]?[jt]sx?$/.test(file.name));
+  const [entry, setEntry] = useState("");
+  const [results, setResults] = useState<StudioTestResult[] | null>(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const controller = useRef<AbortController | null>(null);
+  useEffect(() => () => controller.current?.abort(), []);
+  const run = async () => {
+    const current = new AbortController();
+    controller.current = current;
+    setBusy(true); setError(""); setResults(null);
+    try { setResults(await runStudioTests(project, entry || entries[0]?.name || "", current.signal)); }
+    catch (cause) { setError(cause instanceof Error ? cause.message : "Test run failed."); }
+    finally { setBusy(false); controller.current = null; }
+  };
+  return <section className="cp-dock-panel cp-history-panel" aria-label="Project tests">
+    <header><strong>Project tests</strong></header>
+    <p>Local JS and TS tests use global <code>test(name, fn)</code> and <code>assert.equal(actual, expected)</code>. Network access is disabled.</p>
+    <label>Test file <select value={entry || entries[0]?.name || ""} onChange={event => setEntry(event.target.value)}>
+      {!entries.length && <option value="">Create a .test.ts or .spec.js file</option>}
+      {entries.map(file => <option key={file.id} value={file.name}>{file.name}</option>)}
+    </select></label>
+    <button type="button" className="cp-btn" disabled={busy || !entries.length} onClick={() => { void run(); }}>Run tests</button>
+    <button type="button" className="cp-btn" disabled={!busy} onClick={() => controller.current?.abort()}>Cancel tests</button>
+    {error && <p role="alert">{error}</p>}
+    {results && <><p role="status">{results.filter(item => item.passed).length} passed · {results.filter(item => !item.passed).length} failed</p>
+      {results.map((item, index) => <div key={index}>{item.passed ? "PASS" : "FAIL"} · {item.name}{item.error && <pre>{item.error}</pre>}</div>)}</>}
+  </section>;
+}

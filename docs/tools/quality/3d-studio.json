@@ -11,9 +11,16 @@
       "title": "Add robust bevel, inset, and boolean mesh operations",
       "severity": "high",
       "effort": "xl",
-      "affectedDimensions": ["functionality", "competitive_parity", "reliability"],
+      "affectedDimensions": [
+        "functionality",
+        "competitive_parity",
+        "reliability"
+      ],
       "status": "deferred",
-      "evidence": ["docs/tools/metadata/3d-studio.md#capability-review", "docs/tools/expansion-backlog.md#3d-studio--creative-modeling-follow-up"],
+      "evidence": [
+        "docs/tools/metadata/3d-studio.md#capability-review",
+        "docs/tools/expansion-backlog.md#3d-studio--creative-modeling-follow-up"
+      ],
       "createdAt": "2026-12-11",
       "updatedAt": "2026-12-11",
       "resolvedInCommit": null
@@ -23,9 +30,14 @@
       "title": "Support safe drag-and-drop reparenting in the outliner",
       "severity": "medium",
       "effort": "m",
-      "affectedDimensions": ["functionality", "usability"],
+      "affectedDimensions": [
+        "functionality",
+        "usability"
+      ],
       "status": "open",
-      "evidence": ["docs/tools/metadata/3d-studio.md#capability-review"],
+      "evidence": [
+        "docs/tools/metadata/3d-studio.md#capability-review"
+      ],
       "createdAt": "2026-12-11",
       "updatedAt": "2026-12-11",
       "resolvedInCommit": null
@@ -35,13 +47,21 @@
       "title": "Verify WebGL rendering and touch editing beyond desktop Chromium",
       "severity": "medium",
       "effort": "m",
-      "affectedDimensions": ["performance", "accessibility", "responsiveness", "reliability"],
+      "affectedDimensions": [
+        "performance",
+        "accessibility",
+        "responsiveness",
+        "reliability"
+      ],
       "status": "open",
-      "evidence": ["docs/tools/metadata/3d-studio.md#competitive-maturity-assessment"],
+      "evidence": [
+        "docs/tools/metadata/3d-studio.md#competitive-maturity-assessment"
+      ],
       "createdAt": "2026-12-11",
       "updatedAt": "2026-12-11",
       "resolvedInCommit": null
     }
   ],
-  "history": []
+  "history": [],
+  "primitiveValueRef": "docs/tools/primitive-value/assessments.json#3d-studio"
 }

@@ -1,0 +1,154 @@
+import type { SandboxProject } from "../components/Utilities/codePlaygroundHelpers";
+import { inspectStudioDependencies } from "./codeStudioDependencies";
+import { createProjectDirectory, projectPath, removeProjectPath, writeProjectText } from "./codeStudioFilesystem";
+
+export const AGENT_PERMISSIONS = ["read", "write", "delete", "execute", "network", "dependencies", "export"] as const;
+export type AgentPermission = typeof AGENT_PERMISSIONS[number];
+export const AGENT_OPERATIONS = {
+  workspace: { permissions: ["read"], input: "{}", output: "project metadata and paths" },
+  read: { permissions: ["read"], input: "{ path: string }", output: "file content" },
+  search: { permissions: ["read"], input: "{ query: string }", output: "matching paths and line numbers" },
+  diagnostics: { permissions: ["read"], input: "{}", output: "project diagnostics" },
+  dependencies: { permissions: ["read"], input: "{}", output: "declared packages" },
+  write: { permissions: ["write"], input: "{ path: string, content: string }", output: "updated path" },
+  mkdir: { permissions: ["write"], input: "{ path: string }", output: "created path" },
+  delete: { permissions: ["delete"], input: "{ path: string, recursive?: boolean }", output: "removed path" },
+  run: { permissions: ["execute", "network"], input: "{}", output: "started" },
+  test: { permissions: ["execute"], input: "{ path: string }", output: "structured test results" },
+  stop: { permissions: ["execute"], input: "{}", output: "stopped" },
+  executions: { permissions: ["read"], input: "{}", output: "bounded execution records" },
+  snapshot: { permissions: ["write"], input: "{}", output: "snapshot saved" },
+  snapshots: { permissions: ["read"], input: "{}", output: "snapshot metadata" },
+  restore: { permissions: ["write"], input: "{ id: string }", output: "restored snapshot" },
+} as const satisfies Record<string, { permissions: readonly AgentPermission[]; input: string; output: string }>;
+const stringField = { type: "string", maxLength: 4096 } as const;
+const inputFields: Record<keyof typeof AGENT_OPERATIONS, Record<string, { type: string; maxLength?: number }>> = {
+  workspace: {}, read: { path: stringField }, search: { query: stringField }, dependencies: {}, diagnostics: {},
+  write: { path: stringField, content: { type: "string", maxLength: 2097152 } },
+  mkdir: { path: stringField }, delete: { path: stringField, recursive: { type: "boolean" } },
+  run: {}, test: { path: stringField }, stop: {}, executions: {}, snapshot: {}, snapshots: {}, restore: { id: stringField },
+};
+const outputTypes: Record<keyof typeof AGENT_OPERATIONS, object> = {
+  workspace: { type: "object", required: ["id", "name", "files", "folders"] },
+  read: { type: "object", required: ["path", "content"] },
+  search: { type: "array", items: { type: "object", required: ["path", "line"] } },
+  dependencies: { type: "object", required: ["packages", "errors"] }, diagnostics: { type: "array" },
+  write: { type: "object", required: ["path"] }, mkdir: { type: "object", required: ["path"] },
+  delete: { type: "object", required: ["path"] }, run: { type: "object", required: ["started"] },
+  test: { type: "array", items: { type: "object", required: ["name", "passed"] } },
+  stop: { type: "object", required: ["stopped"] }, executions: { type: "array" },
+  snapshot: { type: "object", required: ["saved"] }, snapshots: { type: "array" },
+  restore: { type: "object", required: ["restored"] },
+};
+export const CODE_STUDIO_AGENT_MANIFEST = Object.fromEntries(
+  (Object.keys(AGENT_OPERATIONS) as (keyof typeof AGENT_OPERATIONS)[]).map(op => [op, {
+    ...AGENT_OPERATIONS[op],
+    inputSchema: { type: "object", properties: inputFields[op], additionalProperties: false,
+      required: Object.keys(inputFields[op]).filter(key => key !== "recursive") },
+    outputSchema: outputTypes[op],
+  }]),
+) as unknown as Record<keyof typeof AGENT_OPERATIONS, { permissions: readonly AgentPermission[]; input: string; output: string; inputSchema: object; outputSchema: object }>;
+export type AgentOperation = keyof typeof AGENT_OPERATIONS;
+export type AgentReply = { ok: true; value: unknown } | { ok: false; error: { code: string; message: string } };
+export interface AgentActivity { time: number; operation: string; outcome: "allowed" | "denied" | "error" }
+
+export interface AgentEnvironment {
+  project(): SandboxProject;
+  update(project: SandboxProject): void;
+  run(): void;
+  stop(): void;
+  test?(path: string): Promise<unknown>;
+  diagnostics?(): Promise<unknown>;
+  executions(): unknown;
+  snapshot(): Promise<unknown>;
+  snapshots(): Promise<unknown>;
+  restore(id: string): Promise<unknown>;
+}
+
+/** Session-scoped grants are set by the workbench UI and never exposed on the agent API. */
+export class CodeStudioAgent {
+  private grants = new Set<AgentPermission>();
+  private projectId = "";
+  private activity: AgentActivity[] = [];
+  setPermission(projectId: string, permission: AgentPermission, enabled: boolean): void {
+    if (this.projectId !== projectId) { this.grants.clear(); this.projectId = projectId; }
+    if (enabled) this.grants.add(permission); else this.grants.delete(permission);
+  }
+  permissions(projectId: string): AgentPermission[] { return this.projectId === projectId ? [...this.grants] : []; }
+  history(): AgentActivity[] { return structuredClone(this.activity); }
+  authorize(projectId: string, permissions: readonly AgentPermission[]): boolean {
+    return permissions.every(permission => this.permissions(projectId).includes(permission));
+  }
+  private record(operation: string, outcome: AgentActivity["outcome"]): void {
+    this.activity = [{ time: Date.now(), operation, outcome }, ...this.activity].slice(0, 100);
+  }
+  async invoke(operation: string, input: unknown, environment: AgentEnvironment): Promise<AgentReply> {
+    if (typeof operation !== "string") return { ok: false, error: { code: "UNKNOWN_OPERATION", message: "Operation must be a string." } };
+    if (!Object.hasOwn(AGENT_OPERATIONS, operation)) {
+      this.record(operation.slice(0, 80), "error");
+      return { ok: false, error: { code: "UNKNOWN_OPERATION", message: "Unknown operation." } };
+    }
+    const op = operation as AgentOperation;
+    const project = environment.project();
+    if (!this.authorize(project.id, AGENT_OPERATIONS[op].permissions)) {
+      this.record(op, "denied");
+      return { ok: false, error: { code: "PERMISSION_DENIED", message: "Grant the required permissions in Code Studio." } };
+    }
+    try {
+      if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Input must be an object.");
+      const args = input as Record<string, unknown>;
+      const fields = inputFields[op];
+      if (Object.keys(args).some(key => !Object.hasOwn(fields, key))) throw new Error("Unexpected input field.");
+      for (const [key, field] of Object.entries(fields)) {
+        if (key === "recursive" && args[key] === undefined) continue;
+        if (typeof args[key] !== field.type || (typeof args[key] === "string" && field.maxLength !== undefined && (args[key] as string).length > field.maxLength)) throw new Error("Invalid " + key + ".");
+      }
+      const string = (key: string, max = 4096) => {
+        const value = args[key];
+        if (typeof value !== "string" || !value.length || value.length > max) throw new Error("Invalid " + key + ".");
+        return value;
+      };
+      let value: unknown;
+      switch (op) {
+        case "workspace": value = { id: project.id, name: project.name, files: project.files.map(file => file.name), folders: project.folders ?? [], entryFile: project.entryFile }; break;
+        case "read": {
+          const path = projectPath(string("path")).slice(1);
+          const file = project.files.find(item => item.name === path);
+          if (!file) throw new Error("File does not exist.");
+          value = { path, content: file.content }; break;
+        }
+        case "search": {
+          const query = string("query");
+          value = project.files.filter(file => !file.content.startsWith("data:")).flatMap(file =>
+            file.content.split("\n").flatMap((line, index) => line.includes(query) ? [{ path: file.name, line: index + 1 }] : [])).slice(0, 1000);
+          break;
+        }
+        case "dependencies": value = inspectStudioDependencies(project); break;
+        case "diagnostics": { if (!environment.diagnostics) throw new Error("Diagnostics unavailable."); value = await environment.diagnostics(); break; }
+        case "write": {
+          const path = string("path"), content = args.content;
+          if (typeof content !== "string" || new TextEncoder().encode(content).byteLength > 2 * 1024 * 1024) throw new Error("Invalid or oversized content.");
+          environment.update(writeProjectText(project, path, content)); value = { path: projectPath(path).slice(1) }; break;
+        }
+        case "mkdir": { const path = string("path"); environment.update(createProjectDirectory(project, path, true)); value = { path: projectPath(path).slice(1) }; break; }
+        case "delete": {
+          const path = string("path");
+          if (args.recursive !== undefined && typeof args.recursive !== "boolean") throw new Error("Invalid recursive flag.");
+          environment.update(removeProjectPath(project, path, args.recursive === true)); value = { path }; break;
+        }
+        case "run": environment.run(); value = { started: true }; break;
+        case "test": { if (!environment.test) throw new Error("Test execution unavailable."); value = await environment.test(string("path")); break; }
+        case "stop": environment.stop(); value = { stopped: true }; break;
+        case "executions": value = environment.executions(); break;
+        case "snapshot": value = await environment.snapshot(); break;
+        case "snapshots": value = await environment.snapshots(); break;
+        case "restore": value = await environment.restore(string("id")); break;
+      }
+      this.record(op, "allowed");
+      return { ok: true, value };
+    } catch (error) {
+      this.record(op, "error");
+      return { ok: false, error: { code: "INVALID_OPERATION", message: error instanceof Error ? error.message : "Operation failed." } };
+    }
+  }
+}
